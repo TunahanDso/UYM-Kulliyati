@@ -1,0 +1,29 @@
+\begin{tikzpicture}[font=\small\sffamily]
+\path[use as bounding box] (-5.3,-3.0) rectangle (5.5,3.3);
+\draw[->,UYMGray,line width=0.9pt] (-5,0)--(5.1,0) node[right] {\(\Re\{s\}\)};
+\draw[->,UYMGray,line width=0.9pt] (0,-2.7)--(0,3.0) node[above] {\(\Im\{s\}\)};
+\node at (-0.25,-0.25) {0};
+
+% pole sets
+\fill[UYMRed] (-0.8,2.1) circle (1.6pt);
+\fill[UYMRed] (-0.8,-2.1) circle (1.6pt);
+\draw[UYMRed!70!black,dashed] (-0.8,-2.3)--(-0.8,2.3);
+\node[text=UYMRed!80!black,align=left] at (2.45,2.15) {Küçük sönüm\\yüksek osilasyon};
+\draw[->,UYMRed!80!black] (1.55,1.85)--(-0.82,2.06);
+
+\fill[UYMAmber!90!black] (-1.9,1.45) circle (1.6pt);
+\fill[UYMAmber!90!black] (-1.9,-1.45) circle (1.6pt);
+\draw[UYMAmber!80!black,dashed] (-1.9,-1.7)--(-1.9,1.7);
+\node[text=UYMAmber!90!black,align=left] at (2.4,0.65) {Daha büyük negatif gerçek kısım\\daha hızlı sönüm};
+\draw[->,UYMAmber!90!black] (1.7,0.45)--(-1.92,1.42);
+
+\fill[UYMGreen!70!black] (-3.0,0) circle (1.8pt);
+\fill[UYMGreen!70!black] (-4.0,0) circle (1.8pt);
+\node[text=UYMGreen!50!black,align=left] at (1.95,-1.7) {Gerçek kutuplar\\salınımsız cevap};
+\draw[->,UYMGreen!50!black] (1.2,-1.55)--(-3.0,0.02);
+
+\draw[densely dotted,UYMGray] (0,0)--(-3.0,2.2);
+\node[align=center] at (-1.7,2.7) {sabit \(\zeta\)\\ışını};
+\node[align=center] at (-4.15,2.1) {daha hızlı};
+\node[align=center] at (-0.7,2.7) {daha yavaş};
+\end{tikzpicture}

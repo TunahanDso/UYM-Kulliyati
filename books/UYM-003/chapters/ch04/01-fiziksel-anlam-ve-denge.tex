@@ -1,0 +1,116 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+
+\begin{itemize}
+  \item kararlılığı fiziksel enerji, denge noktası ve küçük pertürbasyonlar üzerinden açıklayabilecek,
+  \item asimptotik, marjinal, iç ve BIBO kararlılık kavramlarını ayırabilecek,
+  \item sürekli zamanlı doğrusal sistemlerde kutup konumlarından kararlılık yorumu yapabilecek,
+  \item kararsız iç modların giriş--çıkış modelinde nasıl gizlenebileceğini gösterebilecek,
+  \item Routh--Hurwitz tablosunu kurup sağ yarı düzlem kutup sayısını belirleyebilecek,
+  \item bir kontrol kazancı için kararlılık aralığı türetebilecek,
+  \item mutlak kararlılık ile göreli kararlılık arasındaki farkı mühendislik açısından yorumlayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kararlılık neden performanstan önce gelir?}
+
+Önceki bölümde yükselme süresi, aşım ve yerleşme süresi gibi performans ölçütleri kuruldu. Fakat bu ölçütlerin anlamlı olabilmesi için önce daha temel bir koşul sağlanmalıdır:
+
+\begin{center}
+\emph{Sistem, küçük bir sapma veya sınırlı bir etki altında kontrolden çıkmadan davranabiliyor mu?}
+\end{center}
+
+Kararsız bir sistem için ``yerleşme süresi'' tanımlamak çoğu zaman anlamsızdır; çünkü cevap hiçbir tolerans bandında kalmaz. Klasik kontrol kaynaklarında da kararlılık, performans tasarımının ön koşulu olarak ele alınır \cite{ogata2010,franklin2015,astrom2008}. Bu nedenle kontrol tasarımının mantıksal sırası:
+
+\begin{equation}
+  \text{kararlılık}
+  \rightarrow
+  \text{yeterli marj}
+  \rightarrow
+  \text{performans}
+  \rightarrow
+  \text{robustluk ve kısıtlar}
+\end{equation}
+
+şeklinde düşünülmelidir.
+
+\begin{principlebox}{Önce ayakta kal, sonra hızlı ol}
+Kararsız veya kararlılık sınırında çalışan bir sistem, iyi bir basamak cevabı üretmiş gibi kısa süreli görünebilir. Gerçek mühendislik kararı yalnızca ilk birkaç saniyeye değil, bütün dinamiğe ve belirsizliklere bakar.
+\end{principlebox}
+
+\section{Denge noktası ve pertürbasyon}
+
+Doğrusal olmayan genel bir sistem:
+
+\begin{equation}
+  \dot{\vect{x}} = \vect{f}(\vect{x},\vect{u})
+\end{equation}
+
+ile tanımlansın. Sabit bir \(\vect{u}_e\) girdisi altında denge noktası \(\vect{x}_e\):
+
+\begin{equation}
+  \vect{f}(\vect{x}_e,\vect{u}_e)=\vect{0}
+\end{equation}
+
+şartını sağlar.
+
+Denge çevresindeki küçük sapma:
+
+\begin{equation}
+  \delta\vect{x}=\vect{x}-\vect{x}_e
+\end{equation}
+
+olarak tanımlanır. Kararlılık, bu sapmanın zaman içinde ne yaptığıyla ilgilenir:
+
+\begin{itemize}
+  \item küçülüyor mu,
+  \item sınırlı mı kalıyor,
+  \item yoksa büyüyor mu?
+\end{itemize}
+
+\begin{definitionbox}{Denge noktası}
+Denge noktası, sistemin sabit giriş altında bulunduğunda durumunun değişmediği çalışma noktasıdır. Kararlılık tek başına ``sistem kararlı mı?'' sorusu değil, ``hangi denge noktası çevresinde ve hangi koşullar altında kararlı?'' sorusudur.
+\end{definitionbox}
+
+\section{Fiziksel enerji üzerinden kararlılık sezgisi}
+
+Kütle--yay--sönümleyici sistemi düşünelim:
+
+\begin{equation}
+  m\ddot{x}+b\dot{x}+kx=0.
+\end{equation}
+
+Toplam mekanik enerji:
+
+\begin{equation}
+  E=\frac{1}{2}m\dot{x}^{2}+\frac{1}{2}kx^{2}
+\end{equation}
+
+olur. Türevi:
+
+\begin{equation}
+  \dot{E}=m\dot{x}\ddot{x}+kx\dot{x}
+  =\dot{x}(m\ddot{x}+kx)
+  =-b\dot{x}^{2}
+\end{equation}
+
+şeklindedir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-energy-stability}
+\caption{Kütle--yay--sönümleyici sisteminde pozitif sönüm enerjiyi azaltırken negatif sönüm enerji ekler.}
+\label{fig:ch04-energy-stability}
+\end{figure}
+
+Buna göre:
+
+\begin{itemize}
+  \item \(b>0\) ise \(\dot{E}\le 0\): enerji azalır ve salınımlar söner,
+  \item \(b=0\) ise \(\dot{E}=0\): enerji korunur ve ideal salınım sürer,
+  \item \(b<0\) ise \(\dot{E}>0\): sistem her çevrimde enerji kazanır ve genlik büyür.
+\end{itemize}
+
+\begin{intuitionbox}{Kararsızlık çoğu zaman enerji hesabıdır}
+Mekanik sistemde negatif sönüm, elektrik devresinde etkin negatif direnç veya kontrol çevriminde yanlış işaret; küçük sapmalara sürekli enerji ekleyebilir. Matematikte sağ yarı düzlem kutbu olarak görülen şey, fiziksel sistemde büyüyen enerji veya bilgi döngüsüdür.
+\end{intuitionbox}

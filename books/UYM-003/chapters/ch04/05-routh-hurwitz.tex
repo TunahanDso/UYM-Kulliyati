@@ -1,0 +1,86 @@
+\section{Routh--Hurwitz kararlılık testi}
+
+Bir karakteristik polinom:
+
+\begin{equation}
+  p(s)=a_n s^n+a_{n-1}s^{n-1}+\cdots+a_1s+a_0
+\end{equation}
+
+verildiğinde bütün kökleri tek tek hesaplamadan sağ yarı düzlemde kaç kök bulunduğu Routh tablosuyla belirlenebilir.
+
+\subsection{Ön koşul: katsayı işaretleri}
+
+Bütün köklerin sol yarı düzlemde olması için gerekli fakat tek başına yeterli olmayan bir koşul, bütün katsayıların aynı işaretli ve sıfırdan farklı olmasıdır.
+
+Örneğin:
+
+\begin{equation}
+  s^3+2s^2-s+4
+\end{equation}
+
+polinomunda işaret değişimi bulunduğu için kararlı olamaz. Fakat bütün katsayıların pozitif olması da otomatik kararlılık garantisi değildir.
+
+\subsection{Routh tablosunun kurulması}
+
+Dördüncü derece örneği için:
+
+\begin{equation}
+  p(s)=a_4s^4+a_3s^3+a_2s^2+a_1s+a_0
+\end{equation}
+
+Routh tablosunun ilk iki satırı katsayılardan kurulur:
+
+\begin{equation}
+\begin{array}{c|ccc}
+  s^4 & a_4 & a_2 & a_0\\
+  s^3 & a_3 & a_1 & 0\\
+  s^2 & b_1 & b_2 & 0\\
+  s^1 & c_1 & 0 & 0\\
+  s^0 & a_0 & 0 & 0
+\end{array}
+\end{equation}
+
+Burada:
+
+\begin{align}
+  b_1 &= \frac{a_3a_2-a_4a_1}{a_3},\\
+  b_2 &= \frac{a_3a_0-a_4\cdot 0}{a_3}=a_0,\\
+  c_1 &= \frac{b_1a_1-a_3b_2}{b_1}.
+\end{align}
+
+\begin{principlebox}{Routh tablosunun kararlılık şartı}
+Karakteristik polinomun bütün köklerinin açık sol yarı düzlemde olması için Routh tablosunun ilk sütunundaki bütün terimler aynı işaretli olmalıdır. İlk sütundaki işaret değişimi sayısı, sağ yarı düzlem kök sayısını verir.
+\end{principlebox}
+
+\subsection{İlk elemanın sıfır olması}
+
+Bir satırın ilk elemanı sıfır fakat satırın tamamı sıfır değilse, hesaplamaya küçük pozitif \(\varepsilon\) yerleştirilerek devam edilir. Sonra \(\varepsilon\to0^+\) sınırıyla işaret davranışı incelenir.
+
+\subsection{Bir satırın tamamen sıfır olması}
+
+Bir satır tamamen sıfırsa, köklerin orijine göre simetrik yerleşimi veya sanal eksen çiftleri söz konusu olabilir. Bir üst satırdan yardımcı polinom kurulur, türevi alınır ve sıfır satır yerine yazılır.
+
+\begin{warningbox}{Özel durumları atlamak}
+Routh tablosunda sıfır ilk eleman veya tamamen sıfır satır, yalnızca sayısal bir aksilik değildir. Kök yapısı hakkında önemli bilgi taşır. Küçük bir sayı koyup sonucu yorumlamadan devam etmek yanlış kararlılık hükmü üretebilir.
+\end{warningbox}
+
+\section{Routh testinin güçlü ve sınırlı yönleri}
+
+Routh testi:
+
+\begin{itemize}
+  \item kökleri hesaplamadan kararlılık verir,
+  \item parametreli polinomlarda kazanç aralığı buldurur,
+  \item sağ yarı düzlem kutup sayısını verir.
+\end{itemize}
+
+Fakat tek başına:
+
+\begin{itemize}
+  \item kutupların tam yerini,
+  \item sönüm oranını,
+  \item kararlılık marjını,
+  \item giriş--çıkış performansını
+\end{itemize}
+
+vermez. Bu nedenle Routh testi mutlak kararlılık aracı, kök yer eğrisi ve frekans yöntemleri ise göreli kararlılık ve tasarım araçlarıdır.

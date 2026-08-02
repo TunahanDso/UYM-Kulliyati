@@ -1,0 +1,88 @@
+\section{Doğrusal sistemlerde kutup testi}
+
+Sürekli zamanlı doğrusal zamanla değişmeyen bir sistemin doğal cevabı, sistem matrisinin özdeğerleri veya transfer fonksiyonunun kutupları tarafından belirlenir.
+
+Bir mod:
+
+\begin{equation}
+  e^{st}=e^{\sigma t}e^{j\omega t}
+\end{equation}
+
+biçimindedir. Burada \(s=\sigma+j\omega\).
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-pole-regions}
+\caption{Sürekli zamanlı sistemlerde kompleks düzlem kutup bölgeleri ve temel zaman davranışları.}
+\label{fig:ch04-pole-regions}
+\end{figure}
+
+\subsection{Sol yarı düzlem}
+
+\(\sigma<0\) ise \(e^{\sigma t}\) küçülür. Bütün kutuplar açık sol yarı düzlemdeyse minimal LTI sistem asimptotik kararlıdır.
+
+\subsection{Sanal eksen}
+
+\(\sigma=0\) ise mod sönmez. Basit sanal eksen kutupları marjinal kararlılık üretebilir. Ancak sanal eksende tekrarlı kutup varsa cevapta \(t e^{j\omega t}\) gibi büyüyen terimler oluşur ve sistem kararsızdır.
+
+\subsection{Sağ yarı düzlem}
+
+\(\sigma>0\) ise mod üstel büyür. Tek bir sağ yarı düzlem kutbu bile iç kararsızlık için yeterlidir.
+
+\begin{warningbox}{Sanal eksen kutbu otomatik olarak güvenli değildir}
+Sanal eksendeki basit kutup ideal modelde sınırlı salınım üretebilir. Gerçek sistemde küçük negatif sönüm, gecikme veya parametre değişimi kutbu sağ yarı düzleme taşıyabilir. Bu nedenle marjinal kararlılık pratik tasarım hedefi değildir.
+\end{warningbox}
+
+\section{BIBO kararlılığı}
+
+BIBO, \emph{bounded input, bounded output} ifadesinin kısaltmasıdır. Sıfır başlangıç koşullarında her sınırlı giriş için çıkış da sınırlı kalıyorsa sistem BIBO kararlıdır.
+
+Bir SISO sistem için:
+
+\begin{equation}
+  y(t)=\int_{0}^{t}h(t-\tau)u(\tau)\,\dd\tau
+\end{equation}
+
+olduğundan, sürekli zamanlı LTI sistemde dürtü cevabı mutlak integrallenebilirse:
+
+\begin{equation}
+  \int_{0}^{\infty}|h(t)|\,\dd t < \infty
+\end{equation}
+
+sistem BIBO kararlıdır.
+
+Rasyonel, proper ve minimal bir transfer fonksiyonunda BIBO kararlılık için bütün kutupların açık sol yarı düzlemde olması gerekir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-bibo-map}
+\caption{BIBO kararlılığın giriş--sistem--çıkış açısından temel anlamı.}
+\label{fig:ch04-bibo-map}
+\end{figure}
+
+\section{İç kararlılık ile BIBO kararlılık aynı mıdır?}
+
+Minimal bir gerçekleştirmede kutup ve özdeğer yapısı aynı temel dinamikleri temsil eder. Fakat minimal olmayan gerçekleştirmelerde giriş--çıkış davranışı bazı iç modları göstermeyebilir.
+
+Bu nedenle:
+
+\begin{itemize}
+  \item \textbf{BIBO kararlılık}: seçilen girişten seçilen çıkışa davranış,
+  \item \textbf{iç kararlılık}: bütün iç durumların davranışı
+\end{itemize}
+
+olarak ayrılmalıdır.
+
+\begin{principlebox}{Transfer fonksiyonu bütün gerçeği göstermeyebilir}
+Kontrol sisteminin güvenliği yalnızca sadeleştirilmiş giriş--çıkış transfer fonksiyonuna bakılarak değerlendirilmemelidir. İç durumlar, iptal edilmiş modlar ve fiziksel enerji depoları ayrıca incelenmelidir.
+\end{principlebox}
+
+\section{Ayrık zaman için kısa ön izleme}
+
+Ayrık zamanlı sistemlerde doğal mod \(z^k\) biçimindedir. Kararlılık bölgesi artık sol yarı düzlem değil, birim çemberin içidir:
+
+\begin{equation}
+  |z_i|<1.
+\end{equation}
+
+Birim çember üzerindeki basit kutuplar marjinal; dışındaki kutuplar kararsız davranış üretir. Ayrıntılı ayrık zaman tasarımı ilerleyen bölümlerde ele alınacaktır.

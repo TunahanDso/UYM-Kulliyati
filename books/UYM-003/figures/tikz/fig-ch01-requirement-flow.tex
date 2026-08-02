@@ -1,13 +1,16 @@
 \begin{tikzpicture}[
-  node distance=8mm and 9mm,
-  stage/.style={draw=UYMBlue,rounded corners=1.5mm,minimum width=3.1cm,minimum height=1.15cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
-  decision/.style={draw=UYMAmber,rounded corners=1.5mm,minimum width=3.1cm,minimum height=1.15cm,align=center,fill=yellow!8,font=\small\sffamily},
-  verify/.style={draw=UYMGreen,rounded corners=1.5mm,minimum width=3.1cm,minimum height=1.15cm,align=center,fill=green!6,font=\small\sffamily},
+  node distance=10mm and 10mm,
+  stage/.style={draw=UYMBlue,rounded corners=1.6mm,minimum width=3.35cm,minimum height=1.2cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  decision/.style={draw=UYMAmber,rounded corners=1.6mm,minimum width=3.35cm,minimum height=1.2cm,align=center,fill=yellow!8,font=\small\sffamily},
+  verify/.style={draw=UYMGreen,rounded corners=1.6mm,minimum width=3.35cm,minimum height=1.2cm,align=center,fill=green!6,font=\small\sffamily},
   arrow/.style={-{Latex[length=2.5mm]},line width=0.9pt},
-  feedback/.style={-{Latex[length=2.5mm]},line width=0.8pt,dashed,UYMRed}
+  feedback/.style={-{Latex[length=2.3mm]},line width=0.8pt,dashed,UYMRed},
+  fbtext/.style={font=\scriptsize\sffamily,text=UYMRed,fill=white,inner sep=1pt,align=center}
 ]
-\node[stage] (need) {Fiziksel ihtiyaç\\``hızlı ve hassas olsun''};
-\node[stage,right=of need] (metric) {Ölçülebilir hedef\\\(t_s,M_p,e_{ss},u_{\max}\)};
+\path[use as bounding box] (-0.4,-4.8) rectangle (11.9,1.1);
+
+\node[stage] (need) at (0,0) {Fiziksel ihtiyaç\\``hızlı ve hassas olsun''};
+\node[stage,right=of need] (metric) {Ölçülebilir hedef\\\(t_s,\,M_p,\,e_{ss},\,u_{\max}\)};
 \node[stage,right=of metric] (boundary) {Sistem ve kontrol\\sınırı};
 \node[stage,below=of boundary] (model) {Model sadakati ve\\belirsizlikler};
 \node[decision,left=of model] (architecture) {Kontrol mimarisi\\ve örnekleme};
@@ -20,6 +23,14 @@
 \draw[arrow] (model)--(architecture);
 \draw[arrow] (architecture)--(verify);
 \draw[arrow] (verify)--(release);
-\draw[feedback] (verify.north) to[bend left=25] node[above,font=\scriptsize,align=center]{başarısızsa model veya\\gereksinim revizyonu} (model.north);
-\draw[feedback] (release.east) -| ++(1.2,-0.4) |- node[pos=0.25,right,font=\scriptsize,align=center]{saha verisi} (need.south);
+
+% feedbacks routed around the outside to avoid overlaps
+\draw[feedback] (verify.north) |- ++(0,0.6) -| (metric.south);
+\node[fbtext] at (3.95,0.78) {başarısızsa\\gereksinim revizyonu};
+
+\draw[feedback] (verify.east) -- ++(0.7,0) |- (model.west);
+\node[fbtext] at (7.3,-0.8) {başarısızsa\\model güncellemesi};
+
+\draw[feedback] (release.east) -- ++(1.0,0) |- (architecture.south);
+\node[fbtext] at (7.6,-3.05) {saha verisi ve\\yeniden ayar};
 \end{tikzpicture}

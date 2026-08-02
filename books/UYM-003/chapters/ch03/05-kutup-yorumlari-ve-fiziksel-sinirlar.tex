@@ -1,0 +1,83 @@
+\section{Kutup konumu ile görülen davranış arasındaki bağ}
+
+Mühendis için kutup diyagramı soyut matematik değil, zaman cevabının kısa özetidir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch03-pole-map}
+\caption{Kompleks \(s\)-düzlemindeki kutup konumlarının cevap hızı ve salınım karakteriyle ilişkisi.}
+\label{fig:ch03-pole-map}
+\end{figure}
+
+\subsection{Gerçek kısım: sönüm hızı}
+
+Kutup ne kadar sola giderse geçici rejim o kadar hızlı söner. Bu nedenle yaklaşık olarak:
+
+\begin{equation}
+  t_s \propto \frac{1}{|\Re\{s\}|}
+\end{equation}
+
+ilişkisi düşünülebilir.
+
+\subsection{Sanal kısım: osilasyon eğilimi}
+
+Sanal kısım arttıkça salınım frekansı yükselir. Fakat yalnızca sanal kısma bakmak yeterli değildir; aynı frekansta iki sistem, farklı gerçek kısımlar yüzünden çok farklı aşım davranışı gösterebilir.
+
+\subsection{Sabit sönüm oranı ışınları}
+
+Kompleks düzlemde orijinden sola doğru giden sabit açı ışınları yaklaşık sabit sönüm oranına karşılık gelir. Bu özellik, kutup yerleştirme ve kök yer eğrisi tasarımında çok önemlidir.
+
+\begin{dimensionbox}{Kutup bölgesinden tasarım düşüncesi}
+``Aşım \(\le 10\%\) ve yerleşme süresi \(\le \SI{0.2}{\second}\)'' gibi bir şart, yalnızca zaman grafiği talebi değildir. Aynı zamanda kompleks düzlemde kutupların girmesi gereken bir bölge tanımlar. Tasarımcı daha sonra kontrolcüyü, kutupları bu bölgeye taşıyacak şekilde kurar.
+\end{dimensionbox}
+
+\section{Performans hedefleri ile fiziksel sınırlar birlikte okunmalıdır}
+
+Daha hızlı kutup istemek çoğu zaman şu bedelleri beraberinde getirir:
+
+\begin{itemize}
+  \item daha yüksek akım veya tork,
+  \item daha fazla güç elektroniği zorlanması,
+  \item daha yüksek örnekleme gereksinimi,
+  \item esnek modların uyarılması,
+  \item gürültünün büyümesi.
+\end{itemize}
+
+Bu nedenle tasarım ölçütleri yalnızca çıkış üzerinden değil, aktüatör ve donanım üzerinden de izlenmelidir.
+
+\begin{table}[H]
+\centering
+\caption{Hızlı görünen tasarım değişikliklerinin tipik fiziksel etkileri.}
+\label{tab:ch03-physical-costs}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm} X X}
+\toprule
+Tasarım niyeti & Olası yarar & Olası bedel \\
+\midrule
+Kazancı artırmak & Yükselme süresini azaltabilir & Aşım, gürültü ve doygunluk artabilir \\
+İntegral etki eklemek & Kararlı hâl hatasını küçültür & Yavaşlama ve taşma oluşturabilir \\
+Çok yüksek bant genişliği & Hızlı takip ve bozucu bastırma & Model hatası ve esnek mod riski \\
+Düşük sönüm & Kısa ilk cevap & Büyük aşım, mekanik stres \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{wrongmodelbox}{Hızlıysa mutlaka iyidir}
+Kontrol tasarımında daha kısa yükselme süresi otomatik olarak daha iyi sistem anlamına gelmez. Eğer bu hız büyük aşım, akım sınırı ihlali veya rezonans uyarımı pahasına elde ediliyorsa, görünen iyileşme sistem düzeyinde gerçekte bozulmadır.
+\end{wrongmodelbox}
+
+\section{Baskın kutup yaklaşımı ne zaman güvenilir?}
+
+Yüksek mertebeli kapalı çevrimlerde baskın ikinci derece yaklaşımın geçerli olabilmesi için diğer kutupların baskın kutuplardan belirgin biçimde daha solda olması beklenir. Pratikte:
+
+\begin{itemize}
+  \item esnek modlar yakınsa,
+  \item gecikme varsa,
+  \item sıfırlar baskın davranışı güçlü biçimde değiştiriyorsa,
+  \item doygunluk veya sürtünme devreye giriyorsa
+\end{itemize}
+
+salt ikinci derece yorum yetersiz kalabilir.
+
+\begin{validitybox}{Baskın ikinci derece yaklaşımı}
+Eğer iki kompleks kutup cevabın ana yapısını belirliyor ve kalan kutuplar daha hızlı sönüyorsa, zaman alanı performans ölçütlerini ikinci derece formüllerle yorumlamak yararlıdır. Ancak bu bir doğrulama sonucu olmalı, otomatik varsayım olmamalıdır.
+\end{validitybox}

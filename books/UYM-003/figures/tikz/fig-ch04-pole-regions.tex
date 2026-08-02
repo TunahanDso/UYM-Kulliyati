@@ -1,0 +1,29 @@
+\begin{tikzpicture}[font=\small\sffamily]
+\path[use as bounding box] (-5.5,-3.2) rectangle (5.5,3.45);
+\fill[UYMGreen!8] (-5.2,-3.0) rectangle (0,3.0);
+\fill[UYMRed!7] (0,-3.0) rectangle (5.2,3.0);
+\draw[->,UYMGray,line width=0.9pt] (-5.2,0)--(5.2,0) node[right] {\(\Re\{s\}\)};
+\draw[->,UYMGray,line width=0.9pt] (0,-3.0)--(0,3.15) node[above] {\(\Im\{s\}\)};
+
+\node[UYMGreen!45!black,font=\bfseries\sffamily] at (-3.4,2.6) {Asimptotik kararlı bölge};
+\node[UYMRed!75!black,font=\bfseries\sffamily] at (3.3,2.6) {Kararsız bölge};
+\node[rotate=90,UYMAmber!80!black,font=\bfseries\sffamily,fill=white,inner sep=1pt] at (0,1.4) {kararlılık sınırı};
+
+\foreach \p in {(-3.4,0),(-2.3,1.6),(-2.3,-1.6)}{
+  \draw[UYMGreen!60!black,line width=1.5pt] \p ++(-0.12,-0.12)--++(0.24,0.24);
+  \draw[UYMGreen!60!black,line width=1.5pt] \p ++(-0.12,0.12)--++(0.24,-0.24);
+}
+\foreach \p in {(2.3,1.5),(2.3,-1.5)}{
+  \draw[UYMRed,line width=1.5pt] \p ++(-0.12,-0.12)--++(0.24,0.24);
+  \draw[UYMRed,line width=1.5pt] \p ++(-0.12,0.12)--++(0.24,-0.24);
+}
+\foreach \p in {(0,2.0),(0,-2.0)}{
+  \draw[UYMAmber!90!black,line width=1.5pt] \p ++(-0.12,-0.12)--++(0.24,0.24);
+  \draw[UYMAmber!90!black,line width=1.5pt] \p ++(-0.12,0.12)--++(0.24,-0.24);
+}
+
+\node[align=center,text=UYMGreen!50!black] at (-3.2,-2.35) {\(e^{\sigma t}\) söner\\\(\sigma<0\)};
+\node[align=center,text=UYMRed!75!black] at (3.2,-2.35) {\(e^{\sigma t}\) büyür\\\(\sigma>0\)};
+\node[align=center,fill=white,inner sep=2pt] at (0.95,0.55) {basit sanal kutup:\\sönmeyen salınım};
+\draw[->,UYMGray] (0.65,0.28)--(0.05,1.92);
+\end{tikzpicture}

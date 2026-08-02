@@ -1,0 +1,81 @@
+\section{Birinci derece sistemler}
+
+Birinci derece sistemler, tek baskın enerji depolama elemanı veya tek baskın zaman sabiti bulunan süreçlerin ilk modeli olarak çok önemlidir. Tipik standart biçim:
+
+\begin{equation}
+  G(s)=\frac{K}{\tau s+1}
+  \label{eq:ch03-first-order-standard}
+\end{equation}
+
+şeklindedir.
+
+Burada:
+
+\begin{itemize}
+  \item \(K\): statik kazanç,
+  \item \(\tau\): zaman sabiti
+\end{itemize}
+
+olup, \(\tau\) sistemin ne kadar hızlı olduğunu belirleyen temel büyüklüktür.
+
+\subsection{Birim basamak cevabı}
+
+Birim basamak girdisi için çıkış:
+
+\begin{equation}
+  y(t)=K\left(1-e^{-t/\tau}\right)u(t)
+  \label{eq:ch03-first-order-step}
+\end{equation}
+
+olur.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch03-first-order-family}
+\caption{Birinci derece basamak cevabında zaman sabiti kavramı. \(t=\tau\) anında cevap son değerin yaklaşık \(63{,}2\%\)'sine ulaşır.}
+\label{fig:ch03-first-order-family}
+\end{figure}
+
+\subsection{Zaman sabitinin fiziksel yorumu}
+
+\(\tau\) küçüldükçe cevap hızlanır. \(\tau\) büyüdükçe sistem daha tembel davranır. Bu nedenle zaman sabiti çoğu fiziksel sistemde enerji depolama ile sönüm veya iletim kabiliyetinin oranını temsil eder.
+
+Örnekler:
+
+\begin{itemize}
+  \item bir \(RC\) devresinde: \(\tau=RC\),
+  \item viskoz sürtünmeli tek kütlede: \(\tau=m/b\),
+  \item topaklanmış termal modelde: \(\tau=R_{th}C_{th}\).
+\end{itemize}
+
+\begin{definitionbox}{Zaman sabiti}
+Birinci derece sistemde zaman sabiti, basamak cevabının son değerin \(1-e^{-1}\approx 0{,}632\)'sine ulaştığı andır. Aynı zamanda doğal geçici bileşenin \(e^{-1}\) oranına düştüğü karakteristik zaman ölçeğidir.
+\end{definitionbox}
+
+\subsection{Pratik yaklaşık bağıntılar}
+
+Birinci derece sistem için sık kullanılan yaklaşık ifadeler:
+
+\begin{align}
+  t_r &\approx 2.2\tau \qquad (10\%-90\%) \\
+  t_s &\approx 4\tau \qquad (\pm 2\%\ \text{bandı})
+\end{align}
+
+şeklindedir.
+
+Bu basit ilişkiler çok değerlidir; çünkü tasarımcıya ayrıntılı simülasyon yapmadan önce ilk ölçek duygusunu verir.
+
+\subsection{Birinci derece sistem ne zaman yetersizdir?}
+
+Aşağıdaki belirtiler görüldüğünde yalnızca birinci derece model yeterli olmayabilir:
+
+\begin{itemize}
+  \item aşım veya salınım gözleniyorsa,
+  \item iki ayrı zaman ölçeği görünüyorsa,
+  \item gecikme belirginse,
+  \item esnek mod veya rezonans etkisi varsa.
+\end{itemize}
+
+\begin{validitybox}{Birinci derece yaklaşım}
+Bir sistemin baskın tek kutbu varsa ve diğer kutuplar çok daha solda kalıyorsa, birinci derece yaklaşım geçerli olabilir. Ancak ikinci veya daha yüksek dinamikler gözlenen cevapta belirgin iz bırakıyorsa bu yaklaşım tasarım kararlarını yanıltabilir.
+\end{validitybox}

@@ -1,36 +1,48 @@
 \begin{tikzpicture}[
   mech/.style={draw=UYMBlue,rounded corners=1.2mm,minimum height=1.2cm,align=center,fill=UYMLightBlue},
-  sensor/.style={draw=UYMGreen,rounded corners=1.2mm,minimum height=0.85cm,align=center,fill=green!6},
-  force/.style={-{Latex[length=3mm]},line width=1.2pt},
+  sensor/.style={draw=UYMGreen,rounded corners=1.2mm,minimum height=0.9cm,align=center,fill=green!6},
+  logic/.style={draw=UYMAmber,rounded corners=1.2mm,minimum width=3.0cm,minimum height=1.0cm,align=center,fill=yellow!8},
+  force/.style={-{Latex[length=3mm]},line width=1.15pt},
   signal/.style={-{Latex[length=2.3mm]},line width=0.8pt,dashed,UYMGreen},
-  label/.style={font=\small\sffamily,align=center}
+  cmd/.style={-{Latex[length=2.3mm]},line width=0.8pt,dashed,UYMAmber},
+  label/.style={font=\small\sffamily,align=center},
+  note/.style={draw=UYMGray!80,rounded corners=1mm,fill=white,align=left,font=\small}
 ]
 
-\draw[line width=1.0pt,UYMGray] (-0.5,0)--(13.2,0);
-\foreach \x in {0,0.6,...,12.6}{\draw[UYMGray!50] (\x,-0.15)--++(0.25,-0.25);}
+\path[use as bounding box] (-0.8,-1.0) rectangle (13.7,5.8);
 
-\node[mech,minimum width=2.2cm] (motor) at (1.2,1.4) {Servo motor\\\(\tau_m,\omega_m\)};
-\node[mech,minimum width=2.4cm] (screw) at (4.4,1.4) {Kaplin +\\bilyalı vida};
-\node[mech,minimum width=3.0cm,minimum height=1.5cm] (table) at (8.5,1.4) {Hareketli tabla\\\(m,\;x,\;v\)};
+\draw[line width=1.0pt,UYMGray] (-0.4,0)--(13.0,0);
+\foreach \x in {-0.1,0.5,...,12.4}{\draw[UYMGray!50] (\x,-0.15)--++(0.24,-0.24);}
+
+\node[mech,minimum width=2.1cm] (motor) at (1.5,1.5) {Servo motor\\\(\tau_m,\omega_m\)};
+\node[mech,minimum width=2.5cm] (screw) at (4.5,1.5) {Kaplin +\\bilyalı vida};
+\node[mech,minimum width=3.0cm,minimum height=1.45cm] (table) at (8.3,1.5) {Hareketli tabla\\\(m,\;x,\;v\)};
 \draw[line width=2pt,UYMBlue] (motor.east)--(screw.west);
 \draw[line width=2pt,UYMBlue] (screw.east)--(table.west);
 
-\draw[force,UYMGreen] (table.east)--++(2.2,0) node[above,label]{aktüatör kuvveti\\\(F_a>0\)};
-\draw[force,UYMRed] (table.west)--++(-1.7,0) node[above,label]{sürtünme\\\(-F_f\)};
-\draw[force,UYMRed] (table.north)--++(0,1.5) node[above,label]{işlem bozucusu\\\(F_d\)};
-\draw[force,UYMBlue] (7.0,-0.7)--++(3.0,0) node[right,label]{pozitif konum yönü \(+x\)};
+\draw[force,UYMGreen!70!black] (table.east)--++(2.2,0)
+  node[above,label,pos=0.78]{aktüatör kuvveti\\\(F_a>0\)};
+\draw[force,UYMRed!80!black] (table.west)--++(-1.75,0)
+  node[above,label,pos=0.52]{sürtünme\\\(-F_f\)};
+\draw[force,UYMRed!80!black] (table.north)--++(0,1.25)
+  node[above right=-1mm and -2mm,label]{işlem bozucusu\\\(F_d\)};
+\draw[force,UYMBlue] (6.9,-0.55)--++(2.9,0)
+  node[right,label]{pozitif konum yönü \(+x\)};
 
-\node[sensor,minimum width=2.3cm] (encm) at (1.2,3.4) {Motor enkoderi\\\(\theta_m\)};
-\node[sensor,minimum width=2.3cm] (encl) at (8.5,3.8) {Yük cetveli\\\(x_m\)};
+\node[sensor,minimum width=2.5cm] (encm) at (1.5,3.7) {Motor enkoderi\\\(\theta_m\)};
+\node[sensor,minimum width=2.3cm] (encl) at (8.3,3.95) {Yük cetveli\\\(x_m\)};
 \draw[signal] (motor.north)--(encm.south);
 \draw[signal] (table.north)--(encl.south);
 
-\node[draw=UYMAmber,fill=yellow!8,rounded corners=1.2mm,minimum width=3.0cm,minimum height=1.0cm,align=center] (ctrl) at (4.8,5.1) {Sayısal kontrolcü\\\(u=\controller(r,y_m)\)};
-\draw[signal] (encm.east)-|(ctrl.south west);
-\draw[signal] (encl.west)-|(ctrl.south east);
-\draw[signal,UYMAmber] (ctrl.west)-|(motor.north west);
+\node[logic] (ctrl) at (5.0,5.0) {Sayısal kontrolcü\\\(u=\controller(r,y_m)\)};
+\draw[signal] (encm.east)-| ([xshift=-8mm]ctrl.south);
+\draw[signal] (encl.west)-| ([xshift=8mm]ctrl.south);
+\draw[cmd] ([xshift=-8mm]ctrl.south) |- ([xshift=-8mm]motor.north) -- (motor.north);
 
-\node[draw=UYMGray,rounded corners=1mm,fill=white,align=left,font=\small] at (11.6,4.7) {\textbf{Fiziksel denge}\\[1mm]
+\node[note] (balance) at (12.0,4.65) {\textbf{Fiziksel denge}\\[0.5mm]
 \(m\dot v=F_a+F_d-F_f\)\\
 \(F_f\approx bv+F_c\operatorname{sgn}(v)\)};
+
+\node[font=\scriptsize\sffamily,text=UYMGreen] at (10.8,3.25) {ölçüm yolu};
+\node[font=\scriptsize\sffamily,text=UYMAmber] at (2.55,4.45) {komut yolu};
 \end{tikzpicture}

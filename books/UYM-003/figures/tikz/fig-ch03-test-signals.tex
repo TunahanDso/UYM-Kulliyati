@@ -1,0 +1,33 @@
+\begin{tikzpicture}[font=\small\sffamily]
+\path[use as bounding box] (-0.2,-0.2) rectangle (13.4,4.5);
+
+% Panel 1: step
+\begin{scope}[shift={(0,0)}]
+  \draw[UYMGray,->] (0,0)--(3.6,0) node[right] {$t$};
+  \draw[UYMGray,->] (0,0)--(0,3.1) node[above] {$r(t)$};
+  \draw[UYMBlue,line width=1.1pt] (0,0)--(1.0,0)--(1.0,2.2)--(3.2,2.2);
+  \node[align=center,font=\bfseries\sffamily] at (1.7,3.7) {Birim basamak};
+  \node at (1.55,-0.38) {$t_0$};
+  \node at (-0.28,2.2) {$1$};
+  \draw[dashed,UYMGray] (1.0,0)--(1.0,2.2);
+\end{scope}
+
+% Panel 2: ramp
+\begin{scope}[shift={(4.5,0)}]
+  \draw[UYMGray,->] (0,0)--(3.6,0) node[right] {$t$};
+  \draw[UYMGray,->] (0,0)--(0,3.1) node[above] {$r(t)$};
+  \draw[UYMGreen!70!black,line width=1.1pt] (0,0)--(3.0,2.35);
+  \node[align=center,font=\bfseries\sffamily] at (1.7,3.7) {Rampa};
+  \node at (2.55,2.0) {$\alpha t$};
+\end{scope}
+
+% Panel 3: sinusoid
+\begin{scope}[shift={(9.0,0)}]
+  \draw[UYMGray,->] (0,0)--(3.8,0) node[right] {$t$};
+  \draw[UYMGray,->] (0,-1.2)--(0,1.9) node[above] {$r(t)$};
+  \draw[UYMAmber,line width=1.1pt,samples=80,smooth,domain=0:3.2]
+    plot(\x,{0.95*sin(deg(2.7*\x))});
+  \node[align=center,font=\bfseries\sffamily] at (1.7,3.7) {Sinüsoid};
+  \node at (2.25,1.25) {$A\sin\omega t$};
+\end{scope}
+\end{tikzpicture}

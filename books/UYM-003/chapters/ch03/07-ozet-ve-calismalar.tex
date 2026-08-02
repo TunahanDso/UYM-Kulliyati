@@ -1,0 +1,44 @@
+\section{Özet}
+
+Bu bölümde:
+
+\begin{itemize}
+  \item dinamik cevabın zaman alanında nasıl okunduğu,
+  \item basamak, rampa ve sinüsoid gibi standart test girdilerinin rolü,
+  \item yükselme süresi, aşım, yerleşme süresi ve kararlı hâl hatası gibi temel ölçütler,
+  \item birinci derece sistemlerin zaman sabiti merkezli yorumu,
+  \item baskın ikinci derece sistemlerde \(\zeta\) ve \(\omega_n\) ile cevap şekli arasındaki ilişki,
+  \item kutup konumu ile görülen cevap arasındaki temel bağ,
+  \item performans hedeflerinden yaklaşık kutup bölgesi çıkarmanın mantığı
+\end{itemize}
+
+kurulmuştur.
+
+\begin{uymbox}
+Bu bölümün pratik çıktısı şudur: artık ``hızlı'', ``aşırı salınmasın'' ve ``kısa sürede otursun'' gibi ifadeleri \(t_r\), \(M_p\), \(t_s\), \(e_{ss}\), \(\zeta\) ve \(\omega_n\) diliyle yazabiliyoruz. Bu, gerçek kontrol tasarımının başlangıç çizgisidir.
+\end{uymbox}
+
+\section{Kısa kontrol listesi}
+
+Bir sistemin zaman cevabını değerlendirirken şu sırayı kullanmak yararlıdır:
+
+\begin{enumerate}
+  \item Giriş tipi nedir: basamak, rampa, bozucu mu?
+  \item Geçici rejim hangi ölçütlerle kabul edilecek?
+  \item Kararlı hâl hatası şartı var mı?
+  \item Yaklaşık baskın dinamik birinci derece mi, ikinci derece mi?
+  \item Hedef performansın fiziksel maliyeti nedir?
+  \item Formüllerle bulunan hedefler simülasyon ve deneyle doğrulandı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+
+\begin{enumerate}
+  \item \(G(s)=\dfrac{1}{0.08s+1}\) için birim basamak cevabında yaklaşık \(t_r\) ve \(t_s\) değerlerini hesaplayın.
+  \item \(M_p=5\%\) olan baskın ikinci derece bir sistem için yaklaşık sönüm oranını bulun.
+  \item \(\zeta=0.7\) ve \(\omega_n=25\ \si{rad\per\second}\) için yaklaşık \(t_s\) değerini hesaplayın.
+  \item ``\(t_s < \SI{0.12}{\second}\), \(M_p < 15\%\)'' şartını sağlayan baskın kutupların yaklaşık bölgesini tarif edin.
+  \item Aynı çıkış performansını veren iki tasarımın neden farklı akım ve enerji taleplerine sahip olabileceğini tartışın.
+\end{enumerate}
+
+\chapterbibliography

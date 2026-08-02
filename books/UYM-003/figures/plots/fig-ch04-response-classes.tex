@@ -1,0 +1,27 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth,
+  height=6.5cm,
+  xmin=0,xmax=8,
+  ymin=-1.7,ymax=2.2,
+  xlabel={Zaman, \(t\)},
+  ylabel={Sapma, \(\delta x(t)\)},
+  grid=both,
+  major grid style={UYMGray!25},
+  minor grid style={UYMGray!10},
+  legend style={at={(0.98,0.97)},anchor=north east,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},
+  label style={font=\small\sffamily}
+]
+\addplot[UYMGreen!65!black,line width=1.25pt,samples=220,domain=0:8]
+  {exp(-0.45*x)*cos(deg(2.4*x))};
+\addlegendentry{Asimptotik kararlı}
+\addplot[UYMAmber,line width=1.25pt,samples=220,domain=0:8]
+  {0.85*cos(deg(2.4*x))};
+\addlegendentry{Marjinal kararlı}
+\addplot[UYMRed,line width=1.25pt,samples=220,domain=0:8]
+  {0.18*exp(0.28*x)*cos(deg(2.4*x))};
+\addlegendentry{Kararsız}
+\addplot[dashed,UYMGray] coordinates {(0,0) (8,0)};
+\end{axis}
+\end{tikzpicture}

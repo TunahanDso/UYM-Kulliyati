@@ -1,0 +1,19 @@
+\begin{tikzpicture}[font=\small\sffamily]
+\path[use as bounding box] (-5.4,-3.0) rectangle (5.4,3.2);
+\fill[UYMGreen!7] (-5.1,-2.8) rectangle (0,2.8);
+\fill[UYMRed!6] (0,-2.8) rectangle (5.1,2.8);
+\draw[->,UYMGray] (-5.1,0)--(5.1,0) node[right] {\(\Re\{s\}\)};
+\draw[->,UYMGray] (0,-2.8)--(0,2.95) node[above] {\(\Im\{s\}\)};
+
+\draw[UYMBlue,line width=1.2pt,-{Latex[length=2.6mm]}] (-3.6,2.25) .. controls (-2.2,2.15) and (-0.9,2.05) .. (0.8,2.0);
+\draw[UYMBlue,line width=1.2pt,-{Latex[length=2.6mm]}] (-3.6,-2.25) .. controls (-2.2,-2.15) and (-0.9,-2.05) .. (0.8,-2.0);
+
+\foreach \p in {(-3.5,2.24),(-1.8,2.1),(0,2.02),(0.65,2.0),(-3.5,-2.24),(-1.8,-2.1),(0,-2.02),(0.65,-2.0)}{
+  \fill[UYMBlue] \p circle (1.5pt);
+}
+\node[align=center,text=UYMGreen!50!black] at (-3.2,1.0) {\(0<K<20\)\\kararlı};
+\node[align=center,text=UYMAmber!90!black,fill=white,inner sep=1pt] at (0,1.2) {\(K=20\)\\sınır};
+\node[align=center,text=UYMRed!75!black] at (3.0,1.0) {\(K>20\)\\kararsız};
+\node[fill=white,inner sep=1pt] at (-1.55,2.55) {kazanç artışı};
+\draw[dashed,UYMAmber!80!black] (0,-2.45)--(0,2.45);
+\end{tikzpicture}

@@ -1,0 +1,117 @@
+\section{Çözülmüş örnek: Kazanç için kararlılık aralığı}
+
+Bir birlik geri beslemeli sistemin karakteristik polinomu:
+
+\begin{equation}
+  p(s)=s^3+4s^2+5s+K
+  \label{eq:ch04-example-characteristic}
+\end{equation}
+
+olsun. \(K\) kazancının hangi aralıkta sistemi kararlı yaptığı aransın.
+
+\begin{workedexamplebox}{Üçüncü derece polinom için Routh tablosu}
+Routh tablosu:
+
+\begin{equation}
+\begin{array}{c|cc}
+  s^3 & 1 & 5\\
+  s^2 & 4 & K\\
+  s^1 & \dfrac{4\cdot5-1\cdot K}{4} & 0\\
+  s^0 & K & 0
+\end{array}
+\end{equation}
+
+şeklindedir.
+
+İlk sütun:
+
+\begin{equation}
+  1,\qquad 4,\qquad \frac{20-K}{4},\qquad K
+\end{equation}
+
+olur. Bütün terimlerin pozitif olması için:
+
+\begin{align}
+  K &>0,\\
+  20-K &>0
+\end{align}
+
+şartları gerekir. Dolayısıyla kararlılık aralığı:
+
+\begin{equation}
+  \boxed{0<K<20}
+\end{equation}
+
+olarak bulunur.
+
+\textbf{Sınır yorumu:}
+
+\begin{itemize}
+  \item \(K=0\) olduğunda orijinde bir kutup vardır,
+  \item \(K=20\) olduğunda \(s^1\) satırı sıfır olur ve sistem sanal eksen kutuplarına gelir,
+  \item \(K>20\) olduğunda ilk sütunda işaret değişimi oluşur ve iki kutup sağ yarı düzleme geçer.
+\end{itemize}
+\end{workedexamplebox}
+
+\section{Kararlılık sınırında salınım frekansı}
+
+\(K=20\) için yardımcı polinom \(s^2\) satırından:
+
+\begin{equation}
+  A(s)=4s^2+20
+\end{equation}
+
+şeklinde kurulur. Buradan:
+
+\begin{equation}
+  s^2+5=0
+  \quad\Rightarrow\quad
+  s=\pm j\sqrt{5}
+\end{equation}
+
+elde edilir. Kararlılık sınırındaki salınım frekansı:
+
+\begin{equation}
+  \omega_{\mathrm{osc}}=\sqrt{5}\ \si{rad\per\second}
+\end{equation}
+
+olur.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-gain-crossing}
+\caption{Kazanç arttıkça baskın kutup çiftinin sanal eksene yaklaşması ve kararlılık sınırını geçmesi.}
+\label{fig:ch04-gain-crossing}
+\end{figure}
+
+\section{Mutlak kararlılık yeterli değildir}
+
+Örnekte \(0<K<20\) aralığındaki bütün değerler matematiksel olarak kararlıdır. Fakat \(K=19.9\), kararlılık sınırına çok yakındır. Küçük gecikme, model hatası veya örnekleme etkisi sistemi kararsız yapabilir.
+
+Bu yüzden gerçek tasarımda:
+
+\begin{itemize}
+  \item kutupların sanal eksene uzaklığı,
+  \item sönüm oranı,
+  \item kazanç ve faz marjları,
+  \item parametre belirsizliği
+\end{itemize}
+
+birlikte incelenir.
+
+\begin{uymbox}
+Routh tablosu ``hangi kazançlar kararlı?'' sorusunu yanıtlar. ``Hangi kazanç iyi performans ve yeterli güvenlik marjı verir?'' sorusu için kök yer eğrisi, Bode, Nyquist ve duyarlılık yöntemleri gerekir.
+\end{uymbox}
+
+\section{Kararlılık testi için mühendislik akışı}
+
+Bir kapalı çevrim değerlendirilirken aşağıdaki sıra kullanılabilir:
+
+\begin{enumerate}
+  \item Karakteristik denklem doğru sistem sınırından çıkarılır.
+  \item İşaretler, birimler ve geri besleme yönü kontrol edilir.
+  \item Kutup testi veya Routh tablosuyla mutlak kararlılık incelenir.
+  \item Gizli mod ve kutup--sıfır iptali riski kontrol edilir.
+  \item Göreli kararlılık ve marjlar değerlendirilir.
+  \item Doygunluk, gecikme ve model belirsizliğiyle yeniden doğrulanır.
+\end{enumerate}

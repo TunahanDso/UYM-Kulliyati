@@ -1,0 +1,21 @@
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1.2mm,minimum width=2.6cm,minimum height=1.05cm,align=center},
+  state/.style={draw=UYMRed,fill=red!4,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.1cm,align=center},
+  safe/.style={draw=UYMGreen,fill=green!5,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.1cm,align=center},
+  arrow/.style={-{Latex[length=2.5mm]},line width=0.95pt},
+  looptext/.style={font=\small\sffamily,text=UYMRed,fill=white,inner sep=1.5pt,align=center}
+]
+\path[use as bounding box] (-0.4,-2.7) rectangle (13.2,3.2);
+\node[block] (u) at (1.1,0.7) {Giriş\\\(u\)};
+\node[block] (plant) at (4.6,0.7) {Fiziksel gerçekleştirme\\\(\matr A,\matr B,\matr C\)};
+\node[safe] (y) at (8.5,1.65) {Görünen çıkış\\\(y(t)\) sınırlı};
+\node[state] (x) at (8.5,-0.55) {Gizli iç durum\\\(x_u(t)\sim e^{+t}\)};
+\node[block] (tf) at (11.7,1.65) {Sade transfer\\\(1/(s+2)\)};
+\draw[arrow] (u)--(plant);
+\draw[arrow,UYMGreen!70!black] (plant.east)--(y.west);
+\draw[arrow,UYMRed] (plant.east)--(x.west);
+\draw[arrow] (y)--(tf);
+\draw[dashed,UYMRed,->] (x.south) -- ++(0,-0.85) -| (plant.south);
+\node[looptext] at (6.45,-1.82) {başlangıç koşulu veya model hatası\\gizli modu yeniden uyarır};
+\node[draw=UYMAmber,fill=yellow!7,rounded corners=1mm,align=center,font=\small\sffamily] at (11.5,-0.65) {Cebirsel iptal\\iç enerjiyi yok etmez};
+\end{tikzpicture}

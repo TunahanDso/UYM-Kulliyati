@@ -4,19 +4,19 @@ chapters:
   - number: 01
     title: "Kontrol Problemini Kurmak"
     part: 1
-    status: drafting
+    status: done
   - number: 02
     title: "Kapalı Çevrim Mimarisi ve Sinyal Akışı"
     part: 1
-    status: planned
+    status: done
   - number: 03
     title: "Dinamik Cevap, Performans ve Tasarım Ölçütleri"
     part: 1
-    status: planned
+    status: done
   - number: 04
     title: "Kararlılık Kavramı ve Temel Testler"
     part: 1
-    status: planned
+    status: done
   - number: 05
     title: "PID Denetimi ve Gerçek Uygulama"
     part: 2

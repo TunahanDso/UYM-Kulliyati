@@ -1,0 +1,19 @@
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1.2mm,minimum width=3.0cm,minimum height=1.15cm,align=center},
+  bound/.style={draw=UYMGreen,fill=green!5,rounded corners=1.2mm,minimum width=2.8cm,minimum height=1.1cm,align=center},
+  bad/.style={draw=UYMRed,fill=red!4,rounded corners=1.2mm,minimum width=2.8cm,minimum height=1.1cm,align=center},
+  arrow/.style={-{Latex[length=2.6mm]},line width=1pt},
+  edgeLabel/.style={font=\small\sffamily,fill=white,inner sep=1.5pt}
+]
+\path[use as bounding box] (-0.3,-1.8) rectangle (13.2,3.0);
+\node[bound] (u) at (1.4,0.6) {Sınırlı giriş\\\(|u(t)|\le M_u\)};
+\node[block] (g) at (5.2,0.6) {LTI sistem\\\(G(s)\)};
+\node[bound] (y) at (9.0,1.65) {Sınırlı çıkış\\\(|y(t)|\le M_y\)};
+\node[bad] (yb) at (9.0,-0.75) {Büyüyen çıkış\\\(|y(t)|\to\infty\)};
+\draw[arrow] (u)--(g);
+\draw[arrow,UYMGreen!70!black] (g.east)--(y.west);
+\node[edgeLabel,text=UYMGreen!45!black] at (7.15,1.62) {BIBO kararlı};
+\draw[arrow,UYMRed] (g.east)--(yb.west);
+\node[edgeLabel,text=UYMRed] at (7.15,-0.62) {BIBO kararsız};
+\node[draw=UYMGray!65,fill=white,rounded corners=1mm,align=center,font=\small\sffamily] at (11.7,0.4) {Her sınırlı giriş için\\çıkışın sınırlılığı sınanır.};
+\end{tikzpicture}

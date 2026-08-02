@@ -1,0 +1,54 @@
+\section{Gizli kararsız modlar ve kutup--sıfır iptali}
+
+Aşağıdaki transfer fonksiyonu cebirsel olarak sadeleşsin:
+
+\begin{equation}
+  G(s)=\frac{s-1}{(s-1)(s+2)}=\frac{1}{s+2}.
+\end{equation}
+
+Sadeleştirilmiş ifade yalnızca \(-2\) kutbunu gösterir ve BIBO açısından kararlı görünür. Fakat fiziksel modelde \(+1\) özdeğerli bir iç mod gerçekten mevcutsa, tam iptal yalnızca ideal cebirde vardır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-hidden-mode}
+\caption{Giriş--çıkış kanalında iptal olmuş görünen fakat iç durumda büyümeye devam edebilen kararsız mod.}
+\label{fig:ch04-hidden-mode}
+\end{figure}
+
+Gerçekte:
+
+\begin{itemize}
+  \item model parametresi tam bilinmez,
+  \item sıfır ve kutup tam çakışmaz,
+  \item gürültü ve başlangıç koşulları iç modu uyarır,
+  \item doygunluk ve sayısal hata ideal iptali bozar.
+\end{itemize}
+
+\begin{wrongmodelbox}{Kararsız kutbu kontrolcü sıfırıyla iptal etmek}
+Sağ yarı düzlem kutbunu kontrolcü sıfırıyla cebirsel olarak iptal etmek güvenli bir tasarım değildir. En küçük model hatası bile kararsız modu yeniden görünür yapar; ayrıca iç durum büyürken seçilen çıkış geçici olarak sakin görünebilir.
+\end{wrongmodelbox}
+
+\section{Minimal gerçekleştirme}
+
+Bir durum uzayı modeli:
+
+\begin{align}
+  \dot{\vect{x}} &= \matr{A}\vect{x}+\matr{B}\vect{u},\\
+  \vect{y} &= \matr{C}\vect{x}+\matr{D}\vect{u}
+\end{align}
+
+şeklinde olsun. Kontrol edilemeyen veya gözlenemeyen modlar transfer fonksiyonunda görünmeyebilir. Bir gerçekleştirme hem kontrol edilebilir hem gözlenebilir ise minimaldir.
+
+Minimal olmayan sistemde:
+
+\begin{itemize}
+  \item kontrol edilemeyen kararsız mod sürülemez,
+  \item gözlenemeyen kararsız mod sensörde görünmez,
+  \item seçilen transfer fonksiyonu güvenli görünse bile fiziksel durum büyüyebilir.
+\end{itemize}
+
+Bu konular durum uzayı ve sistem yapısı bölümlerinde ayrıntılı olarak geliştirilecektir.
+
+\begin{fieldbox}{Gerçek sistemde iptal testi}
+Bir mekanik rezonansı notch filtresiyle bastırmak, fiziksel modu ortadan kaldırmaz. Çıkışta genlik azalabilir; fakat yapıda enerji depolanmaya devam edebilir. Sensör yerleşimi ve iç durumlar ayrıca kontrol edilmelidir.
+\end{fieldbox}

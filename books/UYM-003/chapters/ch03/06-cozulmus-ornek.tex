@@ -1,0 +1,96 @@
+\section{Çözülmüş örnek: Servo ekseni için kutup bölgesi çıkarımı}
+
+Bir hassas konum servo ekseni için aşağıdaki iki şart verilsin:
+
+\begin{itemize}
+  \item yüzde aşım: \(M_p \le 10\%\),
+  \item \(\pm 2\%\) yerleşme süresi: \(t_s \le \SI{0.20}{\second}\).
+\end{itemize}
+
+Sistem baskın ikinci derece kabul edilsin.
+
+\begin{workedexamplebox}{Aşım ve yerleşme süresinden \(\zeta\) ve \(\omega_n\) seçimi}
+\textbf{1. Aşım şartından sönüm oranı}
+
+\begin{equation}
+M_p = \exp\!\left(\frac{-\pi\zeta}{\sqrt{1-\zeta^2}}\right)
+\end{equation}
+
+ifadesinde \(M_p=0.10\) için çözüm yaklaşık olarak:
+
+\begin{equation}
+\zeta \approx 0.59
+\end{equation}
+
+verir.
+
+Tasarım payı bırakmak için:
+
+\begin{equation}
+\zeta = 0.65
+\end{equation}
+
+seçelim.
+
+\textbf{2. Yerleşme süresinden doğal frekans}
+
+\begin{equation}
+  t_s \approx \frac{4}{\zeta\omega_n}
+\end{equation}
+
+olduğundan:
+
+\begin{equation}
+  \omega_n \ge \frac{4}{0.65\times 0.20} \approx 30.8\ \si{rad\per\second}
+\end{equation}
+
+bulunur.
+
+Bir miktar emniyet payıyla:
+
+\begin{equation}
+  \omega_n = 36\ \si{rad\per\second}
+\end{equation}
+
+seçelim.
+
+\textbf{3. Kutupların hesaplanması}
+
+\begin{align}
+  s_{1,2}
+  &= -\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2} \\
+  &= -23.4 \pm j27.3
+\end{align}
+
+olarak elde edilir.
+
+\textbf{4. Tasarım yorumu}
+
+Bu sonuç bize şunu söyler:
+
+\begin{itemize}
+  \item kapalı çevrim baskın kutupları yaklaşık \(-23.4 \pm j27.3\) civarında olmalıdır,
+  \item daha sağdaki kutuplar yerleşme süresini bozacaktır,
+  \item daha düşük sönüm oranı aşımı artıracaktır.
+\end{itemize}
+
+\textbf{5. Fiziksel kontrol}
+
+Bu kutup bölgesi kağıt üzerinde uygun görünse bile ayrıca doğrulanmalıdır:
+
+\begin{itemize}
+  \item motor akımı sürekli ve tepe sınırları aşılmıyor mu?
+  \item örnekleme frekansı kapalı çevrim bant genişliği için yeterli mi?
+  \item esnek modlar bu hızda uyarılıyor mu?
+\end{itemize}
+
+Sonuç olarak performans hedefi, yalnızca sayı seçmek değil; kutup bölgesi ile fiziksel uygulanabilirliği birlikte sağlamaktır.
+\end{workedexamplebox}
+
+\begin{fieldbox}{Saha pratiği}
+Deney sırasında gözlenen aşım teorik değerden yüksekse bunun nedeni yalnızca yanlış \(\zeta\) olmayabilir. Gecikme, örnekleme, doygunluk, Coulomb sürtünmesi veya esnek modlar ideal ikinci derece davranışı bozabilir.
+\end{fieldbox}
+
+\section{Bölümün sonraki bölümlere köprüsü}
+
+Bu bölümden çıkan en önemli sonuç şudur: performans hedefleri, kapalı çevrim kutupları için aranan bölgeyi tanımlar. Sonraki bölüm kararlılığın ne anlama geldiğini, daha sonra gelen klasik tasarım bölümleri ise bu kutupların nasıl yerleştirileceğini sistematik olarak kuracaktır.

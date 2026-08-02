@@ -1,0 +1,102 @@
+\section{Kararlılık türleri}
+
+Kararlılık tek bir kavram değildir. Sistem modelinin türüne, incelenen değişkene ve kullanılan giriş sınıfına göre farklı tanımlar gerekir.
+
+\subsection{Lyapunov anlamında kararlılık}
+
+Bir denge noktası, yeterince küçük başlangıç sapmaları altında durum yörüngesi dengeye yakın kalıyorsa kararlıdır. Sezgisel olarak:
+
+\begin{equation}
+  \|\delta\vect{x}(0)\|\ \text{küçük}
+  \quad\Rightarrow\quad
+  \|\delta\vect{x}(t)\|\ \text{her }t\ge 0\text{ için küçük}
+\end{equation}
+
+olmalıdır.
+
+\subsection{Asimptotik kararlılık}
+
+Sistem yalnızca yakın kalmıyor, aynı zamanda dengeye geri dönüyorsa:
+
+\begin{equation}
+  \lim_{t\to\infty}\delta\vect{x}(t)=\vect{0}
+\end{equation}
+
+olur ve denge asimptotik kararlıdır.
+
+\subsection{Üstel kararlılık}
+
+Sapma belirli bir üstel zarfla azalıyorsa:
+
+\begin{equation}
+  \|\delta\vect{x}(t)\|
+  \le M e^{-\alpha t}\|\delta\vect{x}(0)\|,
+  \qquad M\ge 1,\ \alpha>0
+\end{equation}
+
+sistem üstel kararlıdır. Doğrusal zamanla değişmeyen sistemlerde sol yarı düzlem kutupları bu güçlü davranışı verir.
+
+\subsection{Marjinal kararlılık}
+
+Sapmalar büyümeden sınırlı kalıyor fakat sıfıra gitmiyorsa sistem marjinal kararlı olabilir. İdeal sönümsüz osilatör bunun klasik örneğidir.
+
+\subsection{Kararsızlık}
+
+Bazı küçük başlangıç sapmaları zamanla büyüyorsa veya sistem denge çevresinden uzaklaşıyorsa sistem kararsızdır.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch04-response-classes}
+\caption{Benzer başlangıç sapması altında asimptotik kararlı, marjinal kararlı ve kararsız cevap sınıfları.}
+\label{fig:ch04-response-classes}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Temel kararlılık kavramlarının kısa karşılaştırması.}
+\label{tab:ch04-stability-types}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.1cm} X X}
+\toprule
+Kavram & Temel şart & Tipik gözlenen davranış \\
+\midrule
+Kararlı & Yakın başlayan yörünge yakın kalır & Sapma büyümez \\
+Asimptotik kararlı & Yakın kalır ve dengeye döner & Salınım veya hata söner \\
+Üstel kararlı & Belirli üstel zarfla döner & Ölçülebilir sönüm hızı vardır \\
+Marjinal kararlı & Sınırlı kalır fakat sönmez & Sabit genlikli ideal salınım \\
+Kararsız & En az bir sapma büyür & Genlik veya durum sınırsızlaşır \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Yerel ve global kararlılık}
+
+Doğrusal olmayan sistemlerde bir denge yalnızca yakın çevrede kararlı olabilir. Bu durumda \textbf{yerel kararlılık} söz konusudur. Bütün başlangıç koşullarından aynı dengeye dönüş varsa \textbf{global kararlılık} denir.
+
+Gerçek sistemlerde:
+
+\begin{itemize}
+  \item doygunluk,
+  \item sürtünme,
+  \item mekanik sınırlar,
+  \item çoklu denge noktaları,
+  \item yazılım mod geçişleri
+\end{itemize}
+
+nedeniyle global sonuç çıkarmak zordur.
+
+\begin{validitybox}{Doğrusallaştırılmış modelin kararlılığı}
+Çalışma noktası çevresindeki doğrusal model kararlıysa, belirli düzenlilik koşullarında doğrusal olmayan sistem için yerel kararlılık sonucu elde edilebilir. Bu sonuç çalışma bölgesi dışına otomatik olarak taşınamaz.
+\end{validitybox}
+
+\section{Mutlak ve göreli kararlılık}
+
+\textbf{Mutlak kararlılık} yalnızca kararlı/kararsız ayrımını sorar. \textbf{Göreli kararlılık} ise sistemin kararlılık sınırından ne kadar uzakta olduğunu inceler.
+
+İki sistemin kutupları sol yarı düzlemde olabilir; fakat:
+
+\begin{itemize}
+  \item biri sanal eksene çok yakın ve yavaş sönümlü,
+  \item diğeri daha solda ve güçlü sönümlü
+\end{itemize}
+
+olabilir. İkisi de mutlak anlamda kararlı, fakat göreli kararlılıkları farklıdır.

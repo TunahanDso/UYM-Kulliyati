@@ -1,0 +1,96 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+
+\begin{itemize}
+  \item dinamik cevabın neden yalnızca ``stabil oldu'' cümlesiyle açıklanamayacağını kavrayacak,
+  \item zaman alanı performans ölçütlerini teknik olarak tanımlayabilecek,
+  \item birinci derece ve baskın ikinci derece sistemlerin standart cevap biçimlerini yorumlayabilecek,
+  \item sönüm oranı, doğal frekans ve kutup konumu ile gözlenen cevap arasında bağlantı kurabilecek,
+  \item performans hedeflerini fiziksel kısıtlarla birlikte okuyabilecek,
+  \item verilen zaman alanı şartlarından istenen kutup bölgesini yaklaşık olarak türetebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Neden dinamik cevap dili gerekir?}
+
+Önceki iki bölüm, kontrol probleminin nasıl kurulduğunu ve kapalı çevrim mimarisinin nasıl okunduğunu gösterdi. Şimdi sıradaki soru şudur:
+
+\begin{center}
+\emph{İyi çalışan bir kapalı çevrimi, sayısal olarak tam olarak nasıl tarif ederiz?}
+\end{center}
+
+Bir sistemin kararlı olması tek başına yeterli değildir. Aşağıdaki cevapların hepsi kararlı olabilir; fakat mühendislik açısından aynı kaliteyi temsil etmez:
+
+\begin{itemize}
+  \item çok yavaş ama salınımsız bir cevap,
+  \item hızlı fakat aşırı taşan ve titreşen bir cevap,
+  \item hızlı görünen fakat aşırı akım isteyen bir cevap,
+  \item kararlı hâlde hatası küçük olan fakat yerleşmesi uzun süren bir cevap.
+\end{itemize}
+
+Bu nedenle kontrol mühendisi yalnızca ``çıktı hedefe gidiyor mu?'' sorusunu sormaz. Aynı zamanda şu soruları da sorar:
+
+\begin{itemize}
+  \item Hedefe \emph{ne kadar hızlı} gidiyor?
+  \item İlk geçişte \emph{ne kadar taşıyor}?
+  \item \emph{Ne kadar sürede} sakinleşiyor?
+  \item Kalıcı hata kalıyor mu?
+  \item Bu performansı elde ederken aktüatör ne kadar zorlanıyor?
+\end{itemize}
+
+\begin{definitionbox}{Dinamik cevap}
+Dinamik cevap, bir sistemin giriş, başlangıç koşulu veya bozucu değişimi altında zaman boyunca verdiği çıkış davranışıdır. Bu davranış yalnızca son değeri değil; yükselişi, salınımı, sönümü, gecikmesi ve yerleşmesini birlikte içerir.
+\end{definitionbox}
+
+\section{Kontrolcü ayarı neden performans diline ihtiyaç duyar?}
+
+PID, kutup yerleştirme veya durum geri besleme gibi yöntemler doğrudan ``iyi hissettiren'' ayar üretmez. Hepsi belirli bir performans niyetini sayısal hedefe çevirme becerisine ihtiyaç duyar.
+
+Örneğin ``motor hızlı olsun'' ifadesi aşağıdaki nicel hedeflerden birine dönüşebilir:
+
+\begin{itemize}
+  \item \(t_s < \SI{0.15}{\second}\),
+  \item \(M_p < 10\%\),
+  \item \(|e_{ss}| < 0.5\%\),
+  \item \(i_{\mathrm{rms}} < i_{\mathrm{cont}}\).
+\end{itemize}
+
+Bu bölümde kurulan dil, sonraki bölümlerde kök yer eğrisi, frekans cevabı ve durum uzayı tasarımının temel performans sözlüğü olacaktır \cite{ogata2010,franklin2015,astrom2008}.
+
+\begin{principlebox}{Ölçülemeyen hedef tasarlanamaz}
+``Titreşmesin'', ``atak olsun'', ``yumuşak hissettirsin'' gibi ifadeler başlangıç niyeti için yararlıdır; fakat kontrol tasarımında mutlaka ölçülebilir bir performans ölçütüne dönüştürülmelidir.
+\end{principlebox}
+
+\section{Geçici rejim ve kararlı hâl}
+
+Bir giriş değişiminden sonra sistem cevabı genellikle iki parçaya ayrılarak okunur:
+
+\begin{enumerate}
+  \item \textbf{Geçici rejim}: ilk hareket, yükseliş, tepe ve sönüm davranışı,
+  \item \textbf{Kararlı hâl}: geçici bileşenler söndükten sonra kalan uzun zaman davranışı.
+\end{enumerate}
+
+Çıkışı genel olarak:
+
+\begin{equation}
+  y(t)=y_{\mathrm{tr}}(t)+y_{\mathrm{ss}}(t)
+\end{equation}
+
+şeklinde ayırmak yararlıdır. Burada \(y_{\mathrm{tr}}\) geçici, \(y_{\mathrm{ss}}\) ise kararlı hâl bileşenidir.
+
+\begin{intuitionbox}{Hızlı geçici cevap ile küçük kararlı hâl hatası aynı şey değildir}
+Bir sistem çok hızlı hareket edebilir; fakat hedef etrafında kalıcı bir offset bırakabilir. Tersine, son değeri çok doğru olabilir; fakat oraya çok geç varabilir. İyi tasarım bu iki niteliği birlikte yönetir.
+\end{intuitionbox}
+
+\section{Baskın kutup fikri}
+
+Gerçek kapalı çevrim sistemler yüksek mertebeli olabilir. Yine de çoğu mühendislik uygulamasında cevabın ana şeklini birkaç baskın kutup belirler. Bu nedenle özellikle:
+
+\begin{itemize}
+  \item birinci derece sistemler ve
+  \item baskın ikinci derece sistemler
+\end{itemize}
+
+kontrol eğitiminde merkezi rol oynar.
+
+Bu bölüm, daha yüksek mertebeli sistemlerin bile ilk yaklaşık tasarımında neden çoğu zaman bu iki standart sınıfa indirgenebildiğini gösterecektir.

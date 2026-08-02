@@ -2,7 +2,7 @@ name: Build UYM-003
 
 on:
   push:
-    branches: [main, bootstrap/uym-publishing-system]
+    branches: [main]
     paths:
       - "books/UYM-003/**"
       - "shared/**"
@@ -15,7 +15,7 @@ on:
       - "tools/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -41,10 +41,31 @@ jobs:
       - name: Build PDF
         run: make BOOK=UYM-003 build
 
-      - name: Upload PDF
+      - name: Upload workflow artifact
         uses: actions/upload-artifact@v7
         with:
           name: UYM-003-PDF
           path: books/UYM-003/main.pdf
           if-no-files-found: error
           retention-days: 30
+
+      - name: Prepare latest PDF
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: cp books/UYM-003/main.pdf UYM-003-latest.pdf
+
+      - name: Publish stable latest-PDF release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view uym-003-latest >/dev/null 2>&1; then
+            gh release upload uym-003-latest UYM-003-latest.pdf --clobber
+            gh release edit uym-003-latest \
+              --title "UYM-003 — Güncel PDF" \
+              --notes "Bu dosya main dalının en son başarılı derlemesidir. Commit: $GITHUB_SHA"
+          else
+            gh release create uym-003-latest UYM-003-latest.pdf \
+              --title "UYM-003 — Güncel PDF" \
+              --notes "Bu dosya main dalının en son başarılı derlemesidir. Commit: $GITHUB_SHA" \
+              --latest=false
+          fi

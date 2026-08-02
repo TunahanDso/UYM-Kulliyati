@@ -1,0 +1,46 @@
+\section{Özet}
+
+Bu bölümde:
+
+\begin{itemize}
+  \item kararlılığın denge noktası ve küçük pertürbasyonlar üzerinden fiziksel anlamı,
+  \item enerji azalması ile sönüm arasındaki ilişki,
+  \item kararlı, asimptotik kararlı, üstel, marjinal ve kararsız davranışlar,
+  \item sürekli zamanlı LTI sistemlerde kutup bölgeleri,
+  \item BIBO ve iç kararlılık ayrımı,
+  \item gizli kararsız modlar ve tehlikeli kutup--sıfır iptalleri,
+  \item Routh--Hurwitz tablosunun kurulması,
+  \item parametreli karakteristik polinomdan kararlılık aralığı çıkarılması,
+  \item mutlak ve göreli kararlılık farkı
+\end{itemize}
+
+kurulmuştur.
+
+\begin{uymbox}
+Kararlılık yalnızca ``kutup solda mı?'' sorusu değildir. Hangi denge çevresinde, hangi iç durumlar için, hangi giriş--çıkış kanalında ve hangi belirsizlik altında kararlı olunduğu açıkça belirtilmelidir.
+\end{uymbox}
+
+\section{Kısa kontrol listesi}
+
+\begin{enumerate}
+  \item İncelenen denge noktası ve sistem sınırı açık mı?
+  \item İç kararlılık mı, BIBO kararlılık mı değerlendiriliyor?
+  \item Model minimal mi; gizli mod veya iptal var mı?
+  \item Bütün kutuplar doğru bölge içinde mi?
+  \item Sanal eksen veya birim çember sınırında tekrarlı kutup var mı?
+  \item Mutlak kararlılığın yanında yeterli sönüm ve marj var mı?
+  \item Sonuç gecikme, doygunluk ve parametre değişimiyle doğrulandı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+
+\begin{enumerate}
+  \item \(m\ddot{x}+b\dot{x}+kx=0\) sistemi için \(b<0\) olduğunda enerji türevinin neden kararsızlık gösterdiğini açıklayın.
+  \item Kutupları \(-2\pm j4\) ve \(-10\) olan bir sistemin baskın davranışını yorumlayın.
+  \item \(p(s)=s^3+3s^2+2s+K\) için Routh tablosunu kurup kararlılık aralığını bulun.
+  \item Sanal eksende çift katlı \(s=\pm j2\) kutuplarının neden marjinal kararlı kabul edilemeyeceğini açıklayın.
+  \item Sağ yarı düzlem kutbunu kontrolcü sıfırıyla iptal etmenin fiziksel risklerini tartışın.
+  \item BIBO kararlı görünen fakat iç kararsız modu bulunan basit bir durum uzayı örneği kurun.
+\end{enumerate}
+
+\chapterbibliography

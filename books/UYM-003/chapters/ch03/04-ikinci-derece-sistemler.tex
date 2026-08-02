@@ -1,0 +1,100 @@
+\section{Baskın ikinci derece sistemler}
+
+Kontrol uygulamalarının büyük bölümü, ilk tasarım aşamasında baskın ikinci derece model ile okunur. Standart kapalı çevrim biçim:
+
+\begin{equation}
+  T(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s + \omega_n^2}
+  \label{eq:ch03-second-order-standard}
+\end{equation}
+
+şeklindedir.
+
+Burada:
+
+\begin{itemize}
+  \item \(\omega_n\): doğal frekans,
+  \item \(\zeta\): sönüm oranı
+\end{itemize}
+
+olup, bu iki parametre cevabın büyük bölümünü belirler.
+
+\subsection{Kutup konumları}
+
+\(0<\zeta<1\) için kutuplar:
+
+\begin{equation}
+  s_{1,2}=-\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2}
+  \label{eq:ch03-second-order-poles}
+\end{equation}
+
+şeklindedir.
+
+Gerçek kısım \(-\zeta\omega_n\) sönüm hızını, sanal kısım ise salınım frekansını belirler.
+
+\subsection{Sönüm oranının etkisi}
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch03-second-order-family}
+\caption{Doğal frekans sabit tutulduğunda farklı sönüm oranlarının birim basamak cevabına etkisi.}
+\label{fig:ch03-second-order-family}
+\end{figure}
+
+\(\zeta\) için tipik davranış sınıfları:
+
+\begin{itemize}
+  \item \(\zeta=0\): sönümsüz, sürekli salınan,
+  \item \(0<\zeta<1\): az sönümlü, aşım yapabilen,
+  \item \(\zeta=1\): kritik sönümlü,
+  \item \(\zeta>1\): aşırı sönümlü, yavaş fakat salınımsız.
+\end{itemize}
+
+\subsection{Temel bağıntılar}
+
+Az sönümlü ikinci derece sistem için önemli yaklaşık bağıntılar:
+
+\begin{align}
+  M_p &= \exp\!\left(\frac{-\pi\zeta}{\sqrt{1-\zeta^2}}\right)\times 100\% \\
+  t_p &= \frac{\pi}{\omega_n\sqrt{1-\zeta^2}} \\
+  t_s &\approx \frac{4}{\zeta\omega_n} \qquad (\pm 2\%\ \text{bandı})
+\end{align}
+
+şeklindedir.
+
+Yükselme süresi için tek ve evrensel bir tam formül yoktur; kullanılan tanıma bağlıdır. Orta sönüm bölgesinde ilk yaklaşık fikir olarak:
+
+\begin{equation}
+  t_r \approx \frac{1.8}{\omega_n}
+\end{equation}
+
+bağıntısı kullanılabilir; fakat tasarım kararı simülasyon veya kesin çözümle doğrulanmalıdır.
+
+\begin{derivationbox}{Aşım ile sönüm oranı ilişkisi}
+Tepe aşımı, birim basamak cevabının ilk maksimumundan elde edilir. Az sönümlü sistem için salınımın zarfı:
+
+\begin{equation}
+  e^{-\zeta\omega_n t}
+\end{equation}
+
+şeklinde azaldığından, ilk tepe anı \(t_p\) içinde yerine yazılır ve sonuçta:
+
+\begin{equation}
+  M_p = \exp\!\left(\frac{-\pi\zeta}{\sqrt{1-\zeta^2}}\right)
+\end{equation}
+
+ifadesi elde edilir. Bu formül son derece kullanışlıdır; çünkü yalnızca gözlenen aşım oranından sönüm oranı için ilk kestirimi üretir.
+\end{derivationbox}
+
+\subsection{Doğal frekans neyi değiştirir?}
+
+\(\omega_n\) arttıkça zaman ölçeği sıkışır; yani sistem daha hızlı davranır. Ancak yüksek doğal frekans her zaman daha iyi değildir; çünkü:
+
+\begin{itemize}
+  \item daha fazla kontrol eforu gerekebilir,
+  \item ihmal edilen yüksek frekans modları görünür olabilir,
+  \item sensör gürültüsü ve örnekleme sınırları daha önemli hâle gelir.
+\end{itemize}
+
+\begin{fieldbox}{Servo sistem sezgisi}
+Düşük sönüm oranı, operatör tarafından ``atak ama hırçın'' olarak hissedilir. Yüksek sönüm oranı ise ``sakin ama ağır'' görünür. İyi servo ayarı çoğu zaman aşım ile cevap hızı arasındaki dengede bulunur.
+\end{fieldbox}

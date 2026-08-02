@@ -1,0 +1,142 @@
+\section{Standart test girdileri}
+
+Bir kontrol sistemini tanımlamak için cevabı rastgele sinyallerle değil, karşılaştırılabilir standart girdilerle incelenir. En yaygın üç test girdisi şunlardır:
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch03-test-signals}
+\caption{Zaman alanında en sık kullanılan üç test girdisi: birim basamak, rampa ve sinüsoid.}
+\label{fig:ch03-test-signals}
+\end{figure}
+
+\subsection{Birim basamak}
+
+Birim basamak:
+
+\begin{equation}
+  r(t)=u(t)=
+  \begin{cases}
+    0, & t<0,\\
+    1, & t\ge 0
+  \end{cases}
+\end{equation}
+
+şeklindedir.
+
+Basamak girdisi, sistemin ani komut değişimine verdiği cevabı gösterdiği için servo sistemler, sıcaklık kontrolü, hız kontrolü ve süreç otomasyonunda temel testtir.
+
+\subsection{Rampa}
+
+Rampa girişi:
+
+\begin{equation}
+  r(t)=\alpha t\,u(t)
+\end{equation}
+
+biçimindedir. Bu giriş özellikle sürekli değişen referansı takip etme kabiliyetini sınar. Takip hatası analizi ve sistem tipi kavramı için önemlidir; ayrıntılı kalıcı hata incelemesi ilerleyen bölümlerde yapılacaktır.
+
+\subsection{Sinüsoid}
+
+Sinüsoidal giriş:
+
+\begin{equation}
+  r(t)=A\sin(\omega t)
+\end{equation}
+
+şeklindedir. Bu giriş frekans cevabı, genlik oranı ve faz kaymasını gözlemek için kullanılır. Frekans alanı tasarımı ilerleyen bölümlerde ayrıntılandırılacaktır.
+
+\begin{uymbox}
+Bu bölümün odağı zaman alanı olduğu için ana test sinyali basamaktır. Fakat iyi bir zaman cevabı, her zaman iyi bir frekans cevabı anlamına gelmez. İki bakış açısı birbirini tamamlar.
+\end{uymbox}
+
+\section{Temel zaman alanı performans ölçütleri}
+
+Baskın ikinci derece bir sistem için tipik basamak cevabı üzerinden temel ölçütler aşağıda gösterilmiştir.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch03-time-specs}
+\caption{Baskın ikinci derece bir basamak cevabında yükselme süresi, tepe aşımı ve yerleşme süresinin görsel tanımı.}
+\label{fig:ch03-time-specs}
+\end{figure}
+
+\subsection{Yükselme süresi}
+
+Yükselme süresi \(t_r\), çıkışın ilk kez düşük seviyeden hedefe yaklaşma süresidir. Uygulamada çoğunlukla:
+
+\begin{equation}
+  t_r = t_{90\%}-t_{10\%}
+\end{equation}
+
+olarak tanımlanır. Salınımlı sistemlerde ``ilk kez hedefe ulaşma süresi'' gibi alternatif tanımlar da kullanılır. Bu nedenle kullanılan tanım dokümante edilmelidir.
+
+\subsection{Tepe zamanı ve tepe değeri}
+
+Tepe zamanı \(t_p\), cevabın ilk maksimumuna ulaştığı andır. Tepe değeri \(y_{\max}\) ise bu andaki maksimum çıkıştır.
+
+\subsection{Aşım}
+
+Yüzde aşım:
+
+\begin{equation}
+  M_p = \frac{y_{\max}-y_{\infty}}{y_{\infty}}\times 100\%
+\end{equation}
+
+şeklinde tanımlanır.
+
+Aşım özellikle:
+
+\begin{itemize}
+  \item hassas konumlama,
+  \item sıcaklık kontrolü,
+  \item basınç ve seviye süreçleri,
+  \item kırılgan mekanik yapılarda
+\end{itemize}
+
+kritik olabilir.
+
+\subsection{Yerleşme süresi}
+
+Yerleşme süresi \(t_s\), çıkışın hedef değerin etrafındaki belirli tolerans bandına girip orada kalması için gereken süredir. En yaygın bantlar:
+
+\begin{itemize}
+  \item \(\pm 2\%\),
+  \item \(\pm 5\%\)
+\end{itemize}
+
+şeklindedir.
+
+\subsection{Kararlı hâl hatası}
+
+Basamak için kararlı hâl hatası:
+
+\begin{equation}
+  e_{ss}=\lim_{t\to\infty}\left(r(t)-y(t)\right)
+\end{equation}
+
+olarak tanımlanır. Aynı sistem çok hızlı ve güzel yerleşebilir; fakat integral etki yoksa sabit bir kalıcı hata bırakabilir.
+
+\begin{warningbox}{Performans ölçütü tanımı belirtilmeden sonuç karşılaştırmayın}
+Bir çalışmada yükselme süresi \(10\%-90\%\), diğerinde \(0\%-100\%\) aralığında tanımlanmış olabilir. Aynı sayısal değerler bu yüzden doğrudan karşılaştırılamaz.
+\end{warningbox}
+
+\section{Performans ölçütleri neyi ödüllendirir, neyi gizler?}
+
+Zaman alanı ölçütleri değerlidir; fakat her şeyi anlatmaz.
+
+\begin{table}[H]
+\centering
+\caption{Temel zaman alanı ölçütlerinin güçlü ve zayıf yönleri.}
+\label{tab:ch03-metrics-summary}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm} X X}
+\toprule
+Ölçüt & Söylediği şey & Tek başına söylemediği şey \\
+\midrule
+Yükselme süresi & İlk tepkinin ne kadar hızlı olduğu & Gürültüye hassasiyet, kontrol eforu \\
+Aşım & Salınım ve düşük sönüm belirtisi & Yerleşmenin ne kadar sürdüğü \\
+Yerleşme süresi & Cevabın ne zaman sakinleştiği & İlk geçişteki davranış ayrıntısı \\
+Kararlı hâl hatası & Kalıcı doğruluk & Geçici cevap kalitesi \\
+Tepe zamanı & İlk maksimumun zamanı & Sonraki salınımların büyüklüğü \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,43 @@
+\begin{tikzpicture}[
+  mass/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=2.4cm,minimum height=1.45cm,rounded corners=1mm,align=center},
+  note/.style={draw=UYMGray!70,fill=white,rounded corners=1mm,align=left,font=\small\sffamily,inner sep=2mm},
+  force/.style={-{Latex[length=2.7mm]},line width=1.1pt},
+  signal/.style={-{Latex[length=2.3mm]},line width=0.9pt}
+]
+\path[use as bounding box] (-0.5,-1.0) rectangle (13.5,5.3);
+
+\draw[UYMGray,line width=1pt] (0,0)--(13,0);
+\foreach \x in {0.2,0.8,...,12.6}{\draw[UYMGray!45] (\x,-0.08)--++(0.25,-0.23);}
+\draw[UYMGray,line width=1pt] (0.8,0)--(0.8,3.0);
+\foreach \y in {0.15,0.65,...,2.7}{\draw[UYMGray!45] (0.8,\y)--++(-0.25,0.22);}
+
+\draw[line width=1pt,UYMBlue] (0.8,2.25)--(1.35,2.25)
+  --(1.55,2.55)--(1.85,1.95)--(2.15,2.55)--(2.45,1.95)--(2.75,2.55)--(3.05,1.95)--(3.3,2.25)--(3.85,2.25);
+\node[font=\small\sffamily] at (2.25,2.95) {yay \(k\)};
+
+\draw[line width=1pt,UYMGreen!70!black] (0.8,1.0)--(1.65,1.0);
+\draw[line width=1pt,UYMGreen!70!black] (1.65,0.65) rectangle (2.4,1.35);
+\draw[line width=1pt,UYMGreen!70!black] (2.4,1.0)--(3.85,1.0);
+\node[font=\small\sffamily] at (2.25,0.35) {sönüm \(b\)};
+
+\node[mass] (m) at (5.3,1.65) {Kütle\\\(m,x,\dot{x}\)};
+\draw[line width=1.2pt,UYMBlue] (3.85,2.25)--(m.west|-3.85,2.25);
+\draw[line width=1.2pt,UYMGreen!70!black] (3.85,1.0)--(m.west|-3.85,1.0);
+
+\draw[force,UYMBlue] (m.east)--++(2.0,0) node[above,font=\small\sffamily]{pozitif hareket \(+x\)};
+\draw[force,UYMGreen!70!black] (m.west)--++(-1.5,0) node[above,font=\small\sffamily]{\(-b\dot{x}\)};
+
+\node[note] (pos) at (10.5,3.65) {\textbf{Pozitif sönüm} \(b>0\)\\
+\(\dot E=-b\dot x^2\le0\)\\
+Enerji azalır, cevap söner.};
+\node[note] (zero) at (10.5,2.0) {\textbf{Sıfır sönüm} \(b=0\)\\
+\(\dot E=0\)\\
+İdeal salınım sürer.};
+\node[note] (neg) at (10.5,0.35) {\textbf{Negatif sönüm} \(b<0\)\\
+\(\dot E>0\)\\
+Enerji ve genlik büyür.};
+
+\draw[signal,UYMGreen!70!black] (7.3,2.6)--(pos.west);
+\draw[signal,UYMAmber] (7.3,1.65)--(zero.west);
+\draw[signal,UYMRed] (7.3,0.7)--(neg.west);
+\end{tikzpicture}

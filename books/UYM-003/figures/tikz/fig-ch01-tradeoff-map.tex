@@ -1,23 +1,25 @@
 \begin{tikzpicture}[
   axis/.style={-{Latex[length=2.8mm]},line width=1.0pt,UYMGray},
   label/.style={font=\bfseries\sffamily,align=center},
-  note/.style={font=\small\sffamily,align=center,text=UYMGray}
+  note/.style={font=\small\sffamily,align=center,text=UYMGray},
+  noteBox/.style={draw=UYMGray!65,rounded corners=1mm,fill=white,font=\small\sffamily,align=center,inner sep=2.5mm}
 ]
+\path[use as bounding box] (-4.6,-3.2) rectangle (4.6,3.9);
 \coordinate (c) at (0,0);
 \coordinate (speed) at (0,3.1);
-\coordinate (robust) at (-3.5,-2.0);
-\coordinate (effort) at (3.5,-2.0);
+\coordinate (robust) at (-3.4,-1.95);
+\coordinate (effort) at (3.4,-1.95);
 \draw[axis] (c)--(speed);
 \draw[axis] (c)--(robust);
 \draw[axis] (c)--(effort);
 \node[label,UYMBlue] at (0,3.55) {Hız ve bant genişliği};
-\node[label,UYMGreen] at (-4.1,-2.35) {Robustluk\\ve marjlar};
-\node[label,UYMRed] at (4.1,-2.35) {Kontrol eforu\\ve enerji};
+\node[label,UYMGreen] at (-4.0,-2.25) {Robustluk\\ve marjlar};
+\node[label,UYMRed] at (4.0,-2.25) {Kontrol eforu\\ve enerji};
 \filldraw[fill=UYMBlue!12,draw=UYMBlue,line width=1pt]
-  (0,2.15)--(-2.25,-1.25)--(2.65,-1.5)--cycle;
-\filldraw[fill=white,draw=UYMAmber,line width=1.2pt] (c) circle (0.75);
+  (0,2.1)--(-2.15,-1.15)--(2.55,-1.38)--cycle;
+\filldraw[fill=white,draw=UYMAmber,line width=1.2pt] (c) circle (0.72);
 \node[align=center,font=\bfseries\sffamily] at (c) {Kontrol\\tasarımı};
-\node[note] at (-2.5,1.1) {Daha hızlı cevap\\genellikle marjı azaltır};
-\node[note] at (2.5,1.1) {Daha hızlı cevap\\daha fazla akım ister};
-\node[note] at (0,-2.75) {Tek bir ``en iyi'' ayar yoktur; kabul edilebilir ödünleşim vardır.};
+\node[note] at (-2.5,1.05) {Daha hızlı cevap\\genellikle marjı azaltır};
+\node[note] at (2.55,1.05) {Daha hızlı cevap\\daha fazla akım ister};
+\node[noteBox,text width=6.7cm] at (0,-2.62) {Tek bir ``en iyi'' ayar yoktur;\\kabul edilebilir bir ödünleşim bölgesi vardır.};
 \end{tikzpicture}

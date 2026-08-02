@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth,
+  height=6.4cm,
+  xmin=0,xmax=3.0,
+  ymin=0,ymax=1.08,
+  xlabel={Normalize zaman \(t/\tau\)},
+  ylabel={Birim basamak cevabı},
+  grid=both,
+  major grid style={UYMGray!25},
+  minor grid style={UYMGray!10},
+  legend style={at={(0.03,0.97)},anchor=north west,draw=UYMGray!20,fill=white,font=\small},
+  tick label style={font=\small},
+  label style={font=\small\sffamily}
+]
+\addplot[UYMBlue,line width=1.3pt,samples=150,domain=0:3]{1-exp(-x)};
+\addlegendentry{\(y(t)=1-e^{-t/\tau}\)}
+\addplot[dashed,UYMGray] coordinates {(0,0.632) (3,0.632)};
+\addplot[dashed,UYMGray] coordinates {(1,0) (1,0.632)};
+\addplot[dashed,UYMGreen!70!black] coordinates {(0,0.98) (3,0.98)};
+\node[anchor=west,font=\small\sffamily,fill=white,inner sep=1pt] at (axis cs:1.05,0.66) {\(t=\tau \Rightarrow y=0{,}632\)};
+\node[anchor=west,font=\small\sffamily,fill=white,inner sep=1pt] at (axis cs:1.9,1.0) {\(2\%\) bandı için \(t_s\approx4\tau\)};
+\end{axis}
+\end{tikzpicture}
