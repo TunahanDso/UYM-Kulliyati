@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+  node/.style={circle,draw=UYMBlue,fill=UYMLightBlue,minimum size=9mm,font=\small\bfseries},
+  input/.style={circle,draw=UYMGreen,fill=green!7,minimum size=9mm,font=\small\bfseries},
+  arrow/.style={-{Latex[length=2.3mm]},line width=0.85pt},
+  gain/.style={font=\small\sffamily,fill=white,inner sep=1.5pt}
+]
+\node[input] (r) at (0,0) {\(R\)};
+\node[node] (e) at (2.2,0) {\(E\)};
+\node[node] (u) at (4.5,0) {\(U\)};
+\node[node] (y) at (7.0,0) {\(Y\)};
+\node[node] (ym) at (7.0,-2.0) {\(Y_m\)};
+\node[input] (d) at (4.5,2.0) {\(D\)};
+\node[input] (n) at (9.4,-2.0) {\(N\)};
+
+\draw[arrow] (r)--node[gain,above]{\(1\)}(e);
+\draw[arrow] (e)--node[gain,above]{\(C\)}(u);
+\draw[arrow] (u)--node[gain,above]{\(P\)}(y);
+\draw[arrow] (d)--node[gain,right]{\(P\)}(y);
+\draw[arrow] (y)--node[gain,right]{\(H\)}(ym);
+\draw[arrow] (n)--node[gain,above]{\(1\)}(ym);
+\draw[arrow,UYMRed] (ym) to[bend left=28] node[gain,below]{\(-1\)} (e);
+
+\node[align=left,font=\small\sffamily,text=UYMGray] at (3.7,-3.2) {İleri yol: \(R\rightarrow E\rightarrow U\rightarrow Y\)\\
+Çevrim: \(E\rightarrow U\rightarrow Y\rightarrow Y_m\rightarrow E\)};
+\end{tikzpicture}
