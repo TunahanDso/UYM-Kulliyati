@@ -1,0 +1,110 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+
+\begin{itemize}
+  \item fiziksel bir sistemin enerji ve bilgi bağlantılarını blok diyagramına dönüştürebilecek,
+  \item blok, toplama noktası, dallanma noktası, bozucu girişi ve ölçüm zincirini doğru okuyabilecek,
+  \item sinyal yönü, işaret, birim ve nedensellik denetimi yapabilecek,
+  \item seri, paralel ve geri beslemeli bağlantıları eşdeğer yapılara indirgeyebilecek,
+  \item birden fazla girişin çıkışa etkisini ayrı kapalı çevrim kanallarıyla türetebilecek,
+  \item toplama ve dallanma noktalarının taşınmasında gerekli kazanç dönüşümlerini uygulayabilecek,
+  \item blok diyagramını sinyal akış grafiğine dönüştürebilecek,
+  \item Mason kazanç formülünü basit kontrol ağlarına uygulayabilecek,
+  \item çevrim açma ve dönüş oranı kavramlarını fiziksel anlamıyla açıklayabilecek,
+  \item iç ve dış çevrimlerden oluşan kaskat servo mimarisini okuyabilecek,
+  \item kontrol mimarisinin model, sensör ve aktüatör sınırlarını nasıl değiştirdiğini değerlendirebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Denklemden Mimariye}
+
+Bir kontrol sistemi yalnızca tek bir transfer fonksiyonu değildir. Gerçek sistem:
+
+\begin{itemize}
+  \item birden fazla fiziksel alt sistem,
+  \item sensörler,
+  \item aktüatörler,
+  \item sayısal filtreler,
+  \item bozucu girişleri,
+  \item iç ve dış geri besleme çevrimleri
+\end{itemize}
+
+içerebilir.
+
+Bu bağlantıların doğrudan tek bir yüksek mertebeli denklem içinde yazılması mümkündür; fakat mimariyi okumak, hata kaynağını bulmak ve alt sistemleri değiştirmek zorlaşır. Blok diyagramı, denklemler arasındaki nedensel bağlantıyı görünür hâle getirir.
+
+\begin{principlebox}{Blok diyagramı dekorasyon değildir}
+Her ok tanımlı bir sinyali, her blok tanımlı bir dönüşümü, her toplama noktası açık bir işaret kuralını temsil etmelidir. Matematiksel karşılığı yazılamayan ok veya blok, mühendislik modeli değil açıklanmamış varsayımdır.
+\end{principlebox}
+
+\section{Blok Diyagramının Temel Dilbilgisi}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/tikz/fig-ch02-block-grammar}}
+\caption{Blok diyagramlarında kullanılan temel elemanlar ve cebirsel karşılıkları.}
+\label{fig:ch02-block-grammar}
+\end{figure}
+
+Şekil~\ref{fig:ch02-block-grammar} beş temel yapı gösterir.
+
+\subsection{Dönüşüm bloğu}
+
+Bir blok:
+
+\begin{equation}
+Y(s)=G(s)X(s)
+\label{eq:ch02-block-relation}
+\end{equation}
+
+ilişkisini temsil eder.
+
+\(G(s)\):
+
+\begin{itemize}
+  \item fiziksel bitki,
+  \item kontrolcü,
+  \item sensör,
+  \item filtre,
+  \item aktüatör,
+  \item koordinat veya birim dönüşümü
+\end{itemize}
+
+olabilir.
+
+\subsection{Toplama noktası}
+
+Toplama noktası girişleri işaretleriyle birleştirir:
+
+\begin{equation}
+C(s)=A(s)-B(s).
+\end{equation}
+
+Toplanan sinyallerin birimleri aynı olmalıdır.
+
+\begin{dimensionbox}{Toplama noktası}
+Konum referansı ile hız ölçümü doğrudan toplanamaz. Önce aynı fiziksel büyüklük ve aynı birime dönüştürülmelidir. Blok diyagramında okların aynı çizgi kalınlığıyla gösterilmesi, sinyallerin boyutsal olarak aynı olduğu anlamına gelmez.
+\end{dimensionbox}
+
+\subsection{Dallanma noktası}
+
+Dallanma noktası bir sinyalin aynı değerini birden fazla yola gönderir. Bu, fiziksel gücün bölünmesi değildir.
+
+Bir enkoder konumu hem kontrolcüye hem kayıt sistemine gönderebilir. Bilgi kopyalanırken mekanik enerji ikiye ayrılmaz.
+
+\subsection{Bozucu girişi}
+
+Bozucu, fiziksel sistemin hangi noktasına etkiyorsa o noktaya eklenmelidir. Motor torkuna eklenen yük momenti ile sensör çıkışına eklenen elektriksel gürültü aynı kanal değildir ve aynı kapalı çevrim aktarımına sahip olmaz.
+
+\subsection{Ölçüm zinciri}
+
+Ölçüm zinciri:
+
+\begin{equation}
+Y_m(s)=H(s)Y(s)+N(s)
+\label{eq:ch02-measurement-chain}
+\end{equation}
+
+şeklinde modellenebilir.
+
+Burada \(H(s)\), sensör kazancı ve dinamiğini; \(N(s)\) ise sensör çıkışına eklenen ölçüm gürültüsünü temsil eder.
