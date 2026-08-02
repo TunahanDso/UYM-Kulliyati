@@ -1,0 +1,206 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{uym-book}[2026/08/02 UYM common book style]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[turkish]{babel}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage{setspace}
+\RequirePackage{parskip}
+\RequirePackage{amsmath,amssymb,mathtools,bm}
+\RequirePackage{siunitx}
+\RequirePackage{booktabs,tabularx,longtable,array}
+\RequirePackage{enumitem}
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{subcaption}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric,decorations.pathmorphing}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{needspace}
+\RequirePackage{etoolbox}
+\RequirePackage[backend=biber,style=ieee,refsegment=chapter]{biblatex}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{bookmark}
+\RequirePackage[nameinlink,noabbrev]{cleveref}
+
+\definecolor{UYMBlue}{HTML}{123B52}
+\definecolor{UYMDark}{HTML}{07141D}
+\definecolor{UYMLightBlue}{HTML}{EAF3F7}
+\definecolor{UYMGreen}{HTML}{285C4B}
+\definecolor{UYMRed}{HTML}{8A3030}
+\definecolor{UYMAmber}{HTML}{B37A24}
+\definecolor{UYMGray}{HTML}{4F5B62}
+
+\sisetup{
+  output-decimal-marker={,},
+  per-mode=symbol,
+  detect-all
+}
+
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\matr}[1]{\bm{#1}}
+\newcommand{\trans}{\mathsf{T}}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+
+\titleformat{\part}[display]
+  {\centering\normalfont\sffamily}
+  {\color{UYMBlue}\Large\bfseries KISIM \thepart}
+  {12pt}
+  {\Huge\bfseries}
+  [\vspace{10pt}\color{UYMBlue}\titlerule]
+
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily}
+  {\color{UYMBlue}\Large\bfseries BÖLÜM \thechapter}
+  {6pt}
+  {\Huge\bfseries}
+  [\vspace{4pt}\color{UYMBlue}\titlerule]
+
+\titleformat{\section}
+  {\Large\bfseries\sffamily\color{UYMBlue}}
+  {\thesection}{0.7em}{}
+
+\titleformat{\subsection}
+  {\large\bfseries\sffamily\color{UYMGray}}
+  {\thesubsection}{0.7em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\sffamily\thepage}
+\fancyhead[L]{\small\sffamily\leftmark}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\sffamily\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\tcbset{
+  uym base/.style={
+    enhanced,
+    colback=white,
+    colframe=UYMBlue,
+    boxrule=0.7pt,
+    arc=2mm,
+    left=2.5mm,right=2.5mm,top=2mm,bottom=2mm,
+    before skip=10pt,
+    after skip=10pt,
+    fonttitle=\bfseries\sffamily
+  },
+  uym short/.style={
+    uym base,
+    before={\par\Needspace{0.35\textheight}}
+  },
+  uym long/.style={
+    uym base,
+    breakable,
+    enlargepage flexible=5\baselineskip,
+    pad at break*=1mm
+  }
+}
+
+\newtcolorbox{chaptergoalbox}{
+  uym long,
+  colback=UYMLightBlue,
+  colframe=UYMBlue,
+  title={Bölüm Yetkinlikleri}
+}
+\newtcolorbox{definitionbox}[1]{
+  uym short,
+  colback=UYMLightBlue,
+  colframe=UYMBlue,
+  title={Tanım --- #1}
+}
+\newtcolorbox{principlebox}[1]{
+  uym short,
+  colback=green!4,
+  colframe=UYMGreen,
+  title={Tasarım İlkesi --- #1}
+}
+\newtcolorbox{intuitionbox}[1]{
+  uym short,
+  colback=blue!3,
+  colframe=UYMBlue,
+  title={Mühendislik Sezgisi --- #1}
+}
+\newtcolorbox{warningbox}[1]{
+  uym short,
+  colback=red!3,
+  colframe=UYMRed,
+  title={Yaygın Hata --- #1}
+}
+\newtcolorbox{fieldbox}[1]{
+  uym short,
+  colback=green!3,
+  colframe=UYMGreen,
+  title={Saha Gerçeği --- #1}
+}
+\newtcolorbox{uymbox}{
+  uym short,
+  colback=yellow!5,
+  colframe=UYMAmber,
+  title={UYM Notu}
+}
+\newtcolorbox{assumptionbox}{
+  uym long,
+  colback=yellow!3,
+  colframe=UYMAmber,
+  title={Modelleme Varsayımları}
+}
+\newtcolorbox{derivationbox}[1]{
+  uym long,
+  colback=blue!2,
+  colframe=UYMBlue,
+  title={Adım Adım Türetim --- #1},
+  title after break={Adım Adım Türetim --- #1 (devamı)}
+}
+\newtcolorbox{workedexamplebox}[1]{
+  uym long,
+  colback=green!2,
+  colframe=UYMGreen,
+  title={Çözülmüş Mühendislik Örneği --- #1},
+  title after break={Çözülmüş Mühendislik Örneği --- #1 (devamı)}
+}
+\newtcolorbox{validitybox}[1]{
+  uym short,
+  colback=yellow!3,
+  colframe=UYMAmber,
+  title={Geçerlilik Sınırı --- #1}
+}
+\newtcolorbox{dimensionbox}[1]{
+  uym long,
+  colback=blue!2,
+  colframe=UYMBlue,
+  title={Boyut ve Birim Kontrolü --- #1}
+}
+\newtcolorbox{wrongmodelbox}[1]{
+  uym short,
+  colback=red!3,
+  colframe=UYMRed,
+  title={Yanlış Model Analizi --- #1}
+}
+
+\newif\iffastcompile
+\fastcompilefalse
+\newcommand{\chapterbibliography}{%
+  \iffastcompile
+  \else
+    \printbibliography[segment=\therefsegment,heading=subbibliography,title={Bölüm Kaynakları}]
+  \fi
+}
+
+\crefname{part}{kısım}{kısımlar}
+\Crefname{part}{Kısım}{Kısımlar}
+\crefname{chapter}{bölüm}{bölümler}
+\Crefname{chapter}{Bölüm}{Bölümler}
+\crefname{section}{alt bölüm}{alt bölümler}
+\Crefname{section}{Alt Bölüm}{Alt Bölümler}
+
+\raggedbottom
