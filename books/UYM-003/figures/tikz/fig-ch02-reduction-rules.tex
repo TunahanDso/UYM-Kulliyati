@@ -1,0 +1,57 @@
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,rounded corners=1mm,minimum width=1.75cm,minimum height=0.78cm,align=center,fill=UYMLightBlue},
+  eqblock/.style={draw=UYMGreen,rounded corners=1mm,minimum width=2.4cm,minimum height=0.78cm,align=center,fill=green!6},
+  sum/.style={draw=UYMAmber,circle,minimum size=7mm,inner sep=0pt,fill=yellow!7},
+  arrow/.style={-{Latex[length=2.1mm]},line width=0.75pt},
+  title/.style={font=\bfseries\sffamily\color{UYMBlue}},
+  equal/.style={font=\Large\bfseries\color{UYMGray}}
+]
+
+\node[title] at (-6.0,3.2) {Seri bağlama};
+\node (x1) at (-8.4,2.1) {\(X\)};
+\node[block] (g1) at (-6.8,2.1) {\(G_1\)};
+\node[block] (g2) at (-4.4,2.1) {\(G_2\)};
+\draw[arrow] (x1)--(g1);
+\draw[arrow] (g1)--(g2);
+\draw[arrow] (g2)--++(1.3,0) node[right]{\(Y\)};
+\node[equal] at (-1.9,2.1) {\(\equiv\)};
+\node (x1e) at (-0.6,2.1) {\(X\)};
+\node[eqblock] (ge1) at (1.4,2.1) {\(G_1G_2\)};
+\draw[arrow] (x1e)--(ge1);
+\draw[arrow] (ge1)--++(1.3,0) node[right]{\(Y\)};
+
+\node[title] at (-6.0,0.6) {Paralel bağlama};
+\node (x2) at (-8.4,-0.6) {\(X\)};
+\coordinate (split) at (-7.5,-0.6);
+\node[block] (gp1) at (-5.6,0.05) {\(G_1\)};
+\node[block] (gp2) at (-5.6,-1.25) {\(G_2\)};
+\node[sum] (sp) at (-3.5,-0.6) {\(\Sigma\)};
+\draw[arrow] (x2)--(split);
+\draw[arrow] (split)|-(gp1);
+\draw[arrow] (split)|-(gp2);
+\draw[arrow] (gp1)-|(sp);
+\draw[arrow] (gp2)-|(sp);
+\draw[arrow] (sp)--++(1.25,0) node[right]{\(Y\)};
+\node[equal] at (-1.0,-0.6) {\(\equiv\)};
+\node (x2e) at (0.3,-0.6) {\(X\)};
+\node[eqblock] (ge2) at (2.4,-0.6) {\(G_1+G_2\)};
+\draw[arrow] (x2e)--(ge2);
+\draw[arrow] (ge2)--++(1.3,0) node[right]{\(Y\)};
+
+\node[title] at (-5.7,-2.25) {Negatif geri besleme};
+\node (r) at (-8.4,-3.55) {\(R\)};
+\node[sum] (sf) at (-6.8,-3.55) {\(\Sigma\)};
+\node[block] (gf) at (-4.4,-3.55) {\(G\)};
+\node (yf) at (-1.8,-3.55) {\(Y\)};
+\node[block] (hf) at (-4.4,-5.0) {\(H\)};
+\draw[arrow] (r)--node[above]{\(+\)}(sf);
+\draw[arrow] (sf)--(gf);
+\draw[arrow] (gf)--(yf);
+\draw[arrow] (yf)|-(hf.east);
+\draw[arrow] (hf.west)-|node[pos=0.9,left]{\(-\)}(sf.south);
+\node[equal] at (-0.5,-3.55) {\(\equiv\)};
+\node (re) at (0.8,-3.55) {\(R\)};
+\node[eqblock,minimum width=3.0cm] (ge3) at (3.4,-3.55) {\(\dfrac{G}{1+GH}\)};
+\draw[arrow] (re)--(ge3);
+\draw[arrow] (ge3)--++(1.3,0) node[right]{\(Y\)};
+\end{tikzpicture}
