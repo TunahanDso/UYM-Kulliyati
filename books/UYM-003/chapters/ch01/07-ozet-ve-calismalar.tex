@@ -1,0 +1,85 @@
+\section{Bölüm Özeti}
+
+Bu bölümde:
+
+\begin{itemize}
+  \item kontrol, ölçüm--karar--eylem döngüsü olarak tanımlandı,
+  \item açık çevrim ve kapalı çevrim bilgi akışları karşılaştırıldı,
+  \item servo eksen üzerinde kuvvet yönleri ile kontrol yolları birlikte okundu,
+  \item referans, bozucu ve ölçüm gürültüsünün kapalı çevrim çıkışına etkisi türetildi,
+  \item duyarlılık \(S\) ve tamamlayıcı duyarlılık \(T\) işlevlerinin fiziksel anlamı kuruldu,
+  \item bozucu bastırmanın kontrol eforu gerektirdiği sayısal örnekle gösterildi,
+  \item sözel gereksinimler ölçülebilir hedeflere dönüştürüldü,
+  \item hız, robustluk ve kontrol eforu arasındaki ödünleşim açıklandı,
+  \item sistem sınırı, kontrol sınırı ve model sadakati ayrıldı,
+  \item doğrulanabilir kontrol problemi bildiriminin bileşenleri oluşturuldu.
+\end{itemize}
+
+\begin{uymbox}
+Kontrol tasarımının ilk ürünü kontrolcü değildir. İlk ürün; hangi davranışın, hangi sensör ve aktüatörlerle, hangi bozucu ve belirsizliklere rağmen, hangi sınırlar içinde elde edilmesi gerektiğini açıklayan doğrulanabilir problem bildirimidir.
+\end{uymbox}
+
+\section*{Mühendislik Kontrol Listesi}
+\addcontentsline{toc}{section}{Mühendislik Kontrol Listesi}
+
+\begin{enumerate}
+  \item Kontrol edilen fiziksel davranış açıkça tanımlı mı?
+  \item Referans, ölçüm ve gerçek çıktı birbirinden ayrıldı mı?
+  \item Kontrolcü komutu ile aktüatörün gerçek fiziksel girdisi ayrıldı mı?
+  \item Koordinat ve kuvvet yönleri çizimle gösterildi mi?
+  \item Başarı ölçütleri sayısal ve doğrulanabilir mi?
+  \item Sensör çözünürlüğü, gürültüsü ve gecikmesi tanımlı mı?
+  \item Aktüatör akım, gerilim, tork ve enerji sınırları yazıldı mı?
+  \item Bozucular ile model belirsizlikleri birbirinden ayrıldı mı?
+  \item Kontrol modelinin geçerli frekans bandı biliniyor mu?
+  \item İhmal edilen dinamikler gerekçelendirildi mi?
+  \item Model ve kontrolcü için geçerlilik bölgesi yazıldı mı?
+  \item Simülasyon, deney veya HIL kabul yöntemi belirlendi mi?
+\end{enumerate}
+
+\section*{Düşünme Soruları}
+\addcontentsline{toc}{section}{Düşünme Soruları}
+
+\begin{enumerate}
+  \item Geri besleme hangi koşullarda performansı kötüleştirebilir?
+  \item Ölçülen çıktı ile fiziksel durum arasındaki fark nedir?
+  \item Kontrolcü çıkışı ile gerçek aktüatör girdisi neden ayrı modellenebilir?
+  \item \(S+T=1\) eşitliği kontrol tasarımındaki hangi ödünleşimi gösterir?
+  \item Düşük frekans bozucu bastırma ile yüksek frekans ölçüm gürültüsü arasında nasıl bir ilişki vardır?
+  \item Motor enkoderi neden her zaman gerçek yük konumunu temsil etmez?
+  \item Çok hızlı cevap isteği neden daha yüksek enerji ve daha düşük robustluk üretebilir?
+  \item Bir modelin fiziksel olarak doğru olması, kontrol tasarımı için yeterli olduğu anlamına gelir mi?
+  \item Bir bozucu ile bir parametre belirsizliği deney verisinde nasıl ayırt edilebilir?
+  \item Aktüatör doygunluğu neden doğrusal kontrol tasarımının dışında bırakılamaz?
+\end{enumerate}
+
+\section*{Uygulama Çalışması}
+\addcontentsline{toc}{section}{Uygulama Çalışması}
+
+Aşağıdaki sistemlerden birini seçin:
+
+\begin{itemize}
+  \item DC motor hız kontrolü,
+  \item iki tekerlekli mobil robot doğrusal hız kontrolü,
+  \item tank sıvı seviyesi kontrolü,
+  \item fırın sıcaklık kontrolü,
+  \item quadrotor yunuslama açısı kontrolü.
+\end{itemize}
+
+Seçtiğiniz sistem için:
+
+\begin{enumerate}
+  \item fiziksel sistem sınırını çizin,
+  \item enerji ve bilgi akışlarını farklı ok türleriyle gösterin,
+  \item pozitif koordinat ve kuvvet/tork yönlerini belirtin,
+  \item referans, çıktı, ölçüm, kontrol girdisi ve bozucuları tanımlayın,
+  \item en az beş sayısal performans veya güvenlik gereksinimi yazın,
+  \item açık çevrimde hangi hataların düzeltilemeyeceğini açıklayın,
+  \item gerekli model sadakatini ve geçerli frekans bandını seçin,
+  \item aktüatör ve sensör sınırlarını belirleyin,
+  \item doğrulama senaryolarını ve kabul ölçütlerini hazırlayın,
+  \item sistemi nominal, bozuculu ve doygunluklu üç ayrı senaryoda değerlendirin.
+\end{enumerate}
+
+\nocite{ogata2010,franklin2015,astrom2008}
+\chapterbibliography
