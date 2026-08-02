@@ -1,0 +1,29 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth,
+  height=6.3cm,
+  xlabel={Zaman, \(t\) [\si{\second}]},
+  ylabel={Hız sapması, \(v\) [\si{\meter\per\second}]},
+  xmin=0,xmax=1.5,
+  ymin=0,ymax=0.55,
+  grid=both,
+  major grid style={UYMGray!25},
+  minor grid style={UYMGray!12},
+  legend style={at={(0.98,0.05)},anchor=south east,draw=none,fill=white},
+  tick label style={font=\small},
+  label style={font=\small\sffamily}
+]
+\addplot[UYMRed,line width=1.25pt]
+  table[x=time_s,y=open_loop_mps,col sep=comma]
+  {simulations/data/ch01_disturbance_response.csv};
+\addlegendentry{Açık çevrim}
+\addplot[UYMGreen,line width=1.25pt]
+  table[x=time_s,y=closed_loop_mps,col sep=comma]
+  {simulations/data/ch01_disturbance_response.csv};
+\addlegendentry{Kapalı çevrim}
+\addplot[dashed,UYMRed!70] coordinates {(0,0.5) (1.5,0.5)};
+\addplot[dashed,UYMGreen!70] coordinates {(0,0.1) (1.5,0.1)};
+\node[anchor=west,font=\small\sffamily,text=UYMRed] at (axis cs:0.85,0.48) {\(v_{\infty,\mathrm{OL}}=0{,}5\)};
+\node[anchor=west,font=\small\sffamily,text=UYMGreen] at (axis cs:0.85,0.085) {\(v_{\infty,\mathrm{CL}}=0{,}1\)};
+\end{axis}
+\end{tikzpicture}
