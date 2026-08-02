@@ -1,0 +1,156 @@
+\section{Çözülmüş Örnek: Bozucu Kuvvetin Bastırılması}
+
+\begin{workedexamplebox}{Yatay servo ekseninde hız bozucusu}
+Hareketli kütlesi:
+
+\[
+m=\SI{20}{\kilogram}
+\]
+
+ve viskoz sürtünme katsayısı:
+
+\[
+b=\SI{80}{\newton\second\per\meter}
+\]
+
+olan yatay bir eksene sabit:
+
+\[
+F_d=\SI{40}{\newton}
+\]
+
+bozucu kuvveti uygulansın. Hız referansı sıfırdır.
+
+\textbf{Açık çevrim:}
+
+Aktüatör düzeltme üretmez:
+
+\begin{equation}
+m\dot v+bv=F_d.
+\end{equation}
+
+Kararlı hâlde \(\dot v=0\) olduğundan:
+
+\begin{equation}
+v_{\infty,\mathrm{OL}}
+=
+\frac{F_d}{b}
+=
+\frac{40}{80}
+=
+\SI{0.5}{\meter\per\second}.
+\end{equation}
+
+\textbf{Kapalı çevrim:}
+
+Hız geri besleme kuvveti:
+
+\begin{equation}
+F_a=-K_vv
+\end{equation}
+
+ve:
+
+\[
+K_v=\SI{320}{\newton\second\per\meter}
+\]
+
+olsun. Kuvvet dengesi:
+
+\begin{equation}
+m\dot v+(b+K_v)v=F_d
+\end{equation}
+
+hâline gelir. Kararlı hız sapması:
+
+\begin{equation}
+v_{\infty,\mathrm{CL}}
+=
+\frac{F_d}{b+K_v}
+=
+\frac{40}{400}
+=
+\SI{0.1}{\meter\per\second}.
+\end{equation}
+
+Geri besleme bozucu kaynaklı kalıcı hız sapmasını yüzde:
+
+\begin{equation}
+100
+\left(
+1-\frac{0.1}{0.5}
+\right)
+=
+80\%
+\end{equation}
+
+azaltmıştır.
+
+Fakat bu iyileşme ücretsiz değildir. Kararlı hâlde kontrolcü:
+
+\begin{equation}
+F_a=-K_vv=-320(0.1)=-\SI{32}{\newton}
+\end{equation}
+
+kuvvet uygular. Geri kalan \(\SI{8}{\newton}\) viskoz sürtünmeyle dengelenir. Yani hata azalırken aktüatör sürekli enerji harcamaktadır.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch01-disturbance-response}
+\caption{Aynı sabit bozucu altında açık ve kapalı çevrim hız sapması. Veri, \texttt{simulations/python/ch01\_disturbance\_response.py} betiğiyle üretilmiştir.}
+\label{fig:ch01-disturbance-response}
+\end{figure}
+
+Şekil~\ref{fig:ch01-disturbance-response}, iki farklı etkiyi aynı anda gösterir:
+
+\begin{itemize}
+  \item Kapalı çevrim kararlı bozucu sapmasını azaltmıştır.
+  \item Etkin sönüm \(b+K_v\) arttığı için geçici cevap daha hızlıdır.
+\end{itemize}
+
+Bu örnek, geri beslemenin fiziksel sisteme ``yeni bir sönüm'' ekliyormuş gibi davranabileceğini gösterir. Fakat dijital gecikme ve kuvvet doygunluğu eklendiğinde bu sezginin geçerlilik sınırları yeniden incelenmelidir.
+
+\section{Kontrol Gereksinimlerini Sayısallaştırmak}
+
+``Hızlı olsun'', ``titreşmesin'' veya ``çok hassas olsun'' ifadeleri tasarım niyetidir; doğrulanabilir gereksinim değildir.
+
+Bir hassas konum ekseni için ölçülebilir hedefler şöyle yazılabilir:
+
+\begin{table}[H]
+\centering
+\caption{Sözel isteklerin ölçülebilir kontrol gereksinimlerine dönüştürülmesi.}
+\label{tab:ch01-requirement-translation}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.5cm} X X}
+\toprule
+Sözel istek & Ölçülebilir karşılık & Doğrulama yöntemi \\
+\midrule
+Hızlı olsun & \(t_s<\SI{120}{\milli\second}\) & Basamak veya görev profili \\
+Aşırı salınmasın & \(M_p<5\%\) & Zaman cevabı \\
+Hassas olsun & \(|e_{ss}|<\SI{5}{\micro\meter}\) & Kalibre yük cetveli \\
+Motor zorlanmasın & \(|i|<\SI{12}{\ampere}\), \(i_{\mathrm{rms}}<i_{\mathrm{cont}}\) & Akım ve termal kayıt \\
+Rezonans büyümesin & İlk esnek modda belirlenmiş genlik sınırı & FRF veya chirp testi \\
+Gürültülü olmasın & Çıkış RMS gürültüsü ve bant sınırı & Spektral ölçüm \\
+Güvenli olsun & Konum, hız, sıcaklık ve enerji sınırları & Sınır senaryoları \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Gereksinimden kontrol mimarisine geçiş tek yönlü değildir.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.97\textwidth}{!}{\input{figures/tikz/fig-ch01-requirement-flow}}
+\caption{Fiziksel ihtiyaçtan doğrulanmış kontrol sistemine uzanan yinelemeli karar akışı.}
+\label{fig:ch01-requirement-flow}
+\end{figure}
+
+Deney veya simülasyon başarısız olduğunda yalnızca kontrolcü kazançları değiştirilmez. Şunlardan biri yanlış olabilir:
+
+\begin{itemize}
+  \item gereksinim fiziksel olarak gerçekleştirilemez olabilir,
+  \item aktüatör yetersiz olabilir,
+  \item sensör gerekli bilgiyi üretmiyor olabilir,
+  \item model önemli bir dinamiği ihmal ediyor olabilir,
+  \item örnekleme ve gecikme bütçesi yetersiz olabilir.
+\end{itemize}
