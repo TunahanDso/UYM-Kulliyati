@@ -1,0 +1,61 @@
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.3cm,minimum height=0.9cm,align=center,fill=UYMLightBlue},
+  sum/.style={draw=UYMAmber,circle,minimum size=8mm,inner sep=0pt,fill=yellow!8},
+  take/.style={circle,fill=UYMBlue,inner sep=1.6pt},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+  title/.style={font=\bfseries\sffamily\color{UYMBlue}},
+  note/.style={font=\small\sffamily,align=center,text=UYMGray}
+]
+
+\node[title] at (-4.6,2.6) {Dönüşüm bloğu};
+\node (x1) at (-7.0,1.4) {\(X(s)\)};
+\node[block] (g) at (-4.6,1.4) {\(G(s)\)};
+\node (y1) at (-2.2,1.4) {\(Y(s)\)};
+\draw[arrow] (x1)--(g);
+\draw[arrow] (g)--(y1);
+\node[note] at (-4.6,0.35) {\(Y=GX\)};
+
+\node[title] at (0.2,2.6) {Toplama noktası};
+\node (a) at (-1.6,1.4) {\(A\)};
+\node (b) at (0.2,-0.1) {\(B\)};
+\node[sum] (s) at (0.2,1.4) {\(\Sigma\)};
+\node (c) at (2.0,1.4) {\(C\)};
+\draw[arrow] (a)--node[above]{\(+\)}(s);
+\draw[arrow] (b)--node[right]{\(-\)}(s);
+\draw[arrow] (s)--(c);
+\node[note] at (0.2,-0.75) {\(C=A-B\)};
+
+\node[title] at (5.1,2.6) {Dallanma noktası};
+\node (x2) at (3.2,1.4) {\(X\)};
+\node[take] (p) at (5.1,1.4) {};
+\node (y2) at (7.1,1.4) {\(X\)};
+\node (z2) at (5.1,-0.1) {\(X\)};
+\draw[arrow] (x2)--(p);
+\draw[arrow] (p)--(y2);
+\draw[arrow] (p)--(z2);
+\node[note] at (5.1,-0.75) {Sinyal kopyalanır;\\enerji bölünmesi değildir.};
+
+\draw[dashed,UYMGray!60] (-8.0,-1.2)--(8.0,-1.2);
+
+\node[title] at (-3.6,-1.75) {Bozucu ekleme};
+\node (u) at (-7.0,-3.0) {\(U\)};
+\node[sum] (sd) at (-4.9,-3.0) {\(\Sigma\)};
+\node[block] (pplant) at (-2.6,-3.0) {Fiziksel sistem\\\(P(s)\)};
+\node (yy) at (-0.2,-3.0) {\(Y\)};
+\node (d) at (-4.9,-4.45) {\(D\)};
+\draw[arrow] (u)--(sd);
+\draw[arrow] (d)--(sd);
+\draw[arrow] (sd)--(pplant);
+\draw[arrow] (pplant)--(yy);
+
+\node[title] at (4.4,-1.75) {Ölçüm zinciri};
+\node (yp) at (1.6,-3.0) {\(Y\)};
+\node[block] (h) at (4.2,-3.0) {Sensör + filtre\\\(H(s)\)};
+\node[sum] (sn) at (6.6,-3.0) {\(\Sigma\)};
+\node (ym) at (8.1,-3.0) {\(Y_m\)};
+\node (n) at (6.6,-4.45) {\(N\)};
+\draw[arrow] (yp)--(h);
+\draw[arrow] (h)--(sn);
+\draw[arrow] (n)--(sn);
+\draw[arrow] (sn)--(ym);
+\end{tikzpicture}
