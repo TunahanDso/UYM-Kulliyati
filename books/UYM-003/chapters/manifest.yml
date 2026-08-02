@@ -1,0 +1,115 @@
+book: UYM-003
+version: 0.1
+chapters:
+  - number: 01
+    title: "Kontrol Problemini Kurmak"
+    part: 1
+    status: drafting
+  - number: 02
+    title: "Kapalı Çevrim Mimarisi ve Sinyal Akışı"
+    part: 1
+    status: planned
+  - number: 03
+    title: "Dinamik Cevap, Performans ve Tasarım Ölçütleri"
+    part: 1
+    status: planned
+  - number: 04
+    title: "Kararlılık Kavramı ve Temel Testler"
+    part: 1
+    status: planned
+  - number: 05
+    title: "PID Denetimi ve Gerçek Uygulama"
+    part: 2
+    status: planned
+  - number: 06
+    title: "Kök Yer Eğrisiyle Tasarım"
+    part: 2
+    status: planned
+  - number: 07
+    title: "Frekans Cevabı ve Bode Tasarımı"
+    part: 2
+    status: planned
+  - number: 08
+    title: "Nyquist, Kararlılık Marjları ve Duyarlılık"
+    part: 2
+    status: planned
+  - number: 09
+    title: "Lead, Lag, Notch ve İki Serbestlik Dereceli Yapılar"
+    part: 2
+    status: planned
+  - number: 10
+    title: "Kaskat Kontrol, Feedforward ve Bozucu Bastırma"
+    part: 2
+    status: planned
+  - number: 11
+    title: "Kontrol İçin Durum Uzayı ve Sistem Yapısı"
+    part: 3
+    status: planned
+  - number: 12
+    title: "Kontrol Edilebilirlik, Gözlenebilirlik ve Minimal Gerçekleme"
+    part: 3
+    status: planned
+  - number: 13
+    title: "Durum Geri Besleme ve Kutup Yerleştirme"
+    part: 3
+    status: planned
+  - number: 14
+    title: "İzleme, İntegral Etki ve Referans Ön Filtresi"
+    part: 3
+    status: planned
+  - number: 15
+    title: "Çok Girişli Çok Çıkışlı Sistemler ve Ayrıştırma"
+    part: 3
+    status: planned
+  - number: 16
+    title: "Optimal Durum Geri Beslemeye ve Ayrık Tasarıma Giriş"
+    part: 3
+    status: planned
+  - number: 17
+    title: "Durum Kestirimi Problemi ve Deterministik Gözleyiciler"
+    part: 4
+    status: planned
+  - number: 18
+    title: "Luenberger Gözleyicisi ve Ayrılma İlkesi"
+    part: 4
+    status: planned
+  - number: 19
+    title: "Stokastik Sistem Modelleri ve Kovaryans"
+    part: 4
+    status: planned
+  - number: 20
+    title: "Kalman Filtresi"
+    part: 4
+    status: planned
+  - number: 21
+    title: "Ayrık Kalman Filtresi, Tuning ve Tutarlılık"
+    part: 4
+    status: planned
+  - number: 22
+    title: "Artırılmış Durum, Bozucu, Bias ve Doğrusal Olmayan Kestirime Giriş"
+    part: 4
+    status: planned
+  - number: 23
+    title: "Doygunluk, Anti-Windup ve Aktüatör Kısıtları"
+    part: 5
+    status: planned
+  - number: 24
+    title: "Örnekleme, Gecikme, Kuantalama ve Gerçek Zaman"
+    part: 5
+    status: planned
+  - number: 25
+    title: "Sürtünme, Boşluk, Rezonans ve Filtreler"
+    part: 5
+    status: planned
+  - number: 26
+    title: "Belirsizlik, Robustluk ve Model Geçerliliği"
+    part: 5
+    status: planned
+  - number: 27
+    title: "Gömülü Uygulama, SIL, HIL ve Sistem Kabulü"
+    part: 5
+    status: planned
+  - number: 28
+    title: "Hassas Elektromekanik Servo Ekseninin Kontrolü ve Durum Kestirimi"
+    part: 6
+    status: planned

@@ -1,0 +1,191 @@
+\chapter{Kontrol Problemini Kurmak}
+\label{chap:kontrol-problemini-kurmak}
+
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+
+\begin{itemize}
+  \item kontrol sistemini bir davranış şekillendirme ve karar mimarisi olarak açıklayabilecek,
+  \item referans, hata, kontrol girdisi, bozucu, ölçüm ve durum kavramlarını ayırt edebilecek,
+  \item açık çevrim ve kapalı çevrim yapılarının temel farkını yorumlayabilecek,
+  \item fiziksel gereksinimleri ölçülebilir kontrol hedeflerine dönüştürebilecek,
+  \item sistem sınırı ile kontrol sınırını birlikte tanımlayabilecek,
+  \item bir kontrol probleminde hangi model sadakatinin gerekli olduğunu belirleyebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kontrol Ne Yapar?}
+
+Kontrol, fiziksel bir sistemin davranışını istenen yönde şekillendirmek için ölçüm, model ve eylemi kapalı bir karar döngüsünde birleştirir.
+
+Bir kontrol sistemi yalnızca çıkışı referansa yaklaştırmaz. Aynı zamanda:
+
+\begin{itemize}
+  \item bozucuların etkisini azaltır,
+  \item belirsizlik altında davranışı korur,
+  \item aktüatör ve güvenlik sınırlarına uyar,
+  \item ölçülemeyen durumlar hakkında bilgi üretir,
+  \item geçici ve kararlı hâl davranışı arasında denge kurar.
+\end{itemize}
+
+\begin{principlebox}{Davranış önce tanımlanır}
+Kontrolcü seçmeden önce ``iyi davranışın'' ne olduğu sayısal olarak tanımlanmalıdır. Yerleşme süresi, aşım, izleme hatası, enerji, titreşim ve güvenlik sınırları kontrol tasarımının girdileridir.
+\end{principlebox}
+
+\section{Kapalı Çevrim Sistem Haritası}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/tikz/fig-ch01-closed-loop-map}}
+\caption{Kontrol probleminin temel enerji ve bilgi kanalları.}
+\label{fig:ch01-closed-loop-map}
+\end{figure}
+
+Şekildeki temel değişkenler:
+
+\begin{itemize}
+  \item \(r(t)\): istenen davranış veya referans,
+  \item \(e(t)\): referans ile ölçülen davranış arasındaki hata,
+  \item \(u(t)\): kontrolcünün aktüatöre verdiği komut,
+  \item \(d(t)\): fiziksel sisteme etkiyen bozucu,
+  \item \(y(t)\): sistem çıktısı,
+  \item \(y_m(t)\): sensör tarafından üretilen ölçüm,
+  \item \(\vect{x}(t)\): sistemin iç durumu,
+  \item \(\hat{\vect{x}}(t)\): kestirilen durumdur.
+\end{itemize}
+
+Basit hata tanımı:
+
+\begin{equation}
+e(t)=r(t)-y_m(t)
+\label{eq:ch01-control-error}
+\end{equation}
+
+şeklindedir.
+
+Kontrol yasası genel olarak:
+
+\begin{equation}
+u(t)
+=
+\controller
+\left[
+r(\tau),y_m(\tau),\hat{\vect{x}}(\tau)
+\right]_{\tau\leq t}
+\label{eq:ch01-general-control-law}
+\end{equation}
+
+biçiminde düşünülebilir.
+
+Bu ifade kontrolcünün yalnız anlık hataya değil, ölçüm geçmişine ve kestirilen durumlara da dayanabileceğini gösterir.
+
+\section{Açık Çevrim ve Kapalı Çevrim}
+
+Açık çevrimde komut, gerçekleşen çıktı kullanılmadan belirlenir:
+
+\begin{equation}
+u(t)=\controller[r(t)]
+\end{equation}
+
+Kapalı çevrimde ölçüm karar döngüsüne geri döner:
+
+\begin{equation}
+u(t)=\controller[r(t),y_m(t)]
+\end{equation}
+
+Açık çevrim basit ve hızlı olabilir; ancak yük, sürtünme, besleme ve parametre değişimlerini doğrudan düzeltemez.
+
+Kapalı çevrim bozucu bastırabilir; fakat sensör gürültüsü, gecikme ve yanlış model üzerinden yeni kararsızlık mekanizmaları da oluşturabilir.
+
+\begin{warningbox}{Geri besleme otomatik olarak iyileştirmez}
+Yanlış işaret, aşırı kazanç, gecikme veya doygunluk geri beslemeyi kararsızlaştırabilir. Geri besleme bir iyilik garantisi değil, davranışı güçlü biçimde değiştiren bir mimaridir.
+\end{warningbox}
+
+\section{Kontrol Gereksinimlerinin Matematiksel Hedefe Dönüşmesi}
+
+``Hızlı olsun'' ifadesi tek başına tasarım gereksinimi değildir.
+
+Örnek bir konum ekseni için:
+
+\begin{itemize}
+  \item yerleşme süresi \(t_s<\SI{120}{\milli\second}\),
+  \item aşım \(M_p<5\%\),
+  \item kararlı hâl hatası \(|e_{\mathrm{ss}}|<\SI{5}{\micro\meter}\),
+  \item tepe akım \(|i|<\SI{12}{\ampere}\),
+  \item ilk esnek mod çevresinde büyütme belirlenen sınırın altında
+\end{itemize}
+
+şeklinde ölçülebilir hedefler yazılabilir.
+
+Bu hedefler aynı anda çelişebilir. Daha hızlı cevap daha yüksek akım, daha fazla titreşim ve daha düşük robustluk üretebilir. Kontrol tasarımı bu ödünleşimlerin yönetimidir.
+
+\section{Sistem Sınırı ve Kontrol Sınırı}
+
+Fiziksel model sınırı ile kontrol tasarım sınırı aynı olmak zorunda değildir.
+
+Bir servo sistemde:
+
+\begin{itemize}
+  \item motor elektrik dinamiği iç akım çevriminin dışında bırakılabilir,
+  \item ancak gerilim ve akım doygunlukları dışarıda bırakılamaz,
+  \item termal model hızlı konum çevriminde durum olarak tutulmayabilir,
+  \item fakat sürekli tork sınırını belirlemek için gereklidir.
+\end{itemize}
+
+\begin{validitybox}{İndirgenmiş kontrol modeli}
+Bir dinamiğin kontrol modelinden çıkarılması, o dinamiğin fiziksel sistemden kaybolduğu anlamına gelmez. İhmal edilen dinamiğin kontrol bandının dışında kaldığı ve kararlılık marjını bozmadığı gösterilmelidir.
+\end{validitybox}
+
+\section{Kontrol Problemi Bildirimi}
+
+İyi yazılmış kontrol problemi şu unsurları içerir:
+
+\begin{enumerate}
+  \item fiziksel sistem ve sistem sınırı,
+  \item kontrol edilen çıktılar,
+  \item ölçülebilen sinyaller,
+  \item aktüatörler ve sınırları,
+  \item referans ve görev profilleri,
+  \item bozucular,
+  \item belirsiz parametreler,
+  \item performans ve güvenlik ölçütleri,
+  \item örnekleme ve hesaplama kısıtları,
+  \item geçerlilik bölgesi.
+\end{enumerate}
+
+\begin{workedexamplebox}{Hassas servo eksen için ilk problem bildirimi}
+Bir bilyalı vida ekseninde yük konumu \(x(t)\) izlenecektir. Motor enkoderi, yük enkoderi ve faz akımı ölçülebilmektedir. Kontrol girdisi sürücü tork komutudur.
+
+Ana bozucular işlem kuvveti, kızak sürtünmesi ve DC bara değişimidir. Aktüatör tepe akımı ve gerilimi sınırlıdır. İlk esnek mod kontrol bandının hemen üzerindedir.
+
+Bu nedenle yalnız rijit tek ataletli model yeterli kabul edilmez. Kontrol modeli en az motor ve yük tarafını ayıran esnek iki ataletli yapıyı, örnekleme gecikmesini ve tork doygunluğunu taşımalıdır.
+\end{workedexamplebox}
+
+\section{Bölüm Özeti}
+
+Kontrol problemi; referans, ölçüm, model, aktüatör, bozucu ve kısıtların aynı karar döngüsünde tanımlanmasıyla başlar. Kontrolcü türü, problem bildirimi tamamlanmadan seçilmemelidir.
+
+\section*{Mühendislik Kontrol Listesi}
+\addcontentsline{toc}{section}{Mühendislik Kontrol Listesi}
+
+\begin{enumerate}
+  \item Kontrol edilen fiziksel davranış açık mı?
+  \item Başarı ölçütleri sayısal mı?
+  \item Sensör ve aktüatör sınırları yazıldı mı?
+  \item Bozucular ve belirsizlikler tanımlandı mı?
+  \item Kontrol modelinin geçerli frekans bandı biliniyor mu?
+  \item İhmal edilen dinamikler gerekçelendirildi mi?
+\end{enumerate}
+
+\section*{Düşünme Soruları}
+\addcontentsline{toc}{section}{Düşünme Soruları}
+
+\begin{enumerate}
+  \item Geri besleme hangi koşullarda performansı kötüleştirebilir?
+  \item Ölçülen çıktı ile fiziksel durum arasındaki fark nedir?
+  \item Bir kontrol hedefi neden tek bir hata metriğiyle tanımlanamaz?
+  \item Aktüatör doygunluğu neden doğrusal kontrol tasarımının dışında bırakılamaz?
+\end{enumerate}
+
+\nocite{ogata2010,franklin2015,astrom2008}
+\chapterbibliography

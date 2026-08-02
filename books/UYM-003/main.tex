@@ -1,0 +1,42 @@
+\documentclass[11pt,openany,oneside]{book}
+
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\input{local-math.tex}
+\addbibresource{references.bib}
+
+\graphicspath{
+  {figures/generated/}
+  {figures/diagrams/}
+  {figures/plots/}
+}
+
+\hypersetup{
+  pdftitle={UYM-003 — Modern Kontrol Sistemleri ve Durum Kestirimi},
+  pdfauthor={Tunahan Delisalihoğlu},
+  pdfsubject={Kontrol sistemleri ve durum kestirimi}
+}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\input{frontmatter/cover}
+\input{frontmatter/title-page}
+\clearpage
+\hypersetup{pageanchor=true}
+
+\frontmatter
+\input{frontmatter/preface}
+\input{frontmatter/book-architecture}
+\tableofcontents
+
+\mainmatter
+\input{parts/part-01-kontrol-dusuncesi}
+\input{chapters/01-kontrol-problemini-kurmak}
+
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+
+\end{document}

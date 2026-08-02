@@ -1,0 +1,44 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.8cm}
+
+{\Large\sffamily\color{UYMAmber}\bfseries UYM SERİSİ\par}
+\vspace{0.4cm}
+{\large\sffamily Ultra Yüksek Mekatronikçi\par}
+
+\vspace{1.5cm}
+{\Huge\sffamily\bfseries MODERN KONTROL\par}
+\vspace{0.2cm}
+{\Huge\sffamily\bfseries\color{UYMBlue} SİSTEMLERİ\par}
+\vspace{0.4cm}
+{\LARGE\sffamily\bfseries VE DURUM KESTİRİMİ\par}
+
+\vspace{1.2cm}
+{\large\sffamily Dinamik Davranıştan Geri Beslemeye,\par}
+{\large\sffamily Geri Beslemeden Durum Bilgisine\par}
+
+\vfill
+
+\begin{tikzpicture}[node distance=1.25cm,>=Latex]
+\node[draw=UYMBlue,rounded corners,minimum width=2.4cm,minimum height=1cm] (r) {Referans};
+\node[draw=UYMBlue,circle,right=of r] (sum) {$\Sigma$};
+\node[draw=UYMAmber,rounded corners,right=of sum,minimum width=2.5cm,minimum height=1cm] (c) {Kontrolcü};
+\node[draw=UYMBlue,rounded corners,right=of c,minimum width=2.5cm,minimum height=1cm] (p) {Fiziksel Sistem};
+\node[draw=UYMGreen,rounded corners,below=of p,minimum width=2.5cm,minimum height=1cm] (s) {Sensör / Gözleyici};
+\draw[->] (r)--(sum);
+\draw[->] (sum)--node[above] {$e$}(c);
+\draw[->] (c)--node[above] {$u$}(p);
+\draw[->] (p)--node[right] {$y$}(s);
+\draw[->] (s.west)-|node[pos=0.25,below] {$\hat{x},y_m$}(sum.south);
+\end{tikzpicture}
+
+\vfill
+{\Large\sffamily\bfseries Tunahan Delisalihoğlu\par}
+\vspace{0.3cm}
+{\large\sffamily Yıldız Teknik Üniversitesi\par}
+{\large\sffamily Mekatronik Mühendisliği\par}
+\vspace{0.5cm}
+{\large\sffamily 2026\par}
+
+\end{titlepage}

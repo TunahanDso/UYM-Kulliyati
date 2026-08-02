@@ -1,0 +1,50 @@
+name: Build UYM-003
+
+on:
+  push:
+    branches: [main, bootstrap/uym-publishing-system]
+    paths:
+      - "books/UYM-003/**"
+      - "shared/**"
+      - "tools/**"
+      - ".github/workflows/build-uym-003.yml"
+  pull_request:
+    paths:
+      - "books/UYM-003/**"
+      - "shared/**"
+      - "tools/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install TeX and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            latexmk biber \
+            texlive-latex-extra texlive-lang-european \
+            texlive-science texlive-pictures texlive-fonts-recommended texlive-bibtex-extra
+
+      - name: Check catalog
+        run: python3 tools/check_catalog.py
+
+      - name: Check LaTeX structure
+        run: python3 tools/check_latex_structure.py books/UYM-003
+
+      - name: Build PDF
+        run: make BOOK=UYM-003 build
+
+      - name: Upload PDF
+        uses: actions/upload-artifact@v7
+        with:
+          name: UYM-003-PDF
+          path: books/UYM-003/main.pdf
+          if-no-files-found: error
+          retention-days: 30

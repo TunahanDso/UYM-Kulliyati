@@ -4,6 +4,7 @@
 \RequirePackage[T1]{fontenc}
 \RequirePackage[utf8]{inputenc}
 \RequirePackage[turkish]{babel}
+\AtBeginDocument{\shorthandoff{=}}
 \RequirePackage{lmodern}
 \RequirePackage{microtype}
 \RequirePackage{setspace}
@@ -16,7 +17,7 @@
 \RequirePackage{float}
 \RequirePackage{subcaption}
 \RequirePackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric,decorations.pathmorphing}
+\usetikzlibrary{babel,arrows.meta,positioning,calc,fit,shapes.geometric,decorations.pathmorphing}
 \RequirePackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \RequirePackage[most]{tcolorbox}
@@ -24,7 +25,8 @@
 \RequirePackage{fancyhdr}
 \RequirePackage{needspace}
 \RequirePackage{etoolbox}
-\RequirePackage[backend=biber,style=ieee,refsegment=chapter]{biblatex}
+\RequirePackage[autostyle=false,style=american]{csquotes}
+\RequirePackage[backend=biber,style=ieee,refsegment=chapter,defernumbers=true]{biblatex}
 \RequirePackage[hidelinks]{hyperref}
 \RequirePackage{bookmark}
 \RequirePackage[nameinlink,noabbrev]{cleveref}
@@ -96,7 +98,7 @@
   },
   uym short/.style={
     uym base,
-    before={\par\Needspace{0.35\textheight}}
+    before={\par\Needspace{6\baselineskip}}
   },
   uym long/.style={
     uym base,
