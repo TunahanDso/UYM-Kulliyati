@@ -1,0 +1,111 @@
+\section{Performans Tek Boyutlu Değildir}
+
+Kontrol sisteminin kalitesi yalnızca hızlı cevapla ölçülmez.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch01-tradeoff-map}
+\caption{Kontrol tasarımındaki temel ödünleşimlerden biri: hız, robustluk ve kontrol eforu.}
+\label{fig:ch01-tradeoff-map}
+\end{figure}
+
+Bir kontrol tasarımı genellikle şu ölçütleri birlikte ele alır:
+
+\begin{itemize}
+  \item \textbf{İzleme:} Referans ne kadar doğru izleniyor?
+  \item \textbf{Bozucu bastırma:} Dış kuvvet veya yük değişimi ne kadar etkili azaltılıyor?
+  \item \textbf{Geçici cevap:} Sistem ne kadar hızlı ve ne kadar aşım ile yerleşiyor?
+  \item \textbf{Robustluk:} Model yanlışı ve parametre değişiminde kararlılık korunuyor mu?
+  \item \textbf{Kontrol eforu:} Akım, gerilim, tork ve enerji sınırları içinde kalınıyor mu?
+  \item \textbf{Gürültü duyarlılığı:} Sensör gürültüsü aktüatöre veya çıkışa ne kadar taşınıyor?
+  \item \textbf{Güvenlik:} Tek hata veya doygunluk durumunda sistem güvenli kalıyor mu?
+\end{itemize}
+
+\begin{wrongmodelbox}{En hızlı cevap en iyi kontroldür}
+Çok hızlı ayar:
+
+\begin{itemize}
+  \item aktüatör doygunluğunu artırabilir,
+  \item esnek modları uyarabilir,
+  \item ölçüm gürültüsünü büyütebilir,
+  \item faz ve kazanç marjını azaltabilir,
+  \item mekanik ömrü ve enerji verimliliğini kötüleştirebilir.
+\end{itemize}
+
+Doğru hedef, fiziksel gereksinimleri sağlayan en hızlı cevap değil; bütün kısıtlar ve belirsizlikler altında güvenilir cevaptır.
+\end{wrongmodelbox}
+
+\section{Sistem Sınırı ve Kontrol Sınırı}
+
+Fiziksel sistem sınırı, enerji ve madde alışverişi yapılan gerçek elemanları tanımlar. Kontrol sınırı ise tasarımda hangi dinamiklerin açıkça tutulduğunu belirler.
+
+Bir servo ekseninde fiziksel sistem:
+
+\begin{itemize}
+  \item sürücü,
+  \item motor,
+  \item kaplin,
+  \item vida,
+  \item rulman,
+  \item tabla,
+  \item sensörler,
+  \item termal yapı
+\end{itemize}
+
+içerebilir.
+
+Fakat konum kontrolü tasarımında:
+
+\begin{itemize}
+  \item kapalı akım çevrimi ideal tork kaynağına indirgenebilir,
+  \item termal durumlar hızlı modelden çıkarılabilir,
+  \item PWM anahtarlaması ortalama gerilim modeliyle değiştirilebilir.
+\end{itemize}
+
+Bu indirgemeler yalnızca geçerlilik şartlarıyla kabul edilir.
+
+\begin{validitybox}{İndirgenmiş kontrol modeli}
+Bir dinamiğin kontrol modelinden çıkarılması, o dinamiğin fiziksel sistemden kaybolduğu anlamına gelmez. İhmal edilen dinamiğin kontrol bandının yeterince dışında kaldığı, doygunluk ve güvenlik sınırlarını bozmadığı ve doğrulama senaryolarında kabul edilebilir hata ürettiği gösterilmelidir.
+\end{validitybox}
+
+\section{Model Sadakati Nasıl Seçilir?}
+
+Model sadakati kullanım amacına göre belirlenir.
+
+\begin{table}[H]
+\centering
+\caption{Kontrol problemine göre model sadakati seçimi.}
+\label{tab:ch01-model-fidelity}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm} p{3.5cm} X}
+\toprule
+Kullanım & Uygun başlangıç modeli & Kritik ek dinamikler \\
+\midrule
+Motor boyutlandırma & Kütle/atalet ve görev profili & Verim, RMS tork, termal sınır \\
+Düşük bantlı hız kontrolü & Rijit tek ataletli model & Sürtünme, gecikme, doygunluk \\
+Hassas konum kontrolü & İki ataletli esnek model & Boşluk, çift enkoder, vida hatası \\
+Titreşim bastırma & Çok modlu esnek model & Sensör/aktüatör yerleşimi \\
+Termal koruma & Elektrotermal model & Ortam, soğutma, görev çevrimi \\
+HIL testi & Sabit adımlı indirgenmiş model & I/O ölçekleri, olaylar, gecikmeler \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Model seçerken şu frekans sorusu özellikle önemlidir:
+
+\begin{center}
+\textbf{Kontrolcü hangi dinamikleri görüp değiştirecek kadar hızlıdır?}
+\end{center}
+
+Kontrol bant genişliğine yakın:
+
+\begin{itemize}
+  \item kutuplar,
+  \item sıfırlar,
+  \item gecikmeler,
+  \item esnek modlar,
+  \item sensör filtreleri
+\end{itemize}
+
+modelde tutulmalıdır.
+
+Kontrol bandının çok üzerinde kalan dinamikler indirgenebilir; ancak robustluk analizinde belirsizlik olarak temsil edilmeleri gerekebilir.
