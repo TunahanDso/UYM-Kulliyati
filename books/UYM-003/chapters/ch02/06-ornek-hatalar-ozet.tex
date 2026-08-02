@@ -1,0 +1,175 @@
+\section{Çözülmüş Örnek: Sensör Kazancı Neden Diyagramda Kalmalıdır?}
+
+\begin{workedexamplebox}{Bir hız çevriminde birim olmayan sensör}
+Bitki:
+
+\begin{equation}
+P(s)=\frac{10}{s+2}
+\end{equation}
+
+kontrolcü:
+
+\begin{equation}
+C(s)=3
+\end{equation}
+
+ve sensör kazancı:
+
+\begin{equation}
+H(s)=0.5
+\end{equation}
+
+olsun.
+
+Kapalı çevrim referans aktarımı:
+
+\begin{align}
+\frac{Y}{R}
+&=
+\frac{PC}{1+PCH}\\
+&=
+\frac{30/(s+2)}{1+15/(s+2)}\\
+&=
+\frac{30}{s+17}.
+\end{align}
+
+Birim basamak için fiziksel çıkışın kararlı değeri:
+
+\begin{equation}
+y_{\infty}
+=
+\frac{30}{17}
+\approx1.765
+\end{equation}
+
+olur.
+
+Ölçülen çıkış:
+
+\begin{equation}
+y_{m,\infty}
+=Hy_{\infty}
+=0.5\frac{30}{17}
+\approx0.882
+\end{equation}
+
+ve hata:
+
+\begin{equation}
+e_{\infty}
+=1-y_{m,\infty}
+\approx0.118
+\end{equation}
+
+olarak kalır.
+
+Sensör kazancı yanlışlıkla \(H=1\) kabul edilirse hem kutup \(-17\) yerine \(-32\) bulunur hem de fiziksel çıkış ölçeği yanlış yorumlanır. Sensör kalibrasyonu, kontrol çevriminin yalnız ölçüm ayrıntısı değil doğrudan dinamiğidir.
+
+Bitki girişine eklenen bir bozucu için:
+
+\begin{equation}
+\frac{Y}{D}
+=
+\frac{P}{1+PCH}
+=
+\frac{10}{s+17}
+\end{equation}
+
+olur. Aynı payda bütün kapalı çevrim kanallarında görülür; fakat paylar ve dolayısıyla her girişin çıkışa etkisi farklıdır.
+\end{workedexamplebox}
+
+\section{Blok Diyagramlarında Yaygın Hatalar}
+
+\begin{enumerate}
+  \item Toplama noktasındaki artı ve eksi işaretlerini yazmamak.
+  \item Sensör kazancı ve dinamiğini birim geri besleme gibi kabul etmek.
+  \item Kontrolcü komutunu gerçek aktüatör girdisiyle aynı saymak.
+  \item Bozucuyu fiziksel olarak etki etmediği noktaya eklemek.
+  \item Farklı birimdeki sinyalleri doğrudan toplamak.
+  \item Toplama veya dallanma noktasını taşırken kazanç dönüşümünü unutmak.
+  \item Bir bloğun tersini nedensellik ve kararlılık kontrolü yapmadan kullanmak.
+  \item İç çevrimi ideal kabul edip dış çevrim bandında bu yaklaşımı doğrulamamak.
+  \item Fiziksel enerji yolunu bilgi akışıyla karıştırmak.
+  \item Cebirsel çevrimin gerçek zamanlı çözüm maliyetini ihmal etmek.
+\end{enumerate}
+
+\begin{wrongmodelbox}{Bütün blokları tek transfer fonksiyonuna indirgemek her zaman iyidir}
+Tek eşdeğer transfer fonksiyonu giriş--çıkış davranışını gösterebilir; fakat iç sinyalleri, doygunlukları, sensör yerleşimini, enerji akışını ve alt çevrim sınırlarını görünmez hâle getirebilir. Tasarım ve doğrulama için hem indirgenmiş davranış hem açık mimari korunmalıdır.
+\end{wrongmodelbox}
+
+\section{Bölüm Özeti}
+
+Bu bölümde:
+
+\begin{itemize}
+  \item blok diyagramının temel elemanları cebirsel karşılıklarıyla tanımlandı,
+  \item sinyal yönü, boyut ve nedensellik denetimleri kuruldu,
+  \item properlık, ters bloklar ve cebirsel çevrimler tartışıldı,
+  \item seri, paralel ve geri beslemeli indirgeme kuralları türetildi,
+  \item referans, bozucu ve gürültü için ayrı kapalı çevrim kanalları elde edildi,
+  \item toplama ve dallanma noktalarının doğru taşınması açıklandı,
+  \item sinyal akış grafikleri ve Mason kazanç formülü uygulandı,
+  \item çevrim açma ve dönüş oranı tanımlandı,
+  \item akım, hız ve konum çevrimlerinden oluşan kaskat servo mimarisi okundu,
+  \item enerji yolu ile bilgi yolu ayrıldı,
+  \item sensör kazancının kapalı çevrim davranışına etkisi sayısal örnekle gösterildi.
+\end{itemize}
+
+\begin{uymbox}
+İyi bir kontrol mimarisi, yalnızca doğru transfer fonksiyonunu üretmez. İç sinyalleri, fiziksel enerji akışını, ölçüm yerlerini, bozucu kanallarını ve sınırları açıkça gösterir; böylece sistem tasarlanabilir, test edilebilir ve değiştirilebilir olur.
+\end{uymbox}
+
+\section*{Mühendislik Kontrol Listesi}
+\addcontentsline{toc}{section}{Mühendislik Kontrol Listesi}
+
+\begin{enumerate}
+  \item Her ok üzerindeki sinyal adı ve birimi belli mi?
+  \item Toplama noktalarının bütün işaretleri gösterildi mi?
+  \item Sensör ve aktüatör dinamikleri gereken yerde tutuldu mu?
+  \item Çevrim kazancı boyutsuz mu?
+  \item Blokların nedenselliği ve properlığı uygun mu?
+  \item Bozucular fiziksel etki noktalarına eklendi mi?
+  \item Seri, paralel ve geri besleme indirgemeleri cebirle doğrulandı mı?
+  \item Toplama ve dallanma noktası taşımaları sinyal değerini koruyor mu?
+  \item İç çevrim dış çevrimden yeterince hızlı mı?
+  \item Enerji ve bilgi yolları birbirinden ayrıldı mı?
+  \item İç sinyallerin doygunluk ve güvenlik sınırları görünür mü?
+  \item Eşdeğer model, açık mimariyle çapraz doğrulandı mı?
+\end{enumerate}
+
+\section*{Düşünme Soruları}
+\addcontentsline{toc}{section}{Düşünme Soruları}
+
+\begin{enumerate}
+  \item Dallanma noktasında neden fiziksel güç bölünmez?
+  \item Çevrim kazancının boyutsuz olması neden gereklidir?
+  \item Bir toplama noktası blok çıkışına taşındığında yan giriş neden blok kazancıyla çarpılır?
+  \item Pozitif ve negatif geri besleme paydaları nasıl türetilir?
+  \item Sinyal akış grafiği blok diyagramına göre hangi durumda daha kullanışlıdır?
+  \item Mason formülündeki dokunmayan çevrim ne anlama gelir?
+  \item Çevrim açma noktası yanlış seçilirse hangi bilgi kaybolabilir?
+  \item İç çevrimin yavaş olması dış çevrimi neden bozar?
+  \item Sensör kazancı fiziksel çıkışın ölçeğini nasıl değiştirir?
+  \item Tek eşdeğer transfer fonksiyonu hangi kritik iç davranışları gizleyebilir?
+\end{enumerate}
+
+\section*{Uygulama Çalışması}
+\addcontentsline{toc}{section}{Uygulama Çalışması}
+
+Bir DC motor hız kontrol sistemi için:
+
+\begin{enumerate}
+  \item sürücü, motor elektrik modeli, mekanik yük ve hız sensörünü ayrı bloklarla gösterin,
+  \item yük torku ve ölçüm gürültüsünü fiziksel olarak doğru noktalara ekleyin,
+  \item bütün sinyallerin birimlerini yazın,
+  \item çevrim kazancının boyutsuz olduğunu gösterin,
+  \item referanstan hıza ve yük torkundan hıza kapalı çevrim transferlerini türetin,
+  \item diyagramı sinyal akış grafiğine dönüştürün,
+  \item Mason formülüyle referans aktarımını yeniden elde edin,
+  \item çevrim açma noktasını belirleyip dönüş oranını yazın,
+  \item iç akım çevrimi eklendiğinde yeni kaskat mimariyi çizin,
+  \item iç çevrim ideal kabulünün geçerli olacağı frekans koşulunu açıklayın.
+\end{enumerate}
+
+\nocite{ogata2010,franklin2015,astrom2008}
+\chapterbibliography
