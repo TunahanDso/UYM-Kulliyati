@@ -1,0 +1,56 @@
+\section{Kök yer eğrisini şekillendirmek}
+
+Salt kazanç hedef bölgeye ulaşamıyorsa kontrolcüye sıfır ve kutup eklenerek açık çevrim geometrisi değiştirilir:
+
+\begin{equation}
+  C(s)=K\frac{\prod_j(s-z_{c,j})}{\prod_i(s-p_{c,i})}.
+\end{equation}
+
+Eklenen her sıfır ve kutup açı koşuluna katkı yapar. Böylece kök yer eğrisi istenen bölgeye çekilebilir veya istenmeyen bölgeden uzaklaştırılabilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch06-pole-zero-shaping}
+\caption{Salt kazançla erişilemeyen bir performans bölgesine kontrolcü sıfırı ve kutbu eklenerek kök yer eğrisinin yönlendirilmesinin kavramsal gösterimi.}
+\label{fig:ch06-pole-zero-shaping}
+\end{figure}
+
+\subsection{Sıfırın genel etkisi}
+
+Bir kontrolcü sıfırı kök yer eğrisini çoğu durumda kendisine doğru çeker. Bu özellik geçici cevap hızını ve sönümü iyileştirmek için kullanılabilir. Ancak sıfır zaman cevabında ek şekillendirme etkisi de oluşturur; yalnızca kutupların konumu üzerinden değerlendirilmemelidir.
+
+\subsection{Kutbun genel etkisi}
+
+Bir kontrolcü kutbu eğriyi kendisinden uzaklaştırır ve faz gecikmesi oluşturur. Kararlı hâl doğruluğunu artırmak amacıyla orijine yakın kutup eklemek yararlı olabilir; fakat geçici cevabı yavaşlatabilir ve kararlılık payını azaltabilir.
+
+\subsection{Neden sıfır ve kutup birlikte eklenir?}
+
+Gerçeklenebilir kontrolcülerde yalnızca ideal bir sıfır eklemek çoğu zaman yüksek frekans kazancını istenmeyen biçimde büyütür. Bu nedenle pratik kompanzatörlerde sıfır ve kutup birlikte yerleştirilir. Lead, lag ve notch yapıları ilerleyen bölümlerde ayrıntılı ele alınacaktır.
+
+\begin{validitybox}{Yakın kutup--sıfır iptali}
+Model üzerinde yakın kutup--sıfır iptali temiz görünebilir; fakat gerçek sistemde parametre belirsizliği iptali bozar. Özellikle kararsız veya az sönümlü fiziksel kutupları kontrolcü sıfırıyla iptal etmeye güvenmek robust değildir.
+\end{validitybox}
+
+\section{Tasarım iş akışı}
+
+Kök yer eğrisiyle güvenilir tasarım, yalnızca grafikten bir nokta seçmekten daha sistematiktir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch06-design-workflow}
+\caption{Kök yer eğrisiyle tasarımın modelden performans bölgesine, kazanç seçiminden fiziksel doğrulamaya uzanan yinelemeli iş akışı.}
+\label{fig:ch06-design-workflow}
+\end{figure}
+
+İş akışının temel adımları:
+
+\begin{enumerate}
+  \item açık çevrim kutup ve sıfırlarını çıkar,
+  \item zaman alanı şartlarını kutup bölgesine dönüştür,
+  \item kök yer eğrisini kurallarla çiz ve sayısal olarak doğrula,
+  \item hedef bölgeye erişimi kontrol et,
+  \item erişiliyorsa büyüklük koşuluyla kazancı seç,
+  \item erişilmiyorsa kontrolcü sıfırı/kutbu veya mimari değişiklik tasarla,
+  \item tam model, doygunluk, gürültü ve belirsizlik altında doğrula,
+  \item güvenli deneyle ayarı sonlandır.
+\end{enumerate}

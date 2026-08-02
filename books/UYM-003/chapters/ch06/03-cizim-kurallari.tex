@@ -1,0 +1,76 @@
+\section{Kök yer eğrisini çizme kuralları}
+
+Bir kök yer eğrisi bilgisayar tarafından kolayca üretilebilir; fakat kuralları bilmeden yalnızca yazılım çıktısına bakmak tasarım hatalarını gizler. Aşağıdaki kurallar hem elle çizim hem de sayısal sonucun denetlenmesi için kullanılır.
+
+\subsection{Dal sayısı ve başlangıç noktaları}
+
+Açık çevrim kutup sayısı \(n\) ise kök yer eğrisinin \(n\) dalı vardır. \(K=0\) iken kapalı çevrim kutupları açık çevrim kutuplarına eşittir. Dolayısıyla her dal bir açık çevrim kutbundan başlar.
+
+\subsection{Bitiş noktaları}
+
+\(m\) adet sonlu açık çevrim sıfırı varsa \(m\) dal bu sıfırlarda sonlanır. Kalan \(n-m\) dal sonsuza gider.
+
+\subsection{Gerçek eksen parçaları}
+
+Gerçek eksen üzerindeki bir noktanın sağında kalan gerçek kutup ve sıfırların toplam sayısı tek ise o nokta pozitif kazanç kök yer eğrisi üzerindedir.
+
+\begin{uymbox}
+Gerçek eksen kuralı, açı koşulunun özel bir sonucudur. Sağdaki her gerçek kutup veya sıfır test noktasına yaklaşık \(180^\circ\) katkı yapar; soldakiler ise yaklaşık \(0^\circ\) katkı yapar.
+\end{uymbox}
+
+\subsection{Simetri}
+
+Gerçek katsayılı sistemlerde karmaşık kutuplar eşlenik çiftler hâlinde bulunur. Bu nedenle kök yer eğrisi gerçek eksene göre simetriktir.
+
+\subsection{Asimptot açıları}
+
+Sonsuza giden \(n-m\) dalın asimptot açıları:
+
+\begin{equation}
+  \phi_q=\frac{(2q+1)180^\circ}{n-m},
+  \qquad q=0,1,\ldots,n-m-1
+  \label{eq:ch06-asymptote-angles}
+\end{equation}
+
+ile bulunur.
+
+\subsection{Asimptot merkezi}
+
+Asimptotların gerçek ekseni kestiği merkez:
+
+\begin{equation}
+  \sigma_a=
+  \frac{\sum_i p_i-\sum_j z_j}{n-m}
+  \label{eq:ch06-centroid}
+\end{equation}
+
+şeklindedir.
+
+\subsection{Ayrılma ve birleşme noktaları}
+
+Karakteristik denklemden kazanç:
+
+\begin{equation}
+  K(s)=-\frac{1}{L_0(s)}
+\end{equation}
+
+olarak yazılır. Gerçek eksen üzerindeki aday ayrılma veya birleşme noktaları:
+
+\begin{equation}
+  \frac{\dd K}{\dd s}=0
+  \label{eq:ch06-breakaway-condition}
+\end{equation}
+
+koşulundan bulunur. Ancak bulunan her matematiksel kök gerçek kök yer eğrisi üzerinde değildir; gerçek eksen kuralıyla ayrıca sınanmalıdır.
+
+\subsection{Kompleks kutuptan ayrılma ve sıfıra varış açıları}
+
+Kompleks açık çevrim kutuplarında dalın ayrılma açısı, diğer kutup ve sıfırların açı katkıları kullanılarak açı koşulundan hesaplanır. Aynı yöntem kompleks sıfırlara varış açısı için de geçerlidir.
+
+\subsection{Sanal eksen geçişi}
+
+Kök yer eğrisinin sanal ekseni geçtiği kazanç, karakteristik polinoma Routh--Hurwitz testi uygulanarak veya \(s=j\omega\) yazılıp gerçek ve sanal kısımlar ayrılarak bulunabilir.
+
+\begin{principlebox}{Yazılım çizimini kurallarla denetle}
+Bir kök yer eğrisi grafiği üretildiğinde en azından dal sayısı, başlangıç noktaları, gerçek eksen parçaları, asimptotlar ve sanal eksen geçişi elle doğrulanmalıdır. Yanlış model veya yanlış geri besleme işareti, görsel olarak ikna edici fakat yanlış bir grafik üretebilir.
+\end{principlebox}

@@ -1,0 +1,66 @@
+\section{Açı ve büyüklük koşulları}
+
+Karakteristik denklemden:
+
+\begin{equation}
+  K L_0(s)=-1
+\end{equation}
+
+elde edilir. \(-1\) karmaşık düzlemde büyüklüğü bir ve açısı tek katlı \(180^\circ\) olan bir sayıdır. Bu nedenle bir noktanın kök yer eğrisi üzerinde olması için iki koşul birlikte sağlanmalıdır.
+
+\subsection{Açı koşulu}
+
+Açık çevrim fonksiyonu:
+
+\begin{equation}
+  L_0(s)=\frac{\prod_{j=1}^{m}(s-z_j)}{\prod_{i=1}^{n}(s-p_i)}
+\end{equation}
+
+şeklinde yazılsın. Aday \(s_d\) noktası için:
+
+\begin{equation}
+  \sum_{j=1}^{m}\angle(s_d-z_j)
+  -\sum_{i=1}^{n}\angle(s_d-p_i)
+  =(2\ell+1)180^\circ
+  \label{eq:ch06-angle-condition}
+\end{equation}
+
+olmalıdır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch06-angle-magnitude}
+\caption{Aday bir \(s_d\) noktasında açık çevrim kutup ve sıfırlarının oluşturduğu açı ve uzaklıkların geometrik yorumu.}
+\label{fig:ch06-angle-magnitude}
+\end{figure}
+
+\subsection{Büyüklük koşulu}
+
+Açı koşulu sağlandıktan sonra o noktaya karşılık gelen kazanç:
+
+\begin{equation}
+  K
+  =\frac{1}{|L_0(s_d)|}
+  =\frac{\prod_i |s_d-p_i|}{\prod_j |s_d-z_j|}
+  \label{eq:ch06-magnitude-condition}
+\end{equation}
+
+ile bulunur.
+
+\begin{principlebox}{Önce açı, sonra büyüklük}
+Açı koşulu bir noktanın kök yer eğrisi üzerinde olup olmadığını söyler. Büyüklük koşulu ise o noktaya ulaşmak için gereken kazancı verir. Açı koşulu sağlanmıyorsa hiçbir pozitif gerçek kazanç o kutup konumunu üretemez.
+\end{principlebox}
+
+\section{Geometrik koşulların fiziksel anlamı}
+
+Açı koşulu, geri besleme çevrimindeki toplam fazın negatif geri besleme karakteristik denklemini sağlayıp sağlamadığını gösterir. Büyüklük koşulu ise çevrim kazancının bu faz noktasında ne kadar olması gerektiğini belirler.
+
+Bu yüzden kök yer eğrisi ile frekans alanındaki Nyquist yaklaşımı farklı çizim dilleri kullansa da aynı temel çevrim denklemine dayanır.
+
+\begin{warningbox}{Sadece uzaklıklara bakarak nokta seçmek}
+Kompleks düzlemde performans açısından çekici görünen bir nokta, açı koşulunu sağlamayabilir. Böyle bir noktada büyüklük hesabı yapmak fiziksel olarak anlamlı bir kontrol kazancı üretmez.
+\end{warningbox}
+
+\section{Negatif kazanç ve pozitif kazanç eğrileri}
+
+Bu kitapta aksi belirtilmedikçe \(K\ge0\) kabul edilir. Negatif kazanç için açı koşulu çift katlı \(180^\circ\), yani \(0^\circ\) modunda değişir ve farklı bir kök yer eğrisi oluşur. Yanlış geri besleme işareti, tasarımın geometrisini tamamen değiştirebilir.

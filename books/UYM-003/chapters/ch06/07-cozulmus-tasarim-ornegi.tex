@@ -1,0 +1,122 @@
+\section{Çözülmüş tasarım örneği: Sönüm oranına göre kazanç seçimi}
+
+Örnek sistem yeniden ele alınsın:
+
+\begin{equation}
+  L(s)=\frac{K}{s(s+2)(s+4)}.
+\end{equation}
+
+Tasarım hedefi olarak baskın kutupların yaklaşık \(\zeta=0.60\) sönüm oranına sahip olması istensin.
+
+\begin{workedexamplebox}{Kök yer eğrisinden kazanç ve performans çıkarımı}
+\textbf{1. Sönüm oranı ışını}
+
+\(\zeta=0.60\) için negatif gerçek eksenle yapılan açı:
+
+\begin{equation}
+  \theta=\cos^{-1}(0.60)\approx53.13^\circ
+\end{equation}
+
+olur.
+
+\textbf{2. Kök yer eğrisi kesişimi}
+
+Sayısal kök yer eğrisi üzerinde bu ışınla kesişen baskın kutuplar yaklaşık:
+
+\begin{equation}
+  s_{1,2}\approx-0.719\pm j0.959
+  \label{eq:ch06-selected-poles}
+\end{equation}
+
+olarak bulunur.
+
+\textbf{3. Büyüklük koşulundan kazanç}
+
+\begin{align}
+  K
+  &=|s_d(s_d+2)(s_d+4)|\\
+  &\approx6.56
+\end{align}
+
+elde edilir.
+
+\textbf{4. Üçüncü kutup}
+
+\(K\approx6.56\) için tam karakteristik denklemin üçüncü kutbu:
+
+\begin{equation}
+  s_3\approx-4.56
+\end{equation}
+
+olur. Bu kutup baskın çiftin gerçek kısmından yaklaşık altı kat daha soldadır; dolayısıyla ikinci derece yaklaşım ilk değerlendirme için makuldür.
+
+\textbf{5. Yaklaşık zaman alanı ölçütleri}
+
+Baskın kutuplardan:
+
+\begin{align}
+  \omega_n&\approx1.199\ \si{rad\per\second},\\
+  M_p&\approx9.5\%,\\
+  t_s&\approx\frac{4}{0.719}\approx\SI{5.56}{\second},\\
+  t_p&\approx\frac{\pi}{0.959}\approx\SI{3.28}{\second}
+\end{align}
+
+bulunur.
+
+\textbf{6. Tasarım kararı}
+
+Aşım şartı kabul edilebilir olabilir; fakat yerleşme süresi oldukça uzundur. Bu sonuç önemli bir tasarım gerçeğini gösterir: salt kazançla \(\zeta\approx0.60\) elde edilebilse bile kök yer eğrisi yeterince sola gitmediği için hızlı cevap hedefi karşılanamaz.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch06-design-response}
+\caption{\(K\approx6.56\) için tam üçüncü derece basamak cevabı ile baskın ikinci derece yaklaşımının karşılaştırılması. Üçüncü kutup yeterince solda olduğundan ana cevap şekli iyi yakalanmaktadır.}
+\label{fig:ch06-design-response}
+\end{figure}
+
+\begin{dimensionbox}{Yaklaşımın nicel kontrolü}
+Baskın olmayan kutup \(-4.56\), baskın çiftin gerçek kısmı \(-0.719\)'dan belirgin biçimde daha soldadır. Bu nedenle ikinci derece yaklaşımı ana aşım ve yerleşme karakterini yakalar. Yine de gerçek kabul testi tam model üzerinden yapılmalıdır.
+\end{dimensionbox}
+
+\section{Aynı örnekte hız şartı eklenirse}
+
+Ek olarak:
+
+\begin{equation}
+  t_s\le\SI{2}{\second}
+\end{equation}
+
+şartı istenirse baskın kutupların:
+
+\begin{equation}
+  \Re\{s\}\le-2
+\end{equation}
+
+bölgesinde olması gerekir. Ancak \(\zeta=0.60\) ışını üzerindeki kök yer eğrisi kesişimi \(-0.719\pm j0.959\)'dadır. Dolayısıyla mevcut açık çevrim yapısında salt \(K\) ayarı iki şartı aynı anda sağlayamaz.
+
+Bu durumda seçenekler:
+
+\begin{itemize}
+  \item kontrolcü sıfırı ve kutbu ekleyerek eğriyi sola çekmek,
+  \item iç içe çevrim mimarisi kullanmak,
+  \item fiziksel sistem parametrelerini değiştirmek,
+  \item performans şartını yeniden değerlendirmek
+\end{itemize}
+
+olabilir.
+
+\begin{fieldbox}{Tasarım başarısızlığı da yararlı bir sonuçtur}
+Kök yer eğrisinin hedef bölgeye girmemesi, yöntemin başarısız olduğu anlamına gelmez. Aksine mevcut mimarinin performans hedefini sağlayamayacağını erken ve açık biçimde gösterir; pahalı deneysel deneme--yanılmayı önler.
+\end{fieldbox}
+
+\section{Sayısal verinin yeniden üretilebilirliği}
+
+Bu bölümdeki kök yer eğrisi ve zaman cevabı verileri:
+
+\begin{itemize}
+  \item \texttt{simulations/python/ch06\_root\_locus.py},
+  \item \texttt{simulations/python/ch06\_design\_response.py}
+\end{itemize}
+
+betikleriyle bağımsız olarak yeniden üretilebilir. Kitaptaki eğriler aynı kök ve artık değerlerinden analitik PGFPlots ifadeleriyle çizilir; böylece derleme harici veri dosyasına bağımlı değildir.

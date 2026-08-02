@@ -1,0 +1,36 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.94\textwidth,
+  height=7.7cm,
+  xmin=-6.4,xmax=0.9,
+  ymin=-3.8,ymax=3.8,
+  axis lines=middle,
+  axis line style={UYMGray},
+  xlabel={\(\Re\{s\}\)},
+  ylabel={\(\Im\{s\}\)},
+  grid=both,
+  major grid style={UYMGray!20},
+  minor grid style={UYMGray!8},
+  tick label style={font=\small},
+  label style={font=\small\sffamily},
+  clip=true
+]
+% Exact locus geometry for L(s)=K/[s(s+2)(s+4)].
+\addplot[UYMBlue,line width=1.15pt,domain=-6.2:-4.0,samples=2] {0};
+\addplot[UYMBlue,line width=1.15pt,domain=-2.0:-0.8453,samples=2] {0};
+\addplot[UYMBlue,line width=1.15pt,domain=-0.8453:0.22,samples=130] {sqrt(3*(x+2)^2-4)};
+\addplot[UYMBlue,line width=1.15pt,domain=-0.8453:0.22,samples=130] {-sqrt(3*(x+2)^2-4)};
+\addplot[only marks,mark=x,mark size=4pt,mark options={line width=1.2pt},UYMRed] coordinates {(-4,0) (-2,0) (0,0)};
+
+\addplot[dashed,UYMGreen!70!black,domain=-2.85:0,samples=2] {-1.333333*x};
+\addplot[dashed,UYMGreen!70!black,domain=-2.85:0,samples=2] {1.333333*x};
+\addplot[densely dashed,UYMRed,domain=-3.5:3.5,samples=2] ({-2},x);
+\addplot[only marks,mark=*,mark size=2.8pt,UYMAmber] coordinates {(-0.71936,0.95922) (-0.71936,-0.95922)};
+\addplot[only marks,mark=diamond*,mark size=3pt,UYMRed] coordinates {(-2.2,2.9333) (-2.2,-2.9333)};
+
+\node[anchor=south east,font=\small\sffamily,text=UYMGreen!50!black,fill=white,inner sep=1pt] at (axis cs:-2.5,3.3) {\(\zeta=0{,}6\)};
+\node[anchor=west,font=\small\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (axis cs:-1.92,-3.15) {\(t_s\le2\,\mathrm{s}\Rightarrow\Re\{s\}\le-2\)};
+\node[anchor=south east,font=\small\sffamily,text=UYMAmber,fill=white,inner sep=1pt] at (axis cs:-0.48,1.27) {salt kazançla erişilen nokta};
+\node[anchor=east,font=\small\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (axis cs:-2.3,2.7) {istenen fakat eğri üzerinde olmayan nokta};
+\end{axis}
+\end{tikzpicture}

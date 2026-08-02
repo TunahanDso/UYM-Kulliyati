@@ -1,0 +1,34 @@
+\begin{tikzpicture}[
+  axis/.style={-{Latex[length=2.3mm]},line width=0.8pt,UYMGray},
+  vecp/.style={-{Latex[length=2.5mm]},line width=1.0pt,UYMRed},
+  vecz/.style={-{Latex[length=2.5mm]},line width=1.0pt,UYMGreen!70!black},
+  pole/.style={line width=1.3pt,UYMRed},
+  zero/.style={draw=UYMGreen!70!black,line width=1.2pt,fill=white,circle,minimum size=4.6mm},
+  point/.style={fill=UYMBlue,circle,inner sep=2pt},
+  lab/.style={font=\small\sffamily,align=center},
+  eq/.style={draw=UYMBlue,rounded corners=1mm,fill=UYMLightBlue,align=left,font=\small,inner sep=2.4mm}
+]
+\path[use as bounding box] (-5.2,-3.0) rectangle (7.1,3.4);
+\draw[axis] (-5,0)--(3.15,0) node[right] {$\Re\{s\}$};
+\draw[axis] (0,-2.6)--(0,2.8) node[above] {$\Im\{s\}$};
+
+\foreach \x in {-4,-1}{
+  \draw[pole] (\x-0.16,-0.16)--(\x+0.16,0.16);
+  \draw[pole] (\x-0.16,0.16)--(\x+0.16,-0.16);
+}
+\node[zero] at (2.0,0) {};
+\node[point] (sd) at (-0.3,1.7) {};
+\node[lab,anchor=west] at (-0.15,1.9) {aday nokta \(s_d\)};
+
+\draw[vecp] (-4,0)--(sd);
+\draw[vecp] (-1,0)--(sd);
+\draw[vecz] (2,0)--(sd);
+\node[lab,text=UYMRed] at (-2.8,1.25) {$\theta_{p1}$};
+\node[lab,text=UYMRed] at (-0.85,0.95) {$\theta_{p2}$};
+\node[lab,text=UYMGreen!50!black] at (1.1,1.15) {$\theta_z$};
+
+\node[eq,anchor=west] at (3.85,1.45) {\textbf{Açı koşulu}\\[1mm]
+\(\sum\theta_z-\sum\theta_p=(2\ell+1)180^\circ\)};
+\node[eq,anchor=west] at (3.85,-0.85) {\textbf{Büyüklük koşulu}\\[1mm]
+\(K=\dfrac{\prod_i |s_d-p_i|}{\prod_j |s_d-z_j|}\)};
+\end{tikzpicture}

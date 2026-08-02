@@ -1,0 +1,51 @@
+\section{Özet}
+
+Bu bölümde:
+
+\begin{itemize}
+  \item kök yer eğrisinin kazançla hareket eden kapalı çevrim kutuplarının haritası olduğu,
+  \item açı koşulunun erişilebilir noktaları, büyüklük koşulunun gereken kazancı belirlediği,
+  \item dal sayısı, gerçek eksen parçaları, asimptotlar, merkez ve ayrılma noktalarının nasıl bulunduğu,
+  \item Routh--Hurwitz testiyle sanal eksen geçişinin nasıl hesaplandığı,
+  \item zaman alanı performans şartlarının kompleks düzleme nasıl taşındığı,
+  \item salt kazanç ayarının sınırlarının kök yer eğrisinden nasıl görüldüğü,
+  \item kontrolcü kutup ve sıfırlarının eğriyi nasıl şekillendirdiği,
+  \item seçilen kazancın tam model ve fiziksel sınırlarla doğrulanması gerektiği
+\end{itemize}
+
+kurulmuştur.
+
+\begin{uymbox}
+Kök yer eğrisi yalnızca ``hangi \(K\)?'' sorusunu cevaplamaz. Daha değerli olarak ``bu mimariyle istenen kutuplara ulaşmak mümkün mü?'' sorusunu cevaplar.
+\end{uymbox}
+
+\section{Kök yer eğrisi kontrol listesi}
+
+Bir tasarımda aşağıdaki sıra izlenebilir:
+
+\begin{enumerate}
+  \item Geri besleme işareti ve açık çevrim modeli doğru mu?
+  \item Açık çevrim kutup ve sıfırları doğru işaretlendi mi?
+  \item Dal sayısı ve gerçek eksen parçaları tutarlı mı?
+  \item Asimptot açıları ve merkezi doğru mu?
+  \item Ayrılma noktaları gerçek eğri üzerinde mi?
+  \item Sanal eksen geçişi Routh testiyle doğrulandı mı?
+  \item Performans bölgesi çizildi mi?
+  \item Seçilen nokta açı koşulunu sağlıyor mu?
+  \item Kazanç büyüklük koşulundan hesaplandı mı?
+  \item Tam model, doygunluk ve belirsizlik altında doğrulandı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+
+\begin{enumerate}
+  \item \(L(s)=K/[s(s+3)]\) sistemi için kök yer eğrisinin gerçek eksen parçalarını ve ayrılma noktasını bulun.
+  \item \(L(s)=K(s+1)/[s(s+2)(s+5)]\) sistemi için asimptot açılarını ve merkezini hesaplayın.
+  \item \(s_d=-2+j3\) noktasının \(L(s)=K/[s(s+2)(s+4)]\) kök yer eğrisi üzerinde olup olmadığını açı koşuluyla sınayın.
+  \item Örnek sistemde \(K=20\) için kapalı çevrim kutuplarını hesaplayın ve baskın kutuplardan yaklaşık \(\zeta\), \(M_p\) ve \(t_s\) değerlerini çıkarın.
+  \item \(M_p\le10\%\) ve \(t_s\le\SI{1.5}{\second}\) şartlarını kompleks düzlemde gösterin. Örnek kök yer eğrisinin bu bölgeye girip girmediğini tartışın.
+  \item Bir kontrolcü sıfırının kök yer eğrisini hedef bölgeye çekebilmesine rağmen neden her zaman iyi zaman cevabı garanti etmediğini açıklayın.
+\end{enumerate}
+
+\nocite{evans1948,ogata2010,franklin2015,astrom2008}
+\chapterbibliography

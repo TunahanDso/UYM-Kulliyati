@@ -24,7 +24,7 @@ chapters:
   - number: 06
     title: "Kök Yer Eğrisiyle Tasarım"
     part: 2
-    status: planned
+    status: done
   - number: 07
     title: "Frekans Cevabı ve Bode Tasarımı"
     part: 2

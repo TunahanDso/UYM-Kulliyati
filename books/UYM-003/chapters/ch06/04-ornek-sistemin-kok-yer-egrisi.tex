@@ -1,0 +1,120 @@
+\section{Örnek sistemin kök yer eğrisi}
+
+Aşağıdaki açık çevrim sistemi ele alalım:
+
+\begin{equation}
+  L(s)=\frac{K}{s(s+2)(s+4)}.
+  \label{eq:ch06-example-open-loop}
+\end{equation}
+
+Birim geri besleme altında karakteristik denklem:
+
+\begin{equation}
+  s^3+6s^2+8s+K=0
+  \label{eq:ch06-example-characteristic}
+\end{equation}
+
+olur.
+
+\subsection{Gerçek eksen parçaları}
+
+Açık çevrim kutupları \(0\), \(-2\) ve \(-4\)'tedir; sonlu sıfır yoktur. Gerçek eksen kuralına göre kök yer eğrisi:
+
+\begin{itemize}
+  \item \(( -\infty,-4 )\) ve
+  \item \((-2,0)\)
+\end{itemize}
+
+aralıklarında bulunur.
+
+\subsection{Asimptotlar}
+
+Üç kutup ve sıfır olmadığı için üç dal sonsuza gider. Asimptot açıları:
+
+\begin{equation}
+  \phi_q\in\{60^\circ,180^\circ,300^\circ\}
+\end{equation}
+
+ve asimptot merkezi:
+
+\begin{equation}
+  \sigma_a=\frac{0-2-4}{3}=-2
+\end{equation}
+
+olarak bulunur.
+
+\subsection{Ayrılma noktası}
+
+Karakteristik denklemden:
+
+\begin{equation}
+  K(s)=-s(s+2)(s+4)
+\end{equation}
+
+elde edilir. Türev sıfıra eşitlendiğinde:
+
+\begin{align}
+  \frac{\dd K}{\dd s}
+  &=-(3s^2+12s+8)=0,\\
+  s&=-2\pm\frac{2}{\sqrt{3}}
+\end{align}
+
+bulunur. Sayısal adaylar:
+
+\begin{equation}
+  s\approx -0.845,
+  \qquad
+  s\approx -3.155
+\end{equation}
+
+şeklindedir. Bunlardan yalnızca \(-0.845\), gerçek kök yer eğrisi parçası olan \((-2,0)\) üzerindedir. Bu noktadaki kazanç:
+
+\begin{equation}
+  K_b\approx3.079
+\end{equation}
+
+olur.
+
+\subsection{Sanal eksen geçişi}
+
+Karakteristik polinoma Routh tablosu uygulanırsa kararlılık için:
+
+\begin{equation}
+  0<K<48
+  \label{eq:ch06-stable-gain-range}
+\end{equation}
+
+elde edilir. \(K=48\) sınırında kutuplar:
+
+\begin{equation}
+  s=-6,
+  \qquad
+  s=\pm j\sqrt{8}
+\end{equation}
+
+olur.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch06-root-locus-example}
+\caption{\(L(s)=K/[s(s+2)(s+4)]\) sistemi için hesaplanan kök yer eğrisi; açık çevrim kutupları, asimptotlar, ayrılma noktası ve sanal eksen geçişi birlikte gösterilmiştir.}
+\label{fig:ch06-root-locus-example}
+\end{figure}
+
+\begin{fieldbox}{Kritik kazanç yalnızca sınırdır}
+\(K=48\) sistemin kullanılacak iyi ayarı değildir; kararlılık sınırıdır. Gerçek sistemde model belirsizliği, gecikme ve örnekleme nedeniyle bu sınıra yakın çalışmak yeterli robustluk sağlamaz.
+\end{fieldbox}
+
+\section{Kazanç arttıkça dalları okumak}
+
+\(K=0\)'da kutuplar \(0\), \(-2\) ve \(-4\)'tedir. Kazanç arttıkça:
+
+\begin{enumerate}
+  \item \(-4\)'teki dal sola doğru sonsuza gider,
+  \item \(-2\) ve \(0\)'daki iki dal birbirine yaklaşır,
+  \item \(-0.845\) civarında gerçek eksenden ayrılır,
+  \item eşlenik kompleks kutuplar olarak yukarı ve aşağı hareket eder,
+  \item \(K=48\)'de sanal ekseni geçerek kararsız bölgeye girer.
+\end{enumerate}
+
+Bu sıra, kazanç artışının önce cevabı hızlandırabileceğini; daha sonra sönümü azaltıp sistemi kararsızlaştırabileceğini gösterir.

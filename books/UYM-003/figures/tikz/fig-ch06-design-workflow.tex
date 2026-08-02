@@ -1,0 +1,33 @@
+\begin{tikzpicture}[
+  node distance=8mm and 9mm,
+  stage/.style={draw=UYMBlue,rounded corners=1.4mm,fill=UYMLightBlue,minimum width=3.25cm,minimum height=1.05cm,align=center,font=\small\sffamily},
+  check/.style={draw=UYMGreen,rounded corners=1.4mm,fill=green!6,minimum width=3.25cm,minimum height=1.05cm,align=center,font=\small\sffamily},
+  decision/.style={draw=UYMAmber,rounded corners=1.4mm,fill=yellow!8,minimum width=3.25cm,minimum height=1.05cm,align=center,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+  feedback/.style={-{Latex[length=2.3mm]},line width=0.8pt,dashed,UYMRed},
+  fbtext/.style={font=\scriptsize\sffamily,text=UYMRed,fill=white,inner sep=1.2pt,align=center}
+]
+\path[use as bounding box] (-1.15,-4.15) rectangle (11.9,1.45);
+\node[stage] (model) at (0,0) {Açık çevrim\\modeli \(L(s)\)};
+\node[stage,right=of model] (spec) {Performans bölgesi\\\(\zeta,t_s,M_p\)};
+\node[stage,right=of spec] (rules) {Kök yer eğrisi\\kuralları};
+\node[decision,below=of rules] (reach) {Eğri hedef\\bölgeye ulaşıyor mu?};
+\node[stage,left=of reach] (gain) {Büyüklük koşuluyla\\kazanç seçimi};
+\node[check,left=of gain] (verify) {Tam model, giriş ve\\aktüatör doğrulaması};
+\node[check,below=10mm of verify] (release) {Deneysel ayar ve\\kabul};
+
+\draw[arrow] (model)--(spec);
+\draw[arrow] (spec)--(rules);
+\draw[arrow] (rules)--(reach);
+\draw[arrow] (reach)--node[above,font=\scriptsize\sffamily]{evet}(gain);
+\draw[arrow] (gain)--(verify);
+\draw[arrow] (verify)--(release);
+
+% If the target is unreachable, return to the geometric design stage.
+\draw[feedback] (reach.east)--++(0.8,0)|-(rules.east);
+\node[fbtext,anchor=west] at ([xshift=9mm]reach.east) {hayır: sıfır/pol ekle\\veya mimariyi değiştir};
+
+% If nonlinear/full-model verification fails, revise the performance/model assumptions.
+\draw[feedback] (verify.west)--++(-0.65,0)|-([yshift=0.8cm]spec.north)--(spec.north);
+\node[fbtext] at (3.45,0.95) {doğrulama başarısızsa\\hedefi veya modeli güncelle};
+\end{tikzpicture}

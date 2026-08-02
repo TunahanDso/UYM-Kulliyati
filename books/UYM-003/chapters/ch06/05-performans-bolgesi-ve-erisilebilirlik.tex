@@ -1,0 +1,72 @@
+\section{Performans şartlarını kök düzlemine taşımak}
+
+Zaman alanındaki şartlar kompleks düzlemde geometrik bölgelere dönüştürülebilir.
+
+\subsection{Yerleşme süresi sınırı}
+
+Baskın ikinci derece yaklaşımında:
+
+\begin{equation}
+  t_s\approx\frac{4}{\zeta\omega_n}
+  =\frac{4}{\sigma},
+  \qquad
+  \sigma=-\Re\{s\}
+\end{equation}
+
+olduğundan \(t_s\le t_{s,\max}\) şartı:
+
+\begin{equation}
+  \Re\{s\}\le -\frac{4}{t_{s,\max}}
+  \label{eq:ch06-settling-region}
+\end{equation}
+
+şeklinde bir düşey sınır oluşturur.
+
+\subsection{Sönüm oranı sınırı}
+
+Sabit sönüm oranı çizgileri, negatif gerçek eksenle sabit açı yapan ışınlardır:
+
+\begin{equation}
+  \zeta=\cos\theta.
+\end{equation}
+
+Örneğin \(\zeta\ge0.6\), kutupların \(\zeta=0.6\) ışınlarının içinde kalmasını gerektirir.
+
+\subsection{Doğal frekans sınırı}
+
+Sabit doğal frekans:
+
+\begin{equation}
+  \omega_n=|s|
+\end{equation}
+
+olduğundan merkezî orijinde olan dairelerle gösterilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch06-performance-overlay}
+\caption{Örnek kök yer eğrisi üzerine \(\zeta=0.6\) ve \(t_s\le\SI{2}{\second}\) performans sınırlarının bindirilmesi. Salt kazançla erişilen nokta hedef sönümü sağlasa da hız şartını karşılamamaktadır.}
+\label{fig:ch06-performance-overlay}
+\end{figure}
+
+\section{Erişilebilirlik: Tasarımdan önce sorulması gereken soru}
+
+Bir hedef kutup noktası performans açısından ideal görünebilir. Ancak açı koşulunu sağlamıyorsa salt kazanç değişimiyle erişilemez. Kök yer eğrisinin en önemli tasarım çıktılarından biri tam olarak budur:
+
+\begin{center}
+\emph{İstenen performans, mevcut kontrol mimarisiyle geometrik olarak mümkün mü?}
+\end{center}
+
+\begin{principlebox}{Kök yer eğrisi önce fizibiliteyi gösterir}
+Kök yer eğrisi yalnızca kazanç seçme aracı değildir. Daha temel olarak, mevcut kutup--sıfır yapısının istenen performans bölgesine ulaşma kapasitesini gösterir.
+\end{principlebox}
+
+\section{Baskın kutup varsayımını tekrar sınamak}
+
+Seçilen kompleks kutuplar hedef bölgedeyken kalan gerçek kutup yeterince solda değilse ikinci derece performans formülleri yanıltıcı olabilir. Pratik bir ilk kontrol olarak baskın olmayan kutupların gerçek kısmının baskın kutuplardan birkaç kat daha negatif olması beklenir.
+
+Ayrıca kapalı çevrim sıfırları, özellikle sağ yarı düzlem sıfırları veya baskın kutuplara yakın sıfırlar, zaman cevabını yalnızca kutup konumuna bakarak tahmin etmeyi zorlaştırır.
+
+\begin{wrongmodelbox}{Grafikte hedef bölgeye girdiyse tasarım tamamdır}
+Kök yer eğrisinde uygun görünen kutuplar; doygunluk, yüksek kontrol eforu, sensör gürültüsü veya model dışı rezonans nedeniyle gerçek sistemde kabul edilemez olabilir. Kök düzlemi seçimi tasarımın ortasıdır, sonu değildir.
+\end{wrongmodelbox}

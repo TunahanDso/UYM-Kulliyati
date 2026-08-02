@@ -1,0 +1,35 @@
+\begin{tikzpicture}[
+  panel/.style={draw=UYMGray!55,rounded corners=1.3mm,fill=white,minimum width=5.2cm,minimum height=5.0cm},
+  axis/.style={-{Latex[length=2.2mm]},line width=0.75pt,UYMGray},
+  locus/.style={line width=1.25pt,UYMBlue,-{Latex[length=2.2mm]}},
+  pole/.style={line width=1.3pt,UYMRed},
+  zero/.style={draw=UYMGreen!70!black,line width=1.2pt,fill=white,circle,minimum size=4.5mm},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-6.0,-3.0) rectangle (6.0,3.3);
+\node[panel] at (-3.0,0) {};
+\node[panel] at (3.0,0) {};
+\node[lab,font=\bfseries\sffamily] at (-3.0,2.2) {Salt kazanç};
+\node[lab,font=\bfseries\sffamily] at (3.0,2.2) {Sıfır/pol ile şekillendirme};
+
+\begin{scope}[shift={(-3.0,-0.2)}]
+  \draw[axis] (-2.1,0)--(2.0,0);
+  \draw[axis] (0,-1.8)--(0,1.9);
+  \foreach \x in {-1.6,-0.45}{\draw[pole] (\x-0.13,-0.13)--(\x+0.13,0.13);\draw[pole] (\x-0.13,0.13)--(\x+0.13,-0.13);}
+  \draw[locus] (-1.6,0)--(-2.0,0);
+  \draw[locus] (-0.45,0)..controls(-0.25,0.6)and(0.1,1.1)..(0.9,1.55);
+  \draw[locus] (-0.45,0)..controls(-0.25,-0.6)and(0.1,-1.1)..(0.9,-1.55);
+  \node[lab,text=UYMRed] at (0.65,-1.95) {hız şartına\\erişemiyor};
+\end{scope}
+
+\begin{scope}[shift={(3.0,-0.2)}]
+  \draw[axis] (-2.1,0)--(2.0,0);
+  \draw[axis] (0,-1.8)--(0,1.9);
+  \foreach \x in {-1.8,-0.5}{\draw[pole] (\x-0.13,-0.13)--(\x+0.13,0.13);\draw[pole] (\x-0.13,0.13)--(\x+0.13,-0.13);}
+  \node[zero] at (-1.15,0) {};
+  \draw[locus] (-1.8,0)..controls(-1.65,0.7)and(-1.25,1.35)..(-0.25,1.55);
+  \draw[locus] (-1.8,0)..controls(-1.65,-0.7)and(-1.25,-1.35)..(-0.25,-1.55);
+  \draw[locus] (-0.5,0)--(-1.0,0);
+  \node[lab,text=UYMGreen!50!black] at (0.75,-1.95) {eğri istenen\\bölgeye çekilir};
+\end{scope}
+\end{tikzpicture}

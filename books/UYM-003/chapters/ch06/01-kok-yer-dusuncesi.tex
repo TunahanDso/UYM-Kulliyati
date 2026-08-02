@@ -1,0 +1,85 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+
+\begin{itemize}
+  \item kök yer eğrisini kapalı çevrim kutuplarının kazançla hareket haritası olarak yorumlayabilecek,
+  \item açı ve büyüklük koşullarını geometrik olarak kullanabilecek,
+  \item gerçek eksen parçaları, asimptotlar, merkez, ayrılma noktaları ve sanal eksen geçişlerini belirleyebilecek,
+  \item zaman alanı performans şartlarını kompleks düzlem üzerinde gösterebilecek,
+  \item salt kazanç ayarının bir hedefe ulaşıp ulaşamayacağını önceden anlayabilecek,
+  \item kök yer eğrisi üzerinden kazanç seçip sonucu tam model ve fiziksel sınırlarla doğrulayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kök yer eğrisi neyi gösterir?}
+
+Birim geri beslemeli bir sistemde açık çevrim aktarım fonksiyonu:
+
+\begin{equation}
+  L(s)=K L_0(s)
+\end{equation}
+
+olsun. Kapalı çevrim karakteristik denklemi:
+
+\begin{equation}
+  1+K L_0(s)=0
+  \label{eq:ch06-characteristic}
+\end{equation}
+
+şeklindedir.
+
+Kazanç \(K\) değiştikçe bu denklemin kökleri, yani kapalı çevrim kutupları, kompleks düzlem üzerinde hareket eder. Bu hareket yollarının tamamına \emph{kök yer eğrisi} denir \cite{evans1948,ogata2010,franklin2015}.
+
+\begin{definitionbox}{Kök yer eğrisi}
+Kök yer eğrisi, seçilen bir açık çevrim modelinde kazanç parametresi \(K\) sıfırdan sonsuza değiştirilirken kapalı çevrim karakteristik denkleminin köklerinin kompleks düzlemde izlediği geometrik yoldur.
+\end{definitionbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch06-root-locus-idea}
+\caption{Kök yer eğrisinin temel fikri: kapalı çevrim kutupları açık çevrim kutuplarından başlar, açık çevrim sıfırlarında veya sonsuzda sonlanır.}
+\label{fig:ch06-root-locus-idea}
+\end{figure}
+
+\section{Neden yalnızca kutupları tek tek hesaplamıyoruz?}
+
+Belirli bir \(K\) için karakteristik polinom çözülebilir. Fakat tasarımcı çoğu zaman tek bir kazancı değil, bütün kazanç aralığını görmek ister:
+
+\begin{itemize}
+  \item Hangi kazançlarda sistem kararlı?
+  \item Kazanç arttıkça kutuplar daha hızlı mı, daha salınımlı mı oluyor?
+  \item İstenen sönüm oranına ulaşılabiliyor mu?
+  \item Kararlılık sınırı hangi kazançta geçiliyor?
+  \item Salt kazanç ayarı yeterli mi, yoksa kontrolcü sıfırı veya kutbu mu eklemek gerekir?
+\end{itemize}
+
+Kök yer eğrisi bu soruları tek bir harita üzerinde cevaplar.
+
+\begin{intuitionbox}{Kök yer eğrisi bir ayar düğmesinin haritasıdır}
+Kazanç düğmesini çevirdiğinizde kapalı çevrim kutupları rastgele hareket etmez. Açık çevrim kutup ve sıfırlarının oluşturduğu geometrik yolları izler. Kök yer eğrisi, ayar yapmadan önce bu hareketi görünür kılar.
+\end{intuitionbox}
+
+\section{Kök yer eğrisi neyi göstermez?}
+
+Kök yer eğrisi güçlüdür; fakat tek başına bütün kontrol problemini çözmez. Aşağıdaki etkileri doğrudan göstermez:
+
+\begin{itemize}
+  \item aktüatör doygunluğu,
+  \item sensör gürültüsü,
+  \item örnekleme ve hesaplama gecikmesi,
+  \item doğrusal olmayan sürtünme,
+  \item model dışı esnek modlar,
+  \item referans ön filtresi ve iki serbestlik dereceli mimari etkileri.
+\end{itemize}
+
+Ayrıca kutuplar zaman cevabının ana yapısını belirlese de sıfırlar cevabın şeklini önemli ölçüde değiştirebilir.
+
+\begin{validitybox}{Doğrusal model ve tek parametre ailesi}
+Klasik kök yer eğrisi, doğrusal zamanla değişmeyen bir modelde tek bir gerçek kazanç parametresinin değişimini inceler. Çok parametreli, doğrusal olmayan veya doygunluklu sistemlerde sonuçlar yerel ve yaklaşık olabilir.
+\end{validitybox}
+
+\section{Dalları fiziksel olarak okumak}
+
+Bir kök yer eğrisi dalı, bir kapalı çevrim modunun kazançla nasıl değiştiğini temsil eder. Dal sola gidiyorsa mod genellikle daha hızlı sönmeye yönelir; sanal eksene yaklaşıyorsa sönüm azalır; sağ yarı düzleme geçiyorsa sistem kararsızlaşır.
+
+Bu nedenle kök yer eğrisi yalnızca matematiksel bir çizim değil, kapalı çevrim modlarının kazançla yeniden şekillenmesinin fiziksel haritasıdır.
