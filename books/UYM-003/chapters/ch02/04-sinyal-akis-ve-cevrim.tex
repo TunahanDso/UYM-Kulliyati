@@ -1,0 +1,139 @@
+\section{Sinyal Akış Grafikleri}
+
+Blok diyagramları alt sistemleri vurgular. Sinyal akış grafikleri ise değişkenleri düğüm, kazanç ilişkilerini yönlü dal olarak gösterir.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.9\textwidth}{!}{\input{figures/tikz/fig-ch02-signal-flow-graph}}
+\caption{Referans, bozucu ve ölçüm gürültüsü içeren kapalı çevrim sistemin sinyal akış grafiği.}
+\label{fig:ch02-signal-flow-graph}
+\end{figure}
+
+Bir dal:
+
+\begin{equation}
+x_j=g_{ji}x_i
+\end{equation}
+
+ilişkisini gösterir. Bir düğümün değeri, kendisine gelen bütün dalların katkılarının toplamıdır.
+
+Sinyal akış grafiği özellikle:
+
+\begin{itemize}
+  \item çok sayıda iç çevrim,
+  \item birden fazla ileri yol,
+  \item çapraz bağlantı,
+  \item MIMO sistem ön analizi
+\end{itemize}
+
+için yararlıdır.
+
+\section{Mason Kazanç Formülü}
+
+Bir giriş düğümünden çıkış düğümüne toplam kazanç:
+
+\begin{equation}
+T
+=
+\frac{\displaystyle\sum_{k=1}^{N_p}P_k\Delta_k}{\Delta}
+\label{eq:ch02-mason-formula}
+\end{equation}
+
+ile hesaplanabilir.
+
+Burada:
+
+\begin{itemize}
+  \item \(P_k\): \(k\). ileri yol kazancı,
+  \item \(\Delta\): grafiğin çevrim belirleyicisi,
+  \item \(\Delta_k\): \(k\). ileri yola dokunmayan çevrimlerden oluşan belirleyicidir.
+\end{itemize}
+
+Genel belirleyici:
+
+\begin{equation}
+\Delta
+=
+1
+-\sum L_i
++\sum L_iL_j
+-\sum L_iL_jL_m
++\dots
+\label{eq:ch02-mason-delta}
+\end{equation}
+
+şeklindedir. Çarpımlarda yalnızca birbirine dokunmayan çevrimler kullanılır.
+
+\begin{derivationbox}{Standart negatif geri besleme grafiği}
+Şekil~\ref{fig:ch02-signal-flow-graph} içinde referanstan çıkışa tek ileri yol:
+
+\begin{equation}
+P_1=CP
+\end{equation}
+
+ve tek çevrim:
+
+\begin{equation}
+L_1=-CPH
+\end{equation}
+
+vardır.
+
+Bu nedenle:
+
+\begin{equation}
+\Delta=1-L_1=1+CPH.
+\end{equation}
+
+İleri yol bütün çevrim düğümlerine dokunduğu için:
+
+\begin{equation}
+\Delta_1=1.
+\end{equation}
+
+Mason formülü:
+
+\begin{equation}
+\frac{Y}{R}
+=
+\frac{CP}{1+CPH}
+\end{equation}
+
+sonucunu verir.
+\end{derivationbox}
+
+Mason formülü cebiri otomatikleştirir; fakat yanlış çizilmiş grafiği düzeltmez. Her dal kazancı ve işareti önce fiziksel bağlantıdan doğru çıkarılmalıdır.
+
+\section{Çevrim Açma ve Dönüş Oranı}
+
+Bir geri besleme çevriminin etkisini incelemek için çevrim uygun bir noktadan açılıp test sinyali enjekte edilebilir.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.92\textwidth}{!}{\input{figures/tikz/fig-ch02-loop-opening}}
+\caption{Dönüş oranını belirlemek için çevrimin açılması ve test sinyalinin enjekte edilmesi.}
+\label{fig:ch02-loop-opening}
+\end{figure}
+
+Bağımsız girişler sıfırlanır, test sinyali \(R_t\) uygulanır ve çevrimden dönen sinyal \(Y_t\) ölçülür. İşaret tanımına bağlı olarak dönüş oranı:
+
+\begin{equation}
+L(s)
+=-\frac{Y_t(s)}{R_t(s)}
+\label{eq:ch02-return-ratio}
+\end{equation}
+
+şeklinde tanımlanabilir.
+
+Çevrim açma noktası seçilirken:
+
+\begin{itemize}
+  \item çalışma noktası bozulmamalı,
+  \item diğer geri besleme yolları yanlışlıkla koparılmamalı,
+  \item sinyal birimleri korunmalı,
+  \item MIMO sistemlerde matris dönüş oranı dikkate alınmalıdır.
+\end{itemize}
+
+\begin{fieldbox}{Gerçek sistemde çevrim açma}
+Donanım üzerinde çevrimi fiziksel olarak açmak güvenli olmayabilir. Frekans cevabı ölçümünde küçük test sinyali mevcut kapalı çevrime eklenir ve uygun giriş--çıkış oranlarından çevrim kazancı kestirilir. Güvenlik sınırları ve doygunluklar deney planının parçasıdır.
+\end{fieldbox}
