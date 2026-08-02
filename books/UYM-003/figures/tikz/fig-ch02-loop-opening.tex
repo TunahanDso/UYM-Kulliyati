@@ -1,0 +1,28 @@
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,rounded corners=1mm,minimum width=2.3cm,minimum height=0.85cm,align=center,fill=UYMLightBlue},
+  sum/.style={draw=UYMAmber,circle,minimum size=7mm,inner sep=0pt,fill=yellow!7},
+  test/.style={draw=UYMRed,rounded corners=1mm,minimum width=1.8cm,minimum height=0.75cm,align=center,fill=red!5},
+  arrow/.style={-{Latex[length=2.2mm]},line width=0.8pt},
+  dashedarrow/.style={-{Latex[length=2.2mm]},line width=0.8pt,dashed,UYMRed}
+]
+\node[sum] (s) at (0,0) {\(\Sigma\)};
+\node[block] (c) at (2.2,0) {Kontrolcü\\\(C(s)\)};
+\node[sum] (inj) at (4.5,0) {\(\Sigma\)};
+\node[block] (p) at (7.0,0) {Fiziksel sistem\\\(P(s)\)};
+\node[block] (h) at (4.0,-2.0) {Ölçüm zinciri\\\(H(s)\)};
+\node[test] (rt) at (4.5,1.75) {Test sinyali\\\(R_t\)};
+\node[test] (yt) at (9.25,-1.25) {Dönen sinyal\\\(Y_t\)};
+
+\draw[arrow] (-1.6,0) node[left]{\(R\)}--(s);
+\draw[arrow] (s)--(c);
+\draw[arrow] (c)--(inj);
+\draw[dashedarrow] (rt)--(inj);
+\draw[arrow] (inj)--(p);
+\draw[arrow] (p)--++(1.4,0) coordinate (out) node[right]{\(Y\)};
+\draw[arrow] (out)|-(h.east);
+\draw[arrow] (h.west)-|node[pos=0.9,left]{\(-\)}(s.south);
+\draw[dashedarrow] (h.east) -| (yt.north);
+\draw[UYMRed,line width=2pt] (4.5,-0.35)--(4.5,0.35);
+\node[font=\small\sffamily,text=UYMRed] (explain) at (7.25,1.75) {çevrim açma noktası};
+\draw[-{Latex[length=2mm]},UYMRed,line width=0.7pt] (explain.south west) to[bend right=12] (4.75,0.35);
+\end{tikzpicture}
