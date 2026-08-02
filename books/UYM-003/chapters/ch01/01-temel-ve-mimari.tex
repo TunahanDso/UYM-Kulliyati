@@ -1,0 +1,89 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+
+\begin{itemize}
+  \item kontrol sistemini yalnızca bir denetleyici formülü değil, ölçüm--karar--eylem döngüsü olarak açıklayabilecek,
+  \item fiziksel sistem, kontrolcü, aktüatör, sensör, referans, bozucu ve belirsizlik arasındaki bağlantıları kurabilecek,
+  \item açık çevrim ve kapalı çevrim yapılarının hangi koşullarda üstün veya yetersiz olduğunu yorumlayabilecek,
+  \item hata, duyarlılık ve tamamlayıcı duyarlılık işlevlerinin fiziksel anlamını açıklayabilecek,
+  \item bir mekanik sistemde kuvvet yönlerini kontrol sinyalleriyle birlikte okuyabilecek,
+  \item sözel ürün gereksinimlerini ölçülebilir kontrol hedeflerine dönüştürebilecek,
+  \item performans, robustluk, kontrol eforu ve güvenlik arasındaki ödünleşimleri tanımlayabilecek,
+  \item sistem sınırı ile kontrol tasarım sınırını birbirinden ayırabilecek,
+  \item kullanılacak modelin gerekli sadakat ve geçerlilik bandını belirleyebilecek,
+  \item doğrulanabilir bir kontrol problemi bildirimi hazırlayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kontrolün Temel Sorusu}
+
+Kontrol mühendisliğinin temel sorusu şudur:
+
+\begin{center}
+\textbf{Gerçek bir fiziksel sistemi, belirsizlikler ve sınırlar altında, istenen davranışa nasıl yönlendiririz?}
+\end{center}
+
+Bu soru yalnızca ``hangi kontrolcüyü kullanalım?'' sorusu değildir. Denetleyici seçimi, daha büyük bir mühendislik zincirinin yalnızca bir halkasıdır. Zincirin tamamı:
+
+\begin{equation}
+\text{gereksinim}
+\rightarrow
+\text{ölçülebilir hedef}
+\rightarrow
+\text{fiziksel model}
+\rightarrow
+\text{kontrol mimarisi}
+\rightarrow
+\text{doğrulama}
+\label{eq:ch01-control-chain}
+\end{equation}
+
+şeklinde düşünülebilir.
+
+Bir servo ekseninin ``hızlı, hassas ve titreşimsiz'' olması istenebilir. Fakat bu sözel talep tek başına kontrol tasarlamaya yetmez. Aşağıdaki sorular cevaplanmadan problem tamamlanmış değildir:
+
+\begin{itemize}
+  \item Hangi fiziksel büyüklük izlenecek?
+  \item Hangi sensör gerçekten bu büyüklüğü ölçüyor?
+  \item Aktüatör ne kadar kuvvet, tork, gerilim veya akım üretebiliyor?
+  \item Hangi bozucular bekleniyor?
+  \item Hangi parametreler değişiyor?
+  \item Hangi hata ne kadar süreyle kabul edilebilir?
+  \item Kontrolcü hangi örnekleme süresi ve işlemci bütçesiyle çalışacak?
+  \item Model hangi frekans ve çalışma bölgesinde güvenilir?
+\end{itemize}
+
+\begin{principlebox}{Kontrolcüden önce problem}
+İyi bir kontrol tasarımı, güçlü bir algoritmayla değil; fiziksel sistemin, başarı ölçütünün, bozucuların ve sınırların doğru tanımlanmasıyla başlar. Yanlış kurulmuş probleme uygulanan gelişmiş kontrol yöntemi, yalnızca gelişmiş bir yanlış çözüm üretir.
+\end{principlebox}
+
+Kontrolün klasik temelleri, geri beslemenin performans ve belirsizlik üzerindeki etkisini açıklar \autocite{astrom2008,franklin2015}. Bu kitap boyunca aynı düşünce; durum uzayı, gözleyiciler, kestirim ve gerçek zamanlı uygulamalarla genişletilecektir.
+
+\section{Kontrol Bir Davranış Şekillendirme Mimarisidir}
+
+Kontrolcü, fiziksel sistemin doğal davranışını değiştiren bir karar mekanizmasıdır. Kontrol uygulanmadığında sistem:
+
+\begin{itemize}
+  \item kendi kütle, atalet, sönüm ve enerji depolama özelliklerine,
+  \item dış kuvvetlere,
+  \item sürtünme ve kayıplara,
+  \item başlangıç koşullarına
+\end{itemize}
+
+göre hareket eder.
+
+Kontrolcü bu doğal dinamikleri ortadan kaldırmaz. Sensörlerden gelen bilgiyi kullanarak aktüatör üzerinden sisteme yeni kuvvet, tork, gerilim, ısı akısı veya akış uygular. Böylece kapalı çevrim sisteminin görünen dinamiği değiştirilir.
+
+\begin{intuitionbox}{Kontrol fizik yasalarını iptal etmez}
+Bir kontrolcü ağır bir yükü kütlesiz yapamaz, zayıf bir motoru sınırsız tork kaynağına dönüştüremez ve gecikmeyi yok edemez. Yapabildiği şey; mevcut enerji, ölçüm ve aktüatör sınırları içinde fiziksel davranışı daha yararlı bir biçime yönlendirmektir.
+\end{intuitionbox}
+
+Bir kontrol sistemi tipik olarak beş işlevi birleştirir:
+
+\begin{enumerate}
+  \item \textbf{Algılama:} Sistem hakkında ölçüm üretir.
+  \item \textbf{Karşılaştırma:} İstenen ve gerçekleşen davranış arasındaki farkı belirler.
+  \item \textbf{Karar:} Hangi kontrol eyleminin uygulanacağını hesaplar.
+  \item \textbf{Eylem:} Aktüatörle fiziksel sisteme enerji aktarır.
+  \item \textbf{Doğrulama:} Yeni davranışın gereksinimleri sağlayıp sağlamadığını sınar.
+\end{enumerate}
