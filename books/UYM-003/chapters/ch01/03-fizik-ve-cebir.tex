@@ -1,0 +1,158 @@
+\section{Fiziksel Sistemi Kuvvetler Üzerinden Okumak}
+
+Kontrol blok diyagramı bilgi akışını gösterir; fakat fiziksel sistemde gerçekten olan şey kuvvet, tork ve enerji dengesidir.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{\input{figures/tikz/fig-ch01-servo-force-map}}
+\caption{Hassas servo ekseninde fiziksel kuvvet yönleri ile ölçüm ve kontrol yollarının birlikte gösterimi.}
+\label{fig:ch01-servo-force-map}
+\end{figure}
+
+Pozitif konum yönü sağa seçilsin. Hareketli tablanın doğrusal moment dengesi:
+
+\begin{equation}
+m\dot{v}
+=
+F_a+F_d-F_f
+\label{eq:ch01-servo-force-balance}
+\end{equation}
+
+şeklinde yazılabilir.
+
+Burada:
+
+\begin{itemize}
+  \item \(F_a\): motor ve vida üzerinden oluşan aktüatör kuvveti,
+  \item \(F_d\): işleme, kablo taşıyıcı veya dış temas kaynaklı işaretli bozucu,
+  \item \(F_f\): harekete karşı koyan sürtünme kuvvetidir.
+\end{itemize}
+
+Basit viskoz sürtünme için:
+
+\begin{equation}
+F_f=bv
+\end{equation}
+
+olur.
+
+Coulomb sürtünmesi de eklenirse:
+
+\begin{equation}
+F_f(v)
+=
+bv+F_c\operatorname{sgn}(v)
+\label{eq:ch01-servo-friction}
+\end{equation}
+
+şeklinde daha gerçekçi bir ifade elde edilir.
+
+\begin{dimensionbox}{Kuvvet denklemi}
+Denklem~\eqref{eq:ch01-servo-force-balance} içindeki her terim \(\si{\newton}\) birimindedir:
+
+\[
+[m\dot v]
+=
+\si{\kilogram\meter\per\second\squared}
+=
+\si{\newton}.
+\]
+
+Kontrol algoritmasının ürettiği sayı doğrudan kuvvet biriminde değilse sürücü ve aktüatör dönüşüm zinciri ayrıca yazılmalıdır.
+\end{dimensionbox}
+
+\begin{intuitionbox}{Ok yönü yalnız çizim değildir}
+Bir kuvvet okunun yönü, diferansiyel denklemdeki işareti belirler. Koordinat yönü değişirse denklemin işaretleri de değişmelidir. Şekil ile denklem farklı yön kabulleri taşıyorsa kontrolcü doğru denklem üzerinde çalışsa bile fiziksel uygulamada pozitif geri besleme oluşabilir.
+\end{intuitionbox}
+
+\section{Kapalı Çevrim Cebiri: Her Giriş Çıkışı Nasıl Etkiler?}
+
+Tek girişli tek çıkışlı doğrusal bir sistem ele alalım. Bitki modeli:
+
+\begin{equation}
+Y(s)=P(s)\left[U(s)+D(s)\right]
+\label{eq:ch01-plant-equation}
+\end{equation}
+
+ve ölçüm gürültüsü \(N(s)\) için kontrolcü:
+
+\begin{equation}
+U(s)=C(s)\left[R(s)-Y(s)-N(s)\right]
+\label{eq:ch01-controller-equation}
+\end{equation}
+
+olsun.
+
+\begin{derivationbox}{Referans, bozucu ve gürültü kanallarının ayrılması}
+Denklem~\eqref{eq:ch01-controller-equation}, Denklem~\eqref{eq:ch01-plant-equation} içinde yerine yazılır:
+
+\begin{align}
+Y
+&=P\left[C(R-Y-N)+D\right]\\
+&=PCR-PCY-PCN+PD.
+\end{align}
+
+\(Y\) içeren terimler aynı tarafa alınır:
+
+\begin{equation}
+(1+PC)Y
+=
+PCR+PD-PCN.
+\end{equation}
+
+Her iki taraf \(1+PC\)'ye bölünür:
+
+\begin{equation}
+Y
+=
+\frac{PC}{1+PC}R
++
+\frac{P}{1+PC}D
+-
+\frac{PC}{1+PC}N.
+\label{eq:ch01-closed-loop-channels}
+\end{equation}
+\end{derivationbox}
+
+Duyarlılık ve tamamlayıcı duyarlılık:
+
+\begin{equation}
+S(s)=\frac{1}{1+P(s)C(s)}
+\label{eq:ch01-sensitivity}
+\end{equation}
+
+\begin{equation}
+T(s)=\frac{P(s)C(s)}{1+P(s)C(s)}
+\label{eq:ch01-complementary-sensitivity}
+\end{equation}
+
+olarak tanımlanır.
+
+Böylece:
+
+\begin{equation}
+Y(s)=T(s)R(s)+P(s)S(s)D(s)-T(s)N(s)
+\label{eq:ch01-channel-map}
+\end{equation}
+
+ve:
+
+\begin{equation}
+S(s)+T(s)=1
+\label{eq:ch01-s-plus-t}
+\end{equation}
+
+elde edilir.
+
+Bu eşitlikler kontrolün temel ödünleşimini gösterir:
+
+\begin{itemize}
+  \item \(T\) referans izleme yolunu belirler.
+  \item \(PS\) bitki girişindeki bozucunun çıkışa etkisini belirler.
+  \item \(-T\) ölçüm gürültüsünün çıkışa aktarımını belirler.
+  \item \(S\)'yi her frekansta sıfıra yaklaştırmak mümkün değildir; çünkü \(S+T=1\)'dir.
+\end{itemize}
+
+\begin{uymbox}
+Kontrol tasarımında ``kazancı artır, hata azalsın'' düşüncesi yalnızca belirli bir frekans bölgesinde geçerlidir. Yüksek çevrim kazancı düşük frekans bozucularını bastırabilir; fakat yüksek frekansta ölçüm gürültüsü, gecikme ve ihmal edilen dinamikler daha görünür hâle gelir.
+\end{uymbox}
