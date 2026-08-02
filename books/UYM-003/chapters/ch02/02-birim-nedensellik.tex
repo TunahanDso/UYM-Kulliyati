@@ -1,0 +1,128 @@
+\section{Sinyal Yönü ve Nedensellik}
+
+Blok diyagramındaki ok, hesaplama ve fiziksel etki yönünü gösterir. Bir giriş verildiğinde blok çıkışı belirler:
+
+\begin{equation}
+X\longrightarrow G\longrightarrow Y.
+\end{equation}
+
+Bu gösterim, \(X\)'in fiziksel olarak her zaman \(Y\)'nin nedeni olduğu anlamına gelmeyebilir; fakat modelin hesaplama nedenselliğini belirtir.
+
+Örneğin ideal yay:
+
+\begin{equation}
+F=kx
+\end{equation}
+
+ilişkisiyle kuvvet girişinden konum veya konum girişinden kuvvet biçiminde yazılabilir. Hangi nedenselliğin kullanılacağı, yay elemanının çevresindeki sistem ve seçilen durum değişkenleri tarafından belirlenir.
+
+\begin{intuitionbox}{Ok yönü modelleme kararıdır}
+Aynı fiziksel bağıntı farklı hesaplama yönlerinde kullanılabilir; ancak her yön sayısal ve fiziksel olarak eşit derecede uygun değildir. Bir elemanı ters çevirmek, \(1/G(s)\) bloğunun nedensel, kararlı ve uygulanabilir olduğunu garanti etmez.
+\end{intuitionbox}
+
+\section{Birimler Bloklar Boyunca Nasıl Taşınır?}
+
+Denklem~\eqref{eq:ch02-block-relation} için blok birimi:
+
+\begin{equation}
+[G]
+=
+\frac{[Y]}{[X]}
+\label{eq:ch02-block-unit}
+\end{equation}
+
+olur.
+
+Örnekler:
+
+\begin{table}[H]
+\centering
+\caption{Kontrol mimarisindeki bazı blokların boyutsal anlamı.}
+\label{tab:ch02-block-units}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm} p{3.2cm} p{3.2cm} X}
+\toprule
+Blok & Giriş & Çıkış & Blok birimi \\
+\midrule
+Konum kontrolcüsü & m & m/s & \(\si{\per\second}\) \\
+Hız kontrolcüsü & m/s & A & \(\si{\ampere\second\per\meter}\) \\
+Motor tork sabiti & A & N\,m & \(\si{\newton\meter\per\ampere}\) \\
+Vida kinematiği & rad & m & \(\si{\meter\per\radian}\) \\
+Enkoder ölçeği & rad & sayım & sayım/rad \\
+Alçak geçiren filtre & V & V & boyutsuz \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bir çevrim kazancı:
+
+\begin{equation}
+L(s)=C(s)P(s)H(s)
+\label{eq:ch02-loop-gain}
+\end{equation}
+
+ise \(L(s)\) boyutsuz olmalıdır. Çünkü geri dönen sinyal toplama noktasında referansla karşılaştırılır.
+
+\begin{dimensionbox}{Çevrim kazancı}
+\([C][P][H]\neq1\) çıkıyorsa mimaride bir ölçek, sensör kazancı veya aktüatör dönüşümü eksik olabilir. Boyutsal kontrol, blok diyagramındaki gizli kalibrasyon hatalarını erken yakalar.
+\end{dimensionbox}
+
+\section{Uygulanabilirlik ve Proper Transfer Fonksiyonları}
+
+Bir transfer fonksiyonunun pay derecesi payda derecesinden büyükse sistem ideal anlamda proper değildir. Örneğin:
+
+\begin{equation}
+G(s)=s
+\end{equation}
+
+ideal türev alıcıdır ve sonsuz yüksek frekans kazancına sahiptir.
+
+Gerçek sensör ve kontrol uygulamasında türev davranışı genellikle:
+
+\begin{equation}
+G_d(s)=\frac{s}{\tau_fs+1}
+\end{equation}
+
+şeklinde filtrelenir.
+
+Bir bloğu cebirsel olarak ters çevirmek:
+
+\begin{equation}
+G^{-1}(s)
+\end{equation}
+
+her zaman uygulanabilir değildir. Ters blok:
+
+\begin{itemize}
+  \item proper olmayabilir,
+  \item kararsız kutuplar içerebilir,
+  \item minimum faz olmayan sıfırları kararsız kutba dönüştürebilir,
+  \item gürültüyü aşırı büyütebilir.
+\end{itemize}
+
+\begin{warningbox}{Her blok ters çevrilemez}
+Blok diyagramı cebiri, fiziksel uygulanabilirliğin yerine geçmez. Matematiksel olarak yazılabilen \(1/G(s)\), gerçek zamanda güvenli ve nedensel bir kontrol elemanı olmayabilir.
+\end{warningbox}
+
+\section{Cebirsel Çevrimler}
+
+Bir sinyal herhangi bir dinamik gecikme veya doğrudan çözülebilir denklem olmadan kendi üzerine bağlıysa cebirsel çevrim oluşabilir.
+
+Örneğin:
+
+\begin{equation}
+y=a u,
+\qquad
+u=r-b y
+\end{equation}
+
+birlikte:
+
+\begin{equation}
+y
+=
+\frac{a}{1+ab}r
+\end{equation}
+
+olarak çözülebilir.
+
+Fakat doğrusal olmayan, doygun veya parçalı fonksiyonlarda cebirsel çevrim her örnekleme anında iteratif çözüm gerektirebilir. Gerçek zamanlı uygulamada bu hesaplama bütçesi ve yakınsama riski oluşturur.
