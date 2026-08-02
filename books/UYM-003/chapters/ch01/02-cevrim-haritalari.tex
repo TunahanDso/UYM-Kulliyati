@@ -1,0 +1,131 @@
+\section{Kapalı Çevrim Sistem Haritası}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/tikz/fig-ch01-closed-loop-map}}
+\caption{Kontrol probleminin temel enerji ve bilgi kanalları. Sürekli oklar fiziksel veya komut akışını, geri dönen ölçüm yolu ise bilgi akışını temsil eder.}
+\label{fig:ch01-closed-loop-map}
+\end{figure}
+
+Şekil~\ref{fig:ch01-closed-loop-map} içindeki temel değişkenler:
+
+\begin{table}[H]
+\centering
+\caption{Kapalı çevrim kontrol problemindeki temel değişkenler.}
+\label{tab:ch01-signal-definitions}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{1.7cm} p{3.2cm} X p{2.8cm}}
+\toprule
+Sembol & Ad & Fiziksel anlam & Tipik birim \\
+\midrule
+\(r(t)\) & Referans & İstenen konum, hız, sıcaklık veya başka hedef davranış & Çıkışla aynı \\
+\(e(t)\) & Hata & Referans ile geri beslenen ölçüm arasındaki fark & Çıkışla aynı \\
+\(u_c(t)\) & Kontrolcü çıkışı & Sayısal veya analog komut & PWM, akım emri, V \\
+\(u(t)\) & Fiziksel kontrol girdisi & Aktüatörün sisteme uyguladığı gerçek etki & N, N\,m, V, W \\
+\(d(t)\) & Bozucu & Kontrolcü tarafından doğrudan istenmeyen dış etki & Sisteme bağlı \\
+\(y(t)\) & Fiziksel çıktı & Kontrol edilmek veya izlenmek istenen gerçek büyüklük & m, rad, K, Pa \\
+\(y_m(t)\) & Ölçüm & Sensör ve işleme zincirinden gelen çıktı tahmini & Çıkışla aynı \\
+\(\vect{x}(t)\) & Durum & Gelecekteki davranışı belirleyen iç değişkenler & Karışık \\
+\(\hat{\vect{x}}(t)\) & Durum kestirimi & Ölçümlerden ve modelden hesaplanan durum tahmini & Durumla aynı \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Basit hata tanımı:
+
+\begin{equation}
+e(t)=r(t)-y_m(t)
+\label{eq:ch01-control-error}
+\end{equation}
+
+şeklindedir.
+
+Kontrol yasası genel olarak:
+
+\begin{equation}
+u_c(t)
+=
+\controller
+\left[
+r(\tau),y_m(\tau),\hat{\vect{x}}(\tau)
+\right]_{\tau\leq t}
+\label{eq:ch01-general-control-law}
+\end{equation}
+
+biçiminde düşünülebilir.
+
+Bu ifade, kontrolcünün yalnızca anlık hatayı kullanmak zorunda olmadığını gösterir. Kontrol kararı:
+
+\begin{itemize}
+  \item sinyal geçmişine,
+  \item türev veya integral bilgisine,
+  \item model tabanlı kestirimlere,
+  \item planlanan gelecek referansına,
+  \item aktüatör ve güvenlik kısıtlarına
+\end{itemize}
+
+dayanabilir.
+
+\begin{fieldbox}{Komut ile gerçek kontrol girdisi aynı değildir}
+Yazılımın ürettiği tork emri, motorda tam olarak aynı torkun oluştuğu anlamına gelmez. Sürücü akım sınırı, DC bara gerilimi, motor sıcaklığı, PWM gecikmesi ve aktüatör doygunluğu komut ile fiziksel etki arasına girer. Bu nedenle \(u_c(t)\) ile \(u(t)\) gerektiğinde ayrı modellenmelidir.
+\end{fieldbox}
+
+\section{Açık Çevrim ve Kapalı Çevrim}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/tikz/fig-ch01-open-vs-closed}}
+\caption{Açık çevrim ve kapalı çevrim kontrol mimarilerinin bilgi akışı bakımından karşılaştırılması.}
+\label{fig:ch01-open-vs-closed}
+\end{figure}
+
+Açık çevrimde komut, gerçekleşen çıktı karar döngüsüne geri dönmeden belirlenir:
+
+\begin{equation}
+u(t)=\controller[r(t)]
+\label{eq:ch01-open-loop-law}
+\end{equation}
+
+Kapalı çevrimde ölçüm karar döngüsüne girer:
+
+\begin{equation}
+u(t)=\controller[r(t),y_m(t)]
+\label{eq:ch01-closed-loop-law}
+\end{equation}
+
+Açık çevrim yapı:
+
+\begin{itemize}
+  \item basit,
+  \item hesaplama açısından ucuz,
+  \item sensör gerektirmeyebilen,
+  \item ölçüm gürültüsünden etkilenmeyen
+\end{itemize}
+
+bir çözüm olabilir.
+
+Fakat model, yük ve ortam değiştiğinde gerçek çıktı bilinmeden hata düzeltilemez.
+
+Kapalı çevrim yapı:
+
+\begin{itemize}
+  \item bozucu etkisini azaltabilir,
+  \item parametre değişimine karşı davranışı koruyabilir,
+  \item kararlı hâl hatasını küçültebilir,
+  \item doğal dinamikleri yeniden şekillendirebilir.
+\end{itemize}
+
+Buna karşılık:
+
+\begin{itemize}
+  \item yanlış geri besleme işareti,
+  \item yüksek kazanç,
+  \item sensör gecikmesi,
+  \item ölçüm gürültüsü,
+  \item aktüatör doygunluğu
+\end{itemize}
+
+kapalı çevrimi kötüleştirebilir veya kararsızlaştırabilir.
+
+\begin{warningbox}{Geri besleme otomatik olarak iyileştirmez}
+Geri besleme bir iyilik garantisi değildir. Sistemin davranışını güçlü biçimde değiştiren bir mimaridir. Doğru işaret, yeterli faz marjı, uygun bant genişliği ve gerçekçi aktüatör modeli olmadan geri besleme, açık çevrimden daha tehlikeli bir sistem oluşturabilir.
+\end{warningbox}
