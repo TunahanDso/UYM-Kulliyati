@@ -1,0 +1,99 @@
+\section{Bozucu, Gürültü ve Belirsizlik Aynı Şey Değildir}
+
+Bu üç kavram sıklıkla birbirine karıştırılır.
+
+\begin{definitionbox}{Bozucu}
+Fiziksel sistemin davranışını etkileyen fakat kontrolcünün doğrudan istemediği dış girişe bozucu denir. Rüzgâr kuvveti, işlem torku, yol eğimi ve yük değişimi örnektir.
+\end{definitionbox}
+
+\begin{definitionbox}{Ölçüm gürültüsü}
+Sensör ve ölçüm zincirinde oluşan, gerçek fiziksel çıktının üzerine eklenen istenmeyen bilgi bileşenidir. Kuantalama, elektromanyetik girişim ve sensör elektroniği gürültüsü örnektir.
+\end{definitionbox}
+
+\begin{definitionbox}{Model belirsizliği}
+Model parametrelerinin veya model yapısının gerçek sistemi tam temsil etmemesidir. Atalet değişimi, bilinmeyen sürtünme ve ihmal edilen esnek mod örnektir.
+\end{definitionbox}
+
+Aynı gözlenen hata farklı kaynaklardan doğabilir. Örneğin yavaş konum cevabı:
+
+\begin{itemize}
+  \item büyük atalet,
+  \item düşük motor torku,
+  \item akım doygunluğu,
+  \item yanlış hız kestirimi,
+  \item aşırı yumuşak kontrol ayarı
+\end{itemize}
+
+nedeniyle oluşabilir.
+
+Bu nedenle kontrol tasarımı ile hata tanılama birbirinden tamamen ayrı düşünülemez.
+
+\section{Kontrol Problemi Bildirimi}
+
+İyi yazılmış bir kontrol problemi bildirimi aşağıdaki unsurları içerir:
+
+\begin{enumerate}
+  \item \textbf{Fiziksel sistem:} Kontrol edilen sistem ve enerji kaynakları.
+  \item \textbf{Kontrollü çıktılar:} Konum, hız, kuvvet, sıcaklık veya başka büyüklükler.
+  \item \textbf{Ölçümler:} Sensörlerin gerçekten sağladığı sinyaller ve örnekleme oranları.
+  \item \textbf{Aktüatörler:} Komut değişkenleri, dönüşümleri ve sınırları.
+  \item \textbf{Referanslar:} Görev profilleri ve çalışma noktaları.
+  \item \textbf{Bozucular:} Beklenen dış etkiler ve frekans/genlik bölgeleri.
+  \item \textbf{Belirsizlikler:} Değişen veya bilinmeyen parametreler.
+  \item \textbf{Performans ölçütleri:} Zaman ve frekans alanı gereksinimleri.
+  \item \textbf{Güvenlik sınırları:} Konum, hız, sıcaklık, akım ve enerji sınırları.
+  \item \textbf{Hesaplama koşulları:} Örnekleme, gecikme, işlemci ve iletişim bütçesi.
+  \item \textbf{Geçerlilik bölgesi:} Modelin ve kontrolcünün kullanılacağı çalışma uzayı.
+  \item \textbf{Doğrulama yöntemi:} Simülasyon, deney, HIL ve kabul ölçütleri.
+\end{enumerate}
+
+\begin{workedexamplebox}{Hassas servo eksen için problem bildirimi}
+Bir bilyalı vida ekseninde yük konumu \(x(t)\), jerk sınırlı referans profili \(x_r(t)\)'yi izleyecektir.
+
+\textbf{Ölçümler:}
+
+\begin{itemize}
+  \item motor enkoderi \(\theta_m\),
+  \item yük cetveli \(x_m\),
+  \item motor faz akımı \(i_q\),
+  \item gövde sıcaklığı \(T_h\).
+\end{itemize}
+
+\textbf{Kontrol girdisi:}
+
+Sürücünün tork üreten akım emri \(i_q^{\star}\)'dır. Akım ve DC bara gerilimi sınırlıdır.
+
+\textbf{Bozucular:}
+
+İşlem kuvveti, kızak sürtünmesi, kablo taşıyıcı kuvveti ve DC bara değişimidir.
+
+\textbf{Model kararı:}
+
+Motor enkoderi ile yük cetveli arasında esnek deformasyon ölçülebildiği ve ilk esnek mod kontrol bandının yakınında olduğu için rijit tek ataletli model yeterli değildir. Kontrol modeli en az motor ve yük tarafını ayıran iki ataletli yapıyı, örnekleme gecikmesini ve tork doygunluğunu içermelidir.
+
+\textbf{Başarı ölçütleri:}
+
+\begin{itemize}
+  \item \(t_s<\SI{120}{\milli\second}\),
+  \item \(M_p<5\%\),
+  \item \(|e_{ss}|<\SI{5}{\micro\meter}\),
+  \item akım ve sıcaklık sınırlarının ihlal edilmemesi,
+  \item ilk esnek mod çevresinde belirlenmiş robustluk marjının korunması.
+\end{itemize}
+\end{workedexamplebox}
+
+\section{Bir Kontrol Probleminin Kalite Kontrolü}
+
+Bir problem bildirimi aşağıdaki üç soruya aynı anda cevap vermelidir:
+
+\begin{enumerate}
+  \item \textbf{Ne istiyoruz?} Referans ve performans gereksinimleri.
+  \item \textbf{Neyi kullanabiliyoruz?} Sensörler, aktüatörler, model ve işlemci.
+  \item \textbf{Neye rağmen başarmalıyız?} Bozucular, belirsizlikler ve kısıtlar.
+\end{enumerate}
+
+Bu üç gruptan biri eksikse kontrol tasarımının başarısı ölçülemez.
+
+\begin{fieldbox}{Sahada en sık görülen eksik}
+Kontrol performansı çoğu zaman nominal simülasyonda değerlendirilir; fakat sürtünme yön değişimi, sensör gecikmesi, aktüatör doygunluğu ve yük değişimi daha sonra ortaya çıkar. Kontrol problemi daha başlangıçta bu koşulları içermiyorsa tasarım sahada sürpriz üretir.
+\end{fieldbox}
