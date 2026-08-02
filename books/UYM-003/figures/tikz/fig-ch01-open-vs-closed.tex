@@ -1,0 +1,41 @@
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,rounded corners=1.5mm,minimum width=2.6cm,minimum height=1.0cm,align=center,fill=UYMLightBlue},
+  ctrl/.style={draw=UYMAmber,rounded corners=1.5mm,minimum width=2.6cm,minimum height=1.0cm,align=center,fill=yellow!8},
+  sensor/.style={draw=UYMGreen,rounded corners=1.5mm,minimum width=2.5cm,minimum height=0.9cm,align=center,fill=green!6},
+  sum/.style={draw=UYMBlue,circle,minimum size=7mm,inner sep=0pt},
+  arrow/.style={-{Latex[length=2.3mm]},line width=0.8pt},
+  note/.style={font=\small\sffamily,align=center,text=UYMGray}
+]
+
+\node[font=\bfseries\sffamily\color{UYMBlue}] at (0,2.2) {Açık çevrim};
+\node[block] (ref1) at (-3.2,0.8) {Komut\\\(r(t)\)};
+\node[ctrl] (ff) at (0,0.8) {Önceden belirlenmiş\\komut üretimi};
+\node[block] (plant1) at (3.2,0.8) {Fiziksel sistem};
+\node[block,draw=UYMRed,fill=red!4] (dist1) at (3.2,-1.0) {Bozucu\\\(d(t)\)};
+\draw[arrow] (ref1)--(ff);
+\draw[arrow] (ff)--node[above]{\(u(t)\)}(plant1);
+\draw[arrow] (dist1)--(plant1);
+\draw[arrow] (plant1.east)--++(1.2,0) node[right]{\(y(t)\)};
+\node[note] at (0,-2.0) {Çıktı ölçülse bile karar döngüsüne dönmez.\\Parametre ve yük değişimi doğrudan düzeltilmez.};
+
+\begin{scope}[xshift=10.6cm]
+\node[font=\bfseries\sffamily\color{UYMGreen}] at (0,2.2) {Kapalı çevrim};
+\node[block] (ref2) at (-4.1,0.8) {Referans\\\(r(t)\)};
+\node[sum] (sum2) at (-1.9,0.8) {\(\Sigma\)};
+\node[ctrl] (ctrl2) at (0.2,0.8) {Kontrolcü};
+\node[block] (plant2) at (3.0,0.8) {Fiziksel sistem};
+\node[block,draw=UYMRed,fill=red!4] (dist2) at (3.0,-1.0) {Bozucu\\\(d(t)\)};
+\node[sensor] (sens2) at (1.5,-2.0) {Sensör};
+\draw[arrow] (ref2)--(sum2);
+\draw[arrow] (sum2)--node[above]{\(e(t)\)}(ctrl2);
+\draw[arrow] (ctrl2)--node[above]{\(u(t)\)}(plant2);
+\draw[arrow] (dist2)--(plant2);
+\draw[arrow] (plant2.east)--++(1.25,0) node[right]{\(y(t)\)};
+\draw[arrow] (plant2.south)|-(sens2.east);
+\draw[arrow] (sens2.west)-|(sum2.south);
+\node[font=\scriptsize] at (-1.9,0.15) {\(+\; -\)};
+\node[note] at (0,-3.0) {Gerçekleşen davranış ölçülür.\\Karar, hata ve ölçüm bilgisiyle sürekli güncellenir.};
+\end{scope}
+
+\draw[dashed,UYMGray] (5.25,-3.55)--(5.25,2.65);
+\end{tikzpicture}
