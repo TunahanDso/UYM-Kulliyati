@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+  node distance=8mm and 9mm,
+  stage/.style={draw=UYMBlue,rounded corners=1.5mm,minimum width=3.1cm,minimum height=1.15cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  decision/.style={draw=UYMAmber,rounded corners=1.5mm,minimum width=3.1cm,minimum height=1.15cm,align=center,fill=yellow!8,font=\small\sffamily},
+  verify/.style={draw=UYMGreen,rounded corners=1.5mm,minimum width=3.1cm,minimum height=1.15cm,align=center,fill=green!6,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.5mm]},line width=0.9pt},
+  feedback/.style={-{Latex[length=2.5mm]},line width=0.8pt,dashed,UYMRed}
+]
+\node[stage] (need) {Fiziksel ihtiyaç\\``hızlı ve hassas olsun''};
+\node[stage,right=of need] (metric) {Ölçülebilir hedef\\\(t_s,M_p,e_{ss},u_{\max}\)};
+\node[stage,right=of metric] (boundary) {Sistem ve kontrol\\sınırı};
+\node[stage,below=of boundary] (model) {Model sadakati ve\\belirsizlikler};
+\node[decision,left=of model] (architecture) {Kontrol mimarisi\\ve örnekleme};
+\node[verify,left=of architecture] (verify) {Simülasyon, deney\\ve kabul};
+\node[verify,below=of verify] (release) {Geçerli bölgede\\kullanıma alma};
+
+\draw[arrow] (need)--(metric);
+\draw[arrow] (metric)--(boundary);
+\draw[arrow] (boundary)--(model);
+\draw[arrow] (model)--(architecture);
+\draw[arrow] (architecture)--(verify);
+\draw[arrow] (verify)--(release);
+\draw[feedback] (verify.north) to[bend left=25] node[above,font=\scriptsize,align=center]{başarısızsa model veya\\gereksinim revizyonu} (model.north);
+\draw[feedback] (release.east) -| ++(1.2,-0.4) |- node[pos=0.25,right,font=\scriptsize,align=center]{saha verisi} (need.south);
+\end{tikzpicture}
