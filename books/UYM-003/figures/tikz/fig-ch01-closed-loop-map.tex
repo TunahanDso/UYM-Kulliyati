@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+  node distance=1.35cm and 1.45cm,
+  block/.style={draw=UYMBlue,rounded corners,minimum width=2.6cm,minimum height=1.05cm,align=center},
+  decision/.style={draw=UYMAmber,rounded corners,minimum width=2.6cm,minimum height=1.05cm,align=center},
+  sensor/.style={draw=UYMGreen,rounded corners,minimum width=2.6cm,minimum height=1.05cm,align=center},
+  sum/.style={draw=UYMBlue,circle,minimum size=8mm},
+  >=Latex
+]
+\node[block] (ref) {Referans\\\(r(t)\)};
+\node[sum,right=of ref] (sum) {\(\Sigma\)};
+\node[decision,right=of sum] (ctrl) {Kontrolcü\\\(\controller\)};
+\node[block,right=of ctrl] (act) {Aktüatör};
+\node[block,right=of act] (plant) {Fiziksel Sistem\\\(\plant\)};
+\node[sensor,below=of plant] (sens) {Sensör ve\\Gözleyici};
+\node[block,above=of plant] (dist) {Bozucu\\\(d(t)\)};
+
+\draw[->] (ref)--(sum);
+\draw[->] (sum)--node[above] {\(e(t)\)}(ctrl);
+\draw[->] (ctrl)--node[above] {\(u_c(t)\)}(act);
+\draw[->] (act)--node[above] {\(u(t)\)}(plant);
+\draw[->] (dist)--(plant);
+\draw[->] (plant)--node[right] {\(y(t),\vect{x}(t)\)}(sens);
+\draw[->] (sens.west)-|node[pos=0.28,below] {\(y_m(t),\hat{\vect{x}}(t)\)}(sum.south);
+\node[below=2mm of sum] {\scriptsize \(+\;\;-\)};
+\end{tikzpicture}

@@ -1,7 +1,23 @@
 # UYM — Ultra Yüksek Mekatronikçi Külliyatı
 
-Mekatronik mühendisliğini sistem düşüncesi, fiziksel modelleme, kontrol, gömülü sistemler, robotik, otonomi ve endüstrileştirme eksenlerinde bütüncül olarak ele alan 50 kitaplık teknik külliyat.
+**UYM**, mekatronik mühendisliğini sistem düşüncesi altında birleştiren 50 kitaplık teknik külliyattır.
 
-> Sistem düşün. Tasarla. Doğrula. Geliştir.
+> **Sistem düşün. Tasarla. Doğrula. Geliştir.**
 
-Bu depo, UYM kitaplarının kaynak LaTeX dosyalarını, çizimlerini, simülasyonlarını, kaynakçalarını ve otomatik derleme altyapısını barındırır.
+## Durum
+
+- **UYM-001** — tamamlandı
+- **UYM-002** — tamamlandı; modüler kaynak aktarımı planlandı
+- **UYM-003** — aktif geliştirme
+- **UYM-004–050** — planlandı
+
+Tam katalog için [`CATALOG.md`](CATALOG.md), yayın ilkeleri için [`docs/EDITORIAL_STANDARD.md`](docs/EDITORIAL_STANDARD.md), görsel sistem için [`docs/VISUAL_SYSTEM.md`](docs/VISUAL_SYSTEM.md) dosyasına bakın.
+
+## Depo ilkesi
+
+- Her kitap bağımsız derlenebilir.
+- Ortak tasarım dili `shared/` altında tutulur.
+- Her bölüm ayrı LaTeX dosyasıdır.
+- Çizim ve grafiklerin kaynakları repoda bulunur.
+- `main` dalı her zaman derlenebilir kalır.
+- Büyük değişiklikler branch ve pull request üzerinden yürütülür.

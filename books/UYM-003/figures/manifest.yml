@@ -1,0 +1,7 @@
+book: UYM-003
+figures:
+  - id: fig-ch01-closed-loop-map
+    chapter: 1
+    source: figures/tikz/fig-ch01-closed-loop-map.tex
+    purpose: "Kontrol probleminin referans, karar, enerji ve ölçüm kanallarını göstermek"
+    status: draft

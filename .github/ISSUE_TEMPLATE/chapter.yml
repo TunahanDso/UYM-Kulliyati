@@ -1,0 +1,33 @@
+name: UYM bölüm çalışması
+description: Bir UYM bölümünün metin, şekil, simülasyon ve kalite işlerini takip eder.
+title: "[UYM-XXX] Bölüm XX — "
+labels: ["chapter"]
+body:
+  - type: input
+    id: book
+    attributes:
+      label: Kitap
+      placeholder: UYM-003
+    validations:
+      required: true
+  - type: input
+    id: chapter
+    attributes:
+      label: Bölüm
+      placeholder: "01 — Kontrol Problemini Kurmak"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Tamamlanma ölçütleri
+      options:
+        - label: Bölüm yetkinlikleri
+        - label: Ana metin ve türetimler
+        - label: Fiziksel sezgi
+        - label: Çözümlü örnek
+        - label: TikZ/PGFPlots görselleri
+        - label: Simülasyon veya deney
+        - label: Kaynakça
+        - label: Teknik doğrulama
+        - label: LaTeX derleme
