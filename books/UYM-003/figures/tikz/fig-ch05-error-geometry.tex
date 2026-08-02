@@ -1,0 +1,32 @@
+\begin{tikzpicture}[font=\small\sffamily]
+\path[use as bounding box] (-0.3,-0.5) rectangle (13.2,4.7);
+
+\begin{scope}[shift={(0,0)}]
+  \draw[->,UYMGray] (0,0)--(3.5,0) node[right] {$t$};
+  \draw[->,UYMGray] (0,0)--(0,3.0) node[above] {$e$};
+  \draw[UYMBlue,line width=1.15pt] (0,2.0)--(3.1,2.0);
+  \node[font=\bfseries\sffamily] at (1.65,3.7) {Oransal etki};
+  \draw[<->,UYMBlue] (2.45,0)--(2.45,2.0) node[midway,right] {anlık büyüklük};
+  \node[align=center,text=UYMBlue] at (1.65,-0.35) {$u_P\propto e(t)$};
+\end{scope}
+
+\begin{scope}[shift={(4.55,0)}]
+  \draw[->,UYMGray] (0,0)--(3.5,0) node[right] {$t$};
+  \draw[->,UYMGray] (0,0)--(0,3.0) node[above] {$e$};
+  \fill[UYMGreen!15] (0,0)--(0,2.0)--(3.1,0.65)--(3.1,0)--cycle;
+  \draw[UYMGreen!70!black,line width=1.15pt] (0,2.0)--(3.1,0.65);
+  \node[font=\bfseries\sffamily] at (1.65,3.7) {İntegral etki};
+  \node[align=center,text=UYMGreen!50!black] at (1.55,1.05) {biriken\\alan};
+  \node[align=center,text=UYMGreen!50!black] at (1.65,-0.35) {$u_I\propto \int e(t)\,dt$};
+\end{scope}
+
+\begin{scope}[shift={(9.1,0)}]
+  \draw[->,UYMGray] (0,0)--(3.5,0) node[right] {$t$};
+  \draw[->,UYMGray] (0,0)--(0,3.0) node[above] {$e$};
+  \draw[UYMAmber,line width=1.15pt] (0,0.45)--(3.0,2.55);
+  \draw[dashed,UYMGray] (0.7,0.94)--(2.4,2.13);
+  \draw[<->,UYMAmber!90!black] (2.55,0.95)--(2.55,2.25) node[midway,right] {eğim};
+  \node[font=\bfseries\sffamily] at (1.65,3.7) {Türev etkisi};
+  \node[align=center,text=UYMAmber!90!black] at (1.65,-0.35) {$u_D\propto \dot e(t)$};
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,25 @@
+\begin{tikzpicture}[font=\small\sffamily]
+\path[use as bounding box] (-0.3,-0.7) rectangle (13.3,5.2);
+
+\begin{scope}[shift={(0,0)}]
+  \draw[->,UYMGray] (0,0)--(5.6,0) node[right] {$t$};
+  \draw[->,UYMGray] (0,-1.1)--(0,3.2) node[above] {sinyal};
+  \draw[UYMBlue,line width=1.1pt] (0,0)--(1.2,0)--(1.2,2.4)--(5.1,2.4);
+  \draw[UYMGreen!65!black,line width=1.1pt,samples=80,smooth,domain=0:5.1]
+    plot(\x,{\x<1.2 ? 0 : 2.4*(1-exp(-1.2*(\x-1.2)))});
+  \node[text=UYMBlue] at (4.7,2.72) {referans $r$};
+  \node[text=UYMGreen!45!black] at (4.55,1.85) {ölçüm $y$};
+  \node[font=\bfseries\sffamily] at (2.8,4.45) {Referans adımı ve ölçüm};
+\end{scope}
+
+\begin{scope}[shift={(7.0,0)}]
+  \draw[->,UYMGray] (0,0)--(5.6,0) node[right] {$t$};
+  \draw[->,UYMGray] (0,-1.1)--(0,3.2) node[above] {türev komutu};
+  \draw[UYMRed,line width=1.2pt] (0,0)--(1.2,0)--(1.2,2.85)--(1.2,0)--(5.1,0);
+  \draw[UYMAmber,line width=1.1pt,samples=80,smooth,domain=0:5.1]
+    plot(\x,{\x<1.2 ? 0 : -1.15*exp(-1.2*(\x-1.2))});
+  \node[text=UYMRed,align=center] at (2.35,2.55) {hatanın türevi:\\referans sıçramasında kick};
+  \node[text=UYMAmber!90!black,align=center] at (3.45,-0.75) {ölçümün türevi:\\sınırlı geçici etki};
+  \node[font=\bfseries\sffamily] at (2.8,4.45) {Türev yerleşiminin etkisi};
+\end{scope}
+\end{tikzpicture}

@@ -20,7 +20,7 @@ chapters:
   - number: 05
     title: "PID Denetimi ve Gerçek Uygulama"
     part: 2
-    status: planned
+    status: done
   - number: 06
     title: "Kök Yer Eğrisiyle Tasarım"
     part: 2

@@ -1,0 +1,89 @@
+\section{Oransal etki}
+
+Oransal denetim:
+\begin{equation}
+  u_P(t)=K_p e(t)
+\end{equation}
+şeklindedir. Hata iki katına çıkarsa kontrol komutu da iki katına çıkar.
+
+\subsection{Oransal kazanç arttığında ne olur?}
+
+Birçok sistemde \(K_p\) artışı:
+\begin{itemize}
+  \item yükselme süresini kısaltır,
+  \item bozuculara karşı ilk tepkiyi güçlendirir,
+  \item kararlı hâl hatasını azaltabilir,
+  \item fakat aşım, salınım, gürültü aktarımı ve aktüatör zorlanmasını artırabilir.
+\end{itemize}
+
+\begin{principlebox}{Oransal kazanç yalnızca hız düğmesi değildir}
+\(K_p\) çevrim kazancını ve dolayısıyla kutup konumlarını değiştirir. Daha büyük \(K_p\), bazı sistemlerde daha hızlı cevap üretirken faz marjını azaltabilir veya sistemi kararsızlaştırabilir.
+\end{principlebox}
+
+\subsection{Neden yalnızca P yeterli olmayabilir?}
+
+Birinci derece bitki:
+\begin{equation}
+  P(s)=\frac{1}{s+1}
+\end{equation}
+ve oransal kontrolcü \(C(s)=K_p\) için kapalı çevrim:
+\begin{equation}
+  T(s)=\frac{K_p}{s+1+K_p}
+\end{equation}
+olur. Birim basamakta son değer:
+\begin{equation}
+  y(\infty)=\frac{K_p}{1+K_p}
+\end{equation}
+olduğundan:
+\begin{equation}
+  e_{ss}=\frac{1}{1+K_p}
+\end{equation}
+kalır. Hata ancak \(K_p\to\infty\) iken sıfıra yaklaşır; gerçek sistemde sonsuz kazanç mümkün değildir.
+
+\section{İntegral etki}
+
+İntegral terim:
+\begin{equation}
+  u_I(t)=K_i\int_0^t e(\tau)\,\dd\tau
+\end{equation}
+şeklindedir.
+
+Sabit bir hata küçük olsa bile zaman boyunca birikir. Böylece integral terim kontrol komutunu hata ortadan kalkana kadar artırır veya azaltır.
+
+\begin{intuitionbox}{İntegral terim sabit hatayı unutmaz}
+Oransal denetleyici küçük bir hata karşısında küçük komut üretir. İntegral denetleyici ise aynı küçük hata uzun süre devam ederse bunu önemli bir probleme dönüştürür ve komutu biriktirir.
+\end{intuitionbox}
+
+\subsection{İntegral etki sistem tipini değiştirir}
+
+Kontrolcüye \(1/s\) faktörü eklenmesi açık çevrimde orijinde bir kutup oluşturur. Bu, uygun kararlılık koşullarında basamak referansına karşı kararlı hâl hatasını sıfırlayabilir.
+
+Fakat integral etkisinin bedelleri vardır:
+\begin{itemize}
+  \item faz gecikmesi ekler,
+  \item aşımı ve yerleşme süresini artırabilir,
+  \item doygunlukta integral birikmesine yol açabilir,
+  \item düşük frekanslı bozuculara güçlü tepki üretirken yavaş salınımlar oluşturabilir.
+\end{itemize}
+
+\begin{warningbox}{İntegral kazancı hata silgisi değildir}
+\(K_i\)'yi artırmak kararlı hâl hatasını daha hızlı silebilir; fakat çevrim kararlılığı, aşım ve aktüatör sınırı kontrol edilmeden yapılan artış tehlikelidir.
+\end{warningbox}
+
+\section{P, PI ve PID cevabının karşılaştırılması}
+
+Aynı \(P(s)=1/(s+1)\) bitkisi üzerinde örnek P, PI ve PID ayarları aşağıda karşılaştırılmıştır.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch05-controller-comparison}
+\caption{Aynı birinci derece bitkide P, PI ve PID kapalı çevrim basamak cevapları. Veri, \texttt{ch05\_pid\_comparison.py} ile yeniden üretilebilir.}
+\label{fig:ch05-controller-comparison}
+\end{figure}
+
+Şekildeki amaç tek bir ``en iyi'' ayar önermek değildir. Görsel şu temel farkı gösterir:
+\begin{itemize}
+  \item P hızlı ve basittir; fakat kalıcı hata bırakabilir.
+  \item PI kararlı hâl hatasını ortadan kaldırır; ek geçici dinamik getirir.
+  \item PID uygun ayarda hız ve sönüm arasında daha esnek şekillendirme sağlar.
+\end{itemize}

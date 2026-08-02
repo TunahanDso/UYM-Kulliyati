@@ -1,0 +1,88 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item oransal, integral ve türev etkilerinin fiziksel anlamını ayırabilecek,
+  \item paralel PID biçimindeki kazançların birimlerini ve rollerini yorumlayabilecek,
+  \item P, PI, PD ve PID yapılarının hangi problem sınıflarında tercih edilebileceğini değerlendirebilecek,
+  \item türev kick'i, ölçüm gürültüsü, doygunluk ve integral birikmesi gibi gerçek uygulama sorunlarını tanıyabilecek,
+  \item bir PID ayar sürecini model, simülasyon, deney ve kabul adımlarına bölebilecek,
+  \item istenen kutup polinomundan PID kazançları çıkarabilecek,
+  \item elde edilen ayarın yalnızca çıkış değil kontrol eforu ve donanım sınırları açısından da doğrulanması gerektiğini açıklayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{PID neden hâlâ bu kadar yaygın?}
+
+PID denetleyici, modern kontrol yöntemlerinin alternatifi değil; birçok gerçek sistemde güçlü bir temel katmandır. Yaygınlığının başlıca nedenleri şunlardır:
+
+\begin{itemize}
+  \item az sayıda parametreyle geniş davranış ailesi üretmesi,
+  \item fiziksel olarak yorumlanabilir olması,
+  \item mikrodenetleyici, PLC, sürücü ve proses kontrol cihazlarında kolay uygulanması,
+  \item model eksik olsa bile dikkatli deneyle ayarlanabilmesi,
+  \item kaskat mimarilerde yerel çevrimler için doğal bir araç olması.
+\end{itemize}
+
+Bununla birlikte PID basit görünmesine rağmen güvenli ve yüksek performanslı uygulaması basit değildir. Gerçek PID; ideal denklemden daha fazlasıdır. Sensör gürültüsü, örnekleme, çıkış sınırı, kip değişimi ve integral birikmesi dikkate alınmadığında iyi görünen bir ayar sahada başarısız olabilir \cite{astrom2006pid,ogata2010,franklin2015}.
+
+\begin{definitionbox}{Paralel PID denetleyici}
+Sürekli zaman paralel PID yasası:
+\begin{equation}
+  u(t)=K_p e(t)+K_i\int_0^t e(\tau)\,\dd\tau+K_d\frac{\dd e(t)}{\dd t}
+  \label{eq:ch05-parallel-pid}
+\end{equation}
+şeklindedir. Üç terim sırasıyla mevcut hataya, geçmiş hata alanına ve hatanın değişim hızına tepki verir.
+\end{definitionbox}
+
+\section{Üç etki, üç farklı bilgi}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{\input{figures/tikz/fig-ch05-pid-actions}}
+\caption{PID denetleyicinin üç temel etkisi ve aktüatör komutunda birleşmesi.}
+\label{fig:ch05-pid-actions}
+\end{figure}
+
+PID'nin gücü, aynı hata sinyalinden üç farklı zaman bilgisini çıkarmasında yatar:
+
+\begin{itemize}
+  \item \textbf{P etkisi}: hata şimdi ne kadar büyük?
+  \item \textbf{I etkisi}: hata ne kadar süredir ve hangi işaretle devam ediyor?
+  \item \textbf{D etkisi}: hata hangi hızla değişiyor?
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{\input{figures/tikz/fig-ch05-error-geometry}}
+\caption{P, I ve D etkilerinin hata geometrisi üzerinden yorumu: büyüklük, alan ve eğim.}
+\label{fig:ch05-error-geometry}
+\end{figure}
+
+\begin{intuitionbox}{PID geçmişi, bugünü ve yakın geleceği birlikte okur}
+Oransal terim bugünkü hataya, integral terim birikmiş geçmişe, türev terimi ise mevcut eğimden çıkarılan yakın gelecek eğilimine tepki verir. Türev gerçek anlamda geleceği bilmez; yalnızca değişim hızını kullanarak yaklaşan hareketi erken fark eder.
+\end{intuitionbox}
+
+\section{Transfer fonksiyonu biçimi}
+
+Sıfır başlangıç koşullarında:
+\begin{equation}
+  C(s)=K_p+\frac{K_i}{s}+K_d s
+  \label{eq:ch05-pid-transfer}
+\end{equation}
+olur.
+
+Ortak paydada:
+\begin{equation}
+  C(s)=\frac{K_d s^2+K_p s+K_i}{s}
+\end{equation}
+şeklinde yazılabilir. Böylece PID'nin bir integratör kutbu ve ayara bağlı iki sıfır ürettiği görülür.
+
+\begin{dimensionbox}{PID kazançlarının birimleri}
+Eğer hata birimi \([e]\), kontrol komutu birimi \([u]\) ise:
+\begin{align}
+  [K_p] &= \frac{[u]}{[e]},\\
+  [K_i] &= \frac{[u]}{[e]\,[t]},\\
+  [K_d] &= \frac{[u]\,[t]}{[e]}.
+\end{align}
+Bu nedenle farklı fiziksel çevrimlerde aynı sayısal PID kazançlarını kopyalamak anlamsızdır. Konum, hız, sıcaklık ve akım çevrimlerinin kazanç birimleri farklıdır.
+\end{dimensionbox}

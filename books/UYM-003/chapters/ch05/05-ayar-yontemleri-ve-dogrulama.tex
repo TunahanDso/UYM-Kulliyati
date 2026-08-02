@@ -1,0 +1,76 @@
+\section{PID ayarı bir sayı arama problemi değildir}
+
+İyi PID ayarı, yalnızca üç kazancı deneme--yanılma ile bulmak değildir. Doğru süreç:
+
+\begin{enumerate}
+  \item performans ve fiziksel sınırları tanımlar,
+  \item çalışma noktası ve model geçerliliğini belirler,
+  \item gerekli kontrol yapısını seçer,
+  \item ilk kazançları analitik veya deneysel yöntemle üretir,
+  \item simülasyon ve düşük enerjili deneyle doğrular,
+  \item saha verisiyle modeli ve ayarı günceller.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{\input{figures/tikz/fig-ch05-tuning-workflow}}
+\caption{PID ayarında gereksinimden saha doğrulamasına uzanan yinelemeli mühendislik akışı.}
+\label{fig:ch05-tuning-workflow}
+\end{figure}
+
+\section{Yapı seçimi: P, PI, PD veya PID}
+
+\begin{table}[H]
+\centering
+\caption{Temel PID yapı seçimleri için başlangıç rehberi.}
+\label{tab:ch05-structure-selection}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.0cm} X X}
+\toprule
+Yapı & Uygun olabilecek durum & Temel risk \\
+\midrule
+P & Bitkide integratör varsa, basit hızlı yerel çevrim & Kalıcı hata veya düşük robustluk \\
+PI & Proses, hız ve akım çevrimlerinde kalıcı hata istenmiyorsa & Aşım, yavaş salınım, windup \\
+PD & Bitkide doğal integral varsa ve sönüm gerekiyorsa & Gürültü büyütme, kararlı hâl hatası \\
+PID & Hız, doğruluk ve sönüm birlikte şekillendirilecekse & Daha çok parametre ve uygulama ayrıntısı \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Başlıca ayar yaklaşımları}
+
+\subsection{Model tabanlı kutup eşleme}
+
+Kapalı çevrim karakteristik polinomu elde edilir ve istenen polinomla katsayı eşleştirilir. Bu yöntem fiziksel ve şeffaftır; fakat model hatasına karşı doğrulanmalıdır.
+
+\subsection{Frekans alanı ayarı}
+
+Kazanç ve faz marjı hedefleri üzerinden PID sıfırları ve kazancı seçilebilir. Bu yaklaşım özellikle gecikme, robustluk ve gürültü etkisini görünür kılar. Ayrıntılı yöntemler Bode ve Nyquist bölümlerinde geliştirilecektir.
+
+\subsection{Deneysel salınım tabanlı kurallar}
+
+Ziegler--Nichols gibi yöntemler kritik kazanç ve salınım periyodundan başlangıç ayarı üretir. Bu kurallar nihai doğrulanmış tasarım değildir; çoğu modern mekatronik sistem için fazla agresif olabilir.
+
+\begin{warningbox}{Kritik salınım deneyi güvenli olmayabilir}
+Gerçek makineyi kararlılık sınırına taşımak mekanik çarpışma, aşırı akım veya termal hasar oluşturabilir. Deneysel ayar yalnızca güvenli çalışma alanı, sınırlandırılmış komut ve acil durdurma mekanizmasıyla yapılmalıdır.
+\end{warningbox}
+
+\subsection{Röle geri beslemeli otomatik ayar}
+
+Röle deneyi, sistemi doğrudan sınırsız büyüyen salınıma götürmeden sınırlı çevrim üretmeye çalışır. Yine de doğrusal olmayanlık, sürtünme ve doygunluk sonucu etkileyebilir.
+
+\section{Doğrulama ölçütleri}
+
+Bir PID ayarı aşağıdaki kayıtlar olmadan kabul edilmemelidir:
+
+\begin{itemize}
+  \item referans, ölçüm ve hata,
+  \item ham ve doygunluk sonrası kontrol komutu,
+  \item motor akımı, gerilim veya valf açıklığı,
+  \item örnekleme zamanı ve gecikme,
+  \item doygunluk ve güvenlik bayrakları,
+  \item farklı yük ve çalışma noktaları.
+\end{itemize}
+
+\begin{principlebox}{Tek bir basamak testi PID doğrulaması değildir}
+Ayar; küçük ve büyük referans adımlarında, farklı yüklerde, bozucu altında, sensör gürültüsüyle ve aktüatör sınırında ayrı ayrı sınanmalıdır.
+\end{principlebox}

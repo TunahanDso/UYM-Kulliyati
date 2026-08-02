@@ -1,0 +1,72 @@
+\section{Türev etkisi}
+
+İdeal türev terimi:
+\begin{equation}
+  u_D(t)=K_d\frac{\dd e(t)}{\dd t}
+\end{equation}
+şeklindedir. Hata hızla artıyorsa türev terimi güçlü karşı tepki üretir; hata hedefe doğru hızla azalıyorsa frenleyici davranış sağlayabilir.
+
+\subsection{Türev neden sönüm sağlar?}
+
+Mekanik sistemde hız geri beslemesi nasıl viskoz sönüm oluşturuyorsa, türev etki de hata değişim hızına tepki vererek salınımı azaltabilir. Özellikle baskın ikinci derece davranışta uygun \(K_d\):
+\begin{itemize}
+  \item aşımı azaltabilir,
+  \item yerleşmeyi hızlandırabilir,
+  \item faz marjını iyileştirebilir.
+\end{itemize}
+
+\subsection{İdeal türev fiziksel değildir}
+
+\(K_d s\) transfer fonksiyonunun kazancı frekansla sınırsız büyür. Bu nedenle yüksek frekanslı ölçüm gürültüsü aşırı büyütülür. Pratik türev çoğunlukla:
+\begin{equation}
+  C_D(s)=\frac{K_d s}{1+\tau_f s}
+  \label{eq:ch05-filtered-derivative}
+\end{equation}
+veya:
+\begin{equation}
+  C_D(s)=K_d\frac{N s}{s+N}
+\end{equation}
+şeklinde filtrelenir.
+
+\begin{validitybox}{Türev filtresi}
+Filtre kesim frekansı çok düşük seçilirse istenen faz ilerlemesi kaybolur; çok yüksek seçilirse gürültü yeniden büyür. Seçim, sensör bant genişliği, örnekleme ve bitkinin ihmal edilen yüksek frekans modlarıyla birlikte yapılmalıdır.
+\end{validitybox}
+
+\section{Türev kick'i}
+
+Hata:
+\begin{equation}
+  e(t)=r(t)-y(t)
+\end{equation}
+olduğundan referans basamağı \(r(t)\)'de ani sıçrama üretir. Türev doğrudan hataya uygulanırsa bu sıçrama teorik olarak dürtü benzeri çok büyük komut doğurabilir.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{\input{figures/tikz/fig-ch05-derivative-kick}}
+\caption{Türevin hata yerine ölçüm üzerinde uygulanmasının referans adımındaki türev kick'ini azaltması.}
+\label{fig:ch05-derivative-kick}
+\end{figure}
+
+Bu nedenle pratik yapıda türev çoğu zaman yalnızca ölçüm üzerinde uygulanır:
+\begin{equation}
+  u_D(s)=-\frac{K_d s}{1+\tau_f s}Y(s).
+\end{equation}
+
+\begin{principlebox}{Türev çoğunlukla ölçüm üzerinde uygulanır}
+Referansın türevini almak, komut değişimlerini aktüatöre doğrudan vurabilir. Ölçümün türevini almak ise fiziksel çıkış hareketine sönüm ekler ve referans kick'ini önler.
+\end{principlebox}
+
+\section{Türev hangi durumda kullanılmamalı?}
+
+Türev etkisi aşağıdaki durumlarda dikkatle kullanılmalıdır:
+\begin{itemize}
+  \item sensör çözünürlüğü düşükse,
+  \item ölçüm gürültüsü yüksekse,
+  \item örnekleme periyodu düzensizse,
+  \item çıkış kuantalı ve basamaklı görünüyorsa,
+  \item mekanik rezonanslar kontrol bandına yakınsa.
+\end{itemize}
+
+\begin{fieldbox}{Enkoder hız kestirimi}
+Konum enkoderinden sonlu farkla hız üretmek zaten bir türev işlemidir. PID türevi ayrıca eklenirse iki ayrı yüksek frekans büyütme mekanizması oluşabilir. Filtreler ve gecikmeler birlikte analiz edilmelidir.
+\end{fieldbox}

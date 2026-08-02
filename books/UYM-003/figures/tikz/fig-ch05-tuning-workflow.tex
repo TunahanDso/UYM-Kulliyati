@@ -1,0 +1,20 @@
+\begin{tikzpicture}[
+  font=\small\sffamily,
+  stage/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1.3mm,minimum width=3.0cm,minimum height=1.05cm,align=center},
+  decision/.style={draw=UYMAmber,fill=yellow!8,rounded corners=1.3mm,minimum width=3.0cm,minimum height=1.05cm,align=center},
+  verify/.style={draw=UYMGreen,fill=green!5,rounded corners=1.3mm,minimum width=3.0cm,minimum height=1.05cm,align=center},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  loop/.style={-{Latex[length=2.4mm]},line width=0.8pt,dashed,UYMRed}
+]
+\path[use as bounding box] (-0.4,-3.2) rectangle (12.8,2.1);
+\node[stage] (req) at (1.3,1.0) {Performans ve\\fiziksel sınırlar};
+\node[stage] (model) at (5.0,1.0) {Çalışma noktası ve\\kontrol modeli};
+\node[decision] (struct) at (8.7,1.0) {P, PI, PD veya PID\\yapısını seç};
+\node[stage] (gain) at (8.7,-1.2) {İlk kazançları\\hesapla};
+\node[verify] (sim) at (5.0,-1.2) {Simülasyon: $y$, $u$,\\gürültü, doygunluk};
+\node[verify] (test) at (1.3,-1.2) {Düşük enerjiyle deney,\\kabul ve kayıt};
+\draw[arrow] (req)--(model)--(struct);
+\draw[arrow] (struct)--(gain)--(sim)--(test);
+\draw[loop] (sim.north) to[bend left=24] node[above,fill=white,inner sep=1pt,font=\scriptsize]{uygun değilse yeniden ayarla} (struct.south);
+\draw[loop] (test.south) -- ++(0,-0.65) -| node[pos=0.25,below,font=\scriptsize,fill=white,inner sep=1pt]{saha verisiyle modeli güncelle} (model.south);
+\end{tikzpicture}

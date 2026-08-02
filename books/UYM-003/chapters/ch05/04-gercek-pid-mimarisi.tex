@@ -1,0 +1,86 @@
+\section{Gerçek PID mimarisi}
+
+İdeal denklem öğretici olsa da sahadaki denetleyici çoğunlukla aşağıdaki ek mekanizmaları içerir:
+
+\begin{itemize}
+  \item türev filtresi,
+  \item aktüatör doygunluğu,
+  \item integral birikmesini sınırlandırma,
+  \item manuel--otomatik geçişte darbesiz aktarım,
+  \item referans ağırlıklandırma,
+  \item örnekleme ve sayısal durum saklama.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.97\textwidth}{!}{\input{figures/tikz/fig-ch05-practical-pid}}
+\caption{Türevi ölçüm üzerinde kullanan, filtre ve doygunluk içeren pratik PID yapısının temel haritası.}
+\label{fig:ch05-practical-pid}
+\end{figure}
+
+\subsection{Paralel ve ideal biçim}
+
+Paralel biçim:
+\begin{equation}
+  C(s)=K_p+\frac{K_i}{s}+K_d s
+\end{equation}
+şeklindedir.
+
+İdeal veya bağımlı biçim ise:
+\begin{equation}
+  C(s)=K_p\left(1+\frac{1}{T_i s}+T_d s\right)
+\end{equation}
+olarak yazılır. Parametre ilişkileri:
+\begin{align}
+  K_i &= \frac{K_p}{T_i},\\
+  K_d &= K_p T_d
+\end{align}
+şeklindedir.
+
+\begin{warningbox}{Farklı cihazlardaki PID parametreleri doğrudan eşdeğer olmayabilir}
+Bir PLC \(K_p,T_i,T_d\) biçimini, başka bir sürücü \(K_p,K_i,K_d\) biçimini kullanabilir. Bazı cihazlar türev filtresi veya örnekleme periyodunu kazanç tanımına gömer. Parametre kopyalamadan önce üretici tanımı doğrulanmalıdır.
+\end{warningbox}
+
+\subsection{Doygunluk ve integral birikmesi}
+
+Gerçek aktüatör:
+\begin{equation}
+  u_{\mathrm{act}}=\operatorname{sat}(u,u_{\min},u_{\max})
+\end{equation}
+şeklinde sınırlıdır. Denetleyici büyük hata altında sınırın ötesinde komut hesaplamaya devam ederse integral durumu büyüyebilir. Hata işaret değiştirdiğinde bile birikmiş integral uzun süre ters yönde komut üretmeye devam eder. Bu olaya \emph{integral windup} denir.
+
+Bu bölümde yalnızca problem tanınmaktadır; ayrıntılı anti-windup yöntemleri gerçek sistem kısıtları bölümünde ele alınacaktır.
+
+\begin{fieldbox}{Doygunluk grafikte görünmeyebilir}
+Yalnızca çıkış \(y(t)\) grafiğine bakıldığında kontrolcü başarılı görünebilir. Aynı deneyde \(u(t)\), motor akımı ve doygunluk bayrağı kaydedilmezse ayarın fiziksel olarak sürdürülemez olduğu fark edilmeyebilir.
+\end{fieldbox}
+
+\subsection{Darbesiz kip geçişi}
+
+Manuel kontrolden otomatiğe geçişte PID iç durumları mevcut aktüatör komutuyla uyumlu değilse komut sıçrayabilir. Darbesiz aktarımın amacı:
+\begin{equation}
+  u_{\mathrm{PID}}(t_0^-)=u_{\mathrm{PID}}(t_0^+)
+\end{equation}
+koşulunu yaklaşık sağlamaktır.
+
+Özellikle integral durumu, geçiş anındaki gerçek komuta göre başlatılmalıdır.
+
+\subsection{İki serbestlik dereceli PID fikri}
+
+Referans değişimi ile bozucu bastırma aynı davranışı gerektirmeyebilir. Referans ağırlıkları kullanılarak:
+\begin{equation}
+  u=K_p(\beta r-y)+K_i\int(r-y)\,\dd t-K_d\frac{\dd y}{\dd t}
+\end{equation}
+biçimi kurulabilir. \(\beta<1\) seçimi referans adımındaki aşımı azaltırken integral terim kararlı hâl takibini koruyabilir. Ayrıntılı iki serbestlik dereceli tasarım ilerleyen klasik kontrol bölümlerinde geliştirilecektir.
+
+\section{Sayısal uygulamaya kısa ön bakış}
+
+Örnekleme periyodu \(T_s\) altında integral durumu basitçe:
+\begin{equation}
+  I[k]=I[k-1]+K_i T_s e[k]
+\end{equation}
+şeklinde güncellenebilir. Filtrelenmiş türev için de önceki ölçüm ve türev durumu saklanır.
+
+\begin{validitybox}{Sayısal denklem sürekli denklemin kopyası değildir}
+Ayrıklaştırma yöntemi, örnekleme periyodu, zaman damgası değişimi ve sayısal taşma davranışı gerçek PID sonucunu değiştirir. Ayrıntılı ayrık zaman ve gerçek zaman analizi ilerleyen bölümlerin konusudur.
+\end{validitybox}

@@ -1,0 +1,29 @@
+\begin{tikzpicture}[
+  font=\small\sffamily,
+  block/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1.2mm,minimum width=2.65cm,minimum height=1.0cm,align=center},
+  pblock/.style={block,draw=UYMBlue},
+  iblock/.style={block,draw=UYMGreen,fill=green!5},
+  dblock/.style={block,draw=UYMAmber,fill=yellow!8},
+  sum/.style={circle,draw=UYMGray,minimum size=7mm,inner sep=0pt},
+  arrow/.style={-{Latex[length=2.5mm]},line width=0.9pt},
+  note/.style={draw=UYMGray!55,fill=white,rounded corners=1mm,align=left,font=\scriptsize\sffamily,text width=3.5cm,inner sep=2mm}
+]
+\path[use as bounding box] (-0.5,-3.0) rectangle (13.2,3.25);
+\node[align=center] (e) at (0.2,0) {Hata\\\(e(t)\)};
+\node[pblock] (p) at (3.0,2.0) {Oransal etki\\\(u_P=K_p e\)};
+\node[iblock] (i) at (3.0,0) {İntegral etki\\\(u_I=K_i\!\int e\,dt\)};
+\node[dblock] (d) at (3.0,-2.0) {Türev etkisi\\\(u_D=K_d\dot e\)};
+\node[sum] (s) at (7.2,0) {$\Sigma$};
+\node[block,minimum width=2.5cm] (act) at (10.0,0) {Aktüatör komutu\\\(u(t)\)};
+
+\draw[arrow] (e.east) -- ++(0.7,0) |- (p.west);
+\draw[arrow] (e.east) -- (i.west);
+\draw[arrow] (e.east) -- ++(0.7,0) |- (d.west);
+\draw[arrow,UYMBlue] (p.east) -| (s.north);
+\draw[arrow,UYMGreen!70!black] (i.east) -- (s.west);
+\draw[arrow,UYMAmber!90!black] (d.east) -| (s.south);
+\draw[arrow] (s)--(act);
+
+\node[note] at (11.0,2.15) {\textbf{P:} Anlık hataya tepki verir. Hız kazandırır; yüksek kazanç aşım ve gürültü maliyeti doğurabilir.};
+\node[note] at (11.0,-2.15) {\textbf{I:} Hata alanını biriktirir. Kalıcı hatayı siler; doygunlukta birikme riski vardır.\\[1mm]\textbf{D:} Hatanın değişimini görür. Öngörü ve sönüm sağlar; gürültüye duyarlıdır.};
+\end{tikzpicture}

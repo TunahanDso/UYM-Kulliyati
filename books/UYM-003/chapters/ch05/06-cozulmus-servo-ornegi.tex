@@ -1,0 +1,103 @@
+\section{Çözülmüş örnek: Servo konum ekseni için PID kutup eşleme}
+
+Basitleştirilmiş servo konum bitkisi:
+\begin{equation}
+  P(s)=\frac{1}{s(s+2)}
+  \label{eq:ch05-servo-plant}
+\end{equation}
+olsun. Birim geri besleme altında ideal paralel PID:
+\begin{equation}
+  C(s)=K_p+\frac{K_i}{s}+K_d s
+\end{equation}
+kullanılacaktır.
+
+\begin{workedexamplebox}{İstenen kutuplardan PID kazançlarını çıkarma}
+\textbf{1. Açık çevrim çarpımı}
+\begin{equation}
+  C(s)P(s)=\frac{K_d s^2+K_p s+K_i}{s^2(s+2)}.
+\end{equation}
+
+\textbf{2. Kapalı çevrim karakteristik polinomu}
+\begin{equation}
+  1+C(s)P(s)=0
+\end{equation}
+koşulundan:
+\begin{equation}
+  s^3+(2+K_d)s^2+K_p s+K_i=0
+  \label{eq:ch05-pid-characteristic}
+\end{equation}
+elde edilir.
+
+\textbf{3. İstenen kutuplar}
+
+Baskın çift:
+\begin{equation}
+  s_{1,2}=-2\pm j2
+\end{equation}
+ve daha hızlı üçüncü kutup:
+\begin{equation}
+  s_3=-4
+\end{equation}
+seçilsin.
+
+İstenen polinom:
+\begin{align}
+  p_d(s)
+  &=(s+4)\left[(s+2)^2+2^2\right]\\
+  &=(s+4)(s^2+4s+8)\\
+  &=s^3+8s^2+24s+32.
+\end{align}
+
+\textbf{4. Katsayı eşleme}
+
+Denklem~\eqref{eq:ch05-pid-characteristic} ile karşılaştırılırsa:
+\begin{align}
+  2+K_d &= 8,\\
+  K_p &= 24,\\
+  K_i &= 32.
+\end{align}
+
+Dolayısıyla:
+\begin{equation}
+  \boxed{K_p=24,\qquad K_i=32,\qquad K_d=6}
+\end{equation}
+bulunur.
+
+\textbf{5. İlk zaman alanı yorumu}
+
+Baskın çift için:
+\begin{align}
+  \omega_n &= \sqrt{2^2+2^2}=2\sqrt{2},\\
+  \zeta &= \frac{2}{2\sqrt{2}}\approx0.707.
+\end{align}
+
+Bu değerler orta düzey aşım ve iyi sönüm bekletir. Fakat üçüncü kutup yalnızca iki kat daha hızlıdır; ikinci derece yaklaşımın kesin olduğu varsayılmamalıdır.
+
+\textbf{6. Gerçek uygulama düzeltmeleri}
+
+İdeal \(K_d s\) yerine filtreli türev kullanılmalı; ayrıca:
+\begin{itemize}
+  \item tepe motor akımı,
+  \item gerilim sınırı,
+  \item enkoder gürültüsü,
+  \item esnek bağlantı modu,
+  \item integral windup
+\end{itemize}
+kontrol edilmelidir.
+\end{workedexamplebox}
+
+\begin{wrongmodelbox}{Katsayı eşleme bittiğinde tasarım bitmiştir}
+Kutup eşleme yalnızca nominal doğrusal model için istenen karakteristik polinomu üretir. Gerçek servo ekseninde gecikme, sürtünme, doygunluk ve esnek modlar sonucu değiştirebilir. Kazançlar deney öncesi simülasyon ve sınır analizinden geçmelidir.
+\end{wrongmodelbox}
+
+\section{Kazançların fiziksel anlamı}
+
+Bu örnekte:
+\begin{itemize}
+  \item \(K_p\), konum hatasını tork isteğine dönüştüren temel sertliği,
+  \item \(K_i\), sabit yük ve sürtünme altında kalan offset'i giderecek birikimi,
+  \item \(K_d\), hareket hızına karşı sönümleyici tepkiyi
+\end{itemize}
+temsil eder.
+
+Bu yorum, PID'yi yalnızca cebirsel bir blok olmaktan çıkarıp sanal yay--sönümleyici--bias giderici yapıya dönüştürür.

@@ -1,0 +1,44 @@
+\section{Bölüm özeti}
+
+Bu bölümde:
+\begin{itemize}
+  \item P, I ve D etkileri hata büyüklüğü, hata alanı ve hata eğimi üzerinden yorumlandı,
+  \item paralel ve ideal PID biçimleri ile parametre birimleri ayrıldı,
+  \item oransal kazanç, integral etki ve türev sönümünün temel fayda--bedel dengeleri kuruldu,
+  \item ideal türevin fiziksel olmadığı ve filtrelenmesi gerektiği gösterildi,
+  \item türev kick'i nedeniyle türevin çoğunlukla ölçüm üzerinde uygulanması açıklandı,
+  \item doygunluk, windup, darbesiz geçiş ve iki serbestlik dereceli PID kavramları tanıtıldı,
+  \item PID ayarı için gereksinim--model--simülasyon--deney akışı kuruldu,
+  \item bir servo ekseninde istenen kutuplardan PID kazançları türetildi.
+\end{itemize}
+
+\begin{uymbox}
+PID'nin üç kazancı vardır; fakat gerçek PID tasarımının üçten çok sorusu vardır: Ölçüm ne kadar gürültülü? Aktüatör nerede doyar? Örnekleme ne kadar hızlı? Çalışma noktası değişiyor mu? Güvenli deney nasıl yapılacak? UYM yaklaşımı, kazanç hesabını bu sistem sorularından ayırmaz.
+\end{uymbox}
+
+\section{PID tasarım kontrol listesi}
+
+\begin{enumerate}
+  \item Hata ve kontrol komutunun fiziksel birimleri tanımlı mı?
+  \item P, PI, PD veya PID seçiminin gerekçesi var mı?
+  \item Türev filtreli ve mümkünse ölçüm üzerinde mi?
+  \item Aktüatör doygunluğu modele dahil mi?
+  \item İntegral durumu doygunluk ve kip geçişinde yönetiliyor mu?
+  \item Kazançlar nominal model dışında farklı yüklerde sınandı mı?
+  \item Çıkışla birlikte kontrol eforu ve akım kaydedildi mi?
+  \item Acil durdurma ve güvenli deney sınırları hazır mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+
+\begin{enumerate}
+  \item \([e]=\si{\radian}\), \([u]=\si{\newton\meter}\) olan bir konum çevriminde \(K_p,K_i,K_d\) birimlerini yazın.
+  \item \(P(s)=1/(s+2)\) ve \(K_p=6\) için birim basamak kararlı hâl hatasını bulun.
+  \item Türev teriminin neden referans yerine ölçüm üzerinde uygulanmasının çoğu uygulamada daha güvenli olduğunu açıklayın.
+  \item Doygunluk altında integral windup'ın zaman cevabında oluşturacağı tipik belirtileri tarif edin.
+  \item \(P(s)=1/[s(s+3)]\) bitkisinde istenen polinom \((s+5)(s^2+6s+13)\) ise ideal PID kazançlarını katsayı eşlemeyle bulun.
+  \item Aynı PID kazançlarının iki farklı örnekleme periyodunda neden aynı davranışı vermeyebileceğini tartışın.
+  \item Bir servo ekseninde PID kabul testi için kaydedilecek en az sekiz sinyali listeleyin.
+\end{enumerate}
+
+\chapterbibliography
