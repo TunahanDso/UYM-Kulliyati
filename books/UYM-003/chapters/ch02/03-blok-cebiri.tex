@@ -1,0 +1,147 @@
+\section{Temel Blok Diyagramı İndirgeme Kuralları}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/tikz/fig-ch02-reduction-rules}}
+\caption{Seri, paralel ve negatif geri beslemeli bağlantıların temel indirgeme kuralları.}
+\label{fig:ch02-reduction-rules}
+\end{figure}
+
+\subsection{Seri bağlantı}
+
+\begin{equation}
+Y=G_2G_1X
+\end{equation}
+
+olduğundan eşdeğer blok:
+
+\begin{equation}
+G_{\mathrm{eq}}=G_2G_1
+\label{eq:ch02-series-rule}
+\end{equation}
+
+şeklindedir.
+
+SISO transfer fonksiyonlarında çarpım sırası sonucu değiştirmez. Matris değerli MIMO sistemlerde genel olarak:
+
+\begin{equation}
+\matr{G}_2\matr{G}_1
+\neq
+\matr{G}_1\matr{G}_2
+\end{equation}
+
+olabilir.
+
+\subsection{Paralel bağlantı}
+
+Aynı giriş iki yola uygulanıp çıkışlar toplanıyorsa:
+
+\begin{equation}
+G_{\mathrm{eq}}=G_1+G_2.
+\label{eq:ch02-parallel-rule}
+\end{equation}
+
+Toplama işareti negatifse fark alınır.
+
+\subsection{Negatif geri besleme}
+
+İleri yol \(G(s)\), geri besleme yolu \(H(s)\) olsun:
+
+\begin{equation}
+E=R-HY,
+\qquad
+Y=GE.
+\end{equation}
+
+Yerine koyma ile:
+
+\begin{equation}
+Y=G(R-HY)
+\end{equation}
+
+ve:
+
+\begin{equation}
+\frac{Y}{R}
+=
+\frac{G}{1+GH}
+\label{eq:ch02-negative-feedback-rule}
+\end{equation}
+
+elde edilir.
+
+Pozitif geri beslemede payda:
+
+\begin{equation}
+1-GH
+\end{equation}
+
+olur.
+
+\begin{warningbox}{Eksi işaret ile eksi payda aynı şey değildir}
+Negatif geri besleme toplama noktasında eksi işareti taşır; cebir tamamlandığında kapalı çevrim paydasında \(1+GH\) oluşur. İşaretleri ezberlemek yerine toplama noktası denklemini yazmak daha güvenlidir.
+\end{warningbox}
+
+\section{Birden Fazla Giriş İçin Kapalı Çevrim Kanalları}
+
+Bitki girişinde bozucu \(D\), ölçümde gürültü \(N\) ve geri besleme bloğu \(H\) bulunan sistem:
+
+\begin{align}
+Y&=P(U+D),\\
+U&=C(R-HY-N)
+\end{align}
+
+ile tanımlansın.
+
+Denklemler birleştirilirse:
+
+\begin{equation}
+Y
+=
+\frac{PC}{1+PCH}R
++
+\frac{P}{1+PCH}D
+-
+\frac{PC}{1+PCH}N.
+\label{eq:ch02-multiple-input-channels}
+\end{equation}
+
+Her giriş için diğerleri sıfır alınarak ayrı transfer kanalı bulunur:
+
+\begin{align}
+\frac{Y}{R}
+&=
+\frac{PC}{1+PCH},\\
+\frac{Y}{D}
+&=
+\frac{P}{1+PCH},\\
+\frac{Y}{N}
+&=
+-\frac{PC}{1+PCH}.
+\end{align}
+
+Bu ayrım süperpozisyon ilkesine dayanır ve yalnızca doğrusal model için geçerlidir.
+
+\section{Toplama ve Dallanma Noktalarını Taşımak}
+
+Blok diyagramı sadeleştirilirken toplama veya dallanma noktası bir bloğun diğer tarafına taşınabilir. Fakat sinyal değeri korunmalıdır.
+
+Bir toplama noktası \(G\) bloğunun girişinden çıkışına taşınıyorsa eklenen yan sinyal de \(G\) ile çarpılmalıdır:
+
+\begin{equation}
+G(X+D)=GX+GD.
+\end{equation}
+
+Ters yönde taşınırsa yan sinyal \(G^{-1}\) ile ölçeklenir:
+
+\begin{equation}
+GX+D
+=
+G\left(X+G^{-1}D\right).
+\end{equation}
+
+Benzer şekilde dallanma noktası bir bloğun karşı tarafına taşındığında alınan sinyalin aynı fiziksel değerini korumak için uygun \(G\) veya \(G^{-1}\) dönüşümü gerekir.
+
+\begin{wrongmodelbox}{Toplama noktasını yalnızca çizimde taşımak}
+Bir toplama noktasının yerini değiştirip yan giriş kazancını değiştirmemek, farklı bir sistem üretir. Diyagram daha güzel görünse bile giriş--çıkış davranışı artık eşdeğer değildir.
+\end{wrongmodelbox}
