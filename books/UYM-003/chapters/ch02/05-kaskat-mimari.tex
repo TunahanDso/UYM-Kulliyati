@@ -1,0 +1,112 @@
+\section{İç ve Dış Çevrimler}
+
+Tek bir geri besleme çevrimi bütün fiziksel gereksinimleri aynı anda karşılamak zorunda değildir. Farklı zaman ölçekleri ve fiziksel büyüklükler için iç içe çevrimler kurulabilir.
+
+Servo sürücülerde yaygın sıra:
+
+\begin{equation}
+\text{akım çevrimi}
+\rightarrow
+\text{hız çevrimi}
+\rightarrow
+\text{konum çevrimi}
+\end{equation}
+
+şeklindedir.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/tikz/fig-ch02-servo-cascade}}
+\caption{Konum, hız ve akım çevrimlerinden oluşan kaskat servo mimarisi. Kırmızı kalın ok fiziksel enerji aktarımını, yeşil kesikli oklar bilgi geri beslemesini gösterir.}
+\label{fig:ch02-servo-cascade}
+\end{figure}
+
+İç akım çevrimi motor torkunu hızlı biçimde düzenler. Hız çevrimi, kapalı akım çevrimini yaklaşık bir tork aktüatörü gibi görür. Konum çevrimi de kapalı hız çevrimini yaklaşık bir hız aktüatörü gibi kullanır.
+
+\begin{principlebox}{Zaman ölçekleri ayrılmalıdır}
+İç çevrim dış çevrimden yeterince hızlı değilse dış kontrolcü, varsaydığı aktüatör davranışını göremez. Çevrimler birbirini beklenmedik biçimde etkiler ve faz marjı azalabilir.
+\end{principlebox}
+
+Sembolik olarak iç çevrim:
+
+\begin{equation}
+G_{\mathrm{in,cl}}(s)
+=
+\frac{C_i(s)P_i(s)}{1+C_i(s)P_i(s)H_i(s)}
+\label{eq:ch02-inner-closed-loop}
+\end{equation}
+
+olduğunda dış çevrim bitkisi:
+
+\begin{equation}
+P_{\mathrm{out}}(s)
+=
+G_{\mathrm{in,cl}}(s)P_m(s)
+\label{eq:ch02-outer-effective-plant}
+\end{equation}
+
+şeklinde yazılabilir.
+
+İç çevrim ideal kabul edilecekse:
+
+\begin{equation}
+G_{\mathrm{in,cl}}(s)\approx K_i
+\end{equation}
+
+yaklaşımının dış çevrimin ilgili frekans bandında geçerli olduğu doğrulanmalıdır.
+
+\section{Enerji Yolu ile Bilgi Yolu}
+
+Şekil~\ref{fig:ch02-servo-cascade} içinde iki farklı bağlantı türü vardır.
+
+\textbf{Enerji yolu:}
+
+\begin{equation}
+\text{DC bara}
+\rightarrow
+\text{sürücü}
+\rightarrow
+\text{motor}
+\rightarrow
+\text{mekanik yük}
+\end{equation}
+
+\textbf{Bilgi yolu:}
+
+\begin{equation}
+\text{sensör}
+\rightarrow
+\text{örnekleme}
+\rightarrow
+\text{kontrolcü}
+\rightarrow
+\text{komut}
+\end{equation}
+
+Bilgi yolu fiziksel enerji üretmez; enerji yolunun nasıl yönlendirileceğini belirler.
+
+\begin{intuitionbox}{Küçük bir sinyal büyük enerjiyi yönetebilir}
+Mikrodenetleyicinin birkaç voltluk PWM veya sayısal akım emri, güç elektroniği üzerinden kilovat seviyesinde fiziksel gücü yönlendirebilir. Kontrol sinyali küçük olsa da yanlış işaret veya yazılım hatası büyük mekanik enerjiye dönüşebilir.
+\end{intuitionbox}
+
+\section{Mimari Seçimlerinin Karşılaştırılması}
+
+\begin{table}[H]
+\centering
+\caption{Bazı temel kontrol mimarilerinin yapısal amaçları.}
+\label{tab:ch02-architecture-comparison}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.0cm} X X}
+\toprule
+Mimari & Temel yarar & Temel risk veya maliyet \\
+\midrule
+Tek çevrim & Basitlik, az sensör ve az ayar & Çoklu zaman ölçeklerinde yetersizlik \\
+Kaskat çevrim & Hızlı iç bozucuları yerel bastırma & Çevrim etkileşimi ve ayar sırası \\
+Yerel geri besleme & Belirli alt sistemi sönümleme & Ek sensör ve gürültü yolu \\
+Feedforward + feedback & Bilinen komut/bozucu için ön eylem & Model hatasına duyarlılık \\
+İki serbestlik derecesi & Referans ve bozucu davranışını ayırma & Daha fazla tasarım parametresi \\
+Durum geri besleme & İç dinamikleri doğrudan şekillendirme & Durum ölçümü veya gözleyici gereksinimi \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bu bölüm mimarilerin dilini kurar. Kaskat, feedforward ve iki serbestlik dereceli yapıların ayrıntılı tasarımı ilerleyen bölümlerde yapılacaktır.
