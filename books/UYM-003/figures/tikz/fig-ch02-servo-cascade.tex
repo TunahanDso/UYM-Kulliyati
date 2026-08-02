@@ -1,0 +1,43 @@
+\begin{tikzpicture}[
+  ctrl/.style={draw=UYMAmber,rounded corners=1.2mm,minimum width=2.2cm,minimum height=0.9cm,align=center,fill=yellow!8,font=\small\sffamily},
+  plant/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.3cm,minimum height=0.9cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  sensor/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.0cm,minimum height=0.75cm,align=center,fill=green!6,font=\small\sffamily},
+  sum/.style={draw=UYMBlue,circle,minimum size=7mm,inner sep=0pt},
+  sig/.style={-{Latex[length=2.2mm]},line width=0.75pt},
+  energy/.style={-{Latex[length=3mm]},line width=1.6pt,UYMRed},
+  info/.style={-{Latex[length=2.2mm]},line width=0.75pt,dashed,UYMGreen}
+]
+\node (xr) at (-7.8,1.2) {\(x_r\)};
+\node[sum] (sx) at (-6.4,1.2) {\(\Sigma\)};
+\node[ctrl] (cx) at (-4.7,1.2) {Konum\\kontrolcüsü};
+\node[sum] (sw) at (-2.6,1.2) {\(\Sigma\)};
+\node[ctrl] (cw) at (-0.7,1.2) {Hız\\kontrolcüsü};
+\node[sum] (si) at (1.4,1.2) {\(\Sigma\)};
+\node[ctrl] (ci) at (3.3,1.2) {Akım\\kontrolcüsü};
+\node[plant] (drive) at (5.8,1.2) {Sürücü +\\motor};
+\node[plant] (mech) at (8.7,1.2) {Mekanik\\eksen};
+
+\draw[sig] (xr)--(sx);
+\draw[sig] (sx)--(cx);
+\draw[sig] (cx)--node[above]{\(\omega_r\)}(sw);
+\draw[sig] (sw)--(cw);
+\draw[sig] (cw)--node[above]{\(i_r\)}(si);
+\draw[sig] (si)--(ci);
+\draw[sig] (ci)--node[above]{\(v_q\)}(drive);
+\draw[energy] (drive)--node[above,font=\small]{\(\tau_m\)}(mech);
+\draw[energy] (mech.east)--++(1.4,0) node[right,text=UYMRed]{mekanik iş};
+
+\node[sensor] (ix) at (5.8,-1.0) {Akım sensörü\\\(i_q\)};
+\node[sensor] (wx) at (8.7,-2.1) {Hız kestirimi\\\(\omega_m\)};
+\node[sensor] (xx) at (8.7,-3.25) {Konum sensörü\\\(x_m\)};
+\draw[info] (drive.south)--(ix.north);
+\draw[info] (ix.west)-|(si.south);
+\draw[info] (mech.south)--(wx.north);
+\draw[info] (wx.west)-|(sw.south);
+\draw[info] (mech.east) |- (xx.east);
+\draw[info] (xx.west)-|(sx.south);
+
+\node[draw=UYMGray,rounded corners=1mm,fill=white,font=\small\sffamily,align=left] at (0,-2.5) {İç çevrim daha hızlıdır:\\
+\(\omega_{ci}>\omega_{c\omega}>\omega_{cx}\)\\[1mm]
+Her dış çevrim, iç çevrimi\\yaklaşık bir aktüatör gibi görür.};
+\end{tikzpicture}
