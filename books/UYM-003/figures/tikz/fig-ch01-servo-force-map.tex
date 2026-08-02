@@ -1,0 +1,36 @@
+\begin{tikzpicture}[
+  mech/.style={draw=UYMBlue,rounded corners=1.2mm,minimum height=1.2cm,align=center,fill=UYMLightBlue},
+  sensor/.style={draw=UYMGreen,rounded corners=1.2mm,minimum height=0.85cm,align=center,fill=green!6},
+  force/.style={-{Latex[length=3mm]},line width=1.2pt},
+  signal/.style={-{Latex[length=2.3mm]},line width=0.8pt,dashed,UYMGreen},
+  label/.style={font=\small\sffamily,align=center}
+]
+
+\draw[line width=1.0pt,UYMGray] (-0.5,0)--(13.2,0);
+\foreach \x in {0,0.6,...,12.6}{\draw[UYMGray!50] (\x,-0.15)--++(0.25,-0.25);}
+
+\node[mech,minimum width=2.2cm] (motor) at (1.2,1.4) {Servo motor\\\(\tau_m,\omega_m\)};
+\node[mech,minimum width=2.4cm] (screw) at (4.4,1.4) {Kaplin +\\bilyalı vida};
+\node[mech,minimum width=3.0cm,minimum height=1.5cm] (table) at (8.5,1.4) {Hareketli tabla\\\(m,\;x,\;v\)};
+\draw[line width=2pt,UYMBlue] (motor.east)--(screw.west);
+\draw[line width=2pt,UYMBlue] (screw.east)--(table.west);
+
+\draw[force,UYMGreen] (table.east)--++(2.2,0) node[above,label]{aktüatör kuvveti\\\(F_a>0\)};
+\draw[force,UYMRed] (table.west)--++(-1.7,0) node[above,label]{sürtünme\\\(-F_f\)};
+\draw[force,UYMRed] (table.north)--++(0,1.5) node[above,label]{işlem bozucusu\\\(F_d\)};
+\draw[force,UYMBlue] (7.0,-0.7)--++(3.0,0) node[right,label]{pozitif konum yönü \(+x\)};
+
+\node[sensor,minimum width=2.3cm] (encm) at (1.2,3.4) {Motor enkoderi\\\(\theta_m\)};
+\node[sensor,minimum width=2.3cm] (encl) at (8.5,3.8) {Yük cetveli\\\(x_m\)};
+\draw[signal] (motor.north)--(encm.south);
+\draw[signal] (table.north)--(encl.south);
+
+\node[draw=UYMAmber,fill=yellow!8,rounded corners=1.2mm,minimum width=3.0cm,minimum height=1.0cm,align=center] (ctrl) at (4.8,5.1) {Sayısal kontrolcü\\\(u=\controller(r,y_m)\)};
+\draw[signal] (encm.east)-|(ctrl.south west);
+\draw[signal] (encl.west)-|(ctrl.south east);
+\draw[signal,UYMAmber] (ctrl.west)-|(motor.north west);
+
+\node[draw=UYMGray,rounded corners=1mm,fill=white,align=left,font=\small] at (11.6,4.7) {\textbf{Fiziksel denge}\\[1mm]
+\(m\dot v=F_a+F_d-F_f\)\\
+\(F_f\approx bv+F_c\operatorname{sgn}(v)\)};
+\end{tikzpicture}
