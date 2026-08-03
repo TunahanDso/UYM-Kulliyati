@@ -1,0 +1,65 @@
+\section{İki serbestlik dereceli kontrol}
+
+Standart tek serbestlik dereceli yapıda aynı hata sinyali hem referans takibini hem bozucu bastırmayı belirler. İki serbestlik dereceli yapıda kontrol sinyali:
+\begin{equation}
+  u(s)=C_r(s)r(s)-C_y(s)y(s)
+  \label{eq:ch09-two-dof-law}
+\end{equation}
+şeklinde yazılır.
+
+Burada \(C_y\) geri besleme kararlılığını ve bozucu/gürültü davranışını belirlerken, \(C_r\) referans yolunu ayrıca şekillendirir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch09-two-dof}
+\caption{İki serbestlik dereceli yapı: referans yolu \(C_r\), geri besleme yolu \(C_y\) ile ayrı biçimde şekillenir.}
+\label{fig:ch09-two-dof}
+\end{figure}
+
+Referanstan çıkışa aktarım:
+\begin{equation}
+  \frac{Y}{R}=\frac{P C_r}{1+P C_y}
+  \label{eq:ch09-reference-channel}
+\end{equation}
+olur. Bitki girişindeki bozucudan çıkışa aktarım ise:
+\begin{equation}
+  \frac{Y}{D}=\frac{P}{1+P C_y}
+  \label{eq:ch09-disturbance-channel}
+\end{equation}
+şeklindedir. \(C_r\) ikinci ifadede yoktur.
+
+\begin{principlebox}{Referans yolunu değiştir, savunma çevrimini bozma}
+Geri besleme çevrimi yeterli robustluk ve bozucu bastırma sağlıyorsa, referans aşımı veya kontrol darbesi \(C_r\) ya da ön filtre ile azaltılabilir. Böylece bozucu reddi yeniden ayarlanmadan komut cevabı değiştirilebilir.
+\end{principlebox}
+
+\subsection{Referans ön filtresi}
+
+En basit iki serbestlik derecesi uygulaması:
+\begin{equation}
+  r_f(s)=F(s)r(s),
+  \qquad F(0)=1
+\end{equation}
+şeklindeki ön filtredir. Örneğin:
+\begin{equation}
+  F(s)=\frac{\omega_f}{s+\omega_f}
+\end{equation}
+keskin basamağı yumuşatır ve yüksek frekans komut bileşenlerini azaltır.
+
+\subsection{Setpoint ağırlıklı PID}
+
+İki serbestlik dereceli PID'nin bir biçimi:
+\begin{equation}
+  u=K_p(br-y)+K_i\int(r-y)\dd t-K_d\frac{\dd y}{\dd t}
+\end{equation}
+şeklindedir. \(0\le b\le1\) referansın oransal kola etkisini azaltır; türevin ölçüm üzerinde uygulanması derivative kick'i önler \cite{astrom2006pid}.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch09-two-dof-response}
+\caption{Aynı lead geri besleme çevriminde ön filtrenin referans cevabını yumuşatması. Bitki girişindeki bozucu kanalı ön filtreden etkilenmez.}
+\label{fig:ch09-two-dof-response}
+\end{figure}
+
+\begin{warningbox}{Ön filtreyle zayıf geri beslemeyi gizlemek}
+Ön filtre basamak cevabını güzel gösterebilir; fakat yük bozucusu, model belirsizliği ve sensör gürültüsüne karşı koruma üretmez. Önce \(C_y\) ile sağlam geri besleme kurulmalı, sonra \(C_r\) ile referans şekillendirilmelidir.
+\end{warningbox}
