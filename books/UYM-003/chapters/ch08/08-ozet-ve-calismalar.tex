@@ -1,0 +1,53 @@
+\section{Özet}
+
+Bu bölümde:
+
+\begin{itemize}
+  \item Nyquist eğrisinin açık çevrim frekans cevabını karmaşık düzlemde nasıl temsil ettiği,
+  \item \(-1\) kritik noktasının kapalı çevrim karakteristik denklemiyle ilişkisi,
+  \item \(N=Z-P\) çevreleme kuralı ve kullanılan işaret sözleşmesi,
+  \item açık çevrim kararsız olduğunda gerekli çevreleme sayısı,
+  \item kazanç, faz ve gecikme marjlarının Nyquist geometrisi,
+  \item minimum \(|1+L|\) uzaklığı ile \(M_s\) arasındaki ilişki,
+  \item \(S\), \(T\), \(PS\) ve \(CS\) kapalı çevrim kanalları,
+  \item su yatağı etkisi ve bant genişliği--robustluk ödünleşimi,
+  \item çarpımsal belirsizlik için \(\|W_{\Delta}T\|_{\infty}<1\) robust kararlılık şartı,
+  \item Nyquist, Routh ve Bode sonuçlarının aynı örnekteki tutarlılığı
+\end{itemize}
+
+kurulmuştur.
+
+\begin{uymbox}
+Nyquist diyagramının en önemli çıktısı yalnızca ``kararlı/kararsız'' kararı değildir. Kritik noktaya yaklaşım biçimi; marjları, duyarlılık tepesini, gecikme toleransını ve model belirsizliğine karşı kırılganlığı aynı geometrik dilde gösterir.
+\end{uymbox}
+
+\section{Mühendislik kontrol listesi}
+
+Bir Nyquist ve duyarlılık incelemesinde şu sıra izlenebilir:
+
+\begin{enumerate}
+  \item Açık çevrim sağ yarı düzlem kutup sayısı \(P\) belirlendi mi?
+  \item Çevreleme yönü işaret kuralı açıkça yazıldı mı?
+  \item Sanal eksen kutupları için kontur oyukları hesaba katıldı mı?
+  \item Tam eğrinin \(-1\) çevreleme sayısı doğru sayıldı mı?
+  \item Kazanç ve faz marjlarının yanında \(M_s\) incelendi mi?
+  \item \(S\), \(T\), \(PS\) ve \(CS\) kanalları fiziksel giriş noktalarıyla eşleştirildi mi?
+  \item Belirsizlik frekansa bağlı bir üst sınırla modellenebildi mi?
+  \item Nominal ve robust kararlılık birbirinden ayrıldı mı?
+  \item Gecikme, örnekleme ve model dışı modlar tasarım doğrulamasına eklendi mi?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+
+\begin{enumerate}
+  \item \(P=2\) olan bir açık çevrim için kapalı çevrimin kararlı olabilmesi adına \(-1\) noktasının hangi yönde ve kaç kez çevrelenmesi gerektiğini kullanılan işaret kuralıyla açıklayın.
+  \item \(L(s)=K/[(s+1)(s+3)]\) sistemi için Nyquist eğrisinin negatif gerçek eksen kesişimini inceleyin ve kararlılık aralığını yorumlayın.
+  \item Bir sistemde \(d_{\min}=0.4\) ölçülmüşse \(M_s\)'yi hesaplayın ve robustluk açısından yorumlayın.
+  \item \(\omega_c=\SI{12}{\radian\per\second}\) ve \(\mathrm{PM}=45^\circ\) için yaklaşık gecikme marjını bulun.
+  \item Çıkış bozucusu, giriş bozucusu ve ölçüm gürültüsünün neden farklı kapalı çevrim fonksiyonlarıyla taşındığını blok diyagram üzerinden türetin.
+  \item \(S+T=1\) özdeşliğinin frekans alanı tasarımında neden temel bir ödünleşim yarattığını açıklayın.
+  \item Farklı yüklerde ölçülen üç frekans cevabından çarpımsal belirsizlik ağırlığı oluşturmak için izlenecek adımları yazın.
+  \item Nominal Nyquist eğrisi \(-1\)'i çevrelemese bile gerçek sistemin neden kararsız olabileceğine iki fiziksel örnek verin.
+\end{enumerate}
+
+\chapterbibliography
