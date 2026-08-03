@@ -1,0 +1,32 @@
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1.2mm,minimum width=2.3cm,minimum height=1.0cm,align=center,font=\small\sffamily},
+  filter/.style={draw=UYMGreen,fill=green!6,rounded corners=1.2mm,minimum width=2.2cm,minimum height=1.0cm,align=center,font=\small\sffamily},
+  sum/.style={circle,draw=UYMBlue,fill=white,minimum size=8mm,inner sep=0pt,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+  feedback/.style={-{Latex[length=2.4mm]},line width=0.85pt,UYMGreen},
+  signal/.style={font=\scriptsize\sffamily,fill=white,inner sep=1pt}
+]
+\path[use as bounding box] (-0.5,-3.0) rectangle (13.0,2.3);
+
+\node[sum] (comp) at (1.4,0) {$+$};
+\node[block] (plant) at (5.0,0) {Gerçek sistem\\$P(s)$};
+\node[coordinate] (out) at (7.4,0) {};
+\node[block] (inv) at (8.8,-1.9) {Nominal ters model\\$P_n^{-1}(s)$};
+\node[sum] (res) at (5.0,-1.9) {$+$};
+\node[filter] (q) at (2.0,-1.9) {$Q(s)$\\düşük geçiren};
+
+\draw[arrow] (-0.2,0) -- node[signal,above] {$u_c$} (comp.west);
+\draw[arrow] (comp.east) -- node[signal,above] {$u$} (plant.west);
+\draw[arrow] (plant.east) -- node[signal,above] {$y$} (7.9,0);
+\draw[arrow,UYMRed] (5.0,1.7) -- node[signal,right] {$d$} (plant.north);
+
+\draw[feedback] (7.4,0) |- (inv.east);
+\draw[feedback] (inv.west) -- node[signal,above] {$P_n^{-1}y$} (res.east);
+\draw[feedback] (3.5,0) |- node[signal,pos=0.78,left] {$-u$} (res.north);
+\draw[feedback] (res.west) -- node[signal,above] {model artığı} (q.east);
+\draw[feedback] (q.west) -| node[signal,pos=0.72,below] {$\hat d$} (comp.south);
+
+\node[font=\scriptsize\sffamily,text=UYMRed] at (5.0,2.05) {ölçülemeyen eşdeğer bozucu};
+\node[font=\scriptsize\sffamily,text=UYMGreen,align=center] at (6.5,-2.75) {Kestirim: $\hat d=Q(s)\,[P_n^{-1}(s)y-u]$};
+\node[font=\scriptsize\sffamily,text=UYMBlue] at (1.05,-0.55) {$u=u_c-\hat d$};
+\end{tikzpicture}
