@@ -1,0 +1,23 @@
+\begin{tikzpicture}[
+ block/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.2cm,minimum height=1.05cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+ sum/.style={draw=UYMGray,circle,minimum size=7mm,inner sep=0pt,font=\small},
+ arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+ note/.style={font=\scriptsize\sffamily,align=center}
+]
+\path[use as bounding box] (-0.4,-2.8) rectangle (13.5,2.7);
+\node (r) at (0,1.2) {\(r\)};
+\node[block] (cr) at (2.0,1.2) {Referans yolu\\\(C_r(s)\)};
+\node[sum] (sum) at (5.0,0.3) {\(+\)};
+\node[block] (p) at (8.0,0.3) {Bitki\\\(P(s)\)};
+\node (y) at (11.2,0.3) {\(y\)};
+\node[block] (cy) at (5.0,-1.65) {Geri besleme\\\(C_y(s)\)};
+\node (d) at (7.0,1.65) {\(d\)};
+\draw[arrow] (r)--(cr);
+\draw[arrow] (cr.east)-| (sum.north);
+\draw[arrow] (sum)-- node[above,note]{\(u\)} (p);
+\draw[arrow] (p)--(y);
+\draw[arrow] (d)--([xshift=-5mm]p.north);
+\draw[arrow] (y) |- (cy.east);
+\draw[arrow] (cy.west)-| node[pos=0.78,left,note]{\(-\)} (sum.south);
+\node[draw=UYMGreen,rounded corners=1mm,fill=green!5,align=center,text width=4.2cm] at (11.0,-1.75) {\(C_r\) referansı değiştirir.\\\(C_y\) kararlılık ve bozucu yolunu belirler.};
+\end{tikzpicture}
