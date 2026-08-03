@@ -1,0 +1,108 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item kaskat kontrolü iç içe geçmiş zaman ölçekleri üzerinden yorumlayabilecek,
+  \item iç ve dış çevrim bant genişliklerini güvenli sırayla tasarlayabilecek,
+  \item geri besleme ile önbeslemenin görevlerini birbirinden ayırabilecek,
+  \item referans ve ölçülen bozucu önbesleme yasalarını türetebilecek,
+  \item ters model kullanımının nedensellik, minimum faz ve belirsizlik sınırlarını açıklayabilecek,
+  \item bozucu gözleyicisinin eşdeğer bozucuyu nasıl kestirdiğini ve \(Q\)-filtresinin rolünü kavrayabilecek,
+  \item gerçek bir servo ekseni için geri besleme, önbesleme ve bozucu kestirimini birlikte değerlendirebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Tek çevrim neden her zaman yeterli değildir?}
+
+Bir mekatronik sistemde aynı anda farklı hızlarda çalışan fiziksel süreçler bulunur. Bir servo ekseninde:
+
+\begin{itemize}
+  \item güç elektroniği ve akım dinamiği çok hızlı,
+  \item motor hızı orta hızlı,
+  \item mekanik konum ve yük hareketi daha yavaştır.
+\end{itemize}
+
+Bütün bu dinamikleri tek bir kontrolcüye yüklemek teorik olarak mümkün görünse de pratikte ayar, doygunluk yönetimi ve hata teşhisi zorlaşır. Kaskat kontrol, problemi zaman ölçeklerine ayırır: hızlı iç çevrimler yerel dinamiği düzenler; daha yavaş dış çevrimler düzenlenmiş iç sistemi kullanır \cite{franklin2015,ogata2010,astrom2008}.
+
+\begin{definitionbox}{Kaskat kontrol}
+Kaskat kontrol, bir çevrimin kontrol çıkışının daha içteki bir çevrime referans olduğu iç içe geri besleme mimarisidir. Her iç çevrim, dış çevrimin gördüğü sistemi daha hızlı, daha doğrusal ve daha öngörülebilir hâle getirmeyi amaçlar.
+\end{definitionbox}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.25cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  plant/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.35cm,minimum height=1.0cm,align=center,fill=green!6,font=\small\sffamily},
+  sum/.style={draw=UYMGray,circle,minimum size=6mm,inner sep=0pt,font=\small},
+  arr/.style={-{Latex[length=2.3mm]},line width=0.85pt},
+  fb/.style={-{Latex[length=2.1mm]},line width=0.75pt,dashed,UYMGreen}
+]
+\path[use as bounding box] (-0.4,-3.25) rectangle (19.8,2.1);
+\node (r) at (0,0) {$r_x$};
+\node[sum,right=7mm of r] (sx) {$\Sigma$};
+\node[block,right=8mm of sx] (cx) {Konum\\kontrolcüsü};
+\node[sum,right=8mm of cx] (sv) {$\Sigma$};
+\node[block,right=8mm of sv] (cv) {Hız\\kontrolcüsü};
+\node[sum,right=8mm of cv] (si) {$\Sigma$};
+\node[block,right=8mm of si] (ci) {Akım/tork\\kontrolcüsü};
+\node[plant,right=8mm of ci] (drive) {Sürücü + motor};
+\node[plant,right=8mm of drive] (mech) {Mekanik yük};
+\node[right=7mm of mech] (y) {$x$};
+\draw[arr] (r)--(sx);
+\draw[arr] (sx)--node[above,font=\scriptsize] {$e_x$}(cx);
+\draw[arr] (cx)--node[above,font=\scriptsize] {$r_v$}(sv);
+\draw[arr] (sv)--node[above,font=\scriptsize] {$e_v$}(cv);
+\draw[arr] (cv)--node[above,font=\scriptsize] {$r_i$}(si);
+\draw[arr] (si)--node[above,font=\scriptsize] {$e_i$}(ci);
+\draw[arr] (ci)--(drive);
+\draw[arr] (drive)--node[above,font=\scriptsize] {$\tau$}(mech);
+\draw[arr] (mech)--(y);
+\draw[fb] (drive.south) |- ++(0,-0.8) -| node[pos=0.75,below,font=\scriptsize] {$i_m$} (si.south);
+\draw[fb] (mech.south) |- ++(0,-1.45) -| node[pos=0.78,below,font=\scriptsize] {$v_m$} (sv.south);
+\draw[fb] (y) |- ++(0,-2.15) -| node[pos=0.80,below,font=\scriptsize] {$x_m$} (sx.south);
+\node[draw=UYMAmber,fill=yellow!7,rounded corners=1mm,align=center,font=\small\sffamily] at (7.2,-2.75)
+  {Bant genişliği sırası: \(\omega_i \gg \omega_v \gg \omega_x\)\\İç çevrim dış çevrime yaklaşık hızlı bir aktüatör görünümü verir.};
+\end{tikzpicture}}
+\caption{Hassas bir servo ekseninde konum, hız ve akım/tork çevrimlerinin kaskat yapısı.}
+\label{fig:ch10-cascade-architecture}
+\end{figure}
+
+\section{İç çevrimin dış çevrime verdiği hizmet}
+
+İç bitki \(P_i(s)\), iç kontrolcü \(C_i(s)\) olsun. İç kapalı çevrim:
+
+\begin{equation}
+  T_i(s)=\frac{C_i(s)P_i(s)}{1+C_i(s)P_i(s)}
+  \label{eq:ch10-inner-closed-loop}
+\end{equation}
+
+şeklindedir. Dış çevrim artık ham \(P_i\) dinamiğini değil, yaklaşık olarak \(T_i\) ile düzenlenmiş aktüatörü görür.
+
+Dış çevrimin çalışma bandında:
+
+\begin{equation}
+  T_i(j\omega)\approx 1,
+  \qquad \omega \le \omega_{o}
+  \label{eq:ch10-inner-unity-condition}
+\end{equation}
+
+sağlanırsa iç çevrim dış kontrolcüye ``komutu hızla ve doğru uygularım'' sözü verir.
+
+\begin{intuitionbox}{İç çevrim bir fiziksel soyutlama katmanıdır}
+Akım çevrimi, sürücü ve elektriksel motor ayrıntılarını tork komutuna dönüştürür. Hız çevrimi, tork dinamiğini hız komutuna dönüştürür. Konum çevrimi böylece doğrudan güç elektroniğiyle değil, düzenlenmiş bir hız aktüatörüyle çalışır.
+\end{intuitionbox}
+
+\section{Kaskat yapının başlıca yararları}
+
+\begin{itemize}
+  \item hızlı yerel bozucular iç çevrimde bastırılır,
+  \item doygunluk ve akım sınırları uygun seviyede yönetilir,
+  \item dış çevrim modeli sadeleşir,
+  \item her çevrim kendi sensörü ve fiziksel birimiyle ayarlanır,
+  \item hata teşhisi katmanlı yapılabilir.
+\end{itemize}
+
+Ancak daha çok çevrim otomatik olarak daha iyi sistem anlamına gelmez. Her ek sensör, filtre, gecikme ve doyum yeni bir etkileşim oluşturur.
+
+\begin{warningbox}{İç çevrim tamamlanmadan dış çevrimi ayarlamak}
+Dış çevrim ayarı yapılırken iç çevrimin kararlı, doğrulanmış ve yaklaşık sabit bir dinamik olması gerekir. İç çevrim sonradan değiştirildiğinde dış çevrimin kutupları, marjları ve doygunluk davranışı da değişir.
+\end{warningbox}
