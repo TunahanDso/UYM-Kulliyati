@@ -1,0 +1,91 @@
+\section{Zaman ölçeği ayrımı}
+
+Kaskat kontrolün çalışması için iç çevrim dış çevrimden belirgin biçimde hızlı olmalıdır. Tipik tasarım sırası:
+
+\begin{enumerate}
+  \item akım/tork çevrimini kapat,
+  \item hız çevrimini kapat,
+  \item konum çevrimini kapat,
+  \item en son referans şekillendirme ve önbeslemeyi ekle.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth,height=7.0cm,
+  xmode=log,xmin=0.1,xmax=10000,ymin=-45,ymax=3,
+  xlabel={Açısal frekans, \(\omega\) [\si{rad\per\second}]},ylabel={Kapalı çevrim genliği [dB]},
+  grid=both,major grid style={UYMGray!25},minor grid style={UYMGray!10},
+  legend style={at={(0.03,0.04)},anchor=south west,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},label style={font=\small\sffamily}
+]
+\addplot[UYMBlue,line width=1.2pt] table[x=omega,y=position_dB,col sep=comma]{simulations/data/ch10_bandwidth_hierarchy.csv};
+\addlegendentry{Konum çevrimi: \(\omega_x=10\)}
+\addplot[UYMGreen,line width=1.2pt] table[x=omega,y=speed_dB,col sep=comma]{simulations/data/ch10_bandwidth_hierarchy.csv};
+\addlegendentry{Hız çevrimi: \(\omega_v=80\)}
+\addplot[UYMAmber,line width=1.2pt] table[x=omega,y=current_dB,col sep=comma]{simulations/data/ch10_bandwidth_hierarchy.csv};
+\addlegendentry{Akım çevrimi: \(\omega_i=800\)}
+\addplot[dashed,UYMGray] coordinates {(10,-45)(10,3)};
+\addplot[dashed,UYMGray] coordinates {(80,-45)(80,3)};
+\addplot[dashed,UYMGray] coordinates {(800,-45)(800,3)};
+\end{axis}
+\end{tikzpicture}
+\caption{Örnek bir servo kaskadında konum, hız ve akım çevrimlerinin bant genişliği hiyerarşisi.}
+\label{fig:ch10-bandwidth-hierarchy}
+\end{figure}
+
+Yaygın bir ilk tasarım kuralı:
+
+\begin{equation}
+  \frac{\omega_{i}}{\omega_{v}}\approx 5\text{--}10,
+  \qquad
+  \frac{\omega_{v}}{\omega_{x}}\approx 5\text{--}10
+  \label{eq:ch10-bandwidth-ratio-rule}
+\end{equation}
+
+şeklindedir. Bu oran bir teorem değil, çevrim etkileşimini azaltan başlangıç kuralıdır.
+
+\begin{validitybox}{Bant genişliği oranı tek başına yeterli değildir}
+İç çevrimde rezonans, gecikme, düşük faz marjı veya doygunluk varsa yalnızca \(5\) ya da \(10\) kat bant genişliği oranı dış çevrimi güvenli yapmaz. Tam birleşik model ve deneysel frekans cevabı doğrulanmalıdır.
+\end{validitybox}
+
+\section{İç çevrim yaklaşık birinci dereceyse}
+
+İç çevrim:
+
+\begin{equation}
+  T_i(s)=\frac{\omega_i}{s+\omega_i}
+\end{equation}
+
+olsun. Dış çevrim bandında \(\omega\ll\omega_i\) ise:
+
+\begin{equation}
+  T_i(j\omega)
+  =\frac{1}{1+j\omega/\omega_i}
+  \approx 1-j\frac{\omega}{\omega_i}
+\end{equation}
+
+olur. Yani iç çevrim yaklaşık birlik kazanç ve küçük faz gecikmesiyle davranır. Dış çevrim frekansı \(\omega_i\)'ye yaklaştıkça bu varsayım bozulur.
+
+\section{Sensör yerleşimi ve gerçek fiziksel değişken}
+
+Akım çevrimi motor akımını, hız çevrimi motor veya yük hızını, konum çevrimi ise motor enkoderi veya yük cetvelini kullanabilir. Sensörün fiziksel yeri önemlidir:
+
+\begin{itemize}
+  \item motor enkoderi kaplin esnekliğinin yük tarafını göremeyebilir,
+  \item yük cetveli mekanik boşluğu görür fakat daha gürültülü olabilir,
+  \item türetilmiş hız sinyali faz kaybı ve gürültü getirir.
+\end{itemize}
+
+\begin{fieldbox}{İki sensörlü hassas servo}
+Motor enkoderi hızlı iç hız çevrimi için, yük cetveli ise yavaş dış konum çevrimi için kullanılabilir. Böylece iç çevrim motor tarafındaki hızlı dinamiği bastırırken dış çevrim gerçek yük konumunu düzeltir. Ancak iki sensör arasındaki esnek mod mutlaka modellenmelidir.
+\end{fieldbox}
+
+\section{Doygunluklar hangi çevrimde ele alınır?}
+
+Akım sınırı en iç çevrimde, hız sınırı hız referansında, konum ve hareket sınırları ise yörünge üreticisinde yönetilmelidir. Dış çevrim fiziksel olarak uygulanamayacak komut üretirse iç çevrim doygunluğa girer; dış kontrolcü bunu ``takip hatası'' sanarak daha fazla komut isteyebilir.
+
+\begin{principlebox}{Sınırı kaynağına en yakın yerde yönet}
+Akım sınırını konum kontrolcüsünde dolaylı biçimde çözmeye çalışmak yerine sürücü/akım katmanında açıkça uygula. Üst katmanlara doygunluk ve kullanılabilir kapasite bilgisi taşı.
+\end{principlebox}
