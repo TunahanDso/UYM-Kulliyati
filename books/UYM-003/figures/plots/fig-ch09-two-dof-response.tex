@@ -1,0 +1,20 @@
+\usepgfplotslibrary{groupplots}
+\begin{tikzpicture}
+\begin{groupplot}[
+ group style={group size=2 by 1,horizontal sep=1.4cm},
+ width=0.46\textwidth,height=5.6cm,
+ xmin=0,xmax=3.0,grid=both,major grid style={UYMGray!22},minor grid style={UYMGray!10},
+ tick label style={font=\scriptsize},label style={font=\small\sffamily},
+ legend style={draw=UYMGray!25,fill=white,font=\scriptsize}
+]
+\nextgroupplot[xlabel={Zaman [s]},ylabel={Referans cevabı},ymin=0,ymax=1.1,legend pos=south east]
+\addplot[UYMBlue,line width=1.15pt] table[x=time,y=lead,col sep=comma] {simulations/data/ch09_step_data.csv};
+\addlegendentry{Ön filtresiz}
+\addplot[UYMGreen!70!black,line width=1.15pt] table[x=time,y=prefiltered,col sep=comma] {simulations/data/ch09_step_data.csv};
+\addlegendentry{Ön filtreli}
+\addplot[dashed,UYMGray] coordinates {(0,1) (3,1)};
+\nextgroupplot[xlabel={Zaman [s]},ylabel={Yük bozucusu cevabı},ymin=0,ymax=0.22]
+\addplot[UYMAmber,line width=1.2pt] table[x=time,y=load_disturbance,col sep=comma] {simulations/data/ch09_step_data.csv};
+\node[anchor=north east,font=\scriptsize\sffamily,fill=white,inner sep=1pt,align=right] at (axis cs:2.85,0.205) {Her iki referans yapısında\\aynı bozucu kanalı};
+\end{groupplot}
+\end{tikzpicture}
