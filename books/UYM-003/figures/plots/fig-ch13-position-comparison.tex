@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.94\textwidth,height=6.6cm,
+  xmin=0,xmax=4,ymin=0,ymax=1.22,
+  xlabel={Zaman $t$ [s]},ylabel={Konum $q(t)$},
+  grid=both,
+  major grid style={UYMGray!22},minor grid style={UYMGray!8},
+  tick label style={font=\small},label style={font=\small\sffamily},
+  legend style={at={(0.98,0.06)},anchor=south east,draw=UYMGray!25,fill=white,font=\small}
+]
+\addplot[UYMGray,line width=1.1pt] table[x=time_s,y=x_natural,col sep=comma]{simulations/data/ch13_state_feedback_comparison.csv};
+\addlegendentry{Doğal sistem}
+\addplot[UYMBlue,line width=1.2pt] table[x=time_s,y=x_moderate,col sep=comma]{simulations/data/ch13_state_feedback_comparison.csv};
+\addlegendentry{Orta hızlı geri besleme}
+\addplot[UYMGreen!70!black,line width=1.2pt] table[x=time_s,y=x_aggressive,col sep=comma]{simulations/data/ch13_state_feedback_comparison.csv};
+\addlegendentry{Agresif, ideal aktüatör}
+\addplot[UYMRed,line width=1.2pt,dashed] table[x=time_s,y=x_aggressive_sat,col sep=comma]{simulations/data/ch13_state_feedback_comparison.csv};
+\addlegendentry{Agresif, doygun aktüatör}
+\addplot[UYMAmber,densely dotted,line width=1pt] coordinates {(0,1) (4,1)};
+\end{axis}
+\end{tikzpicture}
