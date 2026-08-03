@@ -1,0 +1,229 @@
+\section{Çözülmüş örnek: aynı aktarımın arkasındaki üç iç mod}
+
+Aşağıdaki sistem ele alınsın:
+\begin{equation}
+  \matr{A}=\begin{bmatrix}
+  -1&0&0\\
+  0&-2&0\\
+  0&0&-3
+  \end{bmatrix},\qquad
+  \matr{B}=\begin{bmatrix}1\\1\\0\end{bmatrix},\qquad
+  \matr{C}=\begin{bmatrix}1&0&1\end{bmatrix},\qquad
+  D=0.
+  \label{eq:ch12-hidden-example}
+\end{equation}
+
+\begin{workedexamplebox}{Kontrol edilebilirlik, gözlenebilirlik ve minimal model}
+\textbf{1. Kontrol edilebilirlik matrisi}
+
+\begin{equation}
+\mathcal{C}
+=\begin{bmatrix}
+\matr{B}&\matr{A}\matr{B}&\matr{A}^2\matr{B}
+\end{bmatrix}
+=\begin{bmatrix}
+1&-1&1\\
+1&-2&4\\
+0&0&0
+\end{bmatrix}.
+\end{equation}
+
+Dolayısıyla:
+\begin{equation}
+  \operatorname{rank}(\mathcal{C})=2.
+\end{equation}
+
+Üçüncü durum girişten uyarılamaz. İlk iki durum kontrol edilebilir altuzayı oluşturur.
+
+\textbf{2. Gözlenebilirlik matrisi}
+
+\begin{equation}
+\mathcal{O}
+=\begin{bmatrix}
+\matr{C}\\
+\matr{C}\matr{A}\\
+\matr{C}\matr{A}^2
+\end{bmatrix}
+=\begin{bmatrix}
+1&0&1\\
+-1&0&-3\\
+1&0&9
+\end{bmatrix}.
+\end{equation}
+
+Böylece:
+\begin{equation}
+  \operatorname{rank}(\mathcal{O})=2.
+\end{equation}
+
+İkinci durum sensör çıkışında görünmez.
+
+\textbf{3. Modların sınıflandırılması}
+
+\begin{itemize}
+  \item \(\lambda=-1\): kontrol edilebilir ve gözlenebilir,
+  \item \(\lambda=-2\): kontrol edilebilir fakat gözlenemez,
+  \item \(\lambda=-3\): kontrol edilemez fakat gözlenebilir.
+\end{itemize}
+
+\textbf{4. Aktarım fonksiyonu}
+
+\begin{align}
+  G(s)
+  &=\matr{C}(s\matr{I}-\matr{A})^{-1}\matr{B}\\
+  &=\begin{bmatrix}1&0&1\end{bmatrix}
+  \begin{bmatrix}
+  \frac{1}{s+1}&0&0\\
+  0&\frac{1}{s+2}&0\\
+  0&0&\frac{1}{s+3}
+  \end{bmatrix}
+  \begin{bmatrix}1\\1\\0\end{bmatrix}\\
+  &=\frac{1}{s+1}.
+\end{align}
+
+Aktarım fonksiyonu yalnız \(-1\) modunu görür. Bu nedenle minimal gerçekleme:
+\begin{equation}
+  \dot x_m=-x_m+u,\qquad y=x_m
+\end{equation}
+şeklinde tek durumlu olabilir.
+
+\textbf{5. İç kararlılık yorumu}
+
+Mevcut örnekte gizli modlar \(-2\) ve \(-3\) olduğu için kararlıdır. Fakat üçüncü özdeğer \(+3\) yapılırsa aktarım fonksiyonu yine \(1/(s+1)\) kalırken iç durum \(x_3\) başlangıç koşuluyla büyüyebilir. Bu, giriş--çıkış kararlılığı ile iç kararlılığın neden ayrılması gerektiğini gösterir.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth,height=6.3cm,
+  xmin=0,xmax=2.2,ymin=0,ymax=40,
+  xlabel={Zaman $t$ [s]},ylabel={İç durum büyüklüğü},
+  grid=both,
+  major grid style={UYMGray!20},minor grid style={UYMGray!8},
+  legend style={at={(0.03,0.97)},anchor=north west,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},label style={font=\small\sffamily}
+]
+\addplot[UYMGreen,line width=1.2pt,samples=160,domain=0:2.2]{exp(-3*x)};
+\addlegendentry{gizli kararlı mod $e^{-3t}$}
+\addplot[UYMRed,line width=1.2pt,samples=160,domain=0:1.23]{exp(3*x)};
+\addlegendentry{gizli kararsız mod $e^{3t}$}
+\addplot[UYMBlue,dashed,line width=1.0pt] coordinates {(0,0) (2.2,0)};
+\addlegendentry{ölçülen çıkış $y(t)=0$}
+\end{axis}
+\end{tikzpicture}
+
+\caption{Aynı sıfır giriş--çıkış davranışının arkasındaki farklı iç durumlar. Kararlı gizli mod sönerken kararsız gizli mod sensör çıkışında görünmeden büyür.}
+\label{fig:ch12-hidden-state-response}
+\end{figure}
+
+\section{PBH testiyle aynı sonucun mod bazında görülmesi}
+
+Örneğin \(\lambda=-3\) için sol özvektör \(\vect{w}^{\trans}=[0\ 0\ 1]\) alınır. Bu durumda:
+\begin{equation}
+  \vect{w}^{\trans}\matr{B}=0
+\end{equation}
+olduğundan mod kontrol edilemez. \(\lambda=-2\) için sağ özvektör \(\vect{v}=[0\ 1\ 0]^{\trans}\) olup:
+\begin{equation}
+  \matr{C}\vect{v}=0
+\end{equation}
+çıktığı için mod gözlenemez.
+
+\section{Sayısal rank ile teorik rank aynı şey değildir}
+
+Teorik olarak sıfır olmayan çok küçük bir bağ katsayısı rankı tam yapabilir. Ancak gerçek sayısal hesapta ve gürültülü deneyde bu yön pratikte kullanılamayacak kadar zayıf olabilir.
+
+Tekil değer ayrışımı:
+\begin{equation}
+  \mathcal{C}=\matr{U}\matr{\Sigma}\matr{V}^{\trans}
+\end{equation}
+üzerinden en küçük tekil değerin büyüklüğü incelenmelidir. Benzer değerlendirme \(\mathcal{O}\) için de yapılır.
+
+\begin{fieldbox}{Durum ölçekleme yapılmadan rank eşiği seçmeyin}
+Konum milimetre, hız metre/saniye ve akım amper cinsinden tutulduğunda matris sütunlarının büyüklükleri çok farklı olabilir. Kötü ölçekleme, tam ranklı sistemi sayısal olarak rank eksik gösterebilir veya zayıf yönleri gizleyebilir.
+\end{fieldbox}
+
+\section{Aktüatör ve sensör yerleşimi için mühendislik akışı}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=8mm and 8mm,
+  stage/.style={draw=UYMBlue,rounded corners=1.3mm,minimum width=3.0cm,minimum height=1.05cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  check/.style={draw=UYMGreen,rounded corners=1.3mm,minimum width=3.0cm,minimum height=1.05cm,align=center,fill=green!6,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+  feedback/.style={-{Latex[length=2.3mm]},line width=0.8pt,dashed,UYMRed}
+]
+\path[use as bounding box] (-0.3,-3.5) rectangle (12.6,1.0);
+\node[stage] (modes) at (0,0) {Kritik modları\\belirle};
+\node[stage,right=of modes] (places) {Aktüatör ve sensör\\adaylarını seç};
+\node[stage,right=of places] (model) {$\matr B$ ve $\matr C$\\matrislerini kur};
+\node[check,below=of model] (tests) {Rank, PBH, Gramian\\ve tekil değer};
+\node[stage,left=of tests] (revise) {Yerleşimi veya\\mekanik bağı revize et};
+\node[check,left=of revise] (verify) {FRF, modal deney\\ve saha doğrulaması};
+\draw[arrow] (modes)--(places);
+\draw[arrow] (places)--(model);
+\draw[arrow] (model)--(tests);
+\draw[arrow] (tests)--(revise);
+\draw[arrow] (revise)--(verify);
+\draw[feedback] (revise.north) |- ++(0,0.45) -| (places.south);
+\draw[feedback] (verify.south) -- ++(0,-0.55) -| (modes.south);
+\end{tikzpicture}
+
+\caption{Kontrol edilebilirlik ve gözlenebilirliği yalnız son model testi değil, aktüatör--sensör yerleşimini yönlendiren iteratif tasarım aracı olarak kullanan iş akışı.}
+\label{fig:ch12-design-workflow}
+\end{figure}
+
+Uygulamada şu sıra yararlıdır:
+\begin{enumerate}
+  \item fiziksel modları ve kritik durumları belirle,
+  \item aday aktüatör ve sensör yerlerini seç,
+  \item \(\matr{B}\) ve \(\matr{C}\) matrislerini kur,
+  \item rank, PBH ve tekil değer testlerini uygula,
+  \item kritik kararsız veya zayıf sönümlü modları ayrıca incele,
+  \item yerleşimi ve mekanik bağlantıyı gerekirse değiştir,
+  \item sonuçları deneysel mod analizi veya FRF ölçümüyle doğrula.
+\end{enumerate}
+
+\section{Özet}
+
+Bu bölümde:
+\begin{itemize}
+  \item kontrol edilebilirliğin girişten erişilebilen durum altuzayı,
+  \item gözlenebilirliğin çıkıştan ayırt edilebilen durum yönleri,
+  \item Kalman rank ve PBH testleri,
+  \item stabilizable ve detectable sistemler,
+  \item kontrol ve gözlem Gramianlarının enerji geometrisi,
+  \item Kalman ayrışımının dört yapısal bölgesi,
+  \item minimal gerçekleme ve gizli modlar,
+  \item sayısal rank, ölçekleme ve tekil değerlerin önemi
+\end{itemize}
+kurulmuştur.
+
+\begin{uymbox}
+Bir kontrol algoritması yalnız erişebildiği modu taşıyabilir; bir gözleyici yalnız sensörlerde iz bırakan modu kestirebilir. Modern kontrol tasarımı, kazanç hesabından önce bu iki yapısal kapının açık olduğunu doğrulamalıdır.
+\end{uymbox}
+
+\section{Kısa kontrol listesi}
+\begin{enumerate}
+  \item Kritik bütün kararsız modlar kontrol edilebilir mi?
+  \item Kritik bütün kararsız modlar gözlenebilir mi?
+  \item Rank hesabı uygun ölçekleme ve toleransla mı yapıldı?
+  \item En küçük tekil değerler fiziksel olarak kabul edilebilir mi?
+  \item Gizli modlar kararlı mı?
+  \item Model minimal mi; değilse gereksiz durumların amacı açık mı?
+  \item Aktüatör ve sensör yerleşimi mod şekilleriyle birlikte değerlendirildi mi?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+  \item \(\matr{A}=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(\matr{B}=\begin{bmatrix}0\\1\end{bmatrix}\) için kontrol edilebilirlik matrisini ve rankını bulun.
+  \item Aynı sistemde \(\matr{C}=\begin{bmatrix}1&0\end{bmatrix}\) ve \(\matr{C}=\begin{bmatrix}0&1\end{bmatrix}\) seçimlerini gözlenebilirlik açısından karşılaştırın.
+  \item PBH testiyle kontrol edilemeyen bir modu sol özvektör üzerinden gösterin.
+  \item Kontrol edilemeyen bir modun kararlı olması hâlinde neden yine kapalı çevrim kararlılığı elde edilebileceğini açıklayın.
+  \item Aynı aktarım fonksiyonuna sahip minimal ve minimal olmayan iki durum uzayı modeli kurun.
+  \item Esnek bir kirişte sensörün mod düğüm noktasına yerleştirilmesinin gözlenebilirliğe etkisini tartışın.
+\end{enumerate}
+
+\nocite{kalman1960,chen1999,brogan1991,franklin2015,skogestad2005}
+\chapterbibliography
