@@ -1,0 +1,47 @@
+\section{Özet}
+
+Bu bölümde:
+
+\begin{itemize}
+  \item kaskat kontrolün zaman ölçeği ayrımı,
+  \item akım--hız--konum çevrimlerinin bant genişliği hiyerarşisi,
+  \item referans önbesleme ve ters model yaklaşımı,
+  \item hız, ivme ve fizik tabanlı önbesleme,
+  \item ölçülen bozucu önbesleme,
+  \item zaman hizalaması ve nedensellik,
+  \item bozucu gözleyicisi ve \(Q\)-filtresi,
+  \item geri besleme, önbesleme ve DOB'nin bütünleşik servo uygulaması
+\end{itemize}
+
+kurulmuştur.
+
+\begin{uymbox}
+Geri besleme robust düzeltme, önbesleme model tabanlı öngörü, DOB ise ölçülemeyen eşdeğer bozucunun kestirimidir. İyi mekatronik kontrol mimarisi bu araçları birbirinin yerine değil, birbirini tamamlayacak biçimde kullanır.
+\end{uymbox}
+
+\section{Kısa kontrol listesi}
+
+\begin{enumerate}
+  \item İç çevrim dış çevrimden yeterince hızlı mı?
+  \item İç çevrim tek başına kararlı ve doğrulanmış mı?
+  \item Önbesleme fiziksel olarak uygulanabilir ve proper mı?
+  \item Referans hız, ivme ve jerk sınırlarına uyuyor mu?
+  \item Ölçülen bozucunun zaman hizalaması doğru mu?
+  \item DOB ters modeli minimum faz ve bant içinde güvenli mi?
+  \item \(Q\)-filtresi sensör gürültüsü ve rezonansla test edildi mi?
+  \item Her kontrol bileşeni ayrı telemetri kanalıyla izleniyor mu?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+
+\begin{enumerate}
+  \item İç çevrimi \(T_i(s)=100/(s+100)\) olan bir sistem için dış çevrim geçiş frekansı \(10\,\mathrm{rad/s}\) seçildiğinde iç çevrimin faz kaymasını hesaplayın.
+  \item \(m\ddot x+b\dot x+kx=u\) sistemi için nominal referans önbesleme yasasını türetin.
+  \item Sağ yarı düzlemde sıfırı bulunan bir bitkide tam ters model önbeslemenin neden kararsız olduğunu açıklayın.
+  \item \(y=P_u u+P_d d\) modeli için ideal ölçülen-bozucu önbeslemeyi türetin ve nedensellik şartlarını tartışın.
+  \item \(Q(s)=\omega_q/(s+\omega_q)\) DOB filtresinde \(\omega_q\) artırıldığında bozucu bastırma ve gürültü arasındaki ödünleşimi açıklayın.
+  \item Bir servo sisteminde motor enkoderi ile yük cetvelinin farklı çevrimlerde kullanılmasının yarar ve risklerini tartışın.
+\end{enumerate}
+
+\nocite{ogata2010,franklin2015,astrom2008,astrom2006pid,ohnishi1996,ohohnishi2007}
+\chapterbibliography
