@@ -1,0 +1,193 @@
+\section{SISO sistemlerde kutup yerleştirme}
+
+Tek girişli \(n\) durumlu sistemde \(\matr K\) bir satır vektördür:
+\begin{equation}
+  \matr K=\begin{bmatrix}k_1&k_2&\cdots&k_n\end{bmatrix}.
+\end{equation}
+İstenen karakteristik polinom:
+\begin{equation}
+  \phi_d(s)=s^n+\alpha_{n-1}s^{n-1}+\cdots+\alpha_1s+\alpha_0
+  \label{eq:ch13-desired-polynomial}
+\end{equation}
+olarak seçilir.
+
+Amaç:
+\begin{equation}
+  \det\!\left(s\matr I-\matr A+\matr B\matr K\right)=\phi_d(s)
+  \label{eq:ch13-placement-condition}
+\end{equation}
+şartını sağlayan \(\matr K\)'yı bulmaktır.
+
+\subsection{Katsayı eşleme}
+
+İkinci dereceden sistem:
+\begin{equation}
+  \matr A=\begin{bmatrix}0&1\\-a_0&-a_1\end{bmatrix},\qquad
+  \matr B=\begin{bmatrix}0\\1\end{bmatrix}
+\end{equation}
+ve \(\matr K=[k_1\ k_2]\) olsun. Kapalı çevrim:
+\begin{equation}
+  \matr A_{cl}
+  =\begin{bmatrix}
+  0&1\\
+  -(a_0+k_1)&-(a_1+k_2)
+  \end{bmatrix}
+\end{equation}
+olur. Karakteristik polinom:
+\begin{equation}
+  s^2+(a_1+k_2)s+(a_0+k_1)
+\end{equation}
+şeklindedir. İstenen:
+\begin{equation}
+  s^2+2\zeta\omega_n s+\omega_n^2
+\end{equation}
+ile eşlendiğinde:
+\begin{align}
+  k_1&=\omega_n^2-a_0,\\
+  k_2&=2\zeta\omega_n-a_1
+  \label{eq:ch13-second-order-gains}
+\end{align}
+elde edilir.
+
+\begin{derivationbox}{Katsayı eşlemenin fiziksel karşılığı}
+Mekanik modelde \(a_0=k/m\) ve \(a_1=b/m\) ise:
+\begin{align}
+  k_1&=\omega_n^2-\frac{k}{m},\\
+  k_2&=2\zeta\omega_n-\frac{b}{m}.
+\end{align}
+Kontrol kazancı, doğal rijitlik ve sönümün hedef değerlere ulaşması için gereken ilave normalize katsayıları verir.
+\end{derivationbox}
+
+\subsection{Kontrol edilebilir kanonik biçim}
+
+Tek girişli kontrol edilebilir sistem uygun koordinat dönüşümüyle kanonik biçime getirilebilir. Bu biçimde son satır karakteristik polinom katsayılarını içerir ve geri besleme kazancı doğrudan katsayı farklarından bulunur.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.65cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  calc/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.65cm,minimum height=1.0cm,align=center,fill=green!6,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+  lab/.style={font=\scriptsize\sffamily,align=center}
+]
+\path[use as bounding box] (-0.4,-2.2) rectangle (13.1,2.2);
+\node[box] (model) at (1.35,0.4) {$\matr A,\matr B$\\fiziksel koordinatlar};
+\node[calc] (C) at (4.35,0.4) {$\mathcal C$ ve\\dönüşüm $\matr T$};
+\node[box] (can) at (7.35,0.4) {Kontrol edilebilir\\kanonik biçim};
+\node[calc] (match) at (10.35,0.4) {Polinom katsayılarını\\eşle};
+\node[box] (gain) at (12.0,-1.4) {$\matr K$'yı özgün\\koordinata dönüştür};
+\draw[arrow] (model)--(C);
+\draw[arrow] (C)--(can);
+\draw[arrow] (can)--(match);
+\draw[arrow] (match.south) |- (gain.west);
+\node[lab,text=UYMRed] at (6.7,-1.35) {Kanonik biçim fiziksel anlamı azaltabilir;\\sonuç tekrar özgün durumlara taşınmalıdır};
+\end{tikzpicture}
+
+\caption{Kanonik biçim üzerinden kutup yerleştirme akışı. Yöntem cebiri sadeleştirir; ancak kontrol yasası sonunda fiziksel durum koordinatlarına geri dönmelidir.}
+\label{fig:ch13-canonical-workflow}
+\end{figure}
+
+\section{Ackermann formülü}
+
+Kontrol edilebilirlik matrisi:
+\begin{equation}
+  \mathcal C=\begin{bmatrix}\matr B&\matr A\matr B&\cdots&\matr A^{n-1}\matr B\end{bmatrix}
+\end{equation}
+olsun. Tek girişli, tamamen kontrol edilebilir sistem için Ackermann formülü:
+\begin{equation}
+  \matr K
+  =\vect e_n^{\trans}\mathcal C^{-1}\phi_d(\matr A)
+  \label{eq:ch13-ackermann}
+\end{equation}
+şeklindedir. Burada:
+\begin{equation}
+  \vect e_n^{\trans}=\begin{bmatrix}0&\cdots&0&1\end{bmatrix}
+\end{equation}
+ve:
+\begin{equation}
+  \phi_d(\matr A)
+  =\matr A^n+\alpha_{n-1}\matr A^{n-1}+\cdots+\alpha_1\matr A+\alpha_0\matr I.
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 9mm,
+  stage/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.65cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  math/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.65cm,minimum height=1.0cm,align=center,fill=green!6,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt}
+]
+\path[use as bounding box] (-0.4,-2.7) rectangle (12.7,1.5);
+\node[stage] (poles) at (0,0) {İstenen kutuplar\\$\{p_i\}$};
+\node[math,right=of poles] (poly) {$\phi_d(s)$\\polinomunu kur};
+\node[stage,right=of poly] (matrix) {$\phi_d(\matr A)$\\matrisini hesapla};
+\node[math,right=of matrix] (cont) {$\mathcal C^{-1}$\\ve $\vect e_n^{\trans}$};
+\node[stage,below=of matrix] (gain) {Kazanç\\$\matr K$};
+\node[math,left=of gain] (verify) {$\operatorname{eig}(\matr A-\matr B\matr K)$\\ile doğrula};
+\draw[arrow] (poles)--(poly);
+\draw[arrow] (poly)--(matrix);
+\draw[arrow] (matrix)--(cont);
+\draw[arrow] (cont.south) |- (gain.east);
+\draw[arrow] (gain)--(verify);
+\end{tikzpicture}
+
+\caption{Ackermann yönteminin hesap zinciri. Son özdeğer doğrulaması, işaret ve katsayı hatalarını yakalamak için zorunludur.}
+\label{fig:ch13-ackermann-pipeline}
+\end{figure}
+
+\begin{warningbox}{Ackermann formülü her sayısal problem için iyi yöntem değildir}
+\(\mathcal C^{-1}\) hesabı yüksek mertebeli veya kötü koşullu sistemlerde ciddi sayısal hata üretebilir. Yazılım uygulamalarında doğrudan matris tersi yerine Schur tabanlı pole-placement algoritmaları tercih edilir.
+\end{warningbox}
+
+\section{Koordinat dönüşümünde kazanç nasıl değişir?}
+
+Durum dönüşümü:
+\begin{equation}
+  \vect x=\matr T\vect z
+\end{equation}
+olsun. Dönüştürülmüş sistem:
+\begin{align}
+  \dot{\vect z}&=\matr T^{-1}\matr A\matr T\vect z+\matr T^{-1}\matr B\vect u,\\
+  \matr A_z&=\matr T^{-1}\matr A\matr T,\qquad
+  \matr B_z=\matr T^{-1}\matr B
+\end{align}
+şeklindedir.
+
+Özgün kontrol yasası:
+\begin{equation}
+  \vect u=-\matr K_x\vect x
+\end{equation}
+ise:
+\begin{equation}
+  \vect u=-\matr K_x\matr T\vect z=-\matr K_z\vect z
+\end{equation}
+olduğundan:
+\begin{equation}
+  \matr K_z=\matr K_x\matr T,
+  \qquad
+  \matr K_x=\matr K_z\matr T^{-1}.
+  \label{eq:ch13-gain-transform}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=3.1cm,minimum height=1.05cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.5mm]},line width=0.9pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.5,-2.0) rectangle (12.9,2.5);
+\node[box] (x) at (2.0,0.7) {Fiziksel koordinatlar\\$\vect x,\matr K_x$};
+\node[box] (z) at (10.4,0.7) {Tasarım koordinatları\\$\vect z,\matr K_z$};
+\draw[arrow,UYMGreen] (x.north east) to[bend left=18] node[above,lab] {$\vect x=\matr T\vect z$} (z.north west);
+\draw[arrow,UYMAmber] (z.south west) to[bend left=18] node[below,lab] {$\matr K_x=\matr K_z\matr T^{-1}$} (x.south east);
+\node[lab,font=\bfseries\sffamily] at (6.2,-1.3) {Kapalı çevrim özdeğerleri değişmez;\\kazanç bileşenlerinin sayısal değerleri koordinata bağlıdır};
+\end{tikzpicture}
+
+\caption{Durum koordinatı ve geri besleme kazancının birlikte dönüşmesi. Aynı fiziksel kontrol yasası farklı koordinatlarda farklı sayı dizileriyle temsil edilir.}
+\label{fig:ch13-coordinate-gain-transform}
+\end{figure}
+
+\begin{validitybox}{Kazanç büyüklüğünü koordinattan bağımsız yorumlamayın}
+Bir durum metre, diğeri milimetre ile yazılırsa aynı fiziksel geri besleme için kazanç sayıları bin kat değişebilir. Kazanç normunu karşılaştırmadan önce durum ölçeklerini ve birimlerini açıkça belirtin.
+\end{validitybox}
