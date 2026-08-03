@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.94\textwidth,height=6.3cm,
+  xmin=0,xmax=2.0,ymin=-20,ymax=110,
+  xlabel={Zaman $t$ [s]},ylabel={Kontrol kuvveti $u(t)$},
+  grid=both,
+  major grid style={UYMGray!22},minor grid style={UYMGray!8},
+  tick label style={font=\small},label style={font=\small\sffamily},
+  legend style={at={(0.98,0.96)},anchor=north east,draw=UYMGray!25,fill=white,font=\small}
+]
+\addplot[UYMBlue,line width=1.2pt] table[x=time_s,y=u_moderate,col sep=comma]{simulations/data/ch13_state_feedback_comparison.csv};
+\addlegendentry{Orta hızlı}
+\addplot[UYMGreen!70!black,line width=1.2pt] table[x=time_s,y=u_aggressive,col sep=comma]{simulations/data/ch13_state_feedback_comparison.csv};
+\addlegendentry{Agresif komut}
+\addplot[UYMRed,line width=1.2pt,dashed] table[x=time_s,y=u_aggressive_sat,col sep=comma]{simulations/data/ch13_state_feedback_comparison.csv};
+\addlegendentry{Doygun aktüatör}
+\addplot[UYMRed!70,densely dotted] coordinates {(0,35) (2,35)};
+\addplot[UYMRed!70,densely dotted] coordinates {(0,-35) (2,-35)};
+\node[anchor=west,font=\small\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (axis cs:1.25,38) {$u_{\max}=35$};
+\end{axis}
+\end{tikzpicture}
