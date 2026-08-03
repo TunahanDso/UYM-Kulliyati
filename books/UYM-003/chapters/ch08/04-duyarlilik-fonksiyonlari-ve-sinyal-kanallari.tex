@@ -1,0 +1,111 @@
+\section{Duyarlılık fonksiyonları ve kapalı çevrim kanalları}
+
+Birim negatif geri beslemeli bir sistemde:
+
+\begin{equation}
+  L(s)=C(s)P(s)
+\end{equation}
+
+olsun. İki temel kapalı çevrim fonksiyonu:
+
+\begin{align}
+  S(s)&=\frac{1}{1+L(s)}, \\
+  T(s)&=\frac{L(s)}{1+L(s)}
+\end{align}
+
+şeklinde tanımlanır ve:
+
+\begin{equation}
+  S(s)+T(s)=1
+  \label{eq:ch08-s-plus-t}
+\end{equation}
+
+özdeşliğini sağlar.
+
+\begin{definitionbox}{Duyarlılık ve tamamlayıcı duyarlılık}
+\(S\), çevrim tarafından bastırılan hata ve bozucu kanallarını; \(T\) ise referans takibi ile ölçüm gürültüsünün çıktıya taşınmasını temsil eden temel kapalı çevrim fonksiyonlarıdır. İsimleri, toplamlarının bire eşit olmasından gelir.
+\end{definitionbox}
+
+\begin{figure}[H]
+\centering
+\chEightSensitivityChannels
+\caption{Referans, giriş bozucusu, çıkış bozucusu ve ölçüm gürültüsünün kapalı çevrimde izlediği temel kanallar.}
+\label{fig:ch08-sensitivity-channels}
+\end{figure}
+
+Şekilde giriş bozucusu \(d_i\), çıkış bozucusu \(d_o\) ve ölçüm gürültüsü \(n\) için çıktı:
+
+\begin{equation}
+  y
+  =Tr+PSd_i+Sd_o-Tn
+  \label{eq:ch08-output-channels}
+\end{equation}
+
+şeklindedir.
+
+Kontrol sinyali ise:
+
+\begin{equation}
+  u=CSr-CSd_o-CSn-Sd_i
+  \label{eq:ch08-control-channels}
+\end{equation}
+
+olarak yazılabilir.
+
+\section{Frekans bölgelerine göre iş bölümü}
+
+İyi bir çevrim şekillendirmede tipik amaç:
+
+\begin{itemize}
+  \item düşük frekansta \(|L|\gg1\Rightarrow |S|\ll1\): izleme hatası ve yavaş bozucular bastırılır,
+  \item yüksek frekansta \(|L|\ll1\Rightarrow |T|\ll1\): sensör gürültüsü ve model dışı hızlı dinamikler büyütülmez,
+  \item geçiş bölgesinde yeterli marj ve sınırlı duyarlılık tepesi korunur.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\chEightSandT
+\caption{Örnek çevrimde duyarlılık \(S\) ve tamamlayıcı duyarlılık \(T\) büyüklüklerinin frekansa göre görev paylaşımı.}
+\label{fig:ch08-s-and-t}
+\end{figure}
+
+\begin{intuitionbox}{Aynı frekansta hem \(S\) hem \(T\) çok küçük olamaz}
+\(S+T=1\) özdeşliği, geri beslemenin temel ödünleşimini gösterir. Düşük frekansta \(S\)'yi küçültmek için \(T\) yaklaşık bire yaklaşır; yüksek frekansta \(T\)'yi küçültmek için \(S\) yaklaşık bire yaklaşır.
+\end{intuitionbox}
+
+\section{Model parametrelerine duyarlılık}
+
+Kapalı çevrim aktarım fonksiyonunun bitki modelindeki bağıl değişime duyarlılığı yaklaşık olarak \(S\) ile ölçeklenir. Bitki:
+
+\begin{equation}
+  P_{\Delta}(s)=P(s)\left[1+\delta_P(s)\right]
+\end{equation}
+
+şeklinde değişsin. Küçük değişimler için kapalı çevrimdeki bağıl değişim:
+
+\begin{equation}
+  \frac{\delta T}{T}\approx S\,\frac{\delta P}{P}
+\end{equation}
+
+olarak yorumlanabilir.
+
+Bu nedenle düşük frekansta küçük \(|S|\), yalnızca bozucu bastırma değil, aynı zamanda parametre değişimine karşı düşük duyarlılık sağlar.
+
+\begin{fieldbox}{Ölçüm kanalı ile fiziksel bozucu kanalını ayırın}
+Bir yük kuvveti ile enkoder gürültüsü aynı noktadan sisteme girmez. Yük bozucusu çoğunlukla \(PS\) veya \(S\) kanalıyla, sensör gürültüsü ise \(T\) ve \(CS\) kanallarıyla taşınır. Yanlış giriş noktası kullanmak filtre ve bant genişliği kararını tersine çevirebilir.
+\end{fieldbox}
+
+\section{Kontrol eforu fonksiyonları}
+
+Çıktı iyi görünse bile kontrol sinyali aşırı olabilir. Özellikle:
+
+\begin{align}
+  U_r(s)&=C(s)S(s),\\
+  U_n(s)&=-C(s)S(s)
+\end{align}
+
+kanalları referans ve ölçüm gürültüsünün aktüatöre nasıl taşındığını gösterir. Yüksek frekansta büyük \(|CS|\), akım komutunda gürültü, sürücü ısınması ve doygunluk üretebilir.
+
+\begin{principlebox}{Çıkış kadar kontrol sinyalini de tasarlayın}
+Kontrol tasarımı yalnızca \(S\) ve \(T\) üzerinden değerlendirilmemelidir. \(CS\), \(PS\) ve gerçek aktüatör limitleri birlikte incelenmeden saha güvenliği doğrulanmış sayılmaz.
+\end{principlebox}
