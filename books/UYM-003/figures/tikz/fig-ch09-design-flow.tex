@@ -1,0 +1,27 @@
+\begin{tikzpicture}[
+ stage/.style={draw=UYMBlue,rounded corners=1.4mm,minimum width=3.4cm,minimum height=1.05cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+ verify/.style={draw=UYMGreen,rounded corners=1.4mm,minimum width=3.4cm,minimum height=1.05cm,align=center,fill=green!5,font=\small\sffamily},
+ decision/.style={draw=UYMAmber,rounded corners=1.4mm,minimum width=3.4cm,minimum height=1.05cm,align=center,fill=yellow!7,font=\small\sffamily},
+ arr/.style={-{Latex[length=2.3mm]},line width=0.85pt},
+ fb/.style={-{Latex[length=2.2mm]},dashed,UYMRed,line width=0.8pt},
+ label/.style={font=\scriptsize\sffamily,fill=white,inner sep=1pt,text=UYMRed}
+]
+\path[use as bounding box] (-0.5,-4.5) rectangle (12.4,1.0);
+\node[stage] (req) at (0,0) {Frekans ve zaman\\alanı hedefleri};
+\node[stage] (base) at (4.3,0) {Nominal çevrim\\ve duyarlılıklar};
+\node[decision] (tool) at (8.6,0) {Araç seçimi\\lead / lag / notch};
+\node[stage] (shape) at (8.6,-2.0) {Kutup--sıfır ve\\kazanç yerleşimi};
+\node[verify] (robust) at (4.3,-2.0) {Marj, \(S,T\), gürültü\\ve efor doğrulaması};
+\node[verify] (digital) at (0,-2.0) {Ayrık uygulama,\\SIL / HIL / saha};
+\node[decision] (ref) at (0,-3.7) {Referans için ön filtre\\veya 2-DOF ayarı};
+\draw[arr] (req)--(base);
+\draw[arr] (base)--(tool);
+\draw[arr] (tool)--(shape);
+\draw[arr] (shape)--(robust);
+\draw[arr] (robust)--(digital);
+\draw[arr] (digital)--(ref);
+\draw[fb] (robust.north) |- ++(0,0.65) -| (tool.south);
+\node[label] at (6.45,-0.92) {hedef sağlanmadı};
+\draw[fb] (digital.north) |- ++(0,0.55) -| (base.south);
+\node[label] at (2.15,-0.9) {model / uygulama farkı};
+\end{tikzpicture}
