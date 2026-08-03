@@ -1,0 +1,127 @@
+\section{Bütünleşik örnek: Servo çevrimini şekillendirmek}
+
+Bitki:
+\begin{equation}
+  P(s)=\frac{1}{s(1+s/5)(1+s/50)}
+  \label{eq:ch09-servo-plant}
+\end{equation}
+olsun. Salt kazançla \(K=5{,}139\) seçildiğinde geçiş frekansı yaklaşık:
+\begin{equation}
+  \omega_{c0}\approx\SI{4}{rad\per\second}
+\end{equation}
+ve faz marjı:
+\begin{equation}
+  \mathrm{PM}_0\approx46{,}77^\circ
+\end{equation}
+olur.
+
+Yeni hedefler:
+\begin{itemize}
+  \item geçiş frekansı yaklaşık \(\SI{6}{rad\per\second}\),
+  \item faz marjı en az \(60^\circ\),
+  \item düşük frekans çevrim kazancı beş kat artırılmış,
+  \item \(\SI{80}{rad\per\second}\) civarındaki esnek mod zayıflatılmış,
+  \item referans aşımı bozucu kanalını değiştirmeden azaltılmış.
+\end{itemize}
+
+\subsection{Lead tasarımı}
+
+Bitkinin \(\omega_c=6\) noktasındaki fazı yaklaşık:
+\begin{equation}
+  \angle P(j6)\approx-147{,}04^\circ
+\end{equation}
+olduğundan, \(65^\circ\) civarında tasarım marjı için yaklaşık \(32^\circ\) faz önderlemesi seçilir.
+
+\begin{align}
+  \alpha&=\frac{1+\sin32^\circ}{1-\sin32^\circ}\approx3{,}255,\\
+  \omega_z&=\frac{6}{\sqrt{\alpha}}\approx\SI{3.326}{rad\per\second},\\
+  \omega_p&=6\sqrt{\alpha}\approx\SI{10.824}{rad\per\second}.
+\end{align}
+
+Kazanç normalizasyonu:
+\begin{equation}
+  K_c=\frac{1}{|P(j6)|\sqrt{\alpha}}\approx5{,}232
+\end{equation}
+verir. Böylece:
+\begin{equation}
+  C_{\mathrm{lead}}(s)=5{,}232\frac{1+s/3{,}326}{1+s/10{,}824}.
+  \label{eq:ch09-designed-lead}
+\end{equation}
+
+Lead-only çevrimde:
+\begin{equation}
+  \omega_c\approx\SI{6}{rad\per\second},
+  \qquad \mathrm{PM}\approx64{,}97^\circ
+\end{equation}
+elde edilir.
+
+\subsection{Lag ve notch eklenmesi}
+
+Düşük frekans kazancını beş kat artıran lag:
+\begin{equation}
+  C_{\mathrm{lag}}(s)=5\frac{1+s/0{,}3}{1+s/0{,}06}
+  \label{eq:ch09-designed-lag}
+\end{equation}
+ve esnek modu bastıran notch:
+\begin{equation}
+  C_{\mathrm{notch}}(s)=
+  \frac{s^2+2(0{,}05)(80)s+80^2}
+  {s^2+2(0{,}35)(80)s+80^2}
+  \label{eq:ch09-designed-notch}
+\end{equation}
+seçilsin.
+
+Notch merkezindeki zayıflatma:
+\begin{equation}
+  20\log_{10}\!\left(\frac{0{,}05}{0{,}35}\right)
+  \approx-16{,}90\ \mathrm{dB}
+\end{equation}
+olur.
+
+Tam seri telafi:
+\begin{equation}
+  C(s)=C_{\mathrm{lead}}(s)C_{\mathrm{lag}}(s)C_{\mathrm{notch}}(s)
+\end{equation}
+ile geçiş frekansı yaklaşık korunur; lag ve notch'un geçiş bölgesindeki toplam faz cezası nedeniyle faz marjı yaklaşık:
+\begin{equation}
+  \mathrm{PM}_{\mathrm{full}}\approx60{,}09^\circ
+\end{equation}
+seviyesine gelir.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch09-loop-shaping-bode}
+\caption{Başlangıç çevrimi, lead-only çevrim ve lead--lag--notch ile şekillendirilmiş tam çevrimin Bode karşılaştırması.}
+\label{fig:ch09-loop-shaping-bode}
+\end{figure}
+
+\begin{workedexamplebox}{Tasarım sonuçlarını birlikte yorumlamak}
+\textbf{Lead etkisi:} geçiş frekansı \(4\)'ten \(6\ \mathrm{rad/s}\)'ye çıkar; faz marjı yaklaşık \(65^\circ\)'ye yükselir.
+
+\textbf{Lag etkisi:} düşük frekans çevrim kazancı beş kat artar. Buna karşılık geçiş frekansında yaklaşık \(-2{,}29^\circ\) faz cezası ve yavaş bir iç mod oluşur.
+
+\textbf{Notch etkisi:} \(80\ \mathrm{rad/s}\) civarında yaklaşık \(16{,}9\) dB zayıflatma sağlar; geçiş frekansında yaklaşık \(-2{,}59^\circ\) faz etkisi bırakır.
+
+\textbf{Sonuç:} tasarım hedefleri ayrı ağlar tarafından paylaşılır. Lead geçiş bölgesini, lag düşük frekansı, notch ise dar rezonans bölgesini şekillendirir.
+\end{workedexamplebox}
+
+\subsection{Zaman alanı doğrulaması ve ön filtre}
+
+Başlangıç çevriminde basamak aşımı yaklaşık \(21{,}3\%\), \(2\%\) yerleşme süresi yaklaşık \(\SI{1.68}{\second}\)'dir. Lead telafisiyle aşım yaklaşık \(2{,}37\%\)'ye, yerleşme süresi yaklaşık \(\SI{0.96}{\second}\)'ye iner.
+
+Aynı lead geri besleme çevrimine:
+\begin{equation}
+  F(s)=\frac{8}{s+8}
+\end{equation}
+ön filtresi eklendiğinde referans aşımı pratik olarak kaldırılır; bozucu aktarımı ise değişmez.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch09-step-comparison}
+\caption{Başlangıç, lead ve lead + ön filtre referans cevapları. Ön filtre aynı geri besleme çevriminde referans komutunu yumuşatır.}
+\label{fig:ch09-step-comparison}
+\end{figure}
+
+\begin{uymbox}
+Seri telafi ile ön filtre aynı sırada tasarlanmamalıdır. Önce geri besleme çevrimi kararlılık, robustluk ve bozucu hedefleri için kurulur. Sonra referans yolu, sistemi gereksiz yere zorlamayacak biçimde şekillendirilir.
+\end{uymbox}
