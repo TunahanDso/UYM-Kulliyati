@@ -1,0 +1,113 @@
+\section{Kalman ayrışımı: dört yapısal bölge}
+
+Durum uzayı uygun bir benzerlik dönüşümüyle dört altuzaya ayrılabilir:
+
+\begin{enumerate}
+  \item kontrol edilebilir ve gözlenebilir,
+  \item kontrol edilebilir fakat gözlenemez,
+  \item kontrol edilemez fakat gözlenebilir,
+  \item ne kontrol edilebilir ne gözlenebilir.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cell/.style={draw=UYMGray!70,minimum width=5.3cm,minimum height=2.0cm,align=center,font=\small\sffamily,rounded corners=1mm},
+  arrow/.style={-{Latex[length=2.5mm]},line width=0.9pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-1.2,-0.7) rectangle (12.8,5.7);
+\node[cell,fill=green!8] (co) at (3.0,3.8) {Kontrol edilebilir\\ve gözlenebilir\\\textbf{minimal çekirdek}};
+\node[cell,fill=yellow!8] (cno) at (8.8,3.8) {Kontrol edilebilir\\gözlenemez\\giriş etkiler, sensör görmez};
+\node[cell,fill=blue!6] (nco) at (3.0,1.3) {Kontrol edilemez\\gözlenebilir\\sensör görür, giriş etkileyemez};
+\node[cell,fill=red!5] (ncno) at (8.8,1.3) {Kontrol edilemez\\ve gözlenemez\\tamamen gizli iç dinamik};
+\draw[arrow,UYMBlue] (-0.6,2.55)--(0.2,2.55) node[left,lab] {giriş\\$u$};
+\draw[arrow,UYMGreen] (11.6,2.55)--(12.4,2.55) node[right,lab] {çıkış\\$y$};
+\draw[decorate,decoration={brace,amplitude=5pt},UYMBlue] (0.2,5.1)--(11.6,5.1)
+ node[midway,above=6pt,lab]{uygun koordinat dönüşümüyle yapısal bloklar};
+\end{tikzpicture}
+
+\caption{Kalman ayrışımının dört bölgesi. Giriş--çıkış aktarımına yalnız kontrol edilebilir ve gözlenebilir altuzay doğrudan katkı verir; diğer bölgeler iç dinamikte var olmaya devam edebilir.}
+\label{fig:ch12-kalman-decomposition}
+\end{figure}
+
+Bu dönüşüm fiziksel sistemi değiştirmez; yalnız koordinatları, yapısal özellikler bloklar hâlinde görülecek biçimde düzenler.
+
+\subsection{Minimal gerçekleme}
+
+Bir aktarım matrisini gerçekleştiren durum uzayı modeli, daha düşük boyutlu eşdeğer bir gerçekleme yoksa minimaldir.
+
+\begin{definitionbox}{Minimal gerçekleme}
+Bir doğrusal zamanla değişmeyen gerçekleme, ancak ve ancak tamamen kontrol edilebilir ve tamamen gözlenebilir ise minimaldir.
+\end{definitionbox}
+
+Minimal gerçekleme mertebesi, giriş--çıkış davranışının gerçek dinamik derecesidir. Kontrol edilemeyen veya gözlenemeyen durumlar aktarım fonksiyonunun McMillan derecesine katkı vermez.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.4cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  hidden/.style={draw=UYMRed,rounded corners=1.2mm,minimum width=2.4cm,minimum height=1.0cm,align=center,fill=red!4,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  invis/.style={line width=0.8pt,dashed,UYMRed},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.4,-0.6) rectangle (12.9,5.6);
+\node[lab,font=\bfseries\sffamily] at (6.2,5.15) {Minimal olmayan gerçekleme};
+\node[box] (u) at (0.9,3.7) {$u$};
+\node[box] (m1) at (4.0,3.7) {görünen mod\\$\lambda=-1$};
+\node[hidden] (m2) at (7.0,4.55) {gizli mod\\$\lambda=-2$};
+\node[hidden] (m3) at (7.0,2.85) {gizli mod\\$\lambda=+3$};
+\node[box] (y) at (11.5,3.7) {$y$};
+\draw[arrow] (u)--(m1);
+\draw[arrow] (m1)--(y);
+\draw[invis] (u.east) .. controls (3.0,5.0) and (5.0,5.0) .. (m2.west);
+\draw[invis] (m2.east) .. controls (9.2,5.0) and (9.5,4.4) .. (y.north);
+\draw[invis] (m3.east) .. controls (9.2,2.5) and (9.5,3.0) .. (y.south);
+\node[lab,text=UYMRed] at (8.9,1.95) {giriş--çıkış yolunda gizli};
+
+\draw[UYMGray!50] (0.3,1.55)--(12.2,1.55);
+\node[lab,font=\bfseries\sffamily] at (6.2,1.2) {Minimal gerçekleme};
+\node[box] (u2) at (2.0,0.35) {$u$};
+\node[box] (min) at (6.2,0.35) {$\dot x_m=-x_m+u$};
+\node[box] (y2) at (10.4,0.35) {$y=x_m$};
+\draw[arrow] (u2)--(min);
+\draw[arrow] (min)--(y2);
+\end{tikzpicture}
+
+\caption{Aynı giriş--çıkış aktarımını üreten iki gerçekleme. Üstteki model gizli iç modlar taşırken alttaki minimal model yalnız girişten uyarılan ve çıkışta görünen modu içerir. Gizli mod kararsızsa giriş--çıkış cevabı sakin görünse bile iç durum büyüyebilir.}
+\label{fig:ch12-hidden-modes}
+\end{figure}
+
+\subsection{Kutup--sıfır iptali ve iç kararlılık}
+
+Transfer fonksiyonunda:
+\begin{equation}
+  G(s)=\frac{s-a}{(s-a)(s+b)}=\frac{1}{s+b}
+\end{equation}
+gibi bir sadeleşme görülebilir. Fakat \(s=a\) modu gerçek durum modelinde bulunuyorsa ve yalnızca giriş--çıkış yolunda iptal olmuşsa, özellikle \(a>0\) durumunda iç kararsızlık riski vardır.
+
+\begin{wrongmodelbox}{İptal edilen kutup fiziksel olarak yok olmuştur}
+Cebirsel sadeleşme bir iç modu fiziksel sistemden silmez. Model belirsizliği, kuantalama veya bağlantı farklılığı mükemmel iptali bozabilir. Sağ yarı düzlemde veya çok az sönümlü modların iptaline güvenmek güvenli tasarım değildir.
+\end{wrongmodelbox}
+
+\subsection{Stabilizable ve detectable minimal olmayan modeller}
+
+Bir model minimal olmayabilir; fakat kontrol edilemeyen ve gözlenemeyen modların tamamı kararlıysa yine kontrol ve gözleyici tasarımı yapılabilir. Burada temel ayrım şudur:
+
+\begin{table}[H]
+\centering
+\caption{Tam yapısal şartlarla zayıflatılmış tasarım şartlarının karşılaştırılması.}
+\label{tab:ch12-structural-conditions}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm} X X}
+\toprule
+Kavram & İstenen şart & Tasarımdaki anlamı \\
+\midrule
+Kontrol edilebilirlik & Bütün modlar girişten erişilebilir & İstenen bütün kutuplar taşınabilir \\
+Stabilizability & Kararsız modlar erişilebilir & Kapalı çevrim kararlı yapılabilir \\
+Gözlenebilirlik & Bütün modlar çıkışta görünür & Bütün durumlar yeniden kurulabilir \\
+Detectability & Kararsız modlar görünür & Gözleyici hatası kararlı yapılabilir \\
+Minimal gerçekleme & Kontrol edilebilir ve gözlenebilir & Gereksiz iç durum yoktur \\
+\bottomrule
+\end{tabularx}
+\end{table}
