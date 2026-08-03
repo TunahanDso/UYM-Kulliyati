@@ -1,0 +1,20 @@
+\begin{tikzpicture}
+\begin{axis}[
+ width=0.93\textwidth,height=6.6cm,
+ xmin=0,xmax=3.2,ymin=0,ymax=1.28,
+ xlabel={Zaman [s]},ylabel={Normalize konum},
+ grid=both,major grid style={UYMGray!22},minor grid style={UYMGray!10},
+ tick label style={font=\small},label style={font=\small\sffamily},
+ legend style={at={(0.98,0.96)},anchor=north east,draw=UYMGray!25,fill=white,font=\small}
+]
+\addplot[UYMRed,line width=1.05pt] table[x=time,y=original,col sep=comma] {simulations/data/ch09_step_data.csv};
+\addlegendentry{Başlangıç}
+\addplot[UYMBlue,line width=1.2pt] table[x=time,y=lead,col sep=comma] {simulations/data/ch09_step_data.csv};
+\addlegendentry{Lead}
+\addplot[UYMGreen!70!black,line width=1.2pt] table[x=time,y=prefiltered,col sep=comma] {simulations/data/ch09_step_data.csv};
+\addlegendentry{Lead + ön filtre}
+\addplot[dashed,UYMGray] coordinates {(0,1) (3.2,1)};
+\node[anchor=west,font=\small\sffamily,fill=white,inner sep=1pt,text=UYMRed] at (axis cs:0.9,1.21) {yaklaşık \(21\%\) aşım};
+\node[anchor=west,font=\small\sffamily,fill=white,inner sep=1pt,text=UYMGreen!60!black] at (axis cs:1.45,0.93) {ön filtre: aşım yok};
+\end{axis}
+\end{tikzpicture}
