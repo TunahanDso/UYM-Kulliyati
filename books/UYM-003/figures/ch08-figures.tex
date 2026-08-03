@@ -1,0 +1,218 @@
+% UYM-003 Chapter 8 figure library.
+% Every command expands to one self-contained TikZ/PGFPlots figure.
+
+\newcommand{\chEightNyquistMapping}{%
+\begin{tikzpicture}[font=\small\sffamily,>=Latex]
+\path[use as bounding box] (-0.3,-3.1) rectangle (14.1,3.4);
+\begin{scope}[shift={(0,0)}]
+  \draw[->,UYMGray] (-2.8,0)--(2.8,0) node[right] {$\Re\{s\}$};
+  \draw[->,UYMGray] (0,-2.5)--(0,2.6) node[above] {$\Im\{s\}$};
+  \draw[UYMBlue,line width=1.1pt,->] (0,2.15) arc[start angle=90,end angle=-90,radius=2.15];
+  \draw[UYMBlue,line width=1.1pt,->] (0,-2.15)--(0,2.15);
+  \node[font=\bfseries\sffamily,UYMBlue] at (0,3.05) {$s$-düzlemi Nyquist konturu};
+  \node[align=center,text=UYMGray] at (1.45,1.25) {sağ yarı\\düzlem};
+  \node[text=UYMBlue] at (-0.5,1.55) {$j\omega$};
+  \node[text=UYMBlue] at (1.95,-1.7) {$R\to\infty$};
+\end{scope}
+\draw[->,line width=1.2pt,UYMAmber] (3.25,0)--(5.1,0) node[midway,above,font=\bfseries] {$L(s)$};
+\begin{scope}[shift={(8.5,0)}]
+  \draw[->,UYMGray] (-2.8,0)--(3.0,0) node[right] {$\Re\{L\}$};
+  \draw[->,UYMGray] (0,-2.5)--(0,2.6) node[above] {$\Im\{L\}$};
+  \draw[UYMGreen,line width=1.2pt,->] plot[smooth,tension=0.7] coordinates {(-0.15,0.15) (-0.45,-0.5) (-1.55,-1.35) (-2.25,-0.25) (-1.45,0.95) (-0.35,0.55) (-0.15,0.15)};
+  \fill[UYMRed] (-1,0) circle (2.2pt);
+  \node[below,UYMRed,font=\bfseries] at (-1,0) {$-1$};
+  \node[font=\bfseries\sffamily,UYMGreen] at (0,3.05) {$L$-düzlemi görüntüsü};
+  \node[align=center,text=UYMGray] at (1.4,-1.7) {çevreleme\\kararlılığı belirler};
+\end{scope}
+\end{tikzpicture}
+}
+
+\newcommand{\chEightEncirclementCases}{%
+\begin{tikzpicture}[font=\small\sffamily,>=Latex]
+\path[use as bounding box] (-0.4,-2.9) rectangle (14.2,3.0);
+\foreach \x/\title/\dir/\N in {0/{Çevreleme yok}/0/0,4.8/{Saat yönü}/-1/1,9.6/{Ters saat yönü}/1/{-1}}{
+  \begin{scope}[shift={(\x,0)}]
+    \draw[->,UYMGray] (-1.9,0)--(1.9,0);
+    \draw[->,UYMGray] (0,-1.8)--(0,1.8);
+    \fill[UYMRed] (-0.75,0) circle (2pt);
+    \node[below,UYMRed] at (-0.75,0) {$-1$};
+    \node[font=\bfseries] at (0,2.4) {\title};
+    \ifnum\dir=0
+      \draw[UYMBlue,line width=1.1pt,->] plot[smooth] coordinates {(-1.55,-1.1) (-0.15,-1.35) (1.2,-0.7) (1.45,0.45) (0.45,1.2)};
+    \else
+      \ifnum\dir=-1
+        \draw[UYMBlue,line width=1.1pt,->] (0.25,0) arc[start angle=0,end angle=-300,radius=1.0];
+      \else
+        \draw[UYMGreen,line width=1.1pt,->] (0.25,0) arc[start angle=0,end angle=300,radius=1.0];
+      \fi
+    \fi
+    \node[draw=UYMGray!60,rounded corners=1mm,fill=white,inner sep=2mm] at (0,-2.25) {$N=\N$};
+  \end{scope}
+}
+\end{tikzpicture}
+}
+
+\newcommand{\chEightIndentedContour}{%
+\begin{tikzpicture}[font=\small\sffamily,>=Latex]
+\path[use as bounding box] (-4.2,-3.0) rectangle (8.7,3.0);
+\draw[->,UYMGray] (-3.8,0)--(3.8,0) node[right] {$\Re\{s\}$};
+\draw[->,UYMGray] (0,-2.5)--(0,2.6) node[above] {$\Im\{s\}$};
+\draw[UYMBlue,line width=1.1pt,->] (0,2.2) arc[start angle=90,end angle=-90,radius=2.2];
+\draw[UYMBlue,line width=1.1pt,->] (0,-2.2)--(0,-0.45);
+\draw[UYMBlue,line width=1.1pt,->] (0,-0.45) arc[start angle=-90,end angle=90,radius=0.45];
+\draw[UYMBlue,line width=1.1pt,->] (0,0.45)--(0,2.2);
+\fill[UYMRed] (0,0) circle (2.2pt);
+\node[below left,UYMRed] at (0,0) {eksen kutbu};
+\node[UYMBlue,align=center] at (1.25,0.8) {küçük oyuk\\$\varepsilon\to0$};
+\draw[->,UYMBlue] (1.05,0.55)--(0.38,0.25);
+\node[UYMBlue] at (2.4,-1.8) {$R\to\infty$};
+\node[draw=UYMGray!60,rounded corners=1.5mm,fill=white,text width=5.0cm,align=left,inner sep=3mm] at (6.0,0) {\textbf{Kontur kuralı}\\[1mm]Kontur hiçbir açık çevrim kutbunun üzerinden geçmez. Oyuk parçasının $L(s)$ altındaki görüntüsü tam Nyquist eğrisine eklenir.};
+\end{tikzpicture}
+}
+
+\newcommand{\chEightMarginGeometry}{%
+\begin{tikzpicture}[font=\small\sffamily,>=Latex]
+\path[use as bounding box] (-4.7,-3.7) rectangle (6.4,3.4);
+\draw[->,UYMGray] (-4.2,0)--(4.6,0) node[right] {$\Re\{L\}$};
+\draw[->,UYMGray] (0,-3.2)--(0,3.0) node[above] {$\Im\{L\}$};
+\draw[UYMGray!55,dashed] (0,0) circle (2.25);
+\node[text=UYMGray] at (1.7,1.75) {$|L|=1$};
+\draw[UYMBlue,line width=1.25pt,->] plot[smooth,tension=0.75] coordinates {(3.7,-0.15) (2.6,-0.55) (1.4,-1.45) (-1.55,-1.6) (-2.75,-0.55) (-1.45,0.45) (-0.38,0.0) (-0.05,0.05)};
+\fill[UYMRed] (-2.25,0) circle (2.2pt);
+\node[above,UYMRed,font=\bfseries] at (-2.25,0) {$-1$};
+\fill[UYMAmber] (-1.55,-1.6) circle (2.1pt);
+\node[below left,UYMAmber] at (-1.55,-1.6) {$|L|=1$};
+\fill[UYMGreen] (-0.38,0) circle (2.1pt);
+\node[below,UYMGreen] at (-0.38,0) {$\angle L=-180^\circ$};
+\draw[UYMAmber,line width=1pt,->] (-2.25,0) arc[start angle=180,end angle=226,radius=2.25];
+\node[UYMAmber,font=\bfseries] at (-2.6,-1.05) {$\mathrm{PM}$};
+\draw[<->,UYMGreen,line width=1pt] (-2.25,0.45)--(-0.38,0.45);
+\node[above,UYMGreen,align=center] at (-1.32,0.45) {kazanç artış payı\\$\mathrm{GM}=1/|L(j\omega_\pi)|$};
+\coordinate (near) at (-1.58,-0.54);
+\fill[UYMBlue] (near) circle (1.7pt);
+\draw[<->,UYMRed,line width=1pt] (-2.25,0)--(near);
+\node[draw=UYMRed!60,rounded corners=1mm,fill=white,text=UYMRed,inner sep=1.5mm] at (0.7,-2.55) {$d_{\min}=\min |1+L|=1/M_s$};
+\draw[->,UYMRed] (-0.25,-2.25)--(-1.45,-0.7);
+\node[draw=UYMGray!55,rounded corners=1mm,fill=white,text width=3.7cm,align=left,inner sep=2.5mm] at (4.1,1.7) {Marjlar tek bir geçişi; $d_{\min}$ ise eğrinin kritik noktaya en yakın yaklaşımını gösterir.};
+\end{tikzpicture}
+}
+
+\newcommand{\chEightSensitivityChannels}{%
+\begin{tikzpicture}[font=\small\sffamily,block/.style={draw=UYMBlue,rounded corners=1mm,minimum width=2.0cm,minimum height=0.95cm,fill=UYMLightBlue,align=center},sum/.style={draw=UYMGray,circle,minimum size=7mm,inner sep=0pt,fill=white},signal/.style={-{Latex[length=2.2mm]},line width=0.85pt},disturb/.style={-{Latex[length=2.2mm]},line width=0.85pt,UYMRed},note/.style={draw=UYMGray!55,rounded corners=1mm,fill=white,align=center,inner sep=2mm}]
+\path[use as bounding box] (-1.2,-3.4) rectangle (14.0,3.2);
+\node[sum] (s1) at (1.2,0) {$\Sigma$};
+\node[block] (C) at (3.5,0) {Kontrolcü\\$C(s)$};
+\node[sum] (s2) at (5.7,0) {$\Sigma$};
+\node[block] (P) at (8.0,0) {Bitki\\$P(s)$};
+\node[sum] (s3) at (10.2,0) {$\Sigma$};
+\node[sum] (s4) at (10.2,-2.0) {$\Sigma$};
+\draw[signal] (-0.8,0)--(s1.west) node[midway,above] {$r$};
+\draw[signal] (s1.east)--(C.west) node[midway,above] {$e$};
+\draw[signal] (C.east)--(s2.west) node[midway,above] {$u$};
+\draw[signal] (s2.east)--(P.west);
+\draw[signal] (P.east)--(s3.west);
+\draw[signal] (s3.east)--(12.6,0) node[right] {$y$};
+\draw[disturb] (5.7,2.1)--(s2.north) node[midway,right] {$d_i$};
+\draw[disturb] (10.2,2.1)--(s3.north) node[midway,right] {$d_o$};
+\draw[signal] (10.2,0)--(s4.north);
+\draw[disturb] (12.6,-2.0)--(s4.east) node[midway,above] {$n$};
+\draw[signal] (s4.west)-|(1.2,-0.5)--(s1.south);
+\node at (0.82,-0.38) {$-$};
+\node at (0.82,0.36) {$+$};
+\node at (5.4,0.35) {$+$};
+\node at (9.9,0.35) {$+$};
+\node at (9.9,-1.65) {$+$};
+\node at (10.55,-1.65) {$+$};
+\node[note,text width=2.4cm] at (1.5,-2.55) {$r\to y:\;T$};
+\node[note,text width=2.4cm] at (4.3,-2.55) {$d_i\to y:\;PS$};
+\node[note,text width=2.4cm] at (7.1,-2.55) {$d_o\to y:\;S$};
+\node[note,text width=2.4cm] at (9.9,-2.95) {$n\to y:\;-T$};
+\end{tikzpicture}
+}
+
+\newcommand{\chEightSandT}{%
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.94\textwidth,height=6.7cm,xmin=0.08,xmax=100,ymin=-45,ymax=18,xlabel={Açısal frekans, $\omega$ [rad/s]},ylabel={Büyüklük [dB]},grid=both,major grid style={UYMGray!25},minor grid style={UYMGray!10},legend style={at={(0.03,0.04)},anchor=south west,draw=UYMGray!25,fill=white,font=\small},tick label style={font=\small},label style={font=\small\sffamily}]
+\addplot[UYMBlue,line width=1.2pt] table[x=omega,y=S_K30_dB,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$|S|$}
+\addplot[UYMGreen,line width=1.2pt] table[x=omega,y=T_K30_dB,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$|T|$}
+\addplot[dashed,UYMGray] coordinates {(0.08,0) (100,0)};
+\node[font=\small\sffamily,align=center,fill=white,inner sep=1pt] at (axis cs:0.23,-22) {düşük frekans:\\$S$ küçük, $T\approx1$};
+\node[font=\small\sffamily,align=center,fill=white,inner sep=1pt] at (axis cs:25,-16) {yüksek frekans:\\$T$ küçük, $S\approx1$};
+\end{semilogxaxis}
+\end{tikzpicture}
+}
+
+\newcommand{\chEightWaterbed}{%
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.94\textwidth,height=6.8cm,xmin=0.08,xmax=30,ymin=-35,ymax=26,xlabel={Açısal frekans, $\omega$ [rad/s]},ylabel={$|S(j\omega)|$ [dB]},grid=both,major grid style={UYMGray!25},minor grid style={UYMGray!10},legend style={at={(0.03,0.96)},anchor=north west,draw=UYMGray!25,fill=white,font=\small},tick label style={font=\small},label style={font=\small\sffamily}]
+\addplot[UYMGreen,line width=1.05pt] table[x=omega,y=S_K10_dB,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$K=10$}
+\addplot[UYMBlue,line width=1.1pt] table[x=omega,y=S_K30_dB,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$K=30$}
+\addplot[UYMRed,line width=1.1pt] table[x=omega,y=S_K60_dB,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$K=60$}
+\addplot[dashed,UYMGray] coordinates {(0.08,0) (30,0)};
+\node[font=\small\sffamily,align=center,fill=white,inner sep=1pt] at (axis cs:0.22,-25) {kazanç arttıkça\\düşük frekans hatası azalır};
+\node[font=\small\sffamily,align=center,fill=white,inner sep=1pt,text=UYMRed] at (axis cs:6.5,15) {fakat $M_s$ tepesi büyür};
+\end{semilogxaxis}
+\end{tikzpicture}
+}
+
+\newcommand{\chEightUncertaintyLoop}{%
+\begin{tikzpicture}[font=\small\sffamily,block/.style={draw=UYMBlue,rounded corners=1mm,minimum width=2.0cm,minimum height=0.95cm,fill=UYMLightBlue,align=center},uncertainty/.style={draw=UYMRed,rounded corners=1mm,minimum width=1.8cm,minimum height=0.9cm,fill=red!4,align=center},sum/.style={draw=UYMGray,circle,minimum size=7mm,inner sep=0pt,fill=white},sig/.style={-{Latex[length=2.3mm]},line width=0.85pt},usig/.style={-{Latex[length=2.3mm]},line width=0.85pt,UYMRed},note/.style={draw=UYMGray!55,rounded corners=1mm,fill=white,align=center,inner sep=2mm}]
+\path[use as bounding box] (-0.8,-3.0) rectangle (14.1,3.65);
+\node[sum] (s1) at (1.0,0) {$\Sigma$};
+\node[block] (C) at (3.2,0) {$C(s)$};
+\node[sum] (s2) at (5.25,0) {$\Sigma$};
+\node[block] (P) at (7.5,0) {Nominal bitki\\$P(s)$};
+\node[sum] (s3) at (9.8,0) {$\Sigma$};
+\draw[sig] (-0.6,0)--(s1.west) node[midway,above] {$r$};
+\draw[sig] (s1.east)--(C.west);
+\draw[sig] (C.east)--(s2.west);
+\draw[sig] (s2.east)--(P.west);
+\draw[sig] (P.east)--(s3.west);
+\draw[sig] (s3.east)--(12.2,0) node[right] {$y$};
+\draw[sig] (9.8,0)--(9.8,-1.8)-|(1.0,-0.45)--(s1.south);
+\node at (0.62,-0.35) {$-$};
+\node[block,minimum width=1.9cm] (W) at (7.2,2.35) {$W_\Delta(s)$};
+\node[uncertainty] (D) at (10.1,2.35) {$\Delta(s)$\\$\|\Delta\|_\infty\le1$};
+\draw[usig] (P.east) |- (W.west);
+\draw[usig] (W.east)--(D.west);
+\draw[usig] (D.south)--(s3.north);
+\node[text=UYMRed] at (8.65,3.15) {model hatası çevrimi};
+\node[note,text width=4.7cm] at (6.2,-2.35) {Belirsizlik çevrimi $T$ üzerinden kapanır.\\Robust kararlılık için $\|W_\Delta T\|_\infty<1$.};
+\end{tikzpicture}
+}
+
+\newcommand{\chEightUncertaintyWeight}{%
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.94\textwidth,height=6.7cm,xmin=0.08,xmax=200,ymin=-55,ymax=28,xlabel={Açısal frekans, $\omega$ [rad/s]},ylabel={Büyüklük [dB]},grid=both,major grid style={UYMGray!25},minor grid style={UYMGray!10},legend style={at={(0.03,0.96)},anchor=north west,draw=UYMGray!25,fill=white,font=\small},tick label style={font=\small},label style={font=\small\sffamily}]
+\addplot[UYMBlue,line width=1.15pt] table[x=omega,y=T_K30_dB,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$|T|$}
+\addplot[UYMRed,line width=1.15pt,dashed] table[x=omega,y=invW_dB,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$1/|W_\Delta|$ sınırı}
+\node[font=\small\sffamily,align=center,fill=white,inner sep=1pt] at (axis cs:0.35,17) {model iyi:\\izin verilen $T$ büyük};
+\node[font=\small\sffamily,align=center,fill=white,inner sep=1pt,text=UYMRed] at (axis cs:55,-7) {belirsizlik büyür:\\$T$ daha küçük olmalı};
+\end{semilogxaxis}
+\end{tikzpicture}
+}
+
+\newcommand{\chEightExampleNyquist}{%
+\begin{tikzpicture}
+\begin{axis}[width=0.90\textwidth,height=8.0cm,xmin=-4,xmax=4,ymin=-4,ymax=4,axis lines=middle,axis equal image,xlabel={$\Re\{L\}$},ylabel={$\Im\{L\}$},xlabel style={at={(axis description cs:0.98,0.49)},anchor=north east},ylabel style={at={(axis description cs:0.51,0.98)},anchor=north west},grid=both,major grid style={UYMGray!25},minor grid style={UYMGray!10},legend style={at={(0.98,0.98)},anchor=north east,draw=UYMGray!25,fill=white,font=\small},tick label style={font=\small},label style={font=\small\sffamily},unbounded coords=jump]
+\addplot[UYMGreen,line width=1.1pt] table[x=re_K30,y=im_K30,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$K=30$}
+\addplot[UYMGreen,line width=1.1pt] table[x=re_K30,y expr=-\thisrow{im_K30},col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addplot[UYMAmber,line width=1.15pt] table[x=re_K90,y=im_K90,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$K=90$}
+\addplot[UYMAmber,line width=1.15pt] table[x=re_K90,y expr=-\thisrow{im_K90},col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addplot[UYMRed,line width=1.15pt] table[x=re_K130,y=im_K130,col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addlegendentry{$K=130$}
+\addplot[UYMRed,line width=1.15pt] table[x=re_K130,y expr=-\thisrow{im_K130},col sep=comma] {simulations/data/ch08_frequency_data.csv};
+\addplot[only marks,mark=*,mark size=2.2pt,UYMRed] coordinates {(-1,0)};
+\node[anchor=south east,font=\small\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (axis cs:-1,0) {kritik nokta $-1$};
+\end{axis}
+\end{tikzpicture}
+}
