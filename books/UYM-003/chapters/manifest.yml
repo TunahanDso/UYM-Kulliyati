@@ -44,7 +44,7 @@ chapters:
   - number: 11
     title: "Kontrol İçin Durum Uzayı ve Sistem Yapısı"
     part: 3
-    status: planned
+    status: done
   - number: 12
     title: "Kontrol Edilebilirlik, Gözlenebilirlik ve Minimal Gerçekleme"
     part: 3

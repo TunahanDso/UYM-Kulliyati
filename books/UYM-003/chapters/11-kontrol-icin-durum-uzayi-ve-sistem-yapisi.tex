@@ -1,0 +1,163 @@
+\chapter{Kontrol Ä°Ã§in Durum UzayÄ± ve Sistem YapÄ±sÄ±}
+\label{chap:kontrol-icin-durum-uzayi-ve-sistem-yapisi}
+
+\begin{chaptergoalbox}
+Bu bÃ¶lÃ¼mÃ¼n sonunda okuyucu:
+\begin{itemize}
+  \item durum kavramÄ±nÄ± bir sistemin geleceÄŸini belirleyen en kÃ¼Ã§Ã¼k iÃ§ bellek olarak yorumlayabilecek,
+  \item durum, giriÅŸ, Ã§Ä±kÄ±ÅŸ ve doÄŸrudan geÃ§iÅŸ matrislerini fiziksel anlamlarÄ±yla ayÄ±rabilecek,
+  \item fiziksel sistemden uygun durum deÄŸiÅŸkenlerini seÃ§ebilecek,
+  \item durum geÃ§iÅŸ matrisiyle sÄ±fÄ±r-giriÅŸ ve sÄ±fÄ±r-durum cevaplarÄ±nÄ± kurabilecek,
+  \item denge noktasÄ± Ã§evresindeki doÄŸrusal durum modelini okuyabilecek,
+  \item koordinat dÃ¶nÃ¼ÅŸÃ¼mÃ¼nÃ¼n fiziksel sistemi deÄŸil yalnÄ±zca temsil dilini deÄŸiÅŸtirdiÄŸini aÃ§Ä±klayabilecek,
+  \item durum uzayÄ± modeli ile aktarÄ±m fonksiyonu arasÄ±ndaki iliÅŸkiyi tÃ¼retebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Neden yeni bir sistem dili gerekir?}
+
+Klasik kontrol tasarÄ±mÄ±, giriÅŸ ile Ã§Ä±kÄ±ÅŸ arasÄ±ndaki iliÅŸkiyi aktarÄ±m fonksiyonu ve frekans cevabÄ± Ã¼zerinden son derece gÃ¼Ã§lÃ¼ biÃ§imde inceler. Fakat gerÃ§ek mekatronik sistemlerde tasarÄ±mcÄ± Ã§oÄŸu zaman yalnÄ±zca bir giriÅŸ ve bir Ã§Ä±kÄ±ÅŸla yetinemez. Motor akÄ±mÄ±, rotor hÄ±zÄ±, yÃ¼k konumu, esnek kaplin burulmasÄ±, sÄ±caklÄ±k ve bias gibi iÃ§ bÃ¼yÃ¼klÃ¼kler aynÄ± anda Ã¶nem taÅŸÄ±r.
+
+Durum uzayÄ± yaklaÅŸÄ±mÄ± ÅŸu soruyu merkeze alÄ±r:
+
+\begin{center}
+\emph{Sistemin gelecekteki davranÄ±ÅŸÄ±nÄ± hesaplamak iÃ§in ÅŸu anda hangi iÃ§ bilgileri bilmem gerekir?}
+\end{center}
+
+\begin{definitionbox}{Durum}
+Bir sistemin durumu, giriÅŸin gelecekteki deÄŸerleri bilindiÄŸinde sistemin gelecekteki davranÄ±ÅŸÄ±nÄ± tekil olarak belirlemeye yeterli en kÃ¼Ã§Ã¼k iÃ§ deÄŸiÅŸken kÃ¼mesidir.
+\end{definitionbox}
+
+Bu tanÄ±mda iki vurgu Ã¶nemlidir:
+\begin{enumerate}
+  \item Durum yalnÄ±zca Ã¶lÃ§Ã¼len Ã§Ä±kÄ±ÅŸ deÄŸildir.
+  \item Durum geÃ§miÅŸin tamamÄ± deÄŸil, geÃ§miÅŸin geleceÄŸe etkisini taÅŸÄ±yan sÄ±kÄ±ÅŸtÄ±rÄ±lmÄ±ÅŸ bellektir.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=UYMBlue,rounded corners=1.5mm,minimum width=3.1cm,minimum height=1.2cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  future/.style={draw=UYMGreen,rounded corners=1.5mm,minimum width=3.1cm,minimum height=1.2cm,align=center,fill=green!6,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.5mm]},line width=0.9pt},
+  note/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.4,-2.9) rectangle (12.8,2.0);
+\node[box] (same) at (1.7,0.5) {AynÄ± Ã¶lÃ§Ã¼len Ã§Ä±kÄ±ÅŸ\\\(y(t_0)=q_0\)};
+\node[box] (s1) at (5.4,1.1) {Ä°Ã§ durum A\\\(q=q_0,\;\dot q>0\)};
+\node[box] (s2) at (5.4,-1.2) {Ä°Ã§ durum B\\\(q=q_0,\;\dot q<0\)};
+\node[future] (f1) at (10.1,1.1) {Gelecek A\\konum artar};
+\node[future] (f2) at (10.1,-1.2) {Gelecek B\\konum azalÄ±r};
+\draw[arrow] (same.east)--(s1.west);
+\draw[arrow] (same.east)--(s2.west);
+\draw[arrow] (s1.east)--(f1.west);
+\draw[arrow] (s2.east)--(f2.west);
+\node[note,text=UYMRed] at (5.4,-2.35) {YalnÄ±z \(y(t_0)\) geleceÄŸi belirlemeye yetmez};
+\end{tikzpicture}
+
+\caption{AynÄ± anlÄ±k Ã§Ä±kÄ±ÅŸ deÄŸerine raÄŸmen farklÄ± iÃ§ durumlarÄ±n farklÄ± gelecekler Ã¼retmesi. Durum, geÃ§miÅŸin geleceÄŸi etkileyen Ã¶zetidir.}
+\label{fig:ch11-state-memory}
+\end{figure}
+
+\section{AynÄ± Ã§Ä±kÄ±ÅŸ, farklÄ± gelecek}
+
+Bir kÃ¼tle aynÄ± konumda bulunabilir; fakat saÄŸa veya sola doÄŸru farklÄ± hÄ±zlarla hareket ediyor olabilir. YalnÄ±zca konumu bilmek geleceÄŸi belirlemeye yetmez. Konum ve hÄ±z birlikte bilindiÄŸinde, uygulanan kuvvet altÄ±nda gelecekteki hareket hesaplanabilir.
+
+Benzer biÃ§imde bir DC motorun hÄ±zÄ± aynÄ± anda aynÄ± olabilir; fakat sargÄ± akÄ±mÄ± farklÄ±ysa bir sonraki andaki ivmesi farklÄ±dÄ±r. Ä°Ã§ elektromanyetik durum gÃ¶rÃ¼nÃ¼r Ã§Ä±kÄ±ÅŸtan gizli olsa bile geleceÄŸi deÄŸiÅŸtirir.
+
+\begin{intuitionbox}{Durum sistemin iÃ§ hafÄ±zasÄ±dÄ±r}
+Enerji depolayan elemanlar Ã§oÄŸu zaman doÄŸal durum adaylarÄ±dÄ±r: kÃ¼tlenin hÄ±zÄ±, yayÄ±n uzamasÄ±, kapasitÃ¶r gerilimi, endÃ¼ktÃ¶r akÄ±mÄ± ve termal kÃ¼tlenin sÄ±caklÄ±ÄŸÄ± sistemin geÃ§miÅŸ etkisini taÅŸÄ±r.
+\end{intuitionbox}
+
+\section{Durum uzayÄ± modelinin temel biÃ§imi}
+
+DoÄŸrusal zamanla deÄŸiÅŸmeyen sÃ¼rekli bir sistem:
+\begin{align}
+  \dot{\vect{x}}(t) &= \matr{A}\vect{x}(t)+\matr{B}\vect{u}(t),
+  \label{eq:ch11-state-equation}\\
+  \vect{y}(t) &= \matr{C}\vect{x}(t)+\matr{D}\vect{u}(t)
+  \label{eq:ch11-output-equation}
+\end{align}
+ile gÃ¶sterilir.
+
+Burada:
+\begin{itemize}
+  \item \(\vect{x}\): durum vektÃ¶rÃ¼,
+  \item \(\vect{u}\): giriÅŸ vektÃ¶rÃ¼,
+  \item \(\vect{y}\): Ã§Ä±kÄ±ÅŸ vektÃ¶rÃ¼,
+  \item \(\matr{A}\): iÃ§ dinamik matrisi,
+  \item \(\matr{B}\): giriÅŸin durum tÃ¼revlerine etkisi,
+  \item \(\matr{C}\): durumlarÄ±n Ã¶lÃ§Ã¼len Ã§Ä±ktÄ±lara dÃ¶nÃ¼ÅŸÃ¼mÃ¼,
+  \item \(\matr{D}\): giriÅŸten Ã§Ä±kÄ±ÅŸa doÄŸrudan geÃ§iÅŸ
+\end{itemize}
+olur \cite{chen1999,brogan1991,franklin2015}.
+
+\begin{principlebox}{Ã–nce fizik, sonra matris}
+Durum uzayÄ± modeli matris doldurma alÄ±ÅŸtÄ±rmasÄ± deÄŸildir. Ã–nce enerji depolayan elemanlar, nedensellik ve fiziksel denklemler kurulur; matrisler bu denklemlerin dÃ¼zenli yazÄ±mÄ± olarak Ã§Ä±karÄ±lÄ±r.
+\end{principlebox}
+
+
+\section{Durum deÄŸiÅŸkeni nasÄ±l seÃ§ilir?}
+
+AynÄ± fiziksel sistem birden fazla geÃ§erli durum vektÃ¶rÃ¼yle temsil edilebilir. Ancak iyi bir seÃ§im:
+\begin{itemize}
+  \item geleceÄŸi belirlemeye yeterli,
+  \item gereksiz deÄŸiÅŸken iÃ§ermeyen,
+  \item fiziksel olarak yorumlanabilir,
+  \item denklemleri cebirsel dÃ¶ngÃ¼ye sokmayan
+\end{itemize}
+bir kÃ¼me olmalÄ±dÄ±r.
+
+\subsection{Enerji depolama yaklaÅŸÄ±mÄ±}
+
+Mekatronik sistemlerde ilk adaylar genellikle baÄŸÄ±msÄ±z enerji depolama elemanlarÄ±ndan gelir:
+
+\begin{table}[H]
+\centering
+\caption{FarklÄ± fizik alanlarÄ±nda doÄŸal durum deÄŸiÅŸkeni adaylarÄ±.}
+\label{tab:ch11-natural-states}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.6cm} X X}
+\toprule
+Alan & Enerji depolama elemanÄ± & DoÄŸal durum adayÄ± \\
+\midrule
+DoÄŸrusal mekanik & KÃ¼tle, yay & hÄ±z/momentum, uzama \\
+DÃ¶nel mekanik & Atalet, burulma yayÄ± & aÃ§Ä±sal hÄ±z, burulma aÃ§Ä±sÄ± \\
+Elektrik & KapasitÃ¶r, endÃ¼ktÃ¶r & gerilim, akÄ±m \\
+Termal & Termal kapasite & sÄ±caklÄ±k \\
+AkÄ±ÅŸkan & SÄ±kÄ±ÅŸabilir hacim, seviye & basÄ±nÃ§, sÄ±vÄ± yÃ¼ksekliÄŸi \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  comp/.style={draw=UYMBlue,rounded corners=1.5mm,minimum width=2.4cm,minimum height=1.15cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  state/.style={draw=UYMGreen,rounded corners=1.5mm,minimum width=2.6cm,minimum height=1.0cm,align=center,fill=green!6,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+  coupling/.style={-{Latex[length=2.4mm]},line width=0.85pt,dashed,UYMAmber}
+]
+\path[use as bounding box] (-0.5,-3.0) rectangle (13.1,3.2);
+\node[comp] (L) at (1.5,1.1) {Motor endÃ¼ktansÄ±\\\(\tfrac12Li^2\)};
+\node[comp] (M) at (5.0,1.1) {Tabla kÃ¼tlesi\\\(\tfrac12mv^2\)};
+\node[comp] (K) at (8.5,1.1) {Yay esnekliÄŸi\\\(\tfrac12kx^2\)};
+\node[comp] (loss) at (12.0,1.1) {DirenÃ§ ve sÃ¶nÃ¼m\\enerji kaybÄ±};
+\node[state] (i) at (1.5,-1.2) {Durum: akÄ±m \(i\)};
+\node[state] (v) at (5.0,-1.2) {Durum: hÄ±z \(v\)};
+\node[state] (x) at (8.5,-1.2) {Durum: konum \(x\)};
+\draw[arrow] (L)--(i);
+\draw[arrow] (M)--(v);
+\draw[arrow] (K)--(x);
+\draw[coupling] (L.east)--(M.west) node[midway,above,font=\scriptsize\sffamily]{tork/kuvvet};
+\draw[coupling] (M.east)--(K.west) node[midway,above,font=\scriptsize\sffamily]{hareket};
+\draw[arrow,UYMRed] (L.north) -- ++0,0.65) -| ([xshift=-4mm]loss.north);
+\draw[arrow,UYMRed] (M.north) -- (++0,1.05) -| ([xshift=4mm]loss.north);
+\node[font=\scriptsize\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (7.0,2.45) {elektriksel ve mekanik kayÄ±plar};
+\node[font=\small\sffamily,align=center] at (6.1,-2.45) {ÃœÃ§ baÄŸÄ±msÄ±z enerji deposu \(\rightarrow\) Ã¼Ã§ doÄŸal durum adayÄ±};
+\end{tikzpicture}
+
+\caption{Elektromekanik servo ekseninde enerji depolayan elemanlardan doÄŸal durum deÄŸiÅŸkenlerinin Ã§Ä±karÄ±lmasÄ±.}
+\label{fig:ch11-energy-states}
+\end{figure}
+
+\subsection{BaÄŸÄ±msÄ±zlÄ±k ÅŸartÄ…ô()!•È•¹•É©¤‘•Á½±…å…¸•±•µ…¸…åËÄ‰¥È‰‡ÅµÏÅè‘ÕÉÕ´ƒñÉ•Ñµ•å•‰¥±¥È¸ƒÁ‘•…°¯ÅÏÅÑ±…È‰…ëÄ‹ñçñ­³ñ­±•É¤•‰¥ÉÍ•°½±…É…¬‰¥É‰¥É¥¹”‰‡}±…å…‰¥±¥È¸ƒYÉ¹—}¥¸¥‘•…°É¥©¥Ğ‘§}±¤½É…»Ä¥­¤‡ŸÅçÄ‰‡Å·Åè½±µ…­Ñ…¸ƒŸÅ­…ËÇ"à ¥Æ&Vv–ç·v&æ–æv&÷‡×´†W"F\IöœYö¶Væ’GW'VÒ6æÖ·Ğ¤v—&œYòÂ:|K¼KYòÂ&6–ç–ÂfRGW'VÒ&—&&—&–æR¶,KY÷LK,KÆÖÖÌKLK"â&—"F\IöœYö¶Væ–âf—¦–·6VÂöÆÖ<KöçR÷FöÖF–²öÆ&²GW'VÒ–Ö¢âGW'VÒfV·L;g,;ÂvVÆV6\Iö’&VÆ—&ÆVÖW–R–WFV6V²Vâ¼;Ì:|;Æ²&IüK×<K¢¼;ÆÖRöÆÖÌKK"à¥ÆVæG·v&æ–æv&÷‡Ğ ¥Ç6V7F–öç¼K¶–æ6’FW&V6RFVæ¶ÆVÖ’&—&–æ6’FW&V6R6—7FVÖRL;fì;ÌY÷L;Ç&ÖV·Ğ ¤¼;ÇFÆRÒ×–’Ò×<;fì;ÆÖÆW––6’œ:v–ã ¥Æ&Vv–ç¶WVF–öçĞ¢ÕÆFF÷B¶%ÆF÷B¶·Ô`¥ÆVæG¶WVF–öçĞ§fW&–Ç6–ââGW'VÖÆ# ¥Æ&Vv–ç¶WVF–öçĞ¢…ó×ÅÇVB…ó#ÕÆF÷B¥ÆVæG¶WVF–öçĞ§6\:v–Æ—'6S ¥Æ&Vv–ç¶Æ–vçĞ¢ÆF÷B…ócÒ…ó"ÅÅÀ¢ÆF÷B…ó"cÒÕÆg&7¶·×¶××…óÕÆg&7¶'×¶××…ó"µÆg&7³×¶×Ô`¥ÆVæG¶Æ–vçĞ¦öÇW"à ¤ÖG&—2&—¦–Ö“ ¥Æ&Vv–ç¶WVF–öçĞ¢ÆF÷GµÇfV7G·‡×ÓĞ¢Æ&Vv–ç¶&ÖG&—‡Ğ¢cÅÀ¢Ö²öÒbÖ"öĞ¢ÆVæG¶&ÖG&—‡ÕÇfV7G·‡Ğ¢°¢Æ&Vv–ç¶&ÖG&—‡Ğ¢ÅÃöĞ¢ÆVæG¶&ÖG&—‡Ô`
