@@ -36,7 +36,7 @@ chapters:
   - number: 09
     title: "Lead, Lag, Notch ve İki Serbestlik Dereceli Yapılar"
     part: 2
-    status: planned
+    status: done
   - number: 10
     title: "Kaskat Kontrol, Feedforward ve Bozucu Bastırma"
     part: 2
