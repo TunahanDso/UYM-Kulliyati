@@ -1,0 +1,132 @@
+\section{Geri besleme ve önbesleme görev ayrımı}
+
+Geri besleme, gerçekleşen hatayı ölçerek düzeltme üretir. Önbesleme ise referans ve model bilgisinden gerekli kumandayı hata oluşmadan hesaplar.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.4cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  plant/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.4cm,minimum height=1.0cm,align=center,fill=green!6,font=\small\sffamily},
+  sum/.style={draw=UYMGray,circle,minimum size=6mm,inner sep=0pt},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+  fb/.style={-{Latex[length=2.2mm]},line width=0.75pt,dashed,UYMGreen}
+]
+\path[use as bounding box] (-0.2,-2.5) rectangle (13.4,2.4);
+\node (r) at (0,0) {$r$};
+\node[sum,right=9mm of r] (se) {$\Sigma$};
+\node[block,right=9mm of se] (c) {Geri besleme\\\(C(s)\)};
+\node[sum,right=13mm of c] (su) {$\Sigma$};
+\node[plant,right=10mm of su] (p) {Fiziksel sistem\\\(P(s)\)};
+\node[right=8mm of p] (y) {$y$};
+\node[block,above=12mm of c] (ff) {Referans önbesleme\\\(F_r(s)\)};
+\node[block,below=13mm of c] (df) {Ölçülen bozucu\\önbesleme \(F_d(s)\)};
+\node[left=8mm of df] (dm) {$d_m$};
+\node[above=9mm of p] (du) {$d_u$};
+\draw[arr] (r)--(se);
+\draw[arr] (se)--(c);
+\draw[arr] (c)--node[above,font=\scriptsize] {$u_{fb}$}(su);
+\draw[arr] (su)--node[above,font=\scriptsize] {$u$}(p);
+\draw[arr] (p)--(y);
+\draw[arr] (r) |- (ff.west);
+\draw[arr] (ff.east) -| node[pos=0.18,above,font=\scriptsize] {$u_{ff}$}(su.north);
+\draw[arr] (dm)--(df);
+\draw[arr] (df.east)-| node[pos=0.20,below,font=\scriptsize] {$u_{dff}$}(su.south);
+\draw[arr] (du)--(p.north);
+\draw[fb] (y) |- ++(0,-2.0) -| node[pos=0.78,below,font=\scriptsize] {$y_m$}(se.south);
+\node[align=center,font=\small\sffamily,text=UYMGray] at (10.8,-1.65)
+  {Geri besleme hatayı gördükten sonra düzeltir;\\önbesleme öngörülen etkiyi hata oluşmadan karşılar.};
+\end{tikzpicture}
+\caption{Geri besleme, referans önbesleme ve ölçülen bozucu önbeslemenin aynı mimarideki farklı görevleri.}
+\label{fig:ch10-feedback-feedforward}
+\end{figure}
+
+Birlik geri beslemeli sistemde:
+\begin{equation}
+  u=C(s)(r-y)+F_r(s)r
+\end{equation}
+ve:
+\begin{equation}
+  y=P(s)u
+\end{equation}
+olsun. Referanstan çıkışa aktarım:
+\begin{equation}
+  \frac{y}{r}=\frac{P(C+F_r)}{1+PC}
+  \label{eq:ch10-two-path-reference}
+\end{equation}
+olur. Takip hatası:
+\begin{equation}
+  \frac{e}{r}=\frac{1-PF_r}{1+PC}
+  \label{eq:ch10-reference-error}
+\end{equation}
+şeklindedir. Nominal olarak:
+\begin{equation}
+  F_r(s)=P_n^{-1}(s)
+  \label{eq:ch10-ideal-reference-ff}
+\end{equation}
+seçilirse \(P=P_n\) durumunda ideal takip elde edilebilir. Fakat bu seçim her zaman fiziksel ve nedensel değildir.
+
+\section{Mekanik sistemde hız ve ivme önbeslemesi}
+Tek eksenli rijit mekanik model:
+\begin{equation}
+  m\ddot{x}+b\dot{x}=u+d
+  \label{eq:ch10-mass-damper}
+\end{equation}
+olsun. İstenen yörünge \(r(t)\) için nominal önbesleme:
+\begin{equation}
+  u_{ff}=m_n\ddot{r}+b_n\dot{r}
+  \label{eq:ch10-accel-velocity-ff}
+\end{equation}
+olur. Burada:
+\begin{itemize}
+  \item \(m_n\ddot r\): ivme/tork önbeslemesi,
+  \item \(b_n\dot r\): hız/sürtünme önbeslemesidir.
+\end{itemize}
+Yerçekimi, yay kuvveti veya bilinen yük haritası varsa ek terimler de eklenebilir:
+\begin{equation}
+  u_{ff}=m_n\ddot r+b_n\dot r+k_n r+g_n(r).
+\end{equation}
+
+\begin{intuitionbox}{Önbesleme fizik için peşin ödeme yapar}
+Kütleyi ivmelendirmek için gereken kuvvet önceden biliniyorsa, geri beslemenin hata bekleyip bu kuvveti üretmesine gerek yoktur. Geri besleme yalnızca model hatasını ve bilinmeyen bozucuyu düzeltir.
+\end{intuitionbox}
+
+\section{Neden basamak referansa ideal ters model uygulanmaz?}
+Konum basamağının hızı darbe, ivmesi ise darbenin türevi olur. Denklem~\eqref{eq:ch10-accel-velocity-ff} doğrudan basamak referansa uygulanırsa sonsuz büyüklükte ve fiziksel olmayan komut istenir. Bu yüzden önbesleme:
+\begin{itemize}
+  \item yumuşak yörünge üreticisi,
+  \item hız ve ivme sınırları,
+  \item jerk sınırlaması
+\end{itemize}
+ile birlikte kullanılmalıdır.
+
+\section{Ters modelin uygulanabilirlik sınırları}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  good/.style={draw=UYMGreen,rounded corners=1.3mm,fill=green!6,minimum width=3.25cm,minimum height=1.25cm,align=center,font=\small\sffamily},
+  warn/.style={draw=UYMAmber,rounded corners=1.3mm,fill=yellow!7,minimum width=3.25cm,minimum height=1.25cm,align=center,font=\small\sffamily},
+  bad/.style={draw=UYMRed,rounded corners=1.3mm,fill=red!4,minimum width=3.25cm,minimum height=1.25cm,align=center,font=\small\sffamily},
+  arr/.style={-{Latex[length=2.3mm]},line width=0.8pt}
+]
+\path[use as bounding box] (-0.4,-3.7) rectangle (12.2,1.0);
+\node[good] (min) at (0,0) {Minimum fazlı\\ve uygun dereceli\\\(P^{-1}\) uygulanabilir};
+\node[warn] (improper) at (4.2,0) {Ters model improper\\türev ve gürültü büyür\\filtre gerekir};
+\node[bad] (nmp) at (8.4,0) {Sağ yarı düzlem sıfırı\\kararsız ters model\\tam iptal yasak};
+\node[warn] (delay) at (4.2,-2.35) {Saf gecikme\\gelecek bilgisi ister\\preview/şekillendirme gerekir};
+\node[good] (approx) at (0,-2.35) {Yaklaşık ters model\\geri besleme hatayı\\tamamlar};
+\node[bad] (unc) at (8.4,-2.35) {Belirsiz yüksek frekans\\ters model kontrolü\\aşırı zorlayabilir};
+\draw[arr] (min)--(improper);
+\draw[arr] (improper)--(nmp);
+\draw[arr] (approx)--(delay);
+\draw[arr] (delay)--(unc);
+\node[font=\bfseries\sffamily,text=UYMBlue] at (4.2,0.95) {Ters model kullanılabilirliği};
+\end{tikzpicture}
+\caption{Referans önbeslemede ters model kullanımını sınırlayan temel durumlar.}
+\label{fig:ch10-inverse-feasibility}
+\end{figure}
+
+Sağ yarı düzlem sıfırı bulunan bir bitkinin kararlı ve nedensel tam tersi yoktur. Saf gecikmenin tersi gelecekteki referans bilgisini ister. Göreli derecesi yüksek bitkide ters model türevleyici olur ve yüksek frekans gürültüsünü büyütür.
+
+\begin{wrongmodelbox}{Önbesleme varsa geri beslemeye gerek yoktur}
+Önbesleme nominal modele dayanır. Kütle değişimi, sürtünme, sıcaklık, yük ve dış bozucu modelde yoksa hata oluşur. Geri besleme robust düzeltme katmanıdır; önbesleme onun yerine değil, yanına eklenir.
+\end{wrongmodelbox}
