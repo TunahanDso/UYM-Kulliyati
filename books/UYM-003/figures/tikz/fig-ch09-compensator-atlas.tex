@@ -1,0 +1,29 @@
+\begin{tikzpicture}[
+ card/.style={draw=UYMBlue,rounded corners=2mm,minimum width=7.2cm,minimum height=2.35cm,align=left,fill=UYMLightBlue,inner sep=4mm},
+ title/.style={font=\bfseries\sffamily\large,text=UYMBlue},
+ body/.style={font=\small\sffamily,align=left,text width=5.2cm},
+ icon/.style={draw=UYMAmber,line width=1pt,rounded corners=1mm}
+]
+\path[use as bounding box] (-0.3,-5.45) rectangle (15.4,2.9);
+\node[card] (lead) at (3.6,1.5) {};
+\node[title,anchor=north west] at ([xshift=8mm,yshift=-5mm]lead.north west) {LEAD};
+\node[body,anchor=north west] at ([xshift=8mm,yshift=-14mm]lead.north west) {Geçiş bölgesine pozitif faz ekler.\\Bant genişliği ve sönüm payını artırır.};
+\draw[icon] ([xshift=-17mm,yshift=-1mm]lead.east) -- ++(0.7,0.8) -- ++(0.7,-0.25) -- ++(0.7,0.55);
+
+\node[card] (lag) at (11.2,1.5) {};
+\node[title,anchor=north west] at ([xshift=8mm,yshift=-5mm]lag.north west) {LAG};
+\node[body,anchor=north west] at ([xshift=8mm,yshift=-14mm]lag.north west) {Düşük frekans çevrim kazancını artırır.\\Kalıcı doğruluğu ve yavaş bozucu reddini iyileştirir.};
+\draw[icon] ([xshift=-17mm,yshift=5mm]lag.east) -- ++(0.7,-0.1) -- ++(0.7,-0.8) -- ++(0.7,-0.15);
+
+\node[card] (notch) at (3.6,-2.0) {};
+\node[title,anchor=north west] at ([xshift=8mm,yshift=-5mm]notch.north west) {NOTCH};
+\node[body,anchor=north west] at ([xshift=8mm,yshift=-14mm]notch.north west) {Dar bir rezonans çevresinde kazancı düşürür.\\Esnek modun çevrim tarafından uyarılmasını sınırlar.};
+\draw[icon] ([xshift=-24mm,yshift=5mm]notch.east) -- ++(0.7,0) -- ++(0.35,-0.9) -- ++(0.35,0.9) -- ++(0.7,0);
+
+\node[card] (twodof) at (11.2,-2.0) {};
+\node[title,anchor=north west] at ([xshift=8mm,yshift=-5mm]twodof.north west) {2 SERBESTLİK DERECESİ};
+\node[body,anchor=north west] at ([xshift=8mm,yshift=-14mm]twodof.north west) {Referans yolunu geri besleme yolundan ayırır.\\Komut cevabı, bozucu bastırmadan bağımsız şekillendirilebilir.};
+\draw[icon,->] ([xshift=-28mm,yshift=3mm]twodof.east) -- ++(0.8,0);
+\draw[icon,->] ([xshift=-28mm,yshift=-5mm]twodof.east) -- ++(0.8,0);
+\draw[icon] ([xshift=-17mm,yshift=-1mm]twodof.east) circle (3mm);
+\end{tikzpicture}
