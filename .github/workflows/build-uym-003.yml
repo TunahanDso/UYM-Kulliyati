@@ -78,3 +78,33 @@ jobs:
               --notes "Bu dosya main dalının en son başarılı derlemesidir. Commit: $GITHUB_SHA" \
               --latest=false
           fi
+
+      - name: Publish repository PDF mirror
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing_sha="$(gh api "repos/$GITHUB_REPOSITORY/contents/dist/UYM-003-latest.pdf?ref=main" --jq '.sha' 2>/dev/null || true)"
+          EXISTING_SHA="$existing_sha" python3 - <<'PY'
+          import base64
+          import json
+          import os
+
+          with open("UYM-003-latest.pdf", "rb") as pdf_file:
+              encoded = base64.b64encode(pdf_file.read()).decode("ascii")
+
+          payload = {
+              "message": "build(UYM-003): refresh generated PDF [skip ci]",
+              "content": encoded,
+              "branch": "main",
+          }
+          existing_sha = os.environ.get("EXISTING_SHA", "").strip()
+          if existing_sha:
+              payload["sha"] = existing_sha
+
+          with open("/tmp/uym003-pdf-payload.json", "w", encoding="utf-8") as payload_file:
+              json.dump(payload, payload_file)
+          PY
+          gh api --method PUT \
+            "repos/$GITHUB_REPOSITORY/contents/dist/UYM-003-latest.pdf" \
+            --input /tmp/uym003-pdf-payload.json
