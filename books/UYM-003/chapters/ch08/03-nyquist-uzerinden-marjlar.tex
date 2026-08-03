@@ -1,0 +1,116 @@
+\section{Nyquist geometrisinde kazanç ve faz marjları}
+
+Bode diyagramında kazanç ve faz marjları iki ayrı eksen üzerinde okunur. Nyquist düzleminde ise her ikisi \(-1\) kritik noktası çevresindeki geometriyle görünür hâle gelir.
+
+\subsection{Kazanç marjı}
+
+Nyquist eğrisinin negatif gerçek ekseni kestiği frekans \(\omega_{\pi}\) için:
+
+\begin{equation}
+  \angle L(j\omega_{\pi})=-180^\circ
+\end{equation}
+
+olur. Bu noktadaki büyüklük \(|L(j\omega_{\pi})|\) ise kazanç marjı:
+
+\begin{equation}
+  \mathrm{GM}=\frac{1}{|L(j\omega_{\pi})|}
+\end{equation}
+
+şeklindedir.
+
+\subsection{Faz marjı}
+
+Nyquist eğrisinin birim çemberi kestiği frekans \(\omega_c\) için:
+
+\begin{equation}
+  |L(j\omega_c)|=1
+\end{equation}
+
+olur. Kritik negatif gerçek eksene kadar kalan açı:
+
+\begin{equation}
+  \mathrm{PM}=180^\circ+\angle L(j\omega_c)
+\end{equation}
+
+olarak tanımlanır.
+
+\begin{figure}[H]
+\centering
+\chEightMarginGeometry
+\caption{Nyquist düzleminde kazanç marjı, faz marjı ve kritik noktaya en yakın uzaklığın geometrik yorumu.}
+\label{fig:ch08-margin-geometry}
+\end{figure}
+
+\begin{intuitionbox}{Marjlar kritik noktaya ulaşmak için gereken ek değişimdir}
+Kazanç marjı, eğrinin radyal olarak ne kadar büyütülebileceğini; faz marjı ise birim büyüklükteki noktanın ne kadar döndürülebileceğini gösterir. Her iki değişim de eğriyi \(-1\)'e taşıdığında kararlılık sınırına ulaşılır.
+\end{intuitionbox}
+
+\section{Marjların sınırlılığı}
+
+Kazanç ve faz marjları çok yararlıdır; fakat tek birer sayı oldukları için Nyquist eğrisinin bütün geometrisini özetleyemezler. Aşağıdaki iki sistem aynı faz marjına sahip olabilir:
+
+\begin{itemize}
+  \item biri \(-1\)'e geniş bir yay boyunca yakın seyredebilir,
+  \item diğeri yalnızca tek bir frekansta yaklaşabilir.
+\end{itemize}
+
+Bu nedenle robustluk değerlendirmesinde yalnızca \(\mathrm{GM}\) ve \(\mathrm{PM}\) değil, kritik noktaya minimum uzaklık da incelenir.
+
+\section{Minimum kritik uzaklık ve duyarlılık tepesi}
+
+Nyquist eğrisinin \(-1\)'e minimum uzaklığı:
+
+\begin{equation}
+  d_{\min}=\min_{\omega}|1+L(j\omega)|
+  \label{eq:ch08-min-distance}
+\end{equation}
+
+olarak tanımlansın. Duyarlılık fonksiyonu:
+
+\begin{equation}
+  S(s)=\frac{1}{1+L(s)}
+\end{equation}
+
+olduğundan:
+
+\begin{equation}
+  M_s
+  =\max_{\omega}|S(j\omega)|
+  =\frac{1}{d_{\min}}
+  \label{eq:ch08-ms-distance}
+\end{equation}
+
+elde edilir.
+
+\begin{principlebox}{Kritik noktaya uzaklık robustluk göstergesidir}
+Nyquist eğrisi \(-1\)'e yaklaştıkça \(|1+L|\) küçülür ve duyarlılık büyür. Büyük \(M_s\), model hatası ve parametre değişimine karşı kırılgan bir kapalı çevrime işaret eder.
+\end{principlebox}
+
+Pratikte \(M_s\) için bağlama bağlı hedefler kullanılır. Tek bir evrensel sınır yoktur; fakat çok büyük değerler, yüksek rezonans ve düşük robustluk uyarısıdır \cite{skogestad2005,astrom2008}.
+
+\section{Gecikme marjı}
+
+Saf gecikme:
+
+\begin{equation}
+  e^{-sT_d}
+\end{equation}
+
+büyüklüğü değiştirmez; fakat frekansa bağlı faz ekler:
+
+\begin{equation}
+  \Delta\phi(\omega)=-\omega T_d.
+\end{equation}
+
+Birinci yaklaşımda izin verilen ek gecikme:
+
+\begin{equation}
+  T_{d,\max}\approx\frac{\mathrm{PM}_{\mathrm{rad}}}{\omega_c}
+  \label{eq:ch08-delay-margin}
+\end{equation}
+
+olarak tahmin edilir.
+
+\begin{warningbox}{Faz marjını tüm frekanslarda eşit gecikme payı sanmak}
+Gecikmenin faz etkisi frekansla doğrusal artar. Gecikme marjı çoğunlukla kazanç geçiş frekansı çevresinde türetilen yerel bir göstergedir; yüksek frekanstaki ek modlar veya birden fazla geçiş frekansı bu yaklaşımı bozabilir.
+\end{warningbox}
