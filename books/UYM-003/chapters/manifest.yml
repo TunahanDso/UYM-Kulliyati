@@ -40,7 +40,7 @@ chapters:
   - number: 10
     title: "Kaskat Kontrol, Feedforward ve Bozucu Bastırma"
     part: 2
-    status: planned
+    status: done
   - number: 11
     title: "Kontrol İçin Durum Uzayı ve Sistem Yapısı"
     part: 3
