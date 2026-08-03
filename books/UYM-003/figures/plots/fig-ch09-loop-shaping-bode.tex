@@ -1,0 +1,28 @@
+\usepgfplotslibrary{groupplots}
+\begin{tikzpicture}
+\begin{groupplot}[
+ group style={group size=1 by 2,vertical sep=1.0cm},
+ width=0.94\textwidth,height=5.5cm,
+ xmode=log,xmin=0.02,xmax=300,
+ grid=both,major grid style={UYMGray!22},minor grid style={UYMGray!10},
+ tick label style={font=\small},label style={font=\small\sffamily},
+ legend style={draw=UYMGray!25,fill=white,font=\small}
+]
+\nextgroupplot[ylabel={Genlik [dB]},xticklabels={},ymin=-75,ymax=55,legend pos=south west]
+\addplot[UYMGray,line width=1.0pt] table[x=omega,y=original_mag_db,col sep=comma] {simulations/data/ch09_frequency_data.csv};
+\addlegendentry{Başlangıç}
+\addplot[UYMBlue,line width=1.2pt] table[x=omega,y=lead_mag_db,col sep=comma] {simulations/data/ch09_frequency_data.csv};
+\addlegendentry{Lead}
+\addplot[UYMGreen!70!black,line width=1.2pt] table[x=omega,y=full_mag_db,col sep=comma] {simulations/data/ch09_frequency_data.csv};
+\addlegendentry{Lead + lag + notch}
+\addplot[dashed,UYMRed] coordinates {(0.02,0) (300,0)};
+\nextgroupplot[xlabel={Açısal frekans \(\omega\) [rad/s]},ylabel={Faz [derece]},ymin=-280,ymax=-70,legend pos=south west]
+\addplot[UYMGray,line width=1.0pt] table[x=omega,y=original_phase_deg,col sep=comma] {simulations/data/ch09_frequency_data.csv};
+\addlegendentry{Başlangıç}
+\addplot[UYMBlue,line width=1.2pt] table[x=omega,y=lead_phase_deg,col sep=comma] {simulations/data/ch09_frequency_data.csv};
+\addlegendentry{Lead}
+\addplot[UYMGreen!70!black,line width=1.2pt] table[x=omega,y=full_phase_deg,col sep=comma] {simulations/data/ch09_frequency_data.csv};
+\addlegendentry{Tam telafi}
+\addplot[dashed,UYMRed] coordinates {(0.02,-180) (300,-180)};
+\end{groupplot}
+\end{tikzpicture}
