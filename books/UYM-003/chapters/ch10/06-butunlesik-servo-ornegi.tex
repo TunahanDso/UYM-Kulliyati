@@ -1,0 +1,146 @@
+\section{Bütünleşik örnek: Rijit servo ekseni}
+
+Gerçek mekanik sistem:
+\begin{equation}
+  m\ddot x+b\dot x=u+d
+\end{equation}
+olsun. Gerçek parametreler:
+\begin{equation}
+  m=\SI{2.2}{\kilogram},
+  \qquad
+  b=\SI{9}{\newton\second\per\meter}
+\end{equation}
+ve nominal önbesleme parametreleri:
+\begin{equation}
+  m_n=\SI{2.0}{\kilogram},
+  \qquad
+  b_n=\SI{8}{\newton\second\per\meter}
+\end{equation}
+seçilsin. Geri besleme:
+\begin{equation}
+  u_{fb}=K_p(r-x)+K_d(\dot r-\dot x)
+\end{equation}
+ve:
+\begin{equation}
+  K_p=72,
+  \qquad
+  K_d=16
+\end{equation}
+olsun. Referans \(\SI{0.1}{\meter}\)'lik, bir saniyelik beşinci derece yumuşak yörüngedir. \(1.25\)--\(1.65\) saniye arasında \(\SI{12}{\newton}\) dış kuvvet uygulanır.
+
+Üç mimari karşılaştırılır:
+\begin{enumerate}
+  \item yalnız PD geri besleme,
+  \item PD + hız/ivme önbesleme,
+  \item PD + önbesleme + bozucu gözleyicisi.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth,height=7.1cm,xmin=0,xmax=2.5,ymin=-0.025,ymax=0.23,
+  xlabel={Zaman [s]},ylabel={Konum [m]},grid=both,
+  major grid style={UYMGray!25},minor grid style={UYMGray!10},
+  legend style={at={(0.03,0.97)},anchor=north west,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},label style={font=\small\sffamily}
+]
+\addplot[black,dashed,line width=1.0pt] table[x=time_s,y=reference_m,col sep=comma]{simulations/data/ch10_servo_comparison.csv};
+\addlegendentry{Referans}
+\addplot[UYMRed,line width=1.05pt] table[x=time_s,y=x_fb_m,col sep=comma]{simulations/data/ch10_servo_comparison.csv};
+\addlegendentry{Yalnız geri besleme}
+\addplot[UYMBlue,line width=1.05pt] table[x=time_s,y=x_ff_m,col sep=comma]{simulations/data/ch10_servo_comparison.csv};
+\addlegendentry{Geri besleme + önbesleme}
+\addplot[UYMGreen,line width=1.2pt] table[x=time_s,y=x_dob_m,col sep=comma]{simulations/data/ch10_servo_comparison.csv};
+\addlegendentry{Önbesleme + DOB}
+\addplot[fill=UYMAmber!12,draw=none] coordinates {(1.25,-0.025)(1.25,0.23)(1.65,0.23)(1.65,-0.025)}\closedcycle;
+\node[font=\small\sffamily,fill=white,inner sep=1pt] at (axis cs:1.45,0.216) {\(12\,\mathrm{N}\) bozucu};
+\end{axis}
+\end{tikzpicture}
+\caption{Nominal model hatası ve dış bozucu altında üç kontrol mimarisinin konum cevapları.}
+\label{fig:ch10-tracking-comparison}
+\end{figure}
+
+Önbesleme hareket sırasında gereken kuvveti peşinen verdiği için ilk takip hatasını büyük ölçüde azaltır. Ancak sabit dış bozucuya karşı PD çevrim kalıcı konum hatası bırakır. DOB bu eşdeğer kuvveti kestirerek telafi eder.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth,height=7.0cm,xmin=0,xmax=2.5,ymin=-130,ymax=35,
+  xlabel={Zaman [s]},ylabel={Takip hatası [mm]},grid=both,
+  major grid style={UYMGray!25},minor grid style={UYMGray!10},
+  legend style={at={(0.03,0.04)},anchor=south west,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},label style={font=\small\sffamily}
+]
+\addplot[UYMRed,line width=1.05pt] table[x=time_s,y expr=1000*\thisrow{error_fb_m},col sep=comma]{simulations/data/ch10_servo_comparison.csv};
+\addlegendentry{Yalnız geri besleme}
+\addplot[UYMBlue,line width=1.05pt] table[x=time_s,y expr=1000*\thisrow{error_ff_m},col sep=comma]{simulations/data/ch10_servo_comparison.csv};
+\addlegendentry{Önbesleme}
+\addplot[UYMGreen,line width=1.2pt] table[x=time_s,y expr=1000*\thisrow{error_dob_m},col sep=comma]{simulations/data/ch10_servo_comparison.csv};
+\addlegendentry{Önbesleme + DOB}
+\addplot[fill=UYMAmber!12,draw=none] coordinates {(1.25,-130)(1.25,35)(1.65,35)(1.65,-130)}\closedcycle;
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı senaryoda takip hatalarının milimetre cinsinden karşılaştırması.}
+\label{fig:ch10-error-disturbance}
+\end{figure}
+
+Sayısal sonuçlar:
+\begin{table}[H]
+\centering
+\caption{Servo karşılaştırmasının temel hata ölçütleri.}
+\label{tab:ch10-servo-metrics}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}p{2.4cm}}
+\toprule
+Mimari & Hareket sırasında en büyük hata & Bozucu bölgesinde en büyük hata & Tüm deney RMS \\
+\midrule
+Yalnız geri besleme & \(21.97\) mm & \(116.29\) mm & \(46.37\) mm \\
+Geri besleme + FF & \(2.27\) mm & \(116.16\) mm & \(45.41\) mm \\
+FF + DOB & \(0.23\) mm & \(14.29\) mm & \(5.91\) mm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth,height=6.7cm,xmin=0,xmax=2.5,ymin=-4,ymax=15,
+  xlabel={Zaman [s]},ylabel={Kuvvet [N]},grid=both,
+  major grid style={UYMGray!25},minor grid style={UYMGray!10},
+  legend style={at={(0.03,0.97)},anchor=north west,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},label style={font=\small\sffamily}
+]
+\addplot[black,dashed,line width=1.1pt] table[x=time_s,y=disturbance_N,col sep=comma]{simulations/data/ch10_servo_comparison.csv};
+\addlegendentry{Gerçek dış bozucu}
+\addplot[UYMAmber,line width=1.2pt] table[x=time_s,y=dhat_N,col sep=comma]{simulations/data/ch10_servo_comparison.csv};
+\addlegendentry{DOB eşdeğer bozucu kestirimi}
+\end{axis}
+\end{tikzpicture}
+\caption{Gerçek dış kuvvet ile DOB'nin model hatasını da içeren eşdeğer bozucu kestirimi.}
+\label{fig:ch10-dob-estimate}
+\end{figure}
+
+Kestirim, gerçek dış kuvvetle tam aynı değildir; çünkü nominal kütle ve sürtünme hatasını da bozucu olarak görür. Bu DOB'nin önemli özelliğidir: bilinmeyen dış kuvvet ile parametre sapması aynı eşdeğer giriş kanalında toplanabilir.
+
+\begin{workedexamplebox}{Neden önbesleme bozucu hatasını azaltmadı?}
+Hız/ivme önbeslemesi yalnız referans yörüngesinden hesaplanmıştır:
+\begin{equation}
+  u_{ff}=m_n\ddot r+b_n\dot r.
+\end{equation}
+Dış kuvvet \(d\), referans bilgisinde bulunmadığı için önbesleme tarafından bilinmez. PD geri besleme sabit kuvvete karşı:
+\begin{equation}
+  e_{ss}\approx-\frac{d}{K_p}
+\end{equation}
+yaklaşımıyla offset bırakır. \(d=\SI{12}{\newton}\) ve \(K_p=72\) için ideal sürekli-bozucu offset büyüklüğü yaklaşık:
+\begin{equation}
+  |e_{ss}|\approx\frac{12}{72}=\SI{0.167}{\meter}
+\end{equation}
+olur. Bozucu sınırlı süre uygulandığı için simülasyonda bu tam değere ulaşılmadan kuvvet kaldırılır. DOB ise \(\hat d\) kestirimini kontrol girdisinden çıkararak offset oluşumunu belirgin biçimde sınırlar.
+\end{workedexamplebox}
+
+\begin{validitybox}{Simülasyonun amacı}
+Bu örnek kavramsal karşılaştırma içindir. İvme bilgisi ideal kabul edilmiş, esnek modlar, sensör gürültüsü ve örnekleme gecikmesi sadeleştirilmiştir. Gerçek DOB tasarımında ivme kestirimi, \(Q\)-filtresi ve yüksek frekans model hatası ayrıca doğrulanmalıdır.
+\end{validitybox}
