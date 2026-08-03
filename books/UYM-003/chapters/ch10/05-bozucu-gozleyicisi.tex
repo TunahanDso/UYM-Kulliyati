@@ -1,0 +1,99 @@
+\section{Ölçülemeyen bozucuyu eşdeğer girişte toplamak}
+
+Dış kuvvet, sürtünme, parametre hatası ve yük değişimi doğrudan ölçülemeyebilir. Bozucu gözleyicisi (DOB), bu etkileri nominal modelin girişinde eşdeğer bir bozucu olarak kestirmeyi amaçlar \cite{ohnishi1996,ohohnishi2007}.
+
+Gerçek sistem:
+\begin{equation}
+  y=P(s)\left(u+d\right)
+\end{equation}
+olsun. Nominal model doğru kabul edilirse:
+\begin{equation}
+  d=P_n^{-1}(s)y-u
+  \label{eq:ch10-equivalent-disturbance}
+\end{equation}
+elde edilir. Fakat \(P_n^{-1}\) çoğu zaman yüksek frekansta uygulanamaz. Bu nedenle kestirim:
+\begin{equation}
+  \hat d=Q(s)\left[P_n^{-1}(s)y-u\right]
+  \label{eq:ch10-dob-estimate}
+\end{equation}
+ile filtrelenir ve kontrol girdisine:
+\begin{equation}
+  u=u_c-\hat d
+  \label{eq:ch10-dob-compensation}
+\end{equation}
+olarak eklenir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.2cm,minimum height=0.95cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  plant/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.3cm,minimum height=0.95cm,align=center,fill=green!6,font=\small\sffamily},
+  sum/.style={draw=UYMGray,circle,minimum size=6mm,inner sep=0pt},
+  arr/.style={-{Latex[length=2.3mm]},line width=0.82pt},
+  est/.style={-{Latex[length=2.1mm]},line width=0.75pt,dashed,UYMAmber}
+]
+\path[use as bounding box] (-0.5,-4.25) rectangle (12.8,1.9);
+\node (uc) at (0,0) {$u_c$};
+\node[sum,right=10mm of uc] (su) {$\Sigma$};
+\node[plant,right=13mm of su] (p) {Gerçek sistem\\\(P(s)\)};
+\node[right=9mm of p] (y) {$y$};
+\node[above=10mm of p] (d) {$d$};
+\node[block] (pinv) at (2.0,-2.15) {Nominal ters\\\(P_n^{-1}(s)\)};
+\node[sum] (sr) at (5.0,-2.15) {$\Sigma$};
+\node[block] (q) at (7.8,-2.15) {Alçak geçiren\\\(Q(s)\)};
+\node[right=9mm of q] (dh) {$\hat d$};
+\draw[arr] (uc)--(su);
+\draw[arr] (su)--node[above,font=\scriptsize] {$u$}(p);
+\draw[arr] (p)--(y);
+\draw[arr] (d)--(p.north);
+\draw[est] (y) |- (pinv.east);
+\draw[est] (pinv)--node[above,font=\scriptsize] {$P_n^{-1}y$}(sr);
+\draw[est] (su.south) |- node[pos=0.72,left,font=\scriptsize] {$-u$}(sr.north);
+\draw[est] (sr)--(q);
+\draw[est] (q)--(dh);
+\draw[est] (dh) |- ++(0,-1.25) -| node[pos=0.83,below,font=\scriptsize] {$-\hat d$}(su.south);
+\node[draw=UYMAmber,rounded corners=1mm,fill=yellow!7,align=center,font=\small\sffamily] at (6.3,-3.55)
+  {\(Q(s)\) düşük frekansta bozucuyu izler; yüksek frekansta\\ters model büyütmesini ve ölçüm gürültüsünü sınırlar.};
+\end{tikzpicture}
+\caption{Klasik bozucu gözleyicisi: nominal ters model, kontrol girdisi ve \(Q\)-filtresi ile eşdeğer bozucu kestirimi.}
+\label{fig:ch10-dob-structure}
+\end{figure}
+
+\section{\(Q\)-filtresinin iki görevi}
+\(Q(s)\) düşük geçiren ve düşük frekansta yaklaşık birlik kazançlı seçilir:
+\begin{equation}
+  Q(0)\approx1,
+  \qquad
+  |Q(j\omega)|\to0\quad \text{yüksek frekansta}.
+\end{equation}
+Böylece:
+\begin{enumerate}
+  \item yavaş ve orta hızlı bozucular kestirilir,
+  \item yüksek frekans sensör gürültüsü ve ters-model büyütmesi sınırlanır.
+\end{enumerate}
+Nominal model doğru ve bant içinde ise bitkiye kalan bozucu yaklaşık:
+\begin{equation}
+  d_{\mathrm{eff}}\approx\left(1-Q(s)\right)d
+  \label{eq:ch10-effective-disturbance}
+\end{equation}
+olur.
+
+\begin{intuitionbox}{DOB görünmeyen kuvveti model artığı olarak okur}
+Nominal model, verilen \(u\) altında ölçülen \(y\)'yi açıklayamıyorsa aradaki fark eşdeğer bozucuya yazılır. DOB bu artığı süzüp karşı kuvvet olarak uygular.
+\end{intuitionbox}
+
+\section{DOB bant genişliği neden sınırsız artırılamaz?}
+Daha hızlı \(Q\)-filtresi bozucuyu daha çabuk kestirir; fakat:
+\begin{itemize}
+  \item sensör gürültüsünü büyütür,
+  \item modellenmemiş rezonansları çevrime taşır,
+  \item sayısal türev ve örnekleme hatasını artırır,
+  \item kontrol eforunu ve doygunluk riskini büyütür.
+\end{itemize}
+
+\begin{warningbox}{DOB'yi sihirli robustluk bloğu sanmak}
+DOB model belirsizliğini ve bozucuyu belirli bantta azaltabilir; fakat kararsız ters model, büyük gecikme, doygunluk veya ölçüm gürültüsünü ortadan kaldırmaz. \(Q\)-filtresi robustluk sınırlarıyla birlikte seçilmelidir.
+\end{warningbox}
+
+\section{Bozucu gözleyicisi ile durum gözleyicisi aynı şey değildir}
+Durum gözleyicisi iç durumları \(\hat x\) kestirir. DOB ise çoğunlukla girişe indirgenmiş toplam bozucuyu \(\hat d\) kestirir. Artırılmış durum gözleyicileri iki yaklaşımı birleştirebilir; ayrıntılı gözleyici tasarımı kitabın durum kestirimi kısmında ele alınacaktır.
