@@ -1,0 +1,94 @@
+\section{Argüman ilkesi ve Nyquist kriteri}
+
+Aşağıdaki fonksiyonu tanımlayalım:
+
+\begin{equation}
+  F(s)=1+L(s).
+\end{equation}
+
+Nyquist konturu sağ yarı düzlemi pozitif yönde çevrelesin. Argüman ilkesi, \(F(s)\) görüntüsünün orijini net olarak kaç kez çevrelediğini, kontur içindeki sıfır ve kutup sayılarıyla ilişkilendirir. \(F(s)=1+L(s)\) olduğundan, \(F\)-düzleminde orijin çevrelemesi ile \(L\)-düzleminde \(-1\) çevrelemesi aynıdır.
+
+Bu kitapta şu işaret kuralı kullanılacaktır:
+
+\begin{itemize}
+  \item \(P\): açık çevrim \(L(s)\)'nin sağ yarı düzlem kutup sayısı,
+  \item \(Z\): \(1+L(s)\)'nin sağ yarı düzlem sıfır sayısı, yani kararsız kapalı çevrim kutup sayısı,
+  \item \(N\): Nyquist eğrisinin \(-1\) noktasını net \textbf{saat yönünde} çevreleme sayısı.
+\end{itemize}
+
+Bu tanımla:
+
+\begin{equation}
+  N=Z-P,
+  \qquad
+  Z=N+P.
+  \label{eq:ch08-nyquist-count}
+\end{equation}
+
+Kapalı çevrimin kararlı olması için \(Z=0\) gerekir. Dolayısıyla:
+
+\begin{equation}
+  N=-P.
+  \label{eq:ch08-stability-count}
+\end{equation}
+
+\begin{principlebox}{Açık çevrim kutupları çevreleme gereksinimini belirler}
+Açık çevrim kararlıysa \(P=0\) ve Nyquist eğrisi \(-1\)'i net olarak çevrelememelidir. Açık çevrimde bir sağ yarı düzlem kutbu varsa \(P=1\), kapalı çevrimi kararlı yapmak için \(-1\)'in bir kez saat yönünün tersine çevrelenmesi gerekir; bu, kullanılan işaret kuralında \(N=-1\)'dir.
+\end{principlebox}
+
+\begin{figure}[H]
+\centering
+\chEightEncirclementCases
+\caption{Kullanılan işaret kuralına göre çevreleme örnekleri: saat yönü pozitif, saat yönünün tersi negatiftir.}
+\label{fig:ch08-encirclement-cases}
+\end{figure}
+
+\section{Kararlılık karar tablosu}
+
+\begin{table}[H]
+\centering
+\caption{Nyquist kriterinin farklı açık çevrim kutup sayılarına uygulanması.}
+\label{tab:ch08-nyquist-counts}
+\begin{tabularx}{\textwidth}{c c c X}
+\toprule
+\(P\) & İstenen \(N\) & Sonuç \(Z=N+P\) & Kararlılık yorumu \\
+\midrule
+0 & 0 & 0 & \(-1\) net çevrelenmezse kapalı çevrim kararlı olabilir. \\
+0 & 2 & 2 & İki saat yönü çevrelemesi iki kararsız kapalı çevrim kutbu üretir. \\
+1 & -1 & 0 & Bir ters-saat yönü çevrelemesi açık çevrimdeki tek kararsız kutbu dengeler. \\
+2 & -2 & 0 & İki ters-saat yönü çevrelemesi gerekir. \\
+1 & 0 & 1 & Çevreleme olmaması kapalı çevrimde bir kararsız kutup bırakır. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Sanal eksen üzerindeki açık çevrim kutupları}
+
+Eğer \(L(s)\)'nin \(j\omega\) ekseni üzerinde kutbu varsa standart Nyquist konturu bu kutbun üzerinden geçemez. Kontur, kutbu küçük bir yarım daireyle sağdan dolaşacak biçimde oyulur. En yaygın örnek orijindeki integratördür.
+
+\begin{figure}[H]
+\centering
+\chEightIndentedContour
+\caption{Orijinde kutup bulunduğunda Nyquist konturunun küçük bir yarım daireyle oyulması. Oyuk parçasının görüntüsü ayrıca hesaba katılmalıdır.}
+\label{fig:ch08-indented-contour}
+\end{figure}
+
+\begin{validitybox}{Kontur üzerinde kutup olmamalıdır}
+Argüman ilkesi, kontur üzerinde sıfır veya kutup bulunmadığını varsayar. Sanal eksen kutupları özel konturla dışarı alınmalı; eğri kritik noktadan geçiyorsa sistem kararlılık sınırında kabul edilmelidir.
+\end{validitybox}
+
+\section{İşaret hatasını önlemek için sistematik yöntem}
+
+Nyquist kararlılık hesabında şu sırayı izlemek güvenlidir:
+
+\begin{enumerate}
+  \item Açık çevrim sağ yarı düzlem kutup sayısını \(P\) belirle.
+  \item Kullanılan çevreleme yönü işaretini açıkça yaz.
+  \item Tam Nyquist eğrisinde \(-1\) çevresindeki net çevrelemeyi \(N\) say.
+  \item \(Z=N+P\) hesapla.
+  \item \(Z=0\) değilse kapalı çevrim kararsızdır.
+\end{enumerate}
+
+\begin{wrongmodelbox}{Yalnızca eğrinin \(-1\)'in sağından veya solundan geçmesine bakmak}
+Nyquist kriteri tek bir kesişim veya yakınlık testi değildir. Kararlılık, tam eğrinin kritik noktayı net olarak kaç kez ve hangi yönde çevrelediğine bağlıdır. Özellikle açık çevrim kararsızsa yalnızca marj grafiği yeterli değildir.
+\end{wrongmodelbox}
