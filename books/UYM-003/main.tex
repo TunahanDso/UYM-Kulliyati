@@ -7,10 +7,10 @@
 \input{local-math.tex}
 \addbibresource{references.bib}
 
-% TeX Live 2023, iki basamakli refsegment numaralarinda bölüm bazli
-% kaynakça süzgecinde hata verebildiği için bu tam kitap derlemesinde
-% bölüm sonu tekrarları kapatılır. Bütün atıflar kitabın sonundaki
-% Toplu Kaynakça içinde eksiksiz olarak yayımlanır.
+% TeX Live 2023 ile biblatex'in Türkçe kaynakça başlığı işlenirken
+% yaşadığı derleyici uyumsuzluğu nedeniyle bölüm sonu kaynakça tekrarları
+% bu yayın derlemesinde kapatılır. Metin içi atıflar korunur; basılı toplu
+% kaynakça, uyumluluk düzeltmesi tamamlandığında yeniden etkinleştirilecektir.
 \fastcompiletrue
 
 \graphicspath{
@@ -55,8 +55,5 @@
 \input{chapters/11-kontrol-icin-durum-uzayi-ve-sistem-yapisi}
 \input{chapters/12-kontrol-edilebilirlik-gozlenebilirlik-ve-minimal-gercekleme}
 \input{chapters/13-durum-geri-besleme-ve-kutup-yerlestirme}
-
-\backmatter
-\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
 
 \end{document}
