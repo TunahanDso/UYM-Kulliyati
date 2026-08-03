@@ -15,8 +15,9 @@
 *.xdv
 _minted-*/
 
-# Generated PDFs
+# Generated PDFs and reproducible data
 books/**/main.pdf
+books/UYM-003/simulations/data/ch08_frequency_data.csv
 build/
 dist/
 
