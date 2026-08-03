@@ -1,0 +1,74 @@
+\section{Sayısal ve gerçek zamanlı uygulama}
+
+Sürekli zamanlı telafi ağları gömülü sistemde doğrudan uygulanmaz; ayrık zamanlı filtre katsayılarına dönüştürülür. Bilinear dönüşüm:
+\begin{equation}
+  s\approx\frac{2}{T_s}\frac{1-z^{-1}}{1+z^{-1}}
+\end{equation}
+yaygın bir yöntemdir. Kritik notch veya geçiş frekansında ön bükme uygulanabilir.
+
+\subsection{Örnekleme hızı}
+
+Örnekleme frekansı yalnızca kapalı çevrim bant genişliğine göre değil, uygulanan en yüksek filtre kutbu ve notch frekansına göre seçilmelidir. \(80\ \mathrm{rad/s}\) notch, yaklaşık \(12{,}7\ \mathrm{Hz}\)'dir; fakat güvenli sayısal temsil için bunun çok üzerinde örnekleme gerekir.
+
+\subsection{Katsayı hassasiyeti}
+
+Dar notch filtrelerinde kutup ve sıfırlar birbirine yakın olabilir. Sabit noktalı hesapta katsayı kuantalaması:
+\begin{itemize}
+  \item notch merkezini kaydırabilir,
+  \item derinliği azaltabilir,
+  \item kutupları birim çembere yaklaştırabilir.
+\end{itemize}
+
+Bu nedenle ikinci derece kesit biçimi ve katsayı ölçekleme tercih edilir.
+
+\begin{fieldbox}{Notch katsayıları çalışma sırasında değişiyorsa}
+Filtre katsayılarını bir anda değiştirmek iç durumlarda sıçrama üretebilir. Eski ve yeni filtre arasında yumuşak geçiş, durum eşleme veya katsayı rampalama gerekebilir.
+\end{fieldbox}
+
+\section{Doygunluk ve kontrol eforu}
+
+Lead yüksek frekans kazancını, lag düşük frekans kazancını artırır. Bu iki özellik kontrol eforunu farklı biçimlerde büyütebilir. Tasarımda:
+\begin{equation}
+  u_{\max},\qquad u_{\mathrm{rms}},\qquad \dot u_{\max}
+\end{equation}
+mutlaka izlenmelidir.
+
+Ön filtre referans kaynaklı tepe eforunu azaltabilir; fakat dış bozucuya karşı gereken eforu azaltmaz.
+
+\section{Doğrulama sırası}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch09-design-flow}
+\caption{Lead--lag--notch ve iki serbestlik dereceli yapılar için önerilen yinelemeli tasarım ve doğrulama akışı.}
+\label{fig:ch09-design-flow}
+\end{figure}
+
+Önerilen doğrulama sırası:
+\begin{enumerate}
+  \item nominal modelde Bode, Nyquist, \(S\), \(T\) ve zaman cevabı,
+  \item parametre köşeleri ve gecikme varyasyonları,
+  \item aktüatör doygunluğu ve sensör gürültüsü,
+  \item örnekleme, kuantalama ve katsayı hassasiyeti,
+  \item SIL/HIL testleri,
+  \item düşük enerjili saha deneyi,
+  \item yük, sıcaklık ve yaşlanma köşeleri.
+\end{enumerate}
+
+\begin{principlebox}{Her telafi elemanının kabul ölçütü ayrı olsun}
+Lead için faz marjı ve gürültü; lag için düşük frekans hata ve uzun kuyruk; notch için rezonans bastırma ve frekans kayması; ön filtre için referans cevabı ve kontrol eforu ayrı ayrı doğrulanmalıdır.
+\end{principlebox}
+
+\section{Sık karşılaşılan tasarım hataları}
+
+\begin{itemize}
+  \item lead merkez frekansını yeni değil eski geçiş frekansına koymak,
+  \item lag çiftini geçiş frekansına çok yakın yerleştirmek,
+  \item notch merkezini tek laboratuvar ölçümüne kilitlemek,
+  \item ön filtreyi bozucu bastırma aracı sanmak,
+  \item sürekli zamanlı marjları ayrık uygulamayı yeniden ölçmeden kabul etmek.
+\end{itemize}
+
+\begin{wrongmodelbox}{Filtre ekledikçe tasarımın iyileşeceğini sanmak}
+Her ek kutup ve sıfır yeni bir parametre, yeni bir hassasiyet ve yeni bir doğrulama yükü getirir. Amaç en çok filtreyi kullanmak değil, gerekli en sade yapıyla kabul şartlarını sağlamaktır.
+\end{wrongmodelbox}
