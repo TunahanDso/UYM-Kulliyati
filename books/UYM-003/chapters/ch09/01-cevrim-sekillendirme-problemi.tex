@@ -1,0 +1,88 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item çevrim şekillendirmeyi açık çevrim kazanç ve faz dağılımını bilinçli olarak değiştirme süreci olarak yorumlayabilecek,
+  \item lead, lag ve notch ağlarının hangi fiziksel probleme karşılık geldiğini ayırt edebilecek,
+  \item faz önderleme ağını istenen geçiş frekansı ve faz marjından tasarlayabilecek,
+  \item lag ağını düşük frekans doğruluğunu artırırken geçiş bölgesini mümkün olduğunca koruyacak biçimde yerleştirebilecek,
+  \item notch filtresini rezonans frekansı, derinliği ve genişliği üzerinden kurabilecek,
+  \item iki serbestlik dereceli yapıda referans cevabı ile bozucu bastırmanın neden ayrıştırılabildiğini açıklayabilecek,
+  \item bir servo çevriminde lead--lag--notch ve ön filtreyi birlikte kullanıp sonucu frekans ve zaman alanında doğrulayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Analizden senteze geçiş}
+
+Önceki bölümlerde kapalı çevrim kutuplarını, Bode diyagramlarını, Nyquist geometrisini ve duyarlılık fonksiyonlarını okumayı öğrendik. Şimdi soru değişiyor:
+
+\begin{center}
+\emph{Mevcut çevrim istenen davranışı vermiyorsa açık çevrimi nasıl yeniden şekillendiririz?}
+\end{center}
+
+Kontrolcü tasarımı çoğu zaman tek bir kazanç seçmekten ibaret değildir. Aynı çevrimde farklı frekans bölgeleri farklı görevler taşır:
+
+\begin{itemize}
+  \item düşük frekansta yüksek kazanç, kalıcı hatayı ve yavaş bozucuları azaltır,
+  \item geçiş bölgesinde yeterli faz, kararlılık payını ve sönümü korur,
+  \item yüksek frekansta düşük kazanç, gürültü ve model dışı dinamikleri bastırır,
+  \item dar bir rezonans çevresinde özel zayıflatma, esnek modu korur.
+\end{itemize}
+
+Bu talepler tek bir düz kazançla aynı anda sağlanamaz. Çevrim şekillendirme, kazanç ve fazı frekansın fonksiyonu olarak bilinçli biçimde dağıtır \cite{bode1945,franklin2015,astrom2008}.
+
+\begin{definitionbox}{Çevrim şekillendirme}
+Çevrim şekillendirme, açık çevrim aktarım fonksiyonu \(L(s)=C(s)P(s)\)'nin düşük, geçiş ve yüksek frekans davranışını performans, kararlılık ve robustluk hedeflerine göre değiştirme sürecidir.
+\end{definitionbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch09-compensator-atlas}
+\caption{Dört tamamlayıcı tasarım aracı: lead geçiş bölgesine faz ekler, lag düşük frekans kazancını artırır, notch dar bir rezonansı bastırır, iki serbestlik dereceli yapı referans yolunu geri besleme yolundan ayırır.}
+\label{fig:ch09-compensator-atlas}
+\end{figure}
+
+\section{Dört araç, dört farklı soru}
+
+\begin{table}[H]
+\centering
+\caption{Bölümde kullanılan yapıların temel görevleri ve başlıca riskleri.}
+\label{tab:ch09-compensator-roles}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.8cm} X X}
+\toprule
+Yapı & Temel görev & Yanlış kullanım riski \\
+\midrule
+Lead & Faz marjını ve kullanılabilir bant genişliğini artırmak & Yüksek frekans kazancı ve gürültü büyümesi \\
+Lag & Düşük frekans çevrim kazancını artırmak & Ek faz gecikmesi ve yavaş kutup \\
+Notch & Dar bir rezonans çevresini zayıflatmak & Model hatasında tepe oluşturmak veya modu gizlemek \\
+İki serbestlik derecesi & Referans cevabını bozucu/gürültü cevabından ayırmak & Geri besleme zayıfken yalnızca referans yolunu güzelleştirmek \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{principlebox}{Önce problem frekansını belirle}
+Bir telafi elemanı seçmeden önce hangi frekans bölgesinde hangi sorunun çözüleceği açıkça yazılmalıdır. ``Bir lead ekleyelim'' tasarım gerekçesi değildir; ``\(\omega_c\) çevresinde yaklaşık \(30^\circ\) faz eksiği var'' gerekçedir.
+\end{principlebox}
+
+\section{Seri telafi ve iki serbestlik derecesi aynı şey değildir}
+
+Lead, lag ve notch çoğunlukla geri besleme çevrimine seri olarak girer:
+\begin{equation}
+  L(s)=C_{\mathrm{series}}(s)P(s).
+\end{equation}
+
+Dolayısıyla kararlılık, bozucu bastırma, gürültü ve aktüatör eforunu birlikte etkilerler. Buna karşılık referans ön filtresi veya iki serbestlik dereceli kontrolcü, referans yolunu değiştirirken geri besleme karakteristik denklemini aynı bırakabilir.
+
+\begin{intuitionbox}{Seri telafi çevrimin omurgasını, ön filtre komut biçimini değiştirir}
+Seri telafi, sistemin dış dünyaya karşı savunmasını ve kararlılık payını değiştirir. Ön filtre ise operatörün sisteme verdiği komutu yumuşatır. Kötü bir geri besleme tasarımı, yalnızca ön filtreyle iyi hâle gelmez.
+\end{intuitionbox}
+
+\section{Çevrim şekillendirme hedef şablonu}
+
+Pratik bir tasarım hedefi şu biçimde yazılabilir:
+\begin{align}
+  |L(j\omega)| &\gg 1, && \omega<\omega_d \quad \text{(takip ve bozucu bastırma)},\\
+  |L(j\omega_c)| &=1, && \angle L(j\omega_c)>-180^\circ+\phi_m,\\
+  |L(j\omega)| &\ll 1, && \omega>\omega_n \quad \text{(gürültü ve model dışı dinamikler)}.
+\end{align}
+
+Gerçek tasarım, bu ideal bantların bitkinin kutup--sıfırları, gecikmesi, aktüatör sınırları ve sensör gürültüsüyle ne ölçüde gerçekleştirilebildiğini araştırır.
