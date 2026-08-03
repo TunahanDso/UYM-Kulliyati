@@ -25,18 +25,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Install TeX and tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            latexmk biber \
-            texlive-latex-extra texlive-lang-european \
-            texlive-science texlive-pictures texlive-fonts-recommended texlive-bibtex-extra
-
       - name: Check catalog
         run: python3 tools/check_catalog.py
 
-      - name: Check LaTeX structure
+      - name: Check LaTeX structure and inputs
         run: python3 tools/check_latex_structure.py books/UYM-003
 
       - name: Generate reproducible chapter data
@@ -46,6 +38,14 @@ jobs:
           python3 books/UYM-003/simulations/python/ch10_generate_data.py
           python3 books/UYM-003/simulations/python/ch11_generate_data.py
           python3 books/UYM-003/simulations/python/ch13_generate_data.py
+
+      - name: Install TeX and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            latexmk biber \
+            texlive-latex-extra texlive-lang-european \
+            texlive-science texlive-pictures texlive-fonts-recommended texlive-bibtex-extra
 
       - name: Build PDF
         run: make BOOK=UYM-003 build
