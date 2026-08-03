@@ -1,0 +1,53 @@
+\section{Notch filtresi: dar bir rezonansı bastırmak}
+
+Esnek mekanik yapılarda, dişli boşluklarında, kaplinlerde veya sensör montajlarında dar bantlı rezonanslar oluşabilir. Notch filtresi belirli bir frekans çevresinde kazancı düşürürken düşük ve yüksek frekanstaki kazancı yaklaşık bir tutar.
+
+İkinci derece notch biçimi:
+\begin{equation}
+  C_{\mathrm{notch}}(s)
+  =\frac{s^2+2\zeta_z\omega_n s+\omega_n^2}
+  {s^2+2\zeta_p\omega_n s+\omega_n^2},
+  \qquad \zeta_z<\zeta_p
+  \label{eq:ch09-notch-standard}
+\end{equation}
+şeklindedir.
+
+Merkez frekansta:
+\begin{equation}
+  |C_{\mathrm{notch}}(j\omega_n)|=\frac{\zeta_z}{\zeta_p}
+  \label{eq:ch09-notch-depth}
+\end{equation}
+olur.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch09-notch-bode}
+\caption{\(\omega_n=\SI{80}{rad\per\second}\) merkezli notch filtresinin dar bantlı genlik zayıflatması ve çevresindeki faz etkisi.}
+\label{fig:ch09-notch-bode}
+\end{figure}
+
+\subsection{Derinlik ve genişlik}
+
+\(\zeta_z/\zeta_p\) oranı notch derinliğini belirler. \(\zeta_p\) büyüdükçe notch genişler. Çok dar notch model değişimine hassas, çok geniş notch ise gereksiz faz ve genlik bozulmasına yol açabilir.
+
+\subsection{Notch rezonansı iyileştirir mi, gizler mi?}
+
+Notch, yapısal modu fiziksel olarak sönümlemez; yalnızca kontrol çevriminin bu frekanstaki kazancını azaltır. Mekanik çatlak, gevşek bağlantı veya düşük sönüm problemi varsa filtre semptomu gizleyebilir.
+
+\begin{wrongmodelbox}{Rezonans tepesini silmek modeli düzeltmez}
+Bode grafiğinde rezonans tepesinin kaybolması, mekanik modun ortadan kalktığı anlamına gelmez. Yapısal mod hâlâ sistemdedir; frekansı yük, sıcaklık veya montajla kayarsa sabit notch yanlış yerde kalabilir.
+\end{wrongmodelbox}
+
+\subsection{Güvenli notch tasarımı}
+
+\begin{enumerate}
+  \item rezonans frekansını farklı yük ve çalışma noktalarında ölçün,
+  \item notch merkezini tek ölçüme göre aşırı hassas seçmeyin,
+  \item derinliği gerekli minimum seviyede tutun,
+  \item notch öncesi ve sonrası faz marjını yeniden hesaplayın,
+  \item zaman alanında darbe ve yörünge testleri yapın.
+\end{enumerate}
+
+\begin{fieldbox}{Uyarlanabilir veya izlemeli notch}
+Dönüş hızına bağlı rezonanslarda sabit notch yeterli olmayabilir. Merkez frekansı çalışma hızına göre güncellenen izlemeli notch yapıları kullanılabilir; ancak katsayı geçişleri ve sayısal kararlılık ayrıca tasarlanmalıdır.
+\end{fieldbox}
