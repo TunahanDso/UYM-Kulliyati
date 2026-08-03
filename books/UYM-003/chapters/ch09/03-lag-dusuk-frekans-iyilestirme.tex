@@ -1,0 +1,55 @@
+\section{Lag ağı: düşük frekans doğruluğunu artırmak}
+
+Lag telafi ağı, düşük frekans çevrim kazancını yükseltirken geçiş bölgesini mümkün olduğunca az değiştirmek için kullanılır. Uygun bir biçim:
+\begin{equation}
+  C_{\mathrm{lag}}(s)=\beta\frac{1+s/\omega_z}{1+s/\omega_p},
+  \qquad \beta>1,\quad \omega_p=\frac{\omega_z}{\beta}
+  \label{eq:ch09-lag-standard}
+\end{equation}
+şeklindedir.
+
+Bu yapıda:
+\begin{align}
+  |C_{\mathrm{lag}}(0)|&=\beta,\\
+  \lim_{\omega\to\infty}|C_{\mathrm{lag}}(j\omega)|&=1.
+\end{align}
+
+Yani düşük frekans çevrim kazancı \(\beta\) kat artırılırken yüksek frekansta yaklaşık birim kazanç korunur.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch09-lag-bode}
+\caption{Lag ağının düşük frekans kazancını artırması ve pole--zero geçişi çevresinde oluşturduğu faz gecikmesi.}
+\label{fig:ch09-lag-bode}
+\end{figure}
+
+\subsection{Pole--zero çifti nereye yerleştirilir?}
+
+Lag çiftinin geçiş frekansından yeterince aşağıda tutulması amaçlanır. Yaygın ilk seçim:
+\begin{equation}
+  \omega_z\le\frac{\omega_c}{10}
+\end{equation}
+şeklindedir. Pole ise:
+\begin{equation}
+  \omega_p=\frac{\omega_z}{\beta}
+\end{equation}
+ile daha düşük frekansa yerleşir.
+
+Bu seçim, geçiş frekansındaki faz cezasını küçültür; fakat çok düşük pole uzun bir zaman sabiti oluşturabilir.
+
+\begin{intuitionbox}{Lag düşük frekansı kaldırır, fakat yavaş bir hafıza bırakır}
+Lag ağının pole'ü orijine yakınlaştıkça kararlı hâl doğruluğu iyileşir; buna karşılık kapalı çevrimde uzun süren küçük bir kuyruk ve yavaş yerleşen iç durum oluşabilir.
+\end{intuitionbox}
+
+\subsection{Ne zaman integral yerine lag?}
+
+Lag ağı ile integral etki aynı değildir. İdeal integral DC'de sonsuz kazanç ve sıfır kalıcı hata hedefler. Lag ise sonlu bir düşük frekans kazanç artışı sağlar. Lag şu durumlarda tercih edilebilir:
+\begin{itemize}
+  \item tam sıfır hata yerine belirli bir hata sınırı yeterliyse,
+  \item integral windup riski azaltılmak isteniyorsa,
+  \item geçiş bölgesine daha kontrollü müdahale gerekiyorsa.
+\end{itemize}
+
+\begin{validitybox}{Lag tasarımının sınırlı etkisi}
+Lag, düşük frekans performansını iyileştirir; fakat ciddi faz marjı eksikliğini çözmez. Geçiş bölgesi zaten kırılgansa lag eklemek sistemi daha da zayıflatabilir; önce lead veya bant genişliği revizyonu gerekebilir.
+\end{validitybox}
