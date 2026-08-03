@@ -1,0 +1,41 @@
+\section{Özet}
+
+Bu bölümde:
+\begin{itemize}
+  \item çevrim şekillendirmenin frekans bölgelerine görev dağıtma mantığı,
+  \item lead ağının faz önderlemesi ve bant genişliği etkisi,
+  \item lag ağının düşük frekans doğruluğu ve yavaş mod bedeli,
+  \item notch filtresinin rezonans derinliği ve model hassasiyeti,
+  \item iki serbestlik dereceli yapıda referans ve bozucu kanallarının ayrılması,
+  \item servo çevriminde lead--lag--notch ve ön filtrenin bütünleşik tasarımı,
+  \item sayısal uygulama ve doğrulama gereksinimleri
+\end{itemize}
+kurulmuştur.
+
+\begin{uymbox}
+Lead, lag, notch ve ön filtre birbirinin alternatifi değildir. Her biri farklı bir frekans bölgesine veya farklı bir sinyal yoluna müdahale eder. İyi tasarım, hangi aracın hangi problemi çözdüğünü açıkça ayırır.
+\end{uymbox}
+
+\section{Bölüm sonu kontrol listesi}
+
+\begin{enumerate}
+  \item Telafi edilmek istenen sorun hangi frekans bölgesinde?
+  \item Lead sonrası yüksek frekans gürültü kazancı kabul edilebilir mi?
+  \item Lag pole'ünün oluşturduğu yavaş kuyruk ölçüldü mü?
+  \item Notch merkezi yük ve sıcaklık değişiminde hâlâ doğru yerde mi?
+  \item Ön filtre yalnızca referans kanalını mı değiştiriyor?
+  \item Doygunluk, örnekleme ve kuantalama ile marjlar yeniden doğrulandı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+
+\begin{enumerate}
+  \item \(25^\circ\) maksimum faz önderlemesi için \(\alpha\) değerini bulun. Faz tepesinin \(\SI{10}{rad\per\second}\)'de olması için \(\omega_z\) ve \(\omega_p\)'yi hesaplayın.
+  \item Düşük frekans çevrim kazancını dört kat artıran ve sıfırı \(\SI{0.8}{rad\per\second}\)'de olan lag ağını yazın.
+  \item \(\omega_n=\SI{120}{rad\per\second}\), \(\zeta_z=0.04\), \(\zeta_p=0.4\) notch filtresinin merkez zayıflatmasını dB cinsinden bulun.
+  \item İki serbestlik dereceli yapıda \(C_r\)'nin bitki girişindeki bozucu aktarımını neden değiştirmediğini cebirsel olarak gösterin.
+  \item Bir lead ağının faz marjını artırırken sensör gürültüsünü neden büyütebileceğini \(T(s)\) üzerinden tartışın.
+  \item Dar notch merkez frekansı yüzde \(10\) kaydığında oluşabilecek riskleri açıklayın.
+\end{enumerate}
+
+\chapterbibliography
