@@ -48,7 +48,7 @@ chapters:
   - number: 12
     title: "Kontrol Edilebilirlik, Gözlenebilirlik ve Minimal Gerçekleme"
     part: 3
-    status: planned
+    status: done
   - number: 13
     title: "Durum Geri Besleme ve Kutup Yerleştirme"
     part: 3
