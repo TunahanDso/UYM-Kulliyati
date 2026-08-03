@@ -38,6 +38,9 @@ jobs:
       - name: Check LaTeX structure
         run: python3 tools/check_latex_structure.py books/UYM-003
 
+      - name: Generate reproducible figure data
+        run: python3 books/UYM-003/simulations/python/ch08_generate_frequency_data.py
+
       - name: Build PDF
         run: make BOOK=UYM-003 build
 
