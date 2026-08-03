@@ -1,0 +1,94 @@
+\section{Su yatağı etkisi}
+
+Duyarlılığı bir frekans bölgesinde bastırmak, çoğu zaman başka bir bölgede yükselmesine neden olur. Bu olgu \emph{su yatağı etkisi} olarak adlandırılır: yatağın bir kısmına bastırıldığında başka bir kısmı yükselir.
+
+Kararlı, minimum fazlı ve uygun derecede düzgün sistemler için Bode duyarlılık integrali belirli koşullarda:
+
+\begin{equation}
+  \int_{0}^{\infty}\ln|S(j\omega)|\,\dd\omega=0
+  \label{eq:ch08-bode-sensitivity-integral}
+\end{equation}
+
+şeklindedir. Açık çevrimde sağ yarı düzlem kutupları bulunduğunda integral pozitif katkı alır; yani ödünleşim daha da ağırlaşır \cite{bode1945,skogestad2005}.
+
+\begin{validitybox}{Bode duyarlılık integralinin koşulları}
+İntegralin tam biçimi açık çevrim kararlılığına, göreli dereceye, sağ yarı düzlem kutup ve sıfırlarına ve zaman gecikmesine bağlıdır. Denklem, her sistem için koşulsuz bir alan korunum yasası gibi kullanılmamalıdır; burada temel ödünleşimi göstermek için verilmiştir.
+\end{validitybox}
+
+\begin{figure}[H]
+\centering
+\chEightWaterbed
+\caption{Aynı bitkide çevrim kazancı arttıkça düşük frekans duyarlılığının azalması; buna karşılık geçiş bölgesindeki \(M_s\) tepesinin büyümesi.}
+\label{fig:ch08-waterbed}
+\end{figure}
+
+\section{Düşük frekans başarımı ve rezonans tepesi}
+
+Çevrim kazancını artırmak düşük frekansta:
+
+\begin{equation}
+  |S(j\omega)|\approx\frac{1}{|L(j\omega)|}
+\end{equation}
+
+nedeniyle bozucu bastırmayı iyileştirir. Fakat eğri \(-1\)'e yaklaşırsa geçiş bölgesinde \(M_s\) büyür. Sonuçta sistem:
+
+\begin{itemize}
+  \item model hatalarına daha hassas,
+  \item rezonans ve aşım üretmeye daha yatkın,
+  \item gecikme ve örnekleme değişimine karşı daha kırılgan
+\end{itemize}
+
+hâle gelebilir.
+
+\begin{uymbox}
+Düşük frekansta küçük hata tek başına robust tasarım değildir. İyi tasarım, \(S\)'yi gerekli bölgede bastırırken geçiş bölgesindeki tepeyi ve yüksek frekans \(T\) davranışını da sınırlar.
+\end{uymbox}
+
+\section{Sağ yarı düzlem sıfırları ve gecikmenin bedeli}
+
+Sağ yarı düzlem sıfırı veya saf gecikme, çevrime ek faz kaybı getirir. Bu sistemlerde bant genişliğini agresif biçimde artırmak:
+
+\begin{itemize}
+  \item daha büyük duyarlılık tepesi,
+  \item daha küçük faz marjı,
+  \item ters tepki veya uzun yerleşme
+\end{itemize}
+
+üretebilir.
+
+Sağ yarı düzlem sıfırı \(z>0\) bulunan bir bitkide geçiş frekansını \(z\)'ye çok yaklaştırmak veya üzerine taşımak genellikle risklidir. Saf gecikmede benzer sınır, \(\omega_cT_d\) faz bütçesiyle görülür.
+
+\begin{wrongmodelbox}{Bant genişliğini sınırsız artırmak}
+Modelde görülmeyen esnek modlar, örnekleme gecikmesi ve sensör filtresi varken kontrol kazancını artırmak ilk anda daha hızlı cevap verebilir. Fakat Nyquist eğrisi kritik noktaya yaklaşır; duyarlılık tepesi büyür ve saha sisteminin kararlılık payı tükenir.
+\end{wrongmodelbox}
+
+\section{Robustluk için birlikte izlenecek göstergeler}
+
+Tek bir sayı bütün robustluk sorununu özetleyemez. En azından şu göstergeler birlikte okunmalıdır:
+
+\begin{itemize}
+  \item kazanç marjı \(\mathrm{GM}\),
+  \item faz marjı \(\mathrm{PM}\),
+  \item duyarlılık tepesi \(M_s\),
+  \item tamamlayıcı duyarlılık tepesi \(M_t=\|T\|_\infty\),
+  \item gecikme marjı,
+  \item kontrol eforu \(\|CS\|\),
+  \item model belirsizliğinin frekans dağılımı.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Robustluk göstergelerinin temsil ettiği başlıca riskler.}
+\label{tab:ch08-robustness-indicators}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm} X X}
+\toprule
+Gösterge & Ana anlam & Tek başına kaçırabileceği risk \\
+\midrule
+\(\mathrm{GM}\) & Kazanç değişimine pay & Faz ve çoklu geçiş frekansları \\
+\(\mathrm{PM}\) & Faz/gecikme değişimine pay & Nyquist eğrisinin başka frekanstaki yakınlığı \\
+\(M_s\) & Kritik noktaya minimum uzaklık & Kontrol eforu ve yüksek frekans gürültüsü \\
+\(M_t\) & Rezonans ve belirsizlik büyütmesi & Düşük frekans izleme hatası \\
+\(CS\) & Aktüatör ve gürültü yükü & Çıkış bozucu bastırma \\
+\bottomrule
+\end{tabularx}
+\end{table}
