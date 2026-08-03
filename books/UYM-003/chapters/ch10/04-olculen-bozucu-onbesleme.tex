@@ -1,0 +1,88 @@
+\section{Ölçülen bozucuya önceden karşılık vermek}
+
+Bazı bozucular çıktıda etkisini göstermeden önce ölçülebilir:
+
+\begin{itemize}
+  \item fırına giren malzeme debisi,
+  \item bir konveyöre eklenen bilinen yük,
+  \item araç eğimi veya ölçülen rüzgâr,
+  \item hidrolik hatta ölçülen besleme basıncı,
+  \item robotun taşıdığı bilinen kütle.
+\end{itemize}
+
+Sistem:
+\begin{equation}
+  y=P_u(s)u+P_d(s)d_m
+  \label{eq:ch10-disturbance-paths}
+\end{equation}
+ve kontrol:
+\begin{equation}
+  u=u_c+F_d(s)d_m
+\end{equation}
+olsun. Bozucunun çıkış etkisi:
+\begin{equation}
+  y_d=\left(P_uF_d+P_d\right)d_m
+\end{equation}
+olduğundan ideal ölçülen-bozucu önbeslemesi:
+\begin{equation}
+  F_d(s)=-P_u^{-1}(s)P_d(s)
+  \label{eq:ch10-disturbance-ff-law}
+\end{equation}
+şeklindedir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  block/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.5cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  plant/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.6cm,minimum height=1.0cm,align=center,fill=green!6,font=\small\sffamily},
+  sum/.style={draw=UYMGray,circle,minimum size=6mm,inner sep=0pt},
+  arr/.style={-{Latex[length=2.3mm]},line width=0.85pt}
+]
+\path[use as bounding box] (-0.4,-3.0) rectangle (12.5,2.1);
+\node (u0) at (0,0) {$u_c$};
+\node[sum,right=10mm of u0] (su) {$\Sigma$};
+\node[plant,right=11mm of su] (p) {Süreç\\\(P_u(s)\)};
+\node[sum,right=12mm of p] (sy) {$\Sigma$};
+\node[right=8mm of sy] (y) {$y$};
+\node[plant,above=11mm of sy] (pd) {Bozucu yolu\\\(P_d(s)\)};
+\node (d) at (1.2,-2.0) {$d_m$};
+\node[block,right=11mm of d] (ffd) {Bozucu önbesleme\\\(F_d(s)\)};
+\draw[arr] (u0)--(su);
+\draw[arr] (su)--(p);
+\draw[arr] (p)--(sy);
+\draw[arr] (sy)--(y);
+\draw[arr] (d)--(ffd);
+\draw[arr] (ffd.east) -| (su.south);
+\draw[arr] (d) |- (pd.west);
+\draw[arr] (pd.east)--(sy.north);
+\node[draw=UYMAmber,rounded corners=1mm,fill=yellow!7,align=center,font=\small\sffamily] at (8.8,-2.15)
+  {İdeal seçim\\\(F_d(s)=-P_u^{-1}(s)P_d(s)\)};
+\end{tikzpicture}
+\caption{Ölçülen bozucu yolunun, kontrol girdisi üzerinden karşı etkisiyle iptal edilmesi.}
+\label{fig:ch10-disturbance-feedforward}
+\end{figure}
+
+\section{Zaman hizalaması}
+Bozucu ölçümü ile bozucunun çıktıya ulaşması arasında taşıma gecikmesi olabilir. Kontrol etkisinin de kendi gecikmesi vardır. İyi önbesleme yalnızca genliği değil, zamanlamayı da eşleştirir.
+
+Bozucu yolu \(\tau_d\), kontrol yolu \(\tau_u\) gecikmesine sahipse:
+\begin{itemize}
+  \item \(\tau_d>\tau_u\): kontrol için önceden müdahale zamanı vardır,
+  \item \(\tau_d<\tau_u\): bozucu daha hızlı ulaşır; tam iptal nedensel olmayabilir.
+\end{itemize}
+
+\begin{fieldbox}{Konveyörlü ısıl süreç}
+Malzeme sıcaklık bölgesine ulaşmadan önce kütle debisi ölçülebiliyorsa ısıtıcı gücü önden artırılabilir. Ölçüm noktası ile ısıtıcı etkisinin zaman hizalaması doğru kurulmazsa önbesleme bozucuyu bastırmak yerine büyütebilir.
+\end{fieldbox}
+
+\section{Ölçüm gürültüsü ve yanlış bozucu modeli}
+Ölçülen bozucu sinyaline yüksek kazançlı ters model uygulanırsa sensör gürültüsü doğrudan aktüatöre taşınır. Bu nedenle:
+\begin{itemize}
+  \item bozucu sensörü filtrelenmeli,
+  \item \(F_d\) uygulanabilir frekans bandıyla sınırlandırılmalı,
+  \item model hatası geri besleme tarafından karşılanmalıdır.
+\end{itemize}
+
+\begin{principlebox}{Ölçülebilen bozucuyu bekleme}
+Bozucu güvenilir biçimde ve yeterince erken ölçülebiliyorsa çıktıda hata oluşturmasını beklemek bilgi israfıdır. Önbesleme hızlı ilk müdahaleyi, geri besleme kalan hatanın düzeltilmesini üstlenmelidir.
+\end{principlebox}
