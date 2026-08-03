@@ -1,0 +1,105 @@
+\section{Frekansa bağlı model belirsizliği}
+
+Gerçek bitki hiçbir zaman nominal modelle tam aynı değildir. Özellikle yüksek frekansta:
+
+\begin{itemize}
+  \item ihmal edilen esnek modlar,
+  \item sensör ve sürücü filtreleri,
+  \item kablo ve hesaplama gecikmeleri,
+  \item üretim toleransları
+\end{itemize}
+
+belirsizliği büyütür.
+
+Çarpımsal belirsizlik modeli:
+
+\begin{equation}
+  P_{\Delta}(s)=P(s)\left[1+W_{\Delta}(s)\Delta(s)\right],
+  \qquad \|\Delta\|_{\infty}\le1
+  \label{eq:ch08-multiplicative-uncertainty}
+\end{equation}
+
+şeklinde yazılabilir. Burada \(W_{\Delta}\), frekansa bağlı bağıl model hatası üst sınırını temsil eder.
+
+\begin{figure}[H]
+\centering
+\chEightUncertaintyLoop
+\caption{Çarpımsal bitki belirsizliğinin nominal çevrim ve tamamlayıcı duyarlılık üzerinden kapanması.}
+\label{fig:ch08-uncertainty-loop}
+\end{figure}
+
+\section{Temel robust kararlılık şartı}
+
+Küçük kazanç teoreminden, nominal kapalı çevrim kararlı olmak şartıyla yeterli robust kararlılık koşulu:
+
+\begin{equation}
+  \left\|W_{\Delta}(s)T(s)\right\|_{\infty}<1
+  \label{eq:ch08-robust-stability}
+\end{equation}
+
+şeklindedir.
+
+Frekans bazında bu:
+
+\begin{equation}
+  |T(j\omega)|<\frac{1}{|W_{\Delta}(j\omega)|}
+\end{equation}
+
+olarak okunur.
+
+\begin{intuitionbox}{Belirsizliğin büyük olduğu yerde \(T\) küçük olmalıdır}
+Yüksek frekansta model hatası büyüyorsa tamamlayıcı duyarlılığın azalması gerekir. Bu, kontrol bant genişliğinin model geçerlilik sınırının altında tutulmasının matematiksel ifadesidir.
+\end{intuitionbox}
+
+\section{Ağırlıklı başarım dili}
+
+Düşük frekans izleme ve bozucu bastırma hedefi bir ağırlıkla:
+
+\begin{equation}
+  \|W_S S\|_{\infty}<1
+\end{equation}
+
+şeklinde yazılabilir. Yüksek frekans belirsizliği ve gürültü hedefi ise:
+
+\begin{equation}
+  \|W_T T\|_{\infty}<1
+\end{equation}
+
+ile ifade edilir.
+
+Bu bölümde ağırlık sentezi ayrıntılı biçimde yapılmayacaktır; amaç, klasik marjların frekansa bağlı robustluk şartlarına nasıl dönüştüğünü göstermektir. İleri robust kontrol yöntemleri UYM-033 kapsamında ele alınacaktır.
+
+\begin{figure}[H]
+\centering
+\chEightUncertaintyWeight
+\caption{Örnek belirsizlik ağırlığı ile \(|T|\) büyüklüğünün karşılaştırılması. Güvenli bölgede \(|W_{\Delta}T|<1\) sağlanır.}
+\label{fig:ch08-uncertainty-weight}
+\end{figure}
+
+\section{Belirsizlik ağırlığı nasıl seçilir?}
+
+Gerçek sistemde farklı çalışma noktaları veya deneyler için frekans cevapları \(P_k(j\omega)\) ölçülsün. Nominal modele göre bağıl hata:
+
+\begin{equation}
+  E_k(j\omega)=\frac{P_k(j\omega)-P(j\omega)}{P(j\omega)}
+\end{equation}
+
+olarak hesaplanır. Ağırlık, bütün gözlenen hataları üstten saracak şekilde:
+
+\begin{equation}
+  |W_{\Delta}(j\omega)|\ge \max_k |E_k(j\omega)|
+\end{equation}
+
+seçilir.
+
+\begin{fieldbox}{Belirsizlik ağırlığı veri ve mühendislik bilgisiyle kurulmalıdır}
+Yalnızca tek deney eğrisine sıkı bir ağırlık uydurmak yanıltıcıdır. Yük, sıcaklık, besleme gerilimi, yön, hız ve üretim toleransı gibi çalışma koşulları kapsanmalı; ölçülmeyen yüksek frekans bölgesinde fiziksel olarak muhafazakâr bir sınır kullanılmalıdır.
+\end{fieldbox}
+
+\section{Nyquist diski ile belirsizlik sezgisi}
+
+Bir frekansta nominal \(L(j\omega)\) noktasının etrafında model belirsizliğini temsil eden bir disk düşünülebilir. Disk \(-1\) noktasına değiyor veya onu içeriyorsa, izin verilen model değişimlerinden biri karakteristik denklemi sıfıra taşıyabilir.
+
+\begin{principlebox}{Nominal kararlılık robust kararlılık değildir}
+Nominal Nyquist eğrisinin \(-1\)'i doğru biçimde çevrelemesi yalnızca nominal model için kararlılığı garanti eder. Belirsizlik diski kritik noktaya ulaşabiliyorsa gerçek bitki kararsız olabilir.
+\end{principlebox}
