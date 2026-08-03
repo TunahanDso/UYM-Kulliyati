@@ -10,7 +10,14 @@ labels = []
 errors = []
 
 for path in files:
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        errors.append(
+            f"{path}: invalid UTF-8 at byte {exc.start}: {exc.reason}"
+        )
+        continue
+
     begins = Counter(re.findall(r"\\begin\{([^}]+)\}", text))
     ends = Counter(re.findall(r"\\end\{([^}]+)\}", text))
     for env in sorted(set(begins) | set(ends)):
