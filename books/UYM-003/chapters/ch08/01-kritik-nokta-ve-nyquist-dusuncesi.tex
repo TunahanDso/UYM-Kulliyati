@@ -1,0 +1,84 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+
+\begin{itemize}
+  \item Nyquist eğrisini açık çevrim frekans cevabının karmaşık düzlemdeki izi olarak yorumlayabilecek,
+  \item \(-1\) kritik noktasının neden kapalı çevrim karakteristik denklemiyle doğrudan bağlantılı olduğunu açıklayabilecek,
+  \item sağ yarı düzlem açık çevrim kutupları varken çevreleme sayısını doğru işaretle kullanabilecek,
+  \item kazanç ve faz marjlarını Nyquist geometrisi üzerinden okuyabilecek,
+  \item duyarlılık \(S\) ve tamamlayıcı duyarlılık \(T\) fonksiyonlarının fiziksel kanallarını kurabilecek,
+  \item minimum \(|1+L|\) uzaklığı, duyarlılık tepesi ve robustluk arasındaki bağı değerlendirebilecek,
+  \item belirsizlik ağırlıkları üzerinden temel robust kararlılık şartını yorumlayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Bode diyagramından Nyquist düzlemine}
+
+Frekans cevabı bölümünde açık çevrim fonksiyonu:
+
+\begin{equation}
+  L(j\omega)=|L(j\omega)|e^{j\angle L(j\omega)}
+\end{equation}
+
+olarak okunmuştu. Bode diyagramı bu karmaşık sayının büyüklüğünü ve fazını iki ayrı grafik üzerinde gösterir. Nyquist diyagramı ise aynı bilgiyi tek karmaşık düzlem üzerinde birleştirir:
+
+\begin{equation}
+  \omega\longmapsto L(j\omega)\in\mathbb{C}.
+\end{equation}
+
+Frekans sıfırdan sonsuza ilerledikçe \(L(j\omega)\) karmaşık düzlemde bir eğri çizer. Negatif frekanslar gerçek katsayılı sistemlerde bu eğrinin gerçek eksene göre eşleniğini oluşturur.
+
+\begin{definitionbox}{Nyquist eğrisi}
+Nyquist eğrisi, seçilen Nyquist konturunun açık çevrim aktarım fonksiyonu \(L(s)\) altında karmaşık düzleme eşlenmesiyle oluşan kapalı yönlü eğridir. Kararlılık bilgisi, bu eğrinin \(-1+j0\) kritik noktasını nasıl çevrelediğinden elde edilir.
+\end{definitionbox}
+
+\begin{figure}[H]
+\centering
+\chEightNyquistMapping
+\caption{Nyquist düşüncesi: sağ yarı düzlemi çevreleyen \(s\)-düzlemi konturu, \(L(s)\) altında açık çevrim frekans cevabı düzlemine eşlenir.}
+\label{fig:ch08-nyquist-mapping}
+\end{figure}
+
+\section{Neden kritik nokta tam olarak \(-1\)'dir?}
+
+Birim negatif geri beslemeli sistemin kapalı çevrim aktarım fonksiyonu:
+
+\begin{equation}
+  T(s)=\frac{L(s)}{1+L(s)}
+\end{equation}
+
+şeklindedir. Kapalı çevrim kutupları:
+
+\begin{equation}
+  1+L(s)=0
+  \label{eq:ch08-characteristic}
+\end{equation}
+
+karakteristik denkleminin kökleridir. Dolayısıyla:
+
+\begin{equation}
+  L(s)=-1
+\end{equation}
+
+olduğu noktalar kapalı çevrimin tekillik sınırını temsil eder.
+
+\begin{intuitionbox}{Kritik nokta geri besleme döngüsünün kapanma şartıdır}
+\(-1\) noktası rastgele seçilmiş bir geometrik işaret değildir. Büyüklük bir ve faz \(-180^\circ\) olduğunda negatif geri besleme işareti etkili biçimde pozitif geri beslemeye dönüşür; çevrim sinyali kendisini aynı genlikle yeniden üretme sınırına gelir.
+\end{intuitionbox}
+
+\section{Frekans cevabı ile kapalı çevrim kutupları arasındaki köprü}
+
+Nyquist yöntemi, yalnızca \(j\omega\) ekseni üzerindeki frekans cevabına bakarak sağ yarı düzlemdeki kapalı çevrim kutup sayısını belirler. Bu güçlü sonuç, karmaşık analizdeki argüman ilkesine dayanır ve ilk kez geri besleme yükselteçlerinin kararlılığı için sistematik biçimde geliştirilmiştir \cite{nyquist1932,bode1945}.
+
+Bu yöntem özellikle şu durumlarda değerlidir:
+
+\begin{itemize}
+  \item açık çevrimde sağ yarı düzlem kutupları bulunduğunda,
+  \item saf gecikme veya yüksek mertebe nedeniyle karakteristik polinom doğrudan kullanışsız olduğunda,
+  \item ölçülmüş frekans cevabından kararlılık yorumu yapılmak istendiğinde,
+  \item kazanç ve faz değişimlerine karşı robustluk değerlendirilirken.
+\end{itemize}
+
+\begin{warningbox}{Yalnızca pozitif frekans eğrisine bakmak}
+Gerçek katsayılı sistemlerde pozitif frekans izi çoğu zaman yeterli sezgi verir; fakat Nyquist kriteri kapalı bir konturun toplam çevrelemesine dayanır. İşaret ve çevreleme sayısı belirlenirken negatif frekans eşleniği ve varsa eksen üzerindeki kutuplar unutulmamalıdır.
+\end{warningbox}
