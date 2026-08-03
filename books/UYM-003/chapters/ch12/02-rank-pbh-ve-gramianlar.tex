@@ -1,0 +1,347 @@
+\section{Kontrol edilebilirlik: girişle durum uzayını dolaşmak}
+
+\subsection{Sonlu zamanda hedef duruma ulaşma}
+
+Sürekli zamanlı doğrusal sistem:
+\begin{equation}
+  \dot{\vect{x}}(t)=\matr{A}\vect{x}(t)+\matr{B}\vect{u}(t)
+\end{equation}
+için \((\matr{A},\matr{B})\) çifti, herhangi bir başlangıç durumundan herhangi bir hedef duruma sonlu sürede uygun bir girişle taşınabiliyorsa kontrol edilebilirdir.
+
+Başlangıç \(\vect{x}(0)=\vect{0}\) alınırsa:
+\begin{equation}
+  \vect{x}(T)=\int_0^T e^{\matr{A}(T-\tau)}\matr{B}\vect{u}(\tau)\,\dd\tau
+  \label{eq:ch12-reachable-state}
+\end{equation}
+olur. Bu ifade, hedef durumun girişin zaman boyunca oluşturduğu yönlerin bileşiminden meydana geldiğini gösterir.
+
+\subsection{Kontrol edilebilirlik matrisi}
+
+Cayley--Hamilton teoremi sayesinde erişilebilir yönler sonlu bir sütun kümesiyle test edilebilir:
+\begin{equation}
+  \mathcal{C}
+  =\begin{bmatrix}
+  \matr{B} & \matr{A}\matr{B} & \matr{A}^2\matr{B} & \cdots & \matr{A}^{n-1}\matr{B}
+  \end{bmatrix}.
+  \label{eq:ch12-controllability-matrix}
+\end{equation}
+
+Sistem:
+\begin{equation}
+  \operatorname{rank}(\mathcal{C})=n
+  \label{eq:ch12-kalman-controllability-test}
+\end{equation}
+ise tamamen kontrol edilebilirdir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  axes/.style={-{Latex[length=2.4mm]},line width=0.8pt,UYMGray},
+  vec/.style={-{Latex[length=3mm]},line width=1.2pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.4,-0.5) rectangle (12.9,4.9);
+\draw[axes] (0.4,0.4)--(12.0,0.4) node[right] {$x_1$};
+\draw[axes] (0.4,0.4)--(0.4,4.2) node[above] {$x_2$};
+\fill[UYMBlue!10] (0.4,0.4)--(9.8,3.1)--(11.2,4.0)--(1.3,1.0)--cycle;
+\draw[vec,UYMBlue] (0.4,0.4)--(4.1,1.45) node[below right,lab] {$\matr B$};
+\draw[vec,UYMGreen] (0.4,0.4)--(6.3,3.4) node[above,lab] {$\matr A\matr B$};
+\draw[vec,UYMAmber] (0.4,0.4)--(10.1,3.2) node[above right,lab] {$\matr A^2\matr B$};
+\draw[vec,UYMRed,dashed] (0.4,0.4)--(7.6,2.45) node[below right,lab] {bağımlı yeni sütun\\rankı artırmaz};
+\node[lab,font=\bfseries\sffamily,text=UYMBlue] at (7.0,0.95) {sütun uzayı genişledikçe erişilebilir altuzay büyür};
+\end{tikzpicture}
+
+\caption{Tek girişin ardışık dinamik etkileri: \(\matr{B}\), \(\matr{A}\matr{B}\) ve \(\matr{A}^2\matr{B}\) yeni bağımsız yönler ürettikçe erişilebilir altuzay büyür. Aynı doğru üzerinde kalan sütunlar rankı artırmaz.}
+\label{fig:ch12-reachable-directions}
+\end{figure}
+
+\begin{derivationbox}{Neden \(\matr{B},\matr{A}\matr{B},\ldots\) sütunları ortaya çıkar?}
+Matris üstelinin seri açılımı:
+\begin{equation}
+  e^{\matr{A}t}
+  =\matr{I}+\matr{A}t+\frac{\matr{A}^2t^2}{2!}+\cdots
+\end{equation}
+şeklindedir. Denklem~\eqref{eq:ch12-reachable-state} içine yerleştirildiğinde girişin durum üzerindeki etkisi:
+\begin{equation}
+  \matr{B},\quad \matr{A}\matr{B},\quad \matr{A}^2\matr{B},\ldots
+\end{equation}
+yönlerinin doğrusal bileşimi olur. Cayley--Hamilton teoremi, \(n\) boyutlu sistemde daha yüksek kuvvetlerin ilk \(n\) kuvvetle ifade edilebilmesini sağlar.
+\end{derivationbox}
+
+\subsection{Erişilebilir altuzay}
+
+Rank \(r<n\) ise sistemin erişilebilir altuzayı:
+\begin{equation}
+  \mathcal{R}=\operatorname{im}(\mathcal{C})
+\end{equation}
+olarak tanımlanır. Giriş yalnız bu altuzay içindeki durum bileşimlerini oluşturabilir. Başlangıç durumunun erişilemeyen bileşeni kontrol girdisiyle bağımsız biçimde değiştirilemez.
+
+\begin{principlebox}{Rank eksikliği kazanç artırılarak giderilmez}
+Kontrol edilemeyen bir mod, düşük kontrol kazancından değil giriş yönünün modla yapısal bağ kurmamasından kaynaklanır. Çözüm çoğu zaman aktüatör yerleşimi, mekanik bağlantı veya giriş sayısının değiştirilmesidir.
+\end{principlebox}
+
+\subsection{PBH kontrol edilebilirlik testi}
+
+Popov--Belevitch--Hautus testi, her özdeğer için:
+\begin{equation}
+  \operatorname{rank}
+  \begin{bmatrix}
+    \lambda\matr{I}-\matr{A} & \matr{B}
+  \end{bmatrix}
+  =n
+  \label{eq:ch12-pbh-controllability}
+\end{equation}
+şartını arar.
+
+Sol özvektör \(\vect{w}^{\trans}\matr{A}=\lambda\vect{w}^{\trans}\) için:
+\begin{equation}
+  \vect{w}^{\trans}\matr{B}=0
+\end{equation}
+ise \(\lambda\) modu giriş tarafından uyarılamaz.
+
+\begin{intuitionbox}{PBH testi mod kapısını kontrol eder}
+Kalman rank testi bütün erişilebilir yönleri topluca sayar. PBH testi ise her dinamik modun giriş kapısının açık olup olmadığını sorar. Özellikle çok büyük veya çok girişli sistemlerde fiziksel yorum için son derece değerlidir.
+\end{intuitionbox}
+
+\subsection{Stabilizability}
+
+Tam kontrol edilebilirlik her uygulamada zorunlu değildir. Kontrol edilemeyen bütün modlar zaten kararlıysa sistem \emph{stabilizable} olabilir. PBH biçiminde yalnız sağ yarı düzlemdeki veya kararsız özdeğerler için rank şartının sağlanması yeterlidir.
+
+\begin{definitionbox}{Stabilizable sistem}
+\((\matr{A},\matr{B})\) çifti, kontrol edilemeyen bütün modları kararlıysa stabilizable olarak adlandırılır. Böyle bir sistemde uygun durum geri beslemesiyle kapalı çevrim kararlı yapılabilir.
+\end{definitionbox}
+
+\section{Gözlenebilirlik: çıkış geçmişinden iç durumu ayırt etmek}
+
+Giriş biliniyor kabul edildiğinde, başlangıç durumunun çıkış üzerindeki etkisi:
+\begin{equation}
+  \vect{y}(t)=\matr{C}e^{\matr{A}t}\vect{x}(0)
+\end{equation}
+şeklindedir. İki farklı başlangıç durumu aynı çıkış geçmişini üretiyorsa sensör mimarisi bu durumları ayırt edemez.
+
+\subsection{Gözlenebilirlik matrisi}
+
+Gözlenebilirlik matrisi:
+\begin{equation}
+  \mathcal{O}
+  =\begin{bmatrix}
+    \matr{C}\\
+    \matr{C}\matr{A}\\
+    \matr{C}\matr{A}^2\\
+    \vdots\\
+    \matr{C}\matr{A}^{n-1}
+  \end{bmatrix}
+  \label{eq:ch12-observability-matrix}
+\end{equation}
+olarak tanımlanır. Sistem:
+\begin{equation}
+  \operatorname{rank}(\mathcal{O})=n
+  \label{eq:ch12-kalman-observability-test}
+\end{equation}
+ise tamamen gözlenebilirdir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  axes/.style={-{Latex[length=2.4mm]},line width=0.8pt,UYMGray},
+  ray/.style={line width=1pt},
+  proj/.style={-{Latex[length=2.5mm]},line width=0.9pt,dashed},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.4,-0.5) rectangle (12.8,5.2);
+\draw[axes] (0.5,0.5)--(11.9,0.5) node[right] {$x_1$};
+\draw[axes] (0.5,0.5)--(0.5,4.6) node[above] {$x_2$};
+\coordinate (x) at (8.5,3.6);
+\fill[UYMBlue] (x) circle (2.5pt) node[above right,lab] {başlangıç durumu $\vect x_0$};
+\draw[ray,UYMGreen] (1.0,1.2)--(11.2,3.6) node[right,lab] {$\matr C$ yönü};
+\draw[ray,UYMAmber] (1.4,4.1)--(10.8,1.0) node[right,lab] {$\matr C\matr A$ yönü};
+\draw[proj,UYMGreen] (x)--(7.85,3.45);
+\draw[proj,UYMAmber] (x)--(7.56,3.91);
+\draw[UYMRed,line width=1.1pt,dashed] (3.0,4.3)--(5.2,0.9);
+\node[lab,text=UYMRed] at (3.25,3.65) {ortak kör yön\\$\ker\mathcal O$};
+\node[lab,font=\bfseries\sffamily] at (8.0,4.65) {farklı zaman türevleri farklı projeksiyonlar üretir};
+\end{tikzpicture}
+
+\caption{Sensörün ardışık zaman türevleri durum uzayına farklı doğrultulardan bakar. Bağımsız projeksiyonlar arttıkça başlangıç durumları ayırt edilebilir hâle gelir; kör yönler gözlenemeyen altuzayı oluşturur.}
+\label{fig:ch12-observable-projections}
+\end{figure}
+
+\subsection{Gözlenemeyen altuzay}
+
+Gözlenemeyen durumlar:
+\begin{equation}
+  \mathcal{N}_o=\ker(\mathcal{O})
+\end{equation}
+içinde bulunur. \(\vect{x}_0\in\mathcal{N}_o\) ise bu başlangıç durumu bütün zaman boyunca sıfır çıkış üretebilir:
+\begin{equation}
+  \matr{C}e^{\matr{A}t}\vect{x}_0=0.
+\end{equation}
+
+Bu, durumun fiziksel olarak sıfır olduğu anlamına gelmez; yalnızca seçilen sensörlerden görünmediği anlamına gelir.
+
+\subsection{PBH gözlenebilirlik testi}
+
+Her özdeğer için:
+\begin{equation}
+  \operatorname{rank}
+  \begin{bmatrix}
+    \lambda\matr{I}-\matr{A}\\
+    \matr{C}
+  \end{bmatrix}
+  =n
+  \label{eq:ch12-pbh-observability}
+\end{equation}
+şartı sağlanmalıdır.
+
+Sağ özvektör \(\matr{A}\vect{v}=\lambda\vect{v}\) için:
+\begin{equation}
+  \matr{C}\vect{v}=0
+\end{equation}
+ise bu mod sensör çıkışında görünmez.
+
+\begin{fieldbox}{Esnek yapıda sensör düğüm noktası}
+Bir titreşim modunun mod şekli sensör yerinde sıfıra yakınsa, mod fiziksel olarak güçlü olsa bile ölçümde zayıf görünür. Bu durum yalnızca kötü sinyal-gürültü oranı değil, ideal sınırda gerçek gözlenebilirlik kaybı oluşturabilir.
+\end{fieldbox}
+
+\subsection{Detectability}
+
+Gözlenemeyen bütün modlar kararlıysa sistem \emph{detectable} olabilir. Bu şart, gözleyici hata dinamiklerinin kararlı yapılabilmesi için yeterlidir.
+
+\begin{definitionbox}{Detectable sistem}
+\((\matr{A},\matr{C})\) çifti, gözlenemeyen bütün modları kararlıysa detectable olarak adlandırılır. Kararsız bütün modların sensörler tarafından görünür olması gerekir.
+\end{definitionbox}
+
+\subsection{Kontrol edilebilirlik--gözlenebilirlik dualitesi}
+
+Aşağıdaki eşdeğerlikler geçerlidir:
+\begin{align}
+  (\matr{A},\matr{B})\ \text{kontrol edilebilir}
+  &\Longleftrightarrow
+  (\matr{A}^{\trans},\matr{B}^{\trans})\ \text{gözlenebilir},\\
+  (\matr{A},\matr{C})\ \text{gözlenebilir}
+  &\Longleftrightarrow
+  (\matr{A}^{\trans},\matr{C}^{\trans})\ \text{kontrol edilebilir}.
+\end{align}
+
+Bu dualite, durum geri besleme ile gözleyici tasarımındaki matematiksel benzerliğin temelidir.
+
+\section{Gramianlar: rank testinden enerji ve bilgi geometrisine}
+
+Rank testleri yapısal olarak ``var/yok'' cevabı verir. Fakat uygulamada iki sistem de tam ranklı olmasına rağmen birinde belirli bir duruma ulaşmak veya belirli bir modu ölçmek çok daha zor olabilir. Gramianlar bu dereceli yapıyı görünür kılar.
+
+\subsection{Kontrol edilebilirlik Gramianı}
+
+Sonlu zaman aralığında:
+\begin{equation}
+  \matr{W}_c(T)
+  =\int_0^T e^{\matr{A}\tau}\matr{B}\matr{B}^{\trans}e^{\matr{A}^{\trans}\tau}\,\dd\tau
+  \label{eq:ch12-controllability-gramian}
+\end{equation}
+olarak tanımlanır.
+
+\(\matr{W}_c(T)\) pozitif tanımlıysa sistem bu zaman aralığında kontrol edilebilirdir. Sıfır başlangıçtan \(\vect{x}_f\) hedef durumuna ulaşmak için gereken minimum giriş enerjisi:
+\begin{equation}
+  J_{u,\min}
+  =\vect{x}_f^{\trans}\matr{W}_c^{-1}(T)\vect{x}_f
+  \label{eq:ch12-minimum-control-energy}
+\end{equation}
+ile ilişkilidir.
+
+\subsection{Gözlenebilirlik Gramianı}
+
+Sıfır giriş altında başlangıç durumunun çıkış enerjisi:
+\begin{equation}
+  \int_0^T \vect{y}^{\trans}(t)\vect{y}(t)\,\dd t
+  =\vect{x}_0^{\trans}\matr{W}_o(T)\vect{x}_0
+\end{equation}
+şeklindedir. Burada:
+\begin{equation}
+  \matr{W}_o(T)
+  =\int_0^T e^{\matr{A}^{\trans}\tau}\matr{C}^{\trans}\matr{C}e^{\matr{A}\tau}\,\dd\tau.
+  \label{eq:ch12-observability-gramian}
+\end{equation}
+
+Küçük özdeğerli yönler, sensör çıktısında az enerji üreten ve gürültü altında ayırt edilmesi zor durum bileşimleridir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{scope}[shift={(0,0)}]
+\draw[->,UYMGray] (-3.0,0)--(3.2,0) node[right] {$x_1$};
+\draw[->,UYMGray] (0,-2.4)--(0,2.6) node[above] {$x_2$};
+\draw[UYMBlue,line width=1.2pt,rotate=22] (0,0) ellipse (2.45 and 0.85);
+\draw[-{Latex[length=2.4mm]},UYMGreen,line width=1.0pt] (0,0)--(2.15,0.88);
+\draw[-{Latex[length=2.4mm]},UYMRed,line width=1.0pt] (0,0)--(-0.35,0.92);
+\node[font=\small\sffamily,align=center] at (0,-2.05) {Kontrol Gramianı\\aynı giriş enerjisi};
+\node[font=\scriptsize\sffamily,text=UYMGreen] at (2.1,1.25) {kolay yön};
+\node[font=\scriptsize\sffamily,text=UYMRed] at (-1.0,1.25) {zor yön};
+\end{scope}
+\begin{scope}[shift={(7.0,0)}]
+\draw[->,UYMGray] (-3.0,0)--(3.2,0) node[right] {$x_1$};
+\draw[->,UYMGray] (0,-2.4)--(0,2.6) node[above] {$x_2$};
+\draw[UYMGreen,line width=1.2pt,rotate=-28] (0,0) ellipse (2.2 and 0.75);
+\draw[-{Latex[length=2.4mm]},UYMGreen,line width=1.0pt] (0,0)--(1.7,-1.0);
+\draw[-{Latex[length=2.4mm]},UYMRed,line width=1.0pt] (0,0)--(0.42,0.78);
+\node[font=\small\sffamily,align=center] at (0,-2.05) {Gözlem Gramianı\\çıkış enerjisi};
+\node[font=\scriptsize\sffamily,text=UYMGreen] at (2.0,-1.25) {güçlü iz};
+\node[font=\scriptsize\sffamily,text=UYMRed] at (1.0,1.0) {zayıf iz};
+\end{scope}
+\end{tikzpicture}
+
+\caption{Gramian geometrisi. Sol: aynı enerji bütçesiyle ulaşılabilen durumlar; uzun eksen kolay kontrol edilen yönü gösterir. Sağ: aynı başlangıç normunda daha büyük çıkış enerjisi üreten yönler daha iyi gözlenir.}
+\label{fig:ch12-gramian-ellipses}
+\end{figure}
+
+\begin{intuitionbox}{Tam rank ile iyi koşulluluk aynı değildir}
+Matris rankı tam olabilir; fakat en küçük tekil değer çok küçükse sistem sayısal ve fiziksel olarak ``neredeyse'' kontrol edilemez veya gözlenemez davranabilir. Gerçek tasarımda rank yanında tekil değerler, ölçekleme ve gürültü seviyesi de incelenmelidir.
+\end{intuitionbox}
+
+\subsection{Sonsuz ufuk Gramianları ve Lyapunov denklemleri}
+
+\(\matr{A}\) Hurwitz ise sonsuz zaman Gramianları aşağıdaki Lyapunov denklemlerini sağlar:
+\begin{align}
+  \matr{A}\matr{W}_c+\matr{W}_c\matr{A}^{\trans}
+  +\matr{B}\matr{B}^{\trans}&=\matr{0},\\
+  \matr{A}^{\trans}\matr{W}_o+\matr{W}_o\matr{A}
+  +\matr{C}^{\trans}\matr{C}&=\matr{0}.
+\end{align}
+
+Bu denklemler hem kontrol teorisinde hem de sayısal model indirgemede temel araçtır.
+
+\subsection{Hankel tekil değerleri}
+
+Kontrol edilmesi kolay ve aynı zamanda gözlenmesi güçlü durum yönleri sistemin giriş--çıkış davranışında en önemli yönlerdir. Dengeli koordinatlarda:
+\begin{equation}
+  \matr{W}_c=\matr{W}_o
+  =\operatorname{diag}(\sigma_1,\ldots,\sigma_n)
+\end{equation}
+olur. \(\sigma_i\) değerleri Hankel tekil değerleri olarak adlandırılır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth,height=5.8cm,
+  ybar,bar width=18pt,
+  symbolic x coords={$\sigma_1$,$\sigma_2$,$\sigma_3$,$\sigma_4$},
+  xtick=data,
+  ylabel={Hankel tekil değeri},
+  ymin=0,ymax=1.1,
+  nodes near coords,
+  nodes near coords style={font=\small},
+  grid=major,
+  major grid style={UYMGray!18},
+  tick label style={font=\small},
+  label style={font=\small\sffamily}
+]
+\addplot[fill=UYMBlue!35,draw=UYMBlue] coordinates {($\sigma_1$,1.0) ($\sigma_2$,0.42) ($\sigma_3$,0.07) ($\sigma_4$,0.008)};
+\end{axis}
+\end{tikzpicture}
+
+\caption{Örnek Hankel tekil değerleri. İlk iki durum yönü giriş--çıkış davranışına güçlü katkı verirken son yön zayıf kalır. Model indirgeme ancak kararlılık, hata sınırı ve fiziksel yorum birlikte korunarak yapılmalıdır.}
+\label{fig:ch12-hankel-bars}
+\end{figure}
+
+\begin{validitybox}{Gramian karşılaştırması ve durum ölçekleri}
+Farklı fiziksel birimlere sahip durumlarda Gramian özdeğerleri doğrudan karşılaştırılmadan önce uygun ölçekleme yapılmalıdır. Metre, amper ve kelvin cinsinden durumların sayısal büyüklükleri keyfî koordinat seçimine bağlıdır.
+\end{validitybox}
