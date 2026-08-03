@@ -1,0 +1,166 @@
+\section{Çok girişli sistemlerde kutup yerleştirme}
+
+Birden fazla aktüatör bulunduğunda:
+\begin{equation}
+  \matr B\in\R^{n\times m},\qquad
+  \matr K\in\R^{m\times n}
+\end{equation}
+olur. İstenen kutup kümesini sağlayan birden fazla \(\matr K\) bulunabilir. Çünkü aktüatörler aynı modal etkiyi farklı kuvvet dağılımlarıyla oluşturabilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  state/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.05cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  act/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.5cm,minimum height=0.95cm,align=center,fill=green!6,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.6,-2.8) rectangle (13.2,2.8);
+\node[act] (u1) at (1.5,1.4) {Aktüatör 1\\$u_1$};
+\node[act] (u2) at (1.5,-1.2) {Aktüatör 2\\$u_2$};
+\node[state] (sys) at (6.0,0.1) {Çok girişli sistem\\$\dot x=Ax+B_1u_1+B_2u_2$};
+\node[state] (modes) at (10.7,0.1) {Aynı hedef kutuplar\\farklı kuvvet dağılımları};
+\draw[arrow,UYMBlue] (u1.east)--([yshift=5mm]sys.west);
+\draw[arrow,UYMAmber] (u2.east)--([yshift=-5mm]sys.west);
+\draw[arrow] (sys)--(modes);
+\node[lab,text=UYMBlue] at (3.4,1.45) {$\matr B_1$ yönü};
+\node[lab,text=UYMAmber] at (3.4,-1.25) {$\matr B_2$ yönü};
+\node[lab,font=\bfseries\sffamily] at (6.0,2.2) {Kutup kümesi tek başına kazancı benzersiz yapmaz};
+\end{tikzpicture}
+
+\caption{Çok girişli kutup yerleştirmede aynı kapalı çevrim özdeğerlerinin farklı aktüatör paylaşımıyla elde edilebilmesi. Ek seçim ölçütleri kontrol eforu, doygunluk payı ve arıza toleransı olabilir.}
+\label{fig:ch13-mimo-nonuniqueness}
+\end{figure}
+
+Çok girişli tasarımda yalnız özdeğerler değil şu ölçütler de önem kazanır:
+\begin{itemize}
+  \item aktüatörler arasındaki yük paylaşımı,
+  \item tekil aktüatör kaybına duyarlılık,
+  \item kontrol eforu normu,
+  \item istenen özvektör veya mod şekli,
+  \item sayısal koşulluluk.
+\end{itemize}
+
+\begin{intuitionbox}{Aynı kutuplar, farklı kapalı çevrim davranış ayrıntıları}
+Çok girişli sistemlerde özdeğerler aynı olsa bile özvektörler ve giriş dağılımı farklı olabilir. Bu nedenle yalnız kutup listesini eşlemek bütün tasarımı tanımlamaz.
+\end{intuitionbox}
+
+\section{Özvektörler ve modal otorite}
+
+Kutup yerleştirme özdeğerleri belirler; fakat bir durumun hangi mod bileşimine ne ölçüde katıldığı özvektörlerle ilgilidir. Özellikle esnek yapılarda aynı sönüm oranına sahip iki tasarım farklı modal şekiller, sensör genlikleri ve aktüatör kuvvetleri üretebilir.
+
+Sol özvektör \(\vect w_i^{\trans}\) ve giriş matrisi arasındaki:
+\begin{equation}
+  \vect w_i^{\trans}\matr B
+\end{equation}
+bağı modal kontrol otoritesini gösterir. Bu çarpım küçükse ilgili modu taşımak için büyük kazanç gerekebilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  axis/.style={-{Latex[length=2.4mm]},line width=0.8pt,UYMGray},
+  mode/.style={-{Latex[length=3mm]},line width=1.1pt},
+  act/.style={-{Latex[length=3mm]},line width=1.2pt,UYMAmber},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-5.5,-3.0) rectangle (5.8,3.2);
+\draw[axis] (-5.0,0)--(5.1,0) node[right] {$x_1$};
+\draw[axis] (0,-2.6)--(0,2.7) node[above] {$x_2$};
+\draw[mode,UYMBlue] (0,0)--(-3.5,1.8) node[above left,lab] {mod 1\\güçlü bağ};
+\draw[mode,UYMGreen] (0,0)--(1.4,2.2) node[above,lab] {mod 2\\zayıf bağ};
+\draw[act] (0,0)--(-3.9,1.2) node[below left,lab] {aktüatör yönü $\matr B$};
+\draw[dashed,UYMBlue] (-3.9,1.2)--(-3.5,1.8);
+\draw[dashed,UYMRed] (-3.9,1.2)--(1.4,2.2);
+\node[lab,text=UYMRed] at (2.9,-1.6) {Zayıf modal bağ\\büyük kazanç ve efor ister};
+\end{tikzpicture}
+
+\caption{Aktüatör yönü ile modal yönlerin geometrik ilişkisi. Giriş yönü bir moda yakınsa kontrol otoritesi güçlü, neredeyse dikse zayıftır.}
+\label{fig:ch13-modal-authority}
+\end{figure}
+
+\section{Kutupları ne kadar sola taşımalıyız?}
+
+Teorik doğrusal model, kontrol edilebilir sistemde kutupların keyfî yerleştirilebileceğini söyler. Fiziksel sistem ise şu sınırları getirir:
+\begin{itemize}
+  \item aktüatör kuvveti veya akım sınırı,
+  \item örnekleme ve hesap gecikmesi,
+  \item sensör gürültüsü,
+  \item modellenmemiş esnek modlar,
+  \item durum kestirim hatası,
+  \item parametre belirsizliği.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  axis/.style={-{Latex[length=2.5mm]},line width=0.85pt,UYMGray},
+  curve/.style={line width=1.2pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.5,-0.7) rectangle (12.9,6.0);
+\draw[axis] (0.4,0.5)--(12.0,0.5) node[right,lab] {kutup hızı / bant genişliği};
+\draw[axis] (0.4,0.5)--(0.4,5.3) node[above,lab] {normalize maliyet};
+\draw[curve,UYMGreen] plot[smooth] coordinates {(0.7,4.5)(2.5,2.8)(4.5,1.7)(6.5,1.1)(8.5,0.85)(11.2,0.7)};
+\draw[curve,UYMRed] plot[smooth] coordinates {(0.7,0.65)(2.5,0.8)(4.5,1.1)(6.5,1.7)(8.5,2.8)(11.2,4.8)};
+\draw[curve,UYMAmber,dashed] plot[smooth] coordinates {(0.7,0.7)(2.5,0.8)(4.5,1.0)(6.5,1.5)(8.5,2.6)(11.2,4.5)};
+\node[lab,text=UYMGreen!65!black] at (3.0,3.5) {yavaşlık / hata};
+\node[lab,text=UYMRed] at (9.4,4.25) {kontrol eforu};
+\node[lab,text=UYMAmber!90!black] at (9.0,2.05) {model ve gürültü riski};
+\fill[UYMBlue] (6.3,1.55) circle (2.3pt);
+\node[lab,text=UYMBlue] at (6.3,2.2) {uygun ödünleşim bölgesi};
+\end{tikzpicture}
+
+\caption{Kutup hızının artırılmasıyla performans ve fiziksel maliyet arasındaki tipik ödünleşim. En hızlı matematiksel tasarım, sistem düzeyinde en iyi tasarım olmayabilir.}
+\label{fig:ch13-speed-effort-tradeoff}
+\end{figure}
+
+\begin{wrongmodelbox}{Kutupları çok sola taşımak her zaman daha iyidir}
+Çok hızlı hedef kutuplar büyük kazanç, yüksek kontrol darbesi ve modellenmemiş yüksek frekans dinamiklerinin uyarılması anlamına gelebilir. Doygunluk devreye girdiğinde tasarlanan doğrusal kutuplar geçici olarak geçerliliğini kaybeder.
+\end{wrongmodelbox}
+
+\section{Durum gürültüsü ve ölçüm yolu}
+
+Durumlar doğrudan ölçülüyorsa ölçüm gürültüsü kontrol girişine:
+\begin{equation}
+  \vect u=-\matr K(\vect x+\vect n_x)
+  =-\matr K\vect x-\matr K\vect n_x
+\end{equation}
+olarak taşınır. Büyük kazançlar gürültüyü doğrudan aktüatöre büyütebilir. Durumlar gözleyiciyle kestirildiğinde de benzer ödünleşim gözleyici bant genişliği üzerinden ortaya çıkar.
+
+\begin{fieldbox}{Hız geri beslemesi ve sayısal türev}
+Hız durumu enkoder konumundan sayısal türevle çıkarılıyorsa yüksek \(k_v\) kazancı kuantalama ve ölçüm gürültüsünü kuvvetle büyütebilir. Hız kestirimi, filtre gecikmesi ve kontrol bant genişliği birlikte tasarlanmalıdır.
+\end{fieldbox}
+
+\section{Doygunlukta kutup yerleştirme neden değişir?}
+
+Tasarlanan yasa:
+\begin{equation}
+  u=-\matr K\vect x+n_r r
+\end{equation}
+olsa da gerçek aktüatör:
+\begin{equation}
+  u_{act}=\operatorname{sat}(u,u_{\min},u_{\max})
+\end{equation}
+uygular. Doygunluk sırasında:
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B\,u_{act}
+\end{equation}
+olur ve \(\matr A-\matr B\matr K\) lineer kapalı çevrim modeli artık tam olarak geçerli değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch13-position-comparison}
+\caption{Doğal sistem, orta hızlı durum geri beslemesi ve agresif kutup yerleştirmesinin konum cevapları. İdeal aktüatörde agresif tasarım hızlıdır; doygunluk eklendiğinde gerçek cevap tasarlanan doğrusal cevaptan ayrılır.}
+\label{fig:ch13-position-comparison}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch13-control-effort}
+\caption{Aynı tasarımların kontrol kuvveti. Agresif kutup yerleştirme başlangıçta çok yüksek kuvvet ister; fiziksel sınır bunu keserek hedef kutupların öngördüğü cevabı bozar.}
+\label{fig:ch13-control-effort}
+\end{figure}
+
+\begin{principlebox}{Kutup yerleştirmeyi doğrusal olmayan kapalı çevrimle doğrulayın}
+Kazanç hesabından sonra doygunluk, rate limit, kuantalama, gecikme ve sensör gürültüsü içeren simülasyon yapılmalıdır. Yalnız \(\operatorname{eig}(\matr A-\matr B\matr K)\) çıktısı tasarım kabulü için yeterli değildir.
+\end{principlebox}
