@@ -1,0 +1,14 @@
+\begin{tikzpicture}[font=\small\sffamily]
+\path[use as bounding box] (-6.2,-2.2) rectangle (6.4,2.8);
+\draw[->,UYMGray,line width=0.9pt] (-5.8,0)--(5.8,0) node[right] {\(\Re\{s\}\)};
+\draw[->,UYMGray,line width=0.9pt] (0,-1.7)--(0,2.1) node[above] {\(\Im\{s\}\)};
+\draw[UYMBlue,line width=1.2pt] (-2.2,-0.25)--(-2.2,0.25);
+\draw[UYMBlue,line width=1.2pt] (-2.45,0)--(-1.95,0);
+\node[below=3mm,text=UYMBlue] at (-2.2,0) {sıfır \(-\omega_z\)};
+\draw[UYMRed,line width=1.2pt] (-4.5,-0.25)--(-4.5,0.25);
+\draw[UYMRed,line width=1.2pt] (-4.75,0)--(-4.25,0);
+\node[below=3mm,text=UYMRed] at (-4.5,0) {kutup \(-\omega_p\)};
+\draw[decorate,decoration={brace,amplitude=5pt},UYMAmber] (-4.5,1.1)--(-2.2,1.1);
+\node[above=3mm,align=center,text=UYMAmber] at (-3.35,1.1) {pozitif faz bölgesi\\\(\omega_z<\omega<\omega_p\)};
+\node[draw=UYMGreen,rounded corners=1mm,fill=green!5,align=center,text width=4.6cm] at (3.0,0.5) {Sıfır önce gelir, kutup sonra gelir.\\Geçiş bölgesinde faz önderlemesi oluşur.};
+\end{tikzpicture}
