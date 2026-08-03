@@ -32,7 +32,7 @@ chapters:
   - number: 08
     title: "Nyquist, Kararlılık Marjları ve Duyarlılık"
     part: 2
-    status: planned
+    status: done
   - number: 09
     title: "Lead, Lag, Notch ve İki Serbestlik Dereceli Yapılar"
     part: 2
