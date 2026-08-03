@@ -1,0 +1,95 @@
+\section{Bütünleşik tasarım sırası}
+
+Kaskat kontrol, önbesleme ve DOB aynı anda eklenmemelidir. Her katmanın katkısı ayrı doğrulanmalıdır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  stage/.style={draw=UYMBlue,rounded corners=1.4mm,minimum width=3.25cm,minimum height=1.08cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  verify/.style={draw=UYMGreen,rounded corners=1.4mm,minimum width=3.25cm,minimum height=1.08cm,align=center,fill=green!6,font=\small\sffamily},
+  risk/.style={draw=UYMAmber,rounded corners=1.4mm,minimum width=3.25cm,minimum height=1.08cm,align=center,fill=yellow!7,font=\small\sffamily},
+  arr/.style={-{Latex[length=2.3mm]},line width=0.85pt},
+  back/.style={-{Latex[length=2.1mm]},line width=0.75pt,dashed,UYMRed}
+]
+\path[use as bounding box] (-0.4,-4.2) rectangle (11.9,1.2);
+\node[stage] (req) at (0,0) {Gereksinim ve\\bozucu envanteri};
+\node[stage] (inner) at (4.1,0) {İç çevrimi kur\\ve doğrula};
+\node[stage] (outer) at (8.2,0) {Dış çevrimi\\zaman ölçeğiyle ayır};
+\node[stage] (ff) at (8.2,-2.0) {Referans/bozucu\\önbeslemeyi ekle};
+\node[risk] (dob) at (4.1,-2.0) {DOB bant genişliği ve\\model tersini sınırla};
+\node[verify] (test) at (0,-2.0) {SIL/HIL/saha\\doğrulaması};
+\node[verify] (release) at (0,-3.65) {Doygunluk, gürültü ve\\belirsizlik kabulü};
+\draw[arr] (req)--(inner);
+\draw[arr] (inner)--(outer);
+\draw[arr] (outer)--(ff);
+\draw[arr] (ff)--(dob);
+\draw[arr] (dob)--(test);
+\draw[arr] (test)--(release);
+\draw[back] (test.north) |- ++(0,0.55) -| (inner.south);
+\node[font=\scriptsize\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (2.05,-0.95) {başarısızsa yeniden ayar};
+\end{tikzpicture}
+\caption{Kaskat çevrim, önbesleme ve bozucu gözleyicisinin güvenli tasarım ve doğrulama akışı.}
+\label{fig:ch10-design-workflow}
+\end{figure}
+
+Önerilen sıra:
+\begin{enumerate}
+  \item fiziksel sınırları ve bozucu kaynaklarını çıkar,
+  \item en iç çevrimi kapat ve tek başına doğrula,
+  \item bant genişliği ayrımını koruyarak dış çevrimleri ekle,
+  \item yumuşak yörünge üzerinde referans önbeslemeyi ekle,
+  \item ölçülen bozucu varsa zaman hizalamasını doğrula,
+  \item DOB ekle ve \(Q\)-filtresini düşük banttan başlayarak artır,
+  \item doygunluk, gürültü, gecikme ve model sapmasıyla kabul testi yap.
+\end{enumerate}
+
+\section{Katmanların görev matrisi}
+\begin{table}[H]
+\centering
+\caption{Kontrol katmanlarının baskın görevleri ve temel sınırlamaları.}
+\label{tab:ch10-layer-matrix}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Katman & En güçlü olduğu görev & Temel sınırlama \\
+\midrule
+İç kaskat çevrim & Hızlı yerel dinamik ve sınır yönetimi & Sensör/gecikme ve çevrim etkileşimi \\
+Dış geri besleme & Model hatası ve bilinmeyen düşük frekans etkileri & Hata oluşmasını bekler; bant sınırlıdır \\
+Referans önbesleme & Yörünge kuvvetini önceden üretmek & Nominal modele ve yumuşak referansa bağlıdır \\
+Bozucu önbesleme & Erken ve güvenilir ölçülen bozucuyu iptal & Bozucu sensörü ve zaman hizalaması gerekir \\
+DOB & Ölçülemeyen eşdeğer bozucuyu kestirmek & Ters model, gürültü ve robustluk sınırı \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Başlıca başarısızlık biçimleri}
+\begin{itemize}
+  \item dış çevrim iç çevrime fazla yaklaşır ve marjlar çöker,
+  \item önbesleme doygunluğu tetikler,
+  \item DOB esnek rezonansı bozucu sanarak uyarır,
+  \item farklı çevrim integratörleri birbirine karşı windup oluşturur,
+  \item sensör filtreleri zaman ölçeği ayrımını bozar,
+  \item motor sensörü iyi görünürken gerçek yük salınır.
+\end{itemize}
+
+\begin{wrongmodelbox}{Her performans sorunu için DOB bant genişliğini artırmak}
+Sorunun kaynağı mekanik rezonans, gecikme veya doygunluksa daha hızlı DOB sistemi daha kötü yapabilir. Önce hata kaynağı sınıflandırılmalı; sonra doğru katman değiştirilmelidir.
+\end{wrongmodelbox}
+
+\section{Kabul testinde izlenecek sinyaller}
+Yalnızca çıkış \(y\) izlenmemelidir. En az şu sinyaller kaydedilmelidir:
+\begin{itemize}
+  \item her çevrimin referans ve hata sinyali,
+  \item akım/tork ve doygunluk bayrakları,
+  \item önbesleme bileşenleri,
+  \item \(\hat d\) bozucu kestirimi,
+  \item sensör ham ve filtrelenmiş sinyalleri,
+  \item örnekleme zamanı ve gecikme ölçümleri.
+\end{itemize}
+
+\begin{principlebox}{Katkıları ayrı ayrı görünür kıl}
+Toplam kontrol komutu tek eğri olarak kaydedilirse sorunun geri besleme, önbesleme veya DOB kaynaklı olduğu anlaşılamaz. Her bileşen ayrı telemetri kanalı olarak tutulmalıdır.
+\end{principlebox}
+
+\section{Klasik kontrolden durum uzayına geçiş}
+Bu bölümle klasik kontrol kısmının ana çevrim yapıları tamamlanmıştır. Sonraki kısımda aynı fiziksel sistemler durum uzayı diliyle ele alınacak; çok durumlu dinamikler, kontrol edilebilirlik, gözlenebilirlik ve durum geri besleme sistematik olarak kurulacaktır.
