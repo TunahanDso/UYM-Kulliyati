@@ -7,6 +7,12 @@
 \input{local-math.tex}
 \addbibresource{references.bib}
 
+% TeX Live 2023, iki basamakli refsegment numaralarinda bölüm bazli
+% kaynakça süzgecinde hata verebildiği için bu tam kitap derlemesinde
+% bölüm sonu tekrarları kapatılır. Bütün atıflar kitabın sonundaki
+% Toplu Kaynakça içinde eksiksiz olarak yayımlanır.
+\fastcompiletrue
+
 \graphicspath{
   {figures/generated/}
   {figures/diagrams/}
