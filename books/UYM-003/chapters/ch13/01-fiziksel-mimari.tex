@@ -1,0 +1,169 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item tam durum geri beslemesinin fiziksel ve cebirsel anlamını açıklayabilecek,
+  \item \(\vect{u}=-\matr{K}\vect{x}+\matr{N}\vect{r}\) yasasının kapalı çevrim matrisini nasıl değiştirdiğini türetebilecek,
+  \item istenen kutupların kontrol edilebilirlik şartıyla ilişkisini kurabilecek,
+  \item SISO sistemlerde katsayı eşleme ve Ackermann yöntemini uygulayabilecek,
+  \item koordinat dönüşümünde geri besleme kazancının nasıl dönüştüğünü gösterebilecek,
+  \item çok girişli sistemlerde kutup yerleştirmenin neden tekil bir çözüm vermediğini yorumlayabilecek,
+  \item hızlı kutuplar, kontrol eforu, doygunluk, gürültü ve robustluk arasındaki ödünleşimi değerlendirebilecek,
+  \item bir servo ekseni için kutup hedefinden durum geri besleme kazancı çıkarabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Durumları bilmek neden yeni bir kontrol olanağı açar?}
+
+Klasik geri besleme çoğu zaman tek bir hata sinyaline dayanır. Durum uzayı yaklaşımında ise kontrolcü, sistemin iç dinamiklerini taşıyan bütün durum bileşenlerine ayrı ağırlık verebilir. Doğrusal sistem:
+\begin{equation}
+  \dot{\vect{x}}=\matr{A}\vect{x}+\matr{B}\vect{u}
+\end{equation}
+için tam durum geri beslemesi:
+\begin{equation}
+  \vect{u}=-\matr{K}\vect{x}+\matr{N}\vect{r}
+  \label{eq:ch13-state-feedback-law}
+\end{equation}
+şeklinde seçilsin. Bu yasa sisteme yerleştirildiğinde:
+\begin{equation}
+  \dot{\vect{x}}
+  =(\matr{A}-\matr{B}\matr{K})\vect{x}
+  +\matr{B}\matr{N}\vect{r}
+  \label{eq:ch13-closed-loop-state}
+\end{equation}
+olur.
+
+Kapalı çevrim iç dinamik matrisi:
+\begin{equation}
+  \matr{A}_{cl}=\matr{A}-\matr{B}\matr{K}
+  \label{eq:ch13-acl}
+\end{equation}
+ile değiştirilir. Dolayısıyla \(\matr{K}\), sistemin özdeğerlerini ve modal davranışını doğrudan şekillendiren tasarım değişkenidir.
+
+\begin{definitionbox}{Tam durum geri beslemesi}
+Tam durum geri beslemesi, kontrol girişini sistemin bütün durumlarının doğrusal bileşimi olarak üretir. ``Tam'' sözcüğü bütün durumların doğrudan sensörle ölçüldüğü anlamına gelmez; ölçülmeyen durumlar daha sonra bir gözleyiciyle kestirilebilir.
+\end{definitionbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  sfblock/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.55cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  sfgain/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.25cm,minimum height=0.9cm,align=center,fill=green!6,font=\small\sffamily},
+  sfsum/.style={draw=UYMGray,circle,minimum size=7mm,inner sep=0pt,font=\small},
+  sfarr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  sffb/.style={-{Latex[length=2.4mm]},line width=0.85pt,UYMGreen},
+  sflab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.8,-3.0) rectangle (13.4,2.2);
+\node[sfblock] (refscale) at (1.4,0.7) {Referans ölçeği\\\(\matr N\)};
+\node[sfsum] (sumnode) at (4.1,0.7) {$\Sigma$};
+\node[sfblock] (plant) at (7.0,0.7) {Fiziksel sistem\\\(\dot{\vect x}=\matr A\vect x+\matr B\vect u\)};
+\node[sfblock] (out) at (10.6,0.7) {Çıkış haritası\\\(\vect y=\matr C\vect x\)};
+\node[sfgain] (kgain) at (7.0,-1.75) {Durum kazancı\\\(\matr K\)};
+\draw[sfarr] (-0.5,0.7)--(refscale.west) node[midway,above,sflab] {$\vect r$};
+\draw[sfarr] (refscale)--(sumnode) node[midway,above,sflab] {$\matr N\vect r$};
+\draw[sfarr] (sumnode)--(plant) node[midway,above,sflab] {$\vect u$};
+\draw[sfarr] (plant)--(out) node[midway,above,sflab] {$\vect x$};
+\draw[sfarr] (out.east)--++(1.3,0) node[right,sflab] {$\vect y$};
+\draw[sffb] (plant.south)--(kgain.north);
+\draw[sffb] (kgain.west)-| (sumnode.south) node[pos=0.88,left,sflab] {$-$};
+\node[sflab,text=UYMGreen] at (9.7,-1.55) {Her durum ayrı ağırlıkla\\kontrol girişine döner};
+\end{tikzpicture}
+
+\caption{Tam durum geri besleme mimarisi. \(\matr K\) iç dinamikleri şekillendirir; \(\matr N\) ise referans ölçeklemesine hizmet eder. Referans izleme ayrıntıları sonraki bölümde geliştirilecektir.}
+\label{fig:ch13-state-feedback-architecture}
+\end{figure}
+
+\section{Mekanik yorum: sanal yay ve sanal sönüm}
+
+Tek serbestlik dereceli bir mekanik sistem:
+\begin{equation}
+  m\ddot q+b\dot q+kq=u
+  \label{eq:ch13-msd}
+\end{equation}
+olsun. Durumlar \(x_1=q\), \(x_2=\dot q\) seçilip:
+\begin{equation}
+  u=-k_q q-k_v\dot q+n_r r
+  \label{eq:ch13-virtual-mechanics}
+\end{equation}
+yazılırsa kapalı çevrim:
+\begin{equation}
+  m\ddot q+(b+k_v)\dot q+(k+k_q)q=n_r r
+  \label{eq:ch13-virtual-closed-loop}
+\end{equation}
+olur.
+
+Böylece:
+\begin{itemize}
+  \item konum geri beslemesi \(k_q\), sisteme \emph{sanal rijitlik},
+  \item hız geri beslemesi \(k_v\), sisteme \emph{sanal sönüm}
+\end{itemize}
+ekler.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  mech/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.4cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  virtual/.style={draw=UYMGreen,dashed,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.0cm,align=center,fill=green!4,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.5mm]},line width=0.95pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.6,-2.8) rectangle (13.2,2.5);
+\node[mech] (plant) at (6.4,0.6) {Gerçek mekanik yapı\\\(m,b,k\)};
+\node[virtual] (stiff) at (2.0,-1.55) {Sanal yay\\\(k_q q\)};
+\node[virtual] (damp) at (6.4,-1.55) {Sanal sönümleyici\\\(k_v\dot q\)};
+\node[virtual] (ref) at (10.8,-1.55) {Referans kuvveti\\\(n_r r\)};
+\draw[arrow,UYMGreen] (stiff.north)--([xshift=-10mm]plant.south);
+\draw[arrow,UYMGreen] (damp.north)--(plant.south);
+\draw[arrow,UYMAmber] (ref.north)--([xshift=10mm]plant.south);
+\draw[arrow,UYMBlue] (plant.east)--++(2.7,0) node[right,lab] {$q,\dot q$};
+\node[lab,font=\bfseries\sffamily] at (6.4,2.0) {Yazılım, fiziksel eleman eklemeden dinamik hissi değiştirir};
+\end{tikzpicture}
+
+\caption{Durum geri beslemesinin mekanik sezgisi. Konum ve hız kazançları, gerçek yapıya yazılım üzerinden sanal rijitlik ve sanal sönüm kazandırır.}
+\label{fig:ch13-virtual-stiffness-damping}
+\end{figure}
+
+\begin{intuitionbox}{Kutup yerleştirme yalnız matematik değildir}
+Bir mekanik servoda kutupları taşımak; salınım frekansını, sönüm hızını ve hissedilen rijitliği değiştirmektir. Kazanç matrisinin her elemanı fiziksel bir durumun aktüatör komutuna ne kadar yansıtılacağını belirler.
+\end{intuitionbox}
+
+\section{Kutuplar nasıl taşınır?}
+
+Kapalı çevrim kutupları:
+\begin{equation}
+  \det\!\left(s\matr I-(\matr A-\matr B\matr K)\right)=0
+  \label{eq:ch13-closed-loop-characteristic}
+\end{equation}
+denkleminin kökleridir. Tasarımcı, istenen geçici rejim ve kararlılık hedeflerinden bir kutup kümesi seçer; sonra bu karakteristik polinomu üretecek \(\matr K\) kazancını arar.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  axis/.style={-{Latex[length=2.5mm]},line width=0.8pt,UYMGray},
+  move/.style={-{Latex[length=3mm]},line width=1.1pt,UYMGreen},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-5.6,-3.2) rectangle (5.8,3.2);
+\draw[axis] (-5.2,0)--(5.1,0) node[right] {$\Re\{s\}$};
+\draw[axis] (0,-2.7)--(0,2.7) node[above] {$\Im\{s\}$};
+\fill[UYMRed] (-1.1,1.55) circle (2pt);
+\fill[UYMRed] (-1.1,-1.55) circle (2pt);
+\node[lab,text=UYMRed] at (-0.9,2.25) {doğal kutuplar};
+\fill[UYMGreen] (-4.0,1.8) circle (2pt);
+\fill[UYMGreen] (-4.0,-1.8) circle (2pt);
+\node[lab,text=UYMGreen!65!black] at (-4.1,2.45) {istenen kutuplar};
+\draw[move] (-1.25,1.55) to[bend left=12] (-3.85,1.8);
+\draw[move] (-1.25,-1.55) to[bend right=12] (-3.85,-1.8);
+\draw[dashed,UYMAmber] (-4.0,-2.3)--(-4.0,2.3);
+\node[lab,text=UYMAmber] at (-3.0,-2.55) {daha hızlı sönüm};
+\node[lab] at (2.5,1.25) {Kazanç matrisi\\özdeğerleri taşır};
+\node[lab,text=UYMRed] at (2.5,-1.25) {fakat kontrol eforu\\ve model hassasiyeti artabilir};
+\end{tikzpicture}
+
+\caption{Durum geri beslemesinin kutup düzlemindeki etkisi. Kutupları daha sola taşımak geçici cevabı hızlandırabilir; ancak bunun fiziksel ve robustluk maliyeti vardır.}
+\label{fig:ch13-pole-motion}
+\end{figure}
+
+\begin{principlebox}{Önce erişilebilirlik, sonra yerleştirme}
+İstenen bütün kutupların keyfî olarak yerleştirilebilmesi için \((\matr A,\matr B)\) çiftinin kontrol edilebilir olması gerekir. Kontrol edilemeyen bir modun özdeğeri durum geri beslemesiyle değiştirilemez.
+\end{principlebox}
