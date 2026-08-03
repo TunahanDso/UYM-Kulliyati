@@ -52,7 +52,7 @@ chapters:
   - number: 13
     title: "Durum Geri Besleme ve Kutup Yerleştirme"
     part: 3
-    status: planned
+    status: done
   - number: 14
     title: "İzleme, İntegral Etki ve Referans Ön Filtresi"
     part: 3
