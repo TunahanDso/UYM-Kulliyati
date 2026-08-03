@@ -1,0 +1,258 @@
+\section{Çözülmüş örnek: iki durumlu servo ekseni}
+
+Aşağıdaki normalize edilmiş servo ekseni ele alınsın:
+\begin{equation}
+  \ddot q+3\dot q+2q=u.
+  \label{eq:ch13-servo-plant}
+\end{equation}
+
+Durum vektörü:
+\begin{equation}
+  \vect x=\begin{bmatrix}q&\dot q\end{bmatrix}^{\trans}
+\end{equation}
+seçilirse:
+\begin{equation}
+  \matr A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix},\qquad
+  \matr B=\begin{bmatrix}0\\1\end{bmatrix},\qquad
+  \matr C=\begin{bmatrix}1&0\end{bmatrix}
+  \label{eq:ch13-servo-state-model}
+\end{equation}
+olur.
+
+\begin{workedexamplebox}{Orta hızlı kutup yerleştirme}
+\textbf{1. Kontrol edilebilirlik kontrolü}
+
+\begin{equation}
+  \mathcal C=\begin{bmatrix}\matr B&\matr A\matr B\end{bmatrix}
+  =\begin{bmatrix}0&1\\1&-3\end{bmatrix}
+\end{equation}
+ve:
+\begin{equation}
+  \det(\mathcal C)=-1\neq0
+\end{equation}
+olduğu için sistem kontrol edilebilirdir.
+
+\textbf{2. Hedef kutuplar}
+
+Orta hızlı ve sönümlü cevap için:
+\begin{equation}
+  p_{1,2}=-4\pm j4
+\end{equation}
+seçilsin. İstenen karakteristik polinom:
+\begin{align}
+  \phi_d(s)
+  &=(s+4-j4)(s+4+j4)\\
+  &=s^2+8s+32
+\end{align}
+olur.
+
+\textbf{3. Kazanç hesabı}
+
+\(\matr K=[k_q\ k_v]\) için kapalı çevrim polinomu:
+\begin{equation}
+  s^2+(3+k_v)s+(2+k_q)
+\end{equation}
+şeklindedir. Katsayılar eşlenirse:
+\begin{align}
+  3+k_v&=8,\\
+  2+k_q&=32
+\end{align}
+ve dolayısıyla:
+\begin{equation}
+  \boxed{\matr K=\begin{bmatrix}30&5\end{bmatrix}}
+\end{equation}
+elde edilir.
+
+\textbf{4. Kapalı çevrim doğrulaması}
+
+\begin{equation}
+  \matr A_{cl}=\matr A-\matr B\matr K
+  =\begin{bmatrix}0&1\\-32&-8\end{bmatrix}
+\end{equation}
+ve:
+\begin{equation}
+  \operatorname{eig}(\matr A_{cl})=-4\pm j4
+\end{equation}
+olur.
+
+\textbf{5. Referans ölçeği}
+
+Sabit konum referansı için sıfır kararlı hâl hatası istenirse:
+\begin{equation}
+  n_r=-\frac{1}{\matr C(\matr A-\matr B\matr K)^{-1}\matr B}
+  \label{eq:ch13-nbar}
+\end{equation}
+ifadesinden:
+\begin{equation}
+  \boxed{n_r=32}
+\end{equation}
+bulunur.
+\end{workedexamplebox}
+
+\begin{dimensionbox}{Kazançların fiziksel birimleri}
+Eğer \(q\) metre, \(\dot q\) metre/saniye ve \(u\) newton ise \(k_q\) birimi \(\si{\newton\per\meter}\), \(k_v\) birimi \(\si{\newton\second\per\meter}\) olur. Durum kazançları yalnız sayısal katsayı değil, sanal fiziksel elemanlardır.
+\end{dimensionbox}
+
+\section{Agresif kutup hedefinin bedeli}
+
+Aynı sistemde çift kutup:
+\begin{equation}
+  p_1=p_2=-10
+\end{equation}
+seçilsin. İstenen polinom:
+\begin{equation}
+  (s+10)^2=s^2+20s+100
+\end{equation}
+olduğundan:
+\begin{equation}
+  \matr K_{ag}=\begin{bmatrix}98&17\end{bmatrix},\qquad n_r=100
+  \label{eq:ch13-aggressive-gains}
+\end{equation}
+elde edilir.
+
+Bu tasarım ideal doğrusal modelde hızlıdır; fakat başlangıçtaki birim basamak için yaklaşık:
+\begin{equation}
+  u(0^+)=n_r r=100
+\end{equation}
+kuvvet ister. Aktüatör sınırı \(\pm35\) ise komutun büyük bölümü kırpılır. Bu sırada kapalı çevrim artık hedeflenen \(-10,-10\) kutuplarıyla hareket etmez.
+
+\begin{table}[H]
+\centering
+\caption{İki durumlu servo örneğinde kutup hedefi ve fiziksel sonuçların karşılaştırılması.}
+\label{tab:ch13-servo-design-comparison}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm} X X X}
+\toprule
+Tasarım & Kutuplar & Kazanç & Temel sonuç \\
+\midrule
+Doğal sistem & \(-1,-2\) & \(K=0\) & Yavaş fakat düşük efor \\
+Orta hızlı & \(-4\pm j4\) & \([30\;5]\) & Hız ve efor arasında dengeli \\
+Agresif & \(-10,-10\) & \([98\;17]\) & İdeal modelde hızlı, doygunluğa hassas \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{fieldbox}{Servo kabulünde yalnız yerleşme süresini raporlamayın}
+Aynı deneyde tepe akımı, RMS akım, doygunlukta kalma süresi, enkoder gürültüsünün kontrol girişindeki büyüklüğü ve mekanik rezonans cevabı da kaydedilmelidir.
+\end{fieldbox}
+
+\section{Üçüncü dereceden Ackermann örneği}
+
+Kontrol edilebilir kanonik biçimdeki sistem:
+\begin{equation}
+  \matr A=\begin{bmatrix}
+  0&1&0\\
+  0&0&1\\
+  -6&-11&-6
+  \end{bmatrix},\qquad
+  \matr B=\begin{bmatrix}0\\0\\1\end{bmatrix}
+  \label{eq:ch13-third-order-system}
+\end{equation}
+olsun. Açık çevrim karakteristik polinomu:
+\begin{equation}
+  s^3+6s^2+11s+6=(s+1)(s+2)(s+3)
+\end{equation}
+şeklindedir.
+
+İstenen kutuplar:
+\begin{equation}
+  -4,\;-5,\;-6
+\end{equation}
+seçilirse:
+\begin{align}
+  \phi_d(s)
+  &=(s+4)(s+5)(s+6)\\
+  &=s^3+15s^2+74s+120
+\end{align}
+olur.
+
+Kanonik biçimde geri besleme, son satır katsayılarını değiştirir. Bu nedenle:
+\begin{align}
+  k_1&=120-6=114,\\
+  k_2&=74-11=63,\\
+  k_3&=15-6=9
+\end{align}
+ve:
+\begin{equation}
+  \boxed{\matr K=\begin{bmatrix}114&63&9\end{bmatrix}}
+\end{equation}
+bulunur. Ackermann formülü de aynı sonucu verir.
+
+\begin{warningbox}{Yüksek mertebede doğrudan Ackermann uygulaması}
+Bu örnek yöntemin cebrini göstermek için iyi koşulludur. Yüksek mertebeli ve kötü ölçeklenmiş modellerde \(\mathcal C^{-1}\) üzerinden doğrudan hesap sayısal hassasiyet yaratabilir. Uygulamada Schur tabanlı kutup yerleştirme algoritmaları tercih edilmelidir.
+\end{warningbox}
+
+\section{Gerçek sistem için kutup yerleştirme iş akışı}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=8mm and 8mm,
+  stage/.style={draw=UYMBlue,rounded corners=1.3mm,minimum width=3.0cm,minimum height=1.05cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  verify/.style={draw=UYMGreen,rounded corners=1.3mm,minimum width=3.0cm,minimum height=1.05cm,align=center,fill=green!6,font=\small\sffamily},
+  risk/.style={draw=UYMAmber,rounded corners=1.3mm,minimum width=3.0cm,minimum height=1.05cm,align=center,fill=yellow!8,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+  feedback/.style={-{Latex[length=2.3mm]},line width=0.8pt,dashed,UYMRed}
+]
+\path[use as bounding box] (-0.4,-3.75) rectangle (12.8,1.2);
+\node[stage] (req) at (0,0) {Zaman alanı ve\\fiziksel hedefler};
+\node[stage,right=of req] (region) {İstenen kutup\\bölgesi};
+\node[verify,right=of region] (struct) {Kontrol edilebilirlik\\ve ölçekleme};
+\node[stage,below=of struct] (gain) {Kazanç hesabı\\ve özdeğer kontrolü};
+\node[risk,left=of gain] (nonlinear) {Doygunluk, gürültü,\\gecikme, rezonans};
+\node[verify,left=of nonlinear] (test) {SIL/HIL ve\\saha kabulü};
+\draw[arrow] (req)--(region);
+\draw[arrow] (region)--(struct);
+\draw[arrow] (struct)--(gain);
+\draw[arrow] (gain)--(nonlinear);
+\draw[arrow] (nonlinear)--(test);
+\draw[feedback] (test.south) -- ++(0,-0.55) -| (req.south);
+\draw[feedback] (nonlinear.north) |- ++(0,0.45) -| (region.south);
+\end{tikzpicture}
+
+\caption{Durum geri besleme tasarımının eksiksiz iş akışı. Kutup hesabı, doğrusal olmayan ve donanımsal sınırlarla doğrulanmadan tamamlanmış sayılmaz.}
+\label{fig:ch13-design-workflow}
+\end{figure}
+
+\section{Özet}
+
+Bu bölümde:
+\begin{itemize}
+  \item tam durum geri beslemesinin kapalı çevrim matrisini nasıl değiştirdiği,
+  \item mekanik sistemlerde sanal rijitlik ve sanal sönüm yorumu,
+  \item katsayı eşleme, kanonik biçim ve Ackermann yöntemi,
+  \item koordinat dönüşümünde kazancın dönüşümü,
+  \item çok girişli sistemlerde çözümün benzersiz olmaması,
+  \item modal kontrol otoritesi ve özvektörlerin rolü,
+  \item hızlı kutup, kontrol eforu, gürültü ve robustluk ödünleşimi,
+  \item doygunluk altında doğrusal kutup yerleştirmenin geçerlilik kaybı
+\end{itemize}
+kurulmuştur.
+
+\begin{uymbox}
+Durum geri besleme, sistemin bütün iç durumlarına ayrı sanal fiziksel etkiler uygulama gücü verir. Fakat matematiksel olarak yerleştirilebilen her kutup kümesi, aktüatör, sensör ve modellenmemiş dinamikler açısından uygulanabilir değildir.
+\end{uymbox}
+
+\section{Kısa kontrol listesi}
+\begin{enumerate}
+  \item Sistem kontrol edilebilir mi?
+  \item Hedef kutuplar performans şartlarından mı türetildi?
+  \item Durum ölçekleri ve kazanç birimleri açık mı?
+  \item Kapalı çevrim özdeğerleri sayısal olarak doğrulandı mı?
+  \item Kontrol eforu ve doygunluk süresi hesaplandı mı?
+  \item Gürültü ve kuantalama kazanç üzerinden aktüatöre taşınıyor mu?
+  \item Esnek modlar ve gecikme kapalı çevrim bant genişliğinin dışında mı?
+  \item Doğrusal olmayan model, SIL, HIL ve saha deneyi tamamlandı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+  \item \(\ddot q+4\dot q+5q=u\) sistemi için kutupları \(-3\pm j4\) yapacak konum ve hız geri besleme kazançlarını bulun.
+  \item Denklem~\eqref{eq:ch13-servo-state-model} için Ackermann formülüyle \(\matr K=[30\;5]\) sonucunu doğrulayın.
+  \item Kutuplar \(-8\pm j2\) seçildiğinde gerekli kazançları ve ilk referans komutundaki yaklaşık kontrol kuvvetini hesaplayın.
+  \item Çok girişli bir sistemde aynı kutup kümesini sağlayan farklı kazançların aktüatör yük paylaşımını nasıl değiştirebileceğini tartışın.
+  \item Durum koordinatında hızın \(\si{\meter\per\second}\) yerine \(\si{\milli\meter\per\second}\) kullanılması hâlinde kazanç bileşenlerinin nasıl değişeceğini gösterin.
+  \item Kutupların çok sola taşınmasının sensör gürültüsü, örnekleme ve esnek modlar üzerindeki etkisini açıklayın.
+\end{enumerate}
+
+\nocite{ogata2010,franklin2015,chen1999,brogan1991,kalman1960}
+\chapterbibliography
