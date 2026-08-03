@@ -1,0 +1,19 @@
+\usepgfplotslibrary{groupplots}
+\begin{tikzpicture}
+\begin{groupplot}[
+ group style={group size=1 by 2,vertical sep=1.0cm},
+ width=0.92\textwidth,height=5.0cm,
+ xmode=log,xmin=10,xmax=300,
+ grid=both,major grid style={UYMGray!22},minor grid style={UYMGray!10},
+ tick label style={font=\small},label style={font=\small\sffamily}
+]
+\nextgroupplot[ylabel={Genlik [dB]},xticklabels={},ymin=-20,ymax=2]
+\addplot[UYMBlue,line width=1.2pt] table[x=omega,y=notch_mag_db,col sep=comma] {simulations/data/ch09_frequency_data.csv};
+\addplot[dashed,UYMRed] coordinates {(80,-20) (80,2)};
+\node[anchor=south west,font=\small\sffamily,fill=white,inner sep=1pt] at (axis cs:84,-17.2) {\(-16{,}9\) dB};
+\nextgroupplot[xlabel={Açısal frekans \(\omega\) [rad/s]},ylabel={Faz [derece]},ymin=-48,ymax=48]
+\addplot[UYMAmber,line width=1.2pt] table[x=omega,y=notch_phase_deg,col sep=comma] {simulations/data/ch09_frequency_data.csv};
+\addplot[dashed,UYMGray] coordinates {(80,-48) (80,48)};
+\node[anchor=north west,font=\small\sffamily,fill=white,inner sep=1pt] at (axis cs:84,44) {merkezde faz \(0^\circ\)};
+\end{groupplot}
+\end{tikzpicture}
