@@ -1,0 +1,19 @@
+\begin{tikzpicture}
+\pgfmathsetmacro{\Kservo}{5.138865244}
+\begin{semilogxaxis}[
+  width=0.93\textwidth,height=6.2cm,xmin=0.05,xmax=200,ymin=-45,ymax=6,
+  xlabel={Açısal frekans, \(\omega\) [\si{rad\per\second}]},ylabel={Genlik [dB]},
+  grid=both,major grid style={UYMGray!22},minor grid style={UYMGray!9},
+  legend style={at={(0.03,0.06)},anchor=south west,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},label style={font=\small\sffamily}
+]
+\addplot[UYMBlue,line width=1.25pt,samples=260,domain=0.05:200]
+ {20*ln(\Kservo/sqrt((\Kservo-0.22*x^2)^2+(x*(1-x^2/250))^2))/ln(10)};
+\addlegendentry{Tamamlayıcı duyarlılık \(|T|\)}
+\addplot[UYMGreen,line width=1.15pt,samples=260,domain=0.05:200]
+ {20*ln((x*sqrt(1+(x/5)^2)*sqrt(1+(x/50)^2))/sqrt((\Kservo-0.22*x^2)^2+(x*(1-x^2/250))^2))/ln(10)};
+\addlegendentry{Duyarlılık \(|S|\)}
+\addplot[dashed,UYMGray] coordinates {(0.05,-3) (200,-3)};
+\node[anchor=south west,font=\small\sffamily,fill=white,inner sep=1pt] at (axis cs:5,-2.7) {\(-3\) dB bant genişliği göstergesi};
+\end{semilogxaxis}
+\end{tikzpicture}

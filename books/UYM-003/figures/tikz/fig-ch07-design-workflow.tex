@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+  node distance=8mm and 9mm,
+  stage/.style={draw=UYMBlue,rounded corners=1.5mm,minimum width=3.2cm,minimum height=1.05cm,align=center,font=\small\sffamily,fill=UYMLightBlue},
+  decision/.style={draw=UYMAmber,rounded corners=1.5mm,minimum width=3.2cm,minimum height=1.05cm,align=center,font=\small\sffamily,fill=yellow!7},
+  verify/.style={draw=UYMGreen,rounded corners=1.5mm,minimum width=3.2cm,minimum height=1.05cm,align=center,font=\small\sffamily,fill=green!6},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
+  feedback/.style={-{Latex[length=2.3mm]},line width=0.8pt,dashed,UYMRed}
+]
+\path[use as bounding box] (-0.5,-4.15) rectangle (11.4,1.0);
+\node[stage] (req) at (0,0) {Zaman ve frekans\\alanı gereksinimleri};
+\node[stage,right=of req] (model) {Açık çevrim model veya\\ölçülmüş FRF};
+\node[decision,right=of model] (wc) {Hedef geçiş frekansı\\ve eğim};
+\node[decision,below=of wc] (shape) {Kazanç ve gerekirse\\çevrim şekillendirme};
+\node[verify,left=of shape] (margins) {Bode göstergeleri,\\marj ve gecikme};
+\node[verify,left=of margins] (validate) {Zaman cevabı, efor,\\gürültü ve deney};
+\node[verify,below=of validate] (release) {Geçerli bölgede\\kullanıma alma};
+\draw[arrow] (req)--(model);
+\draw[arrow] (model)--(wc);
+\draw[arrow] (wc)--(shape);
+\draw[arrow] (shape)--(margins);
+\draw[arrow] (margins)--(validate);
+\draw[arrow] (validate)--(release);
+\draw[feedback] (validate.north) |- ++(0,0.55) -| (model.south);
+\node[font=\scriptsize\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (3.5,-0.9) {uyuşmazsa model veya hedefi güncelle};
+\end{tikzpicture}

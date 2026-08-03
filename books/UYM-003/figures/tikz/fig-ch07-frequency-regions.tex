@@ -1,0 +1,19 @@
+\begin{tikzpicture}[
+  region/.style={draw=UYMBlue,rounded corners=1.5mm,minimum height=1.55cm,align=center,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.9pt,UYMGray},
+  note/.style={font=\scriptsize\sffamily,align=center,text=UYMGray}
+]
+\path[use as bounding box] (-0.3,-1.0) rectangle (13.6,3.8);
+\draw[arrow] (0,0)--(13.2,0) node[right,font=\small\sffamily] {frekans};
+\node[region,fill=green!5,minimum width=3.7cm] (low) at (2.0,1.45) {Düşük frekans\\referans ve sabit bozucu};
+\node[region,fill=yellow!7,minimum width=3.8cm] (mid) at (6.6,1.45) {Geçiş bölgesi\\bant genişliği ve marj};
+\node[region,fill=red!4,minimum width=3.9cm] (high) at (11.1,1.45) {Yüksek frekans\\gürültü, rezonans, gecikme};
+\draw[dashed,UYMGray] (4.25,-0.25)--(4.25,2.45);
+\draw[dashed,UYMGray] (8.85,-0.25)--(8.85,2.45);
+\node[note] at (2.0,-0.55) {yüksek çevrim kazancı\\küçük izleme hatası};
+\node[note] at (6.6,-0.55) {yaklaşık \(\omega_c\) çevresi\\tasarımın kalbi};
+\node[note] at (11.1,-0.55) {çevrim kazancı düşmeli\\model dışı dinamik korunmalı};
+\node[font=\small\bfseries\sffamily,text=UYMGreen] at (2.0,3.05) {Takip ve bozucu bastırma};
+\node[font=\small\bfseries\sffamily,text=UYMAmber] at (6.6,3.05) {Hız ve robustluk dengesi};
+\node[font=\small\bfseries\sffamily,text=UYMRed] at (11.1,3.05) {Gürültü ve rezonans koruması};
+\end{tikzpicture}

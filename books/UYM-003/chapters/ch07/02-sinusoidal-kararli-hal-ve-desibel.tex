@@ -1,0 +1,86 @@
+\section{Karmaşık gösterimden genlik ve faza}
+
+Sinüzoidal giriş karmaşık üstel biçimde:
+\begin{equation}
+  u(t)=\Re\{Ue^{j\omega t}\}
+\end{equation}
+yazılabilir. Doğrusal sistem için:
+\begin{equation}
+  y(t)=\Re\{G(j\omega)Ue^{j\omega t}\}
+\end{equation}
+olur. Böylece diferansiyel denklem, her frekansta karmaşık bir cebir problemine dönüşür.
+
+Örneğin birinci derece sistem:
+\begin{equation}
+  G(s)=\frac{K}{\tau s+1}
+\end{equation}
+için:
+\begin{align}
+  |G(j\omega)|&=\frac{K}{\sqrt{1+(\omega\tau)^2}},\\
+  \angle G(j\omega)&=-\tan^{-1}(\omega\tau).
+\end{align}
+
+Düşük frekansta genlik yaklaşık \(K\), faz yaklaşık \(0^\circ\)'dir. Frekans yükseldikçe genlik düşer ve faz \(-90^\circ\)'ye yaklaşır.
+
+\section{Desibel neden kullanılır?}
+
+Genlik oranının desibel karşılığı:
+\begin{equation}
+  M_{\mathrm{dB}}=20\log_{10}|G(j\omega)|
+  \label{eq:ch07-db-definition}
+\end{equation}
+şeklindedir.
+
+Bazı temel karşılıklar:
+\begin{table}[H]
+\centering
+\caption{Genlik oranı ile desibel arasındaki temel karşılıklar.}
+\label{tab:ch07-db-ratios}
+\begin{tabular}{ccc}
+\toprule
+Genlik oranı & Desibel & Fiziksel yorum \\
+\midrule
+\(10\) & \(20\) dB & Genlik on kat \\
+\(2\) & \(6{,}02\) dB & Genlik yaklaşık iki kat \\
+\(1\) & \(0\) dB & Ne büyütme ne küçültme \\
+\(1/\sqrt{2}\) & \(-3{,}01\) dB & Güç yarı değerde \\
+\(0{,}1\) & \(-20\) dB & Genlik onda bir \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Logaritmik gösterimin iki büyük yararı vardır:
+\begin{enumerate}
+  \item çarpımlar toplama dönüşür,
+  \item çok geniş genlik ve frekans aralıkları tek grafikte gösterilir.
+\end{enumerate}
+
+Eğer:
+\begin{equation}
+  G(s)=G_1(s)G_2(s)G_3(s)
+\end{equation}
+ise:
+\begin{align}
+  20\log_{10}|G|&=20\log_{10}|G_1|+20\log_{10}|G_2|+20\log_{10}|G_3|,\\
+  \angle G&=\angle G_1+\angle G_2+\angle G_3.
+\end{align}
+
+Bu özellik Bode diyagramını çarpanların üst üste eklenebildiği bir mühendislik çizim diline dönüştürür.
+
+\begin{dimensionbox}{Desibel birimi değil, orandır}
+Desibel mutlak fiziksel büyüklük değildir; iki genlik veya güç büyüklüğü arasındaki logaritmik oranı ifade eder. Gerilim, hız veya konum için aynı \(20\log_{10}\) ifadesi kullanılabilir; ancak karşılaştırılan büyüklüklerin birimleri aynı olmalıdır.
+\end{dimensionbox}
+
+\section{Dekad ve oktav}
+
+Frekans ekseni de logaritmiktir:
+\begin{itemize}
+  \item bir \textbf{dekad}, frekansın on kat değişmesidir,
+  \item bir \textbf{oktav}, frekansın iki kat değişmesidir.
+\end{itemize}
+
+Bu nedenle ``\(-20\) dB/dekad eğim'', frekans her on kat arttığında genliğin \(20\) dB azalması demektir.
+
+\begin{warningbox}{dB ile doğrusal oranı toplamak}
+\(6\) dB ile \(3\) kat aynı tür sayı değildir. Hesap ya bütünüyle doğrusal genlik oranında ya da bütünüyle desibel alanında yapılmalıdır.
+\end{warningbox}

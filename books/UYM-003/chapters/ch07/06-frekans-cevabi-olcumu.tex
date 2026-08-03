@@ -1,0 +1,58 @@
+\section{Modelden Bode eğrisi ve sistemden FRF}
+
+Aktarım fonksiyonu biliniyorsa \(G(j\omega)\) doğrudan hesaplanır. Gerçek sistemde ise giriş ve çıkış ölçülerek frekans cevap fonksiyonu, yani FRF kestirilir:
+\begin{equation}
+  \hat G(j\omega)=\frac{Y(j\omega)}{U(j\omega)}.
+\end{equation}
+
+Basit oran, gürültüsüz tek girişli durumda yeterli olabilir. Gerçek deneylerde spektral kestirim, pencereleme, ortalama ve koherens gibi araçlar kullanılır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch07-frf-workflow}
+\caption{Gerçek sistemden frekans cevabı çıkarma ve modelle karşılaştırma iş akışı.}
+\label{fig:ch07-frf-workflow}
+\end{figure}
+
+\section{Uyarma sinyalleri}
+
+Yaygın uyarma yöntemleri:
+\begin{itemize}
+  \item tek frekanslı sinüs süpürmesi,
+  \item chirp,
+  \item çoklu sinüs,
+  \item PRBS,
+  \item bant sınırlı rastgele gürültü
+\end{itemize}
+şeklindedir.
+
+Sinyal seçimi sistemin doğrusal bölgesi, test süresi, güvenlik sınırları ve istenen frekans çözünürlüğüne bağlıdır.
+
+\section{Koherens}
+
+Tek girişli bir ölçümde büyüklük-kare koherens:
+\begin{equation}
+  \gamma^2(\omega)=
+  \frac{|S_{uy}(\omega)|^2}{S_{uu}(\omega)S_{yy}(\omega)}
+\end{equation}
+şeklinde tanımlanır ve \(0\) ile \(1\) arasındadır. Düşük koherens:
+\begin{itemize}
+  \item yetersiz uyarma,
+  \item ölçüm gürültüsü,
+  \item başka bozucu girişler,
+  \item doğrusal olmayan davranış,
+  \item zamanla değişim
+\end{itemize}
+göstergesi olabilir.
+
+\begin{fieldbox}{Deney genliği iki kötü uç arasında seçilir}
+Çok küçük uyarma gürültü içinde kaybolur; çok büyük uyarma ise doygunluk, sürtünme rejimi değişimi veya güvenlik sınırı ihlali oluşturur. Doğru FRF, yeterli sinyal-gürültü oranı sağlayan fakat sistemi doğrusal bölgede tutan genlikle ölçülür.
+\end{fieldbox}
+
+\section{Açık çevrim mi, kapalı çevrim mi?}
+
+Kararsız veya güvenlik açısından kritik bir sistemi fiziksel olarak açık çevrim test etmek mümkün olmayabilir. Böyle durumlarda küçük test sinyali mevcut kapalı çevrime eklenir ve uygun giriş--çıkış spektrumlarından açık çevrim veya kapalı çevrim FRF'si kestirilir.
+
+\begin{validitybox}{Ölçüm, çalışma noktasına aittir}
+Bir servonun yüksüz, düşük hızdaki FRF'si; yüksek yük, farklı konum veya farklı sıcaklıktaki davranışı tam temsil etmeyebilir. Kritik çalışma bölgeleri ayrı ayrı ölçülmeli ve model ailesi oluşturulmalıdır.
+\end{validitybox}

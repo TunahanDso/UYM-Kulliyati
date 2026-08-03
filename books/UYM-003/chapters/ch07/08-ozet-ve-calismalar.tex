@@ -1,0 +1,46 @@
+\section{Özet}
+
+Bu bölümde:
+\begin{itemize}
+  \item frekans cevabının sinüzoidal kararlı hâl anlamı,
+  \item genlik oranı, faz ve desibel gösterimi,
+  \item temel Bode çarpanları ve asimptotik çizim,
+  \item düşük, geçiş ve yüksek frekans bölgelerinin fiziksel görevleri,
+  \item açık çevrim geçiş frekansı ile kapalı çevrim bant genişliği,
+  \item temel kazanç ve faz marjı göstergeleri,
+  \item saf gecikmenin faz bütçesine etkisi,
+  \item gerçek sistemden FRF ölçümü,
+  \item servo çevrimi için kazanç ve gecikme hesabı
+\end{itemize}
+kurulmuştur.
+
+\begin{uymbox}
+Bode diyagramı yalnızca iki eğri değildir. Düşük frekansta doğruluk, geçiş bölgesinde hız ve robustluk, yüksek frekansta gürültü ve rezonans koruması arasında yapılan sistem düzeyinde bir bütçe haritasıdır.
+\end{uymbox}
+
+\section{Kısa kontrol listesi}
+
+Bir Bode tasarımını incelerken:
+\begin{enumerate}
+  \item modelin çalışma noktası ve geçerlilik bandı belli mi?
+  \item düşük frekans kazancı izleme ve bozucu şartını karşılıyor mu?
+  \item geçiş frekansı fiziksel bant sınırlarının altında mı?
+  \item geçişteki faz ve eğim kabul edilebilir mi?
+  \item gecikme faz bütçesine dahil edildi mi?
+  \item yüksek frekansta gürültü ve rezonans yeterince bastırılıyor mu?
+  \item sonuç tam model, zaman cevabı ve deneyle doğrulandı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+
+\begin{enumerate}
+  \item \(G(s)=10/[s(1+s/20)]\) için asimptotik genlik ve faz Bode diyagramını çizin.
+  \item \(G(s)=(1+s/5)/[s(1+s/50)]\) için \(\omega=\SI{10}{rad\per\second}\) noktasındaki genlik ve fazı hesaplayın.
+  \item \SI{6}{dB}, \SI{-3}{dB} ve \SI{-20}{dB} değerlerini doğrusal genlik oranına dönüştürün.
+  \item Geçiş frekansı \(\omega_c=\SI{20}{rad\per\second}\) olan bir sistemde \SI{8}{ms} gecikmenin ek faz kaybını hesaplayın.
+  \item Faz marjı \(55^\circ\) olan gecikmesiz bir çevrime en fazla \(15^\circ\) ek faz kaybı izin veriliyorsa \(\omega_c=\SI{30}{rad\per\second}\) için gecikme bütçesini bulun.
+  \item Rezonans frekansı \SI{120}{rad\per\second} olan esnek bir servoda \(\omega_c=\SI{80}{rad\per\second}\) seçiminin risklerini tartışın.
+  \item Gerçek sistem FRF'sinde koherens yalnızca \SIrange{40}{70}{rad\per\second} bandında düşüyorsa olası nedenleri ve yeni test planını yazın.
+\end{enumerate}
+
+\chapterbibliography

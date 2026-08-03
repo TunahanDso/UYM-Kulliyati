@@ -28,7 +28,7 @@ chapters:
   - number: 07
     title: "Frekans Cevabı ve Bode Tasarımı"
     part: 2
-    status: planned
+    status: done
   - number: 08
     title: "Nyquist, Kararlılık Marjları ve Duyarlılık"
     part: 2

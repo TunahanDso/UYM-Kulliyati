@@ -1,0 +1,71 @@
+\section{Kontrol çevriminde üç frekans bölgesi}
+
+Bir kontrol çevrimi yalnızca tek bir geçiş frekansından ibaret değildir. Mühendislik açısından üç bölge birlikte okunur.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch07-frequency-regions}
+\caption{Kontrol çevriminde düşük, geçiş ve yüksek frekans bölgelerinin temel görevleri.}
+\label{fig:ch07-frequency-regions}
+\end{figure}
+
+\subsection{Düşük frekans: takip ve bozucu bastırma}
+
+Birim geri besleme için:
+\begin{equation}
+  S(s)=\frac{1}{1+L(s)},\qquad
+  T(s)=\frac{L(s)}{1+L(s)}
+  \label{eq:ch07-sensitivity-definitions}
+\end{equation}
+olur. Düşük frekansta \(|L|\gg1\) ise:
+\begin{equation}
+  |S|\ll1,\qquad |T|\approx1.
+\end{equation}
+
+Bu, yavaş referansların izlenmesi ve yavaş bozucuların bastırılması için yararlıdır.
+
+\subsection{Geçiş bölgesi: hız ve robustluk}
+
+\(|L(j\omega)|\approx1\) olan bölge, kapalı çevrim davranışının en hassas bölgesidir. Faz kaybı, model hatası ve gecikme burada kararlılık payını doğrudan etkiler.
+
+\subsection{Yüksek frekans: gürültü ve model dışı dinamikler}
+
+Yüksek frekansta çevrim kazancının düşmesi istenir. Böylece:
+\begin{itemize}
+  \item sensör gürültüsü aktüatöre daha az taşınır,
+  \item ihmal edilen rezonanslar daha az uyarılır,
+  \item kuantalama ve sayısal türev etkileri sınırlanır.
+\end{itemize}
+
+\begin{principlebox}{Çevrim kazancı her yerde büyük olamaz}
+Düşük frekansta büyük çevrim kazancı takip ve bozucu bastırma sağlar; yüksek frekansta aynı büyüklük gürültü ve rezonans sorununa dönüşür. Bode tasarımı, kazancı frekansa göre bilinçli dağıtma işidir.
+\end{principlebox}
+
+\section{Kapalı çevrim bant genişliği}
+
+Kapalı çevrim aktarımı \(T(j\omega)\) için bant genişliği çoğu zaman düşük frekans değerinin \(-3\) dB altına düştüğü frekansla tanımlanır. Bant genişliği büyüdükçe sistem genellikle daha hızlı referansları izleyebilir; fakat bu ilişki sistem yapısına ve rezonans tepesine bağlıdır.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch07-closed-loop-bandwidth}
+\caption{Örnek servo çevriminde \(|T|\) ve \(|S|\) büyüklükleri; düşük ve yüksek frekans görevlerinin birbirini tamamlaması.}
+\label{fig:ch07-closed-loop-bandwidth}
+\end{figure}
+
+\begin{uymbox}
+Açık çevrim geçiş frekansı \(\omega_c\) ile kapalı çevrim bant genişliği genellikle aynı mertebededir; ancak eşit olmaları zorunlu değildir. Rezonans, sıfırlar ve faz marjı bu ilişkiyi değiştirir.
+\end{uymbox}
+
+\section{Bant genişliğinin fiziksel maliyeti}
+
+Daha yüksek bant genişliği çoğu zaman:
+\begin{itemize}
+  \item daha yüksek tepe akımı,
+  \item daha yüksek örnekleme frekansı,
+  \item daha küçük gecikme bütçesi,
+  \item daha iyi sensör çözünürlüğü,
+  \item daha rijit mekanik yapı
+\end{itemize}
+gerektirir.
+
+Bu nedenle bant genişliği yalnızca kontrolcü kazancıyla değil, bütün mekatronik mimariyle sınırlanır.

@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+  node distance=8mm and 8mm,
+  block/.style={draw=UYMBlue,rounded corners=1.5mm,minimum width=2.75cm,minimum height=1.05cm,align=center,font=\small\sffamily,fill=UYMLightBlue},
+  action/.style={draw=UYMAmber,rounded corners=1.5mm,minimum width=2.75cm,minimum height=1.05cm,align=center,font=\small\sffamily,fill=yellow!7},
+  verify/.style={draw=UYMGreen,rounded corners=1.5mm,minimum width=2.75cm,minimum height=1.05cm,align=center,font=\small\sffamily,fill=green!6},
+  arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt}
+]
+\path[use as bounding box] (-0.4,-2.5) rectangle (13.5,2.5);
+\node[action] (excite) at (1.4,1.15) {Küçük genlikli\\süpürme veya chirp};
+\node[block] (plant) at (4.65,1.15) {Gerçek sistem\\ve çalışma noktası};
+\node[block] (measure) at (7.9,1.15) {Giriş–çıkış\\ölçümü};
+\node[action] (estimate) at (11.15,1.15) {FRF kestirimi\\\(\hat G(j\omega)\)};
+\node[verify] (coherence) at (11.15,-1.15) {Koherens, gürültü\\ve doğrusal bölge};
+\node[verify] (compare) at (7.9,-1.15) {Model–ölçüm\\karşılaştırması};
+\node[verify] (decide) at (4.65,-1.15) {Bant genişliği ve\\robustluk kararı};
+\node[action] (repeat) at (1.4,-1.15) {Gerekirse genlik,\\bant veya model değiştir};
+\draw[arrow] (excite)--(plant);
+\draw[arrow] (plant)--(measure);
+\draw[arrow] (measure)--(estimate);
+\draw[arrow] (estimate)--(coherence);
+\draw[arrow] (coherence)--(compare);
+\draw[arrow] (compare)--(decide);
+\draw[arrow] (decide)--(repeat);
+\draw[arrow,dashed,UYMRed] (repeat.west) -- ++(-0.65,0) |- (excite.west);
+\end{tikzpicture}

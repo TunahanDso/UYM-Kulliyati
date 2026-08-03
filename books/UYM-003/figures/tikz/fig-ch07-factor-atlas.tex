@@ -1,0 +1,11 @@
+\begin{tikzpicture}[
+  box/.style={draw=UYMBlue,rounded corners=1.4mm,minimum width=3.75cm,minimum height=2.2cm,align=center,font=\small\sffamily,fill=UYMLightBlue}
+]
+\path[use as bounding box] (-0.2,-3.1) rectangle (13.4,3.0);
+\node[box] (gain) at (2.0,1.55) {\textbf{\color{UYMBlue}Sabit kazanç}\\[1mm]\(K\)\\\(20\log_{10}|K|\) sabit\\faz \(0^\circ\) veya \(180^\circ\)};
+\node[box] (int) at (6.6,1.55) {\textbf{\color{UYMBlue}İntegratör}\\[1mm]\(1/s\)\\eğim \(-20\) dB/dekad\\faz \(-90^\circ\)};
+\node[box] (zero) at (11.2,1.55) {\textbf{\color{UYMBlue}Birinci derece sıfır}\\[1mm]\(1+s/\omega_z\)\\eğim \(+20\) dB/dekad\\faz \(0\to+90^\circ\)};
+\node[box] (pole) at (2.0,-1.35) {\textbf{\color{UYMBlue}Birinci derece kutup}\\[1mm]\(1/(1+s/\omega_p)\)\\eğim \(-20\) dB/dekad\\faz \(0\to-90^\circ\)};
+\node[box] (pair) at (6.6,-1.35) {\textbf{\color{UYMBlue}İkinci derece çift}\\[1mm]\(\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)\)\\eğim \(-40\) dB/dekad\\rezonans mümkün};
+\node[box] (delay) at (11.2,-1.35) {\textbf{\color{UYMBlue}Saf gecikme}\\[1mm]\(e^{-sT}\)\\genlik \(0\) dB\\faz \(-\omega T\)};
+\end{tikzpicture}

@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.93\textwidth,height=6.2cm,xmin=0,xmax=12.566,ymin=-1.25,ymax=1.25,
+  xlabel={Normalize zaman, \(\theta=\omega t\)},ylabel={Normalize genlik},
+  xtick={0,3.1416,6.2832,9.4248,12.566},xticklabels={\(0\),\(\pi\),\(2\pi\),\(3\pi\),\(4\pi\)},
+  grid=both,major grid style={UYMGray!22},minor grid style={UYMGray!10},
+  legend style={at={(0.03,0.96)},anchor=north west,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},label style={font=\small\sffamily}
+]
+\addplot[UYMBlue,line width=1.25pt,samples=240,domain=0:12.566] {sin(deg(x))};
+\addlegendentry{Giriş \(u(t)=\sin\omega t\)}
+\addplot[UYMGreen,line width=1.25pt,samples=240,domain=0:12.566] {0.6*sin(deg(x)-45)};
+\addlegendentry{Çıkış \(y(t)=0{,}6\sin(\omega t-45^\circ)\)}
+\draw[<->,UYMRed,line width=0.9pt] (axis cs:1.5708,1.08)--(axis cs:2.3562,1.08);
+\node[font=\small\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (axis cs:1.9635,1.18) {faz gecikmesi \(45^\circ\)};
+\end{axis}
+\end{tikzpicture}

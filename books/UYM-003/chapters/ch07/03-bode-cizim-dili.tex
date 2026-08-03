@@ -1,0 +1,76 @@
+\section{Bode çarpanları}
+
+Bir aktarım fonksiyonu standart çarpanlara ayrıldığında genlik ve faz katkıları tek tek eklenebilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch07-factor-atlas}
+\caption{Bode diyagramının temel yapı taşları ve yüksek frekanstaki başlıca katkıları.}
+\label{fig:ch07-factor-atlas}
+\end{figure}
+
+\subsection{Sabit kazanç}
+
+Pozitif \(K\) için genlik bütün frekanslarda \(20\log_{10}K\) dB, faz ise \(0^\circ\)'dir. Negatif kazanç ek olarak \(180^\circ\) faz işareti getirir.
+
+\subsection{Orijindeki kutup ve sıfırlar}
+
+İntegratör:
+\begin{equation}
+  \frac{1}{j\omega}
+\end{equation}
+her dekadda \(-20\) dB eğim ve sabit \(-90^\circ\) faz üretir. Türevleyici \(j\omega\) ise \(+20\) dB/dekad ve \(+90^\circ\) üretir.
+
+\subsection{Birinci derece kutup}
+
+\begin{equation}
+  G_p(s)=\frac{1}{1+s/\omega_p}
+\end{equation}
+çarpanı, köşe frekansından sonra yaklaşık \(-20\) dB/dekad eğim ekler. Kesin faz:
+\begin{equation}
+  \phi_p(\omega)=-\tan^{-1}(\omega/\omega_p)
+\end{equation}
+şeklindedir.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch07-first-order-bode}
+\caption{\(\omega_p=\SI{10}{rad\per\second}\) birinci derece kutbun kesin ve asimptotik Bode eğrileri.}
+\label{fig:ch07-first-order-bode}
+\end{figure}
+
+Köşe frekansında kesin genlik asimptottan \(3{,}01\) dB aşağıdadır ve faz \(-45^\circ\)'dir.
+
+\subsection{Birinci derece sıfır}
+
+\begin{equation}
+  G_z(s)=1+s/\omega_z
+\end{equation}
+çarpanı köşe sonrasında \(+20\) dB/dekad eğim ve \(+90^\circ\)'ye yönelen faz katkısı üretir.
+
+\subsection{İkinci derece kutup çifti}
+
+\begin{equation}
+  G_2(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_ns+\omega_n^2}
+\end{equation}
+yüksek frekansta \(-40\) dB/dekad eğim ve toplam \(-180^\circ\) faz üretir. Düşük \(\zeta\), doğal frekans yakınında rezonans tepesi oluşturabilir.
+
+\begin{fieldbox}{Rezonans tepesi yalnızca grafikteki bir tümsek değildir}
+Mekanik servo sisteminde rezonans tepesi; kaplin, şaft, kayış veya gövde esnekliğinde depolanan enerjinin belirli frekansta büyümesidir. Çevrim geçiş frekansını bu bölgeye taşımak gürültü, titreşim ve kararsızlık riskini artırır.
+\end{fieldbox}
+
+\section{Elle Bode çizim sırası}
+
+Bir aktarım fonksiyonu için güvenli sıra:
+\begin{enumerate}
+  \item sabit kazancı ve işareti ayır,
+  \item orijindeki kutup ve sıfırları belirle,
+  \item bütün köşe frekanslarını küçükten büyüğe sırala,
+  \item genlik eğimini her köşede güncelle,
+  \item faz katkılarını yaklaşık bir dekad önce başlatıp bir dekad sonra tamamla,
+  \item kritik frekanslarda kesin değerlerle kontrol et.
+\end{enumerate}
+
+\begin{wrongmodelbox}{Yalnızca asimptotik genlik eğrisine güvenmek}
+Asimptotik çizim hızlı sezgi verir; ancak köşe yakınında genlik hatası, fazda ise daha geniş bir geçiş bölgesi vardır. Geçiş frekansı köşeye yakınsa kesin hesap veya sayısal Bode eğrisi kullanılmalıdır.
+\end{wrongmodelbox}

@@ -1,0 +1,112 @@
+\section{Çözülmüş örnek: Servo çevriminde kazanç ve gecikme bütçesi}
+
+Açık çevrim modeli:
+\begin{equation}
+  L(s)=\frac{K}{s(1+s/5)(1+s/50)}
+  \label{eq:ch07-servo-loop}
+\end{equation}
+olsun. İntegratör konum takibini, \(5\) ve \(50\ \si{rad\per\second}\) kutupları ise sürücü ve mekanik dinamikleri temsil etsin.
+
+Hedef kazanç geçiş frekansı:
+\begin{equation}
+  \omega_c=\SI{4}{rad\per\second}
+\end{equation}
+seçilsin.
+
+\begin{workedexamplebox}{Geçiş frekansından kazanç ve marj hesabı}
+\textbf{1. Büyüklük koşulu}
+
+\begin{equation}
+  |L(j\omega)|=
+  \frac{K}{\omega\sqrt{1+(\omega/5)^2}\sqrt{1+(\omega/50)^2}}.
+\end{equation}
+
+\(\omega=4\) için \(|L|=1\) şartından:
+\begin{align}
+  K&=4\sqrt{1+(4/5)^2}\sqrt{1+(4/50)^2}\\
+   &\approx5{,}139.
+\end{align}
+
+\textbf{2. Geçişte faz}
+
+\begin{align}
+  \angle L(j4)
+  &=-90^\circ-\tan^{-1}(4/5)-\tan^{-1}(4/50)\\
+  &\approx-133{,}23^\circ.
+\end{align}
+
+Böylece temel Bode faz marjı göstergesi:
+\begin{equation}
+  \mathrm{PM}\approx180^\circ-133{,}23^\circ=46{,}77^\circ.
+\end{equation}
+
+\textbf{3. Faz geçişi ve kazanç marjı}
+
+Fazın \(-180^\circ\) olduğu noktada:
+\begin{equation}
+  \tan^{-1}(\omega/5)+\tan^{-1}(\omega/50)=90^\circ.
+\end{equation}
+
+Pozitif frekansta bunun koşulu:
+\begin{equation}
+  \frac{\omega^2}{250}=1
+\end{equation}
+olduğundan:
+\begin{equation}
+  \omega_{pc}=\sqrt{250}\approx\SI{15.81}{rad\per\second}.
+\end{equation}
+
+Bu frekansta payda büyüklüğü tam olarak \(55\)'tir. Dolayısıyla:
+\begin{align}
+  \mathrm{GM}&=\frac{55}{5{,}139}\approx10{,}70,\\
+  \mathrm{GM}_{\mathrm{dB}}&\approx20{,}59\ \mathrm{dB}.
+\end{align}
+
+\textbf{4. Gecikme etkisi}
+
+Toplam sayısal ve donanımsal gecikme \(T=\SI{50}{\milli\second}\) ise geçişte ek faz:
+\begin{equation}
+  \Delta\phi=-4(0{,}05)\frac{180^\circ}{\pi}\approx-11{,}46^\circ
+\end{equation}
+olur. Faz marjı yaklaşık:
+\begin{equation}
+  \mathrm{PM}_{d}\approx35{,}31^\circ
+\end{equation}
+düzeyine iner.
+
+\textbf{5. Mühendislik kararı}
+
+Gecikmesiz model orta düzey bir faz payı gösterirken \SI{50}{\milli\second} gecikme bu payı belirgin biçimde azaltır. Tasarımın devamında:
+\begin{itemize}
+  \item geçiş frekansı düşürülebilir,
+  \item örnekleme ve hesaplama gecikmesi azaltılabilir,
+  \item Bölüm 9'da ele alınacak faz ilerletici yapı kullanılabilir,
+  \item gerçek FRF ile model doğrulanabilir.
+\end{itemize}
+\end{workedexamplebox}
+
+\section{Bode tasarım iş akışı}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch07-design-workflow}
+\caption{Frekans alanında gereksinimden model, geçiş frekansı, çevrim şekli ve deneysel doğrulamaya uzanan tasarım döngüsü.}
+\label{fig:ch07-design-workflow}
+\end{figure}
+
+\begin{principlebox}{Önce bant ve faz bütçesi, sonra kazanç}
+Kazancı rastgele artırıp sonucu izlemek yerine önce hedef geçiş frekansı, geçişteki faz ve gecikme bütçesi belirlenmelidir. Kazanç bu tasarım niyetini gerçekleştiren araçlardan yalnızca biridir.
+\end{principlebox}
+
+\section{Bu örnek neyi henüz çözmedi?}
+
+Kazanç seçimi şu konuları tek başına çözmez:
+\begin{itemize}
+  \item düşük frekanstaki izleme doğruluğu yetersizse ek integral şekillendirme,
+  \item faz marjı yetersizse lead yapı,
+  \item rezonans varsa notch filtre,
+  \item yüksek frekans gürültüsü varsa roll-off,
+  \item referans aşımı yüksekse iki serbestlik dereceli yapı.
+\end{itemize}
+
+Bu araçların sentezi sonraki klasik kontrol bölümlerinde kurulacaktır.

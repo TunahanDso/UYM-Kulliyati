@@ -1,0 +1,69 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item frekans cevabını sinüzoidal kararlı hâl davranışı olarak yorumlayabilecek,
+  \item genlik oranı ve faz farkını fiziksel giriş--çıkış ilişkisine bağlayabilecek,
+  \item aktarım fonksiyonunu temel Bode çarpanlarına ayırabilecek,
+  \item kesin ve asimptotik Bode eğrilerini oluşturabilecek,
+  \item düşük, geçiş ve yüksek frekans bölgelerinin mühendislik anlamını açıklayabilecek,
+  \item geçiş frekansı, bant genişliği ve temel marj göstergelerini okuyabilecek,
+  \item gecikmenin faz bütçesini neden tükettiğini hesaplayabilecek,
+  \item bir servo çevrimi için kazanç seçip frekans ve zaman alanı kontrollerini birlikte yapabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Zaman cevabından frekans cevabına}
+
+Basamak cevabı, sistemin ani bir komut değişimine verdiği bütünleşik tepkiyi gösterir. Frekans cevabı ise sistemi farklı hızlarda tek tek sorgular:
+
+\begin{center}
+\emph{Bu sistem yavaş, orta hızlı ve çok hızlı değişen sinyalleri nasıl geçiriyor?}
+\end{center}
+
+Bir mekanik yapı düşük frekansta rijit davranabilir; aynı yapı rezonans yakınında esneyip titreşebilir. Bir sıcaklık sistemi yavaş değişimleri izlerken hızlı değişimleri neredeyse hiç geçirmeyebilir. Bir sensör düşük frekansta doğru ölçerken yüksek frekansta gürültü üretebilir. Frekans cevabı bu farklı davranış bölgelerini aynı haritada görünür kılar.
+
+\begin{definitionbox}{Frekans cevabı}
+Doğrusal zamanla değişmeyen bir sistemin frekans cevabı, sinüzoidal bir girişe karşı kararlı hâlde oluşan çıkışın genlik oranını ve faz farkını frekansın fonksiyonu olarak veren karmaşık büyüklüktür:
+\begin{equation}
+  G(j\omega)=|G(j\omega)|e^{j\angle G(j\omega)}.
+\end{equation}
+\end{definitionbox}
+
+\section{Neden sinüzoid?}
+
+Sinüzoidler doğrusal zamanla değişmeyen sistemlerin özel girişleridir. Giriş:
+\begin{equation}
+  u(t)=A\sin(\omega t)
+\end{equation}
+olduğunda geçici bileşenler söndükten sonra çıkış aynı frekansta kalır:
+\begin{equation}
+  y_{ss}(t)=A|G(j\omega)|\sin\!\left(\omega t+\angle G(j\omega)\right).
+  \label{eq:ch07-sinusoidal-steady-state}
+\end{equation}
+
+Sistem frekansı değiştirmez; genliği ölçekler ve fazı kaydırır. Bu özellik, karmaşık bir girişin Fourier bileşenleri üzerinden incelenebilmesinin temelidir \cite{bode1945,ogata2010,franklin2015}.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch07-sinusoidal-response}
+\caption{Sinüzoidal kararlı hâlde çıkışın girişle aynı frekansta kalması; burada genlik oranı \(0{,}6\), faz gecikmesi \(45^\circ\)'dir.}
+\label{fig:ch07-sinusoidal-response}
+\end{figure}
+
+\begin{intuitionbox}{Frekans cevabı sistemin hız seçiciliğidir}
+\(|G(j\omega)|\), belirli hızdaki hareketin ne kadar geçtiğini; \(\angle G(j\omega)\) ise çıktının girişe göre ne kadar geride veya ileride kaldığını söyler. Kontrol tasarımında bu iki bilgi birlikte okunur.
+\end{intuitionbox}
+
+\section{Geçici rejim nerede kaldı?}
+
+Frekans cevabı kararlı hâl cevabıdır. Deney başlatıldığında doğal kutuplardan gelen geçici bileşenler de bulunur; fakat kararlı bir sistemde bunlar zamanla söner. Bu nedenle ölçümde:
+
+\begin{itemize}
+  \item her frekansta yeterli yerleşme süresi beklenmeli,
+  \item giriş genliği doğrusal bölgeyi korumalı,
+  \item doygunluk ve sürtünme harmonikleri ayrıştırılmalıdır.
+\end{itemize}
+
+\begin{validitybox}{Kararlı doğrusal çalışma noktası}
+Klasik frekans cevabı, seçilen çalışma noktası çevresinde kararlı ve yaklaşık doğrusal davranış varsayar. Doygunluk, boşluk, kuru sürtünme veya çalışma noktası değişimi belirginse tek bir \(G(j\omega)\) bütün davranışı temsil etmeyebilir.
+\end{validitybox}

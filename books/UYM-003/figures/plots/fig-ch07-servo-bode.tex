@@ -1,0 +1,33 @@
+\begin{tikzpicture}
+\pgfmathsetmacro{\Kservo}{5.138865244}
+\begin{semilogxaxis}[
+  name=mag,width=0.94\textwidth,height=5.4cm,xmin=0.05,xmax=200,ymin=-65,ymax=45,
+  ylabel={\(|L(j\omega)|\) [dB]},grid=both,major grid style={UYMGray!22},minor grid style={UYMGray!9},
+  legend style={at={(0.03,0.05)},anchor=south west,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},label style={font=\small\sffamily}
+]
+\addplot[UYMBlue,line width=1.25pt,samples=260,domain=0.05:200] {20*ln(\Kservo/(x*sqrt(1+(x/5)^2)*sqrt(1+(x/50)^2)))/ln(10)};
+\addlegendentry{Açık çevrim genliği}
+\addplot[dashed,UYMGray] coordinates {(0.05,0) (200,0)};
+\draw[dashed,UYMRed] (axis cs:4,-65)--(axis cs:4,45);
+\node[anchor=south west,font=\small\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (axis cs:4.3,2) {\(\omega_c=4\)};
+\draw[<->,UYMGreen,line width=0.9pt] (axis cs:15.811,-20.59)--(axis cs:15.811,0);
+\node[anchor=west,font=\small\sffamily,text=UYMGreen,fill=white,inner sep=1pt] at (axis cs:17,-10.3) {kazanç marjı \(20{,}6\) dB};
+\end{semilogxaxis}
+\begin{semilogxaxis}[
+  at={(mag.south west)},anchor=north west,yshift=-0.9cm,width=0.94\textwidth,height=5.4cm,
+  xmin=0.05,xmax=200,ymin=-245,ymax=-75,xlabel={Açısal frekans, \(\omega\) [\si{rad\per\second}]},ylabel={Faz [derece]},
+  grid=both,major grid style={UYMGray!22},minor grid style={UYMGray!9},
+  legend style={at={(0.03,0.05)},anchor=south west,draw=UYMGray!25,fill=white,font=\small},
+  tick label style={font=\small},label style={font=\small\sffamily}
+]
+\addplot[UYMBlue,line width=1.25pt,samples=260,domain=0.05:200] {-90-atan(x/5)-atan(x/50)};
+\addlegendentry{Gecikmesiz faz}
+\addplot[UYMRed,dashed,line width=1.05pt,samples=260,domain=0.05:200] {-90-atan(x/5)-atan(x/50)-2.864788976*x};
+\addlegendentry{\(T=\SI{50}{\milli\second}\) gecikmeli}
+\addplot[dashed,UYMGray] coordinates {(0.05,-180) (200,-180)};
+\draw[dashed,UYMRed] (axis cs:4,-245)--(axis cs:4,-75);
+\draw[<->,UYMGreen,line width=0.9pt] (axis cs:4,-180)--(axis cs:4,-133.234);
+\node[anchor=west,font=\small\sffamily,text=UYMGreen,fill=white,inner sep=1pt] at (axis cs:4.4,-156) {faz marjı \(46{,}8^\circ\)};
+\end{semilogxaxis}
+\end{tikzpicture}

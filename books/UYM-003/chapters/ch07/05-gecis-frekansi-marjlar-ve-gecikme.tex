@@ -1,0 +1,77 @@
+\section{Kazanç geçişi ve faz geçişi}
+
+Açık çevrim \(L(j\omega)\) için kazanç geçiş frekansı:
+\begin{equation}
+  |L(j\omega_c)|=1
+\end{equation}
+koşuluyla tanımlanır. Faz geçiş frekansı ise:
+\begin{equation}
+  \angle L(j\omega_{pc})=-180^\circ
+\end{equation}
+koşulunu sağlar.
+
+Bode diyagramından okunan temel göstergeler:
+\begin{align}
+  \mathrm{PM}&=180^\circ+\angle L(j\omega_c),\\
+  \mathrm{GM}&=\frac{1}{|L(j\omega_{pc})|}.
+  \label{eq:ch07-basic-margins}
+\end{align}
+
+Buradaki faz ve kazanç marjlarının neden kararlılık payı ifade ettiği, Nyquist çevreleme mantığıyla sonraki bölümde kesinleştirilecektir.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch07-servo-bode}
+\caption{Örnek servo açık çevriminin Bode diyagramı; geçiş frekansı, faz marjı, kazanç marjı ve \(\SI{50}{\milli\second}\) gecikmenin faz etkisi.}
+\label{fig:ch07-servo-bode}
+\end{figure}
+
+\section{Geçişteki eğim neden önemlidir?}
+
+Kazanç eğrisi \(0\) dB'yi çok dik keserse faz genellikle daha olumsuzdur ve model belirsizliğine duyarlılık artar. Klasik tasarımda geçiş çevresinde yaklaşık \(-20\) dB/dekad eğim çoğu zaman dengeli bir başlangıç hedefidir; fakat bu bir evrensel yasa değildir.
+
+\begin{intuitionbox}{Geçiş frekansı çevrimin karar sınırıdır}
+Düşük frekansta geri besleme güçlüdür; yüksek frekansta zayıftır. \(\omega_c\), çevrimin bu iki davranış arasında el değiştirdiği bölgedir. Faz bütçesi de en kritik olarak burada değerlendirilir.
+\end{intuitionbox}
+
+\section{Saf gecikme}
+
+Saf gecikme:
+\begin{equation}
+  G_d(s)=e^{-sT}
+\end{equation}
+için:
+\begin{equation}
+  |G_d(j\omega)|=1,\qquad
+  \angle G_d(j\omega)=-\omega T\ \text{[radyan]}.
+  \label{eq:ch07-delay-phase}
+\end{equation}
+
+Gecikme genlik eğrisini değiştirmez; ancak frekansla doğrusal büyüyen negatif faz ekler. Geçiş frekansındaki faz marjı kaybı:
+\begin{equation}
+  \Delta\phi_d=-\omega_cT\frac{180^\circ}{\pi}
+  \label{eq:ch07-delay-margin-loss}
+\end{equation}
+ile yaklaşık hesaplanır.
+
+Örneğin \(\omega_c=\SI{4}{rad\per\second}\) ve \(T=\SI{50}{\milli\second}\) için:
+\begin{equation}
+  \Delta\phi_d\approx-11{,}46^\circ.
+\end{equation}
+
+\begin{warningbox}{Gecikmeyi yalnızca zaman eksenindeki küçük kayma sanmak}
+\SI{50}{\milli\second} düşük hızlı bir süreçte önemsiz olabilir; fakat yüksek bant genişlikli servoda faz marjının büyük bölümünü tüketebilir. Gecikmenin önemi mutlak süresinden çok \(\omega_cT\) çarpımıyla belirlenir.
+\end{warningbox}
+
+\section{Marjlar garanti midir?}
+
+Tek bir faz veya kazanç marjı sayısı aşağıdakileri tek başına garanti etmez:
+\begin{itemize}
+  \item bütün frekanslardaki model belirsizliği,
+  \item çoklu geçişler,
+  \item sağ yarı düzlem kutup ve sıfırları,
+  \item doygunluk ve doğrusal olmayan salınımlar,
+  \item çok girişli çok çıkışlı etkileşimler.
+\end{itemize}
+
+Bu nedenle Bode marjları hızlı ve değerli göstergelerdir; fakat sistem yapısı ve Nyquist analiziyle birlikte okunmalıdır.
