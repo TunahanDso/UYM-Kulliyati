@@ -1,0 +1,83 @@
+\section{Lead ağı: geçiş bölgesine faz eklemek}
+
+Lead telafi ağının yaygın biçimi:
+\begin{equation}
+  C_{\mathrm{lead}}(s)=K_c\frac{1+s/\omega_z}{1+s/\omega_p},
+  \qquad \omega_p>\omega_z
+  \label{eq:ch09-lead-standard}
+\end{equation}
+şeklindedir.
+
+Sıfır kutuptan daha düşük frekanstadır. Bu düzenleme, \(\omega_z\) ile \(\omega_p\) arasında pozitif faz katkısı ve artan genlik üretir.
+
+\begin{figure}[H]
+\centering
+\input{figures/plots/fig-ch09-lead-bode}
+\caption{Lead ağının normalize Bode katkısı. En büyük faz önderlemesi, sıfır ve kutup frekanslarının geometrik ortasında oluşur.}
+\label{fig:ch09-lead-bode}
+\end{figure}
+
+\subsection{Maksimum faz ve frekansı}
+
+\begin{equation}
+  \alpha=\frac{\omega_p}{\omega_z}>1
+\end{equation}
+olarak tanımlanırsa maksimum faz:
+\begin{equation}
+  \phi_{\max}=\sin^{-1}\!\left(\frac{\alpha-1}{\alpha+1}\right)
+  \label{eq:ch09-lead-phase}
+\end{equation}
+ve bu fazın oluştuğu frekans:
+\begin{equation}
+  \omega_m=\sqrt{\omega_z\omega_p}
+  \label{eq:ch09-lead-center}
+\end{equation}
+olur.
+
+Tersine, istenen faz katkısından:
+\begin{equation}
+  \alpha=\frac{1+\sin\phi_{\max}}{1-\sin\phi_{\max}}
+  \label{eq:ch09-lead-alpha}
+\end{equation}
+elde edilir.
+
+\subsection{Merkez frekanstaki genlik}
+
+\(\omega=\omega_m\) için lead çarpanının genliği:
+\begin{equation}
+  \left|\frac{1+j\omega_m/\omega_z}{1+j\omega_m/\omega_p}\right|=\sqrt{\alpha}
+\end{equation}
+olur. Bu nedenle yeni geçiş frekansında kazanç normalizasyonu yapılmalıdır.
+
+\begin{derivationbox}{Lead tasarımının kısa reçetesi}
+\begin{enumerate}
+  \item hedef geçiş frekansını \(\omega_c\) seçin,
+  \item bitkinin bu frekanstaki fazından gereken ek fazı bulun,
+  \item model hatası ve gecikme için birkaç derece güvenlik payı ekleyin,
+  \item Denklem~\eqref{eq:ch09-lead-alpha} ile \(\alpha\)'yı hesaplayın,
+  \item \(\omega_z=\omega_c/\sqrt{\alpha}\), \(\omega_p=\omega_c\sqrt{\alpha}\) seçin,
+  \item \(K_c=1/(|P(j\omega_c)|\sqrt{\alpha})\) ile geçişi normalize edin.
+\end{enumerate}
+\end{derivationbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch09-lead-pole-zero}
+\caption{Lead ağında sıfırın kutuptan daha düşük frekansta yerleşmesi ve geçiş bölgesine pozitif faz katkısı üretmesi.}
+\label{fig:ch09-lead-pole-zero}
+\end{figure}
+
+\subsection{Lead neyin bedelini öder?}
+
+Lead ağı geçiş frekansını ve faz marjını artırabilir; fakat yüksek frekanstaki kazancı \(\alpha\) oranında büyütür. Bu durum:
+\begin{itemize}
+  \item sensör gürültüsünü,
+  \item kuantalama etkisini,
+  \item model dışı rezonansları,
+  \item kontrol sinyali tepe değerini
+\end{itemize}
+artırabilir.
+
+\begin{warningbox}{Faz marjını artırırken gürültü yolunu unutmak}
+Lead, yalnızca ``faz ekleyen zararsız bir blok'' değildir. Yüksek frekans çevrim kazancını yükselttiği için ölçüm gürültüsü ve esnek modlar mutlaka yeniden kontrol edilmelidir.
+\end{warningbox}
