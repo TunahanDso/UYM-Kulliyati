@@ -1,0 +1,204 @@
+\section{Kestirilen durumla geri besleme}
+
+Gerçek uygulamada bütün durumlar ölçülmüyorsa durum geri besleme yasası
+\begin{equation}
+  \vect u=-\matr K\widehat{\vect x}
+  \label{eq:ch18-observer-based-feedback}
+\end{equation}
+şeklinde uygulanır. Burada kontrolcü kazancı \(\matr K\), daha önce tam durum bilgisi varmış gibi tasarlanmış olabilir; gözleyici ise \(\widehat{\vect x}\)'i üretir.
+
+İlk bakışta bu iki dinamik sistemin birbirini karmaşık biçimde değiştireceği düşünülebilir. Fakat doğrusal zamanla değişmeyen sistemlerde çok güçlü bir yapı ortaya çıkar: kontrolcü ve gözleyici tasarımları belirli koşullar altında ayrı ayrı yapılabilir.
+
+\section{Birleşik kapalı çevrim modelini kurmak}
+
+Bitki
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B\vect u,
+  \qquad
+  \vect y=\matr C\vect x
+\end{equation}
+ve gözleyici
+\begin{equation}
+  \dot{\widehat{\vect x}}
+  =\matr A\widehat{\vect x}
+  +\matr B\vect u
+  +\matr L(\vect y-\matr C\widehat{\vect x})
+\end{equation}
+olsun. Kontrol yasası \cref{eq:ch18-observer-based-feedback} ile verilsin.
+
+Kestirim hatası
+\begin{equation}
+  \widetilde{\vect x}=\vect x-\widehat{\vect x}
+\end{equation}
+olduğundan
+\begin{equation}
+  \widehat{\vect x}=\vect x-\widetilde{\vect x}
+\end{equation}
+yazılır. Kontrol girişi
+\begin{equation}
+  \vect u
+  =-\matr K(\vect x-\widetilde{\vect x})
+  =-\matr K\vect x+\matr K\widetilde{\vect x}
+\end{equation}
+olur. Bitki dinamiğine yerleştirildiğinde
+\begin{equation}
+  \dot{\vect x}
+  =(\matr A-\matr B\matr K)\vect x
+  +\matr B\matr K\widetilde{\vect x}.
+  \label{eq:ch18-plant-with-estimation-error}
+\end{equation}
+
+Gözleyici hata dinamiği ise daha önce türetildiği gibi
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}.
+  \label{eq:ch18-estimation-error-closed}
+\end{equation}
+
+Bu iki denklem birlikte
+\begin{equation}
+  \begin{bmatrix}
+    \dot{\vect x}\\
+    \dot{\widetilde{\vect x}}
+  \end{bmatrix}
+  =
+  \underbrace{
+  \begin{bmatrix}
+    \matr A-\matr B\matr K & \matr B\matr K\\
+    \matr 0 & \matr A-\matr L\matr C
+  \end{bmatrix}}_{\matr A_{oc}}
+  \begin{bmatrix}
+    \vect x\\
+    \widetilde{\vect x}
+  \end{bmatrix}
+  \label{eq:ch18-separation-matrix}
+\end{equation}
+şeklini alır.
+
+\section{Üçgensel matrisin söylediği şey}
+
+\cref{eq:ch18-separation-matrix} blok üst üçgensel bir matristir. Böyle bir matrisin özdeğerleri köşegen blokların özdeğerlerinin birleşimidir. Dolayısıyla
+\begin{equation}
+  \boxed{
+  \sigma(\matr A_{oc})
+  =
+  \sigma(\matr A-\matr B\matr K)
+  \cup
+  \sigma(\matr A-\matr L\matr C)}
+  \label{eq:ch18-separation-spectrum}
+\end{equation}
+olur.
+
+Bu sonuç \emph{ayrılma ilkesi}nin temel cebirsel ifadesidir \cite{luenberger1966,chen1999,franklin2015}.
+
+\begin{definitionbox}{Ayrılma ilkesi}
+Uygun kontrol edilebilirlik/stabilize edilebilirlik ve gözlenebilirlik/saptanabilirlik koşulları altında, doğrusal sistemde durum geri besleme kazancı ile gözleyici kazancı ayrı ayrı tasarlanabilir. Birleşik gözleyici tabanlı kontrolcünün kutupları, kontrolcü kutupları ile gözleyici hata kutuplarının birleşimidir.
+\end{definitionbox}
+
+\section{Ayrı tasarlanabilir demek bağımsız fizik demek değildir}
+
+Ayrılma ilkesi son derece güçlüdür; fakat yanlış yorumlanmamalıdır. \(\matr K\) ve \(\matr L\) kutup yerleştirme açısından ayrı tasarlanabilse de gerçek sistemde performans bütünüyle bağımsız değildir.
+
+Örneğin:
+\begin{itemize}
+  \item yüksek gözleyici kazancı sensör gürültüsünü \(\widehat x\) üzerinden kontrol komutuna taşır,
+  \item aktüatör doyumu doğrusal ayrılma analizini bozar,
+  \item model hatası hem kontrolcü hem gözleyici performansını etkiler,
+  \item örnekleme ve hesap gecikmesi her iki dinamiği birlikte değiştirir,
+  \item kontrolcü çok agresifse küçük kestirim hatası bile büyük komut farkı üretebilir.
+\end{itemize}
+
+\begin{warningbox}{Ayrılma ilkesini performans ayrılığı sanmak}
+Teorem, nominal LTI modelde kutup tasarımının ayrılabildiğini söyler. Gürültü, doygunluk, gecikme ve model belirsizliği altında kontrolcü ile gözleyicinin fiziksel etkileri hâlâ birbirine bağlıdır.
+\end{warningbox}
+
+\section{Kestirim hatası kontrol komutuna nasıl girer?}
+
+Tam durum geri besleme komutu
+\begin{equation}
+  \vect u_x=-\matr K\vect x
+\end{equation}
+olsun. Gözleyici tabanlı komut ise
+\begin{equation}
+  \vect u_{\hat x}=-\matr K\widehat{\vect x}
+\end{equation}
+dir. Aradaki fark
+\begin{equation}
+  \Delta\vect u
+  =\vect u_{\hat x}-\vect u_x
+  =\matr K\widetilde{\vect x}
+  \label{eq:ch18-control-error-from-estimation}
+\end{equation}
+olur.
+
+Bu denklem çok somut bir mühendislik ölçütü verir: kestirim hatasının kabul edilebilir büyüklüğü, kontrol kazancı ile birlikte değerlendirilmelidir. Büyük \(\matr K\) kullanılan yüksek bant genişlikli sistemlerde küçük durum kestirim hataları bile önemli aktüatör komutlarına dönüşebilir.
+
+\begin{fieldbox}{Kestirim doğruluğunu kontrol etkisiyle ölç}
+Bir hız kestirim hatasının yalnızca \(\mathrm{rad/s}\) cinsinden RMS değeri yeterli değildir. Bu hatanın \(K\) üzerinden kaç amper, volt veya newtonmetre yanlış komuta dönüştüğü de raporlanmalıdır.
+\end{fieldbox}
+
+\section{Referans izleme gözleyiciyle nasıl birleşir?}
+
+Ön filtreli izleme için kontrol yasası
+\begin{equation}
+  \vect u=-\matr K\widehat{\vect x}+\matr N_r\vect r
+  \label{eq:ch18-observer-reference-control}
+\end{equation}
+şeklinde olabilir. İntegral durum kullanılıyorsa gözleyici yalnızca fiziksel durumları kestirirken integral durum doğrudan kontrolcü içinde hesaplanabilir:
+\begin{align}
+  \dot{\vect \xi}&=\vect y-\vect r,\\
+  \vect u&=-\matr K_x\widehat{\vect x}-\matr K_i\vect \xi.
+\end{align}
+
+Burada önemli mimari karar, hangi değişkenin sensörden, hangisinin gözleyiciden, hangisinin kontrolcü belleğinden geldiğinin açık biçimde ayrılmasıdır.
+
+\section{Gözleyici tabanlı kontrolcünün blok yapısı}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  ctrl/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.0cm,align=center,fill=green!5,font=\small\sffamily},
+  est/.style={draw=UYMAmber,rounded corners=1.2mm,minimum width=2.9cm,minimum height=1.0cm,align=center,fill=yellow!6,font=\small\sffamily},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.6,-3.1) rectangle (13.7,2.7);
+\node[ctrl] (k) at (3.0,1.0) {Durum geri besleme\\$-K\hat x$};
+\node[blk] (plant) at (8.0,1.0) {Fiziksel sistem\\$A,B,C$};
+\node[est] (obs) at (8.0,-1.55) {Luenberger gözleyicisi\\$A,B,C,L$};
+\draw[arr] (-0.5,1.0)--(k.west) node[midway,above,lab] {referans yolu};
+\draw[arr] (k.east)--(plant.west) node[midway,above,lab] {$u$};
+\draw[arr] (plant.east)--++(2.0,0) node[right,lab] {$y$};
+\draw[arr] (plant.east)++(0.7,0)|-(obs.east) node[pos=0.83,right,lab] {$y$};
+\draw[arr] (k.east)++(0.8,0)|-(obs.west) node[pos=0.80,left,lab] {$u$};
+\draw[arr] (obs.west)-|([xshift=-0.4cm]k.south)--(k.south) node[pos=0.75,left,lab] {$\hat x$};
+\node[lab,text=UYMAmber] at (3.3,-1.8) {sensör + model\\kontrol için durum üretir};
+\end{tikzpicture}
+\caption{Luenberger gözleyicisi ile durum geri beslemenin birleştiği temel gözleyici tabanlı kontrol mimarisi.}
+\label{fig:ch18-observer-based-control}
+\end{figure}
+
+\section{Ayrık uygulamada ayrılma ilkesi}
+
+Ayrık zamanlı sistemde
+\begin{align}
+  \vect x_{k+1}&=\matr A_d\vect x_k+\matr B_d\vect u_k,\\
+  \widehat{\vect x}_{k+1}
+  &=\matr A_d\widehat{\vect x}_k+\matr B_d\vect u_k
+  +\matr L_d(\vect y_k-\matr C_d\widehat{\vect x}_k),\\
+  \vect u_k&=-\matr K_d\widehat{\vect x}_k
+\end{align}
+olsun. Aynı \((x,\widetilde x)\) koordinatlarıyla birleşik matris blok üst üçgensel olur ve özdeğerler
+\begin{equation}
+  \sigma(\matr A_d-\matr B_d\matr K_d)
+  \cup
+  \sigma(\matr A_d-\matr L_d\matr C_d)
+\end{equation}
+olarak ayrılır.
+
+Ancak uygulama gecikmesi gözleyici ve kontrol güncelleme sırasını değiştirebilir. Sensör okuması, estimator correction, kontrol hesabı ve PWM güncellemesinin hangi sırada yapıldığı ayrık modelle birebir eşleşmelidir.
+
+\begin{uymbox}
+Ayrılma ilkesi tasarımcıya iki güçlü düğme verir: \(K\) fiziksel kapalı çevrimi, \(L\) bilgi hatasının kapalı çevrimini şekillendirir. Fakat gerçek makinede bu iki düğme aynı sensör, işlemci ve aktüatör zincirinden geçtiği için doğrulama yine bütün sistem üzerinde yapılmalıdır.
+\end{uymbox}
