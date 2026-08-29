@@ -1,0 +1,167 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item çok girişli çok çıkışlı bir sistemi durum uzayı ve transfer matrisiyle ifade edebilecek,
+  \item giriş-çıkış etkileşiminin fiziksel ve matematiksel kaynaklarını ayırt edebilecek,
+  \item MIMO durumda durum geri besleme kazancının boyutlarını ve kapalı çevrim etkisini yorumlayabilecek,
+  \item birden fazla aktüatörün kontrol edilebilirlik üzerindeki ortak etkisini değerlendirebilecek,
+  \item giriş-çıkış eşleme problemini DC kazanç ve bağıl kazanç yaklaşımıyla inceleyebilecek,
+  \item statik ayrıştırıcının nasıl kurulduğunu ve hangi koşullarda anlamlı olduğunu gösterebilecek,
+  \item dinamik ayrıştırmanın nedensellik, minimum fazlılık ve model belirsizliği sınırlarını açıklayabilecek,
+  \item gerçek bir çok eksenli mekatronik sistem için merkezi ve ayrıştırılmış kontrol mimarilerini karşılaştırabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{SISO düşüncesinden MIMO düşüncesine}
+
+Tek girişli tek çıkışlı bir sistemde kontrol sorusu çoğu zaman tek bir komutun tek bir ölçülen büyüklüğü nasıl etkilediği üzerinden kurulabilir. Gerçek mekatronik makinelerde ise aktüatörler ve çıktılar çoğu kez birbirinden bağımsız değildir. Bir robot kolundaki eklem torkları gövde dinamikleri üzerinden diğer eklemleri etkiler; iki eksenli bir platformda bir motorun kuvveti karşı eksende küçük de olsa hareket doğurabilir; bir hava aracında itki ve moment kanalları birbirine bağlanabilir; termal bir makinede tek bir ısıtıcı birden fazla sıcaklık bölgesini etkileyebilir.
+
+Bu durumda sistem
+\begin{align}
+  \dot{\vect x} &= \matr A\vect x+\matr B\vect u,\\
+  \vect y &= \matr C\vect x+\matr D\vect u
+  \label{eq:ch15-mimo-state-space}
+\end{align}
+ile yazılır. Boyutlar
+\begin{equation}
+  \vect x\in\mathbb R^n,
+  \qquad
+  \vect u\in\mathbb R^m,
+  \qquad
+  \vect y\in\mathbb R^p
+\end{equation}
+ve dolayısıyla
+\begin{equation}
+  \matr B\in\mathbb R^{n\times m},
+  \qquad
+  \matr C\in\mathbb R^{p\times n},
+  \qquad
+  \matr D\in\mathbb R^{p\times m}
+\end{equation}
+olur. Burada \(m\) bağımsız giriş, \(p\) ise ölçülen veya kontrol edilmek istenen çıkış sayısıdır \cite{chen1999,franklin2015}.
+
+\begin{definitionbox}{MIMO sistem}
+Bir dinamik sistemde birden fazla bağımsız kontrol girişi ve birden fazla çıkış birlikte ele alınıyorsa sistem çok girişli çok çıkışlı, yani MIMO olarak adlandırılır. MIMO olmanın esas sonucu yalnızca vektör boyutlarının büyümesi değil, kontrol kanalları arasında etkileşim ortaya çıkmasıdır.
+\end{definitionbox}
+
+\section{Transfer matrisi ve çapraz kanallar}
+
+Sıfır başlangıç koşullarında durum uzayı modelinin transfer matrisi
+\begin{equation}
+  \matr G(s)
+  =\matr C(s\matr I-\matr A)^{-1}\matr B+\matr D
+  \label{eq:ch15-transfer-matrix}
+\end{equation}
+olarak tanımlanır. İki girişli iki çıkışlı bir sistem için
+\begin{equation}
+  \begin{bmatrix}
+    Y_1(s)\\
+    Y_2(s)
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    G_{11}(s) & G_{12}(s)\\
+    G_{21}(s) & G_{22}(s)
+  \end{bmatrix}
+  \begin{bmatrix}
+    U_1(s)\\
+    U_2(s)
+  \end{bmatrix}
+  \label{eq:ch15-2x2-transfer}
+\end{equation}
+yazılır.
+
+\(G_{11}\) ve \(G_{22}\) seçilen eşlemeye göre ana kanallar, \(G_{12}\) ve \(G_{21}\) ise çapraz kanallar olarak düşünülebilir. Fakat bu ayrım fiziksel bir yasa değildir; hangi girişin hangi çıkışla eşleneceğine henüz karar verilmemişse bütün elemanlar aynı derecede sistemin parçasıdır.
+
+Örneğin \(u_1\) yalnızca \(y_1\)'i değil \(y_2\)'yi de değiştiriyorsa, \(y_1\) için tasarlanan denetleyici \(y_2\) çevrimine bir bozucu gibi görünür. İki bağımsız SISO kontrolcü böyle bir sistemde birbirlerinin çalışma koşulunu sürekli değiştirebilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  io/.style={draw=UYMBlue,rounded corners=1mm,minimum width=1.8cm,minimum height=0.8cm,fill=UYMLightBlue,font=\small\sffamily,align=center},
+  blk/.style={draw=UYMGreen,rounded corners=1mm,minimum width=2.15cm,minimum height=0.8cm,fill=green!5,font=\small\sffamily,align=center},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  cross/.style={-{Latex[length=2.4mm]},line width=0.8pt,UYMAmber},
+  lab/.style={font=\small\sffamily}
+]
+\path[use as bounding box] (-0.4,-3.0) rectangle (12.8,2.9);
+\node[io] (u1) at (0.9,1.35) {$u_1$};
+\node[io] (u2) at (0.9,-1.35) {$u_2$};
+\node[blk] (g11) at (4.0,1.35) {$G_{11}(s)$};
+\node[blk] (g22) at (4.0,-1.35) {$G_{22}(s)$};
+\node[blk] (g12) at (6.8,0.25) {$G_{12}(s)$};
+\node[blk] (g21) at (6.8,-0.25) {$G_{21}(s)$};
+\node[io] (y1) at (11.4,1.35) {$y_1$};
+\node[io] (y2) at (11.4,-1.35) {$y_2$};
+\draw[arr] (u1)--(g11)--(y1);
+\draw[arr] (u2)--(g22)--(y2);
+\draw[cross] (u2.east) to[out=15,in=180] (g12.west);
+\draw[cross] (g12.east) to[out=0,in=-155] (y1.west);
+\draw[cross] (u1.east) to[out=-15,in=180] (g21.west);
+\draw[cross] (g21.east) to[out=0,in=155] (y2.west);
+\node[lab,text=UYMAmber] at (8.2,0.75) {çapraz etkileşim};
+\end{tikzpicture}
+\caption{İki girişli iki çıkışlı bir sistemde ana ve çapraz transfer kanalları. Çapraz yollar küçük değilse bağımsız SISO tasarımlar birbirini etkiler.}
+\label{fig:ch15-mimo-cross-coupling}
+\end{figure}
+
+\section{Etkileşimin fiziksel kaynakları}
+
+MIMO etkileşimi yalnızca kontrol matematiğinin ürettiği soyut bir problem değildir. Çoğu zaman doğrudan fiziksel mimariden gelir. Tipik nedenler şunlardır:
+\begin{itemize}
+  \item ortak mekanik gövde veya esnek yapı üzerinden kuvvet ve moment aktarımı,
+  \item ortak güç kaynağı veya DC bara üzerinden elektriksel kuplaj,
+  \item akışkan sistemlerde ortak basınç ve debi hatları,
+  \item termal sistemlerde iletim ve taşınım yoluyla bölgeler arası enerji geçişi,
+  \item koordinat dönüşümleri nedeniyle aktüatör eksenleri ile görev eksenlerinin çakışmaması,
+  \item durumların aynı anda birden fazla sensör çıktısına yansıması.
+\end{itemize}
+
+Bu nedenle iyi MIMO kontrol tasarımı, önce kuplajın nereden geldiğini sorar. Eğer kuplaj yalnızca sabit bir koordinat dönüşümünden kaynaklanıyorsa uygun eksen dönüşümüyle önemli ölçüde giderilebilir. Kuplaj sistem dinamiklerinin içine gömülüyse yalnızca sabit kazançlarla ayırmak yeterli olmayabilir.
+
+\begin{principlebox}{Çapraz kazanç gördüğünde önce fiziğe dön}
+Bir transfer matrisindeki büyük \(G_{12}\) veya \(G_{21}\) terimi, doğrudan ``karmaşık kontrolcü gerekli'' sonucuna götürmemelidir. Önce sensör ve aktüatör koordinatları, mekanik bağlantılar, ölçekler ve modelleme seçimleri incelenmelidir. Bazen doğru koordinat sistemi en güçlü ayrıştırıcıdır.
+\end{principlebox}
+
+\section{MIMO durumda durum geri beslemesi}
+
+Çok girişli bir sistem için tam durum geri beslemesi
+\begin{equation}
+  \vect u=-\matr K\vect x+\matr N_r\vect r
+  \label{eq:ch15-mimo-state-feedback}
+\end{equation}
+şeklinde yazılır. Burada
+\begin{equation}
+  \matr K\in\mathbb R^{m\times n}
+\end{equation}
+olur. Kapalı çevrim iç dinamiği yine
+\begin{equation}
+  \dot{\vect x}=(\matr A-\matr B\matr K)\vect x+\matr B\matr N_r\vect r
+\end{equation}
+ile belirlenir.
+
+SISO durumda her durumun kontrol girişine tek bir kazancı varken, MIMO durumda \(\matr K\)'nın her satırı farklı bir aktüatör komutunun bütün durumlara nasıl tepki vereceğini tanımlar. Bu nedenle \(\matr K\) yalnızca kutup yerleştirme katsayıları topluluğu değil, kontrol otoritesinin aktüatörler arasında nasıl paylaştırıldığını da belirleyen bir matristir.
+
+\begin{intuitionbox}{Bir durum, bir aktüatör demek değildir}
+MIMO durum geri beslemesinde belirli bir durumun yalnızca belirli bir motor tarafından düzeltilmesi gerekmez. Aynı durumun bastırılmasına birkaç aktüatör birlikte katkı verebilir. Tasarımın gücü de zorluğu da bu ortak hareketten gelir.
+\end{intuitionbox}
+
+\section{Çok aktüatörlü kontrol edilebilirlik}
+
+Kontrol edilebilirlik matrisi
+\begin{equation}
+  \mathcal C=
+  \begin{bmatrix}
+    \matr B & \matr A\matr B & \matr A^2\matr B & \cdots & \matr A^{n-1}\matr B
+  \end{bmatrix}
+  \label{eq:ch15-mimo-controllability}
+\end{equation}
+ile kurulmaya devam eder. Fakat \(\matr B\) artık bir sütun değil, birden fazla aktüatör yönünü taşıyan matristir. Sistemin kontrol edilebilir olması, tek tek her aktüatörün sistemi kontrol edebilmesi anlamına gelmez; aktüatörlerin birlikte oluşturduğu erişilebilir altuzayın bütün durum uzayını kapsaması yeterlidir \cite{chen1999}.
+
+Bu ayrım hata toleransı açısından önemlidir. Bir motor devre dışı kaldığında \(\matr B\)'nin ilgili sütunu fiilen ortadan kalkar. Yeni \(\matr B_f\) ile kontrol edilebilirlik rütbesi tekrar hesaplandığında bazı modların artık kontrol edilemediği görülebilir. Dolayısıyla aktüatör arızası yalnızca ``daha az kuvvet'' değil, sistem yapısında nitel bir değişim de yaratabilir.
+
+\begin{fieldbox}{Aktüatör arızasında yalnızca kazancı azaltma}
+Çok aktüatörlü bir sistemde bir sürücünün kaybını, toplam kontrol gücünün yüzde olarak azalması gibi yorumlamak tehlikelidir. Kaybedilen giriş yönü belirli bir modu kontrol etmek için tek etkili yönse, sistem o mod bakımından tamamen kontrol edilemez hâle gelebilir.
+\end{fieldbox}
+
+Bir sonraki adım, birden fazla giriş ve çıkış arasındaki doğal eşlemeyi nicel olarak incelemektir. Bunun için önce sistemin ölçeklerine, ardından DC kazancına ve bağıl kazanç fikrine bakacağız.
