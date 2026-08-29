@@ -1,0 +1,139 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item kutup yerleştirme ile optimal durum geri beslemesi arasındaki temel farkı açıklayabilecek,
+  \item ikinci dereceden maliyet fonksiyonunun fiziksel anlamını yorumlayabilecek,
+  \item \(\matr Q\) ve \(\matr R\) ağırlıklarını durum ölçekleri ve aktüatör sınırlarıyla ilişkilendirebilecek,
+  \item sürekli zamanlı LQR probleminin Riccati denklemi üzerinden nasıl çözüldüğünü gösterebilecek,
+  \item LQR kazancının neden yalnızca ``kutupları sola taşımak'' anlamına gelmediğini açıklayabilecek,
+  \item sürekli ve ayrık tasarım arasındaki farkı kurabilecek,
+  \item örnekleme süresinin kapalı çevrim davranışına etkisini değerlendirebilecek,
+  \item bir servo ekseni için sürekli ve ayrık LQR tasarımlarını karşılaştırabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kutup yerleştirmenin bıraktığı soru}
+
+Önceki bölümlerde durum geri beslemesi
+\begin{equation}
+  \vect u=-\matr K\vect x
+\end{equation}
+ile kapalı çevrim kutuplarının tasarımcı tarafından seçilebildiği gösterildi. Bu yaklaşım güçlüdür; fakat önemli bir soruyu açık bırakır: \emph{hangi kutuplar seçilmelidir?}
+
+İki farklı kutup kümesi de kararlı olabilir. Her ikisi de yerleşme süresi şartını karşılayabilir. Fakat biri aktüatörü gereksiz yere zorlayabilir, diğeri sensör gürültüsünü büyütebilir, bir başkası ise bazı durumları iyi bastırırken diğerlerini gereksiz ölçüde hareket ettirebilir. Dolayısıyla yalnızca kutupları seçmek, tasarım hedefinin tamamını ifade etmez.
+
+Optimal kontrol yaklaşımı bu noktada probleme farklı bir dil getirir. Tasarımcı doğrudan kutupları söylemek yerine, hangi durum sapmalarının ve hangi kontrol eforunun ne kadar pahalı olduğunu tanımlar. Kontrolcü daha sonra bu iki maliyet arasındaki ödünleşimi matematiksel olarak çözer \cite{anderson2007,franklin2015}.
+
+\begin{intuitionbox}{Optimal sözcüğü mutlak en iyi anlamına gelmez}
+Bir kontrolcü yalnızca tanımlanan model, maliyet fonksiyonu ve varsayımlar altında optimaldir. Yanlış ağırlıklar veya eksik model, matematiksel olarak optimal fakat fiziksel olarak kötü bir tasarım üretebilir.
+\end{intuitionbox}
+
+\section{İkinci dereceden maliyet fonksiyonu}
+
+Sürekli zamanlı doğrusal sistem
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B\vect u
+\end{equation}
+olsun. Sonsuz ufuklu doğrusal karesel düzenleyici, yani LQR problemi, genellikle
+\begin{equation}
+  J=\int_0^{\infty}
+  \left(
+  \vect x^{\trans}\matr Q\vect x
+  +
+  \vect u^{\trans}\matr R\vect u
+  \right)\,\dd t
+  \label{eq:ch16-lqr-cost}
+\end{equation}
+şeklindeki maliyeti en aza indiren geri besleme yasasını arar.
+
+Burada
+\begin{itemize}
+  \item \(\matr Q\succeq 0\), durum sapmalarının maliyetini,
+  \item \(\matr R\succ 0\), kontrol eforunun maliyetini
+\end{itemize}
+tanımlar.
+
+Örneğin bir servo ekseninde durumlar
+\begin{equation}
+  \vect x=
+  \begin{bmatrix}
+    q & \dot q
+  \end{bmatrix}^{\trans}
+\end{equation}
+ise, büyük bir \(Q_{11}\) konum sapmasının pahalı olduğunu; büyük bir \(Q_{22}\) ise yüksek hızın pahalı olduğunu ifade eder. \(R\)'nin büyütülmesi aktüatör kullanımını daha pahalı hâle getirir ve denetleyiciyi genel olarak daha yumuşak davranmaya iter.
+
+\begin{warningbox}{Ağırlıkları yalnızca sayısal büyüklük olarak görmek}
+Metre, radyan, amper ve metre/saniye gibi farklı birimlerdeki durumlara aynı sayısal ağırlığı vermek, eşit fiziksel önem vermek anlamına gelmez. Önce ölçekler ve kabul edilebilir maksimum sapmalar düşünülmelidir.
+\end{warningbox}
+
+\section{Maliyet fonksiyonunun geometrik anlamı}
+
+\(\vect x^{\trans}\matr Q\vect x\) sabit olduğunda durum uzayında bir elipsoid elde edilir. \(\matr Q\), hangi yönlerdeki sapmaların daha pahalı olduğunu belirler. Benzer biçimde \(\vect u^{\trans}\matr R\vect u\), kontrol giriş uzayında hangi aktüatör kombinasyonlarının daha maliyetli olduğunu ifade eder.
+
+Bu bakış özellikle çok girişli sistemlerde önemlidir. İki aktüatör aynı fiziksel görevi farklı enerji maliyetleriyle yerine getiriyorsa \(\matr R\), kontrolcüye bu farkı öğretmek için kullanılabilir. Böylece optimal durum geri beslemesi yalnızca dinamik hız değil, aktüatör paylaşımı açısından da bir tasarım aracı hâline gelir.
+
+\begin{principlebox}{Önce fiziksel ölçek, sonra ağırlık}
+\(\matr Q\) ve \(\matr R\) seçimine ``hangi sayı güzel görünüyor?'' diye değil, ``hangi fiziksel sapma kabul edilemez ve hangi kontrol eforu pahalıdır?'' diye başlanmalıdır.
+\end{principlebox}
+
+\section{Riccati denklemi ve LQR kazancı}
+
+Sonsuz ufuklu sürekli zaman LQR probleminde belirli kontrol edilebilirlik ve saptanabilirlik koşulları altında optimal kontrol yasası
+\begin{equation}
+  \vect u=-\matr K\vect x
+  \label{eq:ch16-lqr-law}
+\end{equation}
+biçimindedir. Kazanç matrisi
+\begin{equation}
+  \boxed{\matr K=\matr R^{-1}\matr B^{\trans}\matr P}
+  \label{eq:ch16-lqr-gain}
+\end{equation}
+ile bulunur. \(\matr P\), cebirsel Riccati denkleminin uygun simetrik çözümüdür:
+\begin{equation}
+  \matr A^{\trans}\matr P
+  +\matr P\matr A
+  -\matr P\matr B\matr R^{-1}\matr B^{\trans}\matr P
+  +\matr Q
+  =\matr 0.
+  \label{eq:ch16-care}
+\end{equation}
+
+Bu denklem ilk bakışta yalnızca cebirsel bir araç gibi görünse de \(\matr P\)'nin önemli bir anlamı vardır. Optimal maliyet, başlangıç durumu için
+\begin{equation}
+  J^{\star}=\vect x(0)^{\trans}\matr P\vect x(0)
+\end{equation}
+şeklinde yazılabilir. Dolayısıyla \(\matr P\), başlangıçtaki her durum yönünün gelecekte oluşturacağı toplam optimal maliyetin geometrisini taşır \cite{anderson2007}.
+
+\section{LQR hangi kutupları seçer?}
+
+LQR doğrudan kutup hedefi istemez; ancak elde edilen \(\matr K\) kapalı çevrim matrisini
+\begin{equation}
+  \matr A_{cl}=\matr A-\matr B\matr K
+\end{equation}
+değiştirir ve dolayısıyla kapalı çevrim kutupları ortaya çıkar. Bu kutuplar, \(\matr Q\) ve \(\matr R\)'nin ifade ettiği performans--kontrol eforu ödünleşiminin sonucudur.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=3.2cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  cost/.style={draw=UYMAmber,rounded corners=1.2mm,minimum width=3.0cm,minimum height=0.9cm,align=center,fill=yellow!6,font=\small\sffamily},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.5,-2.4) rectangle (13.2,2.3);
+\node[cost] (q) at (1.8,1.0) {Durum maliyeti\\$\matr Q$};
+\node[cost] (r) at (1.8,-1.0) {Kontrol maliyeti\\$\matr R$};
+\node[box] (ric) at (6.2,0.0) {Riccati denklemi\\$\Rightarrow\ \matr P$};
+\node[box] (gain) at (10.6,0.0) {Geri besleme\\$\matr K=\matr R^{-1}\matr B^{\trans}\matr P$};
+\draw[arr] (q.east)--(ric.west);
+\draw[arr] (r.east)--(ric.west);
+\draw[arr] (ric.east)--(gain.west);
+\node[lab,text=UYMGreen!65!black] at (10.6,-1.65) {kutuplar sonuçtur;\\maliyet tanımı girdidir};
+\end{tikzpicture}
+\caption{LQR tasarımında tasarımcı kutupları doğrudan seçmek yerine durum ve kontrol maliyetlerini tanımlar.}
+\label{fig:ch16-lqr-flow}
+\end{figure}
+
+\begin{uymbox}
+Kutup yerleştirme ``sistemin kutupları nerede olsun?'' diye sorar. LQR ise ``hangi durum sapması ne kadar pahalı, hangi aktüatör eforu ne kadar değerli?'' diye sorar. İkinci soru fiziksel olarak doğru kurulursa kutuplar bunun doğal sonucu hâline gelir.
+\end{uymbox}
