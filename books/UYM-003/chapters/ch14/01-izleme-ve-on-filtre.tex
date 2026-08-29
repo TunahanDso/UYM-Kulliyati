@@ -155,7 +155,7 @@ Bu kazanç literatürde \(N_r\), \(\bar N\), reference gain veya precompensator 
 
 Ön filtre çok temiz bir çözümdür. Sistem modeli doğruysa, sabit referansın kalıcı hatasını ilave bir dinamik durum eklemeden ortadan kaldırabilir. Ayrıca integral etkide görülebilecek ek faz gecikmesi ve windup problemi doğrudan ortaya çıkmaz.
 
-Fakat bu başarının bedeli model bağımlılığıdır. Gerçek sistemde sabit bir yük bozucusu, sürtünme değişimi, aktüatör kazanç hatası veya model parametresi sapması varsa, \cref{eq:ch14-siso-prefilter} ile hesaplanan nominal \(N_r\) gerçek denge noktasını tam olarak üretmeyebilir. O durumda kalıcı hata yeniden oluşur.
+Fakat bu başarının bedeli model bağımlılığıdır. Gerçek sistemde sabit bir yük bozucusu, sürtünme değişimi, aktüatör kazanç hatası veya model parametresi sapması varsa, Denklem~\eqref{eq:ch14-siso-prefilter} ile hesaplanan nominal \(N_r\) gerçek denge noktasını tam olarak üretmeyebilir. O durumda kalıcı hata yeniden oluşur.
 
 \begin{intuitionbox}{Ön filtre öğrenmez}
 Ön filtre, modelden hesaplanmış bir denge noktası düzeltmesidir. Çıkışta kalan hatayı zaman içinde biriktirmez. Bu nedenle bilinmeyen sabit bozucuyu kendiliğinden telafi eden bir mekanizma değildir.
