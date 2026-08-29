@@ -1,0 +1,162 @@
+\section{Gerçek kontrolcü neden ayrık zamandadır?}
+
+Fiziksel sistem sürekli zamanda hareket etse de gömülü kontrolcü sensörleri belirli anlarda okur, hesap yapar ve aktüatör komutunu belirli bir örnekleme periyodu boyunca sabit tutar. Bu nedenle dijital uygulamada gerçek kapalı çevrim
+\begin{equation}
+  \vect x_{k+1}=\matr A_d\vect x_k+\matr B_d\vect u_k
+\end{equation}
+şeklinde ayrık zamanlı bir model üzerinden okunmalıdır.
+
+Sürekli tasarımın sonradan yazılıma aktarılması çoğu durumda çalışabilir; fakat örnekleme yeterince hızlı değilse sürekli zaman sezgisi ile gerçek dijital davranış arasında önemli fark oluşabilir.
+
+\begin{fieldbox}{Kod yalnızca denklemin yazılmış hâli değildir}
+Kontrol algoritmasının örnekleme süresi, hesap gecikmesi, ADC zamanlaması ve zero-order hold davranışı kapalı çevrimin fiziksel parçasıdır. Yazılım zamanlaması kontrol tasarımından ayrı düşünülemez.
+\end{fieldbox}
+
+\section{Zero-order hold ile tam ayrıklaştırma}
+
+Sürekli sistem
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B\vect u
+\end{equation}
+olsun ve kontrol girişi her örnekleme aralığında sabit tutulsun. Örnekleme süresi \(T_s\) için tam zero-order hold ayrıklaştırması
+\begin{align}
+  \matr A_d &= e^{\matr A T_s},\\
+  \matr B_d &= \int_0^{T_s}e^{\matr A\tau}\matr B\,\dd\tau
+  \label{eq:ch16-zoh-discretization}
+\end{align}
+şeklindedir.
+
+\(\matr A\) tersinir olduğunda ikinci ifade
+\begin{equation}
+  \matr B_d=\matr A^{-1}(\matr A_d-\matr I)\matr B
+\end{equation}
+biçiminde yazılabilir; fakat sayısal uygulamada blok matris üstelini veya güvenilir ayrıklaştırma rutinlerini kullanmak genellikle daha sağlamdır.
+
+\begin{warningbox}{Euler yaklaşımını varsayılan ayrık model sanmak}
+\(\matr A_d\approx\matr I+\matr A T_s\), \(\matr B_d\approx\matr B T_s\) küçük \(T_s\) için birinci dereceden yaklaşımdır. Hızlı dinamiklerde veya daha büyük örnekleme sürelerinde bu yaklaşım tasarım hatasına dönüşebilir.
+\end{warningbox}
+
+\section{Sürekli kutupların ayrık düzleme taşınması}
+
+Sürekli zaman kutbu \(s_i\), örnekleme altında
+\begin{equation}
+  z_i=e^{s_i T_s}
+  \label{eq:ch16-pole-map}
+\end{equation}
+ile ayrık kutba karşılık gelir. Sürekli zamanda sol yarı düzlemde bulunan kararlı kutuplar, ayrık zamanda birim çemberin içine taşınır:
+\begin{equation}
+  \Re\{s_i\}<0
+  \quad\Longleftrightarrow\quad
+  |z_i|<1.
+\end{equation}
+
+Örnekleme süresi büyüdükçe aynı sürekli kutbun ayrık düzlemdeki konumu değişir. Bu nedenle ``kontrolcü aynı kazanç, yalnızca daha yavaş çalışıyor'' yorumu doğru değildir; zamanlama dinamik haritayı değiştirir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  axis/.style={-{Latex[length=2.4mm]},line width=0.8pt,UYMGray},
+  arr/.style={-{Latex[length=2.5mm]},line width=1.0pt,UYMGreen},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-6.2,-3.1) rectangle (6.4,3.2);
+\draw[axis] (-5.6,0)--(-0.5,0) node[below] {$\Re\{s\}$};
+\draw[axis] (-3.0,-2.5)--(-3.0,2.5) node[above] {$\Im\{s\}$};
+\fill[UYMBlue] (-4.5,1.2) circle (2.1pt);
+\fill[UYMBlue] (-4.5,-1.2) circle (2.1pt);
+\node[lab] at (-3.8,2.5) {sürekli düzlem};
+\draw[axis] (1.0,0)--(6.0,0) node[right] {$\Re\{z\}$};
+\draw[axis] (3.5,-2.5)--(3.5,2.5) node[above] {$\Im\{z\}$};
+\draw[UYMAmber,dashed,line width=0.9pt] (3.5,0) circle (1.65);
+\fill[UYMGreen] (4.7,0.65) circle (2.1pt);
+\fill[UYMGreen] (4.7,-0.65) circle (2.1pt);
+\node[lab] at (4.8,2.5) {ayrık düzlem};
+\draw[arr] (-0.2,1.4) to[bend left=10] (1.2,1.4);
+\node[lab,text=UYMGreen!65!black] at (0.5,1.9) {$z=e^{sT_s}$};
+\node[lab,text=UYMAmber] at (5.0,-2.25) {$|z|=1$ kararlılık sınırı};
+\end{tikzpicture}
+\caption{Sürekli zaman sol yarı düzlemi, örnekleme altında ayrık zaman birim çemberinin içine eşlenir.}
+\label{fig:ch16-s-to-z-map}
+\end{figure}
+
+\section{Ayrık LQR problemi}
+
+Ayrık sistem
+\begin{equation}
+  \vect x_{k+1}=\matr A_d\vect x_k+\matr B_d\vect u_k
+\end{equation}
+için sonsuz ufuklu karesel maliyet
+\begin{equation}
+  J_d=
+  \sum_{k=0}^{\infty}
+  \left(
+  \vect x_k^{\trans}\matr Q_d\vect x_k
+  +
+  \vect u_k^{\trans}\matr R_d\vect u_k
+  \right)
+  \label{eq:ch16-discrete-cost}
+\end{equation}
+olarak tanımlanır. Optimal kontrol yasası yine
+\begin{equation}
+  \vect u_k=-\matr K_d\vect x_k
+\end{equation}
+biçimindedir; fakat kazanç ayrık cebirsel Riccati denklemi üzerinden elde edilir:
+\begin{align}
+  \matr P_d={}&
+  \matr A_d^{\trans}\matr P_d\matr A_d
+  -\matr A_d^{\trans}\matr P_d\matr B_d
+  \left(\matr R_d+\matr B_d^{\trans}\matr P_d\matr B_d\right)^{-1}
+  \matr B_d^{\trans}\matr P_d\matr A_d
+  +\matr Q_d,
+  \label{eq:ch16-dare}\\
+  \matr K_d={}&
+  \left(\matr R_d+\matr B_d^{\trans}\matr P_d\matr B_d\right)^{-1}
+  \matr B_d^{\trans}\matr P_d\matr A_d.
+  \label{eq:ch16-discrete-gain}
+\end{align}
+
+Bu tasarım, ayrık modelin dinamiğini doğrudan hesaba katar. Özellikle örnekleme süresi kapalı çevrim bant genişliğine göre ihmal edilemeyecek kadar büyükse, doğrudan ayrık tasarım daha güvenilir olabilir \cite{franklin2015}.
+
+\section{Sürekli LQR'ı örneklemek mi, doğrudan ayrık LQR mı?}
+
+İki temel yaklaşım vardır:
+\begin{enumerate}
+  \item sürekli model üzerinde \(\matr K\) tasarlanır ve dijital kontrolcüde \(u_k=-\matr Kx_k\) uygulanır;
+  \item sistem önce \((\matr A_d,\matr B_d)\) modeline ayrıklaştırılır, ardından doğrudan \(\matr K_d\) tasarlanır.
+\end{enumerate}
+
+Çok küçük \(T_s\) için iki yaklaşım birbirine yakın davranabilir. Fakat örnekleme gecikmesi, hesap gecikmesi ve zero-order hold etkileri büyüdükçe doğrudan ayrık tasarımın avantajı artar.
+
+\begin{principlebox}{Örnekleme frekansını kontrolcü bittikten sonra seçme}
+Örnekleme süresi bir yazılım ayrıntısı değil, kontrol mimarisinin tasarım parametresidir. Sensör bant genişliği, hedef kapalı çevrim bant genişliği, hesap süresi ve aktüatör güncelleme sınırları birlikte seçilmelidir.
+\end{principlebox}
+
+\section{Ayrık maliyet ağırlıkları nasıl düşünülmeli?}
+
+Sürekli maliyet
+\begin{equation}
+  \int \left(x^{\trans}Qx+u^{\trans}Ru\right)\dd t
+\end{equation}
+ile ayrık toplam arasında yaklaşık enerji tutarlılığı isteniyorsa küçük örnekleme sürelerinde
+\begin{equation}
+  \matr Q_d\approx \matr Q T_s,
+  \qquad
+  \matr R_d\approx \matr R T_s
+\end{equation}
+başlangıç yaklaşımı kullanılabilir. Daha hassas eşdeğer maliyet dönüşümleri mümkündür; ancak temel mühendislik mesajı şudur: ayrık problemin ağırlıkları da örnekleme süresinden bağımsız sayılar değildir.
+
+\section{Gecikme örnekleme kadar önemlidir}
+
+Kontrolcü ölçümü \(kT_s\) anında alıp komutu aynı anda uygulayamıyorsa, hesap gecikmesi sisteme ek faz kaybı getirir. Bir örnek gecikmeli yapı kaba biçimde
+\begin{equation}
+  \vect u_k=-\matr K_d\vect x_{k-1}
+\end{equation}
+benzeri bir etki oluşturabilir. Bu durum doğrudan tasarlanan ideal ayrık modelde yoksa, laboratuvarda beklenenden daha düşük sönüm veya kararlılık marjı görülebilir.
+
+\begin{fieldbox}{Gerçek zaman bütçesi kontrol tasarımının parçasıdır}
+ADC okuma, filtreleme, durum kestirimi, kontrol hesabı, haberleşme ve PWM güncellemesinin toplam gecikmesi ölçülmelidir. ``Döngü 1 kHz'' demek tek başına yeterli değildir; komutun ölçüme göre ne kadar geç uygulandığı da bilinmelidir.
+\end{fieldbox}
+
+\begin{uymbox}
+Dijital kontrolün doğru sorusu yalnızca ``kaç Hz çalışıyor?'' değildir. Doğru soru şudur: ölçüm hangi anda alındı, hangi model bu örneklemeyi temsil ediyor, hesap kaç mikrosaniye sürdü, komut ne zaman aktüatöre ulaştı ve bütün bu zamanlama kapalı çevrim kutuplarını nereye taşıdı?
+\end{uymbox}
