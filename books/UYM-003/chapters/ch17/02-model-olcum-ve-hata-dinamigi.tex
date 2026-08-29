@@ -1,0 +1,157 @@
+\section{Kestirim hatasını ayrı bir dinamik sistem olarak görmek}
+
+Bir durum kestiricisinin başarısını değerlendirmek için gerçek durum ile kestirilen durum arasındaki fark
+\begin{equation}
+  \widetilde{\vect x}
+  =\vect x-\widehat{\vect x}
+  \label{eq:ch17-estimation-error}
+\end{equation}
+olarak tanımlanır. Bu büyüklük yalnızca bir hata metriği değildir; kendi dinamiği olan bir sistemdir.
+
+Gerçek sistem
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B\vect u
+\end{equation}
+ve model tabanlı kestirici
+\begin{equation}
+  \dot{\widehat{\vect x}}
+  =\matr A\widehat{\vect x}+\matr B\vect u
+\end{equation}
+olsun. İki denklem çıkarılırsa
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =\matr A\widetilde{\vect x}
+  \label{eq:ch17-open-loop-error-dynamics}
+\end{equation}
+elde edilir.
+
+Bu son derece önemli bir sonuçtur. Kestirici başlangıçta hatalıysa, bu hata sistemin kendi doğal dinamiğiyle evrilir. \(\matr A\) kararsızsa veya çok yavaş sönümlü modlar içeriyorsa, yalnızca modeli ileri çalıştırmak güvenilir bir kestirim sağlamaz.
+
+\begin{intuitionbox}{Modeli kopyalamak gözleyici değildir}
+Gerçek sistemin aynısını yazılımda simüle etmek, başlangıç hatasını veya model sapmasını otomatik olarak düzeltmez. Ölçümden geri besleme yoksa kestirim hatası kendi başına kapanmaz.
+\end{intuitionbox}
+
+\section{Başlangıç koşulu neden önemlidir?}
+
+Gerçek durum \(\vect x(0)\), kestiricinin başlangıç tahmini \(\widehat{\vect x}(0)\) ile aynı olmak zorunda değildir. Bu nedenle
+\begin{equation}
+  \widetilde{\vect x}(0)
+  =\vect x(0)-\widehat{\vect x}(0)
+\end{equation}
+genellikle sıfır değildir.
+
+Açık çevrim kestiricide
+\begin{equation}
+  \widetilde{\vect x}(t)
+  =e^{\matr A t}\widetilde{\vect x}(0)
+\end{equation}
+olur. Eğer bütün özdeğerler yeterince sol yarı düzlemdeyse başlangıç hatası zamanla sönebilir. Fakat bu yalnızca ideal model altında geçerlidir. Parametre hatası, bilinmeyen bozucu veya sensör biası gibi gerçek etkiler hata dinamiğine sürekli yeni girişler ekler.
+
+\section{Gerçek sistemde hata dinamiğine giren etkiler}
+
+Daha gerçekçi bir model
+\begin{equation}
+  \dot{\vect x}
+  =\matr A\vect x+\matr B\vect u+\matr E\vect d
+  \label{eq:ch17-plant-with-disturbance}
+\end{equation}
+ve ölçüm
+\begin{equation}
+  \vect y=\matr C\vect x+\vect v
+  \label{eq:ch17-measurement-noise}
+\end{equation}
+şeklinde yazılabilir. Burada \(\vect d\) modele girmeyen bozucuları, \(\vect v\) ise ölçüm hatası ve gürültüyü temsil eder.
+
+Kestirici bu etkileri modellemiyorsa açık çevrim hata dinamiği
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =\matr A\widetilde{\vect x}+\matr E\vect d
+\end{equation}
+olur. Dolayısıyla başlangıç hatası sıfır olsa bile bilinmeyen bozucu zamanla yeni kestirim hatası üretir.
+
+\begin{fieldbox}{Model hatası kestiricide birikir}
+Sürtünme, yük torku, sıcaklıkla değişen motor sabiti veya yanlış kütle gibi etkiler modele eklenmemişse, yalnızca model propagasyonu yapan kestirici gerçek sistemden giderek ayrılabilir. Ölçüm geri beslemesi bu yüzden temel gereksinimdir.
+\end{fieldbox}
+
+\section{Deterministik yaklaşım neyi varsayar?}
+
+Bu ve sonraki bölümde ilk olarak deterministik gözleyici yaklaşımı kurulacaktır. Burada bozucu ve ölçüm gürültüsünün istatistiksel dağılımından başlamayız. Temel soru şudur:
+
+\begin{quote}
+Bilinen doğrusal model ve ölçülen çıkış kullanılarak kestirim hatasını kararlı ve istenen hızda söndüren dinamik bir sistem kurulabilir mi?
+\end{quote}
+
+Bu yaklaşım, sonraki stokastik bölümlerde geliştirilecek Kalman filtresinin öncesinde yapısal sezgi sağlar. Deterministik gözleyici ``gürültü yoktur'' demek değildir; yalnızca tasarımın ilk omurgasını kovaryans optimizasyonu yerine hata dinamiği ve kutup yapısı üzerinden kurar.
+
+\begin{definitionbox}{Deterministik gözleyici}
+Deterministik gözleyici, model ile ölçüm arasındaki çıkış hatasını kullanarak durum kestirimini dinamik olarak düzelten ve kestirim hata dinamiği tasarımcı tarafından şekillendirilebilen durum yeniden kurucusudur.
+\end{definitionbox}
+
+\section{Ölçüm yeniliği: model ne bekledi, sensör ne gördü?}
+
+Kestirilen çıkış
+\begin{equation}
+  \widehat{\vect y}=\matr C\widehat{\vect x}+\matr D\vect u
+\end{equation}
+olarak üretilebilir. Ölçülen ve beklenen çıkış arasındaki fark
+\begin{equation}
+  \vect r_y
+  =\vect y-\widehat{\vect y}
+  \label{eq:ch17-output-residual}
+\end{equation}
+olarak tanımlansın. Bu büyüklük literatürde residual, innovation veya output estimation error gibi farklı adlarla karşılaşılabilir; bağlama göre anlam nüansları vardır. Deterministik gözleyici açısından temel anlamı açıktır: modelin öngördüğü sensör değeri ile gerçek sensörün bildirdiği değer arasındaki farktır.
+
+Eğer model ve durum kestirimi tamamen doğruysa ideal durumda
+\begin{equation}
+  \vect r_y=\vect 0
+\end{equation}
+olmalıdır. Sıfırdan farklı residual, kestiricinin gerçek sistemle uyuşmadığını gösteren bilgidir.
+
+\begin{principlebox}{Ölçüm yalnızca çıkış değildir; düzeltme bilgisidir}
+Gözleyicide sensör verisi yalnızca kontrolcüye iletilen bir çıktı olarak kullanılmaz. Aynı zamanda modelin ne kadar yanıldığını söyleyen geri besleme sinyalidir.
+\end{principlebox}
+
+\section{Residual ile durum hatası arasındaki bağ}
+
+\(D=0\) ve gürültüsüz durumda
+\begin{align}
+  \vect y &= \matr C\vect x,\\
+  \widehat{\vect y} &= \matr C\widehat{\vect x}
+\end{align}
+olduğundan
+\begin{equation}
+  \vect r_y
+  =\matr C(\vect x-\widehat{\vect x})
+  =\matr C\widetilde{\vect x}.
+  \label{eq:ch17-residual-error-map}
+\end{equation}
+
+Yani residual, bütün durum hatasını doğrudan göstermez; \(\matr C\) üzerinden görülebilen kısmını taşır. Gözleyici tasarımının temel problemi, bu görünür hata bilgisini dinamik model aracılığıyla bütün durum hata vektörünü düzeltmek için kullanmaktır.
+
+\section{Gözlenebilirlik neden yeniden karşımıza çıkıyor?}
+
+Bölüm 12'de gözlenebilirlik yapısal bir sistem özelliği olarak incelendi. Şimdi fiziksel anlamı daha netleşmektedir. Eğer belirli bir durum yönü çıkış üzerinde zaman boyunca hiçbir iz bırakmıyorsa, hiçbir gözleyici bu yönü ölçümden yeniden kuramaz.
+
+Gözlenebilirlik matrisi
+\begin{equation}
+  \mathcal O=
+  \begin{bmatrix}
+    \matr C\\
+    \matr C\matr A\\
+    \vdots\\
+    \matr C\matr A^{n-1}
+  \end{bmatrix}
+\end{equation}
+ve
+\begin{equation}
+  \operatorname{rank}(\mathcal O)=n
+\end{equation}
+koşulu, sonlu boyutlu LTI sistem için bütün durumların çıkış geçmişinden ayırt edilebilir olduğunu ifade eder \cite{chen1999,brogan1991}.
+
+\begin{warningbox}{Gözlenebilirlik sensör sayısı değildir}
+Tek bir sensörle çok sayıda durum gözlenebilir olabilir; çok sayıda sensör varken de bazı iç modlar gözlenemez kalabilir. Belirleyici olan sensör sayısı değil, \((\matr A,\matr C)\) çiftinin yapısıdır.
+\end{warningbox}
+
+\begin{uymbox}
+Kestirim hatası da kontrol edilen bir dinamik sistem gibi düşünülmelidir. Kontrolde \(u\) ile fiziksel durumu şekillendiriyorduk; gözleyicide ise ölçüm residual'ını kullanarak kestirim hata dinamiğini şekillendireceğiz.
+\end{uymbox}
