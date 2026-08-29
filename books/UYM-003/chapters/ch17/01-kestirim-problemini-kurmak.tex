@@ -1,0 +1,146 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item durum kestiriminin neden yalnızca sensör eksikliğini telafi eden bir araç olmadığını açıklayabilecek,
+  \item ölçüm, durum ve çıkış kavramlarını birbirinden ayırabilecek,
+  \item doğrudan ölçülebilen ve model üzerinden kestirilmesi gereken değişkenleri sınıflandırabilecek,
+  \item cebirsel yeniden kurma ile dinamik gözleyici arasındaki farkı açıklayabilecek,
+  \item açık çevrim model kestiricisinin hata dinamiğini türetebilecek,
+  \item ölçüm enjeksiyonunun kestirim hatasını neden düzeltebildiğini yorumlayabilecek,
+  \item gözlenebilirlik ile kestirilebilirlik arasındaki yapısal bağı kurabilecek,
+  \item gerçek bir mekatronik sistemde hangi durumların ölçülmesi, hangilerinin kestirilmesi gerektiğine karar verebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kontrolcü gerçekten bütün durumları biliyor mu?}
+
+Önceki kısım boyunca durum geri besleme yasası çoğu zaman
+\begin{equation}
+  \vect u=-\matr K\vect x
+\end{equation}
+şeklinde yazıldı. Bu ifade çok güçlü bir varsayım taşır: kontrolcü \(\vect x\) durum vektörünü anlık olarak biliyor olmalıdır.
+
+Gerçek mekatronik sistemlerde bu nadiren tam olarak doğrudur. Bir servo ekseninde enkoder konumu ölçebilir; fakat hız sayısal türevden elde edilir, yük torku doğrudan ölçülmez, elastik bağlantı deformasyonu ayrı sensör gerektirebilir. Bir elektrik motorunda faz akımları ölçülürken rotor akısı veya yük momenti model üzerinden kestirilebilir. Bir otonom platformda konum, hız, yönelim ve sensör biasları farklı sensörlerin ve dinamik modellerin ortak yorumu ile oluşturulur.
+
+Dolayısıyla kontrol mimarisindeki gerçek sinyal çoğu zaman
+\begin{equation}
+  \vect u=-\matr K\widehat{\vect x}
+  \label{eq:ch17-estimated-state-feedback}
+\end{equation}
+şeklindedir. Buradaki \(\widehat{\vect x}\), sensörlerden doğrudan okunmuş bir vektör değil, ölçümler ve model kullanılarak üretilmiş durum kestirimidir.
+
+\begin{intuitionbox}{Sensör okumak ile durum bilmek aynı şey değildir}
+Bir sensör fiziksel bir büyüklüğün ölçümünü verir. Durum kestirimi ise farklı ölçümleri, sistem modelini ve zaman içindeki dinamiği kullanarak kontrol için gerekli iç değişkenleri yeniden kurar.
+\end{intuitionbox}
+
+\section{Durum, ölçüm ve çıkış arasındaki ayrım}
+
+Doğrusal sistem
+\begin{align}
+  \dot{\vect x} &= \matr A\vect x+\matr B\vect u,\\
+  \vect y &= \matr C\vect x+\matr D\vect u
+\end{align}
+olsun. Burada \(\vect x\), sistemin gelecekteki davranışını belirlemek için gerekli iç durum bilgisini; \(\vect y\) ise sensörler veya tanımlanmış çıkış kanalları üzerinden erişilebilen büyüklükleri temsil eder.
+
+Bu iki vektörün boyutları eşit olmak zorunda değildir. \(n\) durumlu bir sistem yalnızca \(p<n\) adet bağımsız çıkış ölçebilir. Buna rağmen uygun sistem yapısı altında zaman içindeki çıkış davranışı, ölçülmeyen durumlar hakkında bilgi taşıyabilir.
+
+\begin{definitionbox}{Durum kestirimi}
+Durum kestirimi, bilinen girişler, ölçülen çıkışlar ve sistem modeli kullanılarak doğrudan ölçülmeyen veya gürültülü ölçülen durum değişkenleri için zamanla güncellenen bir tahmin üretme problemidir.
+\end{definitionbox}
+
+\section{Neden her duruma sensör koymuyoruz?}
+
+İlk bakışta en basit çözüm bütün durumları doğrudan ölçmek gibi görünebilir. Fakat gerçek sistemlerde bunun önemli maliyetleri vardır:
+\begin{itemize}
+  \item bazı durumların fiziksel sensörü yoktur,
+  \item sensör eklemek mekanik tasarımı ve kablolamayı büyütür,
+  \item sensör maliyeti ve arıza olasılığı artar,
+  \item bazı sensörler gerekli bant genişliğini sağlayamaz,
+  \item ölçüm doğrudan olsa bile gürültü ve bias içerebilir,
+  \item sensörün fiziksel olarak yerleştirildiği nokta istenen iç durumu tam temsil etmeyebilir.
+\end{itemize}
+
+Örneğin bir motor milinin açısal hızı enkoder farkından hesaplanabilir. Ancak fark alma işlemi yüksek frekanslı ölçüm gürültüsünü büyütür. Model tabanlı bir kestirici ise konum ölçümü ile motor dinamiğini birleştirerek daha yumuşak bir hız tahmini sağlayabilir.
+
+\begin{fieldbox}{Sensör azaltmak tek hedef değildir}
+İyi bir gözleyici yalnızca sensör maliyetini düşürmez. Ölçüm gürültüsünü dinamik modelle filtrelemek, doğrudan ölçülemeyen bozucuları yeniden kurmak ve kontrolcüye tutarlı bir durum vektörü sağlamak da temel görevler arasındadır.
+\end{fieldbox}
+
+\section{Cebirsel yeniden kurma ile dinamik kestirim farkı}
+
+Bazı durumlar tek bir anda ölçümlerden cebirsel olarak hesaplanabilir. Eğer
+\begin{equation}
+  \vect y=\matr C\vect x
+\end{equation}
+ve \(\matr C\) kare ve tersinir ise
+\begin{equation}
+  \vect x=\matr C^{-1}\vect y
+\end{equation}
+yazılabilir. Bu durumda dinamik bir gözleyici gerekmeyebilir.
+
+Fakat çoğu mekatronik sistemde \(p<n\) olur ve \(\matr C\) terslenebilir değildir. Tek bir zaman anındaki ölçüm bütün durumları belirlemeye yetmez. Buna rağmen geçmiş ölçümler ve sistem dinamiği birlikte kullanıldığında durumlar yeniden kurulabilir. İşte dinamik gözleyici fikri burada ortaya çıkar.
+
+\begin{principlebox}{Eksik anlık bilgi, eksik zamansal bilgi demek değildir}
+Bir anda yalnızca tek bir çıkış ölçülüyor olması, sistemin diğer durumlarının asla bilinemeyeceği anlamına gelmez. Dinamik sistem, durum bilgisini zaman boyunca çıkışa taşıyabilir.
+\end{principlebox}
+
+\section{Mekatronik örnek: konum ölçülüyor, hız ölçülmüyor}
+
+İkinci dereceden bir servo ekseni
+\begin{equation}
+  \ddot q+a_1\dot q+a_0q=b_0u
+\end{equation}
+ile modellenmiş olsun. Durumlar
+\begin{equation}
+  x_1=q,
+  \qquad
+  x_2=\dot q
+\end{equation}
+ve yalnızca konum ölçümü
+\begin{equation}
+  y=q=x_1
+\end{equation}
+olsun.
+
+Durum uzayı modeli
+\begin{equation}
+  \dot{\vect x}=
+  \begin{bmatrix}
+    0 & 1\\
+    -a_0 & -a_1
+  \end{bmatrix}\vect x
+  +
+  \begin{bmatrix}
+    0\\
+    b_0
+  \end{bmatrix}u,
+  \qquad
+  y=\begin{bmatrix}1&0\end{bmatrix}\vect x
+\end{equation}
+şeklindedir.
+
+Tek bir anda \(y\) yalnızca \(x_1\)'i verir. Ancak \(x_2\), konumun gelecekte nasıl değişeceğini belirler. Zaman boyunca ölçülen konum ile model birlikte değerlendirildiğinde hız bilgisi yeniden kurulabilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.8cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  est/.style={draw=UYMAmber,rounded corners=1.2mm,minimum width=3.0cm,minimum height=1.0cm,align=center,fill=yellow!6,font=\small\sffamily},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.5,-2.6) rectangle (13.2,2.5);
+\node[blk] (plant) at (4.0,0.7) {Servo ekseni\\$q,\dot q$};
+\node[est] (obs) at (9.0,0.7) {Dinamik kestirici\\$\hat q,\widehat{\dot q}$};
+\draw[arr] (-0.4,0.7)--(plant.west) node[midway,above,lab] {$u$};
+\draw[arr] (plant.east)--(obs.west) node[midway,above,lab] {ölçülen $q$};
+\draw[arr] (obs.east)--++(2.0,0) node[right,lab] {$\hat x$};
+\node[lab,text=UYMAmber] at (9.0,-1.3) {model + giriş + ölçüm\\tek bir tutarlı durum vektörü};
+\end{tikzpicture}
+\caption{Konumun doğrudan ölçüldüğü, hızın ise dinamik model ve konum ölçümü üzerinden kestirildiği temel servo fikri.}
+\label{fig:ch17-servo-estimation-idea}
+\end{figure}
+
+\begin{uymbox}
+Durum kestirimi, sensörün söylemediğini uydurmak değildir. Modelin zaman içindeki nedenselliğini ve ölçümün taşıdığı bilgiyi birleştirerek fiziksel olarak tutarlı bir iç durum açıklaması üretmektir.
+\end{uymbox}

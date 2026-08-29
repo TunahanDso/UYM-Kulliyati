@@ -4,9 +4,9 @@
 \begin{chaptergoalbox}
 Bu bölümün sonunda okuyucu:
 \begin{itemize}
-  \item durum kavramını bir sistemin geleceğini belirleyen en küçük iç bellek olarak yorumlayabilecek,
+  \item durumu, sistemin geleceğini belirleyen en küçük iç bellek olarak yorumlayabilecek,
   \item durum, giriş, çıkış ve doğrudan geçiş matrislerini fiziksel anlamlarıyla ayırabilecek,
-  \item fiziksel sistemden uygun durum değişkenlerini seçebilecek,
+  \item mekanik, elektriksel ve elektromekanik sistemlerde uygun durum değişkenlerini seçebilecek,
   \item durum geçiş matrisiyle sıfır-giriş ve sıfır-durum cevaplarını kurabilecek,
   \item denge noktası çevresindeki doğrusal durum modelini okuyabilecek,
   \item koordinat dönüşümünün fiziksel sistemi değil yalnızca temsil dilini değiştirdiğini açıklayabilecek,
@@ -16,7 +16,7 @@ Bu bölümün sonunda okuyucu:
 
 \section{Neden yeni bir sistem dili gerekir?}
 
-Klasik kontrol tasarımı, giriş ile çıkış arasındaki ilişkiyi aktarım fonksiyonu ve frekans cevabı üzerinden son derece güçlü biçimde inceler. Fakat gerçek mekatronik sistemlerde tasarımcı çoğu zaman yalnızca bir giriş ve bir çıkışla yetinemez. Motor akımı, rotor hızı, yük konumu, esnek kaplin burulması, sıcaklık ve bias gibi iç büyüklükler aynı anda önem taşır.
+Aktarım fonksiyonu, giriş ile çıkış arasındaki ilişkiyi son derece güçlü biçimde inceler. Fakat gerçek mekatronik sistemlerde tasarımcı çoğu zaman yalnızca bir giriş ve bir çıkışla yetinemez. Motor akımı, rotor hızı, yük konumu, esnek kaplin burulması, sıcaklık ve sensör biası gibi iç büyüklükler aynı anda önem taşır.
 
 Durum uzayı yaklaşımı şu soruyu merkeze alır:
 
@@ -54,8 +54,7 @@ Bu tanımda iki vurgu önemlidir:
 \draw[arrow] (s2.east)--(f2.west);
 \node[note,text=UYMRed] at (5.4,-2.35) {Yalnız \(y(t_0)\) geleceği belirlemeye yetmez};
 \end{tikzpicture}
-
-\caption{Aynı anlık çıkış değerine rağmen farklı iç durumların farklı gelecekler üretmesi. Durum, geçmişin geleceği etkileyen özetidir.}
+\caption{Aynı anlık çıkış değerine rağmen farklı iç durumların farklı gelecekler üretmesi.}
 \label{fig:ch11-state-memory}
 \end{figure}
 
@@ -96,10 +95,38 @@ olur \cite{chen1999,brogan1991,franklin2015}.
 Durum uzayı modeli matris doldurma alıştırması değildir. Önce enerji depolayan elemanlar, nedensellik ve fiziksel denklemler kurulur; matrisler bu denklemlerin düzenli yazımı olarak çıkarılır.
 \end{principlebox}
 
+\section{Matrislerin fiziksel anlamı}
+
+\subsection{İç dinamik matrisi A}
+
+\(\matr{A}\), giriş sıfırken durumların birbirini nasıl etkilediğini gösterir. Diyagonal terimler çoğu zaman yerel sönüm veya zaman sabiti etkisini; diyagonal dışı terimler ise durumlar arasındaki bağları temsil eder. Özdeğerler doğal modların hızını ve kararlılığını belirler.
+
+\subsection{Giriş matrisi B}
+
+\(\matr{B}\), her aktüatörün hangi durum türevlerine ve hangi kuvvetle bağlandığını gösterir. Aktüatör yerleşimi değiştiğinde fiziksel sistemin \(\matr{B}\) matrisi de değişir. Bu nedenle \(\matr{B}\), yalnız bir cebir nesnesi değil kontrol otoritesinin haritasıdır.
+
+\subsection{Çıkış matrisi C}
+
+\(\matr{C}\), sensörlerin durum uzayından hangi birleşimleri gördüğünü tanımlar. Sensör konumu veya ölçülen büyüklük değiştiğinde \(\matr{C}\) değişir. Böylece aynı mekanik sistem farklı sensör düzenlerinde farklı gözlenebilirlik özellikleri gösterebilir.
+
+\subsection{Doğrudan geçiş matrisi D}
+
+\(\matr{D}\), girişin dinamik durumlar üzerinden geçmeden çıkışta anlık görünmesini temsil eder. Mekanik konum ölçümünde çoğu zaman \(\matr{D}=0\) olur. Akım şöntü veya cebirsel ölçüm kanallarında doğrudan geçiş görülebilir.
+
+\begin{dimensionbox}{Boyut kontrolü}
+\(\vect{x}\in\mathbb{R}^{n}\), \(\vect{u}\in\mathbb{R}^{m}\) ve \(\vect{y}\in\mathbb{R}^{p}\) ise
+\[
+\matr{A}\in\mathbb{R}^{n\times n},\quad
+\matr{B}\in\mathbb{R}^{n\times m},\quad
+\matr{C}\in\mathbb{R}^{p\times n},\quad
+\matr{D}\in\mathbb{R}^{p\times m}
+\]
+olmalıdır.
+\end{dimensionbox}
 
 \section{Durum değişkeni nasıl seçilir?}
 
-Aynı fiziksel sistem birden fazla geçerli durum vektörüyle temsil edilebilir. Ancak iyi bir seçim:
+Aynı fiziksel sistem birden fazla geçerli durum vektörüyle temsil edilebilir. İyi bir durum seçimi:
 \begin{itemize}
   \item geleceği belirlemeye yeterli,
   \item gereksiz değişken içermeyen,
@@ -120,7 +147,7 @@ Mekatronik sistemlerde ilk adaylar genellikle bağımsız enerji depolama eleman
 \toprule
 Alan & Enerji depolama elemanı & Doğal durum adayı \\
 \midrule
-Doğrusal mekanik & Kütle, yay & hız/momentum, uzama \\
+Doğrusal mekanik & Kütle, yay & hız veya momentum, uzama \\
 Dönel mekanik & Atalet, burulma yayı & açısal hız, burulma açısı \\
 Elektrik & Kapasitör, endüktör & gerilim, akım \\
 Termal & Termal kapasite & sıcaklık \\
@@ -132,32 +159,424 @@ Akışkan & Sıkışabilir hacim, seviye & basınç, sıvı yüksekliği \\
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  comp/.style={draw=UYMBlue,rounded corners=1.5mm,minimum width=2.4cm,minimum height=1.15cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  comp/.style={draw=UYMBlue,rounded corners=1.5mm,minimum width=2.5cm,minimum height=1.15cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
   state/.style={draw=UYMGreen,rounded corners=1.5mm,minimum width=2.6cm,minimum height=1.0cm,align=center,fill=green!6,font=\small\sffamily},
   arrow/.style={-{Latex[length=2.4mm]},line width=0.85pt},
   coupling/.style={-{Latex[length=2.4mm]},line width=0.85pt,dashed,UYMAmber}
 ]
-\path[use as bounding box] (-0.5,-3.0) rectangle (13.1,3.2);
+\path[use as bounding box] (-0.5,-3.0) rectangle (12.3,3.2);
 \node[comp] (L) at (1.5,1.1) {Motor endüktansı\\\(\tfrac12Li^2\)};
 \node[comp] (M) at (5.0,1.1) {Tabla kütlesi\\\(\tfrac12mv^2\)};
 \node[comp] (K) at (8.5,1.1) {Yay esnekliği\\\(\tfrac12kx^2\)};
-\node[comp] (loss) at (12.0,1.1) {Direnç ve sönüm\\enerji kaybı};
 \node[state] (i) at (1.5,-1.2) {Durum: akım \(i\)};
 \node[state] (v) at (5.0,-1.2) {Durum: hız \(v\)};
 \node[state] (x) at (8.5,-1.2) {Durum: konum \(x\)};
 \draw[arrow] (L)--(i);
 \draw[arrow] (M)--(v);
 \draw[arrow] (K)--(x);
-\draw[coupling] (L.east)--(M.west) node[midway,above,font=\scriptsize\sffamily]{tork/kuvvet};
+\draw[coupling] (L.east)--(M.west) node[midway,above,font=\scriptsize\sffamily]{tork};
 \draw[coupling] (M.east)--(K.west) node[midway,above,font=\scriptsize\sffamily]{hareket};
-\draw[arrow,UYMRed] (L.north) -- ++0,0.65) -| ([xshift=-4mm]loss.north);
-\draw[arrow,UYMRed] (M.north) -- (++0,1.05) -| ([xshift=4mm]loss.north);
-\node[font=\scriptsize\sffamily,text=UYMRed,fill=white,inner sep=1pt] at (7.0,2.45) {elektriksel ve mekanik kayıplar};
-\node[font=\small\sffamily,align=center] at (6.1,-2.45) {Üç bağımsız enerji deposu \(\rightarrow\) üç doğal durum adayı};
+\node[font=\small\sffamily,align=center] at (5.0,-2.45) {Üç bağımsız enerji deposu \(\rightarrow\) üç doğal durum adayı};
 \end{tikzpicture}
-
 \caption{Elektromekanik servo ekseninde enerji depolayan elemanlardan doğal durum değişkenlerinin çıkarılması.}
 \label{fig:ch11-energy-states}
 \end{figure}
 
-\subsection{Bağımsızlık şartą�()!�ȁ���ɩ��������典�����������ā��ȁ��ŵ��聑��մ��ɕѵ�啉���ȸ�����������ѱ�ȁ���ā����񭱕ɤ������͕�����Ʌ����ɉ�ɥ�����}��光���ȸ�Yɹ�}���������ɥ��Ё��}����Ʌ�ā��������ā��ŷ�聽����х���ŭ���"ࠥ�&Vv��v&��v&��״�W"F\I��Y��V�GW'V�6���Фv�&�Y��:|K�KY��&6���fRGW'V�&�&&�&��R�,KY�LK,K����KLK"�&�"F\I��Y��V��f����6V����<K��R�F��F����&�GW'V�����GW'V�fV�L;g,;�vV�V6\I��&VƗ&�V�W�R�WFV6V�V��;�:|;Ʋ&I�K�<K��;��R����KK"��V�G�v&��v&��Р��6V7F���K���6�FW&V6RFV��V֒&�&��6�FW&V6R6�7FV�RL;f�;�Y�L;�&�V�Р��;�F�R�ז���<;f�;���W��6��:v�㠥�&Vv��WVF���Т��FF�B�%�F�B���`��V�G�WVF���ЧfW&��6���GW'V��#���&Vv��WVF���Т�����VB��#��F�B��V�G�WVF���Ч6\:v�Ɨ'6S���&Vv��Ɩv�Т�F�B��c���"�����F�B��"c���g&7��׶�ׅ���g&7�'׶�ׅ�"��g&7�׶��`��V�G�Ɩv�Ц��W"ࠤ�G&�2&���֓���&Vv��WVF���Т�F�G��fV7G����Т�&Vv��&�G&��Тc���ֲ��b�"�Т�V�G�&�G&����fV7G��Т���&Vv��&�G&��Т���Т�V�G�&�G&���`
+\subsection{Bağımsızlık şartı}
+
+Her enerji depolayan eleman ayrı bir durum üretmek zorunda değildir. İdeal kinematik kısıtlar veya cebirsel bağlar bazı değişkenleri bağımlı hâle getirebilir. Örneğin ideal dişli oranı rotor ve yük açısını birbirine cebirsel olarak bağlar. Böyle bir durumda iki açıyı bağımsız durum seçmek gereksiz model mertebesi oluşturabilir.
+
+\begin{warningbox}{Durum sayısını eleman sayısıyla körlemesine eşitlemeyin}
+Durum sayısı, bağımsız dinamik depolama yönlerinin sayısıdır. İdeal kısıtlar, seri-paralel bağlar ve cebirsel denklemler bağımsızlık sayısını azaltabilir.
+\end{warningbox}
+
+\section{Diferansiyel denklemden durum modeline geçiş}
+
+İkinci dereceden kütle-yay-sönümleyici sistemi ele alalım:
+\begin{equation}
+  m\ddot q+b\dot q+kq=f.
+  \label{eq:ch11-msd}
+\end{equation}
+
+Durumlar:
+\begin{equation}
+  x_1=q,\qquad x_2=\dot q
+\end{equation}
+olarak seçilirse:
+\begin{align}
+  \dot x_1 &= x_2,\\
+  \dot x_2 &= -\frac{k}{m}x_1-\frac{b}{m}x_2+\frac{1}{m}f
+\end{align}
+elde edilir. Matris biçimi:
+\begin{equation}
+  \dot{\vect{x}}=
+  \underbrace{\begin{bmatrix}
+  0&1\\
+  -k/m&-b/m
+  \end{bmatrix}}_{\matr{A}}
+  \vect{x}+
+  \underbrace{\begin{bmatrix}
+  0\\1/m
+  \end{bmatrix}}_{\matr{B}}f
+  \label{eq:ch11-msd-state}
+\end{equation}
+olur.
+
+Konum ve hız birlikte ölçülüyorsa:
+\begin{equation}
+  \vect{y}=\begin{bmatrix}1&0\\0&1\end{bmatrix}\vect{x}.
+\end{equation}
+Yalnız konum ölçülüyorsa \(\matr{C}=[1\ 0]\) seçilir.
+
+\begin{wrongmodelbox}{Yay uzamasını ve kuvvetini bağımsız durum seçmek}
+İdeal doğrusal yayda \(F_k=kq\) cebirsel bağı vardır. Hem \(q\) hem \(F_k\) bağımsız durum seçilirse aynı fiziksel bilgi iki kez temsil edilir ve model gereksiz büyür.
+\end{wrongmodelbox}
+
+\section{Elektromekanik servo modelinin kurulması}
+
+Bir DC motorun elektrik ve mekanik denklemleri:
+\begin{align}
+  L\dot i+Ri+K_e\omega &= v,\\
+  J\dot\omega+B\omega &= K_t i-\tau_L
+\end{align}
+olsun. Rotor konumu da izlenecekse:
+\begin{equation}
+  \dot\theta=\omega
+\end{equation}
+eklenir.
+
+Durum vektörü:
+\begin{equation}
+  \vect{x}=\begin{bmatrix}i&\omega&\theta\end{bmatrix}^{\trans}
+\end{equation}
+seçildiğinde:
+\begin{equation}
+\dot{\vect{x}}=
+\begin{bmatrix}
+-R/L&-K_e/L&0\\
+K_t/J&-B/J&0\\
+0&1&0
+\end{bmatrix}\vect{x}
++
+\begin{bmatrix}
+1/L&0\\
+0&-1/J\\
+0&0
+\end{bmatrix}
+\begin{bmatrix}v\\\tau_L\end{bmatrix}.
+\label{eq:ch11-dc-state}
+\end{equation}
+
+Bu modelde motor gerilimi denetim girişi, yük torku ise bozucu giriş olarak ayrılmıştır. Aynı fiziksel denklemler farklı giriş sınıflandırmalarıyla farklı \(\matr{B}\) matrisleri üretebilir.
+
+\begin{fieldbox}{Denetim ve bozucu girişlerini ayrı tutun}
+Gerilim ile yük torkunu tek bir soyut girişte toplamak, kontrol otoritesi ile çevresel etkinin ayrımını gizler. Gerçek tasarımda \(\matr{B}_u\) ve \(\matr{B}_d\) matrislerini ayrı yazmak daha güvenlidir.
+\end{fieldbox}
+
+\section{Durum geçiş matrisi}
+
+Sıfır giriş altında:
+\begin{equation}
+  \dot{\vect{x}}=\matr{A}\vect{x}
+\end{equation}
+modelinin çözümü:
+\begin{equation}
+  \vect{x}(t)=e^{\matr{A}(t-t_0)}\vect{x}(t_0)
+\end{equation}
+şeklindedir. Durum geçiş matrisi:
+\begin{equation}
+  \matr{\Phi}(t,t_0)=e^{\matr{A}(t-t_0)}
+  \label{eq:ch11-stm}
+\end{equation}
+olarak tanımlanır.
+
+Sabit \(\matr{A}\) için matris üstelinin seri açılımı:
+\begin{equation}
+  e^{\matr{A}t}=\matr{I}+\matr{A}t+\frac{\matr{A}^2t^2}{2!}+\frac{\matr{A}^3t^3}{3!}+\cdots
+\end{equation}
+olur.
+
+\begin{principlebox}{Matris üsteli dinamik akıştır}
+\(e^{\matr{A}t}\), başlangıç durumunu zaman içinde taşıyan doğrusal dönüşümdür. Özdeğerler hızları, özvektörler ise durum uzayındaki doğal hareket yönlerini belirler.
+\end{principlebox}
+
+\subsection{Durum geçiş matrisinin temel özellikleri}
+
+\begin{align}
+  \matr{\Phi}(t_0,t_0)&=\matr{I},\\
+  \matr{\Phi}(t_2,t_0)&=\matr{\Phi}(t_2,t_1)\matr{\Phi}(t_1,t_0),\\
+  \matr{\Phi}^{-1}(t,t_0)&=\matr{\Phi}(t_0,t)
+\end{align}
+özellikleri geçerlidir.
+
+\section{Sıfır-giriş ve sıfır-durum cevabı}
+
+Girişli sistemin tam çözümü:
+\begin{equation}
+\vect{x}(t)=
+\underbrace{e^{\matr{A}(t-t_0)}\vect{x}(t_0)}_{\text{sıfır-giriş cevabı}}
++
+\underbrace{\int_{t_0}^{t}e^{\matr{A}(t-\tau)}\matr{B}\vect{u}(\tau)\,\mathrm{d}\tau}_{\text{sıfır-durum cevabı}}
+\label{eq:ch11-full-solution}
+\end{equation}
+şeklindedir.
+
+İlk terim sistemde başlangıçta depolanmış enerjinin etkisini, ikinci terim ise giriş tarafından sonradan enjekte edilen etkinin birikimini gösterir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  term/.style={draw=UYMBlue,rounded corners=1.4mm,minimum width=3.6cm,minimum height=1.3cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  sum/.style={circle,draw=UYMGreen,fill=green!7,minimum size=9mm,font=\large},
+  out/.style={draw=UYMGreen,rounded corners=1.4mm,minimum width=3.0cm,minimum height=1.1cm,align=center,fill=green!6,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.5mm]},line width=0.9pt}
+]
+\node[term] (zi) at (2.2,1.2) {Başlangıç enerjisi\\\(e^{At}x(0)\)};
+\node[term] (zs) at (2.2,-1.2) {Giriş birikimi\\\(\int e^{A(t-\tau)}Bu(\tau)d\tau\)};
+\node[sum] (s) at (6.2,0) {$+$};
+\node[out] (x) at (9.5,0) {Toplam durum\\\(x(t)\)};
+\draw[arrow] (zi.east)--(s.north west);
+\draw[arrow] (zs.east)--(s.south west);
+\draw[arrow] (s.east)--(x.west);
+\end{tikzpicture}
+\caption{Durum cevabının başlangıç koşulu ve giriş etkisi olarak ayrılması.}
+\label{fig:ch11-response-split}
+\end{figure}
+
+\section{Özdeğerler, modlar ve iç kararlılık}
+
+Sıfır girişli sistemin doğal davranışı \(\matr{A}\) matrisinin özdeğerleriyle belirlenir. Sürekli zamanlı bir LTI sistem için bütün özdeğerler açık sol yarı düzlemdeyse iç dinamik asimptotik kararlıdır.
+
+\begin{equation}
+  \det(\lambda\matr{I}-\matr{A})=0
+\end{equation}
+karakteristik denklemi doğal kutupları verir. Karmaşık eşlenik özdeğerler salınımlı modları; gerçek özdeğerler üstel modları temsil eder.
+
+\begin{warningbox}{Aktarım fonksiyonu bütün iç modları göstermeyebilir}
+Kontrol edilemeyen veya gözlenemeyen modlar giriş-çıkış aktarımında sadeleşebilir. Bu nedenle iç kararlılık yalnız transfer fonksiyonunun görünen kutuplarına bakılarak garanti edilemez. Bu yapısal ayrım Bölüm 12'de ayrıntılı incelenecektir.
+\end{warningbox}
+
+\section{Denge noktası ve sapma değişkenleri}
+
+Doğrusal olmayan bir sistem:
+\begin{equation}
+  \dot{\vect{x}}=\vect{f}(\vect{x},\vect{u}),\qquad
+  \vect{y}=\vect{h}(\vect{x},\vect{u})
+\end{equation}
+ile verilsin. Denge noktası \((\vect{x}_e,\vect{u}_e)\):
+\begin{equation}
+  \vect{f}(\vect{x}_e,\vect{u}_e)=\vect{0}
+\end{equation}
+şartını sağlar.
+
+Sapma değişkenleri:
+\begin{equation}
+  \delta\vect{x}=\vect{x}-\vect{x}_e,\qquad
+  \delta\vect{u}=\vect{u}-\vect{u}_e
+\end{equation}
+olarak tanımlanır. Birinci mertebe doğrusallaştırma:
+\begin{align}
+  \delta\dot{\vect{x}}&=\matr{A}\,\delta\vect{x}+\matr{B}\,\delta\vect{u},\\
+  \delta\vect{y}&=\matr{C}\,\delta\vect{x}+\matr{D}\,\delta\vect{u}
+\end{align}
+şeklinde olup Jacobian matrisleri:
+\begin{align}
+  \matr{A}&=\left.\frac{\partial\vect{f}}{\partial\vect{x}}\right|_{(\vect{x}_e,\vect{u}_e)},&
+  \matr{B}&=\left.\frac{\partial\vect{f}}{\partial\vect{u}}\right|_{(\vect{x}_e,\vect{u}_e)},\\
+  \matr{C}&=\left.\frac{\partial\vect{h}}{\partial\vect{x}}\right|_{(\vect{x}_e,\vect{u}_e)},&
+  \matr{D}&=\left.\frac{\partial\vect{h}}{\partial\vect{u}}\right|_{(\vect{x}_e,\vect{u}_e)}
+\end{align}
+ile bulunur.
+
+\begin{validitybox}{Doğrusallaştırma yereldir}
+Elde edilen \(\matr{A},\matr{B},\matr{C},\matr{D}\) modeli yalnız seçilen çalışma noktası çevresindeki sapmalar için geçerlidir. Büyük hareket, doygunluk, sürtünme rejimi değişimi veya geometrik doğrusal olmama model geçerliliğini bozabilir.
+\end{validitybox}
+
+\section{Koordinat dönüşümü}
+
+Durum koordinatları:
+\begin{equation}
+  \vect{x}=\matr{T}\vect{z},\qquad \det(\matr{T})\neq0
+\end{equation}
+ile değiştirilsin. Yeni model:
+\begin{align}
+  \dot{\vect{z}}&=\matr{T}^{-1}\matr{A}\matr{T}\vect{z}+\matr{T}^{-1}\matr{B}\vect{u},\\
+  \vect{y}&=\matr{C}\matr{T}\vect{z}+\matr{D}\vect{u}
+\end{align}
+olur. Dolayısıyla:
+\begin{equation}
+  \bar{\matr{A}}=\matr{T}^{-1}\matr{A}\matr{T},\quad
+  \bar{\matr{B}}=\matr{T}^{-1}\matr{B},\quad
+  \bar{\matr{C}}=\matr{C}\matr{T}.
+  \label{eq:ch11-similarity}
+\end{equation}
+
+\begin{principlebox}{Temsil değişir, fizik değişmez}
+Benzerlik dönüşümü özdeğerleri, giriş-çıkış davranışını ve fiziksel sistemi değiştirmez. Yalnız durum uzayındaki koordinat eksenlerini değiştirir.
+\end{principlebox}
+
+Fiziksel koordinatlar yorumlama için; modal, kanonik veya dengeli koordinatlar ise analiz ve sayısal hesap için daha uygun olabilir.
+
+\section{Durum uzayından aktarım fonksiyonuna geçiş}
+
+Sıfır başlangıç koşulunda Laplace dönüşümü uygulanırsa:
+\begin{equation}
+  s\vect{X}(s)=\matr{A}\vect{X}(s)+\matr{B}\vect{U}(s)
+\end{equation}
+olur. Buradan:
+\begin{equation}
+  \vect{X}(s)=(s\matr{I}-\matr{A})^{-1}\matr{B}\vect{U}(s)
+\end{equation}
+ve:
+\begin{equation}
+  \boxed{\matr{G}(s)=\matr{C}(s\matr{I}-\matr{A})^{-1}\matr{B}+\matr{D}}
+  \label{eq:ch11-state-to-tf}
+\end{equation}
+elde edilir.
+
+\begin{intuitionbox}{İki dil arasındaki köprü}
+Durum uzayı iç belleği ve çok değişkenli yapıyı açıkça gösterir. Aktarım fonksiyonu ise seçilen giriş ile çıkış arasındaki dış davranışı özetler. İkisi rakip değil, aynı sistemin farklı çözünürlükteki temsilleridir.
+\end{intuitionbox}
+
+\section{Çözülmüş örnek: kütle-yay-sönümleyici}
+
+\begin{workedexamplebox}{Durum modeli, kutuplar ve aktarım fonksiyonu}
+\(m=2\), \(b=6\), \(k=8\) ve çıkış \(y=q\) olsun. Durum modeli:
+\[
+\matr{A}=\begin{bmatrix}0&1\\-4&-3\end{bmatrix},\qquad
+\matr{B}=\begin{bmatrix}0\\0.5\end{bmatrix},\qquad
+\matr{C}=\begin{bmatrix}1&0\end{bmatrix},\qquad D=0
+\]
+şeklindedir.
+
+Karakteristik denklem:
+\[
+\det(s\matr{I}-\matr{A})=s^2+3s+4
+\]
+olduğundan kutuplar:
+\[
+ s_{1,2}=\frac{-3\pm j\sqrt{7}}{2}
+\]
+çıkar. Gerçek kısım negatif olduğu için doğal hareket sönümlüdür.
+
+Aktarım fonksiyonu:
+\begin{align*}
+G(s)&=\matr{C}(s\matr{I}-\matr{A})^{-1}\matr{B}\\
+&=\frac{0.5}{s^2+3s+4}
+\end{align*}
+olur. Bu sonuç doğrudan mekanik denklemden bulunan
+\[
+\frac{Q(s)}{F(s)}=\frac{1}{2s^2+6s+8}
+\]
+ifadesiyle aynıdır.
+\end{workedexamplebox}
+
+\section{Çözülmüş örnek: DC motor servo ekseni}
+
+\begin{workedexamplebox}{Fiziksel parametrelerden durum modeli}
+\[
+L=0.5\ \mathrm{H},\quad R=2\ \Omega,\quad
+J=0.02\ \mathrm{kg\,m^2},\quad B=0.1\ \mathrm{N\,m\,s/rad},
+\]
+\[
+K_t=K_e=0.08
+\]
+olsun. Durumlar \(\vect{x}=[i\ \omega\ \theta]^{\trans}\), denetim girişi \(u=v\) ve çıkış \(y=\theta\) seçilsin.
+
+Bu durumda:
+\[
+\matr{A}=\begin{bmatrix}
+-4&-0.16&0\\
+4&-5&0\\
+0&1&0
+\end{bmatrix},\qquad
+\matr{B}=\begin{bmatrix}2\\0\\0\end{bmatrix},
+\]
+\[
+\matr{C}=\begin{bmatrix}0&0&1\end{bmatrix},\qquad D=0.
+\]
+
+İlk durum elektriksel, ikinci durum mekanik hız ve üçüncü durum kinematik konum belleğidir. Gerilim önce akımı, akım tork üzerinden hızı, hız da integrasyonla konumu etkiler.
+\end{workedexamplebox}
+
+\section{Modelleme hataları ve sayısal uygulama}
+
+\subsection{Durumların kötü ölçeklenmesi}
+
+Konum mikrometre, hız metre/saniye ve akım amper cinsinden tutulduğunda durum büyüklükleri çok farklı mertebelerde olabilir. Bu durum koşul sayısını büyütür ve gözleyici ya da kontrol kazancı hesaplarını hassaslaştırır.
+
+Ölçekleme dönüşümü:
+\begin{equation}
+  \vect{x}=\matr{S}\vect{x}_s
+\end{equation}
+ile boyutsuz veya benzer mertebeli durumlar kullanılabilir.
+
+\subsection{Türev ölçümünü durum sanmak}
+
+Konumdan sayısal türev alınarak hız üretmek, hızı fiziksel modelin durumu olmaktan çıkarmaz; yalnız ölçüm yöntemini değiştirir. Sayısal türev gürültüyü büyüttüğü için hızın gözleyiciyle kestirilmesi çoğu zaman daha güvenlidir.
+
+\subsection{Doygunluğu doğrusal modele gizlemek}
+
+\(\dot x=Ax+Bu\) modeli aktüatörün bütün komutları uygulayabildiğini varsayar. Gerilim, akım, hız veya kuvvet sınırı varsa gerçek giriş:
+\begin{equation}
+  u_{\mathrm{act}}=\operatorname{sat}(u_{\mathrm{cmd}})
+\end{equation}
+olur. Bu doğrusal olmayanlık sonraki kontrol bölümlerinde ayrıca ele alınacaktır.
+
+\begin{fieldbox}{Uygulama öncesi durum modeli kontrolü}
+\begin{enumerate}
+  \item Her durumun fiziksel anlamı ve birimi yazılı mı?
+  \item Durumlar bağımsız mı?
+  \item \(\matr{B}\) gerçek aktüatör yolunu temsil ediyor mu?
+  \item \(\matr{C}\) gerçek sensör düzenini temsil ediyor mu?
+  \item Denge noktası ve geçerlilik aralığı belirtilmiş mi?
+  \item Aktüatör ve sensör sınırlamaları ayrı tutulmuş mu?
+\end{enumerate}
+\end{fieldbox}
+
+\section{Özet}
+
+Bu bölümde:
+\begin{itemize}
+  \item durumun sistemin iç belleği olduğu,
+  \item \(\matr{A},\matr{B},\matr{C},\matr{D}\) matrislerinin fiziksel anlamları,
+  \item enerji depolama elemanlarından durum seçimi,
+  \item diferansiyel denklemden durum modeline geçiş,
+  \item durum geçiş matrisi ve tam cevap,
+  \item denge noktası çevresinde doğrusallaştırma,
+  \item benzerlik dönüşümü,
+  \item durum uzayı ile aktarım fonksiyonu arasındaki köprü
+\end{itemize}
+kurulmuştur.
+
+\begin{uymbox}
+Durum uzayı, sistemi matrislerle süsleyen bir yazım biçimi değildir. Aktüatörün hangi iç enerji yönlerine eriştiğini, sensörün hangi iç hareketleri gördüğünü ve sistemin geçmişi hangi değişkenlerde taşıdığını gösteren mühendislik haritasıdır.
+\end{uymbox}
+
+\section{Kısa kontrol listesi}
+\begin{enumerate}
+  \item Durum ile çıkış arasındaki farkı açıklayabiliyor musunuz?
+  \item Bağımsız enerji depolama elemanlarından durum seçebiliyor musunuz?
+  \item İkinci dereceden diferansiyel denklemi birinci dereceden durum modeline çevirebiliyor musunuz?
+  \item \(\matr{A},\matr{B},\matr{C},\matr{D}\) matrislerini fiziksel olarak yorumlayabiliyor musunuz?
+  \item Durum geçiş matrisiyle sıfır-giriş ve sıfır-durum cevabını ayırabiliyor musunuz?
+  \item Çalışma noktası çevresindeki sapma modelini kurabiliyor musunuz?
+  \item Durum modelinden aktarım fonksiyonunu elde edebiliyor musunuz?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+  \item \(m\ddot q+b\dot q+kq=f\) sistemi için durumları \(x_1=q\), \(x_2=\dot q\) seçerek \(\matr{A}\), \(\matr{B}\), \(\matr{C}\), \(\matr{D}\) matrislerini çıkarın.
+  \item Aynı sistemde çıkışın yay kuvveti \(y=kq\) olması durumunda \(\matr{C}\) matrisini bulun.
+  \item Seri bağlı iki mekanik atalet ve esnek kaplin için doğal durum adaylarını listeleyin.
+  \item Bir RLC devresinde kapasitör gerilimi ve endüktör akımını durum seçerek modeli kurun.
+  \item \(\matr{A}=\operatorname{diag}(-1,-3)\) için \(e^{\matr{A}t}\) matrisini bulun.
+  \item Sıfır giriş cevabı ile sıfır durum cevabının fiziksel farkını bir servo ekseni üzerinden açıklayın.
+  \item Bir doğrusal olmayan sarkaç modelini aşağı denge noktası çevresinde doğrusallaştırın.
+  \item \(\vect{x}=\matr{T}\vect{z}\) dönüşümünde yeni durum matrislerini türetin.
+  \item Bir durum modeli için \(\matr{G}(s)=\matr{C}(s\matr{I}-\matr{A})^{-1}\matr{B}+\matr{D}\) bağıntısını Laplace dönüşümüyle yeniden elde edin.
+  \item Durumların kötü ölçeklenmesinin sayısal kutup yerleştirme ve gözleyici tasarımına etkisini tartışın.
+\end{enumerate}
+
+\nocite{chen1999,brogan1991,franklin2015,ogata2010}
+\chapterbibliography

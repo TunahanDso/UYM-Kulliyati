@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{uym-book}[2026/08/02 UYM common book style]
+\ProvidesPackage{uym-book}[2026/08/03 UYM common book style]
 
 \RequirePackage[T1]{fontenc}
 \RequirePackage[utf8]{inputenc}
@@ -28,7 +28,9 @@
 \RequirePackage{subcaption}
 \RequirePackage{tikz}
 \usetikzlibrary{babel,arrows.meta,positioning,calc,fit,shapes.geometric,decorations.pathmorphing}
+\tikzset{out/.default={}}
 \RequirePackage{pgfplots}
+\usepgfplotslibrary{groupplots}
 \pgfplotsset{compat=1.18}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage{titlesec}

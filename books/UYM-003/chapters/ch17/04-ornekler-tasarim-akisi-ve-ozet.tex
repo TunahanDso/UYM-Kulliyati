@@ -1,0 +1,202 @@
+\section{Çözülmüş örnek: konumdan hız kestirimi}
+
+Bölüm 16'da kullanılan iki durumlu servo modelini yeniden ele alalım:
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B u,
+  \qquad
+  \matr A=
+  \begin{bmatrix}
+    0 & 1\\
+    -4 & -1
+  \end{bmatrix},
+  \qquad
+  \matr B=
+  \begin{bmatrix}
+    0\\
+    2
+  \end{bmatrix}.
+\end{equation}
+
+Yalnızca konum ölçülsün:
+\begin{equation}
+  y=\matr C\vect x,
+  \qquad
+  \matr C=\begin{bmatrix}1&0\end{bmatrix}.
+  \label{eq:ch17-example-output}
+\end{equation}
+
+Önce gözlenebilirlik matrisi
+\begin{equation}
+  \mathcal O=
+  \begin{bmatrix}
+    \matr C\\
+    \matr C\matr A
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    1&0\\
+    0&1
+  \end{bmatrix}
+\end{equation}
+olur. Dolayısıyla
+\begin{equation}
+  \operatorname{rank}(\mathcal O)=2
+\end{equation}
+ve iki durumun da konum ölçümünün zaman davranışından yeniden kurulabilmesi yapısal olarak mümkündür.
+
+\begin{workedexamplebox}{Tek sensör, iki durum}
+Bu örnek sensör sayısı ile durum sayısının eşit olmak zorunda olmadığını açıkça gösterir. Tek bir konum sensörü, sistem dinamiği sayesinde hem konum hem hız hakkında zamanla yeterli bilgi taşıyabilir.
+\end{workedexamplebox}
+
+\section{Açık çevrim kestirici ne yapar?}
+
+Yalnızca
+\begin{equation}
+  \dot{\widehat{\vect x}}=\matr A\widehat{\vect x}+\matr B u
+\end{equation}
+kullanılırsa hata dinamiği
+\begin{equation}
+  \dot{\widetilde{\vect x}}=\matr A\widetilde{\vect x}
+\end{equation}
+olur. Bu modelin doğal kutupları
+\begin{equation}
+  s_{1,2}=-0.5\pm j\,1.9365
+\end{equation}
+civarındadır. Sistem kararlı olduğu için ideal modelde başlangıç hatası sonunda sönebilir; ancak oldukça yavaş söner ve sürekli model sapmalarına karşı herhangi bir ölçüm düzeltmesi yoktur.
+
+Bu nedenle konum sensörünün taşıdığı bilgi boşa kullanılmaktadır.
+
+\section{Çıkış enjeksiyonu ile hata dinamiğini hızlandırmak}
+
+Gözleyici
+\begin{equation}
+  \dot{\widehat{\vect x}}
+  =\matr A\widehat{\vect x}+\matr B u
+  +\matr L(y-\matr C\widehat{\vect x})
+\end{equation}
+olsun ve
+\begin{equation}
+  \matr L=
+  \begin{bmatrix}
+    l_1\\
+    l_2
+  \end{bmatrix}
+\end{equation}
+şeklinde yazılsın. Hata matrisi
+\begin{equation}
+  \matr A-\matr L\matr C
+  =
+  \begin{bmatrix}
+    -l_1 & 1\\
+    -4-l_2 & -1
+  \end{bmatrix}
+\end{equation}
+ve karakteristik polinom
+\begin{equation}
+  s^2+(l_1+1)s+(l_1+l_2+4)
+  \label{eq:ch17-example-observer-poly}
+\end{equation}
+olur.
+
+Örnek olarak gözleyici kutupları \(-8\) ve \(-9\) seçilsin. İstenen polinom
+\begin{equation}
+  (s+8)(s+9)=s^2+17s+72
+\end{equation}
+olduğundan
+\begin{align}
+  l_1+1 &= 17,\\
+  l_1+l_2+4 &=72
+\end{align}
+ve
+\begin{equation}
+  \boxed{
+  \matr L=
+  \begin{bmatrix}
+    16\\
+    52
+  \end{bmatrix}}
+  \label{eq:ch17-example-observer-gain}
+\end{equation}
+elde edilir.
+
+\begin{intuitionbox}{Kazancın ikinci bileşeni neden büyük?}
+Sensör yalnızca konumu ölçmektedir. Hız durumundaki hatayı düzeltmek için konum residual'ının model dinamiği üzerinden ikinci duruma güçlü biçimde enjekte edilmesi gerekir. Büyük \(l_2\), tam da bu bilgi aktarımını temsil eder; fakat gürültü hassasiyetini de artırabilir.
+\end{intuitionbox}
+
+\section{Gürültü altında aynı tasarım}
+
+Ölçümde kuantalama veya beyaz gürültü bulunduğunu düşünelim:
+\begin{equation}
+  y=x_1+v.
+\end{equation}
+Hata dinamiği
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}
+  -\matr L v
+\end{equation}
+olur. \(\matr L\)'nin ikinci elemanı \(52\) olduğundan ölçüm gürültüsü hız kestirim kanalına belirgin biçimde taşınabilir.
+
+Bu, ``gözleyiciyi bitkiye göre beş kat hızlı seç'' gibi tek sayılı kuralların neden yalnızca başlangıç sezgisi olabileceğini gösterir. Sensör çözünürlüğü, örnekleme, gerçek sistemin modellenmeyen yüksek frekanslı dinamikleri ve kontrolcü bant genişliği birlikte değerlendirilmelidir.
+
+\begin{fieldbox}{Hızlı gözleyici ile gerçek enkoder}
+Enkoder konumunun bir sayım ileri--geri titreşmesi, yüksek gözleyici kazancında hız kestiriminde büyük salınım üretebilir. Laboratuvar doğrulamasında yalnızca gerçek durum takibi değil, kestirim gürültüsünün kontrol komutuna nasıl taşındığı da ölçülmelidir.
+\end{fieldbox}
+
+\section{Durum kestirimi tasarım akışı}
+
+Bir mekatronik sistemde deterministik kestirim problemine şu sırayla yaklaşmak güvenilir bir başlangıç sağlar:
+\begin{enumerate}
+  \item kontrol ve tanı için gerçekten hangi durumların gerektiğini belirle,
+  \item hangi büyüklüklerin doğrudan ölçüldüğünü ve sensör bant genişliklerini tanımla,
+  \item \((\matr A,\matr C)\) gözlenebilirlik veya saptanabilirlik yapısını doğrula,
+  \item açık çevrim model hatasının nasıl geliştiğini incele,
+  \item ölçüm residual'ını ve işaret konvansiyonunu açıkça tanımla,
+  \item gözleyici hata dinamiğinin hedef hızını fiziksel bant genişlikleriyle birlikte seç,
+  \item ölçüm gürültüsü, bias ve model bozucusu altında kestirim hatasını test et,
+  \item kestirilen durumları kontrolcüye bağladığında kontrol eforu ve toplam kapalı çevrim davranışını yeniden doğrula.
+\end{enumerate}
+
+\section{Gözleyici yalnızca kontrol için değildir}
+
+Kestirilen durumlar farklı sistem katmanlarında kullanılabilir. Örneğin:
+\begin{itemize}
+  \item kontrolcü için hız veya akı kestirimi,
+  \item güvenlik katmanı için yük torku veya kayma tahmini,
+  \item arıza tanısı için residual izleme,
+  \item telemetri için sensörsüz iç durum raporlama,
+  \item model doğrulama için gerçek--kestirim karşılaştırması.
+\end{itemize}
+
+Dolayısıyla gözleyici tasarımı yalnızca matematiksel bir kontrol bloğu değil, sistem mimarisinde bilgi üreten bir bileşendir.
+
+\begin{warningbox}{Residual'ı yalnızca gözleyici içinde tüketmek}
+Model ile sensör arasındaki residual sistem sağlığı hakkında değerli bilgi taşır. Sürekli büyüyen veya belirli frekansta değişen residual; sensör arızası, model sapması, sürtünme değişimi veya bilinmeyen yük gibi fiziksel olayların işareti olabilir.
+\end{warningbox}
+
+\section{Bölüm özeti}
+
+Bu bölümde durum geri beslemenin kritik varsayımı sorgulandı: kontrolcünün bütün durumları doğrudan bildiği kabulü gerçek sistemlerde çoğu zaman geçerli değildir. Durum, ölçüm ve çıkış kavramları ayrıldı; dinamik modelin zaman boyunca ölçülmeyen durumlar hakkında bilgi taşıyabileceği gösterildi.
+
+Açık çevrim model kestiricisi için
+\begin{equation}
+  \dot{\widetilde{\vect x}}=\matr A\widetilde{\vect x}
+\end{equation}
+hata dinamiği türetildi ve ölçüm geri beslemesi olmadan başlangıç hatası ile model sapmasının neden sorun oluşturabileceği açıklandı. Ardından çıkış enjeksiyonlu yapı
+\begin{equation}
+  \dot{\widehat{\vect x}}
+  =\matr A\widehat{\vect x}+\matr B\vect u
+  +\matr L(\vect y-\matr C\widehat{\vect x})
+\end{equation}
+kuruldu ve kestirim hata dinamiğinin
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}
+\end{equation}
+şeklinde tasarlanabilir hâle geldiği gösterildi.
+
+Servo örneğinde tek bir konum sensöründen hızın dinamik olarak yeniden kurulabileceği ve hızlı gözleyici tasarımının gürültü hassasiyeti bedeli taşıdığı görüldü.
+
+Bir sonraki bölümde bu yapı Luenberger gözleyicisi olarak sistematikleştirilecek; \(\matr L\) kazancının kutup yerleştirme yöntemleri, kontrol--gözleyici dualitesi ve durum geri beslemeli kontrolcü ile gözleyicinin birlikte kullanıldığında ortaya çıkan \emph{ayrılma ilkesi} ayrıntılı biçimde türetilecektir.
+
+\chapterbibliography

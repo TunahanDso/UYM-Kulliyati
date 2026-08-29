@@ -1,0 +1,120 @@
+\section{Ağırlık seçimi: matematikten önce ölçekleme}
+
+LQR tasarımında en sık yapılan hatalardan biri, \(\matr Q\) ve \(\matr R\) matrislerini fiziksel ölçeklerden kopuk biçimde deneme--yanılmayla seçmektir. Oysa iyi bir başlangıç noktası, kabul edilebilir durum sapmalarını ve kontrol girişlerini normalize etmektir.
+
+Durum \(x_i\) için kabul edilebilir büyüklük \(x_{i,\max}\), giriş \(u_j\) için kabul edilebilir büyüklük \(u_{j,\max}\) olsun. Basit bir başlangıç seçimi
+\begin{equation}
+  Q_{ii}\approx \frac{1}{x_{i,\max}^{2}},
+  \qquad
+  R_{jj}\approx \frac{1}{u_{j,\max}^{2}}
+  \label{eq:ch16-bryson-like}
+\end{equation}
+şeklindedir. Bu yaklaşım literatürde Bryson kuralı olarak anılan ölçekleme sezgisiyle uyumludur \cite{bryson1975}.
+
+Bu seçim son tasarım değildir; yalnızca fiziksel olarak anlamlı bir başlangıç noktasıdır. Sonrasında yerleşme süresi, aşım, kontrol tepe değeri, RMS enerji, gürültü hassasiyeti ve model belirsizliği birlikte incelenir.
+
+\begin{fieldbox}{Birimi değiştirince kontrolcü değişmemeli}
+Konumu metre yerine milimetre cinsinden yazdığınız için tasarımın fiziksel karakteri değişmemelidir. Ağırlıklar birim dönüşümünü hesaba katmıyorsa aynı sistem farklı bir kontrolcü üretir. Bu durum, ağırlık seçiminin ölçekten bağımsız kurulmadığını gösterir.
+\end{fieldbox}
+
+\section{Q matrisini büyütmek ne yapar?}
+
+Belirli bir durum yönünün ağırlığı büyütüldüğünde kontrolcü o durum sapmasını daha pahalı görür. Sonuç çoğu zaman daha agresif geri besleme, daha hızlı bastırma ve daha yüksek kontrol eforudur. Fakat bu ilişki tek bir kazanç elemanına indirgenemez; Riccati denklemi bütün sistem yapısını birlikte çözer.
+
+Örneğin iki durumlu bir servo için
+\begin{equation}
+  \matr Q=
+  \begin{bmatrix}
+    q_p & 0\\
+    0 & q_v
+  \end{bmatrix}
+\end{equation}
+olsun. \(q_p\)'nin artırılması konum hatasını daha pahalı hâle getirir. Fakat bunun sonucu yalnızca konum geri besleme kazancının artması olmayabilir; hız kazancı da kapalı çevrimin optimal ödünleşimi nedeniyle değişebilir.
+
+\begin{warningbox}{LQR kazancını bağımsız düğmeler gibi yorumlamak}
+LQR'da \(K_1\), \(K_2\), \dots kazançları birbirinden bağımsız elle ayarlanmış parametreler değildir. Hepsi aynı maliyet fonksiyonunun ve sistem dinamiğinin ortak sonucudur.
+\end{warningbox}
+
+\section{R matrisini büyütmek ne yapar?}
+
+\(\matr R\) kontrol eforunu cezalandırır. Tek girişli sistemde \(R=r_u\) büyüdükçe kontrolcü genellikle daha az agresif olur. Bu, aktüatör akımını, torkunu veya gerilimini sınırlamak isteyen tasarımcı için güçlü bir araçtır.
+
+Ancak \(R\)'yi büyütmek aktüatör doygunluğunu matematiksel olarak garanti etmez. LQR maliyeti karesel ve yumuşaktır; sert bir sınır
+\begin{equation}
+  |u|\le u_{\max}
+\end{equation}
+şeklinde doğrudan probleme konulmamıştır. Dolayısıyla büyük bir bozucu veya başlangıç hatası altında LQR komutu yine doygunluğa girebilir.
+
+\begin{principlebox}{Karesel ceza sert kısıt değildir}
+\(\matr R\)'yi büyütmek yüksek kontrol eforunu pahalı yapar; fakat aktüatör sınırını garanti etmez. Gerçek doygunluk daha sonra açıkça test edilmeli ve gerektiğinde anti-windup, komut sınırlama veya kısıtlı kontrol yöntemleri kullanılmalıdır.
+\end{principlebox}
+
+\section{Çapraz ağırlıklar ne zaman anlamlıdır?}
+
+\(\matr Q\) yalnızca köşegen olmak zorunda değildir. Örneğin
+\begin{equation}
+  \matr Q=
+  \begin{bmatrix}
+    q_{11} & q_{12}\\
+    q_{12} & q_{22}
+  \end{bmatrix}
+\end{equation}
+ile iki durumun birlikte belirli bir yönde hareket etmesi ayrıca pahalı hâle getirilebilir. Fakat çapraz terimler fiziksel yorum ve pozitif yarı-belirlilik açısından dikkat ister.
+
+Çoğu ilk tasarımda köşegen ve ölçeklenmiş \(\matr Q\), \(\matr R\) ile başlamak daha güvenlidir. Çapraz terimler, ancak durum kombinasyonunun fiziksel anlamı açık olduğunda eklenmelidir.
+
+\section{LQR ve kutup yerleştirme karşılaştırması}
+
+Kutup yerleştirme ile LQR birbirinin rakibi olmak zorunda değildir. Kutup yerleştirme, modal hedeflerin çok açık olduğu sistemlerde doğrudan ve sezgiseldir. LQR ise özellikle çok durumlu ve çok girişli sistemlerde performans ile efor arasındaki ödünleşimi sistematikleştirir.
+
+\begin{table}[H]
+\centering
+\caption{Kutup yerleştirme ve LQR yaklaşımının temel karşılaştırması.}
+\label{tab:ch16-pole-vs-lqr}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.27\textwidth}XX}
+\toprule
+Özellik & Kutup yerleştirme & LQR\\
+\midrule
+Tasarım girdisi & İstenen kapalı çevrim kutupları & \(\matr Q\), \(\matr R\) maliyet ağırlıkları\\
+Kontrol eforu & Dolaylı değerlendirilir & Maliyetin açık parçasıdır\\
+MIMO tasarım & Birden fazla çözüm olabilir & Belirli ağırlıklar için sistematik çözüm\\
+Fiziksel ölçek & Tasarımcı ayrıca düşünmelidir & Ağırlık seçiminde merkezî önemdedir\\
+Sert giriş sınırı & Doğrudan içermez & Doğrudan içermez\\
+Modal sezgi & Çok güçlü & Kutuplar sonuç olarak incelenir\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kapalı çevrim kararlılığı için yapısal koşullar}
+
+Standart sürekli zaman LQR probleminde her durumun doğrudan kontrol edilebilir olması şartı çoğu zaman gereğinden güçlüdür. Daha genel olarak \((\matr A,\matr B)\) çiftinin stabilize edilebilir, \((\matr Q^{1/2},\matr A)\) çiftinin ise saptanabilir olması yeterli koşullar arasında yer alır \cite{anderson2007}.
+
+Bu ayrım önemlidir. Kontrol edilemeyen fakat zaten kararlı bir mod, LQR tasarımını zorunlu olarak imkânsız hâle getirmez. Buna karşılık kontrol edilemeyen kararsız bir mod varsa hiçbir durum geri besleme kazancı sistemi kararlı yapamaz.
+
+\begin{intuitionbox}{Optimal kontrol de fiziğin izin verdiği kadar çalışır}
+LQR, kontrol edilemeyen kararsız bir modu sihirli biçimde kontrol edilebilir yapmaz. Riccati denklemi, sistem yapısının izin vermediği bir otoriteyi üretemez.
+\end{intuitionbox}
+
+\section{Referans izleme LQR'ın içinde mi?}
+
+Standart LQR düzenleyici problemi, durumu orijine götürür. Sabit bir referansın izlenmesi için önceki bölümdeki denge noktası, ön filtre veya integral artırımı fikirleri yine gereklidir.
+
+Referans \(\vect r\) için denge durumu \(\vect x_{ss}\), giriş \(\vect u_{ss}\) hesaplanırsa hata koordinatları
+\begin{equation}
+  \widetilde{\vect x}=\vect x-\vect x_{ss},
+  \qquad
+  \widetilde{\vect u}=\vect u-\vect u_{ss}
+\end{equation}
+üzerinde LQR tasarlanabilir. Kontrol yasası
+\begin{equation}
+  \vect u
+  =\vect u_{ss}
+  -\matr K(\vect x-\vect x_{ss})
+\end{equation}
+şeklini alır.
+
+Bu ifade önemli bir tasarım ilkesini gösterir: optimal düzenleme ile referans üretimi ayrı katmanlar olabilir. LQR iç dinamiği ve eforu optimize eder; denge hesabı ise doğru fiziksel çalışma noktasını tanımlar.
+
+\begin{uymbox}
+LQR tasarımında ilk başarı göstergesi yalnızca küçük hata değildir. Aynı anda kontrol tepe değeri, RMS efor, aktüatör doygunluğu, sensör gürültüsü, model sapması ve örnekleme altında davranış incelenmelidir. Optimalite etiketi doğrulamanın yerine geçmez.
+\end{uymbox}

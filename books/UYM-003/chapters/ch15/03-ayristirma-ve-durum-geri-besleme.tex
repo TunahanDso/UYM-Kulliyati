@@ -1,0 +1,214 @@
+\section{Ayrıştırma fikri}
+
+Ayrıştırmanın amacı, birbirini güçlü biçimde etkileyen giriş-çıkış kanallarını kontrolcü açısından daha bağımsız görünen sanal kanallara dönüştürmektir. Kontrolcü doğrudan fiziksel giriş \(\vect u\)'yu üretmek yerine bir sanal giriş \(\vect v\) üretsin:
+\begin{equation}
+  \vect u=\matr D_c\vect v.
+  \label{eq:ch15-decoupler-input-map}
+\end{equation}
+Böylece sistem
+\begin{equation}
+  \vect y=\matr G(s)\matr D_c\vect v
+\end{equation}
+olarak görülür. Eğer \(\matr G(s)\matr D_c\) yaklaşık diyagonal hâle getirilebilirse, \(v_i\) sanal girişlerinin belirli çıkışları baskın olarak kontrol etmesi sağlanabilir.
+
+\begin{definitionbox}{Ayrıştırıcı}
+Ayrıştırıcı, fiziksel kontrol girişleri ile denetleyicinin kullandığı sanal girişler arasında bir dönüşüm kurarak giriş-çıkış etkileşimini azaltmayı amaçlayan statik veya dinamik yapıdır.
+\end{definitionbox}
+
+\section{Statik DC ayrıştırma}
+
+Kare ve DC'de terslenebilir bir sistem için en doğrudan seçim
+\begin{equation}
+  \boxed{\matr D_c=\matr G_0^{-1}}
+  \label{eq:ch15-static-decoupler}
+\end{equation}
+olabilir. Çünkü
+\begin{equation}
+  \matr G_0\matr D_c=\matr I.
+\end{equation}
+Bu durumda sanal girişler DC'de ideal olarak ayrışmış görünür.
+
+Önceki örnekte
+\begin{equation}
+  \matr G_0^{-1}
+  =
+  \begin{bmatrix}
+    1.25 & -0.625\\
+    -0.4167 & 1.0417
+  \end{bmatrix}
+\end{equation}
+olduğundan
+\begin{equation}
+  \begin{bmatrix}u_1\\u_2\end{bmatrix}
+  =
+  \begin{bmatrix}
+    1.25 & -0.625\\
+    -0.4167 & 1.0417
+  \end{bmatrix}
+  \begin{bmatrix}v_1\\v_2\end{bmatrix}
+  \label{eq:ch15-example-static-decoupling}
+\end{equation}
+yazılabilir. Örneğin yalnızca \(v_1\) artırıldığında iki fiziksel aktüatör koordineli biçimde hareket eder ve DC'de esas olarak \(y_1\) değişir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  dec/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.0cm,align=center,fill=green!5,font=\small\sffamily},
+  io/.style={font=\small\sffamily,align=center},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt}
+]
+\path[use as bounding box] (-0.6,-2.1) rectangle (12.7,2.1);
+\node[io] (v) at (0.5,0) {$\vect v$\\sanal giriş};
+\node[dec] (d) at (3.3,0) {Ayrıştırıcı\\$\matr D_c$};
+\node[blk] (g) at (7.0,0) {Fiziksel sistem\\$\matr G(s)$};
+\node[io] (y) at (10.2,0) {$\vect y$};
+\draw[arr] (v)--(d);
+\draw[arr] (d)--(g) node[midway,above,io] {$\vect u$};
+\draw[arr] (g)--(y);
+\node[io,text=UYMGreen!65!black] at (5.0,-1.35) {kontrol koordinatlarından\\aktüatör koordinatlarına dönüşüm};
+\end{tikzpicture}
+\caption{Statik ayrıştırıcı, sanal kontrol girişlerini fiziksel aktüatör komutlarına dönüştürür.}
+\label{fig:ch15-static-decoupling}
+\end{figure}
+
+\section{Statik ayrıştırmanın sınırları}
+
+DC'de tam ayrışma, bütün frekanslarda ayrışma anlamına gelmez. Gerçek transfer matrisi
+\begin{equation}
+  \matr G(s)=
+  \begin{bmatrix}
+    G_{11}(s)&G_{12}(s)\\
+    G_{21}(s)&G_{22}(s)
+  \end{bmatrix}
+\end{equation}
+olduğundan her kanalın kutupları, sıfırları ve gecikmeleri farklı olabilir. Sabit \(\matr D_c\), yalnızca seçildiği çalışma noktası veya frekans çevresindeki etkileşimi azaltır.
+
+Ayrıca \(\matr G_0\) kötü koşulluysa ters alma işlemi çok büyük katsayılar üretebilir. Bu, küçük bir sanal komut için büyük ve birbirini iptal eden fiziksel aktüatör komutları gerektirebilir. Sonuçta:
+\begin{itemize}
+  \item enerji tüketimi artabilir,
+  \item aktüatör doygunluğu erkenden görülebilir,
+  \item model hataları kuvvetle büyütülebilir,
+  \item sensör gürültüsü kontrol girişine daha fazla taşınabilir.
+\end{itemize}
+
+\begin{warningbox}{Terslenebilir olmak iyi terslenebilir olmak değildir}
+\(\det(\matr G_0)\neq0\) yalnızca matematiksel tersin var olduğunu söyler. Çok küçük tekil değerler, fiziksel olarak ayrıştırmanın yüksek kontrol eforu ve belirsizlik hassasiyeti gerektireceğini gösterebilir.
+\end{warningbox}
+
+Bu nedenle tekil değerler ve koşul sayısı MIMO kontrol tasarımında önemli teşhis araçlarıdır. Bir matrisin tekil değer ayrışımı
+\begin{equation}
+  \matr G_0=\matr U\matr\Sigma\matr V^{\mathsf T}
+\end{equation}
+ile yazıldığında en büyük ve en küçük tekil değerlerin oranı
+\begin{equation}
+  \kappa_2(\matr G_0)
+  =\frac{\sigma_{\max}}{\sigma_{\min}}
+  \label{eq:ch15-condition-number}
+\end{equation}
+olarak tanımlanabilir. Büyük \(\kappa_2\), bazı giriş yönlerinin çıkış uzayında birbirine çok benzer etkiler oluşturduğunu ve ters problemin hassas olduğunu gösterir.
+
+\section{Dinamik ayrıştırma neden daha zor?}
+
+İlk bakışta ideal dinamik ayrıştırıcı
+\begin{equation}
+  \matr D_c(s)=\matr G(s)^{-1}
+\end{equation}
+seçilerek
+\begin{equation}
+  \matr G(s)\matr D_c(s)=\matr I
+\end{equation}
+yapılabilir gibi görünür. Fakat fiziksel sistemlerde bu ters çoğu zaman uygulanabilir değildir.
+
+Başlıca nedenler şunlardır:
+\begin{itemize}
+  \item sağ yarı düzlem sıfırları terslendiğinde kararsız kutuplar ortaya çıkabilir,
+  \item saf gecikmenin tam tersi gelecekteki bilgiyi gerektirir ve nedensel değildir,
+  \item bağıl derecesi uygun olmayan kanallar terslendiğinde improper transfer fonksiyonları oluşabilir,
+  \item yüksek frekansta küçük model hatalarının tersi büyük kontrol komutlarına dönüşebilir,
+  \item çalışma noktası değiştikçe nominal ters geçerliliğini kaybedebilir.
+\end{itemize}
+
+Dolayısıyla pratik dinamik ayrıştırma çoğu zaman tam tersleme değil, belirli bantta çapraz etkileşimi azaltan yaklaşık ve kararlı bir dönüşüm problemidir.
+
+\begin{principlebox}{Kontrol için tersleme, cebirsel ters alma değildir}
+Bir modelin matematiksel tersini bulabilmek, o tersi fiziksel kontrolcü olarak uygulayabilmek anlamına gelmez. Nedensellik, kararlılık, bant genişliği, gürültü ve aktüatör sınırları terslemenin uygulanabilirliğini belirler.
+\end{principlebox}
+
+\section{Kare olmayan sistemler}
+
+Giriş sayısı çıkış sayısına eşit olmayabilir. Eğer \(m>p\) ise sistem fazla aktüatörlü olabilir; aynı çıkış hedefini üretebilecek birden fazla giriş kombinasyonu bulunabilir. Bu durumda kontrol dağıtımı problemi ortaya çıkar. Eğer \(m<p\) ise bütün çıkışları bağımsız biçimde yönlendirmek mümkün olmayabilir ve hangi çıkışların öncelikli olduğu belirlenmelidir.
+
+Kare olmayan statik bir kazanç için Moore--Penrose sözde tersi
+\begin{equation}
+  \matr G_0^{\dagger}
+\end{equation}
+kullanılarak en küçük kareler anlamında bir giriş dağılımı hesaplanabilir. Ancak bu çözüm aktüatör sınırlarını, enerji maliyetini veya arıza toleransını kendiliğinden hesaba katmaz. Bu tür gereksinimler kontrol dağıtımını ayrı bir optimizasyon problemine dönüştürür.
+
+\section{Merkezi durum geri beslemesi ayrıştırıcıya alternatif midir?}
+
+Tam durum geri beslemeli MIMO tasarımda
+\begin{equation}
+  \vect u=-\matr K\vect x
+\end{equation}
+ile bütün aktüatörler ve durumlar tek bir merkezi kazanç matrisi içinde birlikte tasarlanabilir. Böyle bir kontrolcü, çapraz dinamikleri doğrudan \(\matr A\) ve \(\matr B\) üzerinden görür; sistemi önce SISO kanallara ayırmak zorunda değildir.
+
+Bu nedenle güçlü kuplajlı sistemlerde merkezi durum geri beslemesi çoğu zaman doğal bir yaklaşımdır. Yine de ayrıştırma fikri önemini kaybetmez. Çünkü:
+\begin{itemize}
+  \item referans komutlarını fiziksel aktüatör koordinatlarına dönüştürmek gerekebilir,
+  \item operatörün anlamlı görev eksenleri ile motor eksenleri farklı olabilir,
+  \item alt seviye yerel servo çevrimleri merkezi üst seviye kontrolcüden ayrı tutulabilir,
+  \item kontrol dağıtımı ve doygunluk yönetimi için aktüatör koordinasyonu gerekebilir.
+\end{itemize}
+
+Başka bir ifadeyle ``merkezi kontrol'' ile ``ayrıştırma'' birbirini dışlayan fikirler değildir. Ayrıştırma bir koordinat/mimari katmanı, durum geri beslemesi ise dinamik geri besleme katmanı olarak birlikte kullanılabilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  gain/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.0cm,align=center,fill=green!5,font=\small\sffamily},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  fb/.style={-{Latex[length=2.4mm]},line width=0.85pt,UYMGreen},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.6,-3.0) rectangle (13.5,2.5);
+\node[lab] (r) at (0.3,0.9) {$\vect r$};
+\node[gain] (ctrl) at (3.0,0.9) {Merkezi kontrol\\$\matr K$ / izleme yasası};
+\node[gain] (alloc) at (6.5,0.9) {Koordinat dönüşümü\\veya dağıtım};
+\node[blk] (plant) at (10.2,0.9) {Kuplajlı fiziksel\\MIMO sistem};
+\draw[arr] (r)--(ctrl);
+\draw[arr] (ctrl)--(alloc) node[midway,above,lab] {sanal komut};
+\draw[arr] (alloc)--(plant) node[midway,above,lab] {$\vect u$};
+\draw[arr] (plant.east)--++(1.4,0) node[right,lab] {$\vect y$};
+\draw[fb] (plant.south) -- ++(0,-1.35) -| (ctrl.south) node[pos=0.72,below,lab] {durum/çıkış geri beslemesi};
+\end{tikzpicture}
+\caption{Merkezi kontrol ile aktüatör koordinasyonu aynı mimaride birlikte kullanılabilir.}
+\label{fig:ch15-centralized-with-allocation}
+\end{figure}
+
+\section{Merkezi ve merkezi olmayan mimari arasında seçim}
+
+Merkezi olmayan yaklaşım, her giriş-çıkış çifti için ayrı kontrol çevrimleri kurar. Uygulaması, devreye alınması ve arıza izolasyonu kolay olabilir. Ancak etkileşim büyüdükçe çevrimleri bağımsız ayarlamak zorlaşır.
+
+Merkezi yaklaşım ise etkileşimi modelin doğal parçası olarak ele alır. Daha yüksek performans sunabilir; buna karşılık model, hesaplama, haberleşme ve doğrulama gereksinimi artar. Dağıtık gömülü sistemlerde merkezi denetleyicinin tüm durum bilgisine zamanında erişmesi de mimari bir gereksinimdir.
+
+\begin{table}[H]
+\centering
+\caption{Merkezi olmayan ve merkezi MIMO kontrol mimarilerinin temel farkları.}
+\label{tab:ch15-centralized-decentralized}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth}XX}
+\toprule
+Ölçüt & Merkezi olmayan / ayrıştırılmış & Merkezi\\
+\midrule
+Model ihtiyacı & Daha düşük olabilir & Genellikle daha yüksek\\
+Çapraz etkileşim & Küçük veya ayrıştırılmış olması tercih edilir & Tasarımın doğrudan parçasıdır\\
+Devreye alma & Kanal bazında daha kolay & Bütün sistem birlikte doğrulanır\\
+Hesaplama/haberleşme & Yerel olabilir & Ortak veri ve zamanlama gerekebilir\\
+Arıza izolasyonu & Yerel yapı avantaj sağlayabilir & Yeniden yapılandırma gerekebilir\\
+Yüksek kuplajda performans & Sınırlanabilir & Genellikle daha güçlü tasarım alanı sunar\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mühendislik kararı sistemin fiziksel kuplajı, güvenlik mimarisi, işlemci topolojisi ve doğrulama maliyetiyle birlikte verilmelidir \cite{franklin2015,chen1999}.

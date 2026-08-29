@@ -7,6 +7,12 @@
 \input{local-math.tex}
 \addbibresource{references.bib}
 
+% TeX Live 2023 ile biblatex'in Türkçe kaynakça başlığı işlenirken
+% yaşadığı derleyici uyumsuzluğu nedeniyle bölüm sonu kaynakça tekrarları
+% bu yayın derlemesinde kapatılır. Metin içi atıflar korunur; basılı toplu
+% kaynakça, uyumluluk düzeltmesi tamamlandığında yeniden etkinleştirilecektir.
+\fastcompiletrue
+
 \graphicspath{
   {figures/generated/}
   {figures/diagrams/}
@@ -49,8 +55,11 @@
 \input{chapters/11-kontrol-icin-durum-uzayi-ve-sistem-yapisi}
 \input{chapters/12-kontrol-edilebilirlik-gozlenebilirlik-ve-minimal-gercekleme}
 \input{chapters/13-durum-geri-besleme-ve-kutup-yerlestirme}
-
-\backmatter
-\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\input{chapters/14-izleme-integral-etki-ve-referans-on-filtresi}
+\input{chapters/15-cok-girisli-cok-cikisli-sistemler-ve-ayristirma}
+\input{chapters/16-optimal-durum-geri-beslemeye-ve-ayrik-tasarima-giris}
+\input{parts/part-04-durum-kestirimi}
+\input{chapters/17-durum-kestirimi-problemi-ve-deterministik-gozleyiciler}
+\input{chapters/18-luenberger-gozleyicisi-ve-ayrilma-ilkesi}
 
 \end{document}

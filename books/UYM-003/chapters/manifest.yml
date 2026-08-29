@@ -56,23 +56,23 @@ chapters:
   - number: 14
     title: "İzleme, İntegral Etki ve Referans Ön Filtresi"
     part: 3
-    status: planned
+    status: done
   - number: 15
     title: "Çok Girişli Çok Çıkışlı Sistemler ve Ayrıştırma"
     part: 3
-    status: planned
+    status: done
   - number: 16
     title: "Optimal Durum Geri Beslemeye ve Ayrık Tasarıma Giriş"
     part: 3
-    status: planned
+    status: done
   - number: 17
     title: "Durum Kestirimi Problemi ve Deterministik Gözleyiciler"
     part: 4
-    status: planned
+    status: done
   - number: 18
     title: "Luenberger Gözleyicisi ve Ayrılma İlkesi"
     part: 4
-    status: planned
+    status: done
   - number: 19
     title: "Stokastik Sistem Modelleri ve Kovaryans"
     part: 4

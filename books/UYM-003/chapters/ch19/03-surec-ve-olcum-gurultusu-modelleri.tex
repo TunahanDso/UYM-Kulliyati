@@ -1,0 +1,148 @@
+\section{Süreç gürültüsü: modelin açıklayamadığı dinamik etki}
+
+Ayrık zamanlı stokastik sistem modeli çoğu zaman
+\begin{equation}
+  \vect x_{k+1}
+  =\matr A\vect x_k+\matr B\vect u_k+\matr G\vect w_k
+  \label{eq:ch19-stochastic-state-model}
+\end{equation}
+şeklinde yazılır. Burada \(\vect w_k\), sistem dinamiğine giren rastlantısal süreç gürültüsüdür. Standart modelde
+\begin{equation}
+  \mathbb E[\vect w_k]=\vect 0,
+  \qquad
+  \mathbb E[\vect w_k\vect w_j^{\trans}]
+  =\matr Q\delta_{kj}
+  \label{eq:ch19-process-noise-covariance}
+\end{equation}
+kabul edilir.
+
+\(\matr G\), gürültünün hangi fiziksel kanaldan durumlara girdiğini tanımlar. Bu matris göz ardı edilmemelidir. Rastlantısal kuvvet, doğrudan konum durumuna değil ivme dinamiğine girebilir; motor tork dalgalanması mekanik hız denklemine, akım gürültüsü ise elektriksel duruma etki edebilir.
+
+\begin{principlebox}{Süreç gürültüsünü doğru fiziksel kanala koy}
+\(Q\)'yu büyütmek model hatasını sihirli biçimde düzeltmez. Önce bilinmeyen etkinin sisteme nereden girdiğini belirleyen \(G\) yapısı fiziksel olarak doğru kurulmalıdır.
+\end{principlebox}
+
+\section{Ölçüm gürültüsü: sensörün bildirdiği belirsizlik}
+
+Ölçüm modeli
+\begin{equation}
+  \vect y_k
+  =\matr C\vect x_k+\matr D\vect u_k+\vect v_k
+  \label{eq:ch19-stochastic-measurement-model}
+\end{equation}
+şeklinde yazılsın. Ölçüm gürültüsü için
+\begin{equation}
+  \mathbb E[\vect v_k]=\vect 0,
+  \qquad
+  \mathbb E[\vect v_k\vect v_j^{\trans}]
+  =\matr R\delta_{kj}
+  \label{eq:ch19-measurement-noise-covariance}
+\end{equation}
+kabul edilir.
+
+Çok sensörlü sistemde \(\matr R\)'nin köşegen elemanları sensör varyanslarını, köşegen dışı elemanlar ise ölçüm kanalları arasındaki korelasyonu ifade eder.
+
+\begin{warningbox}{R matrisini sensör veri sayfasındaki tek sayı sanmak}
+Sensör üreticisinin verdiği noise density, RMS noise, repeatability ve accuracy değerleri aynı kavram değildir. Bunlardan doğrudan \(R\) yazmadan önce bant genişliği, örnekleme ve bias bileşenleri ayrılmalıdır.
+\end{warningbox}
+
+\section{Bu bölümdeki Q ve R, LQR ağırlıkları değildir}
+
+Önceki LQR bölümünde \(\matr Q\) durum maliyetini, \(\matr R\) kontrol maliyetini temsil ediyordu. Kestirim literatüründe geleneksel olarak aynı harfler süreç ve ölçüm gürültüsü kovaryansları için de kullanılır.
+
+Bu kitapta bağlam açık olduğunda standart gösterim korunacaktır:
+\begin{description}[leftmargin=0pt,labelindent=0pt]
+  \item[\textbf{LQR bağlamında:}] \(Q_{LQR}\) ve \(R_{LQR}\) tasarım maliyetleridir.
+  \item[\textbf{Kestirim bağlamında:}] \(Q\) süreç gürültüsü, \(R\) ölçüm gürültüsü kovaryansıdır.
+\end{description}
+
+Bunların fiziksel anlamları tamamen farklıdır. LQR ağırlıkları tasarım tercihidir; ideal Kalman modelindeki kovaryanslar ise fiziksel belirsizliğin istatistiksel modelidir.
+
+\begin{uymbox}
+Aynı harf, aynı mühendislik anlamı demek değildir. LQR'da \(R\)'yi büyütmek aktüatör eforunu pahalı yapar; Kalman filtresinde \(R\)'yi büyütmek ölçüme daha az güvenilmesi gerektiğini ifade eder.
+\end{uymbox}
+
+\section{Süreç ve ölçüm gürültüsü bağımsız mı?}
+
+Standart Kalman modeli sıklıkla
+\begin{equation}
+  \mathbb E[\vect w_k\vect v_j^{\trans}]=\matr 0
+  \quad\forall k,j
+  \label{eq:ch19-uncorrelated-process-measurement}
+\end{equation}
+kabulünü kullanır. Bu, matematiği önemli ölçüde sadeleştirir.
+
+Fakat gerçek sistemde aynı fiziksel kaynak hem süreci hem ölçümü etkileyebilir. Örneğin besleme gerilimi dalgalanması hem motor torkunu hem analog sensör referansını değiştirebilir. Böyle bir durumda süreç ve ölçüm gürültülerinin bağımsızlığı fiziksel olarak sorgulanmalıdır.
+
+Gerekirse çapraz kovaryans
+\begin{equation}
+  \mathbb E[\vect w_k\vect v_k^{\trans}]=\matr N
+\end{equation}
+ile daha genel model kurulabilir. Bu kitapta temel Kalman türetimi önce \(N=0\) varsayımıyla yapılacaktır.
+
+\section{Q fiziksel olarak nasıl seçilir?}
+
+Süreç gürültüsü kovaryansı için üç farklı kaynak kullanılabilir:
+\begin{enumerate}
+  \item fiziksel bozucu modelinden ve bilinen varyanstan türetme,
+  \item deneysel residual ve model hatalarından kestirme,
+  \item model eksikliğini temsil edecek biçimde kontrollü tuning.
+\end{enumerate}
+
+Üçüncü yöntem pratikte çok kullanılır; fakat \(Q\)'yu yalnızca filtrenin çıktısı güzel görünsün diye ayarlamak model problemlerini gizleyebilir. Eğer sabit bias gerçekte bir durum olarak modellenmesi gerekirken büyük beyaz süreç gürültüsüyle temsil ediliyorsa, filtre davranışı belirli senaryolarda tutarsız olabilir.
+
+\begin{fieldbox}{Q bir çöp kutusu değildir}
+Modelde açıklayamadığımız her etkiyi tek bir büyük süreç kovaryansına atmak kısa vadede çalışabilir; fakat sıcaklık, bias, sürtünme veya yük değişimi gibi yapısal etkiler ayrı modellendiğinde kestirici daha yorumlanabilir ve doğrulanabilir olur.
+\end{fieldbox}
+
+\section{R deneysel olarak nasıl kestirilir?}
+
+Sensör sabit bir fiziksel koşul altında uzun süre kaydedilsin. Örnekler \(\vect y_i\), örnek ortalaması \(\bar{\vect y}\) olsun. Basit örnek kovaryansı
+\begin{equation}
+  \widehat{\matr R}
+  =\frac{1}{N-1}
+  \sum_{i=1}^{N}
+  (\vect y_i-\bar{\vect y})
+  (\vect y_i-\bar{\vect y})^{\trans}
+  \label{eq:ch19-sample-covariance}
+\end{equation}
+ile hesaplanabilir.
+
+Fakat bu tahmin ancak veri yaklaşık durağansa anlamlıdır. Sıcaklık sürüklenmesi veya mekanik drift varsa örnek varyansı beyaz ölçüm gürültüsünü olduğundan büyük gösterebilir. Önce trend, bias ve zaman korelasyonu ayrıca incelenmelidir.
+
+\begin{warningbox}{Tek kayıt, tek R}
+Sensör gürültüsü çalışma koşuluna bağlı değişebilir. IMU titreşim altında, akım sensörü PWM anahtarlama yakınında veya kamera düşük ışıkta farklı kovaryans üretebilir. \(R\)'nin çalışma bölgesine göre doğrulanması gerekir.
+\end{warningbox}
+
+\section{Sürekli zaman gürültüsü ve spektral yoğunluk}
+
+Sürekli zamanda ideal beyaz süreç gürültüsü
+\begin{equation}
+  \mathbb E[\vect w(t)\vect w(\tau)^{\trans}]
+  =\matr Q_c\delta(t-\tau)
+  \label{eq:ch19-continuous-white-noise}
+\end{equation}
+ile modellenebilir. Buradaki \(\matr Q_c\), ayrık örnek kovaryansıyla aynı birime sahip değildir; sürekli zaman beyaz gürültüsünde spektral yoğunluk karakteri taşır.
+
+Sistem
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr G\vect w(t)
+\end{equation}
+ise örnekleme süresi \(T_s\) için eşdeğer ayrık süreç kovaryansı
+\begin{equation}
+  \boxed{
+  \matr Q_d
+  =\int_0^{T_s}
+  e^{\matr A\tau}
+  \matr G\matr Q_c\matr G^{\trans}
+  e^{\matr A^{\trans}\tau}
+  \,\dd\tau}
+  \label{eq:ch19-continuous-to-discrete-q}
+\end{equation}
+şeklindedir \cite{anderson1979}.
+
+Bu ifade, örnekleme süresi değiştiğinde aynı sayısal \(Q\)'yu kullanmanın neden genel olarak doğru olmadığını gösterir.
+
+\begin{principlebox}{Örnekleme değişirse gürültü modeli de değişir}
+Kontrol döngüsünü \(100\) Hz'den \(1\) kHz'e çıkarmak yalnızca daha fazla ölçüm almak değildir. Sürekli fiziksel gürültünün her örnekleme aralığında biriktirdiği belirsizlik değişir; ayrık \(Q_d\) buna göre yeniden hesaplanmalıdır.
+\end{principlebox}

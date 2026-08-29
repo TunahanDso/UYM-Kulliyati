@@ -1,0 +1,205 @@
+\section{Çözülmüş örnek: ikinci dereceden servo ekseninde ön filtre}
+
+Aşağıdaki normalize edilmiş servo modeli ele alalım:
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B u,
+  \qquad
+  y=\matr C\vect x
+\end{equation}
+ve
+\begin{equation}
+  \matr A=
+  \begin{bmatrix}
+    0 & 1\\
+    0 & -2
+  \end{bmatrix},
+  \qquad
+  \matr B=
+  \begin{bmatrix}
+    0\\
+    2
+  \end{bmatrix},
+  \qquad
+  \matr C=
+  \begin{bmatrix}
+    1 & 0
+  \end{bmatrix}.
+  \label{eq:ch14-example-plant}
+\end{equation}
+
+Burada \(x_1\) konum, \(x_2\) hız olarak yorumlanabilir. Durum geri beslemesi
+\begin{equation}
+  u=-\begin{bmatrix}k_1 & k_2\end{bmatrix}\vect x+N_r r
+\end{equation}
+olsun. Kapalı çevrim matrisi
+\begin{equation}
+  \matr A_{cl}
+  =
+  \begin{bmatrix}
+    0 & 1\\
+    -2k_1 & -2-2k_2
+  \end{bmatrix}
+\end{equation}
+ve karakteristik polinom
+\begin{equation}
+  s^2+(2+2k_2)s+2k_1
+\end{equation}
+olur.
+
+İstenen kutuplar \(-4\) ve \(-5\) seçilsin. İstenen polinom
+\begin{equation}
+  (s+4)(s+5)=s^2+9s+20
+\end{equation}
+olduğundan katsayı eşleme ile
+\begin{align}
+  2+2k_2 &= 9,\\
+  2k_1 &= 20
+\end{align}
+ve dolayısıyla
+\begin{equation}
+  \boxed{\matr K=\begin{bmatrix}10 & 3.5\end{bmatrix}}
+\end{equation}
+elde edilir.
+
+Şimdi referans ön filtresi hesaplanır:
+\begin{equation}
+  N_r
+  =-\frac{1}{\matr C\matr A_{cl}^{-1}\matr B}.
+\end{equation}
+Bu sistem için
+\begin{equation}
+  \matr A_{cl}=
+  \begin{bmatrix}
+    0 & 1\\
+    -20 & -9
+  \end{bmatrix}
+\end{equation}
+ve
+\begin{equation}
+  \matr C\matr A_{cl}^{-1}\matr B=-0.1
+\end{equation}
+olduğundan
+\begin{equation}
+  \boxed{N_r=10}
+\end{equation}
+bulunur. Son kontrol yasası
+\begin{equation}
+  \boxed{u=-10x_1-3.5x_2+10r}
+  \label{eq:ch14-example-prefilter-controller}
+\end{equation}
+şeklindedir.
+
+\begin{workedexamplebox}{Ön filtre neyi değiştirdi?}
+\(\matr K\) değişmediği için kapalı çevrim kutupları hâlâ \(-4\) ve \(-5\)'tir. \(N_r\) kutupları taşımamış, yalnızca referansın sisteme hangi büyüklükte enjekte edildiğini düzeltmiştir. Nominal model altında birim basamak referansın son değeri artık \(1\)'dir.
+\end{workedexamplebox}
+
+\section{Aynı servoya integral durum eklemek}
+
+Şimdi ön filtreye güvenmek yerine integral durum
+\begin{equation}
+  \dot\xi=y-r=x_1-r
+\end{equation}
+ekleyelim ve
+\begin{equation}
+  u=-k_1x_1-k_2x_2-k_i\xi
+\end{equation}
+yazalım. Artırılmış kapalı çevrim matrisi
+\begin{equation}
+  \matr A_{a,cl}=
+  \begin{bmatrix}
+    0 & 1 & 0\\
+    -2k_1 & -2-2k_2 & -2k_i\\
+    1 & 0 & 0
+  \end{bmatrix}
+\end{equation}
+ve karakteristik polinom
+\begin{equation}
+  s^3+(2+2k_2)s^2+2k_1s+2k_i
+  \label{eq:ch14-example-integral-characteristic}
+\end{equation}
+olur.
+
+İstenen artırılmış kutuplar \(-4\), \(-5\) ve \(-6\) seçilsin:
+\begin{equation}
+  (s+4)(s+5)(s+6)
+  =s^3+15s^2+74s+120.
+\end{equation}
+Katsayı eşleme ile
+\begin{align}
+  2+2k_2 &= 15,\\
+  2k_1 &= 74,\\
+  2k_i &= 120
+\end{align}
+ve
+\begin{equation}
+  \boxed{k_1=37,\qquad k_2=6.5,\qquad k_i=60}
+\end{equation}
+bulunur.
+
+Bu örneğin önemli mesajı yalnızca sayısal kazançlar değildir. İntegratör eklenince sistemin mertebesi ve istenen kutup kümesi değişmiştir; dolayısıyla durum geri besleme kazançları da ilk tasarımdaki değerlerden farklılaşmıştır. İntegral eylem ``mevcut kontrolcüye küçük bir ek'' olmak zorunda değildir; bütün kapalı çevrim dinamiğinin yeniden tasarlanmasını gerektirebilir.
+
+\begin{warningbox}{Kazançların büyüklüğünü fiziksel sınırdan bağımsız yorumlamak}
+Bu örnek normalize edilmiş bir modeldir. \(k_i=60\) sayısının tek başına büyük veya küçük olduğunu söylemek anlamlı değildir. Durum ölçekleri, giriş birimleri, aktüatör sınırları ve sensör çözünürlüğü bilinmeden yalnızca sayısal kazanç büyüklüğü üzerinden tasarım kalitesi değerlendirilemez.
+\end{warningbox}
+
+\section{Bozucu altında iki tasarımın karşılaştırılması}
+
+Nominal modelde hem doğru hesaplanmış ön filtre hem de kararlı integral servo sabit referansı sıfır kalıcı hatayla izleyebilir. Fakat girişe bilinmeyen sabit bir bozucu eklendiğinde davranış ayrışır.
+
+Ön filtreli kontrol yasası
+\begin{equation}
+  u=-\matr K\vect x+N_r r
+\end{equation}
+bozucunun büyüklüğünü bilmediği için yeni denge noktası nominal hesaptan sapar. İntegral servo ise bozucunun çıkışta oluşturduğu farkı \(\xi\) durumunda biriktirir ve erişilebilir bir denge mevcutsa kontrol girişini kalıcı hata sıfırlanana kadar kaydırır.
+
+\begin{table}[H]
+\centering
+\caption{İkinci dereceden servo örneğinde iki izleme yaklaşımının mühendislik yorumu.}
+\label{tab:ch14-example-summary}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.28\textwidth}XX}
+\toprule
+Durum & Ön filtreli durum geri besleme & İntegral durum geri besleme\\
+\midrule
+Nominal sabit referans & Sıfır kalıcı hata & Sıfır kalıcı hata\\
+Nominal geçici rejim & Seçilen iki kutup tarafından belirlenir & Artırılmış üç kutup tarafından belirlenir\\
+Bilinmeyen sabit giriş bozucusu & Kalıcı hata oluşabilir & Uygun koşullarda hata yeniden sıfırlanır\\
+Model hatasına duyarlılık & Denge kazancı doğrudan etkilenir & İntegral etki düşük frekanslı hatayı telafi eder\\
+Doygunluk riski & Komut büyüklüğüne bağlı & Komut büyüklüğüne ek olarak windup riski vardır\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tasarım akışı}
+
+Bir durum uzayı izleme problemi için güvenilir bir mühendislik akışı şu sırayla kurulabilir:
+\begin{enumerate}
+  \item İzlenecek fiziksel çıkışı ve referansın birimini açıkça tanımla.
+  \item İstenen sabit referans için erişilebilir denge noktası bulunduğunu doğrula.
+  \item \((\matr A,\matr B)\) kontrol edilebilirliğini ve seçilen çıkışın yapısal uygunluğunu kontrol et.
+  \item İç dinamik için \(\matr K_x\) tasarımını yap.
+  \item Nominal denge doğruluğu yeterliyse referans ön filtresini hesapla.
+  \item Sabit bozucu veya model ofseti reddi gerekiyorsa integral durum ekle ve artırılmış kontrol edilebilirliği yeniden kontrol et.
+  \item Referans profilini hız, ivme ve jerk sınırlarıyla fiziksel hâle getir.
+  \item Aktüatör doyumu, sensör gürültüsü ve model belirsizliği altında kontrol eforunu test et.
+  \item Nominal başarıyı değil, parametre sapması ve bozucu altındaki kalıcı hata davranışını da doğrula.
+\end{enumerate}
+
+\begin{uymbox}
+Durum geri beslemesi sisteme \emph{nasıl davranacağını}, ön filtre \emph{hangi nominal dengeye gideceğini}, integral etki ise \emph{gerçek dünya nominal modelden saptığında o dengeyi nasıl koruyacağını} öğretir.
+\end{uymbox}
+
+\section{Bölüm özeti}
+
+Bu bölümde durum geri beslemesi, referans izleme problemine genişletildi. Önce kapalı çevrim kutuplarının istenen referansın doğru son değerini tek başına garanti etmediği gösterildi. Denge denklemlerinden referans ön filtresi çıkarıldı ve SISO sistemler için
+\begin{equation}
+  N_r=-\frac{1}{\matr C(\matr A-\matr B\matr K)^{-1}\matr B}
+\end{equation}
+ifadesi elde edildi.
+
+Ardından hata integralinin yapay bir durum olarak sisteme eklenmesiyle artırılmış durum uzayı modeli kuruldu. İntegral etkinin kararlı bir denge altında sabit referans için sıfır kalıcı hatayı nasıl zorladığı ve bilinmeyen sabit bozuculara karşı neden ön filtreden daha güçlü olduğu açıklandı.
+
+Son olarak ön filtre, integral etki ve durum geri beslemesinin iki serbestlik dereceli bir mimaride birlikte kullanılabileceği; ancak bütün tasarımın aktüatör sınırları, referans profili, sistem sıfırları ve artırılmış kontrol edilebilirlik koşullarıyla birlikte değerlendirilmesi gerektiği gösterildi.
+
+Bir sonraki bölümde bu düşünce çok girişli çok çıkışlı sistemlere taşınacak; giriş-çıkış eşleşmesi, etkileşim ve ayrıştırma problemleri ele alınacaktır.
+
+\chapterbibliography

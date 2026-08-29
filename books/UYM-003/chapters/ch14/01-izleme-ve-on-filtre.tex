@@ -1,0 +1,164 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item durum geri beslemesinin kararlılık ile referans izlemeyi neden ayrı problemler olarak ele aldığını açıklayabilecek,
+  \item sabit bir referans için denge noktası hesabını kurabilecek,
+  \item SISO sistemlerde referans ön filtresi kazancını türetebilecek,
+  \item ön filtrenin model hatası ve sabit bozucu karşısındaki sınırlarını yorumlayabilecek,
+  \item integral etkinin neden kalıcı hatayı sıfırlayabildiğini gösterebilecek,
+  \item integral durum eklenmiş sistemi durum uzayında kurabilecek,
+  \item izleme hızı, kontrol eforu, doygunluk ve gürültü arasındaki ödünleşimi değerlendirebilecek,
+  \item bir servo ekseni için ön filtreli ve integral etkili iki farklı izleme tasarımını karşılaştırabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kutupları yerleştirmek referansı izlemek demek değildir}
+
+Önceki bölümde tam durum geri beslemesi
+\begin{equation}
+  \vect{u}=-\matr{K}\vect{x}+\matr{N}\vect{r}
+  \label{eq:ch14-state-feedback-tracking}
+\end{equation}
+şeklinde yazılmış ve \(\matr K\) kazancının kapalı çevrim iç dinamiklerini
+\begin{equation}
+  \matr A_{cl}=\matr A-\matr B\matr K
+\end{equation}
+üzerinden değiştirdiği gösterilmişti. Burada kritik ayrım şudur: \(\matr K\), sistemin \emph{nasıl sönümleneceğini} belirler; fakat sabit bir referansın hangi denge noktasına karşılık geldiğini tek başına belirlemez.
+
+Doğrusal ve zamanla değişmeyen bir sistem
+\begin{align}
+  \dot{\vect x} &= \matr A\vect x+\matr B\vect u,\\
+  \vect y &= \matr C\vect x
+\end{align}
+olsun. Yalnızca
+\begin{equation}
+  \vect u=-\matr K\vect x+\vect r
+\end{equation}
+yazmak, birim büyüklükteki referansın birim büyüklükteki çıkış üreteceğini garanti etmez. Çünkü referans, fiziksel sisteme doğrudan çıkış birimiyle değil, giriş kanalı üzerinden uygulanmaktadır.
+
+\begin{warningbox}{Referansı kontrol girişine doğrudan eklemek}
+Bir referans sinyalinin sayısal olarak \(1\) olması, aktüatör girişine \(1\) birim komut verilmesi gerektiği anlamına gelmez. Konum referansı metre, kontrol girişi volt veya tork olabilir. İzleme problemi önce doğru denge noktasını bulma problemidir.
+\end{warningbox}
+
+\section{Denge noktası üzerinden izleme problemi}
+
+Sabit bir \(\vect r\) referansı için ideal durumda
+\begin{equation}
+  \dot{\vect x}_{ss}=\vect 0,
+  \qquad
+  \vect y_{ss}=\vect r
+\end{equation}
+olmalıdır. Buna göre denge koşulları
+\begin{align}
+  \vect 0 &= \matr A\vect x_{ss}+\matr B\vect u_{ss},\\
+  \vect r &= \matr C\vect x_{ss}
+\end{align}
+şeklindedir. Bu iki denklem birlikte
+\begin{equation}
+  \begin{bmatrix}
+    \matr A & \matr B\\
+    \matr C & \matr 0
+  \end{bmatrix}
+  \begin{bmatrix}
+    \vect x_{ss}\\
+    \vect u_{ss}
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    \vect 0\\
+    \vect r
+  \end{bmatrix}
+  \label{eq:ch14-steady-regulator-equations}
+\end{equation}
+olarak yazılabilir. Bu ifade izleme tasarımının fiziksel özünü gösterir: istenen çıkış için hangi sabit durum ve hangi sabit aktüatör komutu gereklidir?
+
+Birim referans yönleri için
+\begin{equation}
+  \vect x_{ss}=\matr N_x\vect r,
+  \qquad
+  \vect u_{ss}=\matr N_u\vect r
+\end{equation}
+tanımlanırsa durum geri beslemeli kontrol yasası
+\begin{equation}
+  \vect u=-\matr K\vect x+\matr N_r\vect r
+\end{equation}
+ile uyumlu olması için
+\begin{equation}
+  \boxed{\matr N_r=\matr N_u+\matr K\matr N_x}
+  \label{eq:ch14-general-prefilter}
+\end{equation}
+seçilmelidir. Bu, çok değişkenli sistemlere de taşınabilen genel denge noktası yaklaşımıdır \cite{chen1999,franklin2015}.
+
+\begin{principlebox}{Ön filtre, istenen denge noktasını besler}
+Durum geri beslemesi geçici rejimi ve kutupları şekillendirirken referans ön filtresi, istenen sabit çıkışın doğru kapalı çevrim denge noktasına karşılık gelmesini sağlar. Bu iki görev aynı değildir.
+\end{principlebox}
+
+\section{SISO sistemde referans ön filtresi}
+
+\(D=0\) olan, tek girişli ve tek çıkışlı bir sistemde
+\begin{equation}
+  u=-\matr K\vect x+N_r r
+\end{equation}
+yazalım. Kapalı çevrim durum denklemi
+\begin{equation}
+  \dot{\vect x}=(\matr A-\matr B\matr K)\vect x+\matr B N_r r
+\end{equation}
+olur. Sabit referansta kararlı kapalı çevrim için
+\begin{equation}
+  \vect x_{ss}=-(\matr A-\matr B\matr K)^{-1}\matr B N_r r
+\end{equation}
+ve
+\begin{equation}
+  y_{ss}
+  =-\matr C(\matr A-\matr B\matr K)^{-1}\matr B N_r r
+\end{equation}
+elde edilir. \(y_{ss}=r\) şartı uygulanırsa
+\begin{equation}
+  \boxed{
+  N_r=
+  -\frac{1}{\matr C(\matr A-\matr B\matr K)^{-1}\matr B}
+  }
+  \label{eq:ch14-siso-prefilter}
+\end{equation}
+bulunur.
+
+Bu kazanç literatürde \(N_r\), \(\bar N\), reference gain veya precompensator gibi farklı adlarla gösterilebilir \cite{ogata2010,franklin2015}. İsimden daha önemli olan fiziksel anlamıdır: ön filtre referansı, kapalı çevrimin DC kazancını telafi edecek biçimde ölçekler.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.6cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  gain/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.2cm,minimum height=0.9cm,align=center,fill=green!5,font=\small\sffamily},
+  sum/.style={draw=UYMGray,circle,minimum size=7mm,inner sep=0pt,font=\small},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  fb/.style={-{Latex[length=2.4mm]},line width=0.85pt,UYMGreen},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.8,-2.9) rectangle (13.2,2.2);
+\node[gain] (nr) at (1.4,0.7) {Ön filtre\\\(N_r\)};
+\node[sum] (s) at (4.0,0.7) {$\Sigma$};
+\node[blk] (plant) at (7.0,0.7) {Sistem\\\(\matr A,\matr B,\matr C\)};
+\node[gain] (k) at (7.0,-1.65) {Durum kazancı\\\(\matr K\)};
+\draw[arr] (-0.6,0.7)--(nr.west) node[midway,above,lab] {$r$};
+\draw[arr] (nr)--(s) node[midway,above,lab] {$N_r r$};
+\draw[arr] (s)--(plant) node[midway,above,lab] {$u$};
+\draw[arr] (plant.east)--++(2.2,0) node[right,lab] {$y$};
+\draw[fb] (plant.south)--(k.north);
+\draw[fb] (k.west)-|(s.south) node[pos=0.88,left,lab] {$-$};
+\node[lab,text=UYMGreen!65!black] at (10.1,-1.55) {$N_r$: denge noktası\\$\matr K$: iç dinamik};
+\end{tikzpicture}
+\caption{Referans ön filtreli durum geri besleme mimarisi. Ön filtre ve geri besleme kazancı farklı tasarım görevleri üstlenir.}
+\label{fig:ch14-prefilter-architecture}
+\end{figure}
+
+\section{Ön filtrenin güçlü ve zayıf tarafı}
+
+Ön filtre çok temiz bir çözümdür. Sistem modeli doğruysa, sabit referansın kalıcı hatasını ilave bir dinamik durum eklemeden ortadan kaldırabilir. Ayrıca integral etkide görülebilecek ek faz gecikmesi ve windup problemi doğrudan ortaya çıkmaz.
+
+Fakat bu başarının bedeli model bağımlılığıdır. Gerçek sistemde sabit bir yük bozucusu, sürtünme değişimi, aktüatör kazanç hatası veya model parametresi sapması varsa, Denklem~\eqref{eq:ch14-siso-prefilter} ile hesaplanan nominal \(N_r\) gerçek denge noktasını tam olarak üretmeyebilir. O durumda kalıcı hata yeniden oluşur.
+
+\begin{intuitionbox}{Ön filtre öğrenmez}
+Ön filtre, modelden hesaplanmış bir denge noktası düzeltmesidir. Çıkışta kalan hatayı zaman içinde biriktirmez. Bu nedenle bilinmeyen sabit bozucuyu kendiliğinden telafi eden bir mekanizma değildir.
+\end{intuitionbox}
+
+Bu ayrım bizi integral etkiye götürür: nominal modelden doğru komutu \emph{hesaplamak} yerine, geride kalan hatayı ölçüp zaman içinde \emph{biriktirmek}.
