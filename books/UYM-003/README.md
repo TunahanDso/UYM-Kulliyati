@@ -1,16 +1,16 @@
 # UYM-003 — Modern Kontrol Sistemleri ve Durum Kestirimi
 
 **Durum:** Aktif geliştirme  
-**İlerleme:** 15 / 28 bölüm tamamlandı  
+**İlerleme:** 16 / 28 bölüm tamamlandı  
 **Hedef:** Klasik ve modern kontrolü, durum geri besleme ve durum kestirimini gerçek mekatronik sistemler üzerinden birleştirmek.
 
 ## Tamamlanan omurga
 
 - Kısım I — Kontrol Düşüncesini Kurmak: Bölüm 1–4 tamamlandı.
 - Kısım II — Klasik Kontrol Tasarımı: Bölüm 5–10 tamamlandı.
-- Kısım III — Durum Uzayıyla Modern Kontrol: Bölüm 11–15 tamamlandı.
-- Son tamamlanan bölüm: **Çok Girişli Çok Çıkışlı Sistemler ve Ayrıştırma**.
-- Sıradaki bölüm: **Optimal Durum Geri Beslemeye ve Ayrık Tasarıma Giriş**.
+- Kısım III — Durum Uzayıyla Modern Kontrol: Bölüm 11–16 tamamlandı.
+- Son tamamlanan bölüm: **Optimal Durum Geri Beslemeye ve Ayrık Tasarıma Giriş**.
+- Sıradaki bölüm: **Durum Kestirimi Problemi ve Deterministik Gözleyiciler**.
 
 ## Çalışma ilkesi
 
