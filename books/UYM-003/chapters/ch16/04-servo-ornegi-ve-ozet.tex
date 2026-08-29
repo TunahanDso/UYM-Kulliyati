@@ -1,0 +1,201 @@
+\section{Çözülmüş örnek: iki durumlu servo için sürekli LQR}
+
+Aşağıdaki normalize edilmiş servo modelini ele alalım:
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B u,
+  \qquad
+  \matr A=
+  \begin{bmatrix}
+    0 & 1\\
+    -4 & -1
+  \end{bmatrix},
+  \qquad
+  \matr B=
+  \begin{bmatrix}
+    0\\
+    2
+  \end{bmatrix}.
+  \label{eq:ch16-example-plant}
+\end{equation}
+
+Durumlar konum ve hız olarak yorumlansın. Ağırlıklar
+\begin{equation}
+  \matr Q=
+  \begin{bmatrix}
+    25 & 0\\
+    0 & 1
+  \end{bmatrix},
+  \qquad
+  R=0.5
+  \label{eq:ch16-example-weights}
+\end{equation}
+seçilsin. Burada konum sapması hız sapmasına göre daha pahalı, kontrol eforu ise sonlu bir maliyetle cezalandırılmıştır.
+
+Sürekli Riccati denkleminin çözümü yaklaşık olarak
+\begin{equation}
+  \matr P\approx
+  \begin{bmatrix}
+    9.6281 & 1.3371\\
+    1.3371 & 0.5641
+  \end{bmatrix}
+\end{equation}
+ve LQR kazancı
+\begin{equation}
+  \boxed{
+  \matr K\approx
+  \begin{bmatrix}
+    5.3485 & 2.2565
+  \end{bmatrix}}
+  \label{eq:ch16-example-k}
+\end{equation}
+olur.
+
+Kapalı çevrim matrisi
+\begin{equation}
+  \matr A_{cl}=\matr A-\matr B\matr K
+\end{equation}
+ve özdeğerleri yaklaşık
+\begin{equation}
+  \lambda_{1,2}
+  \approx
+  -2.7565\pm j\,2.6643
+  \label{eq:ch16-example-cont-poles}
+\end{equation}
+olarak elde edilir.
+
+\begin{workedexamplebox}{Bu kutupları biz seçmedik}
+Kutup yerleştirmeden farklı olarak \(-2.7565\pm j2.6643\) kutupları tasarım girdisi değildir. Bunlar \(\matr Q\), \(R\), \(\matr A\) ve \(\matr B\) birlikte değerlendirildiğinde ortaya çıkan optimal ödünleşimin sonucudur.
+\end{workedexamplebox}
+
+\section{Örnekleme ile aynı servo}
+
+Şimdi kontrolcünün
+\begin{equation}
+  T_s=0.02\ \mathrm{s}
+\end{equation}
+örnekleme süresiyle, yani \(50\ \mathrm{Hz}\) güncelleme hızında çalıştığını varsayalım. Zero-order hold ile tam ayrıklaştırma yaklaşık olarak
+\begin{equation}
+  \matr A_d\approx
+  \begin{bmatrix}
+    0.999205 & 0.019796\\
+    -0.079184 & 0.979409
+  \end{bmatrix},
+\end{equation}
+\begin{equation}
+  \matr B_d\approx
+  \begin{bmatrix}
+    0.000397\\
+    0.039592
+  \end{bmatrix}
+  \label{eq:ch16-example-discrete-model}
+\end{equation}
+şeklindedir.
+
+Sürekli maliyetle yaklaşık tutarlılık için
+\begin{equation}
+  \matr Q_d=\matr Q T_s,
+  \qquad
+  R_d=R T_s
+\end{equation}
+seçildiğinde ayrık Riccati çözümünden
+\begin{equation}
+  \boxed{
+  \matr K_d\approx
+  \begin{bmatrix}
+    5.0243 & 2.1863
+  \end{bmatrix}}
+  \label{eq:ch16-example-kd}
+\end{equation}
+elde edilir. Ayrık kapalı çevrim kutupları
+\begin{equation}
+  z_{1,2}
+  \approx
+  0.94503\pm j\,0.05041
+  \end{equation}
+olur.
+
+Sürekli LQR kutuplarının
+\begin{equation}
+  z=e^{sT_s}
+\end{equation}
+ile doğrudan eşlenmesi de yaklaşık
+\begin{equation}
+  0.94502\pm j\,0.05040
+\end{equation}
+verir. Bu örnekte örnekleme yeterince hızlı olduğu için sürekli ve doğrudan ayrık tasarımlar birbirine oldukça yakındır.
+
+\begin{intuitionbox}{Yakın sonuç bir kural değil, bu örneğin sonucudur}
+\(T_s\) büyütülür, hesap gecikmesi eklenir veya sistemin en hızlı dinamiği örnekleme frekansına yaklaşırsa iki yaklaşım arasındaki fark büyüyebilir. Bu nedenle ``sürekli tasarla, aynen dijitale koy'' yaklaşımı her sistem için otomatik olarak güvenli değildir.
+\end{intuitionbox}
+
+\section{Ağırlık değişiminin fiziksel etkisi}
+
+Aynı servo için üç farklı tasarım düşünelim:
+\begin{description}[leftmargin=0pt,labelindent=0pt]
+  \item[\textbf{Konum ağırlığı yüksek:}] \(Q_{11}\) büyütülür. Kontrolcü konum sapmasını daha pahalı görür; daha hızlı toparlanma karşılığında daha yüksek kontrol eforu görülebilir.
+  \item[\textbf{Kontrol maliyeti yüksek:}] \(R\) büyütülür. Aktüatör daha ekonomik kullanılır; fakat cevap yavaşlayabilir.
+  \item[\textbf{Hız ağırlığı yüksek:}] \(Q_{22}\) büyütülür. Yüksek hız pahalı hâle gelir; sistem daha sönümlü ve daha yumuşak bir hareket profiline eğilim gösterebilir.
+\end{description}
+
+Bu etkilerin hiçbiri yalnızca tek bir kazanç elemanının monoton değişimi olarak yorumlanmamalıdır. Her yeni ağırlık seçimi Riccati denklemini ve bütün kazanç matrisini yeniden değiştirir.
+
+\section{LQR doğrulama matrisi}
+
+Bir LQR tasarımını laboratuvara taşımadan önce en az şu senaryolar değerlendirilmelidir:
+\begin{enumerate}
+  \item nominal başlangıç sapması,
+  \item maksimum beklenen başlangıç hatası,
+  \item sabit ve darbeli bozucular,
+  \item aktüatör doyumu,
+  \item sensör gürültüsü,
+  \item parametre sapmaları,
+  \item örnekleme süresi toleransı ve hesap gecikmesi,
+  \item durumların doğrudan ölçülmediği durumda gözleyiciyle birlikte davranış.
+\end{enumerate}
+
+Son madde bu kitabın bir sonraki kısmına geçiştir. Şimdiye kadar \(\vect x\)'in kontrolcü tarafından bilindiği varsayıldı. Gerçek mekatronik sistemlerde hız, yük torku, iç akı, bozucu veya bazı mekanik durumlar doğrudan ölçülmeyebilir. Bu durumda durum geri besleme yasası ancak bir durum kestiricisiyle birlikte gerçeklenebilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.8cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  ctrl/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.8cm,minimum height=1.0cm,align=center,fill=green!5,font=\small\sffamily},
+  est/.style={draw=UYMAmber,rounded corners=1.2mm,minimum width=2.8cm,minimum height=1.0cm,align=center,fill=yellow!7,font=\small\sffamily},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.8,-2.9) rectangle (13.6,2.6);
+\node[ctrl] (lqr) at (3.0,1.0) {LQR\\$u=-K\hat x$};
+\node[blk] (plant) at (8.0,1.0) {Fiziksel sistem};
+\node[est] (obs) at (8.0,-1.45) {Durum kestirici\\$\hat x$};
+\draw[arr] (-0.5,1.0)--(lqr.west) node[midway,above,lab] {referans/denge};
+\draw[arr] (lqr.east)--(plant.west) node[midway,above,lab] {$u$};
+\draw[arr] (plant.east)--++(2.1,0) node[right,lab] {$y$};
+\draw[arr] (plant.east)++(0.8,0)|-(obs.east);
+\draw[arr] (obs.west)-|(lqr.south) node[pos=0.82,left,lab] {$\hat x$};
+\node[lab,text=UYMAmber] at (3.0,-1.55) {Bir sonraki adım:\\ölçülmeyen durumları kestirmek};
+\end{tikzpicture}
+\caption{Durum geri beslemesinden durum kestirimine geçiş. Gerçek uygulamada LQR çoğu zaman ölçülen \(x\) yerine kestirilen \(\hat x\) ile çalışır.}
+\label{fig:ch16-transition-to-estimation}
+\end{figure}
+
+\section{Bölüm özeti}
+
+Bu bölümde durum geri besleme tasarımı kutup yerleştirmenin ötesine taşındı. LQR yaklaşımında tasarımcının doğrudan kutup seçmek yerine durum sapmaları ile kontrol eforu arasındaki ödünleşimi
+\begin{equation}
+  J=\int_0^\infty
+  \left(x^{\trans}Qx+u^{\trans}Ru\right)\dd t
+\end{equation}
+üzerinden tanımladığı gösterildi. Sürekli cebirsel Riccati denklemi ve
+\begin{equation}
+  K=R^{-1}B^{\trans}P
+\end{equation}
+kazancı kuruldu; ağırlıkların fiziksel ölçeklerden kopuk seçilmemesi gerektiği vurgulandı.
+
+Ardından dijital kontrolün ayrık zamanlı doğası ele alındı. Zero-order hold ayrıklaştırması, \(s\)-düzleminden \(z\)-düzlemine kutup eşlemesi ve ayrık LQR problemi tanıtıldı. Örnekleme süresinin yalnızca yazılım güncelleme hızı değil, kapalı çevrim modelinin doğrudan bir parçası olduğu gösterildi.
+
+Çözülmüş servo örneğinde sürekli LQR ile doğrudan ayrık LQR sonuçları karşılaştırıldı. Son olarak optimalite etiketinin gerçek aktüatör sınırları, gürültü, model sapması ve gecikme altında doğrulama gereksinimini ortadan kaldırmadığı vurgulandı.
+
+Böylece Kısım III tamamlanmıştır. Bir sonraki kısımda temel varsayım değişecektir: artık bütün durumların bilindiğini kabul etmeyeceğiz. Ölçülmeyen durumları sensör verisi ve model kullanarak yeniden kurma problemi, yani \emph{durum kestirimi}, kontrol mimarisinin merkezine alınacaktır.
+
+\chapterbibliography
