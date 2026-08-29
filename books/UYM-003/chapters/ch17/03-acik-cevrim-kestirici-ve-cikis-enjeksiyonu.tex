@@ -1,0 +1,152 @@
+\section{Çıkış enjeksiyonu fikri}
+
+Açık çevrim model kestiricisinin temel eksikliği, ölçüm residual'ını kullanmamasıdır. En doğal düzeltme, model propagasyonuna ölçüm hatasıyla orantılı bir terim eklemektir:
+\begin{equation}
+  \dot{\widehat{\vect x}}
+  =\matr A\widehat{\vect x}
+  +\matr B\vect u
+  +\matr L\left(\vect y-\matr C\widehat{\vect x}\right).
+  \label{eq:ch17-output-injection-observer}
+\end{equation}
+
+Buradaki \(\matr L\), gözleyici kazancı veya çıkış enjeksiyon kazancı olarak adlandırılır. Ölçüm ile model arasındaki farkı durum kestiriminin hangi bileşenlerine ve ne kadar güçlü geri besleyeceğimizi belirler.
+
+\begin{intuitionbox}{Gözleyici de kapalı çevrimdir}
+Model, sistemin bir sonraki durumunu tahmin eder. Sensör, modelin ne kadar yanıldığını söyler. \(\matr L\) ise bu hatayı kestirim durumlarına geri besler. Bu yapı, kontrol çevriminin bilgi uzayındaki karşılığıdır.
+\end{intuitionbox}
+
+\section{Kestirim hata dinamiğinin türetilmesi}
+
+Gerçek sistem
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B\vect u
+\end{equation}
+ve gözleyici \cref{eq:ch17-output-injection-observer} ile verilsin. Gürültüsüz durumda \(\vect y=\matr C\vect x\) olduğundan
+\begin{align}
+  \dot{\widetilde{\vect x}}
+  &=\dot{\vect x}-\dot{\widehat{\vect x}}\\
+  &=\matr A\vect x+\matr B\vect u
+  -\matr A\widehat{\vect x}-\matr B\vect u
+  -\matr L\left(\matr C\vect x-\matr C\widehat{\vect x}\right)\\
+  &=(\matr A-\matr L\matr C)\widetilde{\vect x}.
+  \label{eq:ch17-observer-error-dynamics}
+\end{align}
+
+Böylece gözleyici hata dinamiği
+\begin{equation}
+  \boxed{
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}}
+\end{equation}
+şeklinde bağımsız bir kapalı çevrim sistem olur.
+
+Bu sonuç, durum geri beslemesindeki
+\begin{equation}
+  \matr A-\matr B\matr K
+\end{equation}
+yapısının ikili karşılığıdır. Kontrolcüde \(\matr K\) ile fiziksel dinamiği, gözleyicide \(\matr L\) ile kestirim hata dinamiğini şekillendiririz.
+
+\begin{principlebox}{Kontrol ve gözleyici arasındaki dualite}
+Durum geri beslemesinde kontrol edilebilirlik ve \(\matr A-\matr B\matr K\) yapısı ne kadar merkezî ise, gözleyicide gözlenebilirlik ve \(\matr A-\matr L\matr C\) yapısı aynı derecede merkezîdir.
+\end{principlebox}
+
+\section{Gözleyici kutupları neyi belirler?}
+
+\(\matr A-\matr L\matr C\) matrisinin özdeğerleri gözleyici kutuplarıdır. Bu kutuplar, başlangıç kestirim hatasının hangi hızla söneceğini belirler.
+
+Çok yavaş gözleyici kutupları, kestirimin gerçek duruma geç yaklaşmasına yol açar. Çok hızlı gözleyici kutupları ise residual kanalındaki ölçüm gürültüsünün daha güçlü biçimde durum kestirimine taşınmasına neden olabilir. Dolayısıyla gözleyici tasarımı da hız ile gürültü hassasiyeti arasında bir ödünleşim taşır.
+
+\begin{warningbox}{Gözleyiciyi sınırsız hızlandırmak}
+Gözleyici kutuplarını çok sola taşımak teorik olarak hızlı hata sönümü sağlar; fakat yüksek \(\matr L\) kazançları sensör gürültüsünü, kuantalama etkilerini ve model uyuşmazlığını büyütebilir. Gözleyici hızı fiziksel sensör bant genişliğiyle birlikte seçilmelidir.
+\end{warningbox}
+
+\section{Ölçüm gürültüsü hata dinamiğine nasıl girer?}
+
+Ölçüm
+\begin{equation}
+  \vect y=\matr C\vect x+\vect v
+\end{equation}
+olsun. Aynı gözleyici kullanıldığında hata dinamiği
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}
+  -\matr L\vect v
+  \label{eq:ch17-noisy-error-dynamics}
+\end{equation}
+olur.
+
+Bu denklem gözleyici kazancı seçimindeki temel ödünleşimi açıkça gösterir. Büyük \(\matr L\), ilk terimde hata dinamiğini hızlandırabilir; aynı zamanda ikinci terim üzerinden ölçüm gürültüsünü daha güçlü biçimde kestirime enjekte eder.
+
+\begin{fieldbox}{Hız kestirimi neden gürültülü olabilir?}
+Konum sensöründen hız kestiren yüksek kazançlı bir gözleyici, konum residual'ındaki enkoder kuantalamasını ve yüksek frekanslı gürültüyü hız kanalına taşıyabilir. Kestirim bant genişliği sensör çözünürlüğünden bağımsız seçilemez.
+\end{fieldbox}
+
+\section{Model bozucusu ve gözleyici hatası}
+
+Gerçek sistemde bilinmeyen bozucu
+\begin{equation}
+  \dot{\vect x}
+  =\matr A\vect x+\matr B\vect u+\matr E\vect d
+\end{equation}
+varsa ve gözleyici bu bozucuyu modellemiyorsa
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}
+  +\matr E\vect d
+  -\matr L\vect v
+  \label{eq:ch17-error-with-disturbance-noise}
+\end{equation}
+olur.
+
+Bu ifade deterministik gözleyicinin temel sınırını gösterir. Gözleyici hatayı kapalı çevrimde bastırabilir; fakat modele girmeyen sürekli bir bozucu kalıcı bias oluşturabilir. Bu nedenle ilerleyen bölümlerde artırılmış durumlar, bozucu modelleri ve stokastik kestirim ele alınacaktır.
+
+\section{Azaltılmış mertebeli gözleyici fikri}
+
+Bütün durumların kestirilmesi her zaman gerekli değildir. Durumların bir kısmı doğrudan ve güvenilir biçimde ölçülüyorsa yalnızca ölçülmeyen durumlar için daha düşük mertebeli bir dinamik gözleyici kurulabilir.
+
+Örneğin
+\begin{equation}
+  \vect x=
+  \begin{bmatrix}
+    \vect x_m\\
+    \vect x_u
+  \end{bmatrix}
+\end{equation}
+şeklinde, \(\vect x_m\) doğrudan ölçülen ve \(\vect x_u\) ölçülmeyen durumları göstersin. Azaltılmış mertebeli gözleyici yalnızca \(\vect x_u\)'yu dinamik olarak yeniden kurar.
+
+Bu yaklaşım hesap yükünü azaltabilir ve zaten iyi ölçülen bir durumu gereksiz yere yeniden kestirmekten kaçınabilir. Ancak cebirsel dönüşüm ve tasarım ayrıntıları bu kitabın temel gözleyici omurgası kurulduktan sonra değerlendirilmelidir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.7cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  est/.style={draw=UYMAmber,rounded corners=1.2mm,minimum width=3.2cm,minimum height=1.0cm,align=center,fill=yellow!6,font=\small\sffamily},
+  sum/.style={draw=UYMGray,circle,minimum size=7mm,inner sep=0pt,font=\small},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  fb/.style={-{Latex[length=2.4mm]},line width=0.85pt,UYMGreen},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.6,-3.0) rectangle (13.7,2.6);
+\node[blk] (plant) at (3.0,0.8) {Fiziksel sistem\\$A,B,C$};
+\node[sum] (res) at (7.0,0.8) {$\Sigma$};
+\node[est] (obs) at (10.7,0.8) {Model + çıkış enjeksiyonu\\$A,B,L$};
+\draw[arr] (-0.4,0.8)--(plant.west) node[midway,above,lab] {$u$};
+\draw[arr] (plant.east)--(res.west) node[midway,above,lab] {$y$};
+\draw[arr] (res.east)--(obs.west) node[midway,above,lab] {$y-\hat y$};
+\draw[arr] (obs.east)--++(1.8,0) node[right,lab] {$\hat x$};
+\draw[fb] (obs.south)|-([yshift=-1.5cm]res.south)-|(res.south) node[pos=0.90,left,lab] {$-$\,$\hat y$};
+\node[lab,text=UYMGreen!65!black] at (7.0,-2.0) {ölçüm residual'ı\\kestirimi kapalı çevrime alır};
+\end{tikzpicture}
+\caption{Çıkış enjeksiyonlu deterministik gözleyicinin temel bilgi akışı.}
+\label{fig:ch17-output-injection-architecture}
+\end{figure}
+
+\section{Gözleyici tasarımında henüz cevaplamadığımız soru}
+
+\cref{eq:ch17-observer-error-dynamics} bize \(\matr L\)'nin kestirim hata kutuplarını belirlediğini gösterdi. Fakat \(\matr L\) nasıl hesaplanacaktır? Hangi kutuplar seçilmelidir? Çok girişli ölçüm yapısında çözüm tekil midir? Gözleyici ile durum geri beslemesi aynı sistemde birleştiğinde toplam kapalı çevrim kutupları nasıl oluşur?
+
+Bu sorular bir sonraki bölümün konusudur. Orada Luenberger gözleyicisi sistematik biçimde türetilecek, gözleyici kutup yerleştirmesi ve ayrılma ilkesi kurulacaktır.
+
+\begin{uymbox}
+Deterministik gözleyicinin özü tek denklemde görülebilir: \(\dot{\tilde x}=(A-LC)\tilde x\). Model geleceği tahmin eder, sensör tahminin hatasını gösterir, \(L\) ise bu hatanın kestirim dinamiğine nasıl geri döneceğini belirler.
+\end{uymbox}
