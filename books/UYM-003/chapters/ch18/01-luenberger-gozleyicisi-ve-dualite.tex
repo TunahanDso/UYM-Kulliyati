@@ -1,0 +1,150 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item tam mertebeli Luenberger gözleyicisinin yapısını türetebilecek,
+  \item gözleyici kazancının kestirim hata dinamiğini nasıl değiştirdiğini açıklayabilecek,
+  \item kontrol edilebilirlik ile gözlenebilirlik arasındaki dualiteyi kullanabilecek,
+  \item gözleyici kutuplarını seçerken hız, gürültü ve model belirsizliği ödünleşimini değerlendirebilecek,
+  \item SISO sistemlerde gözleyici kazancını katsayı eşleme ve dual kutup yerleştirme ile hesaplayabilecek,
+  \item gözleyici tabanlı durum geri beslemesinin artırılmış kapalı çevrim modelini kurabilecek,
+  \item ayrılma ilkesini matris yapısı üzerinden gösterebilecek,
+  \item gerçek bir servo ekseninde kontrolcü ve gözleyici kutuplarını birlikte yorumlayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Luenberger gözleyicisinin temel yapısı}
+
+Önceki bölümde çıkış enjeksiyonlu kestirici
+\begin{equation}
+  \dot{\widehat{\vect x}}
+  =\matr A\widehat{\vect x}
+  +\matr B\vect u
+  +\matr L\left(\vect y-\matr C\widehat{\vect x}\right)
+  \label{eq:ch18-luenberger-observer}
+\end{equation}
+biçiminde kurulmuştu. Bu yapı, tam mertebeli Luenberger gözleyicisidir \cite{luenberger1966,chen1999}.
+
+Gözleyicinin üç bilgi kaynağı vardır:
+\begin{itemize}
+  \item sistem modeli üzerinden durum propagasyonu,
+  \item bilinen kontrol girişi,
+  \item ölçülen çıkış ile kestirilen çıkış arasındaki residual.
+\end{itemize}
+
+Model tek başına geleceği tahmin eder; residual ise tahminin gerçek sistemden ne kadar ayrıldığını bildirir. \(\matr L\) kazancı bu iki bilgi kaynağının deterministik anlamda nasıl birleştirileceğini belirler.
+
+\begin{definitionbox}{Tam mertebeli Luenberger gözleyicisi}
+Durum boyutu \(n\) olan bir LTI sistem için \(n\) adet dinamik kestirim durumu taşıyan ve çıkış residual'ını \(\matr L\) kazancı üzerinden model durumlarına enjekte eden dinamik durum kestiricisidir.
+\end{definitionbox}
+
+\section{Hata dinamiği neden tasarımın merkezidir?}
+
+Gerçek sistem
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B\vect u,
+  \qquad
+  \vect y=\matr C\vect x
+\end{equation}
+ve kestirim hatası
+\begin{equation}
+  \widetilde{\vect x}=\vect x-\widehat{\vect x}
+\end{equation}
+olsun. \cref{eq:ch18-luenberger-observer} kullanıldığında
+\begin{equation}
+  \boxed{
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}}
+  \label{eq:ch18-error-dynamics}
+\end{equation}
+elde edilir.
+
+Bu denklem gözleyici tasarımını doğrudan bir kutup yerleştirme problemine dönüştürür. Tasarımcı \(\matr L\)'yi seçerek \(\matr A-\matr L\matr C\) matrisinin özdeğerlerini, yani kestirim hatasının doğal modlarını şekillendirir.
+
+\begin{principlebox}{Gözleyicide kontrol edilen büyüklük kestirim hatasıdır}
+Fiziksel bitkinin kutupları gözleyici tarafından değiştirilmez. Değiştirilen sistem, gerçek durum ile kestirilen durum arasındaki farkın dinamiğidir.
+\end{principlebox}
+
+\section{Kontrol ile gözlem arasındaki dualite}
+
+Durum geri beslemesinde
+\begin{equation}
+  \vect u=-\matr K\vect x
+\end{equation}
+ve kapalı çevrim matrisi
+\begin{equation}
+  \matr A-\matr B\matr K
+\end{equation}
+idi. Gözleyicide ise hata matrisi
+\begin{equation}
+  \matr A-\matr L\matr C
+\end{equation}
+şeklindedir.
+
+Matrislerin transpozları alınırsa
+\begin{equation}
+  (\matr A-\matr L\matr C)^{\trans}
+  =\matr A^{\trans}-\matr C^{\trans}\matr L^{\trans}
+\end{equation}
+olur. Bu ifade, \((\matr A^{\trans},\matr C^{\trans})\) çifti için durum geri besleme problemine tam olarak benzer.
+
+Dolayısıyla:
+\begin{equation}
+  (\matr A,\matr C)\ \text{gözlenebilir}
+  \quad\Longleftrightarrow\quad
+  (\matr A^{\trans},\matr C^{\trans})\ \text{kontrol edilebilir}.
+  \label{eq:ch18-duality}
+\end{equation}
+
+Bu dualite, durum geri besleme için geliştirilen kutup yerleştirme yöntemlerinin gözleyici kazancı hesabına taşınmasını sağlar \cite{brogan1991,chen1999}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=3.3cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  dual/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=3.3cm,minimum height=1.0cm,align=center,fill=green!5,font=\small\sffamily},
+  arr/.style={<->,>=Latex,line width=1.0pt,UYMAmber},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.5,-2.3) rectangle (12.9,2.4);
+\node[blk] (ctrl) at (3.0,0.5) {Durum geri besleme\\$A-BK$};
+\node[dual] (obs) at (9.5,0.5) {Gözleyici hata dinamiği\\$A-LC$};
+\draw[arr] (ctrl.east)--(obs.west) node[midway,above,lab] {dualite};
+\node[lab] at (3.0,-1.1) {$(A,B)$ kontrol edilebilirlik};
+\node[lab] at (9.5,-1.1) {$(A,C)$ gözlenebilirlik};
+\node[lab,text=UYMAmber] at (6.25,-1.75) {$A^T,\ C^T,\ L^T$ üzerinden aynı cebir};
+\end{tikzpicture}
+\caption{Durum geri besleme ile gözleyici kutup yerleştirmesi arasındaki dualite.}
+\label{fig:ch18-control-observer-duality}
+\end{figure}
+
+\section{Gözlenebilirlik ve saptanabilirlik}
+
+Bütün gözleyici kutuplarının keyfî olarak yerleştirilebilmesi için \((\matr A,\matr C)\) çiftinin gözlenebilir olması gerekir. Ancak bütün modların gözlenebilir olması her zaman zorunlu değildir. Gözlenemeyen modların tamamı zaten kararlıysa sistem \emph{saptanabilir} olabilir ve asimptotik kestirim mümkün kalabilir.
+
+Bu, LQR bölümündeki stabilize edilebilirlik düşüncesinin kestirim tarafındaki karşılığıdır. Gözlenemeyen kararsız bir mod varsa ölçüm residual'ı o mod hakkında bilgi taşımaz ve hiçbir sabit \(\matr L\) kazancı bu hata modunu kararlı hâle getiremez.
+
+\begin{warningbox}{Gözleyici kazancı yapısal eksikliği çözmez}
+Sensör yerleşimi belirli bir kararsız modu görünmez bırakıyorsa kazancı büyütmek çözüm değildir. Önce ölçüm mimarisi veya model yapısı değiştirilmelidir.
+\end{warningbox}
+
+\section{Gözleyici bir dinamik filtre gibi de okunabilir}
+
+\cref{eq:ch18-luenberger-observer} yeniden düzenlenirse
+\begin{equation}
+  \dot{\widehat{\vect x}}
+  =(\matr A-\matr L\matr C)\widehat{\vect x}
+  +\matr B\vect u
+  +\matr L\vect y
+  \label{eq:ch18-observer-filter-form}
+\end{equation}
+olur. Böylece gözleyici, girişleri \(u\) ve \(y\) olan dinamik bir filtre olarak görülebilir.
+
+Bu yorum gömülü uygulama açısından değerlidir. Gözleyici yalnızca bir cebirsel formül değil; kendi durum hafızası, başlangıç koşulu, örnekleme periyodu ve sayısal kararlılık gereksinimi olan gerçek zamanlı bir yazılım bileşenidir.
+
+\begin{fieldbox}{Gözleyicinin de bir başlangıç anı vardır}
+Kontrolcü açıldığında \(\hat x(0)\) seçilmelidir. Enkoder konumu gibi doğrudan ölçülen durumlar ölçümden başlatılabilir; ölçülmeyen hız veya yük durumları için makul başlangıç varsayımları gerekir. Kötü başlangıç, ilk anda büyük residual ve kontrol sıçraması üretebilir.
+\end{fieldbox}
+
+\begin{uymbox}
+Luenberger gözleyicisi, ``ölçülmeyen değişkeni hesaplayan formül'' değildir. Kendi kapalı çevrim hata dinamiği olan, model ile sensörü zaman boyunca uzlaştıran bir bilgi sistemidir.
+\end{uymbox}
