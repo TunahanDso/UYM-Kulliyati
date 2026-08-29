@@ -68,7 +68,7 @@ chapters:
   - number: 17
     title: "Durum Kestirimi Problemi ve Deterministik Gözleyiciler"
     part: 4
-    status: planned
+    status: done
   - number: 18
     title: "Luenberger Gözleyicisi ve Ayrılma İlkesi"
     part: 4
