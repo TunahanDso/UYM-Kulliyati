@@ -17,7 +17,7 @@ Bu seçim son tasarım değildir; yalnızca fiziksel olarak anlamlı bir başlan
 Konumu metre yerine milimetre cinsinden yazdığınız için tasarımın fiziksel karakteri değişmemelidir. Ağırlıklar birim dönüşümünü hesaba katmıyorsa aynı sistem farklı bir kontrolcü üretir. Bu durum, ağırlık seçiminin ölçekten bağımsız kurulmadığını gösterir.
 \end{fieldbox}
 
-\section{\(\matr Q\)'yu büyütmek ne yapar?}
+\section{Q matrisini büyütmek ne yapar?}
 
 Belirli bir durum yönünün ağırlığı büyütüldüğünde kontrolcü o durum sapmasını daha pahalı görür. Sonuç çoğu zaman daha agresif geri besleme, daha hızlı bastırma ve daha yüksek kontrol eforudur. Fakat bu ilişki tek bir kazanç elemanına indirgenemez; Riccati denklemi bütün sistem yapısını birlikte çözer.
 
@@ -35,7 +35,7 @@ olsun. \(q_p\)'nin artırılması konum hatasını daha pahalı hâle getirir. F
 LQR'da \(K_1\), \(K_2\), \dots kazançları birbirinden bağımsız elle ayarlanmış parametreler değildir. Hepsi aynı maliyet fonksiyonunun ve sistem dinamiğinin ortak sonucudur.
 \end{warningbox}
 
-\section{\(\matr R\)'yi büyütmek ne yapar?}
+\section{R matrisini büyütmek ne yapar?}
 
 \(\matr R\) kontrol eforunu cezalandırır. Tek girişli sistemde \(R=r_u\) büyüdükçe kontrolcü genellikle daha az agresif olur. Bu, aktüatör akımını, torkunu veya gerilimini sınırlamak isteyen tasarımcı için güçlü bir araçtır.
 
