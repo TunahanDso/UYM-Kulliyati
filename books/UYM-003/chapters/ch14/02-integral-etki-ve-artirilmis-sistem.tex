@@ -1,0 +1,177 @@
+\section{İntegral etki: hataya hafıza kazandırmak}
+
+Bir izleme hatası
+\begin{equation}
+  e=r-y
+\end{equation}
+olarak tanımlansın. İntegral denetim fikri, yalnızca anlık hataya değil, hatanın zaman boyunca birikimine de tepki vermektir. Bu bölümde işaretleri durum uzayıyla uyumlu tutmak için integral durumu
+\begin{equation}
+  \dot{\xi}=y-r
+  \label{eq:ch14-integrator-state}
+\end{equation}
+şeklinde tanımlayacağız. Böylece
+\begin{equation}
+  \xi(t)=\xi(0)+\int_0^t\bigl(y(\tau)-r(\tau)\bigr)\,\dd\tau
+\end{equation}
+olur.
+
+Kontrol yasası
+\begin{equation}
+  u=-\matr K_x\vect x-K_i\xi
+  \label{eq:ch14-integral-control-law}
+\end{equation}
+seçilirse, çıkış referansın altında kaldığında \(y-r<0\) olur; \(\xi\) negatif yönde birikir ve pozitif \(K_i\) için \(-K_i\xi\) kontrol girişini artırır. Böylece kontrolcü, kalıcı hatayı ortadan kaldıracak yönde ek bir komut üretir.
+
+\begin{definitionbox}{İntegral durum}
+İntegral durum, izleme hatasının zaman integralini taşıyan yapay bir durum değişkenidir. Fiziksel sistemde yeni bir enerji depolama elemanı değildir; kontrolcü belleğinde oluşturulan dinamik bir durumdur.
+\end{definitionbox}
+
+\section{Artırılmış durum uzayı modeli}
+
+\(D=0\) ve tek çıkış varsayımı altında
+\begin{align}
+  \dot{\vect x} &= \matr A\vect x+\matr B u,\\
+  y &= \matr C\vect x
+\end{align}
+olsun. \cref{eq:ch14-integrator-state} ile birlikte artırılmış durum
+\begin{equation}
+  \vect x_a=
+  \begin{bmatrix}
+    \vect x\\
+    \xi
+  \end{bmatrix}
+\end{equation}
+olarak tanımlanır. Referansın dış giriş olduğu artırılmış model
+\begin{equation}
+  \begin{bmatrix}
+    \dot{\vect x}\\
+    \dot\xi
+  \end{bmatrix}
+  =
+  \underbrace{
+  \begin{bmatrix}
+    \matr A & \vect 0\\
+    \matr C & 0
+  \end{bmatrix}}_{\matr A_a}
+  \begin{bmatrix}
+    \vect x\\
+    \xi
+  \end{bmatrix}
+  +
+  \underbrace{
+  \begin{bmatrix}
+    \matr B\\
+    0
+  \end{bmatrix}}_{\matr B_a}u
+  +
+  \underbrace{
+  \begin{bmatrix}
+    \vect 0\\
+    -1
+  \end{bmatrix}}_{\matr E_a}r
+  \label{eq:ch14-augmented-system}
+\end{equation}
+şeklindedir.
+
+Geri besleme kazancı
+\begin{equation}
+  \matr K_a=\begin{bmatrix}\matr K_x & K_i\end{bmatrix}
+\end{equation}
+ve
+\begin{equation}
+  u=-\matr K_a\vect x_a
+\end{equation}
+olarak yazılırsa kapalı çevrim matrisi
+\begin{equation}
+  \matr A_{a,cl}=\matr A_a-\matr B_a\matr K_a
+  \label{eq:ch14-augmented-closed-loop}
+\end{equation}
+olur. Böylece integral kazancı, ayrı bir ``sonradan eklenen düzeltme'' değil, artırılmış sistemin yeni bir kutbunu da şekillendiren durum geri besleme tasarımının parçası hâline gelir \cite{ogata2010,chen1999}.
+
+\begin{derivationbox}{Sabit referansta neden kalıcı hata sıfıra gider?}
+Kapalı çevrim kararlı olsun ve tüm sinyaller sabit bir dengeye ulaşsın. Denge durumunda integral durumunun türevi sıfır olmak zorundadır:
+\begin{equation}
+  \dot\xi_{ss}=0.
+\end{equation}
+Fakat tanım gereği
+\begin{equation}
+  \dot\xi_{ss}=y_{ss}-r.
+\end{equation}
+Dolayısıyla
+\begin{equation}
+  0=y_{ss}-r
+  \qquad\Longrightarrow\qquad
+  \boxed{y_{ss}=r}.
+\end{equation}
+Bu sonuç, kapalı çevrimin gerçekten kararlı olması ve gerekli denge noktasının aktüatör sınırları içinde fiziksel olarak erişilebilir olması koşullarına bağlıdır.
+\end{derivationbox}
+
+\section{İntegral etkinin sabit bozucuya karşı avantajı}
+
+Gerçek aktüatör girişine bilinmeyen sabit bir bozucu \(d\) eklensin:
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr B(u+d).
+\end{equation}
+Yalnızca nominal modelden hesaplanan bir ön filtre bu bozucunun büyüklüğünü bilmez. İntegral durum ise bozucunun çıkışta bıraktığı hatayı görür ve hata sıfırlanana kadar kontrol komutunu değiştirmeye devam eder.
+
+Bu, integral etkinin mekatronik sistemlerde neden son derece güçlü olduğunu açıklar. Sabit veya yavaş değişen yük torku, yerçekimi ofseti, küçük sensör biası, aktüatör kazanç sapması ve sürtünme kaynaklı sabit yükler uygun koşullarda integral mekanizması tarafından telafi edilebilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.55cm,minimum height=1.0cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  gain/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.3cm,minimum height=0.9cm,align=center,fill=green!5,font=\small\sffamily},
+  integ/.style={draw=UYMAmber,rounded corners=1.2mm,minimum width=2.3cm,minimum height=0.9cm,align=center,fill=yellow!7,font=\small\sffamily},
+  sum/.style={draw=UYMGray,circle,minimum size=7mm,inner sep=0pt,font=\small},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  fb/.style={-{Latex[length=2.4mm]},line width=0.85pt,UYMGreen},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.8,-3.2) rectangle (13.5,2.3);
+\node[sum] (e) at (1.5,0.8) {$\Sigma$};
+\node[integ] (int) at (4.1,0.8) {$\dot\xi=y-r$\\hata integrali};
+\node[gain] (ki) at (6.7,0.8) {İntegral kazancı\\$K_i$};
+\node[sum] (u) at (9.0,0.8) {$\Sigma$};
+\node[blk] (plant) at (11.8,0.8) {Fiziksel sistem};
+\node[gain] (kx) at (9.0,-1.8) {Durum kazancı\\$\matr K_x$};
+\draw[arr] (-0.6,0.8)--(e.west) node[midway,above,lab] {$r$};
+\draw[arr] (e)--(int);
+\draw[arr] (int)--(ki) node[midway,above,lab] {$\xi$};
+\draw[arr] (ki)--(u) node[midway,above,lab] {$-K_i\xi$};
+\draw[arr] (u)--(plant) node[midway,above,lab] {$u$};
+\draw[arr] (plant.east)--++(1.0,0) node[right,lab] {$y$};
+\draw[fb] (plant.south)|-(kx.east);
+\draw[fb] (kx.west)-|(u.south) node[pos=0.88,left,lab] {$-$};
+\draw[fb] (plant.east)++(0.55,0)|-([yshift=-1.0cm]e.south)-|(e.south) node[pos=0.93,left,lab] {$-$};
+\node[lab,text=UYMAmber] at (4.2,-1.65) {Hata sıfır değilse\\hafıza büyümeye devam eder};
+\end{tikzpicture}
+\caption{Durum geri beslemesine integral durum eklenmesi. İntegratör, kalıcı izleme hatasına karşı kontrolcüye hafıza kazandırır.}
+\label{fig:ch14-integral-state-feedback}
+\end{figure}
+
+\section{Artırılmış sistemin kontrol edilebilirliği yeniden kontrol edilmelidir}
+
+Orijinal \((\matr A,\matr B)\) çiftinin kontrol edilebilir olması, integral durum eklenmiş \((\matr A_a,\matr B_a)\) çiftinin otomatik olarak kontrol edilebilir olduğu anlamına gelmez. Tasarım öncesinde
+\begin{equation}
+  \mathcal C_a=
+  \begin{bmatrix}
+    \matr B_a & \matr A_a\matr B_a & \cdots & \matr A_a^{n}\matr B_a
+  \end{bmatrix}
+\end{equation}
+matrisinin rütbesi kontrol edilmelidir.
+
+İzlenen çıkış yönünde orijinde bir iletim sıfırı bulunması veya seçilen giriş-çıkış çiftinin gerekli sabit dengeyi üretememesi, integral servo tasarımını engelleyebilir. Başka bir ifadeyle integral eklemek, fiziksel olarak erişilemeyen bir çıkışı erişilebilir hâle getirmez.
+
+\begin{principlebox}{İntegratör eklemekten önce erişilebilir dengeyi doğrula}
+İstenen sabit referans için bir denge noktası yoksa veya artırılmış çift kontrol edilebilir değilse, integral kazancını büyütmek çözüm değildir. Önce giriş-çıkış yapısı ve aktüatör otoritesi sorgulanmalıdır.
+\end{principlebox}
+
+\section{İntegral kutbu ne kadar hızlı olmalı?}
+
+Artırılmış sistemde tasarımcı artık bir ek kutup daha yerleştirir. Bu kutbu çok yavaş seçmek sabit hatanın uzun süre kalmasına; çok hızlı seçmek ise büyük integral kazancı, yüksek kontrol eforu ve doygunluk riskine yol açabilir. Pratikte integral kutbu, ana kapalı çevrim dinamikleriyle birlikte değerlendirilir; bağımsız bir ``ne kadar sola o kadar iyi'' problemi değildir.
+
+Ayrıca gerçek sistemde aktüatör doyuma girdiğinde integral durum büyümeye devam ederse \emph{windup} oluşabilir. Anti-windup yapıları \cref{chap:izleme-integral-etki-ve-referans-on-filtresi} içinde ayrıntılandırılmayacak; kitabın gerçek sistem kısıtlarını ele alan ileriki bölümünde sistematik olarak işlenecektir.
+
+\begin{fieldbox}{Doygunluk yokmuş gibi tasarlanan integratör laboratuvarda farklı davranır}
+Simülasyonda sınırsız tork veya gerilim kabul edildiğinde integral servo çok temiz görünebilir. Gerçek sürücü sınırına çarpıldığında ise hata birikimi, aşım ve toparlanma süresini dramatik biçimde büyütebilir. İntegral tasarım her zaman aktüatör sınırıyla birlikte okunmalıdır.
+\end{fieldbox}
