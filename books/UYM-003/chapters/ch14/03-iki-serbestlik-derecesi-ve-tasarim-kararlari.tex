@@ -1,0 +1,142 @@
+\section{Ön filtre mi, integral etki mi?}
+
+Referans izleme için iki temel araç artık elimizdedir:
+\begin{enumerate}
+  \item modelden hesaplanan referans ön filtresi,
+  \item ölçülen kalıcı hatayı biriktiren integral durum.
+\end{enumerate}
+
+Bu iki yöntem birbirinin mutlak alternatifi değildir. Birçok gerçek sistemde birlikte kullanılır. Ön filtre nominal denge komutunu sağlar; integral etki ise model hatası ve yavaş bozucular nedeniyle kalan küçük farkı düzeltir. Böylece integratör bütün kontrol işini taşımak zorunda kalmaz.
+
+\begin{table}[H]
+\centering
+\caption{Referans ön filtresi ve integral etkinin temel karşılaştırması.}
+\label{tab:ch14-prefilter-integral-comparison}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth}XX}
+\toprule
+Özellik & Referans ön filtresi & İntegral etki\\
+\midrule
+Temel görev & Nominal denge noktasını doğru ölçeklemek & Kalan izleme hatasını zamanla sıfırlamak\\
+Ek dinamik durum & Yok & Var\\
+Model bağımlılığı & Yüksek & Daha düşük\\
+Sabit bozucu reddi & Tek başına zayıf & Uygun koşullarda güçlü\\
+Doygunluk/windup & Windup üretmez & Windup riski vardır\\
+Geçici rejime etkisi & Genellikle sınırlı, ancak komut büyüklüğünü etkiler & Ek kutup ve kazanç üzerinden doğrudan etkiler\\
+Fiziksel erişilebilirlik gereksinimi & Var & Var\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{İki serbestlik dereceli izleme mimarisi}
+
+Kontrol mimarisinde referans yolu ile bozucu/gürültü geri besleme yolunun farklı araçlarla şekillendirilmesine iki serbestlik dereceli yaklaşım denir. Klasik kontrolde bu fikir \cref{chap:izleme-integral-etki-ve-referans-on-filtresi} öncesinde feedforward ve iki serbestlik dereceli yapılar bağlamında görülmüştü. Durum uzayında aynı düşünce daha sistematik biçimde kurulabilir.
+
+Örneğin
+\begin{equation}
+  u=-\matr K_x\vect x-K_i\xi+N_r r
+  \label{eq:ch14-two-dof-control-law}
+\end{equation}
+yazılabilir. Burada:
+\begin{itemize}
+  \item \(\matr K_x\) iç dinamikleri ve modal sönümü şekillendirir,
+  \item \(K_i\) düşük frekanslı kalıcı hatayı bastırır,
+  \item \(N_r\) nominal referans komutunu doğru denge bölgesine taşır.
+\end{itemize}
+
+Bu ayrım tasarımcıya önemli bir özgürlük verir. Referans izleme performansını iyileştirmek için geri besleme kazançlarını gereksiz yere büyütmek zorunda kalmadan, referans yolunu ayrıca şekillendirebilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=UYMBlue,rounded corners=1.2mm,minimum width=2.45cm,minimum height=0.95cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
+  gain/.style={draw=UYMGreen,rounded corners=1.2mm,minimum width=2.15cm,minimum height=0.85cm,align=center,fill=green!5,font=\small\sffamily},
+  integ/.style={draw=UYMAmber,rounded corners=1.2mm,minimum width=2.15cm,minimum height=0.85cm,align=center,fill=yellow!7,font=\small\sffamily},
+  sum/.style={draw=UYMGray,circle,minimum size=7mm,inner sep=0pt,font=\small},
+  arr/.style={-{Latex[length=2.4mm]},line width=0.9pt},
+  fb/.style={-{Latex[length=2.4mm]},line width=0.85pt,UYMGreen},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-0.8,-3.4) rectangle (14.0,3.1);
+\node[gain] (nr) at (1.5,1.35) {Ön filtre\\$N_r$};
+\node[sum] (sumu) at (6.9,1.35) {$\Sigma$};
+\node[blk] (plant) at (10.0,1.35) {Fiziksel sistem};
+\node[sum] (err) at (1.5,-0.75) {$\Sigma$};
+\node[integ] (int) at (4.2,-0.75) {$\dot\xi=y-r$};
+\node[gain] (ki) at (6.9,-0.75) {$K_i$};
+\node[gain] (kx) at (10.0,-1.9) {$\matr K_x$};
+\draw[arr] (-0.6,1.35)--(nr.west) node[midway,above,lab] {$r$};
+\draw[arr] (nr.east)--(sumu.west) node[midway,above,lab] {$N_r r$};
+\draw[arr] (sumu.east)--(plant.west) node[midway,above,lab] {$u$};
+\draw[arr] (plant.east)--++(2.0,0) node[right,lab] {$y$};
+\draw[arr] (-0.2,1.35)|-(err.west) node[pos=0.82,above,lab] {$r$};
+\draw[arr] (err)--(int);
+\draw[arr] (int)--(ki) node[midway,above,lab] {$\xi$};
+\draw[arr] (ki.north)|-(sumu.south) node[pos=0.82,right,lab] {$-$};
+\draw[fb] (plant.south)--(kx.north);
+\draw[fb] (kx.west)-|(sumu.south) node[pos=0.90,left,lab] {$-$};
+\draw[fb] (plant.east)++(0.7,0)|-([yshift=-1.9cm]err.south)-|(err.south) node[pos=0.93,left,lab] {$-$};
+\node[lab,text=UYMGreen!65!black] at (11.8,-2.55) {geri besleme yolu};
+\node[lab,text=UYMAmber] at (4.2,-2.25) {kalıcı hata hafızası};
+\end{tikzpicture}
+\caption{Ön filtre, integral durum ve durum geri beslemesini birleştiren iki serbestlik dereceli izleme mimarisi.}
+\label{fig:ch14-two-dof-architecture}
+\end{figure}
+
+\section{Referansın kendisi de fiziksel bir sinyaldir}
+
+Matematiksel olarak bir basamak referansı kullanmak kolaydır; fiziksel olarak her basamak komutu uygulanabilir değildir. Örneğin bir konum servosunda ideal basamak referansı sonsuz hız ve sonsuz ivme talebi içerir. Aktüatör bunu üretemez. Kontrolcü de ilk anda büyük bir hata görüp yüksek komut üretmeye çalışır.
+
+Bu nedenle gerçek mekatronik sistemlerde referans çoğu zaman bir \emph{komut şekillendirici} üzerinden geçirilir. Hız, ivme ve jerk sınırları olan bir hareket profili, yalnızca konfor veya mekanik yumuşaklık için değil, kontrol mimarisini fiziksel olarak uygulanabilir bir problem hâline getirmek için kullanılır.
+
+\begin{principlebox}{İyi izleme yalnızca küçük hata değildir}
+Bir servo için iyi referans izleme; küçük hata, kabul edilebilir kontrol eforu, aktüatör sınırlarına uyum, mekanik rezonansların uyarılmaması ve sensör gürültüsüne aşırı hassas olmama koşullarının birlikte sağlanmasıdır.
+\end{principlebox}
+
+\section{Çok çıkışlı sistemlerde integral durum sayısı}
+
+Bir sistemde \(p\) adet çıkışın tamamının sabit referansları sıfır kalıcı hatayla izlemesi isteniyorsa, doğal yaklaşım \(p\) adet integral durum eklemektir:
+\begin{equation}
+  \dot{\vect \xi}=\vect y-\vect r.
+\end{equation}
+Böylece
+\begin{equation}
+  \vect x_a=
+  \begin{bmatrix}
+    \vect x\\
+    \vect \xi
+  \end{bmatrix}
+\end{equation}
+ve
+\begin{equation}
+  \matr A_a=
+  \begin{bmatrix}
+    \matr A & \matr 0\\
+    \matr C & \matr 0
+  \end{bmatrix},
+  \qquad
+  \matr B_a=
+  \begin{bmatrix}
+    \matr B\\
+    \matr 0
+  \end{bmatrix}
+\end{equation}
+olur.
+
+Fakat her çıkışa integratör eklemek her zaman doğru değildir. Giriş sayısı, izlenmek istenen bağımsız çıkış yönleri, sistem sıfırları ve aktüatör otoritesi birlikte değerlendirilmelidir. Birbirleriyle fiziksel olarak çelişen çıkış hedeflerini integral eylemle zorlamak, integratörlerin büyümesine ve aktüatörlerin doygunluğa gitmesine yol açabilir.
+
+Bu konu bir sonraki bölümde çok girişli çok çıkışlı sistemler ve ayrıştırma bağlamında daha ayrıntılı ele alınacaktır.
+
+\section{İzleme tasarımında üç zaman ölçeği}
+
+Mühendislik açısından izleme problemini üç farklı zaman ölçeğinde okumak yararlıdır:
+\begin{description}[leftmargin=0pt,labelindent=0pt]
+  \item[\textbf{Hızlı ölçek --- iç dinamik:}] durum geri beslemesi, sönüm ve modal davranış.
+  \item[\textbf{Orta ölçek --- komut cevabı:}] referans şekillendirme ve ön filtre üzerinden istenen geçici rejim.
+  \item[\textbf{Yavaş ölçek --- ofset düzeltme:}] integral etki üzerinden model hatası ve sabit bozucu telafisi.
+\end{description}
+
+Bu zaman ölçeklerinin gereksiz biçimde üst üste bindirilmesi tasarımı kırılganlaştırabilir. Çok hızlı bir integratör, iç geri beslemeyle yarışır; çok agresif bir referans, aktüatörü doyurur; aşırı hızlı iç kutuplar ise model belirsizliğine ve gürültüye hassasiyeti büyütür.
+
+\begin{uymbox}
+Referans izleme, ``çıktı referansa eşit olsun'' cümlesinden daha büyüktür. Gerçek tasarım sorusu şudur: sistem hangi denge noktasına gitmeli, bu noktaya hangi yoldan ulaşmalı, hangi fiziksel sınırlar içinde kalmalı ve bilinmeyen sabit etkiler altında bu noktayı nasıl korumalıdır?
+\end{uymbox}
