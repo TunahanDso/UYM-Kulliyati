@@ -1,0 +1,157 @@
+\section{Gözleyici kutup yerleştirme problemi}
+
+Amaç, kestirim hata dinamiğinin
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}
+\end{equation}
+kutuplarını istenen konumlara taşımaktır. İstenen karakteristik polinom
+\begin{equation}
+  \phi_o(s)=
+  \prod_{i=1}^{n}(s-p_{o,i})
+  \label{eq:ch18-observer-target-polynomial}
+\end{equation}
+olarak tanımlansın. Gözleyici kazancı, 
+\begin{equation}
+  \det\left[s\matr I-(\matr A-\matr L\matr C)\right]
+  =\phi_o(s)
+  \label{eq:ch18-observer-placement-condition}
+\end{equation}
+şartını sağlayacak biçimde seçilir.
+
+SISO ve düşük mertebeli sistemlerde katsayı eşleme son derece öğreticidir. Daha yüksek mertebeli sistemlerde ise dual Ackermann yaklaşımı veya sayısal olarak daha sağlam pole-placement algoritmaları tercih edilir.
+
+\section{Dual Ackermann yaklaşımı}
+
+Kontrol tarafında Ackermann formülü \((\matr A,\matr B)\) çifti için kullanılmıştı. Gözleyici tasarımında dual sistem
+\begin{equation}
+  \dot{\vect z}=\matr A^{\trans}\vect z+\matr C^{\trans}\vect v
+\end{equation}
+üzerinde durum geri besleme kazancı hesaplanabilir. Dual sistem için elde edilen kazanç \(\matr K_o\) ise
+\begin{equation}
+  \boxed{\matr L=\matr K_o^{\trans}}
+  \label{eq:ch18-dual-gain}
+\end{equation}
+olur.
+
+Gözlenebilirlik matrisi
+\begin{equation}
+  \mathcal O=
+  \begin{bmatrix}
+    \matr C\\
+    \matr C\matr A\\
+    \vdots\\
+    \matr C\matr A^{n-1}
+  \end{bmatrix}
+\end{equation}
+ise dual sistemin kontrol edilebilirlik matrisi \(\mathcal O^{\trans}\) ile doğrudan ilişkilidir.
+
+\begin{principlebox}{Formül yerine yapı düşün}
+Gözleyici kazancı hesabında ezberlenecek ikinci bir Ackermann formülünden daha değerli bilgi, gözleyici tasarımının transpoze edilmiş bir durum geri besleme problemi olduğudur.
+\end{principlebox}
+
+\section{Gözleyici kutupları kontrolcü kutuplarından ne kadar hızlı olmalı?}
+
+Sık kullanılan mühendislik sezgilerinden biri, gözleyici kutuplarını kontrolcü kutuplarından birkaç kat daha hızlı seçmektir. Bu yaklaşım, durum kestiriminin kontrol dinamiğine göre kısa sürede yakınsamasını amaçlar. Ancak bu bir teorem veya evrensel oran değildir.
+
+Gözleyici hızı arttıkça genellikle:
+\begin{itemize}
+  \item başlangıç kestirim hatası daha hızlı söner,
+  \item kontrolcü gerçek duruma daha erken yakın bir bilgi kullanır,
+  \item ölçüm gürültüsünün kestirime aktarımı büyüyebilir,
+  \item modellenmeyen yüksek frekanslı dinamiklere hassasiyet artabilir,
+  \item ayrık uygulamada sayısal ve örnekleme sınırları daha önemli hâle gelir.
+\end{itemize}
+
+Dolayısıyla gözleyici kutuplarının seçimi, yalnızca kontrolcü kutuplarına göre oran belirleme problemi değildir. Sensör bant genişliği, örnekleme frekansı, gürültü seviyesi, model doğruluğu ve aktüatör üzerinden oluşacak kapalı çevrim etkisi birlikte değerlendirilmelidir.
+
+\begin{warningbox}{Beş kat hızlı kuralını otomatik kullanmak}
+Bazı ders örneklerinde gözleyici kutupları kontrol kutuplarından beş veya on kat daha hızlı seçilir. Gerçek sistemde bu seçim enkoder kuantalamasını veya akım sensörü gürültüsünü kontrol komutuna taşıyabilir. Oran yalnızca ilk deneme olabilir; doğrulama şarttır.
+\end{warningbox}
+
+\section{Gürültü kazancı açısından bakış}
+
+Ölçüm gürültüsü \(\vect v\) olduğunda
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}
+  -\matr L\vect v
+\end{equation}
+olduğunu biliyoruz. Laplace bölgesinde sıfır başlangıç koşulu için
+\begin{equation}
+  \widetilde{\vect X}(s)
+  =-
+  \left[s\matr I-(\matr A-\matr L\matr C)\right]^{-1}
+  \matr L\vect V(s).
+  \label{eq:ch18-noise-transfer}
+\end{equation}
+
+Bu ifade, \(\matr L\)'nin yalnızca kutupları değil, sensör gürültüsünden kestirim hatasına olan transferi de etkilediğini açıkça gösterir. Çok hızlı kutuplar için büyük kazançlar gerektiğinde yüksek frekanslı gürültü büyütülebilir.
+
+\begin{fieldbox}{Gözleyici bant genişliği ölçülmelidir}
+Gözleyici tasarımından sonra yalnızca zaman cevabı değil, sensör gürültüsünden kestirilen durumlara olan frekans cevabı da incelenmelidir. Özellikle hız ve ivme gibi türev karakterli durumlarda bu kontrol komutu kalitesini doğrudan belirler.
+\end{fieldbox}
+
+\section{Çok çıkışlı sistemlerde gözleyici kazancı}
+
+\(p>1\) çıkışlı bir sistemde
+\begin{equation}
+  \matr L\in\mathbb R^{n\times p}
+\end{equation}
+olur. Her ölçüm residual'ı birden fazla durum kestirimine enjekte edilebilir. Tıpkı çok girişli kutup yerleştirmede olduğu gibi, aynı gözleyici kutup kümesini sağlayan birden fazla \(\matr L\) matrisi bulunabilir.
+
+Bu serbestlik sensör kanallarının gürültü seviyeleri ve fiziksel güvenilirlikleri açısından değerlidir. Örneğin iki farklı sensör aynı moda bilgi taşıyor fakat biri daha gürültülüyse, yalnızca kutup konumuna bakmak hangi sensörün ne kadar kullanılacağını söylemez. Bu nokta bizi ileride kovaryans temelli Kalman tasarımına götürecektir.
+
+\section{Koordinat dönüşümü altında gözleyici kazancı}
+
+Durum dönüşümü
+\begin{equation}
+  \vect x=\matr T\vect z
+\end{equation}
+ile
+\begin{equation}
+  \matr A_z=\matr T^{-1}\matr A\matr T,
+  \qquad
+  \matr C_z=\matr C\matr T
+\end{equation}
+olsun. \(\vect z\) koordinatlarında gözleyici kazancı \(\matr L_z\) ise fiziksel koordinatlardaki kazanç
+\begin{equation}
+  \boxed{\matr L=\matr T\matr L_z}
+  \label{eq:ch18-observer-gain-transform}
+\end{equation}
+şeklinde dönüşür.
+
+Bu sonuç, gözleyici kazancının koordinat sisteminden bağımsız bir sayı tablosu olmadığını hatırlatır. Kazanç elemanlarının fiziksel yorumu seçilen durum değişkenlerine bağlıdır.
+
+\begin{intuitionbox}{Aynı gözleyici farklı sayılarla yazılabilir}
+Durum koordinatları değiştiğinde \(A\), \(C\), \(L\) sayısal olarak değişir; fakat fiziksel kestirim davranışı aynı kalabilir. Tasarımın özü matris elemanlarından çok sistem dönüşümünde korunur.
+\end{intuitionbox}
+
+\section{Ayrık zamanlı Luenberger gözleyicisi}
+
+Dijital sistem
+\begin{equation}
+  \vect x_{k+1}=\matr A_d\vect x_k+\matr B_d\vect u_k,
+  \qquad
+  \vect y_k=\matr C_d\vect x_k
+\end{equation}
+olsun. Basit bir tahmin--düzeltme formu
+\begin{equation}
+  \widehat{\vect x}_{k+1}
+  =\matr A_d\widehat{\vect x}_k
+  +\matr B_d\vect u_k
+  +\matr L_d\left(\vect y_k-\matr C_d\widehat{\vect x}_k\right)
+  \label{eq:ch18-discrete-observer}
+\end{equation}
+şeklinde yazılabilir. Hata dinamiği
+\begin{equation}
+  \widetilde{\vect x}_{k+1}
+  =(\matr A_d-\matr L_d\matr C_d)\widetilde{\vect x}_k
+\end{equation}
+olur ve gözleyici kutuplarının birim çember içinde seçilmesi gerekir.
+
+Sürekli gözleyici kazancını doğrudan ayrık denkleme kopyalamak boyutsal ve dinamik olarak doğru değildir. Sürekli tasarım uygulanacaksa uygun ayrıklaştırma yapılmalı veya doğrudan ayrık kutup yerleştirmesi kullanılmalıdır.
+
+\begin{uymbox}
+Gözleyici kutuplarını seçmek, yalnızca ``hata ne kadar hızlı sıfıra insin?'' sorusuna cevap vermek değildir. Aynı seçim sensör gürültüsünün, model hatasının ve örnekleme etkisinin kestirime ne kadar taşınacağını da belirler.
+\end{uymbox}
