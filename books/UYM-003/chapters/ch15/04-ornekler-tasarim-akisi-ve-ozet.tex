@@ -1,0 +1,148 @@
+\section{Bütünleşik örnek: iki eksenli kuplajlı servo}
+
+İki eksenli bir mekatronik platformun ölçeklenmiş giriş-çıkış modeli
+\begin{equation}
+  \matr G(s)=
+  \begin{bmatrix}
+    \dfrac{1}{0.2s+1} & \dfrac{0.6}{0.5s+1}\\[3mm]
+    \dfrac{0.4}{0.3s+1} & \dfrac{1.2}{0.25s+1}
+  \end{bmatrix}
+  \label{eq:ch15-coupled-servo-example}
+\end{equation}
+olsun. Bu model, iki motorun da iki görev eksenini etkilediği fakat diyagonal kanalların baskın olduğu bir sistemi temsil etmektedir.
+
+DC kazancı
+\begin{equation}
+  \matr G(0)=
+  \begin{bmatrix}
+    1 & 0.6\\
+    0.4 & 1.2
+  \end{bmatrix}
+\end{equation}
+olduğundan önceki RGA hesabı doğrudan geçerlidir:
+\begin{equation}
+  \matr\Lambda=
+  \begin{bmatrix}
+    1.25 & -0.25\\
+    -0.25 & 1.25
+  \end{bmatrix}.
+\end{equation}
+Dolayısıyla diyagonal giriş-çıkış eşlemesi doğal bir başlangıçtır.
+
+\subsection{Statik ayrıştırıcı}
+
+DC tersine dayalı ayrıştırıcı
+\begin{equation}
+  \matr D_c=
+  \begin{bmatrix}
+    1.25 & -0.625\\
+    -0.4167 & 1.0417
+  \end{bmatrix}
+\end{equation}
+seçilirse
+\begin{equation}
+  \matr G(0)\matr D_c=\matr I
+\end{equation}
+olur. Başka bir ifadeyle sabit sanal komutlarda iki görev ekseni ideal olarak ayrıştırılmıştır.
+
+Fakat \(\omega=5\,\mathrm{rad/s}\) frekansında aynı dönüşüm yaklaşık olarak
+\begin{equation}
+  \matr G(j5)\matr D_c
+  \approx
+  \begin{bmatrix}
+    0.591-j0.539 & -0.226+j0.097\\
+    -0.041+j0.013 & 0.411-j0.494
+  \end{bmatrix}
+  \label{eq:ch15-decoupling-at-frequency}
+\end{equation}
+sonucunu verir. Çapraz elemanlar artık sıfır değildir. Özellikle birinci sanal kanaldan ikinci çıkışa kalan etki küçükken, ikinci sanal kanaldan birinci çıkışa kalan etki daha belirgindir.
+
+Bu sonuç, statik ayrıştırıcının yanlış olduğunu değil, görevini yalnızca düşük frekansta tam yaptığını gösterir. Kontrol bant genişliği yükseldikçe her transfer kanalının farklı zaman sabiti görünür hâle gelir.
+
+\begin{workedexamplebox}{Ayrıştırma performansını hangi frekansta değerlendiriyoruz?}
+Bir hassas konumlama sisteminin çalışma bandı \(1\,\mathrm{rad/s}\)'in altındaysa DC ayrıştırıcı yeterince iyi olabilir. Aynı mekanizma \(10\,\mathrm{rad/s}\) bant genişliğinde çalıştırılacaksa çapraz dinamikler artık kontrol tasarımının doğrudan parçası hâline gelir. ``Ayrıştı'' ifadesi frekans bandı belirtilmeden eksiktir.
+\end{workedexamplebox}
+
+\section{Bağımsız SISO çevrimler neden kavga edebilir?}
+
+Ayrıştırıcı kullanılmadan iki bağımsız kontrolcü
+\begin{align}
+  u_1 &= K_1(s)(r_1-y_1),\\
+  u_2 &= K_2(s)(r_2-y_2)
+\end{align}
+ile çalışsın. \(r_1\) değiştiğinde \(K_1\), \(u_1\)'i değiştirir. Ancak \(G_{21}\neq0\) olduğu için \(y_2\) de hareket eder. Bunun üzerine \(K_2\) karşı bir \(u_2\) komutu üretir. Fakat \(G_{12}\neq0\) olduğundan bu yeni komut tekrar \(y_1\)'i etkiler.
+
+Dolayısıyla her çevrim diğerinin düzeltmesini kısmen bozabilir. Kuplaj ve bant genişliği büyüdükçe bu etkileşim salınım, uzun yerleşme süresi, beklenmedik aşım veya kontrol eforunda artış olarak ortaya çıkabilir.
+
+\begin{intuitionbox}{İki iyi SISO kontrolcü her zaman iyi bir MIMO kontrolcü oluşturmaz}
+Her kanal tek başına kararlı ve hızlı ayarlanmış olsa bile çevrimler birlikte kapatıldığında çapraz yollar yeni bir kapalı çevrim oluşturur. MIMO sistem, bağımsız SISO testlerinin toplamı değildir.
+\end{intuitionbox}
+
+\section{Durum uzayında merkezi tasarımın yorumu}
+
+Aynı sistemin fiziksel durum modeli biliniyorsa merkezi durum geri beslemesi
+\begin{equation}
+  \vect u=-\matr K\vect x+\matr N_r\vect r
+\end{equation}
+ile bütün aktüatörleri birlikte koordine edebilir. Burada amaç transfer matrisini önce tam diyagonal hâle getirmek olmak zorunda değildir. Tasarım doğrudan kapalı çevrim durum matrisi
+\begin{equation}
+  \matr A_{cl}=\matr A-\matr B\matr K
+\end{equation}
+üzerinden sistem modlarını istenen biçimde şekillendirir.
+
+MIMO kutup yerleştirmede tek bir kutup kümesine karşılık birden fazla \(\matr K\) çözümü bulunabilir. Bu serbestlik aktüatör kullanımı, kazanç büyüklüğü, simetri veya yapısal kısıtlar açısından değerlendirilebilir. Ancak salt kutup yerleştirme bu serbestliği sistematik bir maliyet fonksiyonuyla seçmez. Bir sonraki bölümde optimal durum geri besleme fikri tam olarak bu noktadan başlayacaktır.
+
+\begin{principlebox}{MIMO'da aynı kutuplar, farklı kontrol davranışları}
+Kapalı çevrim özdeğerleri aynı olsa bile farklı geri besleme matrisleri aktüatörler arasında farklı kontrol eforu dağılımları, farklı gürültü hassasiyetleri ve farklı doygunluk marjları oluşturabilir. Kutuplar tasarımın tamamı değildir.
+\end{principlebox}
+
+\section{MIMO kontrol için pratik tasarım akışı}
+
+Bir çok girişli çok çıkışlı mekatronik sistemde aşağıdaki sıra güçlü bir başlangıç sağlar:
+\begin{enumerate}
+  \item Fiziksel girişleri, görev çıktıları ve durumları tanımla; koordinat sistemlerini açıkça yaz.
+  \item Giriş ve çıkışları mühendislik açısından anlamlı çalışma aralıklarıyla ölçekle.
+  \item \(\matr A,\matr B,\matr C,\matr D\) modelini ve gerekiyorsa \(\matr G(s)\) transfer matrisini oluştur.
+  \item Kontrol edilebilirliği bütün aktüatör seti için doğrula; kritik aktüatör kaybı senaryolarını ayrıca incele.
+  \item DC kazanç, çapraz kanallar ve RGA ile olası giriş-çıkış eşlemelerini değerlendir.
+  \item Frekans cevabında etkileşimin bant boyunca nasıl değiştiğini kontrol et.
+  \item Kuplaj zayıfsa merkezi olmayan kontrolü; kuplaj orta düzeydeyse statik/iyaklaşık ayrıştırmayı; kuplaj güçlüyse merkezi MIMO tasarımı değerlendir.
+  \item Ayrıştırıcı kullanılıyorsa koşul sayısı, kontrol eforu ve model hatası büyütmesini kontrol et.
+  \item Aktüatör doygunluğu ve hız sınırları altında bütün çevrimleri aynı anda test et.
+  \item Tek tek kanal testlerinin yanında eşzamanlı çok eksenli referans ve bozucu senaryolarını doğrula.
+\end{enumerate}
+
+\section{MIMO doğrulama senaryoları}
+
+Tek bir eksene basamak uygulamak yararlıdır fakat yeterli değildir. En azından şu sınıflar birlikte test edilmelidir:
+\begin{itemize}
+  \item yalnızca \(r_1\) değişirken bütün \(y_i\) çıktılarının cevabı,
+  \item yalnızca \(r_2\) değişirken bütün \(y_i\) çıktılarının cevabı,
+  \item iki veya daha fazla referansın aynı anda değişmesi,
+  \item bir aktüatör doygunluğa yaklaşırken diğer çevrimlerin davranışı,
+  \item çapraz yönde uygulanan dış bozucular,
+  \item model parametrelerindeki asimetrik sapmalar,
+  \item sensör veya aktüatör kaybı durumunda kontrol edilebilirlik ve kararlılık.
+\end{itemize}
+
+Bu testlerin amacı yalnızca her çıktının referansına ulaşması değildir. Çapraz tepe değerleri, yerleşme süreleri, kontrol eforu, doygunluk süresi ve çıkışlar arası eşzamanlılık da ölçülmelidir.
+
+\begin{fieldbox}{MIMO sistemde ``diğer eksen hareket etmedi'' de bir performans ölçütüdür}
+Bir eksene komut verildiğinde hedef eksenin iyi izlemesi kadar, komut verilmeyen eksenlerde oluşan çapraz hareketin sınır altında kalması da kontrol performansının parçasıdır. Bu nedenle çapraz hata doğrudan kabul kriterine dönüştürülmelidir.
+\end{fieldbox}
+
+\section{Bölüm özeti}
+
+Bu bölümde kontrol tasarımı tek girişli tek çıkışlı yapıdan çok girişli çok çıkışlı sistemlere genişletildi. MIMO durum uzayı modelinde \(\matr B\)'nin birden fazla aktüatör yönünü, \(\matr C\)'nin ise birden fazla ölçüm veya görev çıktısını taşıdığı; transfer matrisindeki çapraz elemanların kontrol çevrimlerini birbirine bağladığı gösterildi.
+
+Giriş-çıkış eşleme problemi için ölçekleme, DC kazanç ve bağıl kazanç dizisi ele alındı. RGA'nın düşük frekanslı eşleme kararına destek verdiği, ancak frekans bağımlı etkileşimi ve fiziksel kısıtları tek başına açıklamadığı vurgulandı.
+
+Ardından statik ayrıştırma
+\begin{equation}
+  \matr D_c=\matr G(0)^{-1}
+\end{equation}
+yaklaşımı kuruldu; kötü koşulluluk, aktüatör eforu, model hatası ve dinamik terslemenin nedensellik/kararlılık sınırları tartışıldı. Merkezi durum geri beslemesinin güçlü kuplajı doğrudan model içinde ele alabildiği, fakat koordinat dönüşümü ve kontrol dağıtımı katmanlarıyla birlikte kullanılabileceği gösterildi.
+
+Böylece modern kontrolün önemli bir gerçeğine ulaştık: çok aktüatörlü sistemlerde yalnızca kapalı çevrim kutuplarını seçmek yetmez; kontrol eforunun aktüatörler arasında nasıl dağıtıldığı da tasarımın parçasıdır. Bir sonraki bölüm bu serbestliği bir maliyet fonksiyonu üzerinden ele alan optimal durum geri beslemeye ve dijital uygulama için ayrık tasarıma giriş yapacaktır.
+
+\chapterbibliography
