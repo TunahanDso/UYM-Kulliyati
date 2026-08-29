@@ -1,0 +1,154 @@
+\section{Ölçekleme: etkileşimi yorumlamadan önce birimleri düzeltmek}
+
+MIMO sistemlerde mutlak kazanç büyüklüklerini doğrudan karşılaştırmak çoğu zaman yanıltıcıdır. Örneğin bir çıkış radyan, diğeri milimetre; bir giriş volt, diğeri newton cinsinden ifade ediliyorsa transfer matrisi elemanlarının sayısal büyüklükleri fiziksel önem sırasını doğrudan göstermez.
+
+Giriş ve çıkışlar tipik çalışma aralıklarına göre ölçeklenebilir:
+\begin{equation}
+  \vect u=\matr S_u\vect u_s,
+  \qquad
+  \vect y=\matr S_y\vect y_s,
+\end{equation}
+burada \(\matr S_u\) ve \(\matr S_y\) çoğu zaman diyagonal ölçekleme matrisleridir. Ölçeklenmiş transfer matrisi
+\begin{equation}
+  \matr G_s(s)=\matr S_y^{-1}\matr G(s)\matr S_u
+  \label{eq:ch15-scaled-transfer}
+\end{equation}
+olur.
+
+Ölçekler yalnızca birim dönüşümü değil, mühendislik açısından anlamlı çalışma aralıklarını da yansıtabilir. Örneğin \(5\,\mathrm{mm}\) konum hatası ile \(0.01\,\mathrm{rad}\) açı hatası iki ayrı çıkış için benzer derecede kritik kabul ediliyorsa, ölçekleme bu tasarım önceliğini matematiğe taşır.
+
+\begin{warningbox}{Ham sayılardan çapraz etkileşim kararı verme}
+Bir çapraz transfer elemanının sayısal olarak küçük görünmesi, fiziksel etkisinin küçük olduğu anlamına gelmeyebilir. Önce giriş ve çıkışların birimleri ile izin verilen çalışma aralıkları normalize edilmelidir.
+\end{warningbox}
+
+\section{DC kazanç matrisi}
+
+Kararlı ve orijinde kutbu olmayan bir sistem için düşük frekanslı etkileşimin ilk resmi
+\begin{equation}
+  \matr G_0=\matr G(0)
+  \label{eq:ch15-dc-gain-matrix}
+\end{equation}
+ile elde edilir. İki girişli iki çıkışlı durumda
+\begin{equation}
+  \matr G_0=
+  \begin{bmatrix}
+    g_{11} & g_{12}\\
+    g_{21} & g_{22}
+  \end{bmatrix}
+\end{equation}
+matrisi, sabit giriş değişimlerinin sabit çıkışlara nasıl dağıldığını gösterir.
+
+Eğer \(|g_{11}|\) ve \(|g_{22}|\) çapraz elemanlardan çok büyükse, diyagonal eşleme ilk bakışta doğal görünebilir. Fakat yalnızca mutlak kazançlara bakmak yeterli değildir. Bir çevrim kapatıldığında diğer çevrimin gördüğü etkin kazanç değişebilir. Bağıl kazanç dizisi bu etkiyi nicel olarak incelemek için kullanışlı bir araçtır.
+
+\section{Bağıl kazanç dizisi --- RGA}
+
+Kare ve terslenebilir bir sabit kazanç matrisi için bağıl kazanç dizisi
+\begin{equation}
+  \boxed{
+  \matr\Lambda
+  =\matr G_0\circ\left(\matr G_0^{-1}\right)^{\mathsf T}
+  }
+  \label{eq:ch15-rga-definition}
+\end{equation}
+olarak tanımlanır. Buradaki \(\circ\), Hadamard yani eleman bazında çarpımı gösterir.
+
+\(\lambda_{ij}\) elemanı, diğer çevrimlerin açık veya uygun biçimde kapalı olması arasında \(u_j\rightarrow y_i\) kanalının etkin kazancının ne kadar değiştiğine dair boyutsuz bir ölçü sağlar. RGA'nın satır ve sütun toplamları ideal matematiksel koşullarda \(1\)'dir.
+
+Giriş-çıkış eşleme açısından kaba mühendislik yorumu şöyledir:
+\begin{itemize}
+  \item \(\lambda_{ij}\) değeri \(1\)'e yakınsa eşleme genellikle doğal bir adaydır,
+  \item çok büyük mutlak değerler güçlü etkileşim ve hassasiyet işareti olabilir,
+  \item negatif bağıl kazançlar bir çevrim kapatıldığında etkin kanal işaretinin değişebileceğine işaret eder ve merkezi olmayan kontrol için risklidir,
+  \item sıfıra yakın değerler o eşlemenin diğer çevrimler kapalıyken zayıf kalabileceğini gösterir.
+\end{itemize}
+
+RGA bir kontrolcü tasarlamaz ve bütün frekans bandını temsil etmez. Yine de özellikle düşük frekanslı giriş-çıkış eşleme probleminde çok güçlü bir ilk teşhis aracıdır.
+
+\begin{principlebox}{RGA bir karar destek aracıdır, fizik yasası değildir}
+\(\lambda_{ij}\approx1\) görmek o eşlemenin bütün frekanslarda iyi olacağını garanti etmez. Gecikmeler, rezonanslar, sıfırlar ve bant genişliği farklılıkları ayrıca incelenmelidir.
+\end{principlebox}
+
+\section{Çözülmüş örnek: iki aktüatör, iki çıkış}
+
+Ölçeklenmiş DC kazanç matrisi
+\begin{equation}
+  \matr G_0=
+  \begin{bmatrix}
+    1 & 0.6\\
+    0.4 & 1.2
+  \end{bmatrix}
+  \label{eq:ch15-rga-example-g0}
+\end{equation}
+olsun. Determinant
+\begin{equation}
+  \det(\matr G_0)=1.2-0.24=0.96
+\end{equation}
+olduğundan matris terslenebilirdir ve
+\begin{equation}
+  \matr G_0^{-1}
+  =
+  \begin{bmatrix}
+    1.25 & -0.625\\
+    -0.4167 & 1.0417
+  \end{bmatrix}
+\end{equation}
+bulunur. Denklem~\eqref{eq:ch15-rga-definition} uygulanırsa
+\begin{equation}
+  \matr\Lambda
+  =
+  \begin{bmatrix}
+    1 & 0.6\\
+    0.4 & 1.2
+  \end{bmatrix}
+  \circ
+  \begin{bmatrix}
+    1.25 & -0.4167\\
+    -0.625 & 1.0417
+  \end{bmatrix}
+  =
+  \boxed{
+  \begin{bmatrix}
+    1.25 & -0.25\\
+    -0.25 & 1.25
+  \end{bmatrix}}
+  \label{eq:ch15-rga-example-result}
+\end{equation}
+elde edilir.
+
+Diyagonal elemanların pozitif ve \(1\)'e yakın, çapraz eşlemelerin ise negatif olması \(u_1\leftrightarrow y_1\) ve \(u_2\leftrightarrow y_2\) eşlemesini destekler. Ancak \(1.25\) değerinin tam \(1\) olmaması, çevrimler arasında göz ardı edilemeyecek bir etkileşim bulunduğunu da gösterir.
+
+\begin{workedexamplebox}{RGA'nın söylediği ve söylemediği}
+Bu örnekte RGA, diyagonal eşlemeyi önerir. Fakat sistemin \(G_{12}(s)\) kanalında yüksek frekanslı bir rezonans veya uzun gecikme varsa yalnızca DC analizine dayanarak iki bağımsız hızlı kontrolcü tasarlamak yine sorun çıkarabilir. Son karar frekans davranışıyla doğrulanmalıdır.
+\end{workedexamplebox}
+
+\section{Giriş-çıkış eşleme problemi}
+
+Merkezi olmayan bir kontrol mimarisinde
+\begin{equation}
+  \matr K_c(s)=
+  \begin{bmatrix}
+    K_1(s) & 0\\
+    0 & K_2(s)
+  \end{bmatrix}
+\end{equation}
+gibi diyagonal bir denetleyici kullanmak istenebilir. Bu durumda hangi \(K_j\)'nin hangi çıkış hatasını kullanacağı kritik bir karardır.
+
+İyi eşleme için yalnızca RGA değil şu sorular birlikte değerlendirilmelidir:
+\begin{itemize}
+  \item İlgili girişin çıkış üzerindeki kontrol otoritesi yeterli mi?
+  \item Kanalın işareti çalışma bölgesi boyunca korunuyor mu?
+  \item Ana kanalın gecikmesi ve bant genişliği uygun mu?
+  \item Çapraz kanalların rezonansları ana çevrimi bozuyor mu?
+  \item Aktüatörlerden biri doyuma girdiğinde eşleme yapısı değişiyor mu?
+  \item Arıza durumunda hangi giriş-çıkış çiftleri hâlâ kontrol edilebilir kalıyor?
+\end{itemize}
+
+\section{RGA'nın ölçeklemeye karşı özelliği}
+
+RGA'nın önemli özelliklerinden biri, giriş veya çıkışların sabit diyagonal ölçeklerle yeniden birimlendirilmesine karşı değişmez olmasıdır. Başka bir ifadeyle metreyi milimetreye çevirmek RGA eşleme kararını değiştirmez. Bu özellik, onu ham kazanç karşılaştırmasından daha güvenilir hâle getirir.
+
+Bununla birlikte ölçekleme hâlâ kontrol tasarımının geri kalanı için kritiktir. Durum geri besleme, optimal tasarım, doygunluk ve sayısal koşulluluk problemlerinde durum, giriş ve çıkış büyüklüklerinin uygun ölçeklenmesi kazançların yorumunu ve hesapların güvenilirliğini doğrudan etkiler.
+
+\begin{uymbox}
+MIMO sistemlerde ``hangi motor hangi çıktıyı kontrol etsin?'' sorusu kablolama kararı değildir. Sistem dinamiği, bağıl kazanç, frekans davranışı, aktüatör sınırları ve arıza senaryolarıyla birlikte verilmesi gereken bir mimari karardır.
+\end{uymbox}
