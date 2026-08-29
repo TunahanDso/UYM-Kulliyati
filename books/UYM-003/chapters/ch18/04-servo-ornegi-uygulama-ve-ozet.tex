@@ -1,0 +1,209 @@
+\section{Bütünleşik servo örneği}
+
+Bölüm 16 ve Bölüm 17 boyunca kullanılan iki durumlu servo modeli
+\begin{equation}
+  \matr A=
+  \begin{bmatrix}
+    0&1\\
+    -4&-1
+  \end{bmatrix},
+  \qquad
+  \matr B=
+  \begin{bmatrix}
+    0\\
+    2
+  \end{bmatrix},
+  \qquad
+  \matr C=\begin{bmatrix}1&0\end{bmatrix}
+  \label{eq:ch18-servo-model}
+\end{equation}
+ile verilsin.
+
+LQR tasarımından elde edilen durum geri besleme kazancı
+\begin{equation}
+  \matr K\approx
+  \begin{bmatrix}
+    5.3485&2.2565
+  \end{bmatrix}
+  \label{eq:ch18-servo-k}
+\end{equation}
+ve kontrolcü kutupları
+\begin{equation}
+  -2.7565\pm j\,2.6643
+\end{equation}
+olsun. Bölüm 17'de konum ölçümünden hız kestirimi için seçilen gözleyici kutupları \(-8\) ve \(-9\), gözleyici kazancı ise
+\begin{equation}
+  \matr L=
+  \begin{bmatrix}
+    16\\
+    52
+  \end{bmatrix}
+  \label{eq:ch18-servo-l}
+\end{equation}
+olarak bulunmuştu.
+
+Gözleyici tabanlı kontrol yasası
+\begin{equation}
+  u=-\matr K\widehat{\vect x}
+\end{equation}
+ile uygulanır.
+
+\section{Ayrılma ilkesini sayısal olarak görmek}
+
+Kontrolcü kapalı çevrim matrisi
+\begin{equation}
+  \matr A-\matr B\matr K
+\end{equation}
+ve gözleyici hata matrisi
+\begin{equation}
+  \matr A-\matr L\matr C
+\end{equation}
+dir. Birleşik \((\vect x,\widetilde{\vect x})\) sistemi
+\begin{equation}
+  \matr A_{oc}
+  =
+  \begin{bmatrix}
+    \matr A-\matr B\matr K & \matr B\matr K\\
+    \matr 0 & \matr A-\matr L\matr C
+  \end{bmatrix}
+\end{equation}
+şeklinde olduğundan toplam dört kutup
+\begin{equation}
+  \boxed{
+  \left\{
+  -2.7565+j2.6643,
+  -2.7565-j2.6643,
+  -8,
+  -9
+  \right\}}
+  \label{eq:ch18-combined-poles}
+\end{equation}
+olur.
+
+\begin{workedexamplebox}{Kontrolcü ve gözleyici kutupları birbirini taşımadı}
+LQR kazancı değiştirilmeden gözleyici kutupları \(-8,-9\) olarak seçildi; gözleyici kazancı değiştirilmeden kontrolcü kutupları LQR sonucunda oluştu. Nominal LTI modelde birleşik sistemin kutupları bu iki kümenin doğrudan birleşimidir. Bu, ayrılma ilkesinin sayısal karşılığıdır.
+\end{workedexamplebox}
+
+\section{Başlangıç kestirim hatasının fiziksel etkisi}
+
+Gerçek sistem başlangıçta
+\begin{equation}
+  \vect x(0)=
+  \begin{bmatrix}
+    0.10\\
+    0
+  \end{bmatrix}
+\end{equation}
+olsun fakat gözleyici yanlışlıkla
+\begin{equation}
+  \widehat{\vect x}(0)=
+  \begin{bmatrix}
+    0\\
+    0
+  \end{bmatrix}
+\end{equation}
+ile başlatılsın. İlk anda kestirim hatası
+\begin{equation}
+  \widetilde{\vect x}(0)=
+  \begin{bmatrix}
+    0.10\\
+    0
+  \end{bmatrix}
+\end{equation}
+olur. Tam durum bilgisi mevcut olsaydı kontrol komutu yaklaşık
+\begin{equation}
+  u_x(0)=-5.3485(0.10)\approx -0.5349
+\end{equation}
+olacaktı. Gözleyici sıfır durumla başlatıldığı için ise
+\begin{equation}
+  u_{\hat x}(0)=0
+\end{equation}
+olur.
+
+Aradaki komut farkı
+\begin{equation}
+  \Delta u(0)
+  =\matr K\widetilde{\vect x}(0)
+  \approx 0.5349
+\end{equation}
+dir. Gözleyici yakınsadıkça bu fark söner.
+
+Bu örnek, gözleyici kutupları kararlı olsa bile başlatma stratejisinin geçici rejimde fiziksel sonuç ürettiğini gösterir.
+
+\begin{fieldbox}{Ölçülen durumu ölçümden başlat}
+Konum doğrudan enkoderden biliniyorsa \(\hat q(0)\)'ı sıfır varsaymak yerine ilk geçerli enkoder ölçümüyle başlatmak, açılış anındaki residual ve kontrol sıçramasını belirgin biçimde azaltabilir.
+\end{fieldbox}
+
+\section{Gözleyici daha da hızlandırılırsa ne olur?}
+
+Aynı servo için gözleyici kutuplarının \(-30\) ve \(-35\) civarına taşındığını düşünelim. Nominal modelde kestirim hatası çok daha hızlı sönebilir. Fakat bunun bedeli daha büyük \(L\) elemanlarıdır. Konum sensöründeki bir sayımlık gürültü özellikle hız kestirimine daha büyük bir düzeltme olarak taşınır.
+
+Kontrolcü hız durumuna \(K_2\approx2.2565\) ağırlık verdiği için, hız kestirimindeki yüksek frekanslı gürültü aktüatör komutuna da geçer. Sonuçta teorik olarak daha hızlı gözleyici, pratikte daha gürültülü akım veya tork komutu üretebilir.
+
+\begin{principlebox}{Gözleyici hızını kontrol komutunda doğrula}
+Gözleyici tuning'i yalnızca \(x-\hat x\) hatasına bakılarak yapılmamalıdır. Kestirim hatasının \(K\) üzerinden kontrol girişine taşınması ve aktüatör spektrumu birlikte incelenmelidir.
+\end{principlebox}
+
+\section{Uygulama mimarisi ve gerçek zaman sırası}
+
+Gömülü bir servo kontrol döngüsünde örnek bir işlem sırası şu şekilde olabilir:
+\begin{enumerate}
+  \item sensör örneklerini zaman damgasıyla al,
+  \item ölçüm geçerliliğini ve hata bayraklarını kontrol et,
+  \item gözleyicinin tahmin/düzeltme adımını çalıştır,
+  \item kestirilen durumları fiziksel sınırlar ve tutarlılık açısından kontrol et,
+  \item durum geri besleme ve referans terimlerinden kontrol komutunu hesapla,
+  \item doygunluk ve güvenlik sınırlayıcılarını uygula,
+  \item PWM veya sürücü komutunu güncelle,
+  \item residual, kestirim, kontrol eforu ve zamanlama telemetrisini kaydet.
+\end{enumerate}
+
+Bu sıralama uygulamaya göre değişebilir; önemli olan yazılım sırasının kullanılan ayrık zaman modelindeki varsayımlarla uyumlu olmasıdır.
+
+\section{Gözleyici tabanlı kontrol için doğrulama matrisi}
+
+Laboratuvara geçmeden önce en az şu senaryolar test edilmelidir:
+\begin{itemize}
+  \item doğru ve yanlış gözleyici başlangıç koşulları,
+  \item sensör gürültüsü ve kuantalama,
+  \item sensör biası ve yavaş sürüklenme,
+  \item parametre sapmaları,
+  \item sabit ve darbeli yük bozucuları,
+  \item örnek atlama veya ölçüm gecikmesi,
+  \item aktüatör doyumu,
+  \item gözleyici ile kontrolcü görevlerinin jitter ve hesap süresi,
+  \item residual'ın arıza veya model uyuşmazlığı altında davranışı.
+\end{itemize}
+
+\begin{warningbox}{Nominal kutuplar tek başına kabul testi değildir}
+Ayrılma ilkesi nominal modelin özdeğer yapısını garanti eder. Ürünün kabulü için gürültü, gecikme, doygunluk ve hata senaryolarında fiziksel performans ayrıca doğrulanmalıdır.
+\end{warningbox}
+
+\section{Bölüm özeti}
+
+Bu bölümde çıkış enjeksiyonlu kestirici tam mertebeli Luenberger gözleyicisi olarak sistematikleştirildi. Kestirim hata dinamiğinin
+\begin{equation}
+  \dot{\widetilde{\vect x}}
+  =(\matr A-\matr L\matr C)\widetilde{\vect x}
+\end{equation}
+şeklinde olduğu ve gözleyici kazancının dual kutup yerleştirme problemiyle hesaplanabileceği gösterildi.
+
+Kontrol edilebilirlik ile gözlenebilirlik arasındaki dualite açıklandı; gözleyici kutuplarının hızlandırılmasının gürültü ve model belirsizliği maliyeti taşıdığı vurgulandı. Ardından
+\begin{equation}
+  \vect u=-\matr K\widehat{\vect x}
+\end{equation}
+yasasıyla gözleyici ve durum geri beslemesi birleştirildi.
+
+\((\vect x,\widetilde{\vect x})\) koordinatlarında birleşik sistemin blok üst üçgensel olduğu ve toplam kutup kümesinin
+\begin{equation}
+  \sigma(\matr A-\matr B\matr K)
+  \cup
+  \sigma(\matr A-\matr L\matr C)
+\end{equation}
+şeklinde ayrıldığı gösterilerek ayrılma ilkesi türetildi.
+
+Servo örneğinde LQR kontrolcü kutupları ile \(-8,-9\) gözleyici kutuplarının birleşik sistemde doğrudan birlikte yer aldığı görüldü. Başlangıç kestirim hatasının kontrol komutuna \(K\widetilde x\) üzerinden taşındığı ve gözleyici tuning'inin yalnızca tahmin hatası değil aktüatör etkisi üzerinden de doğrulanması gerektiği gösterildi.
+
+Bir sonraki bölümde deterministik ``istenen hata kutuplarını seç'' yaklaşımından farklı bir soru sorulacaktır: model bozucuları ve sensör gürültüsü rastlantısal süreçler olarak nasıl temsil edilir? Kovaryans, çapraz kovaryans, beyaz gürültü ve süreç gürültüsü kavramları kurularak Kalman filtresinin matematiksel zemini hazırlanacaktır.
+
+\chapterbibliography
