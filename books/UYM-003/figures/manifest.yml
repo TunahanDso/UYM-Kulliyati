@@ -339,3 +339,9 @@ figures:
     source: chapters/ch28/04-butunlesik-deney.tex
     purpose: "Kuvvet sınırı ve güvenlik"
     status: draft
+
+  - id: fig-ch28-scaled-speed
+    chapter: 28
+    source: chapters/ch28/06-uym002-gercek-olcekli-vaka.tex
+    purpose: "UYM-002 ölçekli servo hız sınırı"
+    status: draft

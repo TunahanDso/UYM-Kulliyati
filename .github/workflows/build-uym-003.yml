@@ -61,9 +61,25 @@ jobs:
           python3 books/UYM-003/simulations/python/ch26_generate_data.py
           python3 books/UYM-003/simulations/python/ch27_generate_data.py
           python3 books/UYM-003/simulations/python/ch28_generate_data.py
+          python3 books/UYM-003/simulations/python/ch28_scaled_servo.py
 
       - name: Build PDF
         run: make BOOK=UYM-003 build
+
+      - name: Check final PDF references and chapter count
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          root = pathlib.Path("books/UYM-003")
+          log = (root/"main.log").read_text(encoding="utf-8", errors="replace")
+          if re.search(r"(There were undefined references|Citation .* undefined|Reference .* undefined|multiply defined labels|Please \(re\)run Biber)", log):
+              raise SystemExit("Unresolved final-pass references or citations")
+          toc = (root/"main.toc").read_text(encoding="utf-8", errors="replace")
+          numbers = re.findall(r"\\contentsline\s*\{chapter\}\s*\{\\numberline\s*\{(\d+)\}", toc)
+          if numbers != [str(i) for i in range(1,29)]:
+              raise SystemExit(f"Unexpected chapter list: {numbers}")
+          print("Final-pass reference gate and 28 chapters passed")
+          PY
 
       - name: Preserve LaTeX diagnostics
         if: failure()

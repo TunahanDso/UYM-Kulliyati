@@ -10,7 +10,7 @@
 - Kısım II — Klasik Kontrol Tasarımı: Bölüm 5–10 tamamlandı.
 - Kısım III — Durum Uzayıyla Modern Kontrol: Bölüm 11–13 tamamlandı.
 - Son tamamlanan bölüm: **Durum Geri Besleme ve Kutup Yerleştirme**.
-- İnceleme aşamasında: Bölüm 14–28. 28/28 bölümün içerik taslağı hazır; bütünleşik vaka ve nihai kitap kabulü sürüyor.
+- İnceleme aşamasında: Bölüm 14–28. 28/28 bölümün içerik taslağı hazır. İlk iki yayımlanmış PDF ile seri kapağı, yayın notu ve gerçek ölçekli final vaka uyumu güncellendi; nihai derleme/görsel kabul bekleniyor.
 
 ## Çalışma ilkesi
 
