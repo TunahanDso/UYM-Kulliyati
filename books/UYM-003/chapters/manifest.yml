@@ -88,7 +88,7 @@ chapters:
   - number: 22
     title: "Artırılmış Durum, Bozucu, Bias ve Doğrusal Olmayan Kestirime Giriş"
     part: 4
-    status: planned
+    status: draft
   - number: 23
     title: "Doygunluk, Anti-Windup ve Aktüatör Kısıtları"
     part: 5

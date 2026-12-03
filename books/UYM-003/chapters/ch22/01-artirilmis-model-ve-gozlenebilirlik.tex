@@ -1,0 +1,57 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item bilinmeyen kuvvet ve sensör biasını fiziksel durumlarla birlikte modelleyebilecek,
+\item artırılmış modelin gözlenebilirliğini ve tanımlanabilirlik sınırlarını sınayabilecek,
+\item sabit bozucu için artırılmış gözleyici tasarlayabilecek,
+\item rastgele yürüyüş ve Gauss--Markov bias modellerini ayırt edebilecek,
+\item EKF ve UKF'nin temel hesap adımlarını ve geçerlilik sınırlarını açıklayabilecek,
+\item ideal model ile gerçek sensör kabulünün farkını sayısal deneyle gösterebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Bilinmeyen etkiyi durum olarak temsil etmek}
+Bölüm~\ref{chap:kalman-tuning-ve-tutarlilik} kovaryans ayarlamasının yapısal model hatasını ortadan kaldırmadığını gösterdi. Sürekli veya yavaş değişen bilinmeyen yük, sürücü ofseti, jiroskop biası veya sıcaklık sürüklenmesi ayrı bir dinamik modele sahip olabilir. Durum vektörünü genişletmek bu etkilerin kestirilmesini mümkün kılabilir; fakat yeni bir durum eklemek yeni bir bilgi kaynağı eklemek değildir.
+
+\begin{definitionbox}{Artırılmış durum}
+Fiziksel durum \(x\), bilinmeyen dinamik büyüklük \(\eta\) olsun:
+\begin{align}
+\dot x&=Ax+Bu+E\eta,\\
+\dot\eta&=F\eta+w_\eta,\\
+y&=Cx+D u+J\eta+v.
+\end{align}
+Artırılmış durum \(x_a=[x^{\trans}\ \eta^{\trans}]^{\trans}\) için nominal model
+\begin{equation}
+A_a=\begin{bmatrix}A&E\\0&F\end{bmatrix},\quad
+B_a=\begin{bmatrix}B\\0\end{bmatrix},\quad H_a=[C\ J].
+\end{equation}
+Gürültü kanalları ve kovaryansları da aynı boyutlara uygun şekilde genişletilir.
+\end{definitionbox}
+
+\section{Sabit, rastgele yürüyüş ve Gauss--Markov modelleri}
+Sabit bilinmeyen büyüklük için \(\dot\eta=0\) veya \(\eta_{k+1}=\eta_k\) seçilir. Başlangıç değeri bilinmiyorsa \(P_{\eta,0}\) sıfır olmak zorunda değildir. Değişen bias için
+\begin{equation}
+d\eta=\sqrt{q_\eta}\,dW
+\end{equation}
+rastgele yürüyüşü, bir aralıkta \(Q_{\eta,d}=q_\eta T\) varyansı üretir. Burada \(W\) standart Wiener süreci, \(q_\eta\) bias karesi/saniye birimli yoğunluktur. Ortalama etrafına dönme özelliği varsa
+\begin{equation}
+d\eta=-\lambda\eta\,dt+\sqrt{q_\eta}\,dW,\quad\lambda>0
+\end{equation}
+modeli kullanılabilir. Tam ayrık geçiş katsayısı \(e^{-\lambda T}\), süreç varyansı \(q_\eta(1-e^{-2\lambda T})/(2\lambda)\) olur. Durağan varyans \(q_\eta/(2\lambda)\)'dır. Biasın fiziksel birimiyle uyumlu zaman sabiti \(1/\lambda\) seçilir; bu parametreler deneysel olarak doğrulanmalıdır.
+
+\section{Gözlenebilirlik: hangi bilinmeyen gerçekten ayrıştırılabilir?}
+Artırılmış \((H_a,A_a)\) çifti için rank veya PBH testi yeniden yapılır. \(\eta\)'nın sıfır özdeğerli sabit durum olması halinde gözlenemeyen mod asimptotik kararlı değildir; yalnız kazanç büyütmek veya \(Q_\eta\)'yı ayarlamak bu sorunu çözmez.
+
+\begin{workedexamplebox}{Konum sensörü biası}
+Kütle--yay--sönüm ekseninde \(A=\left[\begin{smallmatrix}0&1\\-2&-3\end{smallmatrix}\right]\) ve \(y=q+b\) olsun. Yük bilinmiyor varsayılmasın, \(b\) sabittir. \(x_a=[q,v,b]^{\trans}\) için
+\begin{equation}
+A_a=\begin{bmatrix}0&1&0\\-2&-3&0\\0&0&0\end{bmatrix},
+\quad H_a=[1\ 0\ 1],\quad
+\mathcal O_a=\begin{bmatrix}1&0&1\\0&1&0\\-2&-3&0\end{bmatrix}.
+\end{equation}
+Determinant 2'dir; nominal model gözlenebilirdir. Yay kuvveti, mutlak konum için fiziksel bir referans sağlar. Buna karşılık yay içermeyen sabit hızlı kinematik modelde \(q+b\) ölçümü konum ofseti ve biası ayırt edemez. Bilinen bir mutlak referans ölçümü gerekebilir.
+\end{workedexamplebox}
+
+\begin{warningbox}{İki bilinmeyeni tek sensörden her zaman ayıramazsınız}
+Aynı yaylı eksende hem sabit kuvvet \(d\) hem konum biası \(b\) bilinmiyorsa \(x_a=[q,v,d,b]^{\trans}\) için \(A_a z=0,\ H_a z=0\) sağlayan \(z=[1,0,2,-1]^{\trans}\) vardır. Sayısal SI koordinatlarında bir metre konum ofseti, iki newton kuvvet değişimi ve eksi bir metre bias aynı çıkışı verebilir. Bu sıfır mod gözlenemez; rank üçtür. İkinci bağımsız konum referansı, yük ölçümü veya fiziksel olarak doğrulanmış farklı dinamik model gerekir. Gürültü varsayımı bu yapısal belirsizliği tek başına çözmez.
+\end{warningbox}

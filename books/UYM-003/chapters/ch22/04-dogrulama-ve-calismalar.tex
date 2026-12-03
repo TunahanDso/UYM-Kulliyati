@@ -1,0 +1,54 @@
+\section{Sayısal doğrulama: yük telafisi}
+Bölüm 18'deki nominal eksen \(q(0)=1\,\mathrm m,\ v(0)=-0.5\,\mathrm{m/s}\) ile başlatılır. Gözleyicilerin ilk kestirimleri sıfırdır. İkinci saniyede \(1\,\mathrm N\) bilinmeyen yük uygulanır ve sabit kalır. İki durumlu Luenberger gözleyicisi \(L=[10,10]^{\trans}\) ile artırılmış üç durumlu gözleyici karşılaştırılır. Her ikisinde \(K=[2,1]\) kullanılır; yalnız artırılmış kontrolcü yük telafisi yapar. İdeal ölçüm, sınırsız kuvvet ve tam fiziksel parametreler varsayılır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMAmber,thick] table[x=time_s,y=q_base,col sep=comma]{simulations/data/ch22_load.csv};
+\addlegendentry{Standart gözleyici}
+\addplot[UYMGreen,thick] table[x=time_s,y=q_aug,col sep=comma]{simulations/data/ch22_load.csv};
+\addlegendentry{Artırılmış gözleyici}
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit bilinmeyen yükte konum regülasyonu. Artırılmış gözleyici nominal koşullarda kalıcı konum hatasını giderir.}
+\label{fig:ch22-load-position}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Yük (N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,thick,const plot] table[x=time_s,y=d_true,col sep=comma]{simulations/data/ch22_load.csv};
+\addlegendentry{Gerçek yük}
+\addplot[UYMBlue,thick] table[x=time_s,y=d_est,col sep=comma]{simulations/data/ch22_load.csv};
+\addlegendentry{Kestirilen yük}
+\end{axis}
+\end{tikzpicture}
+\caption{Bilinmeyen yük kestirimi. Başlangıç durum hatası, yük kestiriminde geçici sapma üretebilir.}
+\label{fig:ch22-load-estimate}
+\end{figure}
+Betik RK4 ile \(0.001\,\mathrm s\) ve yarım adımda aynı deneyleri yürütür. Analitik hedefler standart gözleyicide \(q_\infty=9/28\,\mathrm m\), artırılmış gözleyicide \(q_\infty=0,\hat d_\infty=1\,\mathrm N,u_\infty=-1\,\mathrm N\)'dur. Gözlenebilirlik rankları, EKF skaler örneği ve UKF momentleri ayrı regresyonlarla kontrol edilir.
+
+\section{Sınırlar ve kabul ölçütleri}
+Gözleyiciye eklenen durum fiziksel bir gerekçeye sahip olmalıdır. Yük kestirimi, yalnızca bilinmeyen eşdeğer kuvveti temsil edebilir; sürtünme, yay katsayısı hatası ve dış kuvvet aynı eşdeğer yükte birleşebilir. Bunların ayrı ayrı tanımlandığı iddia edilmemelidir. Doygunluk, gürültü, bias, ölçüm kaybı, yanlış parametre ve dinamik yük gerçek uygulama kabulünde ayrı ayrı sınanmalıdır.
+
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Artırılmış her durumun fiziksel birimi ve dinamik modeli var mı?
+\item Gözlenebilirlik ve kötü koşulluluk incelendi mi?
+\item Sabit bias ile rastgele yürüyüş ayrıldı mı?
+\item Bozucu telafisi gerçekten aynı aktüatör kanalından mı yapılıyor?
+\item EKF Jacobianları veya UKF momentleri bağımsız örneklerle doğrulandı mı?
+\item Zamanlama, koordinat, doygunluk ve fiziksel güvenlik kabulü ayrı mı?
+\end{enumerate}
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item Artırılmış yük gözleyicisinin kutuplarını \(-4,-5,-6\) yapacak kazancı bulun. (Kontrol sonucu: \(L_a=[12,36,120]^{\trans}\).)
+\item Hem yük hem bias içeren dört durumlu modelde sıfır modun gözlenemediğini PBH ile gösterin.
+\item Kinematik modelde sabit konum biasının hangi ek ölçümle gözlenebilir yapılabileceğini açıklayın.
+\item Gauss--Markov bias modelinde \(\lambda=0.5\,\mathrm{s^{-1}},q_\eta=0.01\,\mathrm{m^2/s},T=0.1\,\mathrm s\) için ayrık katsayı ve varyansı hesaplayın.
+\item EKF mesafe örneğini \(q^-=-3\,\mathrm m\) ile tekrar çözün; iki işaretli çözümü yorumlayın.
+\item Betikte \(\pm 2\,\mathrm N\) kuvvet limiti ve sinüzoidal yük ekleyin. Kestirim ve regülasyon hatasını ayrı raporlayın.
+\end{enumerate}
+\nocite{kalman1960,anderson1979,chen1999,julier2004}
+\chapterbibliography

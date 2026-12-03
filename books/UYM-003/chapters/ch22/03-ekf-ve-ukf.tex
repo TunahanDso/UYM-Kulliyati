@@ -1,0 +1,62 @@
+\section{Doğrusal olmayan kestirim}
+Ayrık model
+\begin{equation}
+x_k=f(x_{k-1},u_{k-1})+w_{k-1},\qquad y_k=h(x_k)+v_k
+\end{equation}
+olsun. \(w,v\) sıfır ortalamalı, bağımsız, eklemeli gürültüler ve kovaryansları \(Q,R\) kabul edilir. Doğrusal olmayan dönüşümde genel olarak \(\mathbb E[f(x)]\neq f(\mathbb E[x])\). Bu nedenle Gaussian bir öncül, dönüşümden sonra Gaussian kalmak zorunda değildir.
+
+\section{Genişletilmiş Kalman filtresi (EKF)}
+Yerel birinci mertebe Taylor açılımı ile:
+\begin{align}
+\hat x_k^-&=f(\hat x_{k-1}^+,u_{k-1}),&
+F_k&=\left.\frac{\partial f}{\partial x}\right|_{\hat x_{k-1}^+,u_{k-1}},\\
+P_k^-&=F_kP_{k-1}^+F_k^{\trans}+Q,&
+H_k&=\left.\frac{\partial h}{\partial x}\right|_{\hat x_k^-}.
+\end{align}
+Ölçüm yeniliği \(\nu=y-h(\hat x^-)\), \(S=HP^-H^{\trans}+R\), \(K=P^-H^{\trans}S^{-1}\) ile güncellenir. Joseph formu yerel doğrusal kovaryans modeli için kullanılabilir. Eklemeli olmayan gürültüde ilgili gürültü Jacobianları da gerekir. EKF küresel optimal değildir; başlangıç hatası, büyük doğrusal olmayanlık ve yanlış Jacobian yakınsamayı bozabilir.
+
+\begin{workedexamplebox}{Doğrusal olmayan mesafe ölçümü}
+Bir eksendeki konum \(q\), bilinen dik uzaklık \(a=4\,\mathrm m\) olan sensör ile \(h(q)=\sqrt{q^2+a^2}\) üzerinden ölçülsün. Ön tahmin \(q^-=3\,\mathrm m\), \(P^-=0.25\,\mathrm{m^2}\), \(R=0.04\,\mathrm{m^2}\), \(y=5.3\,\mathrm m\). Bu çalışma noktasında:
+\begin{align}
+h(3)&=5,\quad H=3/5=0.6,\\
+S&=0.13,\quad K=0.15/0.13=15/13,\\
+q^+&=3+(15/13)0.3\approx3.346154\,\mathrm m,\\
+P^+&=(1-KH)P^-=1/13\,\mathrm{m^2}.
+\end{align}
+\(q\) ve \(-q\) aynı ölçümü ürettiğinden tek mesafe ölçümü işaret belirsizliğini çözmez. \(q^-=0\) noktasında Jacobian sıfırdır; EKF bu ölçümden birinci mertebede konum düzeltmesi üretemez. Bu, sensörün tamamen bilgisiz olduğunu değil, yerel doğrusal yaklaşımın sınırını gösterir.
+\end{workedexamplebox}
+
+\section{Unscented Kalman filtresi (UKF)}
+UKF, ortalama ve kovaryansı temsil eden deterministik sigma noktalarını doğrusal olmayan fonksiyondan geçirir. \(n\) durumlu model, \(\lambda=\alpha^2(n+\kappa)-n\), \(n+\lambda>0\) için:
+\begin{align}
+X_0&=\hat x,\quad X_i=\hat x+[\sqrt{(n+\lambda)P}]_i,\\
+X_{i+n}&=\hat x-[\sqrt{(n+\lambda)P}]_i,\qquad i=1,\ldots,n.
+\end{align}
+Karekök, \(LL^{\trans}=(n+\lambda)P\) sağlayan bir matris; köşeli parantez \(i\)'nci sütundur. Ölçekli dönüşüm ağırlıkları
+\begin{align}
+W_0^{(m)}&=\lambda/(n+\lambda),\\
+W_0^{(c)}&=W_0^{(m)}+1-\alpha^2+\beta,\\
+W_i^{(m)}&=W_i^{(c)}=1/[2(n+\lambda)],\quad i>0
+\end{align}
+olur. \(\alpha,\kappa\) yayılımı, \(\beta\) dağılım bilgisine yönelik ağırlık düzeltmesini belirler. Sigma noktaları \(X_i^-=f(X_i,u)\) ile taşınır:
+\begin{align}
+\hat x^-&=\sum_i W_i^{(m)} X_i^-,\\
+P^-&=\sum_i W_i^{(c)}(X_i^--\hat x^-)(X_i^--\hat x^-)^{\trans}+Q.
+\end{align}
+Eklemeli süreç gürültüsüyle bu tahmin sonrası \((\hat x^-,P^-)\) üzerinden yeni sigma noktaları \(\tilde X_i\) oluşturulur; \(Y_i=h(\tilde X_i)\). Bu adım \(Q\)'nun ölçüm öncesi belirsizliğe yansımasını sağlar.
+\begin{align}
+\bar y&=\sum_i W_i^{(m)}Y_i,\\
+S&=\sum_i W_i^{(c)}(Y_i-\bar y)(Y_i-\bar y)^{\trans}+R,\\
+P_{xy}&=\sum_i W_i^{(c)}(\tilde X_i-\hat x^-)(Y_i-\bar y)^{\trans},\\
+K&=P_{xy}S^{-1},\\
+\hat x^+&=\hat x^-+K(y-\bar y),\qquad P^+=P^--KSK^{\trans}.
+\end{align}
+Bu yöntem Jacobian gerektirmez; ancak hesap maliyeti, sigma ağırlıklarının sayısal etkisi ve kovaryans pozitifliği kontrol edilmelidir. UKF genel doğrusal olmayan problemin kesin Bayes çözümü değildir. Çok modlu işaret belirsizliğinde tek ortalama ve kovaryans yeterli olmayabilir.
+
+\begin{workedexamplebox}{Sigma noktaları doğrusal olmayan ortalamayı nasıl taşır?}
+Bir boyutta \(\mu=1,\ P=0.25,\ h(x)=x^2\), \(\alpha=1,\kappa=0,\beta=2\) için sigma noktaları \(1,1.5,0.5\), ortalama ağırlıkları \(0,1/2,1/2\)'dir. Dönüşüm ortalaması \((2.25+0.25)/2=1.25\) olur. Gaussian değişken için analitik ortalama \(\mu^2+P=1.25\)'tir; EKF'nin \(h(\mu)=1\) yaklaşımı bu eğrilik etkisini kaçırır. Kovaryans ağırlıklarıyla dönüşüm varyansı \(1.125\), çapraz kovaryans \(0.5\) çıkar; bunlar bu özel Gaussian örneğin analitik momentlerine eşittir. Bu tek örnek UKF'nin her fonksiyonda daha iyi olacağını göstermez.
+\end{workedexamplebox}
+
+\begin{fieldbox}{Otonom sistemlerde açı ve koordinat}
+Baş açısı ölçüm yeniliği uygun \(2\pi\) aralığına sarılmalıdır. Euler açıları, kuaterniyonlar ve dünya/gövde koordinatları aynı şekilde toplanıp çıkarılamaz; yönelim için uygun hata koordinatı, normalizasyon ve kovaryans dönüşümü gerekir. EKF veya UKF seçimi öncesinde sensör gözlenebilirliği, zaman senkronizasyonu ve model geçerliliği çözülmelidir.
+\end{fieldbox}

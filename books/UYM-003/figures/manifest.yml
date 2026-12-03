@@ -177,3 +177,21 @@ figures:
     source: chapters/ch21/04-deney-ve-kabul.tex
     purpose: "Ölçüm kesintisi ve kovaryans"
     status: draft
+
+  - id: fig-ch22-augmented-observer
+    chapter: 22
+    source: chapters/ch22/02-bozucu-kestirimi-servo.tex
+    purpose: "Artırılmış gözleyici ve yük telafisi"
+    status: draft
+
+  - id: fig-ch22-load-position
+    chapter: 22
+    source: chapters/ch22/04-dogrulama-ve-calismalar.tex
+    purpose: "Yük altında konum karşılaştırması"
+    status: draft
+
+  - id: fig-ch22-load-estimate
+    chapter: 22
+    source: chapters/ch22/04-dogrulama-ve-calismalar.tex
+    purpose: "Bilinmeyen yük kestirimi"
+    status: draft
