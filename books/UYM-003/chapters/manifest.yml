@@ -80,7 +80,7 @@ chapters:
   - number: 20
     title: "Kalman Filtresi"
     part: 4
-    status: planned
+    status: draft
   - number: 21
     title: "Ayrık Kalman Filtresi, Tuning ve Tutarlılık"
     part: 4

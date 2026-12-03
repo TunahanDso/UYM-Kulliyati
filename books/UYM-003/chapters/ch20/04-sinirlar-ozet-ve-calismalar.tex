@@ -1,0 +1,36 @@
+\section{Optimalite hangi şartlarda geçerlidir?}
+Standart Kalman filtresi doğru doğrusal model ve doğru ikinci momentler altında doğrusal minimum ortalama kare hata kestiricisidir. Ortak Gaussian başlangıç ve gürültüler altında koşullu dağılım da Gaussian kalır. Hata kovaryansı, gerçek hata ile aynı şey değildir; tek bir hareketin hatasının raporlanan standart sapmayı aşması filtre hatasının kanıtı değildir.
+
+Sabit bias, renkli gürültü, zaman damgası hatası veya yanlış fiziksel model altında filtre sistematik olarak yanılabilir. Ölçüm kesildiğinde tahmin adımı sürer; gözlenebilirlik, güvenlik ve belirsizlik sınırları değerlendirilmelidir. Aykırı ölçüm elemesi veya değişken kovaryans kullanımı standart optimalite koşullarını değiştirebilir. Yenilik tabanlı tutarlılık ve tuning Bölüm 21'de ayrıntılı ele alınacaktır.
+
+\begin{fieldbox}{Sensör füzyonunda uygulama disiplini}
+Konum ve hız gibi farklı birimlerdeki durumlar açıkça tanımlanır. Sensör zaman damgaları eşlenir, koordinat dönüşümleri uygulanır, ölçüm kovaryansı ilgili koordinatlara taşınır. Gerçek uygulanan giriş ve sensör geçerliliği kaydedilir. Filtre kendi kovaryansını küçük raporluyor diye fiziksel sistem güvenli kabul edilmez.
+\end{fieldbox}
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Kalman kazancı öncül hata ile ölçüm yeniliği arasındaki çapraz kovaryansı kullanır.
+\item Tahmin modeli ve ölçüm modeli ayrı hata kaynaklarını taşır.
+\item Joseph formu sayısal kovaryans güncellemesinde tercih edilir.
+\item Gaussian varsayımı doğrusal optimaliteyi koşullu ortalama yorumuna genişletir.
+\item Fiziksel model doğruluğu, örnekleme ve bağımsız deneyler kabulün parçasıdır.
+\end{itemize}
+\begin{enumerate}
+\item Başlangıç durumu ve kovaryansı fiziksel bilgiye uygun mu?
+\item \(Q_d,R,H\) boyutları, birimleri ve korelasyon varsayımları doğru mu?
+\item Yenilik kovaryansı pozitif tanımlı ve doğrusal çözüm kararlı mı?
+\item \(P\) simetrisi, pozitifliği ve gerçek hata uyumu sınandı mı?
+\item Eksik ölçüm, bias ve zamanlama hatası için ayrı senaryolar var mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item Skaler örnekte ölçüm varyansını dört katına çıkarın. Kazanç ve güncel varyansı yeniden bulun. (Kontrol sonucu: \(K=0.5,\ P^+=0.005\,\mathrm{m^2}\).)
+\item Joseph formundan optimum kısa formu türetin.
+\item Bölümün ilk servo güncellemesinde hız kazancının birimini açıklayın; çapraz kovaryans sıfır olsaydı sonucu yorumlayın.
+\item Bilinen sabit ölçüm biasının skaler güncellemede beklenen hata üzerindeki etkisini hesaplayın.
+\item Uygulama: sayısal betikte gerçek \(Q_d\) sabitken filtre \(Q_d\)'sini dört kat büyütüp küçültün; gerçek hata ve bildirilen kovaryansı kıyaslayın.
+\item Uygulama: her beş ölçümden dördünü kaldırın. Ölçüm olmayan adımlarda yalnız tahmin çalıştırarak hız ve konum belirsizliğini inceleyin.
+\end{enumerate}
+\nocite{kalman1960,anderson1979,astrom2008}
+\chapterbibliography

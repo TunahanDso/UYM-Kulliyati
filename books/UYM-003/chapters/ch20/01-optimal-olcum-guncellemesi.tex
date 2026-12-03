@@ -1,0 +1,70 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item Kalman filtresini deterministik gözleyiciden ayıran belirsizlik modelini açıklayabilecek,
+\item ölçüm yeniliğinin kovaryansını ve optimal kazancı minimum hata kovaryansından türetebilecek,
+\item Gauss varsayımı altında koşullu ortalama ve kovaryans yorumunu kurabilecek,
+\item Joseph kovaryans güncellemesini ve sayısal kararlılık gerekçesini açıklayabilecek,
+\item sürekli ve ayrık Kalman modellerinin ilişkisini kurabilecek,
+\item konum sensörüyle hız kestirimini analitik ve Monte Carlo deneyleriyle doğrulayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Sabit kazançtan belirsizliğe bağlı kazanca}
+Bölüm~\ref{chap:luenberger-ve-ayrilma} gözleyici kutuplarını tasarımcı seçmişti. Bölüm~\ref{chap:stokastik-sistem-modelleri-ve-kovaryans} model ve sensör hatalarını kovaryanslarla tanımladı. Şimdi bu iki yapıyı birleştireceğiz: ölçümün model tahminine ne kadar etki etmesi gerektiğini, hata kovaryansını küçülten bir optimizasyon belirleyecek \cite{kalman1960,anderson1979}.
+
+\section{Tek ölçüm güncellemesi}
+Ölçüm öncesi kestirim \(\hat x^-\), hata \(e^-=x-\hat x^-\), hata kovaryansı \(P^-=\mathbb E[e^-e^{-\trans}]\) olsun. Hatanın sıfır ortalamalı olduğu kabul edilir. Doğrusal ölçüm \(y=Hx+v\) için \(v\) sıfır ortalamalı, kovaryansı \(R\succ0\) ve öncül hatayla korelasyonsuz olsun. Bilinen doğrudan giriş terimi varsa ölçümden çıkarılır. Durum boyutu \(n\), ölçüm boyutu \(p\), \(H\in\mathbb R^{p\times n}\)'dir.
+
+\begin{definitionbox}{Yenilik ve yenilik kovaryansı}
+\begin{align}
+\nu&=y-H\hat x^-=He^-+v,\\
+S&=\mathbb E[\nu\nu^{\trans}]=HP^-H^{\trans}+R.
+\end{align}
+Yenilik, ölçüm ile modelin öngördüğü ölçüm arasındaki farktır; fiziksel durum hatasıyla aynı büyüklük değildir.
+\end{definitionbox}
+
+Doğrusal güncelleme ailesi
+\begin{equation}
+\hat x^+=\hat x^-+K\nu
+\label{eq:ch20-update}
+\end{equation}
+olarak seçilsin. \(K\in\mathbb R^{n\times p}\) ölçüm yeniliğini durum düzeltmesine dönüştürür. Güncel hata \(e^+=(I-KH)e^- - Kv\) olduğundan:
+\begin{equation}
+P^+(K)=(I-KH)P^-(I-KH)^{\trans}+KRK^{\trans}.
+\label{eq:ch20-joseph}
+\end{equation}
+Bu Joseph formudur. Çapraz terimlerin yokluğu, öncül hata ve ölçüm gürültüsünün korelasyonsuzluğu varsayımına dayanır.
+
+\begin{derivationbox}{Optimal Kalman kazancı}
+Joseph formu açılırsa:
+\begin{equation}
+P^+(K)=P^- - KH P^- - P^- H^{\trans}K^{\trans}+KSK^{\trans}.
+\end{equation}
+\(K_\star=P^-H^{\trans}S^{-1}\) tanımlayıp kare tamamlandığında:
+\begin{align}
+P^+(K)&=P_\star^++(K-K_\star)S(K-K_\star)^{\trans},\\
+P_\star^+&=P^--P^-H^{\trans}S^{-1}HP^-.
+\end{align}
+\(S\succ0\) olduğundan ek terim pozitif yarı tanımlıdır. Optimal kazanç:
+\begin{equation}
+\boxed{K_\star=P^-H^{\trans}(HP^-H^{\trans}+R)^{-1}}
+\label{eq:ch20-gain}
+\end{equation}
+olur. Böylece yalnız iz maliyeti değil, her doğrusal durum yönündeki hata varyansı da bu doğrusal güncelleme ailesinde en küçük değere ulaşır.
+\end{derivationbox}
+
+Ayrıca \(\mathbb E[e^+\nu^{\trans}]=P^-H^{\trans}-KS=0\) elde edilir. Bu ortogonallik, optimal güncellemenin kullanılabilir doğrusal ölçüm bilgisini tükettiğini gösterir. Ortak Gaussian dağılımda koşullu ortalama en küçük ortalama kare hatalı kestirimdir ve yukarıdaki doğrusal güncellemeyle aynıdır. Gaussian olmayan durumda genel doğrusal olmayan MMSE optimalitesi iddia edilmez.
+
+\section{Skaler fiziksel sezgi}
+Aynı konumun model tahmini ve sensör ölçümü bağımsız, yansız, varyansları \(P^-\) ve \(R\) olsun. \(H=1\) için \(K=P^-/(P^-+R)\). Tahmin daha belirsizse kazanç bire, ölçüm daha belirsizse sıfıra yaklaşır. Çok değişkenli durumda kazanç elemanları bu aralıkla sınırlı olmak zorunda değildir; çapraz kovaryans ve birimler önemlidir.
+
+\begin{workedexamplebox}{İki bilgi kaynağını birleştirmek}
+Modelin konum kestirimi \(1.00\,\mathrm m\), standart sapması \(0.10\,\mathrm m\); sensör ölçümü \(1.12\,\mathrm m\), standart sapması \(0.05\,\mathrm m\) olsun.
+\begin{align}
+P^-&=0.01,\quad R=0.0025,\quad K=0.8,\\
+\hat q^+&=1+0.8(1.12-1)=1.096\,\mathrm m,\\
+P^+&=(1-0.8)0.01=0.002\,\mathrm{m^2}.
+\end{align}
+Güncellenen standart sapma yaklaşık \(0.04472\,\mathrm m\)'dir. Bu sonuç bağımsız ve yansız bilgi varsayımı altında geçerlidir.
+\end{workedexamplebox}

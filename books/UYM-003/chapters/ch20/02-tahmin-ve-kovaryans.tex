@@ -1,0 +1,61 @@
+\section{Model tahmini ve ardışık filtre}
+Ayrık sistem
+\begin{align}
+x_{k+1}&=A_dx_k+B_du_k+w_k,\\
+y_k&=H_kx_k+v_k
+\end{align}
+olsun. Süreç gürültüsü doğrudan durum koordinatlarında \(Q_d\) kovaryansına sahiptir; fiziksel giriş kanalı \(G\) varsa bu matris uygun dönüşümle elde edilir. Gürültüler sıfır ortalamalı, zamanlar arasında beyaz, birbirleriyle ve başlangıç hatasıyla korelasyonsuz kabul edilir. Bilinen giriş deterministiktir veya ilgili geçmiş bilgiye göre bilinir.
+\begin{align}
+\hat x_k^-&=A_d\hat x_{k-1}^++B_du_{k-1},\\
+P_k^-&=A_dP_{k-1}^+A_d^{\trans}+Q_d.
+\label{eq:ch20-prediction}
+\end{align}
+Yeni ölçüm geldiğinde:
+\begin{align}
+\nu_k&=y_k-H_k\hat x_k^-,\\
+S_k&=H_kP_k^-H_k^{\trans}+R_k,\\
+K_k&=P_k^-H_k^{\trans}S_k^{-1},\\
+\hat x_k^+&=\hat x_k^-+K_k\nu_k,\\
+P_k^+&=(I-K_kH_k)P_k^-(I-K_kH_k)^{\trans}+K_kR_kK_k^{\trans}.
+\label{eq:ch20-recursion}
+\end{align}
+\(\hat x_k^-\) zaman \(k\)'ye ait ölçüm öncesi, \(\hat x_k^+\) aynı zamana ait ölçüm sonrası kestirimdir. \(K_k\) ölçüm anı düzeltme kazancıdır; Bölüm 18'deki bir sonraki örneğe enjeksiyon kazancıyla zaman indeksleri aynı değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=33mm,minimum height=12mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[blk] (prev) at (0,0) {Önceki sonuç\\$\hat x_{k-1}^+,P_{k-1}^+$};
+\node[blk] (pred) at (4.5,0) {Model tahmini\\$\hat x_k^-,P_k^-$};
+\node[blk] (upd) at (9,0) {Ölçüm düzeltmesi\\$\hat x_k^+,P_k^+$};
+\draw[arr] (prev)--(pred);
+\draw[arr] (pred)--(upd);
+\draw[arr,UYMGreen] (4.5,1.8)--(pred.north) node[midway,right] {$u_{k-1},Q_d$};
+\draw[arr,UYMGreen] (9,1.8)--(upd.north) node[midway,right] {$y_k,R_k$};
+\draw[arr] (upd.south)--(9,-1.2)-|(prev.south) node[pos=.45,below] {sonraki örnek};
+\end{tikzpicture}
+\caption{Ayrık Kalman döngüsünde model tahmini ve ölçüm anı düzeltmesi.}
+\label{fig:ch20-cycle}
+\end{figure}
+
+\section{Kovaryansın sayısal korunması}
+Optimal kazanç kullanıldığında kısa form \(P^+=(I-KH)P^-\) cebirsel olarak Joseph formuna eşittir. Sonlu duyarlıklı hesapta kısa form simetri ve pozitif yarı tanımlılık kaybına daha açık olabilir. Joseph formu iki pozitif yarı tanımlı terimin toplamıdır; yine de kayan nokta hatalarına karşı mutlak garanti değildir.
+Uygulamada \(S^{-1}\) açıkça oluşturulmaz; \(SK^{\trans}=HP^-\) doğrusal sistemi Cholesky gibi uygun ayrışımla çözülür. Küçük simetri hataları \(P\leftarrow(P+P^{\trans})/2\) ile giderilebilir; ciddi negatif özdeğerler model veya algoritma hatası olarak araştırılmalıdır. Kareköklü filtreler ileri sayısal seçeneklerdir.
+
+\section{Sürekli zaman karşılığı: Kalman--Bucy}
+Sürekli beyaz gürültünün noktasal ölçüm olarak yorumlanması doğru değildir. Uygun Wiener süreçleri \(W,V\) ile
+\begin{align}
+dx&=(Ax+Bu)\,dt+G\,dW,\\
+dY&=Hx\,dt+dV
+\end{align}
+yazılsın. Artımların kovaryansları \(Q_c\,dt\) ve \(R_c\,dt\), çapraz kovaryansları sıfırdır. \(R_c\succ0\) varsayımıyla:
+\begin{align}
+d\hat x&=(A\hat x+Bu)\,dt+L(dY-H\hat x\,dt),\\
+L&=PH^{\trans}R_c^{-1},\\
+\dot P&=AP+PA^{\trans}+GQ_cG^{\trans}-PH^{\trans}R_c^{-1}HP.
+\label{eq:ch20-bucy}
+\end{align}
+Bu diferansiyel Riccati denklemidir. Durağan stabilize edici çözüm varsa sabit gözleyici kazancı elde edilir. Ayrık sensör varyansı \(R_k\) ile sürekli ölçüm yoğunluğu \(R_c\) aynı sayı veya aynı birim değildir. Örneklenmiş ölçüm modeli, sensörün ortalama alma ve bant genişliği davranışına göre kurulmalıdır.
+
+\begin{principlebox}{LQR ile Kalman dualitesi}
+LQR, durum ve giriş maliyetleri altında kontrol kazancını; Kalman filtresi, süreç ve ölçüm belirsizlikleri altında kestirim kazancını seçer. Riccati denklemlerinin cebirsel dualitesi vardır, fakat Q ve R'nin fiziksel anlamları farklıdır. LQG tasarımında nominal doğrusal model ve standart varsayımlar altında iki kazanç ayrı tasarlanabilir; gerçek sistemin robustluğu ayrıca değerlendirilir.
+\end{principlebox}

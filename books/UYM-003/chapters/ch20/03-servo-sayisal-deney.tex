@@ -1,0 +1,76 @@
+\section{Çözülmüş örnek: konumdan hız kestirimi}
+Bölüm 19'un sabit hızlı kinematik ekseni kullanılsın:
+\begin{equation}
+A_d=\begin{bmatrix}1&T\\0&1\end{bmatrix},\quad
+H=[1\ 0],\quad Q_d=q_a\begin{bmatrix}T^3/3&T^2/2\\T^2/2&T\end{bmatrix}.
+\end{equation}
+\(T=0.1\,\mathrm s,\ q_a=0.04\,\mathrm{m^2/s^3},\ R=4\,10^{-6}\,\mathrm{m^2}\). İlk durum kesin biliniyor olsun, \(P_0^+=0\), \(\hat x_0^+=0\); bilinen giriş sıfırdır.
+
+\begin{workedexamplebox}{İlk tahmin ve ölçüm}
+\begin{align}
+P_1^-&=\begin{bmatrix}1.333333\,10^{-5}&2\,10^{-4}\\2\,10^{-4}&4\,10^{-3}\end{bmatrix},\\
+S_1&=1.733333\,10^{-5}\,\mathrm{m^2},\\
+K_1&=\begin{bmatrix}10/13\\150/13\end{bmatrix}.
+\end{align}
+İlk kazancın konum bileşeni boyutsuz, hız bileşeni \(\mathrm{s^{-1}}\)'dir. Hızın doğrudan ölçülmemesine rağmen çapraz kovaryans sayesinde konum yeniliği hız kestirimini düzeltir.
+\(y_1=0.01\,\mathrm m\) gerçekleşmesi için \(\hat q_1^+\approx0.007692\,\mathrm m\) ve \(\hat v_1^+\approx0.115385\,\mathrm{m/s}\).
+\begin{equation}
+P_1^+=\begin{bmatrix}
+3.076923\,10^{-6}&4.615385\,10^{-5}\\
+4.615385\,10^{-5}&1.692308\,10^{-3}
+\end{bmatrix}.
+\end{equation}
+Kovaryans elemanlarının birimleri sırasıyla \(\mathrm{m^2}\), \(\mathrm{m^2/s}\) ve \(\mathrm{m^2/s^2}\)'dir.
+\end{workedexamplebox}
+
+\section{Çok sensörlü ölçüm ve farklı zamanlarda güncelleme}
+Birden fazla sensör aynı anda ölçüm veriyorsa ölçüm vektörü ve \(H,R\) uygun bloklarla kurulur. Sensör gürültüleri bağımsız olduğunda eşzamanlı doğrusal ölçümler tek tek güncellenebilir; çapraz korelasyon varsa bağımsız kabul edilerek işlem yapılmamalıdır. Farklı frekanstaki sensörler için her gerçek zaman aralığında model tahmini, mevcut ölçüm geldiğinde ilgili ölçüm güncellemesi uygulanır. Aynı ölçümü iki kez kullanmak yapay olarak belirsizliği küçültür.
+
+\section{Sayısal deney}
+Bilinen başlangıçtan itibaren 5 saniye boyunca 20000 bağımsız Gaussian hareket simüle edilir. Gerçek model ve filtre aynı \(Q_d,R\) kullanır. Kestirim hatası, ölçüm hatası, açık model tahmini ve teorik \(P\) kıyaslanır. Bu sentetik deney model uyumunu sınar; gerçek sensör doğrulaması değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,only marks,mark=*,mark size=1.2pt] table[x=time_s,y=measurement,col sep=comma]{simulations/data/ch20_trace.csv};
+\addlegendentry{Sensör}
+\addplot[UYMBlue,thick] table[x=time_s,y=q_true,col sep=comma]{simulations/data/ch20_trace.csv};
+\addlegendentry{Gerçek durum}
+\addplot[UYMGreen,dashed,thick] table[x=time_s,y=q_est,col sep=comma]{simulations/data/ch20_trace.csv};
+\addlegendentry{Kalman kestirimi}
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit tohumlu bir gerçekleşmede gerçek konum, ölçüm ve Kalman kestirimi.}
+\label{fig:ch20-position}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Hız (m/s)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=time_s,y=v_true,col sep=comma]{simulations/data/ch20_trace.csv};
+\addlegendentry{Gerçek hız}
+\addplot[UYMGreen,dashed,thick] table[x=time_s,y=v_est,col sep=comma]{simulations/data/ch20_trace.csv};
+\addlegendentry{Kestirilen hız}
+\end{axis}
+\end{tikzpicture}
+\caption{Doğrudan hız sensörü bulunmadan konum yenilikleriyle hız kestirimi.}
+\label{fig:ch20-velocity}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum hata RMS (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=time_s,y=sigma_q,col sep=comma]{simulations/data/ch20_statistics.csv};
+\addlegendentry{Teorik}
+\addplot[UYMGreen,only marks,mark=*,mark size=1.3pt] table[x=time_s,y=rmse_q,col sep=comma]{simulations/data/ch20_statistics.csv};
+\addlegendentry{Monte Carlo}
+\addplot[UYMAmber,dashed] coordinates {(0.1,.002)(5,.002)};
+\addlegendentry{Sensör standart sapması}
+\end{axis}
+\end{tikzpicture}
+\caption{Raporlanan konum belirsizliği ile bağımsız deneylerdeki gerçek kestirim hatası karşılaştırması.}
+\label{fig:ch20-consistency}
+\end{figure}

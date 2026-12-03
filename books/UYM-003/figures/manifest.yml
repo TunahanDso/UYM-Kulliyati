@@ -129,3 +129,27 @@ figures:
     source: chapters/ch19/04-kovaryans-yayilimi-servo-ornegi-ve-ozet.tex
     purpose: "Örnekler ve yüzde 95 elipsi"
     status: draft
+
+  - id: fig-ch20-cycle
+    chapter: 20
+    source: chapters/ch20/02-tahmin-ve-kovaryans.tex
+    purpose: "Kalman tahmin ve düzeltme döngüsü"
+    status: draft
+
+  - id: fig-ch20-position
+    chapter: 20
+    source: chapters/ch20/03-servo-sayisal-deney.tex
+    purpose: "Konum ölçümü ve kestirimi"
+    status: draft
+
+  - id: fig-ch20-velocity
+    chapter: 20
+    source: chapters/ch20/03-servo-sayisal-deney.tex
+    purpose: "Hız kestirimi"
+    status: draft
+
+  - id: fig-ch20-consistency
+    chapter: 20
+    source: chapters/ch20/03-servo-sayisal-deney.tex
+    purpose: "Monte Carlo kovaryans karşılaştırması"
+    status: draft
