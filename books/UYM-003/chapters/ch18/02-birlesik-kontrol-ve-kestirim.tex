@@ -1,0 +1,57 @@
+\section{Kestirilen durumla geri besleme}
+Tam durum geri beslemesi yerine
+\begin{equation}
+u=-K\hat x+Nr
+\end{equation}
+kullanılsın. \(N\) nominal referans ölçeği, \(r\) referanstır. \(\hat x=x-e\) yazılarak:
+\begin{align}
+\dot x&=(A-BK)x+BK e+BNr,\\
+\dot e&=(A-LC)e.
+\end{align}
+Nominal birleşik dinamik:
+\begin{equation}
+\frac{d}{dt}\begin{bmatrix}x\\e\end{bmatrix}
+=\underbrace{\begin{bmatrix}A-BK&BK\\0&A-LC\end{bmatrix}}_{A_{\mathrm{bir}}}
+\begin{bmatrix}x\\e\end{bmatrix}
++\begin{bmatrix}BN\\0\end{bmatrix}r.
+\label{eq:ch18-augmented}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=25mm,minimum height=10mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[blk] (k) at (1,1) {$-K\hat x+Nr$};
+\node[blk] (p) at (5,1) {Fiziksel sistem\\$A,B,C,D$};
+\node[blk] (o) at (5,-1.6) {Gözleyici\\$A,B,C,D,L$};
+\draw[arr] (-1,1)--(k.west) node[midway,above] {$r$};
+\draw[arr] (k)--(p) node[midway,above] {$u$};
+\draw[arr] (p.east)--(7.5,1) node[right] {$y$};
+\draw[arr] (7.2,1)|-(o.east) node[pos=.25,right] {$y$};
+\draw[arr,UYMGreen] (3,1)|-(o.west) node[pos=.3,left] {$u$};
+\draw[arr] (o.south)--(5,-2.5)-|(k.south) node[pos=.25,below] {$\hat x$};
+\end{tikzpicture}
+\caption{Ölçüm geri beslemeli birleşik kontrol ve gözleyici mimarisi. Fiziksel sistem ile gözleyici aynı uygulanan giriş bilgisine dayanır.}
+\label{fig:ch18-output-feedback}
+\end{figure}
+
+\section{Ayrılma ilkesinin ispatı}
+Üst üçgensel blok matrisin determinantı:
+\begin{equation}
+\det(sI-A_{\mathrm{bir}})
+=\det(sI-A+BK)\det(sI-A+LC).
+\end{equation}
+Böylece birleşik sistemin kutup çokluğu, kontrolcü ve gözleyici kutuplarının birleşimidir. Nominal doğrusal zamanla değişmeyen modelde iki tasarım ayrı ayrı kararlı ise birleşik sistem asimptotik kararlıdır.
+
+\begin{warningbox}{Ayrılma, performansın bağımsız olması değildir}
+Denklem~\eqref{eq:ch18-augmented} içindeki \(BK e\) terimi başlangıç kestirim hatasının fiziksel harekete geçtiğini gösterir. Kutuplar ayrı seçilebilir, ancak aşım, kontrol eforu, gürültü ve geçici rejim birbirinden bağımsız değildir. Doygunlukta aynı uygulanan giriş gözleyiciye verilse bile doğrusal birleşik kutup ispatı fiziksel kapalı çevrim için doğrudan kullanılamaz.
+\end{warningbox}
+
+Sabit bozucu ve ölçüm hatası altında birleşik modelin ek girişleri üst blokta \(Ed\), alt blokta \(Ed-Lv\) olur. Kararlı bir nominal sistemde bu girdiler sınırlı hata üretebilir fakat sıfır kalıcı hata garanti edilmez. İntegral kontrol ve bozucu kestirimi ayrı tasarım konularıdır.
+
+\section{Ayrık zamanlı gözleyici}
+Örneklenmiş modelde, ölçüm anındaki yeniliği bir adım sonraki tahmine taşıyan gözleyici:
+\begin{equation}
+\hat x_{k+1}=A_d\hat x_k+B_du_k+
+L_d(y_k-C\hat x_k-Du_k)
+\end{equation}
+şeklinde seçilirse \(e_{k+1}=(A_d-L_dC)e_k\) elde edilir. Gözleyici kutupları birim çember içinde olmalıdır. Sürekli \(L\) kazancı doğrudan ayrık denkleme taşınamaz. Önce ölçümü düzeltip sonra tahmin yapan yapı kullanılırsa \(L_d=A_dL_f\) bağıntısı ortaya çıkar; \(L_f\) ölçüm anı düzeltme kazancıdır. Bu zaman indeksleri Kalman filtresinde de kritik olacaktır.

@@ -1,0 +1,63 @@
+\section{Çözülmüş örnek: konum sensörlü servo}
+Önceki bölümlerin normalize edilmiş SI servo modeli:
+\begin{equation}
+A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix},\
+B=\begin{bmatrix}0\\1\end{bmatrix},\
+C=[1\ 0],\quad D=0
+\end{equation}
+olsun. Konum \(q\) metre, hız \(\dot q\) metre/saniye, giriş kuvveti newtondur. Bölüm 16'nın LQR kazancı \(K=[2\ 1]\) kullanılacaktır. Kontrolcü kutupları \(-2,-2\)'dir.
+
+\begin{workedexamplebox}{Adım 1: gözleyici kutuplarını seçmek}
+\(\mathcal O=I_2\) olduğundan gözleyici kutupları keyfî yerleştirilebilir. \(L=[l_1\ l_2]^{\trans}\) için:
+\begin{align}
+A-LC&=\begin{bmatrix}-l_1&1\\-2-l_2&-3\end{bmatrix},\\
+\phi_o(s)&=s^2+(3+l_1)s+3l_1+2+l_2.
+\end{align}
+Hedef kutuplar \(-6,-7\) seçilirse \(\phi_o(s)=s^2+13s+42\).
+\begin{equation}
+l_1=10,\quad l_2=42-30-2=10,\quad
+\boxed{L=[10\ 10]^{\trans}}.
+\end{equation}
+\(l_1\) birimi \(\mathrm{s^{-1}}\), \(l_2\) birimi \(\mathrm{s^{-2}}\)'dir. Dual Ackermann için \(\phi_o(A)=A^2+13A+42I\); \(A^2+3A+2I=0\) olduğundan \(\phi_o(A)=10A+40I\). Son sütun \([10\ 10]^{\trans}\) ile aynı kazanç doğrulanır.
+\end{workedexamplebox}
+
+\begin{workedexamplebox}{Adım 2: birleşik sistem}
+Sıfır referans için:
+\begin{equation}
+A_{\mathrm{bir}}=
+\begin{bmatrix}
+0&1&0&0\\
+-4&-4&2&1\\
+0&0&-10&1\\
+0&0&-12&-3
+\end{bmatrix}.
+\end{equation}
+Karakteristik polinom \((s+2)^2(s+6)(s+7)\)'dir. Başlangıçta \(q=1\,\mathrm m,\ \dot q=-0.5\,\mathrm{m/s}\), gözleyici ise sıfır durumla başlatılırsa tam durum kontrolü ilk anda \(-1.5\,\mathrm N\) isterken gözleyicili kontrol \(0\,\mathrm N\) ister. Ölçülen ilk konumla \(\hat q(0)=1,\ \hat{\dot q}(0)=0\) başlatılırsa ilk komut \(-2\,\mathrm N\) olur. Kutuplar değişmeden geçici cevap değişir.
+\end{workedexamplebox}
+
+\section{İndirgenmiş mertebeli gözleyici}
+Konumun ideal olarak doğrudan ölçüldüğü durumda yalnız hızın dinamiğini kestirmek mümkündür. \(\ell\) birimi \(\mathrm{s^{-1}}\) olan kazanç ile \(z=\dot q-\ell q\) değişkenini tanımlayalım.
+\begin{align}
+\dot z&=-(3+\ell)\dot q-2q+u\\
+&=-(3+\ell)z-[2+(3+\ell)\ell]q+u.
+\end{align}
+Bu denklem ölçüm türevine gerek duymaz. Tek durumlu gözleyici:
+\begin{equation}
+\dot{\hat z}=-(3+\ell)\hat z-[2+(3+\ell)\ell]y+u,\qquad
+\hat{\dot q}=\hat z+\ell y
+\end{equation}
+olarak uygulanır. Nominal temiz ölçümde hız kestirim hatası \(\dot e_v=-(3+\ell)e_v\) yasasına uyar. \(\ell=3\,\mathrm{s^{-1}}\) seçilirse gözleyici kutbu \(-6\)'dır ve \(\dot{\hat z}=-6\hat z-20y+u\) olur.
+
+Başlangıç ölçümü \(y(0)\) ve başlangıç hız kestirimi verilirse \(\hat z(0)=\hat{\dot q}(0)-\ell y(0)\) kullanılmalıdır. İndirgenmiş mertebe işlem yükünü azaltabilir ancak ölçüm gürültüsü \(\ell y\) üzerinden doğrudan hız kestirimine geçer. Gürültülü ölçümde daha düşük mertebenin otomatik olarak daha iyi olduğu söylenemez.
+
+\section{Bilinmeyen yük altında kalıcı hata}
+Tam mertebeli gözleyici için \(d=1\,\mathrm N\) sabit yük, \(v=0\) kabulüyle:
+\begin{equation}
+0=\begin{bmatrix}-10&1\\-12&-3\end{bmatrix}e+
+\begin{bmatrix}0\\1\end{bmatrix}
+\end{equation}
+ve \(e_q=1/42,\ e_v=10/42\) elde edilir. Kontrolcüde de aynı yük etkindir. Sıfır referansta fiziksel denge:
+\begin{equation}
+q_\star=\frac{1+2e_q+e_v}{4}=\frac{9}{28}\,\mathrm m,\qquad \dot q_\star=0.
+\end{equation}
+Kestirim ve regülasyon kararlı olmasına rağmen kalıcı hata vardır. Bu sonuç ayrılma ilkesinin bilinmeyen sabit bozucu reddi sağlamadığını gösterir.

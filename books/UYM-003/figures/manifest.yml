@@ -87,3 +87,27 @@ figures:
     source: chapters/ch17/03-servo-kestirim-deneyi.tex
     purpose: "Hız kestirim hatası"
     status: draft
+
+  - id: fig-ch18-output-feedback
+    chapter: 18
+    source: chapters/ch18/02-birlesik-kontrol-ve-kestirim.tex
+    purpose: "Kontrol ve gözleyici mimarisi"
+    status: draft
+
+  - id: fig-ch18-position
+    chapter: 18
+    source: chapters/ch18/04-dogrulama-ozet-ve-calismalar.tex
+    purpose: "Fiziksel konum karşılaştırması"
+    status: draft
+
+  - id: fig-ch18-effort
+    chapter: 18
+    source: chapters/ch18/04-dogrulama-ozet-ve-calismalar.tex
+    purpose: "Kontrol kuvveti"
+    status: draft
+
+  - id: fig-ch18-load
+    chapter: 18
+    source: chapters/ch18/04-dogrulama-ozet-ve-calismalar.tex
+    purpose: "Bilinmeyen yük altında kestirim"
+    status: draft
