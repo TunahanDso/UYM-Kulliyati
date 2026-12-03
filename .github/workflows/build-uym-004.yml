@@ -23,11 +23,20 @@ jobs:
           /tmp/uym004-ch01
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch04_session.c -o /tmp/uym004-ch04
           /tmp/uym004-ch04
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch07_registers.c -o /tmp/uym004-ch07
+          /tmp/uym004-ch07
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch08_timer.c -o /tmp/uym004-ch08
+          /tmp/uym004-ch08
+      - name: Test Rust register contract
+        run: |
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch07_registers.rs -o /tmp/uym004-rust-ch07
+          /tmp/uym004-rust-ch07
       - name: Generate budget data
         run: |
           python3 books/UYM-004/simulations/python/ch02_budget.py
           python3 books/UYM-004/simulations/python/ch03_selection.py
           python3 books/UYM-004/simulations/python/ch05_boot_policy.py
+          python3 books/UYM-004/simulations/python/ch08_phase.py
       - name: Cross compile Cortex-M4 and verify ELF
         run: |
           if ! command -v clang || ! command -v ld.lld; then

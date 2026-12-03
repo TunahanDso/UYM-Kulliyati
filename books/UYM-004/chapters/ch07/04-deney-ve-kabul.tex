@@ -1,0 +1,37 @@
+\section{Yeniden üretilebilir register deneyleri}
+C kaynak dosyasında alan güncelleme, W1C temizleme, sahte RW ve W1C backend'leri ve testler bulunur. W1C temizleme işlevi okuma yapmadan yalnız maske yazar. İki bitli register için tüm dört başlangıç değeri ve dört temizleme maskesi, 16 senaryoda sınanır. Geçersiz maske hiç yazılmaz. Alan testinde tam 32 bit genişlik, en yüksek bit, aralık dışı değer ve sıfır genişlik ayrı kontrol edilir. RMW kayıp güncellemesi olumsuz örnekte gösterilir. Rust testinde aynı 16 durum ve taşan maske sözleşmesi korunur.
+\lstinputlisting[firstline=1,lastline=47]{code/c/ch07_registers.c}
+\section{Kabul ve sınır}
+\begin{table}[H]
+\centering
+\caption{Register erişimi için kanıt matrisi.}
+\begin{tabularx}{\textwidth}{p{2.7cm}XX}
+\toprule
+Ölçüt & Host kanıtı & Hedef kanıtı\\
+\midrule
+Maske doğruluğu & Alan dışı bitler korunur & Gerçek alan ve reserved bit\\
+W1C & 16 durum, okuma yok & Flag ve olay önceliği\\
+RMW yarış & Kayıp güncelleme örneği & ISR/DMA sahiplik ölçümü\\
+Rust & Güvenli üst API modeli & PAC, unsafe önkoşulları\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Çözümlü sorular}
+\begin{enumerate}
+\item Bit 8--11 için maske 0xF00'dür; değer 10 için yazılacak alan 0xA00'dür.
+\item W1C register 0xB, yalnız bit 1 temizlenecekse 0x2 yazılır; sonuç 0x9.
+\item 32 bit alan için C'de 1u değerini 32 kaydırmak geçersizdir; UINT32\_MAX veya 64 bit ara hesap kullanılır.
+\item Ana görev ve ISR aynı RW register'a yazıyorsa her erişim atomik olsa bile RMW dizisi atomik değildir; tek sahip, uygun kritik bölge veya donanım alias gerekir.
+\end{enumerate}
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Register erişim genişliği, clock, reset ve reserved bit politikası belgelendi mi?
+\item W1C, W0C ve read-clear semantiği doğru ayrıldı mı?
+\item Bütün yazanlar ve ISR/DMA sahipliği belirlendi mi?
+\item Volatile, atomiklik, bariyer ve cache işlemleri karıştırılmadı mı?
+\item Host modelinin fiziksel olarak temsil etmediği davranışlar listelendi mi?
+\end{enumerate}
+\section{Uygulama ve özet}
+Bir register'a read-clear flag ve write-only komut alanı ekleyin. Yanlış backend çağrısını testte reddedin. Gerçek MCU seçilince bu modeli üretici belgeleriyle eşleyin ve fiziksel sürücü bağlamadan gözlem testleri hazırlayın. MMIO erişimi, bit aritmetiğinden daha geniş bir donanım sözleşmesidir; doğru soyutlama bu sözleşmenin yanlış kullanımını daraltır.
+\nocite{yiu2013,armbarrier,rustvolatile}
+\chapterbibliography

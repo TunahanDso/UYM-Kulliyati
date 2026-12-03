@@ -1,0 +1,42 @@
+\begin{chaptergoalbox}
+Register erişimini fiziksel bus işlemi olarak yorumlamak; alan maskesi, erişim genişliği ve register yan etkilerini ayırmak; read-modify-write yarışını göstermek; C ve Rust'ta donanım erişiminin güvenli sınırını tanımlamak; test edilebilir bir sürücü arabirimi kurmak.
+\end{chaptergoalbox}
+\section{Adresin anlamı: bellek ile çevre birimi}
+Bölüm~\ref{chap:linker-runtime}'da adreslenmiş imgeyi ürettik. CPU'nun belirli adreslere erişmesi SRAM hücreleri yerine bus köprüsü üzerinden bir çevre birimi işlemi başlatabilir. Bellek eşlemeli giriş/çıkış (MMIO) erişiminde okuma ve yazma aynı sayısal adres için farklı anlam taşıyabilir. Okuma bir FIFO elemanını tüketebilir; yazma bir transferi başlatabilir. Normal RAM değişkeninin tekrar okunması ile bir durum register'ının tekrar okunması aynı gözlemi garanti etmez.
+
+Bir register sözleşmesi adres, bit genişliği, erişim hizası, reset değeri, erişim yetkisi, reserved bit politikası, saat ve güç koşulu, yan etkiler ve eşzamanlı sahiplik içerir. 32 bit veri yolunun bulunması her register'a her genişlikte erişilebileceğini göstermez. Bus köprüsü dar erişimi reddedebilir veya farklı işleyebilir. Reset ve clock gate durumunda register'ın okunabilirliği yongaya göre değişir. Gerçek hedefte yalnız üretici referans kılavuzu ve errata geçerlidir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=30mm,minimum height=11mm,align=center,font=\small}]
+\node[b] (c) at (0,0) {CPU\\load/store};
+\node[b] (m) at (3.5,0) {Bus\\matrisi};
+\node[b] (r) at (7,1.2) {SRAM};
+\node[b] (p) at (7,-1.2) {MMIO\\register};
+\node[b,draw=UYMAmber] (a) at (10.7,-1.2) {Fiziksel\\çevre birimi};
+\draw[<->,thick] (c)--(m);\draw[<->,thick] (m)--(r);
+\draw[<->,thick] (m)--(p);\draw[<->,thick] (p)--(a);
+\end{tikzpicture}
+\caption{Aynı load/store komut ailesi farklı fiziksel erişim semantiklerine bağlanabilir.}
+\label{fig:ch07-mmio}
+\end{figure}
+
+\section{Volatile neyi garanti eder?}
+C'de volatile nitelikli nesneye erişim, derleyicinin gözlemlenebilir erişimi soyut makine sözleşmesine göre korumasını sağlar; hangi erişimin ne sayıldığı hedef derleyicinin davranışıyla ilişkilidir. Bir MMIO örneğinde işaretçinin işaret ettiği nesne volatile olmalıdır. İşaretçinin kendisinin volatile olması farklıdır. Volatile erişimi atomik işlem, lock, thread senkronizasyonu, cache temizliği veya fiziksel transferin tamamlanması olarak yorumlamak hatalıdır.
+\begin{lstlisting}
+uint32_t read_reg(uintptr_t address)
+{
+    return *(volatile uint32_t *)address;
+}
+void write_reg(uintptr_t address, uint32_t value)
+{
+    *(volatile uint32_t *)address = value;
+}
+\end{lstlisting}
+Bu işlevler yalnız geçerli, hizalı, erişim genişliği uygun ve ilgili yetki/clock koşulları sağlanmış adreslerde çağrılabilir. Host bilgisayarda varsayımsal MCU adresini dereference etmek geçerli test yöntemi değildir. C'de tamsayıdan işaretçiye dönüşüm hedefe bağlıdır. Register haritası ve işaretçi geçerliliği sürücüye ait önkoşullardır.
+
+\section{Bellek sırası ve bariyerler}
+ARM Cortex-M üzerinde DMB bellek erişimlerinin sırasına, DSB önceki ilgili işlemlerin tamamlanmasına, ISB sonraki komutların güncel yürütme bağlamında alınmasına ilişkindir. Bu işlemler birbirinin yerine geçen genel gecikme komutları değildir \cite{armbarrier}. Derleyici bariyeri ile işlemci bariyeri ayrı kavramlardır. DMA ve cache tutarsızlığında yalnız DMB eklemek veri hattını temizlemez. Her bariyerin gerekliliği, kapsamı ve konumu mimari ve çevre birimi sözleşmesinden belirlenir. Örneğin clock enable yazısından sonra çevre birimi erişimi için üretici belirli bir readback veya bekleme şartı koyabilir.
+\begin{warningbox}{Bariyer, çevre biriminin işini bitirdiği anlamına gelmez}
+ADC dönüşümü veya motor sürücüsü duruşu kendi fiziksel zamanına sahiptir. Bir CPU bariyeri, dönüşüm tamamlanma flag'ini veya kalibre fiziksel geri bildirimi ikame etmez.
+\end{warningbox}

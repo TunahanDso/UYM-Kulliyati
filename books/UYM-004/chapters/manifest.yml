@@ -28,11 +28,11 @@ chapters:
   - number: 07
     title: "Register, MMIO ve Donanım Soyutlama"
     part: 2
-    status: planned
+    status: draft
   - number: 08
     title: "Kesme, Timer ve Zaman Tabanı"
     part: 2
-    status: planned
+    status: draft
   - number: 09
     title: "ADC, DAC, PWM ve Enkoder Arabirimleri"
     part: 2

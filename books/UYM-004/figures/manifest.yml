@@ -60,3 +60,27 @@ figures:
     chapter: 6
     source: chapters/ch06/02-linker-ve-yerlesim.tex
     status: draft
+  - id: fig:ch07-mmio
+    chapter: 7
+    source: chapters/ch07/01-adres-ve-register.tex
+    status: draft
+  - id: fig:ch07-w1c
+    chapter: 7
+    source: chapters/ch07/02-bitler-ve-yan-etkiler.tex
+    status: draft
+  - id: fig:ch07-hal
+    chapter: 7
+    source: chapters/ch07/03-sahiplik-ve-soyutlama.tex
+    status: draft
+  - id: fig:ch08-latency
+    chapter: 8
+    source: chapters/ch08/01-kesme-mekanizmasi.tex
+    status: draft
+  - id: fig:ch08-wrap
+    chapter: 8
+    source: chapters/ch08/02-timer-ve-saat.tex
+    status: draft
+  - id: fig:ch08-drift
+    chapter: 8
+    source: chapters/ch08/03-periyodik-yurutme.tex
+    status: draft

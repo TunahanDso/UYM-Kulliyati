@@ -32,7 +32,7 @@ Olumsuz test & Linker taşma reddi & Hedef çalışma zamanı taşması\\
 \item .data 2 KiB ise hem RAM'de 2 KiB hem başlangıç flash imgesinde yaklaşık 2 KiB kullanılır; .bss yalnız RAM'de yer tutar.
 \end{enumerate}
 \section{Uygulama}
-Linker script'te DMA hizasını 64 yapın, ELF denetimini ve map'i karşılaştırın. Flash slotunu küçülterek taşma hatasını üretin. B slotu için ayrı linkleme yapılırken vektör adresini ve .data LMA'yı yeniden doğrulayın. Gerçek kartta yalnız güvenli test düzeneğinde reset handler ve app_main girişlerinin debug gözlemini planlayın.
+Linker script'te DMA hizasını 64 yapın, ELF denetimini ve map'i karşılaştırın. Flash slotunu küçülterek taşma hatasını üretin. B slotu için ayrı linkleme yapılırken vektör adresini ve .data LMA'yı yeniden doğrulayın. Gerçek kartta yalnız güvenli test düzeneğinde reset handler ve \texttt{app\_main} girişlerinin debug gözlemini planlayın.
 \section{Bölüm özeti}
 Derleme ve linkleme fiziksel adres sözleşmesini oluşturur. VMA/LMA ayrımı çalışma zamanı başlangıcını, ASSERT statik sınırları, ELF denetimi gerçek yükleme imgesini doğrular. Gerçek RAM, flash, stack, DMA ve fiziksel davranış hedefte ayrıca sınanır.
 \nocite{gnuld,armstartup,yiu2013}

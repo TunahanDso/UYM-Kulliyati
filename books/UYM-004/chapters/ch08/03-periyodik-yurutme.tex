@@ -1,0 +1,31 @@
+\section{Mutlak faza bağlı periyodik yürütme}
+Bölüm 4'ün 1 kHz tick sözleşmesini gerçekleştirmek için periyot \(P\), bir sonraki planlı serbest bırakma anı \(d\) olsun. Her çalışmanın sonuna \(P\) eklemek (relative delay) yürütme süresi ve jitter'ı faza biriktirir. Mutlak faz yaklaşımında \(d_{k+1}=d_k+P\), yürütme bitişinden bağımsızdır. 32 bit modüler zamanda now--deadline farkı yarım aralık içinde olduğunda due kararı verilebilir. Tam yarım aralık belirsizdir. Bu örnek saat çağrıları arasındaki farkın ve incelenen deadline uzaklığının yarım aralıktan küçük olduğunu varsayar.
+
+Gecikme \(l=(t_{\rm now}-d)\bmod2^{32}\) ise kaç release zamanı geçtiği \(n=\lfloor l/P\rfloor+1\). Bir kez güncel işi yürütüp eski release'leri atlayan politika:
+\[
+d_{\rm next}=(d+nP)\bmod2^{32},\quad
+n_{\rm missed}=n-1.
+\]
+Bu seçim bütün geçmiş kontrol komutlarını peş peşe uygulamaktan kaçınır. Ancak kontrol görevi için missed release'in kabul edilebilir olup olmadığı ayrıca belirlenir. Örnekte miss sayısı raporlanır; gerçek servo için güvenlik denetimi ve eski ölçüm politikası gerekir. Bir görevin release'ini yakalamak deadline'ında tamamlandığını göstermez.
+
+\begin{workedexamplebox}{Birden fazla release kaçırılması}
+1 ms periyot, planlanan release 1000 mikrosaniye, şimdi 3500 mikrosaniye. Gecikme 2500, \(n=3\) (1000, 2000, 3000). Tek çalışma seçilirse iki release kaçırılır ve sonraki zaman 4000 mikrosaniyedir. Şimdi+1000 seçilse 4500 olur ve faz kayar. Son yürütülen ölçüm ve gerçek \(\Delta t\) kontrol çekirdeğine ayrıca bildirilmelidir.
+\end{workedexamplebox}
+
+\section{Sayısal karşılaştırma}
+Sentetik deneyde ilk release 1 ms, periyot 1 ms, her iş maliyeti 80 mikrosaniye ve serbest bırakma gecikmesi döngüsel 0, 20, 40, 60 mikrosaniye olsun. Mutlak fazda 1000. başlangıç, 1000 ms hedefinden 60 mikrosaniye geçtir. Göreli yöntemde her önceki 80 mikrosaniye çalışma ve gecikme sonraki başlangıca eklenir; 1000. başlangıç 1109.92 ms olur. Bu deney gerçek ISR ölçümü değildir; faz hatası birikim mekanizmasını gösterir.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.94\textwidth,height=6cm,xlabel={Release numarası},ylabel={Başlangıç faz hatası (ms)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=k,y=absolute_ms,col sep=comma]{simulations/data/ch08_phase.csv};
+\addlegendentry{Mutlak faz}
+\addplot[UYMAmber,thick] table[x=k,y=relative_ms,col sep=comma]{simulations/data/ch08_phase.csv};
+\addlegendentry{Göreli bekleme}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı iş ve gecikme dizisinde faz hatası birikimi.}
+\label{fig:ch08-drift}
+\end{figure}
+\section{Zaman tabanı ile ölçüm sözleşmesi}
+Periyodik görevin planlanan zamanı, gerçek başlangıcı, bitişi ve sensör capture zamanı ayrı kayıt edilir. Geciken görevin bir sonraki release'i sabit fazda tutması, edinim yaşının küçük kaldığını garanti etmez. Örneğin 20 kHz akım döngüsü bir timer ADC tetikleyicisiyle faz kilitli olabilir; 1 kHz dış döngü her 20 iç örnekten sonra güncellenebilir. Bu oran aynı clock domain ve doğru trigger ilişkisinde geçerlidir; farklı saatler drift yaratabilir. Bölüm 9'da ADC/PWM edinim penceresi, Bölüm 16'da WCET ve jitter daha ayrıntılı incelenecektir.
