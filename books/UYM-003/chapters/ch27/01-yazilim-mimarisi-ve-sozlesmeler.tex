@@ -1,0 +1,49 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item kontrol ve kestirim algoritmalarını donanımdan ayrılmış yürütme çekirdeğine dönüştürebilecek,
+\item zaman damgası, birim, geçerlilik ve uygulanan giriş sözleşmelerini tanımlayabilecek,
+\item SIL, PIL, HIL ve fiziksel sistem testlerinin farklı kanıt değerlerini açıklayabilecek,
+\item hata enjeksiyonu ve güvenli durum makinesi tasarlayabilecek,
+\item örnek bir servo güvenlik politikasını otomatik regresyonlarla sınayabilecek,
+\item gereksinim, test, sonuç ve sürüm arasında izlenebilirlik kurabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Algoritmadan yürütülebilir sisteme}
+Bölüm~\ref{chap:belirsizlik-robustluk-model} modelin geçerlilik alanını ve fiziksel kısıtlarını ayırdı. Bir kontrol algoritması gerçek donanımda ayrıca zaman, sayısal temsil, sensör geçerliliği ve arıza davranışı ile karşılaşır. Matematiksel çekirdek, donanım sürücüsü, görev zamanlayıcısı ve güvenlik politikası aynı sorumluluk değildir.
+
+Örnek modüler mimaride sensör arabirimi veriyi zaman damgası ve geçerlilik bilgisiyle sağlar; kestirici uygulanan giriş ile durumu günceller; kontrolcü istenen komutu hesaplar; sınır yöneticisi fiziksel izinleri uygular; aktüatör arabirimi komutu gönderir ve varsa gerçek uygulama bilgisini döndürür. Güvenlik denetimi geçersiz veya yaşlı ölçüm, deadline kaçırma ve beklenmeyen giriş değerlerini izler. Telemetri denetim görevinden ayrılmış, sınırlandırılmış kuyrukla yürütülür.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=25mm,minimum height=10mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[blk] (s) at (0,0) {Sensör};
+\node[blk] (e) at (3.2,0) {Kestirici};
+\node[blk] (c) at (6.4,0) {Kontrolcü};
+\node[blk] (a) at (9.6,0) {Sınır ve\\aktüatör};
+\node[blk,draw=UYMAmber] (safe) at (6.4,2) {Güvenlik\\denetimi};
+\node[blk] (log) at (6.4,-2) {Telemetri};
+\draw[arr] (s)--(e);
+\draw[arr] (e)--(c);
+\draw[arr] (c)--(a);
+\draw[arr,UYMAmber] (safe)--(a.north);
+\draw[arr,UYMAmber] (s.north)|-(safe.west);
+\draw[arr,UYMGreen] (a.south)--(9.6,-1.1)-|(e.south);
+\draw[arr] (c)--(log);
+\end{tikzpicture}
+\caption{Örnek gömülü kontrol mimarisi. Uygulanan giriş kestiriciye geri taşınır; güvenlik kararı ve telemetri ayrı sorumluluklardır.}
+\label{fig:ch27-architecture}
+\end{figure}
+
+\section{Veri sözleşmesi ve zaman sırası}
+Her ölçüm için fiziksel edinim zamanı, değer, birim, koordinat sistemi, sensör kimliği ve geçerlilik bulunmalıdır. Komut için sıra numarası, istenen değer, sınırlanmış değer, uygulama zamanı ve varsa sürücü geri bildirimi ayrılır. Monoton saat süre ölçümünde, duvar saati ise kayıt eşlemede kullanılır. Bir fiziksel ölçümün zaman damgası gelecekteyse veya son kabul edilenden eskiyse normal yeni ölçüm gibi işlenmez.
+
+Kestirici ile kontrolcünün örnek zamanları açıkça belirlenir. Kontrol çekirdeği için örnek fonksiyon sözleşmesi \( (s_{k+1},u_{c,k})=F(s_k,y_k,u_{a,k-1},T_k)\) olabilir. Durum \(s\), integral ve kestirim belleklerini içerir. Gizli küresel durum yerine açık giriş, durum ve çıkışlar test edilebilirliği artırır. Aynı giriş dizisi ve başlangıçla deterministik tekrar mümkün olmalıdır.
+
+\begin{warningbox}{Yazılım sınırı fiziksel güvenlik donanımı değildir}
+Yazılımın komutu sıfırlaması motorun gerçekten sıfır kuvvet ürettiğini kanıtlamaz. Sürücü arızası, iletişim kaybı, fren, yerçekimi veya depolanmış enerji ayrı risklerdir. Donanımsal acil durdurma, bağımsız watchdog ve güvenli tork kesme gibi önlemler risk analizine göre seçilir; yazılım testinden fiziksel güvenlik sertifikası çıkarılmaz.
+\end{warningbox}
+
+\section{Sayısal ve yürütme sözleşmeleri}
+Geçersiz sayıların (NaN, sonsuzluk), aralık dışı ölçümlerin ve zaman damgalarının kontrolü hesap öncesinde yapılır. Kestirici kovaryansı, integral ve komut değerleri için geçerli sayısal aralıklar tanımlanır. Dinamik bellek tahsisi, kilit beklemesi ve dosya yazımı gerçek zamanlı görevde öngörülemeyen gecikme oluşturabilir. Bölüm 24'ün zamanlama analizi, gerçek hedef işlemci ve görev politikasıyla yeniden yapılmalıdır. Birim testi, yürütme süresi üst sınırı değildir.

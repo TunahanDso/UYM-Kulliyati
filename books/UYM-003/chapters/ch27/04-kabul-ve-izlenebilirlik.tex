@@ -1,0 +1,34 @@
+\section{Gereksinimden kabul kanıtına}
+Bir gereksinim ölçülebilir olmalı, kapsamı ve koşulu belirtilmelidir. Test sonucu yalnız geçti veya kaldı bilgisini değil, kullanılan yazılım commit'ini, model ve parametre sürümünü, test verisini, cihazı, kalibrasyon durumunu, gerçek ölçüm zamanlarını ve sapmaları taşımalıdır. Başarısız test düzeltme sonrası yeniden çalıştırılır; eski başarısız kayıt silinmez. İzlenebilirlik, gereksinimden test ve sonuç dosyasına çift yönlü kurulabilir.
+
+\section{HIL planı: henüz yürütülmemiş kabul}
+Örnek SIL çekirdeği için hedef donanımın seçimi, gerçek I/O protokolü ve saat eşlemesi gerekir. HIL yürütücüsü sabit adımda tesis modelini çalıştırır, sensör sinyali veya paketlerini üretir, komutları gerçek kontrol donanımından alır. Bağlantı ve zamanlama kalibrasyonu, en kötü yük altında deadline, paket kaybı, yeniden başlatma ve bağımsız watchdog sınanır. HIL tesisinin hesaplama süresi de gerçek zaman koşuluna uymalıdır. Gecikmenin hangi cihazdan kaynaklandığı ölçüm zinciriyle ayrıştırılır.
+
+\begin{fieldbox}{Örnek HIL kabul kayıtları}
+HIL-01: zaman damgalı komut ve ölçüm izleri, maksimum ve dağılımsal gecikme; HIL-02: sensör kopması ve donanım watchdog tepkisi; HIL-03: sürücü sınırı ve uygulanan giriş geri bildirimi; HIL-04: güç kesintisi ve kontrollü yeniden başlatma. Bunların her biri için fiziksel risk analizi sonrası eşikler belirlenir. Bu bölümde bu testler planlanmış, yürütülmemiştir.
+\end{fieldbox}
+
+\section{Fiziksel kabul ve değişiklik yönetimi}
+SIL/HIL başarıları, fiziksel servo strok, akım, sıcaklık, duruş mesafesi, titreşim ve sensör kalibrasyonu kabulünün yerine geçmez. Fiziksel test güvenli başlangıç koşulları ve bağımsız durdurma imkânıyla kademeli yapılmalıdır. Test sonrası model hataları ve ölçüm belirsizliği raporlanır. Kontrol kazancı, sensör, sürücü, işlemci veya örnekleme politikası değişirse etkilenen testler yeniden seçilir.
+
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Birim, koordinat, zaman, sıra ve uygulanan giriş sözleşmeleri açık mı?
+\item Kontrol, kestirim, sınır ve güvenlik sorumlulukları ayrıldı mı?
+\item Arıza algılama, kilitleme ve yetkili geri dönüş koşulları belirli mi?
+\item Her testin başlangıç, enjeksiyon ve bağımsız kabul kehaneti var mı?
+\item Yazılım, model, donanım ve ölçüm sürümleri izlenebilir mi?
+\item Gerçek zaman, HIL ve fiziksel emniyet kanıtları ayrı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item Kontrol çekirdeğinin birim ve zaman damgası sözleşmesini bir IMU ve enkoder için genişletin.
+\item SAFE durumundan yeniden başlama için açık yetki, yeni geçerli veri ve başlangıç durumlarını içeren bir durum makinesi tasarlayın.
+\item Betiğe sonsuz hız ve sıra numarası gerilemesi enjekte eden iki senaryo ekleyin.
+\item Ölçüm yaşının sınır eşitliği ile bir mikrosaniye aşımını sınayan regresyonu açıklayın.
+\item Aynı çekirdeği hedef işlemciye taşıyacak PIL ve HIL test planı hazırlayın; sentetik süre ile ölçülen yürütme süresini ayırın.
+\item Yerçekimine karşı çalışan bir eksende sıfır torkun neden güvenli olmayabileceğini ve bağımsız fiziksel emniyet gereksinimini tartışın.
+\end{enumerate}
+\nocite{astrom2008,franklin2015,ogata2010}
+\chapterbibliography

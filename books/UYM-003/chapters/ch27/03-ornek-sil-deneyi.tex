@@ -1,0 +1,73 @@
+\section{Yürütülebilir örnek: servo güvenlik çekirdeği}
+Bölüm 23'ün nominal ekseni \(\ddot q+3\dot q+2q=u_a\) ve integral geri beslemesi kullanılır. Deneyde \(T=0.01\,\mathrm s\), referans \(0.5\,\mathrm m\), kuvvet sınırı \(\pm6\,\mathrm N\), geri hesaplama zaman sabiti \(0.2\,\mathrm s\)'dir. Tam ZOH tesis geçişi Bölüm 23'teki çözümle aynıdır. Sentetik ölçüm vektörü \(q,v\) doğrudan modelden gelir; bu örnek gerçek kestirici testinin yerine geçmez.
+
+Örnek yazılım sözleşmesi: en büyük ölçüm yaşı 30 ms, kontrol hesaplama bütçesi 5 ms, \(|q|\leq3\,\mathrm m,\ |v|\leq10\,\mathrm{m/s}\). Değerler eğitim amaçlı seçilmiştir; fiziksel güvenlik limitleri değildir. Ölçüm sıra numarası her çevrimde artar. Tam sayı zaman damgası mikrosaniye cinsindendir; sınır eşitliği geçerlidir, sınırı bir mikrosaniye aşmak hatadır. SAFE durumunda komut sıfırlanır, integral belleği sıfırlanır ve arıza nedeni korunur.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[state/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=2mm,minimum width=32mm,minimum height=13mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[state] (run) at (0,0) {RUN\\normal kontrol};
+\node[state,draw=UYMRed] (safe) at (7,0) {SAFE\\kilitli sıfır komut};
+\draw[arr,UYMRed] (run)--(safe) node[midway,above] {geçersiz veri / zaman};
+\draw[arr] (run.north) to[out=100,in=80,looseness=3] node[above] {geçerli çevrim} (run.north);
+\draw[arr] (safe.south) to[out=-80,in=-100,looseness=3] node[below] {normal veri dönse de kilitli} (safe.south);
+\end{tikzpicture}
+\caption{Örnek iki modlu kilitli güvenlik politikası. Yeniden başlatma bu çekirdeğin çalışma çevrimi dışında bırakılmıştır.}
+\label{fig:ch27-safe-state}
+\end{figure}
+
+\section{Test matrisi}
+Aşağıdaki deneyler 5 saniye boyunca sentetik tesis ile yürütülür. Arıza, aksi belirtilmedikçe 2. saniyedeki tek örneğe enjekte edilir; yaşlı veri ve deadline durumları gerçek saat ölçümü değil, çekirdeğe verilen sentetik değerlerdir.
+\begin{table}[H]
+\centering
+\caption{Örnek SIL gereksinimleri ve beklenen sonuçlar.}
+\begin{tabularx}{\textwidth}{p{1.5cm}XX}
+\toprule
+Kimlik & Enjeksiyon & Beklenen davranış\\
+\midrule
+SIL-01 & Nominal ölçüm & RUN, son konum hatası 2 mm altında\\
+SIL-02 & Ölçüm kaybı & SAFE, neden MISSING\\
+SIL-03 & 30 ms + 1 us ölçüm yaşı & SAFE, STALE\\
+SIL-04 & Tekrarlanan sıra numarası & SAFE, SEQUENCE\\
+SIL-05 & NaN konum & SAFE, NONFINITE\\
+SIL-06 & 5 ms + 1 us yürütme süresi & SAFE, DEADLINE\\
+SIL-07 & Gelecek zaman damgası & SAFE, FUTURE\\
+SIL-08 & Fiziksel aralık dışı ölçüm & SAFE, RANGE\\
+SIL-09 & 30 ms yaş ve 5 ms süre eşitliği & RUN, sınır kabulü\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Bütün senaryolarda \(|u_a|\leq6\,\mathrm N\) şartı, arıza senaryolarında ilk arıza örneğinden itibaren \(u_a=0\) ve sonraki geçerli verilerde kilidin korunması otomatik sınanır. Çekirdeğin sıfır komut verdiği ile tesisin sıfır konuma anında geldiği aynı şey değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=time_s,y=q_nominal,col sep=comma]{simulations/data/ch27_sil.csv};
+\addlegendentry{Nominal}
+\addplot[UYMAmber,thick] table[x=time_s,y=q_fault,col sep=comma]{simulations/data/ch27_sil.csv};
+\addlegendentry{Ölçüm kaybı}
+\addplot[UYMGray,dashed] coordinates {(0,.5)(5,.5)};
+\addlegendentry{Referans}
+\end{axis}
+\end{tikzpicture}
+\caption{Nominal izleme ve 2. saniyede SAFE durumuna geçen sönümlü eğitim ekseni.}
+\label{fig:ch27-position}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Uygulanan kuvvet (N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick,const plot] table[x=time_s,y=u_nominal,col sep=comma]{simulations/data/ch27_sil.csv};
+\addlegendentry{Nominal}
+\addplot[UYMRed,thick,const plot] table[x=time_s,y=u_fault,col sep=comma]{simulations/data/ch27_sil.csv};
+\addlegendentry{Ölçüm kaybı}
+\end{axis}
+\end{tikzpicture}
+\caption{Arıza algılama örneğinde komutun sıfırlanması ve kilitli güvenli politika.}
+\label{fig:ch27-force}
+\end{figure}
+
+\section{Örnek çekirdek ve regresyon}
+Kaynak betik \texttt{ch27\_generate\_data.py}, donanımdan ayrılmış örnek denetim çekirdeği ile sentetik tesis yürütücüsünü içerir. Dokuz senaryonun sonuçları bir CSV kabul kaydına yazılır; başarısız bir assert işlem çıkışını başarısız yapar. Bu SIL-benzeri eğitim çekirdeği nihai üretim firmware'i değildir. Hedef platformun gerçek kodunun aynı test arabirimine bağlanması gerekir.

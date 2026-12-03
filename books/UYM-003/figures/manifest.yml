@@ -285,3 +285,27 @@ figures:
     source: chapters/ch26/03-servo-parametre-deneyi.tex
     purpose: "Nominal ve uç örnek konum cevabı"
     status: draft
+
+  - id: fig-ch27-architecture
+    chapter: 27
+    source: chapters/ch27/01-yazilim-mimarisi-ve-sozlesmeler.tex
+    purpose: "Modüler kontrol mimarisi"
+    status: draft
+
+  - id: fig-ch27-safe-state
+    chapter: 27
+    source: chapters/ch27/03-ornek-sil-deneyi.tex
+    purpose: "Kilitli güvenli mod"
+    status: draft
+
+  - id: fig-ch27-position
+    chapter: 27
+    source: chapters/ch27/03-ornek-sil-deneyi.tex
+    purpose: "Nominal ve hata enjeksiyonlu konum"
+    status: draft
+
+  - id: fig-ch27-force
+    chapter: 27
+    source: chapters/ch27/03-ornek-sil-deneyi.tex
+    purpose: "Arıza anında uygulanan kuvvet"
+    status: draft

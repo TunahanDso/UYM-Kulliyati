@@ -108,7 +108,7 @@ chapters:
   - number: 27
     title: "Gömülü Uygulama, SIL, HIL ve Sistem Kabulü"
     part: 5
-    status: planned
+    status: draft
   - number: 28
     title: "Hassas Elektromekanik Servo Ekseninin Kontrolü ve Durum Kestirimi"
     part: 6
