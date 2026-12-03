@@ -1,0 +1,42 @@
+\section{Q ve R ayarlaması}
+Ölçüm kovaryansı \(R\), sabit veya bağımsız referanslı sensör kayıtlarından; süreç kovaryansı \(Q_d\), fiziksel bozucu kanallarından ve model hatası deneylerinden başlatılır. İdeal beyaz gürültü yoğunluğu örnekleme aralığına göre ayrıklaştırılır. Aynı \(Q_d\)'yi her frekansta kullanmak genel olarak aynı fiziksel belirsizliği temsil etmez.
+
+Daha büyük süreç kovaryansı, tek boyutlu örnekte genellikle ölçüme daha fazla ağırlık verilmesine yol açar. Çok değişkenli sistemde kazanç elemanlarının her biri için basit monotonluk iddiası yapılamaz. \(R\)'nin artırılması da ölçüme duyulan güveni azaltır. Ancak her iki matrisi aynı pozitif katsayıyla ölçeklemek, başlangıç kovaryansı da aynı oranda ölçeklenirse ideal doğrusal filtre kazançlarını değiştirmez; raporlanan kovaryansı değiştirir. Bu nedenle yalnız kestirim grafiğinden mutlak gürültü seviyeleri tanımlanamaz.
+
+\begin{warningbox}{Tuning ile model hatasını gizlemek}
+Bias, gecikme ve yanlış koordinat dönüşümü, daha büyük Q veya R ile ortadan kalkmaz. Tuning veri seti ile bağımsız kabul veri seti ayrılmalıdır. Hedef yalnız düşük RMS hata değil; fiziksel olarak anlamlı belirsizlik, yeterli bant genişliği ve güvenli arıza davranışıdır.
+\end{warningbox}
+
+\section{Normalize yenilik karesi: NIS}
+Ölçüm öncesi yenilik \(\nu_k=y_k-H_k\hat x_k^-\), yenilik kovaryansı \(S_k=H_kP_k^-H_k^{\trans}+R_k\) olsun.
+\begin{equation}
+\epsilon_{\nu,k}=\nu_k^{\trans}S_k^{-1}\nu_k
+\label{eq:ch21-nis}
+\end{equation}
+normalize yenilik karesi (normalized innovation squared, NIS) olarak adlandırılır. Doğru doğrusal Gaussian model ve tam ranklı \(S_k\) altında, ölçüm boyutu \(p\) için \(\epsilon_{\nu,k}\sim\chi_p^2\), beklenen değer \(p\)'dir. Gerçek durumun bilinmesi gerekmez; bu yüzden çevrimiçi tanı için yararlıdır.
+
+\section{Normalize kestirim hatası karesi: NEES}
+Ölçüm sonrası gerçek durum hatası \(e_k=x_k-\hat x_k^+\) ve \(P_k^+\succ0\) için:
+\begin{equation}
+\epsilon_{x,k}=e_k^{\trans}(P_k^+)^{-1}e_k
+\label{eq:ch21-nees}
+\end{equation}
+normalize kestirim hatası karesi (normalized estimation error squared, NEES) olur. Doğru Gaussian modelde \(\epsilon_{x,k}\sim\chi_n^2\), beklenen değer \(n\)'dir. NEES bağımsız gerçek durum bilgisi gerektirir; gerçek referansın belirsizliği ihmal edilemiyorsa hata kovaryansı buna göre kurulmalıdır. Tekil kovaryansta ters yerine uygun alt uzay ve etkin rank kullanılır; körlemesine küçük sayı eklemek kabul testi değildir.
+
+\begin{workedexamplebox}{Ki-kare sınırlarını yorumlamak}
+Tek ölçümlü ve iki durumlu model için yüzde 95 iki taraflı tek örnek aralıkları:
+\begin{align}
+\chi_1^2 &: [0.000982,\ 5.023886],\\
+\chi_2^2 &: [0.050636,\ 7.377759].
+\end{align}
+Bunlar yüzde 2.5 ve yüzde 97.5 kuantilleridir. Doğru modelde bile örneklerin yaklaşık yüzde 5'i dışarıda kalır. Bir tek aşım, modelin kesin hatalı olduğunu göstermez.
+\end{workedexamplebox}
+
+\section{Topluluk ortalamaları ve bağımsızlık}
+Aynı \(k\) zamanında \(M\) bağımsız deney için ANIS ve ANEES, ilgili NIS ve NEES değerlerinin aritmetik ortalamalarıdır. Serbestlik derecesi \(d=p\) veya \(d=n\) ise:
+\begin{equation}
+\frac{\chi^2_{Md,\alpha/2}}{M}\leq\bar\epsilon_k
+\leq\frac{\chi^2_{Md,1-\alpha/2}}{M}.
+\label{eq:ch21-average-bounds}
+\end{equation}
+Bu sınır, bağımsız ve uyumlu deneyler altında anlamlıdır. Aynı yörüngenin art arda NEES değerleri genellikle bağımlıdır; bunları bağımsız deneyler gibi saymak yanlış güven aralığı üretir. Zaman boyunca çoklu sınama da yanlış alarm olasılığını artırır. Aykırı veri seçimi sonrası kalan yenilikler artık kesilmemiş nominal dağılıma sahip değildir. NIS yanında yeniliğin ortalaması ve zamansal otokorelasyonu incelenmelidir.

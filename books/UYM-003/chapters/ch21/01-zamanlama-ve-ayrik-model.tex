@@ -1,0 +1,36 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item ayrık Kalman filtresinde zaman damgaları ve süreç kovaryansını tutarlı yönetebilecek,
+\item model ve sensör kovaryanslarını fiziksel veriden türetip kontrollü biçimde ayarlayabilecek,
+\item NIS ve NEES istatistiklerini hesaplayıp ki-kare sınırlarıyla yorumlayabilecek,
+\item aykırı ölçüm, farklı örnekleme hızları ve ölçüm kesintisi için güvenli davranış geliştirebilecek,
+\item doğruluk ile istatistiksel tutarlılığın farkını Monte Carlo deneyleriyle gösterebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Bir filtre çalışıyor olmakla doğrulanmış olmaz}
+Bölüm~\ref{chap:kalman-filtresi} doğru model ve doğru kovaryans varsayımı altında optimal doğrusal kestirim kazancını türetti. Gerçek uygulamada fiziksel model, zaman damgası, sensör gürültüsü ve başlangıç bilgisi yaklaşık bilinir. Bu nedenle yalnızca düzgün görünen bir kestirim grafiği yeterli kabul değildir. Filtrenin raporladığı belirsizlik, bağımsız hata verisiyle istatistiksel olarak uyuşmalıdır.
+
+\section{Gerçek zaman aralığına göre model tahmini}
+Sürekli model için iki zaman damgası arasındaki fark \(\Delta t=t_k-t_{k-1}\) olsun. Sabit \(A,B,G,Q_c\) varsayımı altında:
+\begin{align}
+A_d(\Delta t)&=e^{A\Delta t},\\
+B_d(\Delta t)&=\int_0^{\Delta t}e^{A\tau}B\,d\tau,\\
+Q_d(\Delta t)&=\int_0^{\Delta t}e^{A\tau}GQ_cG^{\trans}e^{A^{\trans}\tau}\,d\tau.
+\end{align}
+Ölçüm gelmese bile zaman ilerledikçe tahmin yapılır. Ölçümün işlenme zamanı değil, fiziksel ölçüm zamanı esas alınmalıdır. Negatif zaman farkı sırasız paket veya saat eşleme hatası anlamına gelebilir; negatif adımla standart ileri tahmin yapılmaz. Gecikmiş ölçüm için geçmiş tamponu ve yeniden yürütme veya özel gecikmeli ölçüm algoritması gerekir.
+
+\begin{principlebox}{Tahmin fiziksel zamanı izler}
+Birden çok sensör farklı hızlarda çalışıyorsa tek bir zorunlu sensör frekansı tanımlamak gerekmez. Tahmin, gerçek geçen süre boyunca yürütülür; her geçerli ölçüm kendi zamanına, modeline ve kovaryansına göre işlenir. Eşzamanlı ve korelasyonlu sensörler ortak ölçüm kovaryansıyla ele alınır.
+\end{principlebox}
+
+\section{Başlangıç belirsizliği ve birimler}
+\(P_0\), başlangıç durumuna ilişkin bilgi eksikliğini temsil eder. Bilinmeyen bir hız durumuna sıfır varyans vermek, o durumun kesin bilindiği anlamına gelir. Başlangıç kovaryansı sensör doğruluğu, kalibrasyon ve fiziksel çalışma aralığıyla belirlenmelidir. Durum koordinatları \(x=T_z z\) ile değiştirilirse \(P_z=T_z^{-1}P_xT_z^{-\trans}\) ve süreç kovaryansı aynı koordinat dönüşümüne tabi olur; \(H_z=HT_z\). Ölçüm koordinatı değişirse \(R\) da ilgili ölçüm dönüşümüyle taşınır.
+
+\section{Ayrık filtrede durağan kazanç}
+Sabit \(A_d,H,Q_d,R\) altında ve standart algılanabilirlik, stabilize edilebilirlik şartlarında kovaryans yinelemesi stabilize edici sabit çözüme yakınsayabilir. Ölçüm öncesi kovaryans için ayrık Riccati denklemi:
+\begin{equation}
+P^-=A_d\big[P^- -P^-H^{\trans}(HP^-H^{\trans}+R)^{-1}HP^-\big]A_d^{\trans}+Q_d.
+\end{equation}
+Böylece durağan ölçüm kazancı \(K=P^-H^{\trans}S^{-1}\) olur. Tahminden tahmine nominal hata dinamiği \(A_d(I-KH)\)'dir; sabit kazanç kararlılığı özdeğerlerle sınanabilir. Değişen zaman aralığı, eksik ölçüm veya değişken sensör güvenilirliğinde sabit kazanç yaklaşımı yeniden değerlendirilmelidir.

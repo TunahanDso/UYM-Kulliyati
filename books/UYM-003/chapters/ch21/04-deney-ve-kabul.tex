@@ -1,0 +1,85 @@
+\section{Çözülmüş örnek: doğru ve yanlış güven}
+Bölüm 20'nin sabit hızlı modeli korunur: \(T=0.1\,\mathrm s,\ q_a=0.04\,\mathrm{m^2/s^3}\), \(R=4\,10^{-6}\,\mathrm{m^2}\). Gerçek süreç ve sensör aynı kalırken üç filtre denenir:
+\begin{itemize}
+\item doğru model: \(Q_f=Q_d\),
+\item aşırı güvenli model: \(Q_f=0.1Q_d\),
+\item temkinli model: \(Q_f=10Q_d\).
+\end{itemize}
+Tüm filtreler aynı ölçümleri alır ve başlangıç durumu kesin bilinir. Her biri için 10000 bağımsız Gaussian yörüngenin 60 örnek boyunca NIS, NEES ve gerçek RMS konum hatası hesaplanır. Ölçüm kapılama bu deneyde kapalıdır. İkinci deneyde doğru filtre, 2--3 saniye aralığındaki on ölçümü alamaz; bildirilen konum belirsizliği ölçüm dönüşüyle birlikte izlenir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={ANIS},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGreen,thick] table[x=time_s,y=nis_matched,col sep=comma]{simulations/data/ch21_consistency.csv};
+\addlegendentry{Doğru Q}
+\addplot[UYMRed,thick] table[x=time_s,y=nis_low,col sep=comma]{simulations/data/ch21_consistency.csv};
+\addlegendentry{0.1 Q}
+\addplot[UYMAmber,thick] table[x=time_s,y=nis_high,col sep=comma]{simulations/data/ch21_consistency.csv};
+\addlegendentry{10 Q}
+\addplot[UYMGray,dashed] coordinates {(.1,1)(6,1)};
+\addlegendentry{Beklenen değer}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı fiziksel süreçte Q tuning hatasının normalize yenilik istatistiğine etkisi.}
+\label{fig:ch21-anis}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={ANEES},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGreen,thick] table[x=time_s,y=nees_matched,col sep=comma]{simulations/data/ch21_consistency.csv};
+\addlegendentry{Doğru Q}
+\addplot[UYMRed,thick] table[x=time_s,y=nees_low,col sep=comma]{simulations/data/ch21_consistency.csv};
+\addlegendentry{0.1 Q}
+\addplot[UYMAmber,thick] table[x=time_s,y=nees_high,col sep=comma]{simulations/data/ch21_consistency.csv};
+\addlegendentry{10 Q}
+\addplot[UYMGray,dashed] coordinates {(.1,2)(6,2)};
+\addlegendentry{Beklenen değer}
+\end{axis}
+\end{tikzpicture}
+\caption{Gerçek durum bilgisiyle ölçülen kestirim tutarlılığı. Küçük bildirilen kovaryans her zaman küçük gerçek hata değildir.}
+\label{fig:ch21-anees}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum standart sapması (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=time_s,y=sigma_normal,col sep=comma]{simulations/data/ch21_dropout.csv};
+\addlegendentry{Kesintisiz}
+\addplot[UYMAmber,thick] table[x=time_s,y=sigma_dropout,col sep=comma]{simulations/data/ch21_dropout.csv};
+\addlegendentry{Ölçüm kesintisi}
+\end{axis}
+\end{tikzpicture}
+\caption{On örnek boyunca ölçüm alınamadığında konum belirsizliği ve ölçüm döndüğündeki güncelleme.}
+\label{fig:ch21-dropout}
+\end{figure}
+
+\section{Kabul yöntemi ve sınırları}
+Betik sabit tohumla sentetik örnekler üretir, üç filtre için aynı fiziksel yolları kullanır ve Joseph formunu uygular. Birincil istatistiksel regresyon, son örnekte bağımsız deneyler üzerinden önceden belirlenmiş yüzde 99 iki taraflı ANIS ve ANEES sınırlarını kullanır. Ara örneklerin istatistikleri tanı amaçlı çizilir; her adımın aynı güven sınırında olması zorunlu tutulmaz. Ayrıca tek taraflı yüzde 99 kapılama eşiğinin ideal yeniliklerdeki aşım oranı ve kesinti kovaryansının geri kazanımı sınanır. Bu testler gerçek sensör veya HIL kabulünün yerine geçmez.
+
+\begin{workedexamplebox}{NIS hesabı}
+Bir konum ölçümünde \(\nu=0.03\,\mathrm m\), \(S=10^{-4}\,\mathrm{m^2}\) ise NIS 9 olur. Bu değer tek ölçüm için yüzde 99 üst eşiği 6.634897'yi aşar. Sensör arızası ilan etmek yerine ölçüm şüpheli işaretlenir ve zaman damgası, fiziksel sınırlar, önceki yenilikler kontrol edilir.
+\end{workedexamplebox}
+
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Model, koordinatlar ve zaman damgaları tutarlı mı?
+\item Q ve R fiziksel veriye ve gerçek örnekleme aralığına dayanıyor mu?
+\item NIS ve NEES serbestlik dereceleri ve örnek bağımsızlığı doğru mu?
+\item Aykırı veri oranı, yenilik ortalaması ve otokorelasyonu raporlandı mı?
+\item Sensör kaybında belirsizlik sınırı ve güvenli davranış tanımlandı mı?
+\item Bağımsız kabul verisi tuning sırasında kullanılmadı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item İki bağımsız ölçüm için yüzde 99 NIS üst eşiğini bulun. (Kontrol sonucu: 9.21034.)
+\item \(e=[0.02\ 0.1]^{\trans}\), \(P=\operatorname{diag}(0.0004,0.01)\) için NEES hesaplayın. (Kontrol sonucu: 2.)
+\item Başlangıç kovaryansı, Q ve R'nin aynı katsayıyla ölçeklenmesinde kazancın değişmediğini tümevarımla ispatlayın.
+\item Sabit hızlı eksende \(T\) iki katına çıkınca Q elemanlarının çarpanlarını bulun. (Kontrol sonucu: 8, 4, 2.)
+\item Betiğe 20 cm büyüklüğünde sentetik aykırı ölçüm ekleyin; kapılama açık ve kapalı konum tepe hatasını karşılaştırın.
+\item Ölçüm kesintisini 0.5, 1 ve 2 saniye yapın. Belirsizlik sınırı aşım zamanı ile ölçüm sonrası geri kazanımı karşılaştırın.
+\end{enumerate}
+\nocite{kalman1960,anderson1979}
+\chapterbibliography

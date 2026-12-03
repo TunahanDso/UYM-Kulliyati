@@ -84,7 +84,7 @@ chapters:
   - number: 21
     title: "Ayrık Kalman Filtresi, Tuning ve Tutarlılık"
     part: 4
-    status: planned
+    status: draft
   - number: 22
     title: "Artırılmış Durum, Bozucu, Bias ve Doğrusal Olmayan Kestirime Giriş"
     part: 4

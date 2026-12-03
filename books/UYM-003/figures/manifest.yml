@@ -153,3 +153,27 @@ figures:
     source: chapters/ch20/03-servo-sayisal-deney.tex
     purpose: "Monte Carlo kovaryans karşılaştırması"
     status: draft
+
+  - id: fig-ch21-gate
+    chapter: 21
+    source: chapters/ch21/03-eksik-olcum-ve-aykiri-veri.tex
+    purpose: "NIS kapılama akışı"
+    status: draft
+
+  - id: fig-ch21-anis
+    chapter: 21
+    source: chapters/ch21/04-deney-ve-kabul.tex
+    purpose: "ANIS tuning karşılaştırması"
+    status: draft
+
+  - id: fig-ch21-anees
+    chapter: 21
+    source: chapters/ch21/04-deney-ve-kabul.tex
+    purpose: "ANEES tuning karşılaştırması"
+    status: draft
+
+  - id: fig-ch21-dropout
+    chapter: 21
+    source: chapters/ch21/04-deney-ve-kabul.tex
+    purpose: "Ölçüm kesintisi ve kovaryans"
+    status: draft
