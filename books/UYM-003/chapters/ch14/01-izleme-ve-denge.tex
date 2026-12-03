@@ -1,0 +1,70 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item iç kararlılık ile referans izleme arasındaki farkı açıklayabilecek,
+\item denge denklemlerinden nominal referans ölçeklemesini türetebilecek,
+\item doğrudan geçiş terimi ve çok çıkışlı sistemlerde denge erişilebilirliğini sınayabilecek,
+\item sabit bozucu ve model hatası altında kalıcı hatanın kaynağını belirleyebilecek,
+\item integral durumunu modele ekleyip artırılmış sistemin kutuplarını tasarlayabilecek,
+\item aktüatör sınırları, ölçüm ofseti ve gerçek zamanlı uygulama açısından tasarımı doğrulayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kararlı olmak, hedefi izlemek değildir}
+Bölüm~\ref{chap:durum-geri-besleme-ve-kutup-yerlestirme} durum geri beslemesiyle iç dinamikleri şekillendirdi. Bir konum servosunun durmasını sağlamak ile yük altında istenen konumda durmasını sağlamak farklı mühendislik problemleridir. Birincisi doğal hareketin sönmesini, ikincisi uygun bir denge noktasının kurulmasını gerektirir. Örneğin düşey eksende yerçekimine karşı motor akımı sıfır olamaz; hız sıfır olsa bile kuvvet üretilmelidir.
+
+\begin{definitionbox}{İzleme hatası}
+Referans \(\vect r\) ile ölçülen çıkış \(\vect y\) arasındaki fark \(\vect e=\vect r-\vect y\) olarak tanımlanır. Sabit referans için asimptotik izleme, \(\lim_{t\to\infty}\vect e(t)=0\) şartıdır. Bu şart tek başına geçici rejimin kabul edilebilir olduğunu göstermez.
+\end{definitionbox}
+
+\section{Denge denklemleri ve nominal ön filtre}
+Sürekli zamanlı doğrusal, zamanla değişmeyen model:
+\begin{align}
+\dot{\vect x}&=\matr A\vect x+\matr B\vect u+\matr E\vect d,\\
+\vect y&=\matr C\vect x+\matr D\vect u
+\end{align}
+olsun. \(\vect x\in\mathbb R^n\) durum, \(\vect u\in\mathbb R^m\) giriş, \(\vect y,\vect r\in\mathbb R^p\) çıkış ve referans, \(\vect d\) dış bozucudur. \(\matr E\) bozucunun durum türevine etkisini gösterir. Önce \(\vect d=0\), tam durum bilgisi ve kısıtsız aktüatör varsayalım. Sabit referansa karşı
+\(\vect x_\star=\matr X\vect r,\ \vect u_\star=\matr U\vect r\)
+denge haritalarını ararsak:
+\begin{equation}
+\begin{bmatrix}\matr A&\matr B\\\matr C&\matr D\end{bmatrix}
+\begin{bmatrix}\matr X\\\matr U\end{bmatrix}
+=\begin{bmatrix}0\\\matr I_p\end{bmatrix}.
+\label{eq:ch14-regulator-equations}
+\end{equation}
+Her referans yönü için bu sistem tutarlı olmalıdır. Kare ve terslenebilir olması yeterlidir, zorunlu değildir; fazla aktüatörlü sistemlerde çözüm birden fazla olabilir. Sayısal uygulamada açık ters yerine doğrusal denklem çözümü tercih edilir.
+
+\begin{equation}
+\vect u=\vect u_\star-\matr K(\vect x-\vect x_\star)
+=-\matr K\vect x+\matr N\vect r,\qquad
+\matr N=\matr U+\matr K\matr X.
+\label{eq:ch14-prefilter}
+\end{equation}
+\(\matr A-\matr B\matr K\) Hurwitz ise nominal dengeye yakınsama gerçekleşir. Ön filtre (reference prefilter) kutupları değiştirmez; referansın girişe hangi ölçekle taşındığını belirler.
+
+\subsection{Tek girişli, tek çıkışlı özel durum}
+\(\matr D=0\) için sabit referansta:
+\begin{align}
+\vect x_\star&=-(\matr A-\matr B\matr K)^{-1}\matr B n_r r,\\
+y_\star&=-\matr C(\matr A-\matr B\matr K)^{-1}\matr B n_r r.
+\end{align}
+Buradan:
+\begin{equation}
+n_r=-\frac{1}{\matr C(\matr A-\matr B\matr K)^{-1}\matr B}.
+\label{eq:ch14-nbar}
+\end{equation}
+Payda sıfırsa sonlu sabit ölçekle birim izleme kurulamaz. \(\matr D\neq0\) durumunda kapalı çevrimin doğru DC haritası
+\(\matr G_0=\matr D-(\matr C-\matr D\matr K)(\matr A-\matr B\matr K)^{-1}\matr B\)
+olur; \(\matr G_0\matr N=\matr I_p\) çözülmelidir.
+
+\section{Model hatası ve sabit bozucunun kalıcı etkisi}
+\(\matr D=0\) ve nominal \(\matr N\) için:
+\begin{equation}
+\vect e_\star=\matr C(\matr A-\matr B\matr K)^{-1}\matr E\vect d.
+\label{eq:ch14-disturbance-error}
+\end{equation}
+Bu ifade kapalı çevrim kararlı olsa bile kalıcı hatanın sıfır olmayabileceğini gösterir. Modelin gerçek rijitliği değişirse nominal DC ölçek de değişir. Referans ön filtresi bilinmeyen yükü ölçmez ve hatayı geçmişten öğrenmez.
+
+\begin{intuitionbox}{Dengeyi hatırlayan kontrolcü}
+Bir sabit yük nedeniyle eksen hedefin altında kalırsa hata sürekli pozitiftir. Hatanın zaman boyunca birikimi, yükü dengeleyen ek kuvvetin oluşmasını sağlar. İzleyen bölümde bu bellek yeni bir durum olarak modele katılacaktır.
+\end{intuitionbox}

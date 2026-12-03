@@ -5,3 +5,19 @@ figures:
     source: figures/tikz/fig-ch01-closed-loop-map.tex
     purpose: "Kontrol probleminin referans, karar, enerji ve ölçüm kanallarını göstermek"
     status: draft
+
+  - id: fig-ch14-integral-architecture
+    chapter: 14
+    source: chapters/ch14/02-integral-ve-artirilmis-model.tex
+    purpose: "İntegral hata ve ön filtre mimarisi"
+    status: draft
+  - id: fig-ch14-tracking
+    chapter: 14
+    source: chapters/ch14/03-servo-tasarimi-ve-dogrulama.tex
+    purpose: "Sabit yük altında konum izleme"
+    status: draft
+  - id: fig-ch14-effort
+    chapter: 14
+    source: chapters/ch14/03-servo-tasarimi-ve-dogrulama.tex
+    purpose: "İdeal kontrol kuvveti karşılaştırması"
+    status: draft

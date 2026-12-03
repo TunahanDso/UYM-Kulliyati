@@ -1,0 +1,70 @@
+\section{İntegral durum ve iç model ilkesi}
+Sabit referans ve sabit bozucu için hata integrali
+\begin{equation}
+\vect z(t)=\vect z(0)+\int_0^t(\vect r(\tau)-\vect y(\tau))\,d\tau,\qquad
+\dot{\vect z}=\vect r-\vect y
+\end{equation}
+olarak tanımlansın. Konum metre ise \(z\) metre-saniye birimindedir. Kontrol yasası:
+\begin{equation}
+\vect u=-\matr K_x\vect x+\matr K_i\vect z+\matr N\vect r.
+\label{eq:ch14-integral-law}
+\end{equation}
+Burada pozitif integral işareti, \(e=r-y\) kabulüne bağlıdır. İntegratör sabit sinyalin dinamik modelini içerir; iç model ilkesi, uygun kararlı yapı altında sabit sinyalin asimptotik reddi veya izlenmesini açıklar. Rampanın sıfır hatayla izlenmesi için tek integratör genel olarak yeterli değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum height=9mm,minimum width=22mm,align=center,font=\small},
+arr/.style={-{Latex[length=2mm]},line width=.8pt},
+sum/.style={draw,circle,inner sep=2pt}]
+\node[sum] (e) at (0,0) {$\Sigma$};
+\node[blk] (i) at (2,0) {$1/s$};
+\node[blk] (ki) at (4,0) {$\matr K_i$};
+\node[sum] (u) at (6,0) {$\Sigma$};
+\node[blk] (p) at (8,0) {Sistem};
+\node[blk] (n) at (3,1.5) {$\matr N$};
+\node[blk] (k) at (6,-1.5) {$\matr K_x$};
+\draw[arr] (-1.5,0)--(e) node[midway,above] {$r$};
+\draw[arr] (e)--(i) node[midway,above] {$e$};
+\draw[arr] (i)--(ki) node[midway,above] {$z$};
+\draw[arr] (ki)--(u);
+\draw[arr] (u)--(p) node[midway,above] {$u$};
+\draw[arr] (p.east)--(9.5,0) node[right] {$y$};
+\draw[arr] (9.2,0)--(9.2,-2.6)-|(e.south) node[pos=.95,left] {$-$};
+\draw[arr] (-1,0)|-(n.west);
+\draw[arr] (n.east)-|(u.north) node[pos=.9,right] {$+$};
+\draw[arr] (p.south)|-(k.east) node[pos=.35,right] {$x$};
+\draw[arr] (k.west)--(5,-1.5)|-(u.south) node[pos=.85,below] {$-$};
+\end{tikzpicture}
+\caption{Referans ön filtresi ve integral hata durumunun tam durum geri beslemesiyle birlikte kullanılması. Durum kanalı ile ölçülen çıkış kanalı farklı görevler üstlenir.}
+\label{fig:ch14-integral-architecture}
+\end{figure}
+
+\section{Artırılmış sistemin türetilmesi}
+\(\vect x_a=[\vect x^{\trans}\ \vect z^{\trans}]^{\trans}\) seçilirse:
+\begin{align}
+\dot{\vect x}_a&=\matr A_a\vect x_a+\matr B_a\vect u+
+\begin{bmatrix}0\\\matr I_p\end{bmatrix}\vect r+
+\begin{bmatrix}\matr E\\0\end{bmatrix}\vect d,\\
+\matr A_a&=\begin{bmatrix}\matr A&0\\-\matr C&0\end{bmatrix},\quad
+\matr B_a=\begin{bmatrix}\matr B\\-\matr D\end{bmatrix},\\
+\matr K_a&=\begin{bmatrix}\matr K_x&-\matr K_i\end{bmatrix},\quad
+\matr A_{a,cl}=\matr A_a-\matr B_a\matr K_a.
+\label{eq:ch14-augmented}
+\end{align}
+Artırılmış boyut \(n+p\)'dir. \(\matr A_{a,cl}\) Hurwitz ise sabit ve sonlu dış girdiler altında dengeye yakınsanır. Denge koşulu \(\dot{\vect z}=0\) doğrudan \(\vect y_\star=\vect r\) sonucunu verir. Bu sonuç model değişimi sonrası da kararlılık ve gerçekleştirilebilirlik korunduğu sürece geçerlidir.
+
+\subsection{Yapısal koşullar}
+PBH sınamasıyla sıfır dışındaki modlarda orijinal \((\matr A,\matr B)\) çiftinin kontrol edilebilirliği yeterlidir. Sıfırda ayrıca:
+\begin{equation}
+\operatorname{rank}\begin{bmatrix}\matr A&\matr B\\\matr C&\matr D\end{bmatrix}=n+p
+\label{eq:ch14-zero-rank}
+\end{equation}
+gereklidir. İşaretleri ters çevrilen satırlar ve sütunlar rankı değiştirmez. Bu koşul bağımsız bütün çıkışların DC'de kontrol edilebilmesiyle ilişkilidir; \(p>m\) ise tam satır rankı mümkün değildir. Kontrol edilebilirlik, keyfî kutup yerleştirme için yeterlidir; yalnız kararlılık hedefinde stabilize edilebilirlik yeterli olabilir.
+
+\begin{warningbox}{Her çıkışa körlemesine integral eklenmez}
+Sıfır frekansta kontrol edilemeyen bir çıkış yönüne integral eklemek, kontrol edilemeyen sıfır özdeğeri oluşturabilir. Çıkış seçimi, denge erişilebilirliği ve PBH kontrolü kazanç hesabından önce yapılmalıdır.
+\end{warningbox}
+
+\section{Ön filtre ile integral etkinin birlikte kullanımı}
+Denge haritası \(\matr N\), integral durumunun başlangıçta taşımak zorunda olduğu nominal yükü azaltabilir; ancak bu zorunlu değildir. İntegral kazancı, durum kazançları ve ön filtre birlikte değerlendirilmelidir. \(\matr N\) giriş sıçramasını ve referans sıfırlarını değiştirir; sabitken artırılmış iç dinamiklerin özdeğerlerini değiştirmez. Bilinmeyen yükün kalan kısmı integral durumunda saklanır. Çok hızlı integral kutbu daha yüksek kontrol eforu, aşım ve modellenmemiş dinamiklere duyarlılık yaratabilir.

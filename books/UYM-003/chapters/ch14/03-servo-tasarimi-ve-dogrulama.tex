@@ -1,0 +1,97 @@
+\section{Çözülmüş örnek: yük altında konum servosu}
+Bölüm 13'teki normalize edilmiş ekseni, SI birimleriyle \(m=1\,\mathrm{kg}\), \(b=3\,\mathrm{N\,s/m}\), \(k=2\,\mathrm{N/m}\) olarak yorumlayalım:
+\begin{equation}
+\ddot q+3\dot q+2q=u+d,\quad y=q,\quad
+\matr A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix},\
+\matr B=\matr E=\begin{bmatrix}0\\1\end{bmatrix},\
+\matr C=\begin{bmatrix}1&0\end{bmatrix}.
+\end{equation}
+Sayısal katsayılar SI birimlerindeki sayısal değerlerdir. \(u,d\) newton, \(q\) metre, \(\dot q\) metre/saniyedir. İlk tasarımın \(K=[30\;5]\), \(n_r=32\) olduğu hatırlansın.
+
+\begin{workedexamplebox}{Adım 1: ön filtreli tasarımın yük hatası}
+Sabit \(r=1\,\mathrm{m}\), \(d=-4\,\mathrm{N}\) için:
+\begin{align}
+32q_\star&=32r+d,\\
+q_\star&=0.875\,\mathrm{m},\\
+e_\star&=0.125\,\mathrm{m}.
+\end{align}
+Motor komutu \(u_\star=32-30(0.875)=5.75\,\mathrm{N}\) olur. Kuvvet dengesi \(2(0.875)=5.75-4\) ile doğrulanır. Kutuplar \(-4\pm j4\) değişmemiştir; hata kararsızlık değildir.
+\end{workedexamplebox}
+
+\begin{workedexamplebox}{Adım 2: integral durumlu tasarım}
+\(z=\int(r-q)\,dt\) ve \(u=-k_q q-k_v\dot q+k_i z+n_r r\) seçilsin.
+\begin{equation}
+\matr A_{a,cl}=\begin{bmatrix}
+0&1&0\\
+-(2+k_q)&-(3+k_v)&k_i\\
+-1&0&0
+\end{bmatrix}.
+\end{equation}
+Artırılmış açık çevrimin kontrol edilebilirlik matrisi:
+\begin{equation}
+\begin{bmatrix}0&1&-3\\1&-3&7\\0&0&-1\end{bmatrix},
+\qquad \det=1.
+\end{equation}
+Sıfır frekans koşulundaki matrisin determinantı da \(1\)'dir.
+Hedef kutuplar \(-2,-4\pm j4\) olsun:
+\begin{align}
+\phi_d(s)&=(s+2)(s^2+8s+32)\\
+&=s^3+10s^2+48s+64.
+\end{align}
+Artırılmış karakteristik polinom
+\(s^3+(3+k_v)s^2+(2+k_q)s+k_i\)
+ile eşlendiğinde:
+\begin{equation}
+\boxed{k_q=46,\quad k_v=7,\quad k_i=64}.
+\end{equation}
+Nominal ön filtre \(n_r=2+46=48\) seçilebilir. Bu durumda \(z_\star=-d/64=0.0625\,\mathrm{m\,s}\) ve \(q_\star=1\,\mathrm{m}\) olur. Gerçek kuvvet dengesi \(u_\star=6\,\mathrm{N}\), \(u_\star+d=2\,\mathrm{N}\) sonucunu verir.
+\end{workedexamplebox}
+
+\begin{dimensionbox}{Kazançların birimleri}
+\(k_q,n_r\): \(\si{\newton\per\meter}\);
+\(k_v\): \(\si{\newton\second\per\meter}\);
+\(k_i\): \(\si{\newton\per\meter\per\second}\).
+\(k_i z\) terimi newton biriminde kuvvettir. Örnek kutupların birimi \(\si{\per\second}\)'dir.
+\end{dimensionbox}
+
+\section{Simülasyon: aynı referans, aynı yük}
+İlk durumlar sıfır, referans \(1\,\mathrm{m}\), bozucu \(t=2\,\mathrm{s}\)'den itibaren \(-4\,\mathrm{N}\) olsun. Üç tasarım karşılaştırılır: Bölüm 13 ön filtresi, integral geri besleme ve nominal ön filtreli integral geri besleme. Betik klasik dördüncü mertebe Runge--Kutta ile \(0.001\,\mathrm{s}\) adım kullanır; yük geçişi örnek sınırında uygulanır. İnce adımla tekrar, son denge ve kutup polinomu otomatik kontrol edilir. Bunlar ideal model deneyleridir; fiziksel kart veya servo ölçümü değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize,at={(.98,.03)},anchor=south east},xmin=0,xmax=12]
+\addplot[UYMGray,dashed] coordinates {(0,1)(12,1)};
+\addlegendentry{Referans}
+\addplot[UYMBlue,thick] table[x=time_s,y=q_pref,col sep=comma]{simulations/data/ch14_tracking.csv};
+\addlegendentry{Ön filtre}
+\addplot[UYMGreen,thick] table[x=time_s,y=q_int,col sep=comma]{simulations/data/ch14_tracking.csv};
+\addlegendentry{İntegral}
+\addplot[UYMAmber,thick,densely dashed] table[x=time_s,y=q_both,col sep=comma]{simulations/data/ch14_tracking.csv};
+\addlegendentry{İntegral ve ön filtre}
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit yük altında konum izleme. Ön filtreli tasarımın kalıcı hatası ile integral içeren tasarımların dengeye dönüşü karşılaştırılır.}
+\label{fig:ch14-tracking}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Kuvvet (N)},grid=major,legend style={font=\scriptsize,at={(.98,.97)},anchor=north east},xmin=0,xmax=12]
+\addplot[UYMBlue,thick] table[x=time_s,y=u_pref,col sep=comma]{simulations/data/ch14_tracking.csv};
+\addlegendentry{Ön filtre}
+\addplot[UYMGreen,thick] table[x=time_s,y=u_int,col sep=comma]{simulations/data/ch14_tracking.csv};
+\addlegendentry{İntegral}
+\addplot[UYMAmber,thick,densely dashed] table[x=time_s,y=u_both,col sep=comma]{simulations/data/ch14_tracking.csv};
+\addlegendentry{İntegral ve ön filtre}
+\addplot[UYMRed,dotted] coordinates {(0,35)(12,35)};
+\addlegendentry{Örnek üst sınır}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı deneyin ideal kontrol kuvvetleri. Ön filtreli integral tasarımının \(48\,\mathrm N\) başlangıç komutu örnek \(35\,\mathrm N\) sınırını aşar; bu eğri doygunluk uygulanmış deney değildir.}
+\label{fig:ch14-effort}
+\end{figure}
+\begin{warningbox}{İdeal izleme fiziksel kabul değildir}
+\(48\,\mathrm{N}\) başlangıç isteği \(35\,\mathrm{N}\) kapasiteli bir aktüatörde gerçekleştirilemez. Ön filtreyi küçültme, referans rampası ve anti-windup seçenekleri yeniden test edilmelidir. Sabit referans için gereken \(6\,\mathrm{N}\) gerçekleştirilebilir olsa da geçici rejim kısıtları ayrıca sağlanmalıdır.
+\end{warningbox}

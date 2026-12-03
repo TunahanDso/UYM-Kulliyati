@@ -1,7 +1,7 @@
 # UYM-003 — Modern Kontrol Sistemleri ve Durum Kestirimi
 
 **Durum:** Aktif geliştirme  
-**İlerleme:** 13 / 28 bölüm tamamlandı  
+**İlerleme:** 13 / 28 bölüm tamamlandı; Bölüm 14 taslak ve doğrulama aşamasında  
 **Hedef:** Klasik ve modern kontrolü, durum geri besleme ve durum kestirimini gerçek mekatronik sistemler üzerinden birleştirmek.
 
 ## Tamamlanan omurga
@@ -10,7 +10,7 @@
 - Kısım II — Klasik Kontrol Tasarımı: Bölüm 5–10 tamamlandı.
 - Kısım III — Durum Uzayıyla Modern Kontrol: Bölüm 11–13 tamamlandı.
 - Son tamamlanan bölüm: **Durum Geri Besleme ve Kutup Yerleştirme**.
-- Sıradaki bölüm: **İzleme, İntegral Etki ve Referans Ön Filtresi**.
+- İnceleme aşamasında: **İzleme, İntegral Etki ve Referans Ön Filtresi** (Bölüm 14).
 
 ## Çalışma ilkesi
 

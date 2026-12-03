@@ -46,9 +46,21 @@ jobs:
           python3 books/UYM-003/simulations/python/ch10_generate_data.py
           python3 books/UYM-003/simulations/python/ch11_generate_data.py
           python3 books/UYM-003/simulations/python/ch13_generate_data.py
+          python3 books/UYM-003/simulations/python/ch14_generate_data.py
 
       - name: Build PDF
         run: make BOOK=UYM-003 build
+
+      - name: Preserve LaTeX diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: UYM-003-build-diagnostics
+          path: |
+            books/UYM-003/*.log
+            books/UYM-003/*.blg
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v7
