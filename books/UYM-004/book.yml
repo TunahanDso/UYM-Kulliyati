@@ -7,6 +7,6 @@ language: tr
 status: active
 edition: draft-0.1
 source_format: latex
-current_part: 1
-current_chapter: 4
+current_part: 2
+current_chapter: 6
 planned_chapters: 30

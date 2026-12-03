@@ -40,3 +40,23 @@ figures:
     chapter: 4
     source: chapters/ch04/03-oturum-ve-durum-makinesi.tex
     status: draft
+  - id: fig:ch05-boot
+    chapter: 5
+    source: chapters/ch05/01-reset-ve-vektor.tex
+    status: draft
+  - id: fig:ch05-init
+    chapter: 5
+    source: chapters/ch05/02-c-calisma-zamani.tex
+    status: draft
+  - id: fig:ch05-gate
+    chapter: 5
+    source: chapters/ch05/03-guvenli-baslangic.tex
+    status: draft
+  - id: fig:ch06-chain
+    chapter: 6
+    source: chapters/ch06/01-derleme-ve-adres.tex
+    status: draft
+  - id: fig:ch06-map
+    chapter: 6
+    source: chapters/ch06/02-linker-ve-yerlesim.tex
+    status: draft

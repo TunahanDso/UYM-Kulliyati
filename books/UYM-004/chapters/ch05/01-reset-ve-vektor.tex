@@ -1,0 +1,46 @@
+\begin{chaptergoalbox}
+Reset kaynaklarını ve boot zincirini ayırmak; Cortex-M4 başlangıç vektörünü ve stack sözleşmesini açıklamak; C çalışma zamanı kurulmadan önce geçerli olan varsayımları belirlemek; hareket izni vermeyen başlangıç politikası tasarlamak; ARM ELF vektör tablosu ve sentetik reset testleriyle kanıt üretmek.
+\end{chaptergoalbox}
+\section{Reset bir yazılım fonksiyonu değildir}
+Bir gömülü kartta güç açılması, brownout, harici reset pini, watchdog veya yazılım reseti farklı donanım kaynaklarından gelebilir. Reset kapsamı parça ve reset domain'ine bağlıdır: CPU, çevre birimleri, RAM, backup domain ve harici sürücü aynı anda veya aynı biçimde sıfırlanmayabilir. Reset nedeni register'ı birden fazla birikmiş flag içerebilir; okuma ve temizleme sırası üretici kılavuzundan alınmalıdır. Güç kesilmesini normal program çıkışı gibi düşünmek yanlış olur: son yazılan veri yarım kalabilir, harici motor sürücüsü önceki komutu tutabilir.
+
+Bir boot zincirinin ilk sorumluluğu hareketi başlatmak değil, güvenilir yürütme koşullarını oluşturmaktır. Reset pin durumları ve güç sürücüsünün inhibit davranışı, işlemci kodundan bağımsız olarak güvenli seçilmelidir. Örneğin MCU'nun GPIO reset durumunda yüksek empedanslı olması, harici enable hattının tanımlı düşük seviyede olacağını garanti etmez. Pull direnci, sürücü polarity ve enerji kaynağı ayrı doğrulanır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=8cm,minimum height=8mm,align=center,font=\small}]
+\node[b] (a) at (0,0) {Güç / reset denetimi ve harici inhibit};
+\node[b] (b1) at (0,-1) {Boot kaynağı ve vektör tablosu};
+\node[b] (c) at (0,-2) {Stack, reset handler, erken donanım};
+\node[b] (d) at (0,-3) {Veri kopyalama ve sıfırlama};
+\node[b] (e) at (0,-4) {Uygulama, self-test, DISARMED};
+\node[b,draw=UYMAmber] (g) at (0,-5) {Ayrı yetkilendirme ve fiziksel izin};
+\foreach \i/\j in {a/b1,b1/c,c/d,d/e,e/g}{\draw[-{Latex}] (\i)--(\j);}
+\end{tikzpicture}
+\caption{Resetten uygulamaya kavramsal zincir. Harici inhibit koddan önce tanımlanmalıdır.}
+\label{fig:ch05-boot}
+\end{figure}
+\section{Cortex-M4 reset vektörü}
+Bu bölüm Cortex-M4 ve 32 bit küçük endian örneğiyle sınırlıdır. PIC, AVR, RISC-V ve uygulama işlemcilerinde başlangıç sözleşmeleri farklıdır. Cortex-M resetinde başlangıç vektör tablosunun ilk kelimesi MSP (Main Stack Pointer), ikinci kelimesi reset handler adresidir \cite{armstartup,armregisters}. Thumb yürütme durumunu belirten adresin en düşük biti 1 olmalıdır. Gerçek flash alias, boot seçimi ve VTOR davranışı yongaya göre belirlenir. C fonksiyonunun adresiyle makine komutunun fiziksel adresi aynı sayısal gösterim olmayabilir: Thumb biti bu farkı örnekler.
+
+\begin{table}[H]
+\centering
+\caption{Örnek vektör tablosunun başlangıcı (32 bit kelimeler).}
+\begin{tabular}{lll}
+\toprule
+Ofset & İçerik & Rol\\
+\midrule
+0x00 & 0x20020000 & İlk MSP\\
+0x04 & 0x08008041 & Örnek reset vektörü\\
+0x08 & Handler adresi & NMI\\
+0x0C & Handler adresi & HardFault\\
+0x10--0x3C & Mimari vektörler & Çekirdek istisnaları\\
+0x40 ve sonrası & Cihaza özgü & Harici IRQ vektörleri\\
+\bottomrule
+\end{tabular}
+\end{table}
+İlk MSP örnek RAM'in üst sınırıdır, ilk push ile stack aşağı büyür. 8 bayt hizalama AAPCS çağrı sınırı için korunur. Örnek slot başlangıcı 0x08008000, doğrudan reset alias değildir; bootloader'ın bu imgeye doğru vektör ve stack sözleşmesiyle devir yaptığı varsayılır. Devir kodu bu bölümde uygulanmaz. Tablo yalnız 16 çekirdek kelimesi içerir, harici IRQ açılmayan eğitim imgesidir; gerçek cihazın bütün vektörleri ve ayrılmış slotları üretici startup dosyasından alınmalıdır.
+
+\begin{wrongmodelbox}{ELF entry point reset donanımının okuduğu adres değildir}
+ELF başlığındaki giriş adresi linker ve araçlar içindir. Cortex-M donanım başlangıcında vektör kelimeleri önemlidir. ELF giriş adresi doğru olsa bile yanlış vektör, yanlış boot kaynağı veya geçersiz MSP yürütmeyi engelleyebilir.
+\end{wrongmodelbox}

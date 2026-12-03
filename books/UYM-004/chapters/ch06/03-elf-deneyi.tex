@@ -1,0 +1,28 @@
+\section{Gerçek ARM çapraz derleme deneyi}
+Bölüm 5'in assembly startup kodu, aşağıdaki freestanding C uygulaması ve linker script birlikte ARM Cortex-M4 little endian ELF oluşturur. Uygulama başlatılmış bir kelime, BSS gözlem kelimesi, noinit reset kaydı ve 1024 bayt DMA tamponu tanımlar. Harici I/O, motor veya kesme etkinleştirme yoktur. DMA tamponu uygulamada açıkça sıfırlanır; startup onu BSS'nin parçası saymaz.
+\lstinputlisting{code/arm/ch06_app.c}
+
+Derleme betiği \texttt{build\_ch06.sh}, Clang ve lld ile makine kodu üretir. Python denetimi ELF32 başlığını, section header'larını, sembol tablosunu, program header'larını ve gerçek vektör baytlarını ikili biçimden okur. Yalnız kaynak metin aranmaz. Çıktı dosyasının büyüklüğü flash kullanımına eşit değildir; ELF offset boşlukları ve sembol tablosu bulunabilir.
+
+\begin{table}[H]
+\centering
+\caption{Yerel çapraz derlemede görülen RAM yerleşimi.}
+\begin{tabular}{lrr}
+\toprule
+Section & VMA & Bayt\\
+\midrule
+.data &0x20000000&4\\
+.bss &0x20000004&4\\
+.noinit &0x20000008&4\\
+.dma &0x20000020&1024\\
+\bottomrule
+\end{tabular}
+\end{table}
+Son statik adres 0x20000420; başlangıçtan farkı 1056 bayttır. 16 KiB stack rezervi ile toplam ayrılan alan 17440 bayt, boş adres aralığı 113632 bayttır. Bu küçük imge Bölüm 2'deki ürün bütçesinin tamamını kullanmaz. Kod, unwind section boyutu ve .data LMA derleyici sürümüyle değişebilir; denetim sabit kod boyutu değil aralık ve semantik koşulları sınar.
+
+\section{Olumsuz linker testi}
+Aynı linkleme komutuna 128 KiB BSS isteyen ek nesne dosyası verilir. Linker işleminin başarısız olması beklenir. Böylece yalnız uygun imge kabulü değil, bellek taşmasının reddi de otomatik sınanır. Bağımsız ELF denetimi flash'ta dosya içeriği bulunan her LOAD segmentinin Slot A içinde olduğunu; RAM section'larının üst stack rezervine taşmadığını; vektör ilk iki kelimesinin stack ve Thumb reset sembolüyle uyumlu olduğunu doğrular.
+
+\begin{validitybox}{Gerçek makine kodu, yürütülmüş firmware değildir}
+Bu deney gerçek ARM komutları ve linklenmiş ELF üretir. İşlemci üzerinde reset handler yürütülmedi; flash programlama, stack başlangıcı, RAM kopyası ve fiziksel zamanlama hedefte ölçülmedi. QEMU veya gerçek kart testi bu kanıtı güçlendirebilir ancak yine gerçek sürücü emniyet kabulünün yerine geçmez.
+\end{validitybox}

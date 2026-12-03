@@ -20,11 +20,11 @@ chapters:
   - number: 05
     title: "Reset, Boot Zinciri ve Başlangıç Kodu"
     part: 2
-    status: planned
+    status: draft
   - number: 06
     title: "Bellek Haritası, Linker ve Çalışma Zamanı"
     part: 2
-    status: planned
+    status: draft
   - number: 07
     title: "Register, MMIO ve Donanım Soyutlama"
     part: 2

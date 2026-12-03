@@ -1,6 +1,6 @@
 # UYM-004 — Modern Gömülü Sistem Mimarisi
 
-**Durum:** Aktif geliştirme; 4/30 bölüm taslağı; Kısım I içerik taslağı tamamlandı.
+**Durum:** Aktif geliştirme; 6/30 bölüm taslağı; Kısım I içerik taslağı tamamlandı.
 
 UYM-001'in sistem mimarisi, UYM-002'nin fiziksel modelleri ve UYM-003'ün kontrol/kestirim zinciri bu kitapta gerçek yürütme sözleşmelerine dönüşür. Final vaka 300 mm servo için MCU + Linux hibrit kontrol platformudur. C ve Rust kaynakları aşamalı eklenir.
 
@@ -13,3 +13,5 @@ Derleme: make BOOK=UYM-004 build. Host C testi: cc -std=c11 -Wall -Wextra -Werro
 Platform seçim deneyi: `python3 books/UYM-004/simulations/python/ch03_selection.py`.
 
 Asenkron komut tutma: `cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch04_session.c -o /tmp/uym004-session && /tmp/uym004-session`.
+
+Boot politikası: `python3 books/UYM-004/simulations/python/ch05_boot_policy.py`. ARM ELF ve taşma testi: `bash books/UYM-004/code/arm/build_ch06.sh` (Clang/lld/readelf).

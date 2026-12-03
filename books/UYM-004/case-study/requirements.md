@@ -18,3 +18,5 @@ Varsayımlar (ölçüm değil): 168 MHz Cortex-M sınıfı örnek MCU, 128 KiB R
 Sıfır yazılım komutu güvenli fiziksel duruş garantisi değildir; bağımsız koruma gerekir.
 
 Kısım I kararları: [ADR-001](adr-001-hybrid.md), [ADR-002](adr-002-command-lifetime.md). 100 Hz üst komut ve 1 kHz yerel tick ayrıldı. EMB-001–003 için ch04 host testleri eklendi; oturum belirteci kimlik doğrulama değildir.
+
+Kısım II: EMB-001/007 için ch05 boot politika modeli; EMB-005 için ch06 Slot A, RAM, stack ve ELF statik yerleşim deneyi. Gerçek reset, flash sektörleri ve fiziksel inhibit açık.
