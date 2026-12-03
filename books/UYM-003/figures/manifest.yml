@@ -309,3 +309,33 @@ figures:
     source: chapters/ch27/03-ornek-sil-deneyi.tex
     purpose: "Arıza anında uygulanan kuvvet"
     status: draft
+
+  - id: fig-ch28-architecture
+    chapter: 28
+    source: chapters/ch28/03-kisitlar-ve-yurutme.tex
+    purpose: "Bütünleşik servo mimarisi"
+    status: draft
+
+  - id: fig-ch28-control
+    chapter: 28
+    source: chapters/ch28/04-butunlesik-deney.tex
+    purpose: "Üç kontrol yönteminin karşılaştırması"
+    status: draft
+
+  - id: fig-ch28-load
+    chapter: 28
+    source: chapters/ch28/04-butunlesik-deney.tex
+    purpose: "Eşdeğer yük kestirimi"
+    status: draft
+
+  - id: fig-ch28-stress
+    chapter: 28
+    source: chapters/ch28/04-butunlesik-deney.tex
+    purpose: "Doygunluk ve sensör kaybı"
+    status: draft
+
+  - id: fig-ch28-force
+    chapter: 28
+    source: chapters/ch28/04-butunlesik-deney.tex
+    purpose: "Kuvvet sınırı ve güvenlik"
+    status: draft

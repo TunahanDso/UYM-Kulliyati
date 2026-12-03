@@ -1,0 +1,89 @@
+\section{Deney matrisi ve sonuçlar}
+Tüm deneyler sıfır başlangıç durumundan 12 saniye yürütülür. Aynı nominal ölçüm ve yük koşulunda klasik, LQR ve modern kontrol karşılaştırılır. Gürültülü deneylerde sabit tohumlu aynı uniform ölçüm dizisi kullanılır. Sonuçlar sayısal örnek noktalarına aittir; gerçek fiziksel ölçüm değildir.
+\begin{table}[H]
+\centering
+\caption{Bütünleşik sentetik deneyin gözlenen sonuçları.}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Senaryo & Yerleşme (s)& Tepe $|u_a|$ (N)& Son hata (mm)\\
+\midrule
+Klasik, nominal &3.39&2.626&0.00625\\
+LQR, nominal &3.57&2.067&0.00010\\
+Modern, nominal &2.10&2.478&0.000003\\
+Modern, sabit G ve gürültü &2.08&2.480&0.0288\\
+Modern, Kalman ve gürültü &0.67&2.673&0.1205\\
+Modern, model sapması &3.06&2.601&0.2638\\
+Modern, doygunluk stresi &2.96&6.000&0.00269\\
+Modern, ölçüm kaybı &--&2.478&999.325\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Yerleşme yük geçişi \(t=2\) s sonrasında, doygunluk stresinde hedef değişimi \(t=5\) s sonrasında ölçülür. Arıza vakasında izleme artık hedef değildir; son hata bu nedenle büyük ve normal izleme kabulünün dışında kalır. Modern nominal tasarım bu örnekte klasik ve LQR seçeneğinden daha çabuk yerleşir; LQR daha düşük tepe kuvvet kullanır. Gürültülü Kalman seçeneği daha hızlı yerleşir, fakat son dört saniyedeki konum kestirim RMS hatası yaklaşık 0.240 mm, sabit kazançlı seçenekte 0.144 mm'dir. Bu özel tuning ve tek gürültü gerçekleşmesi genel filtre üstünlüğü ispatı değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,dashed] table[x=time_s,y=ref,col sep=comma]{simulations/data/ch28_control.csv};
+\addlegendentry{Referans}
+\addplot[UYMAmber,thick] table[x=time_s,y=q_classic,col sep=comma]{simulations/data/ch28_control.csv};
+\addlegendentry{Klasik}
+\addplot[UYMBlue,thick] table[x=time_s,y=q_lqr,col sep=comma]{simulations/data/ch28_control.csv};
+\addlegendentry{LQR}
+\addplot[UYMGreen,thick] table[x=time_s,y=q_modern,col sep=comma]{simulations/data/ch28_control.csv};
+\addlegendentry{Modern integral}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı nominal yük ve referansla üç kontrol tasarımının karşılaştırması.}
+\label{fig:ch28-control}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Kestirilen yük (N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,dashed,const plot] table[x=time_s,y=d_true,col sep=comma]{simulations/data/ch28_estimation.csv};
+\addlegendentry{Dış yük}
+\addplot[UYMBlue,thick] table[x=time_s,y=d_fixed,col sep=comma]{simulations/data/ch28_estimation.csv};
+\addlegendentry{Sabit kazanç}
+\addplot[UYMGreen,thick] table[x=time_s,y=d_kalman,col sep=comma]{simulations/data/ch28_estimation.csv};
+\addlegendentry{Kalman}
+\addplot[UYMAmber,thick] table[x=time_s,y=d_uncertain,col sep=comma]{simulations/data/ch28_estimation.csv};
+\addlegendentry{Model sapması}
+\end{axis}
+\end{tikzpicture}
+\caption{Eşdeğer yük kestirimi ve gerçek dış kuvvet arasındaki fark.}
+\label{fig:ch28-load}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,dashed,const plot] table[x=time_s,y=ref_stress,col sep=comma]{simulations/data/ch28_stress.csv};
+\addlegendentry{Stres referansı}
+\addplot[UYMBlue,thick] table[x=time_s,y=q_stress,col sep=comma]{simulations/data/ch28_stress.csv};
+\addlegendentry{Doygunluk stresi}
+\addplot[UYMRed,thick] table[x=time_s,y=q_fault,col sep=comma]{simulations/data/ch28_stress.csv};
+\addlegendentry{Ölçüm kaybı}
+\end{axis}
+\end{tikzpicture}
+\caption{Gerçekleştirilemeyen referanstan toparlanma ve ölçüm kaybında izleme görevinin bırakılması.}
+\label{fig:ch28-stress}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Uygulanan kuvvet (N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick,const plot] table[x=time_s,y=u_stress,col sep=comma]{simulations/data/ch28_stress.csv};
+\addlegendentry{Doygunluk stresi}
+\addplot[UYMRed,thick,const plot] table[x=time_s,y=u_fault,col sep=comma]{simulations/data/ch28_stress.csv};
+\addlegendentry{Ölçüm kaybı}
+\addplot[UYMGray,dashed] coordinates {(0,6)(12,6)};
+\addplot[UYMGray,dashed] coordinates {(0,-6)(12,-6)};
+\end{axis}
+\end{tikzpicture}
+\caption{Kuvvet sınırı ve kilitli sıfır komut davranışı.}
+\label{fig:ch28-force}
+\end{figure}
+
+\section{Doğrulama yaklaşımı}
+Betiğin otomatik kehanetleri nominal ve stres gereksinimlerini sınar, bütün kuvvetleri ve son durumları denetler, belirsiz modelin sekiz RK4 alt adımıyla tekrarında son konum farkını kontrol eder. Kalman kovaryansı Joseph formuyla güncellenir; simetri, pozitif tanımlılık ve sonlu değerler kontrol edilir. Aynı senaryoların tekrarında deterministik çıktı doğrulanır. Başarısız bir gereksinim CI işlemini başarısız yapar.

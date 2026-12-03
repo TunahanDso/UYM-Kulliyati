@@ -1,0 +1,46 @@
+\begin{chaptergoalbox}
+Bu bütünleşik vakanın sonunda okuyucu fiziksel modelden gereksinimlere, kontrol ve kestirim tasarımından örneklenmiş uygulamaya, aktüatör sınırlarından hata enjeksiyonu ve kabul kanıtına uzanan bir mühendislik zinciri kurabilecektir. Nominal başarı, robustluk ve gerçek donanım kabulünü ayrı değerlendirecektir.
+\end{chaptergoalbox}
+
+\section{Tasarım görevi ve kapsam}
+UYM-002'nin fiziksel modelleme yaklaşımı ile bu kitabın kontrol ve kestirim yöntemleri bir servo ekseninde birleşir. UYM-002'nin modüler kaynakları bu depo sürümünde henüz bulunmadığından oradaki özgün sayısal parametrelerin birebir doğrulandığı iddia edilmez. Bu vaka, UYM-003'ün 13--27. bölümlerinde kullanılan normalize edilmiş, SI birimlerinde tanımlı eğitim eksenini temel alır. Hassas endüstriyel servo için gerçek strok, rijitlik, enkoder çözünürlüğü ve tork sınırları donanım seçimine göre yeniden belirlenmelidir.
+
+\section{Enerji kanalından mekanik modele}
+Bir DC motor ve ideal vida aktarımı için \(i,\omega_m,V\) akım, motor açısal hızı ve sürücü gerilimidir. Vida adımı \(p\) için \(\ell=p/(2\pi)\), \(q=\ell\theta_m\), \(v=\ell\omega_m\).
+\begin{align}
+V&=Ri+L\dot i+k_e\omega_m,\quad \tau_m=k_t i,\\
+m_{\rm eq}&=m_l+J_m/\ell^2,\qquad
+u=\tau_m/\ell.
+\end{align}
+İdeal kayıpsız aktarımda \(\tau_m\omega_m=uv\). Dişli oranı, aktarım verimi, sürtünme ve yön bağımlı kayıplar bu ideal dönüşüme eklenmelidir. İç akım çevrimi yeterince hızlı ve doğrulanmışsa dış mekanik çevrim için kuvvet kontrollü model kullanılabilir:
+\begin{equation}
+m\ddot q+b\dot q+kq=u_a+d-F_f(v).
+\end{equation}
+Burada \(d\) dış eşdeğer kuvvet, \(F_f\) ek modellenmemiş sürtünme, \(u_a\) uygulanan giriş. Nominal \(m=1\,\mathrm{kg},b=3\,\mathrm{N\,s/m},k=2\,\mathrm{N/m}\), \(F_f=0\). Durum modeli:
+\begin{equation}
+x=[q\ v]^{\trans},\quad
+A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix},\quad
+B=E=\begin{bmatrix}0\\1\end{bmatrix},\quad H=[1\ 0].
+\end{equation}
+Konum ölçülür, hız ve dış yük doğrudan ölçülmez. Önceki gözlenebilirlik sonuçları bu nominal yapıya aittir.
+
+\section{Eğitim vakasının gereksinimleri}
+\begin{table}[H]
+\centering
+\caption{Önceden tanımlanmış sayısal kabul ölçütleri.}
+\begin{tabularx}{\textwidth}{p{1.8cm}X}
+\toprule
+Kimlik & Gereksinim\\
+\midrule
+R-01 & Normal hedef 0.5 m; 0.5 m/s referans rampası; ikinci saniyede -1 N sabit dış yük.\\
+R-02 & Normal ve gürültülü modelde son konum hatası 2 mm altında; nominal modern tasarım yükten sonra 2.5 s içinde 10 mm banda yerleşmeli.\\
+R-03 & Her senaryoda uygulanan kuvvetin mutlak değeri en fazla 6 N.\\
+R-04 & Nominal artırılmış gözleyicide son yük kestirim hatası 0.001 N altında.\\
+R-05 & Belirtilen tek model sapmasında son konum hatası 2 mm altında; eşdeğer yük ile gerçek dış yük ayrımı raporlanmalı.\\
+R-06 & Gerçekleştirilemeyen referanstan dönüşte 3.5 s içinde 10 mm banda yerleşme.\\
+R-07 & Ölçüm kaybı algılandığı örnekte sıfır komut ve kilitli SAFE; yeniden başlama yok.\\
+R-08 & Sabit tohum, belirli başlangıç koşulu, CSV kayıtları ve otomatik regresyon.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Yerleşme süresi, belirtilen olaydan sonra deney sonuna kadar bant dışında kalınan son örneği izleyen zamandır. Son hata tek örnek, yerleşme ise bütün kalan örnekler üzerinden sınanır. Bunlar gerçek ürün gereksinimleri değil, bu eğitim vakasının sentetik kabul eşikleridir.

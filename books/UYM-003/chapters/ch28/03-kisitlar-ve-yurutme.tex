@@ -1,0 +1,35 @@
+\section{Kısıtlı kontrol ve anti-windup}
+Bölüm 23'teki geri hesaplama \(u_a=\operatorname{clip}(u_c,-6,6)\) ve
+\begin{equation}
+I_{k+1}=I_k+T_s[k_i(r_k-\hat q_k)+(u_{a,k}-u_{c,k})/0.2]
+\end{equation}
+olarak yürütülür. LQR tasarımında integral belleği yoktur; yalnız kuvvet sınırı kullanılır. Nominal -1 N yük altında 4 m hedefin gerekli kuvveti 9 N olduğundan gerçekleştirilemez. Bu hedef yalnız doygunluk stres deneyinde doğrudan basamak olarak uygulanır; normal referans rampası kullanılmaz. Anti-windup kapasiteyi artırmaz, hedef değiştiğinde toparlanmayı kolaylaştırır.
+
+\section{Örnekleme ve güvenlik}
+Her örnekte önce önceki gerçek girişle kestirim yapılır, ardından geçerli konum ölçümü işlenir. Referans normal deneyde 0.005 m/örnek adımıyla 0.5 m'ye ulaşır. Komut hesaplanır ve sınırlandırılır, integral belleği güncellenir, fiziksel model bir örnek ilerletilir. İdeal sıfır hesap gecikmesi ve ZOH varsayımı kullanılır; gerçek yürütme süresi ölçülmemiştir.
+Ölçüm kaybı stres deneyinde dördüncü saniyede tek geçersiz örnek, RUN modunu kilitli SAFE moduna geçirir. Ölçüm geri gelse bile sıfır komut korunur ve integral sıfırlanır. Sıfır komut, -1 N dış yük altındaki ekseni sıfır konumda tutmaz: nominal denge \(q=d/k=-0.5\,\mathrm m\)'dir. Bu örnek gerçek servo için güvenli frenleme veya tork kesme stratejisi değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=27mm,minimum height=11mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[blk] (ref) at (0,0) {Referans\\yöneticisi};
+\node[blk] (ctl) at (3.3,0) {Kontrolcü\\ve integral};
+\node[blk] (act) at (6.6,0) {Sınır\\yöneticisi};
+\node[blk] (plant) at (9.9,0) {Servo\\tesisi};
+\node[blk] (est) at (3.3,-2.2) {Artırılmış\\kestirici};
+\node[blk,draw=UYMAmber] (safe) at (6.6,2) {Güvenlik\\politikası};
+\draw[arr] (ref)--(ctl);
+\draw[arr] (ctl)--(act) node[midway,above] {$u_c$};
+\draw[arr] (act)--(plant) node[midway,above] {$u_a$};
+\draw[arr] (plant.south)--(9.9,-2.2)--(est.east) node[pos=.7,below] {$y$};
+\draw[arr] (est)--(ctl);
+\draw[arr,UYMGreen] (act.south)--(6.6,-1.1)-|(est.north east);
+\draw[arr,UYMGreen] (act.north west)--(ctl.north east);
+\draw[arr,UYMAmber] (safe)--(act);
+\end{tikzpicture}
+\caption{Bütünleşik servo kontrolü: referans, kestirim, sınır, anti-windup ve güvenlik sözleşmesi.}
+\label{fig:ch28-architecture}
+\end{figure}
+
+\section{Mekanik model geçerliliği}
+Model sapması deneyinde \(m=1.3\,\mathrm{kg}, b=3.8\,\mathrm{N\,s/m}, k=2.5\,\mathrm{N/m}\) ve ek sürtünme \(0.15\tanh(v/0.02)\,\mathrm N\) kullanılır. Bu düzgün Coulomb yaklaşımı gerçek statik yapışma modeli değildir. Diğer deneyler tam nominal ZOH ile, bu deney RK4 ve dört alt adımla yürütülür. Bölüm 25'in boşluk, elastik mod ve notch analizleri ayrı mekanik doğrulama gerektirir; tek kütleli final simülasyonu bunları içermez. Bölüm 26'nın tam durum doğrusal Routh garantisi, burada doygunluk ve kestirici içeren birleşik modele otomatik taşınmaz.
