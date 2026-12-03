@@ -1,0 +1,49 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item fiziksel durum, ölçüm, model tahmini ve durum kestirimi arasındaki farkı açıklayabilecek,
+\item bilinen girişin etkisini ölçümlerden ayırarak sonlu zaman aralığında durum kurabilecek,
+\item gözlenebilirlik ile sayısal olarak güvenilir kestirim arasındaki farkı belirleyebilecek,
+\item açık çevrim model tahminini ve ölçümle düzeltme ilkesini türetebilecek,
+\item sonlu fark, model tabanlı kestirim ve ölçüm hatasının etkisini aynı servo üzerinde karşılaştırabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kontrolcü hangi bilgiyi gerçekten biliyor?}
+Bölüm~\ref{chap:optimal-durum-geri-besleme} tam durum bilgisi altında optimal geri besleme tasarladı. Gerçek bir servo ekseninde enkoder konumu ölçebilir; hız, yük kuvveti, motor akısı veya esnek modlar doğrudan ölçülmeyebilir. Bir kontrol yasasının durum vektörünü kullanması, bu bileşenlerin sensör tarafından elde edildiği anlamına gelmez.
+
+\begin{definitionbox}{Durum kestirimi}
+Ölçümler, bilinen girişler, fiziksel model ve başlangıç bilgisi kullanılarak sistemin iç durumuna ilişkin bir \(\hat{\vect x}\) değeri üretme işlemidir. Kestirim hatası bu bölümde \(\vect e_x=\vect x-\hat{\vect x}\) olarak tanımlanır. Ölçüm hatası veya referans izleme hatası ile aynı büyüklük değildir.
+\end{definitionbox}
+
+\section{Ölçüm, bilinen giriş ve bilinmeyen etkiler}
+Sürekli doğrusal model:
+\begin{align}
+\dot{\vect x}&=\matr A\vect x+\matr B\vect u+\matr E\vect d,\\
+\vect y_m&=\matr C\vect x+\matr D\vect u+\vect v
+\label{eq:ch17-measurement}
+\end{align}
+olsun. \(\vect u\) gözleyicinin bildiği uygulanan giriş, \(\vect d\) modellenmeyen veya bilinmeyen bozucu, \(\vect v\) ölçüm hatasıdır. Durum boyutu \(n\), giriş boyutu \(m\), ölçüm boyutu \(p\)'dir. Deterministik nominal tasarımda \(\vect d=\vect v=0\) varsayılır; bozucu ve ölçüm hatası ayrı test senaryolarında değerlendirilir. Olasılık modeli Bölüm 19'da geliştirilecektir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=28mm,minimum height=10mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[blk] (p) at (3,1.4) {Fiziksel sistem\\$x$};
+\node[blk] (m) at (6.5,1.4) {Sensör\\$y_m$};
+\node[blk] (o) at (6.5,-1.4) {Kestirici\\$\hat x$};
+\node[blk] (c) at (3,-1.4) {Kontrolcü};
+\draw[arr] (c.west)--(1,-1.4)|-(p.west) node[pos=.25,left] {$u$};
+\draw[arr] (p)--(m);
+\draw[arr] (m)--(o) node[midway,right] {ölçüm};
+\draw[arr] (o)--(c);
+\draw[arr,UYMGreen] (1,-1.4)--(1,-2.6)-|(o.south) node[pos=.7,below] {bilinen giriş};
+\draw[arr,UYMAmber] (3,2.6)--(p.north) node[midway,right] {$d$};
+\draw[arr,UYMAmber] (6.5,2.6)--(m.north) node[midway,right] {$v$};
+\end{tikzpicture}
+\caption{Kestirici, fiziksel sistemi doğrudan görmek yerine giriş ve sensör bilgisi üzerinden iç durumu kurar.}
+\label{fig:ch17-information-flow}
+\end{figure}
+
+\begin{warningbox}{Komut ile uygulanan giriş aynı olmayabilir}
+Sürücü akım sınırlamasına girerse kontrolcünün istediği kuvvet yerine daha küçük bir kuvvet uygulanır. Gözleyiciye yalnız istenen komut verilmesi model tahminini sistematik olarak bozabilir. Uygulanan giriş ölçülüyor veya güvenilir biçimde hesaplanabiliyorsa bu bilgi tercih edilmelidir.
+\end{warningbox}

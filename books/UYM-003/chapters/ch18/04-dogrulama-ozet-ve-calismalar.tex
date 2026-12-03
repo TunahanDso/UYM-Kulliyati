@@ -1,0 +1,83 @@
+\section{Yeniden üretilebilir sayısal doğrulama}
+Sıfır referansta aynı servo için tam durum geri besleme, sıfır başlatılan gözleyici, konumla başlatılan gözleyici ve indirgenmiş mertebeli gözleyici kıyaslanır. Ayrı bir deneyde \(t=2\,\mathrm s\)'de \(1\,\mathrm N\) bilinmeyen yük uygulanır. Model denklemleri klasik RK4 ile \(0.001\,\mathrm s\) adımda çözülür; yarım adım yakınsaması, hata kutupları ve son denge analitik olarak kontrol edilir. Doygunluk ve sensör gürültüsü temel deneyde yoktur.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,xmin=0,xmax=5,legend style={font=\scriptsize}]
+\addplot[UYMGray,thick] table[x=time_s,y=q_full,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{Tam durum}
+\addplot[UYMBlue,thick] table[x=time_s,y=q_zero,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{Sıfır başlatma}
+\addplot[UYMGreen,thick] table[x=time_s,y=q_measured,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{Konumla başlatma}
+\addplot[UYMAmber,dashed,thick] table[x=time_s,y=q_reduced,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{İndirgenmiş}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı kontrol kazancında gözleyici ve başlangıç seçiminin fiziksel konum cevabına etkisi.}
+\label{fig:ch18-position}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Kuvvet (N)},grid=major,xmin=0,xmax=5,legend style={font=\scriptsize}]
+\addplot[UYMGray,thick] table[x=time_s,y=u_full,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{Tam durum}
+\addplot[UYMBlue,thick] table[x=time_s,y=u_zero,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{Sıfır başlatma}
+\addplot[UYMGreen,thick] table[x=time_s,y=u_measured,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{Konumla başlatma}
+\addplot[UYMAmber,dashed,thick] table[x=time_s,y=u_reduced,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{İndirgenmiş}
+\end{axis}
+\end{tikzpicture}
+\caption{Başlangıç kestirim hatasının kontrol kuvvetine taşınması. Ayrılma ilkesi aynı kutup yapısından aynı kuvvet geçmişi sonucunu çıkarmaz.}
+\label{fig:ch18-effort}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=time_s,y=q_load,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{Gerçek konum}
+\addplot[UYMGreen,dashed,thick] table[x=time_s,y=qhat_load,col sep=comma]{simulations/data/ch18_feedback.csv};
+\addlegendentry{Kestirilen konum}
+\end{axis}
+\end{tikzpicture}
+\caption{İkinci saniyede bilinmeyen sabit yük uygulanınca kararlı kontrolcü ve gözleyicide kalan regülasyon ve kestirim hataları.}
+\label{fig:ch18-load}
+\end{figure}
+
+\begin{fieldbox}{Gözleyici devreye alma sırası}
+Ölçüm işareti ve zaman damgası doğrulanır. Model, kayıtlı uygulanan girişle çevrim dışında çalıştırılır. Başlangıç kestirimleri, gözleyici kutupları ve sensör kaybı senaryoları ayrı ayrı denenir. Daha sonra düşük kuvvet limitli kapalı çevrim SIL/HIL ve fiziksel test yapılır. Gözleyicinin başlangıç geçişinde ürettiği kuvvet ve durum tahminleri fiziksel güvenlik sınırlarıyla karşılaştırılır.
+\end{fieldbox}
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Luenberger gözleyicisi model tahminine ölçüm yeniliği ekler.
+\item Dualite, gözleyici kutup yerleştirmesini durum geri besleme problemine dönüştürür.
+\item Ayrılma ilkesi nominal birleşik kutupları ayırır, geçici rejim ve fiziksel kısıtları ayırmaz.
+\item İndirgenmiş gözleyici ölçülen durumları tekrar dinamik olarak üretmek zorunda değildir.
+\item Bilinmeyen yük, gürültü, doygunluk ve örnekleme ayrıca doğrulanmalıdır.
+\end{itemize}
+\begin{enumerate}
+\item Gözlenebilirlik veya algılanabilirlik doğrulandı mı?
+\item Gözleyici kazancı, hata özdeğerleri ve birimleri doğru mu?
+\item Başlangıç kestirimi ve uygulanan giriş bilgisi açık mı?
+\item Birleşik kapalı çevrim, kuvvet sınırları ve model hatası incelendi mi?
+\item Örnekleme ve ölçüm kaybında güvenli davranış tanımlandı mı?
+\end{enumerate}
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item Servo gözleyicisinin kutuplarını \(-4,-5\) yapacak \(L\) kazancını bulun. (Kontrol sonucu: \(L=[6\ 0]^{\trans}\).)
+\item Denklem~\eqref{eq:ch18-ackermann} ile \(L=[10\ 10]^{\trans}\) sonucunu yeniden elde edin.
+\item Gözleyici kazancını değiştirmeden \(K=[30\ 5]\) için birleşik karakteristik polinomu çarpanlı biçimde yazın.
+\item İndirgenmiş gözleyici kutbunu \(-8\) yapacak \(\ell\) değerini ve \(\hat z\) dinamiğini bulun.
+\item Uygulama: ölçüme \(0.001\,\mathrm m\) genlikli sinüzoidal hata ekleyin; tam ve indirgenmiş gözleyicinin hız kestirim hatasını farklı frekanslarda ölçün.
+\item Uygulama: fiziksel girişe \(\pm1\,\mathrm N\) doygunluğu ekleyin. Gözleyiciye istenen komut ve uygulanan kuvvet verildiği iki senaryoyu karşılaştırın.
+\end{enumerate}
+\nocite{chen1999,brogan1991,franklin2015,astrom2008,ogata2010}
+\chapterbibliography

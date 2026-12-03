@@ -1,0 +1,64 @@
+\section{Kuantalama ve sayısal türev}
+İdeal \(N\) bit eşit aralıklı ADC için giriş aralığı \(V_{\max}-V_{\min}\), kod adımı
+\begin{equation}
+\Delta_V=(V_{\max}-V_{\min})/2^N
+\end{equation}
+olur. Doygunluk dışında ideal en yakın seviyeye yuvarlama hatası en fazla yarım LSB'dir; uç kod ve aktarım konvansiyonu veri sayfasıyla doğrulanmalıdır. Gürültü yeterli biçimde örnekleri dağıtıyorsa kuantalama hatası yaklaşık bağımsız uniform kabul edilebilir ve varyansı \(\Delta^2/12\) olur. Düşük hareketli deterministik sinyalde hata korelasyonlu olabilir ve limit çevrimi oluşabilir.
+
+\begin{workedexamplebox}{Konum sensöründen hız hesaplama}
+İdeal 12 bit, \(-5\) ile \(+5\,\mathrm V\) aralıklı ADC ve \(0.5\,\mathrm{m/V}\) ölçekli sensör için \(\Delta_q=10(0.5)/4096\approx1.221\,\mathrm{mm}\). İki ardışık ölçümün farkından hız hesaplanırsa kuantalama kaynaklı hız hatasının üst sınırı \(\Delta_q/T_s\)'dir. \(T_s=0.01\,\mathrm s\) için \(0.1221\,\mathrm{m/s}\). Bağımsız uniform hata yaklaşımında standart sapma \(\Delta_q/(\sqrt6 T_s)\approx0.0498\,\mathrm{m/s}\)'dir. Daha hızlı örnekleme tek başına daha iyi sayısal türev sağlamaz.
+\end{workedexamplebox}
+
+Sabit noktalı hesapta durum ve kazançlar fiziksel ölçeklerle temsil edilir. Çarpım ve birikim için yeterli genişlik, taşma öncesi doyma ve açık yuvarlama politikası gerekir. Kayan nokta hesapta da kötü koşulluluk, çıkarma kaybı, NaN ve sonsuz değerler kontrol edilmelidir. Bit çözünürlüğü sensör doğruluğu değildir; bias, gürültü, doğrusallık ve kalibrasyon ayrıca değerlendirilir.
+
+\section{Çözülmüş örnek: örnekleme ve gecikmeli servo}
+Bölüm 13'ün nominal ekseni \(A=\left[\begin{smallmatrix}0&1\\-2&-3\end{smallmatrix}\right]\), \(B=[0\ 1]^{\trans}\), \(K=[30\ 5]\) olsun. Sürekli kapalı çevrim kutupları \(-4\pm4j\)'dir. \(a=e^{-T_s}\), \(b=e^{-2T_s}\) ile:
+\begin{equation}
+A_d=\begin{bmatrix}2a-b&a-b\\-2(a-b)&2b-a\end{bmatrix},\qquad
+B_d=\begin{bmatrix}(1-2a+b)/2\\a-b\end{bmatrix}.
+\end{equation}
+Gecikmesiz \(A_d-B_dK\) ve bir örnek gecikmeli Denklem~\eqref{eq:ch24-delay} için spektral yarıçaplar karşılaştırılır.
+\begin{table}[H]
+\centering
+\caption{Aynı kazançla nominal ayrık kapalı çevrim spektral yarıçapı.}
+\begin{tabular}{rrrr}
+\toprule
+$T_s$ (ms)& Frekans (Hz)& Gecikmesiz & Bir örnek gecikmeli\\
+\midrule
+20&50&0.9222&0.9204\\
+100&10&0.6582&0.8864\\
+200&5&0.4586&1.2241\\
+\bottomrule
+\end{tabular}
+\end{table}
+Son satırda gecikmesiz model kararlı, gecikmeli model kararsızdır. Fark, kontrol yasası aynı olduğu halde aktüatör uygulama zamanının değişmesinden kaynaklanır. Küçük örnek süresinde spektral yarıçapın bire yakın olması, tek başına fiziksel saniye cinsinden daha yavaş cevap anlamına gelmez.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Örnek periyodu (s)},ylabel={Spektral yarıçap},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=period_s,y=rho_direct,col sep=comma]{simulations/data/ch24_poles.csv};
+\addlegendentry{Gecikmesiz}
+\addplot[UYMAmber,thick] table[x=period_s,y=rho_delayed,col sep=comma]{simulations/data/ch24_poles.csv};
+\addlegendentry{Bir örnek gecikmeli}
+\addplot[UYMRed,dashed] coordinates {(.01,1)(.30,1)};
+\addlegendentry{Kararlılık sınırı}
+\end{axis}
+\end{tikzpicture}
+\caption{Örnek periyodu değiştiğinde aynı kontrol kazancının ayrık kararlılık sınırı.}
+\label{fig:ch24-poles}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick,mark=*] table[x=time_s,y=q_direct,col sep=comma]{simulations/data/ch24_response.csv};
+\addlegendentry{200 ms gecikmesiz}
+\addplot[UYMRed,thick,mark=*] table[x=time_s,y=q_delayed,col sep=comma]{simulations/data/ch24_response.csv};
+\addlegendentry{200 ms gecikmeli}
+\end{axis}
+\end{tikzpicture}
+\caption{Başlangıç konumu 0.1 m olan regülasyon deneyinin örnek noktaları. Gecikmeli nominal modelde büyüyen salınım görülür. Fiziksel doygunluk bu deneyde yoktur.}
+\label{fig:ch24-response}
+\end{figure}
+Betik tam ZOH geçişini, karakteristik polinom köklerini, kararlılık ve kuantalama hesaplarını doğrular. Kararsız örnek fiziksel motor üzerinde denenmez; güvenli benzetimle incelenir.

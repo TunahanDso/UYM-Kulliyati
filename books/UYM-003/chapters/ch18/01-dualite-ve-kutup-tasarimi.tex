@@ -1,0 +1,56 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item Luenberger gözleyicisinin hata dinamiklerini ve dualiteyi türetebilecek,
+\item gözleyici kazancını katsayı eşleme ve dual kutup yerleştirme ile hesaplayabilecek,
+\item algılanabilirlik ile keyfî gözleyici kutbu yerleştirmenin şartlarını ayırt edebilecek,
+\item kestirilen durumla kontrol yapısının birleşik kararlılığını ayrılma ilkesi üzerinden gösterebilecek,
+\item indirgenmiş mertebeli bir gözleyici tasarlayabilecek,
+\item model hatası, ölçüm gürültüsü, başlangıç kestirimi ve fiziksel sınırların etkisini doğrulayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Model kopyasından tasarlanmış gözleyiciye}
+Bölüm~\ref{chap:durum-kestirimi-problemi} ölçümle düzeltme düşüncesini kurdu. Şimdi düzeltme kazancını rastgele seçmek yerine istenen hata dinamiklerinden türeteceğiz. Bu tasarım bir ölçümün geçmişini sayısal olarak türev almaktan farklıdır: fiziksel model iç durumları taşır, ölçüm artığı modelin gerçek sistemden ayrıldığı yönü bildirir.
+
+\begin{definitionbox}{Tam mertebeli Luenberger gözleyicisi}
+\(\dot{\vect x}=A\vect x+B\vect u,\ \vect y=C\vect x+D\vect u\) nominal modeli için:
+\begin{equation}
+\dot{\hat{\vect x}}=A\hat{\vect x}+B\vect u+
+L(\vect y-C\hat{\vect x}-D\vect u).
+\label{eq:ch18-observer}
+\end{equation}
+Gözleyici durum sayısı fiziksel modelin durum sayısına eşittir. \(L\in\mathbb R^{n\times p}\) ölçüm düzeltme kazancıdır; \(n\) durum ve \(p\) ölçüm sayısıdır.
+\end{definitionbox}
+\(\vect e=\vect x-\hat{\vect x}\) kabulüyle nominal hata:
+\begin{equation}
+\dot{\vect e}=(A-LC)\vect e,\qquad
+\vect e(t)=e^{(A-LC)t}\vect e(0).
+\end{equation}
+Doğrudan geçiş \(D\vect u\) iki modelde de aynı girişle hesaplanırsa hata denkleminden düşer. Gözleyiciye komut yerine fiziksel olarak uygulanan girişin verilmesi bu nedenle önemlidir.
+
+\section{Dualite ve kutup yerleştirme}
+Durum geri besleme tasarımında \(A-BK\) özdeğerleri seçilirken gözleyicide \(A-LC\) özdeğerleri seçilir. Transpoz alınırsa:
+\begin{equation}
+(A-LC)^{\trans}=A^{\trans}-C^{\trans}L^{\trans}.
+\end{equation}
+Bir matris ve transpozu aynı karakteristik polinoma sahiptir. Dolayısıyla \((A^{\trans},C^{\trans})\) çiftine durum geri besleme algoritması uygulanarak \(K_o\) bulunabilir, \(L=K_o^{\trans}\) alınabilir. Gözlenebilirlik matrisi \(\mathcal O=[C^{\trans}\ (CA)^{\trans}\ \cdots\ (CA^{n-1})^{\trans}]^{\trans}\), dual kontrol edilebilirlik matrisinin transpozudur.
+
+Tek çıkışlı gözlenebilir model için dual Ackermann formülü:
+\begin{equation}
+L=\phi_o(A)\mathcal O^{-1}\vect e_n
+\label{eq:ch18-ackermann}
+\end{equation}
+şeklindedir. \(\vect e_n\) son bileşeni bir olan standart birim vektör, \(\phi_o\) istenen monik karakteristik polinomdur. Sayısal hesapta açık ters yerine doğrusal denklem çözümü ve iyi koşullandırılmış kutup yerleştirme algoritmaları tercih edilir. Çok çıkışlı modellerde dual çok girişli tasarım kullanılır.
+
+\begin{principlebox}{Gözlenebilirlik ve algılanabilirlik}
+Bütün gözleyici kutuplarını keyfî biçimde yerleştirebilmek için \((C,A)\) gözlenebilir olmalıdır. Yalnız asimptotik hata yakınsaması için algılanabilirlik yeterlidir: gözlenemeyen modların tamamı zaten kararlı olmalıdır. Sürekli zamanda PBH sınaması, \(\Re(\lambda)\geq0\) olan bütün özdeğerlerde \(\operatorname{rank}[\lambda I-A;\ C]=n\) olmasını gerektirir; noktalı virgül düşey blok birleştirmeyi gösterir.
+\end{principlebox}
+
+\section{Kazancın fiziksel bedeli}
+Bilinmeyen giriş \(Ed\) ve ölçüm hatası \(v\) dahil edildiğinde:
+\begin{equation}
+\dot e=(A-LC)e+Ed-Lv.
+\label{eq:ch18-forced-error}
+\end{equation}
+Kutupların sola taşınması nominal başlangıç hatasının sönmesini hızlandırabilir. Bununla birlikte büyük \(L\) ölçüm gürültüsünü ve kuantalama hatasını durum tahminine taşır. Çok hızlı gözleyici örnekleme periyoduna, gecikmeye ve modellenmemiş esnek modlara duyarlı olabilir. Kontrolcü kutuplarından birkaç kat hızlı gözleyici seçimi yalnız bir başlangıç sezgisidir; genel kararlılık veya performans garantisi değildir.

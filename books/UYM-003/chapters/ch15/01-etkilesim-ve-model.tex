@@ -1,0 +1,67 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item çok girişli çok çıkışlı (MIMO) sistemlerde fiziksel etkileşimi modelleyebilecek,
+\item durum uzayından transfer matrisi elde edebilecek,
+\item tekil değer, koşul sayısı ve bağıl kazanç dizisini yorumlayabilecek,
+\item statik ayrıştırma ile dinamik ayrıştırmayı birbirinden ayırabilecek,
+\item bir çift eksenli mekanik sistem için modal ve merkezi kontrol tasarlayabilecek,
+\item model hatasının, aktüatör sınırlarının ve frekansın ayrıştırmayı nasıl etkilediğini doğrulayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Bir aktüatör neden birden fazla çıkışı değiştirir?}
+Bölüm~\ref{chap:izleme-integral-etki-ve-referans-on-filtresi} bağımsız çıkışların sabit referansları izleyebilmesi için denge erişilebilirliğini kurdu. Ancak referansların dengeye ulaşabilmesi, geçici rejimde birbirlerinden bağımsız hareket edecekleri anlamına gelmez. Ortak taşıyıcı üzerine yerleştirilen iki servo ekseni, bir robotun eklemleri veya bir deniz aracının iticileri aynı fiziksel yapı üzerinden enerji aktarabilir. Bir kanalda verilen komut diğer kanalda istenmeyen hareket oluşturabilir.
+
+\begin{definitionbox}{MIMO ve etkileşim}
+\(m\) giriş ve \(p\) çıkışa sahip bir sistem, birden fazla giriş ve çıkış olduğunda çok girişli çok çıkışlı sistem olarak adlandırılır. \(j\) girişindeki değişimin \(i\) çıkışına etkisi, ilgili dinamik haritanın \(G_{ij}\) elemanıyla tanımlanır. Diyagonal dışındaki elemanlar seçilen koordinatlarda çapraz etkileşimi gösterir.
+\end{definitionbox}
+
+\section{Fiziksel modelden transfer matrisine}
+Çalışma noktası çevresinde doğrusal zamanla değişmeyen sistem:
+\begin{align}
+\dot{\vect x}&=\matr A\vect x+\matr B\vect u,\\
+\vect y&=\matr C\vect x+\matr D\vect u
+\end{align}
+olsun. Durum, giriş ve çıkış boyutları sırasıyla \(n,m,p\)'dir. Sıfır başlangıç koşulunda Laplace dönüşümü:
+\begin{align}
+(s\matr I-\matr A)\vect X(s)&=\matr B\vect U(s),\\
+\vect Y(s)&=\matr G(s)\vect U(s),\\
+\matr G(s)&=\matr C(s\matr I-\matr A)^{-1}\matr B+\matr D.
+\label{eq:ch15-transfer}
+\end{align}
+\(\matr G(s)\) boyutu \(p\times m\)'dir. Örneğin \(G_{21}\), yalnız birinci giriş uyarıldığında ikinci çıkışın cevabını tanımlar. Bu bağıntı sıfır başlangıç koşulu içindir; iç durumların kararlılığı ayrıca denetlenir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=20mm,minimum height=8mm},arr/.style={-{Latex[length=2mm]},line width=.8pt}]
+\node (u1) at (0,1.3) {$u_1$};
+\node (u2) at (0,-1.3) {$u_2$};
+\node[blk] (g11) at (2.5,2.1) {$G_{11}$};
+\node[blk] (g21) at (2.5,.7) {$G_{21}$};
+\node[blk] (g12) at (2.5,-.7) {$G_{12}$};
+\node[blk] (g22) at (2.5,-2.1) {$G_{22}$};
+\node[draw,circle,inner sep=2pt] (s1) at (5.5,1.3) {$\Sigma$};
+\node[draw,circle,inner sep=2pt] (s2) at (5.5,-1.3) {$\Sigma$};
+\draw[arr] (u1)--(g11);
+\draw[arr,UYMAmber] (u1)--(g21);
+\draw[arr,UYMAmber] (u2)--(g12);
+\draw[arr] (u2)--(g22);
+\draw[arr] (g11)--(s1);
+\draw[arr,UYMAmber] (g12)--(s1);
+\draw[arr,UYMAmber] (g21)--(s2);
+\draw[arr] (g22)--(s2);
+\draw[arr] (s1)--++(1.4,0) node[right] {$y_1$};
+\draw[arr] (s2)--++(1.4,0) node[right] {$y_2$};
+\end{tikzpicture}
+\caption{İki girişli iki çıkışlı sistemin doğrudan ve çapraz dinamik kanalları. Turuncu yollar giriş-çıkış etkileşimini gösterir.}
+\label{fig:ch15-interaction}
+\end{figure}
+
+\section{Koordinatlar ve birimler}
+Bir transfer matrisi konum, hız, tork veya sıcaklık gibi farklı fiziksel birimleri aynı anda içerebilir. Bu durumda sayısal büyüklükler doğrudan karşılaştırılamaz. Karakteristik giriş ve çıkış ölçekleri \(\matr S_u,\matr S_y\) ile
+\(\vect u=\matr S_u\vect{\bar u}\), \(\vect y=\matr S_y\vect{\bar y}\) tanımlanırsa normalize harita:
+\begin{equation}
+\matr{\bar G}(s)=\matr S_y^{-1}\matr G(s)\matr S_u.
+\end{equation}
+Ölçekler pozitif, sonlu ve fiziksel çalışma aralığına dayalı olmalıdır. Bu dönüşüm fiziksel sistemi değiştirmez; tasarımcının ölçtüğü yönsel büyüklükleri anlamlı hale getirir.

@@ -1,0 +1,43 @@
+\section{Gerçek zamanlı uygulama ve hata senaryoları}
+Örnekleme süresi \(T_s\) ile basit dikdörtgen integrasyonu
+\begin{equation}
+z[k+1]=z[k]+T_s(r[k]-y[k])
+\end{equation}
+şeklindedir. Bu eşitlik tam ayrık zamanlı tasarım değildir; örnekleme ve gecikmenin kararlılığa etkisi Bölüm 24'te geliştirilecektir. Sensör ofseti \(b_y\) varsa \(y_m=y+b_y\); integral ölçülen hatayı sıfırlar ve gerçek çıkış \(y=r-b_y\) olabilir. Bu yüzden sensör kalibrasyonu integral kazancıyla ikame edilemez.
+
+Doygunluk altında komut \(u_c\) ile uygulanan \(u\) farklıdır. Pozitif hataya rağmen pozitif üst sınırdayken \(z\)'nin büyümesi, doygunluk kalkınca aşım ve uzun toparlanma yaratır (integral windup). SISO ve \(k_i>0\) için örnek geri hesaplama:
+\begin{equation}
+\dot z=e+\frac{u-u_c}{k_i T_t},\qquad T_t>0.
+\end{equation}
+\(T_t\) izleme zaman sabitidir; ikinci terimin birimi konumdur. Bu denklem yalnız bir anti-windup örneğidir, kararlılık garantisi değildir. Hata, komut, uygulanan kuvvet ve integral durumu birlikte kaydedilmelidir. Manuel-otomatik geçişte aynı komutu koruyacak başlangıç \(z=(u_{\mathrm{eski}}+K_x x-Nr)/k_i\) seçilebilir; limitler ayrıca kontrol edilir.
+
+\begin{fieldbox}{Servo kabul testi}
+Önce yüksüz referans basamağı, sonra güvenli bir sabit yük ve yükün kaldırılması; ardından küçük model sapması ve sensör ofseti denenir. Her deneyde yerleşme süresi, kalıcı hata, tepe ve RMS kuvvet, doygunluk süresi ve toparlanma süresi raporlanır. Fiziksel sınırlar ve acil durdurma koşulları önceden tanımlanır. Simülasyonun başarılı olması saha kabulü anlamına gelmez.
+\end{fieldbox}
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Ön filtre, nominal dengeyi kurar; bilinmeyen sabit yükü genel olarak reddetmez.
+\item İntegral durum, sabit hata için iç model sağlar; kararlı ve erişilebilir dengede ölçülen kalıcı hatayı sıfırlar.
+\item Artırılmış sistemin sıfır frekanstaki rankı ve özdeğerleri denetlenmelidir.
+\item Ön filtre ve integral birlikte kullanılabilir; referans sıçraması ve aktüatör maliyeti ayrıca incelenir.
+\item Sensör ofseti, doygunluk, örnekleme ve model belirsizliği ayrı hata kaynaklarıdır.
+\end{itemize}
+\begin{enumerate}
+\item Denge denklemleri çözülüyor mu, gerekli sabit kuvvet fiziksel limit içinde mi?
+\item Hata işareti ve bütün kazanç birimleri doğru mu?
+\item Artırılmış sistemin rankı ve kutupları doğrulandı mı?
+\item Sabit bozucu ve parametre sapması denenmiş mi?
+\item Doygunluk, ofset, geçiş ve örnekleme deneyleri ayrı ayrı yapılmış mı?
+\end{enumerate}
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item \(r=0.5\,\mathrm m,\ d=-2\,\mathrm N\) için ilk servo tasarımının kalıcı hatasını hesaplayın. (Kontrol sonucu: \(0.0625\,\mathrm m\).)
+\item Artırılmış servo için kutupları \(-1,-3,-5\) seçin. Kazançları hesaplayın. (Kontrol sonucu: \(k_q=21,\ k_v=6,\ k_i=15\).)
+\item \(G(s)=s/(s+1)^2\) sisteminin sabit referansı neden sonlu ön filtre ile izleyemediğini DC kazanç üzerinden açıklayın.
+\item \(\matr C=[1\;0]\) ve \(\matr D=0\) için integral durumunun fiziksel birimini türetin.
+\item Ölçüm ofseti \(+0.02\,\mathrm m\) olduğunda kararlı integral servonun gerçek konumunu hesaplayın.
+\item Uygulama: Python betiğindeki üç kontrolcüyü \(35\,\mathrm N\) simetrik limit altında yeniden simüle edin; integral birikimini, limit süresini ve referans rampasının etkisini ölçün. Geri hesaplamalı anti-windup ekleyerek aynı metrikleri tekrar karşılaştırın. İdeal ve kısıtlı sonuçları karıştırmayın.
+\end{enumerate}
+\nocite{ogata2010,franklin2015,astrom2008,chen1999}
+\chapterbibliography

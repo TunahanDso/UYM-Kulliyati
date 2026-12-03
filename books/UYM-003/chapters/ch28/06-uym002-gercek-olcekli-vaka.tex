@@ -1,0 +1,92 @@
+\section{UYM-002'den devralınan gerçek ölçekli tasarım vakası}
+\label{sec:ch28-uym002-bridge}
+UYM-002, Bölüm 23, Tablo 23.1 (basılı s.~713; PDF s.~759) döner servo, esnek kaplin, bilyalı vida, yük cetveli, akım ve sıcaklık ölçümü içeren 300 mm stroklu ekseni tanımlar \cite{uym002}. UYM-001'in Bölüm 1--4'teki enerji, bilgi, karar ve fiziksel etki akışları, arayüz sözleşmeleri ve gereksinim izlenebilirliği bu tasarımın mimari temelidir \cite{uym001}. İndirgenmiş 1 kg eğitim ekseni, bu gereksinimlerin sağlandığını göstermez; aşağıdaki ayrı model gerçek ölçeğe geçişin nasıl yapılacağını açıklar.
+
+\begin{table}[H]
+\centering
+\caption{UYM-002 Tablo 23.1'den devralınan örnek hedefler.}
+\begin{tabularx}{\textwidth}{Xl}
+\toprule
+Özellik & Kaynak hedef\\
+\midrule
+Strok / hareketli kütle & 300 mm / 35 kg\\
+Azami hız / ivme & 0.6 m/s / 5 m/s$^2$\\
+Tekrarlanabilirlik & $\pm5\,\mu$m\\
+Yerleşme / aşım & 120 ms / yüzde 5\\
+Görev çevrimi / ortam & yüzde 60 / 10--40 $^\circ$C\\
+Sargı sıcaklığı & 130 $^\circ$C altında\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kaynağın Bölüm 23.6--23.16'sında vida ilerlemesi \(\ell\), aktarım oranı \(n=\omega_m/\omega_s\) ve dönüşüm \(K_x=\ell/(2\pi n)\) olarak tanımlanır. Böylece \(x=K_x\theta_L\) ve motor referansındaki
+\[
+J_{\rm eq}=J_m+J_c+J_s/n^2+m_tK_x^2,\quad
+m_{\rm eq}=J_{\rm eq}/K_x^2
+\]
+olur. Verim atalete eklenmez; motoring yönündeki tork yaklaşık \(\tau_m=F K_x/(\eta_s\eta_g)\) ile hesaplanır. Yük cetveli ve motor enkoderi aynı ölçüm değildir.
+
+Kaynak gereksinim tablosu tam sayısal bir motor/sürücü parametre paketi değildir. Aşağıdaki sayılar bu kitap için açık tasarım varsayımlarıdır: \(\ell=0.01\,\mathrm{m/rev}, n=1,\eta_s\eta_g=0.9,m_{\rm eq}=40\,\mathrm{kg}, b=80\,\mathrm{N\,s/m}\). Bu kütle, 35 kg hareketli kütle ve 5 kg eşdeğer döner atalet payı anlamına gelir; gerçek motor seçimi değildir. Azami hızda motor 3600 dev/dak döner. Kaynak Bölüm 23.81'deki örnek \(1000\,\mathrm N\) işlem kuvveti zarfı da dahil edilirse muhafazakâr eşzamanlı kuvvet hesabı \(40(5)+80(0.6)+1000=1248\,\mathrm N\), motoring torku yaklaşık \(2.207\,\mathrm{Nm}\), mekanik yük gücü üst hesabı \(748.8\,\mathrm W\) olur. Elektriksel güç, RMS tork, DC bara ve termal kabul için motor parametreleri gereklidir.
+
+\section{Rijit ölçekli kontrol modeli ve hareket profili}
+İç akım çevrimi ideal kabul edilen ve zemine yayla bağlı olmayan rijit eksen:
+\[
+40\ddot x+80\dot x=F_a+d.
+\]
+300 mm mesafede 0.6 m/s ve 5 m/s$^2$ sınırlı trapez profili için ivmelenme süresi 0.12 s, iki ivme bölgesinin toplam mesafesi 72 mm, sabit hız süresi 0.38 s, toplam hareket süresi 0.62 s'dir. 120 ms yerleşme hedefi burada hareket sonrasındaki süre olarak yorumlanır; tüm strokun 120 ms'de tamamlanması bu hız/ivme sınırlarıyla mümkün değildir. Gerçek gereksinim sahibi yerleşme bandı ve ölçüm yöntemini ayrıca onaylamalıdır.
+
+İleri beslemeli PI durum geri beslemesi:
+\begin{align}
+F_c&=40a_r+80v_r+k_p(x_r-x)+k_d(v_r-v)+I,\\
+\dot I&=k_i(x_r-x).
+\end{align}
+\(s^3+150s^2+8400s+170000\) hedefi \(-50,-50\pm30j\) kutuplarından gelir. Katsayı eşleme \(k_p=336000,\ k_d=5920,\ k_i=6800000\) verir. Bu SI kazançları ideal sürekli rijit model içindir. Sayısal deneyde 1 ms örnekleme, 1500 N varsayımsal kuvvet sınırı ve 20 ms anti-windup zaman sabiti kullanılır. Tam durum ölçümü kabul edilir; Bölüm 28'in önceki artırılmış kestiricisi ayrı eğitim eksenine aittir ve bu kazançlara doğrudan taşınmaz.
+
+\begin{table}[H]
+\centering
+\caption{Rijit modelde 300 mm hareket ve bozucu stres deneyi.}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Senaryo & Tepe kuvvet (N)& Tepe hız (m/s)& Tepe izleme hatası (mm)\\
+\midrule
+PD, yük yok &247.80&0.600023&0.000586\\
+PI durum geri besleme, -100 N &247.80&0.604530&0.2459\\
+PI durum geri besleme, -1000 N &1282.74&0.645307&2.4596\\
+\bottomrule
+\end{tabularx}
+\end{table}
+İki yük senaryosunda kuvvet sınırı sağlanır ve hareket bitimindeki örneklerden itibaren 5 mikrometre hata bandı korunur. Ancak her üç senaryoda katı 0.6 m/s hız sınırı aşılır; ani -1000 N yük ayrıca ivme sınırını zorlar. Bunlar başarılı ürün kabulü değildir. Referans hız payı, gerçek hız/ivme denetimi, yumuşatılmış profil ve fiziksel emniyet politikası gerekir. Tek bir ideal hareket sonunda 5 mikrometre bandında kalmak, çoklu çevrimlerde tekrarlanabilirlik kanıtı değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Hız (m/s)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,dashed] coordinates {(0,.6)(1.5,.6)};
+\addlegendentry{Hız sınırı}
+\addplot[UYMBlue,thick] table[x=time_s,y=v_nominal,col sep=comma]{simulations/data/ch28_scaled.csv};
+\addlegendentry{Yüksüz}
+\addplot[UYMAmber,thick] table[x=time_s,y=v_load100,col sep=comma]{simulations/data/ch28_scaled.csv};
+\addlegendentry{-100 N}
+\addplot[UYMRed,thick] table[x=time_s,y=v_load1000,col sep=comma]{simulations/data/ch28_scaled.csv};
+\addlegendentry{-1000 N}
+\end{axis}
+\end{tikzpicture}
+\caption{UYM-002'nin hız sınırına yakın hareketinde yük değişimi nedeniyle hız aşımı.}
+\label{fig:ch28-scaled-speed}
+\end{figure}
+
+\section{Esnek, elektriksel ve termal modele geçiş}
+UYM-002 Bölüm 23.19--23.24'ün iki ataletli modelini motor referansında \(x_c=[\theta_m,\omega_m,\theta_L,\omega_L]^{\trans}\) olarak koruyalım. \(\tau_c=k_c(\theta_m-\theta_L)+b_c(\omega_m-\omega_L)\) için:
+\[
+A_c=\begin{bmatrix}
+0&1&0&0\\
+-k_c/J_m&-(b_m+b_c)/J_m&k_c/J_m&b_c/J_m\\
+0&0&0&1\\
+k_c/J_L&b_c/J_L&-k_c/J_L&-(b_L+b_c)/J_L
+\end{bmatrix}.
+\]
+Motor torku giriş matrisi \([0,1/J_m,0,0]^{\trans}\), yük torku (harekete karşı pozitif) matrisi \([0,0,0,-1/J_L]^{\trans}\), çift konum ölçümü
+\(H_c=\left[\begin{smallmatrix}1&0&0&0\\0&0&K_x&0\end{smallmatrix}\right]\).
+\(J_m,J_L,k_c,b_c,b_m,b_L\) ölçülünce Bölüm 12'deki rank, Bölüm 13--16'daki kutup ve LQR, Bölüm 18--22'deki gözleyici ve Kalman testleri bu modele uygulanır. Rijit modelin 50 rad/s düzeyindeki tasarım kutupları, esnek doğal frekans \(\sqrt{k_c(1/J_m+1/J_L)}\) ile karşılaştırılmadan gerçek donanıma taşınmamalıdır. Akım çevrimi yeterince hızlı değilse \(i_q\) elektrik durumu eklenir; sıcaklık bağımlı direnç, gerilim ve akım sınırı ise ayrı fiziksel kabul kanalıdır.
+
+Kaynak Bölüm 23.83--23.87'nin model teslim sözleşmesi korunur: yüksek sadakatli model, kontrol modeli, HIL modeli, parametre ve bağımsız geçerleme verileri ayrı sürümlenir. Bu kitapta gerçek ölçekli rijit tasarım gösterilmiş, gerçek iki ataletli donanım parametreleri ve termal ölçümler verilmediği için tam donanım modeliyle fiziksel kabul yapılmamıştır.

@@ -1,0 +1,74 @@
+\section{Rezonans ve anti-rezonans}
+Sıfır başlangıç koşullarında Laplace dönüşümü ile ortak payda
+\begin{equation}
+D(s)=s^2[m_1m_2s^2+(m_1+m_2)c_cs+(m_1+m_2)k_c]
+\end{equation}
+olur. Motor ve yük konumu aktarım fonksiyonları:
+\begin{align}
+G_1(s)&=\frac{m_2s^2+c_cs+k_c}{D(s)},\\
+G_2(s)&=\frac{c_cs+k_c}{D(s)}.
+\end{align}
+İki sıfır kutbu serbest rijit öteleme moduna aittir. Elastik rezonans her iki ölçümde de bulunur; motor tarafında sönümsüz anti-rezonans \(\omega_a=\sqrt{k_c/m_2}\) ile bir sıfır çifti oluşur. Pozitif sönümde bu ideal sıfır çukuru sonlu kalır. Rezonans tepe frekansı sönüm ve ölçüm aktarımına bağlı olarak doğal frekanstan ayrılabilir.
+
+\begin{workedexamplebox}{İki kütleli nominal eksen}
+\(m_1=m_2=1\,\mathrm{kg}\), \(k_c=100\,\mathrm{N/m}\), \(c_c=0.6\,\mathrm{N\,s/m}\) seçilsin. Bu parametreler önceki tek kütleli örneğin yerine kullanılan yeni bir eğitim modelidir.
+\begin{align}
+\omega_n&=\sqrt{200}=14.1421\,\mathrm{rad/s},\\
+f_n&=\omega_n/(2\pi)=2.2508\,\mathrm{Hz},\\
+\omega_a&=10\,\mathrm{rad/s},\\
+\zeta&=0.04243.
+\end{align}
+Bağlantı deformasyonunun aktarımı \(G_\delta(s)=1/(s^2+1.2s+200)\) olur. Bir newton genlikli sinüzoidal girişte doğal frekanstaki kararlı bağıl hareket genliği \(1/(1.2\omega_n)=0.05893\,\mathrm m\)'dir. Bu serbest mekanik modelde mutlak konumun kararlı bir DC değeri olduğu iddia edilmez.
+\end{workedexamplebox}
+
+\section{Notch filtresi}
+İkinci mertebe sürekli notch filtresi:
+\begin{equation}
+N(s)=\frac{s^2+2\zeta_z\omega_0s+\omega_0^2}
+{s^2+2\zeta_p\omega_0s+\omega_0^2},
+\qquad 0<\zeta_z<\zeta_p
+\label{eq:ch25-notch}
+\end{equation}
+şeklinde seçilebilir. DC ve sonsuz frekansta kazanç bire yaklaşır; merkezde
+\begin{equation}
+|N(j\omega_0)|=\zeta_z/\zeta_p.
+\end{equation}
+\(\omega_0=\omega_n,\ \zeta_z=0.03,\ \zeta_p=0.3\) için merkez genliği 0.1, zayıflatma \(-20\,\mathrm{dB}\)'dir. Kuvvet komutuna ön filtre olarak uygulandığında ideal sinüzoidal girişte bağıl deformasyon genliği \(5.893\,\mathrm{mm}\)'ye düşer. Bu açık çevrim frekans cevabı karşılaştırmasıdır; notch'un geri beslemeye eklenmesi kapalı çevrim kararlılığını yeniden analiz etmeyi gerektirir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xmode=log,xlabel={Açısal frekans (rad/s)},ylabel={Genlik (dB re 1 m/N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=omega,y=motor_db,col sep=comma]{simulations/data/ch25_frequency.csv};
+\addlegendentry{Motor konumu}
+\addplot[UYMGreen,thick] table[x=omega,y=load_db,col sep=comma]{simulations/data/ch25_frequency.csv};
+\addlegendentry{Yük konumu}
+\end{axis}
+\end{tikzpicture}
+\caption{Motor tarafındaki anti-rezonans çukuru ile yük tarafındaki farklı frekans cevabı.}
+\label{fig:ch25-motor-load}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xmode=log,xlabel={Açısal frekans (rad/s)},ylabel={Bağıl hareket (dB re 1 m/N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMAmber,thick] table[x=omega,y=relative_db,col sep=comma]{simulations/data/ch25_frequency.csv};
+\addlegendentry{Filtresiz}
+\addplot[UYMBlue,thick] table[x=omega,y=filtered_db,col sep=comma]{simulations/data/ch25_frequency.csv};
+\addlegendentry{Notch ön filtreli}
+\end{axis}
+\end{tikzpicture}
+\caption{Elastik bağıl hareketin notch ile frekansa bağlı azaltılması.}
+\label{fig:ch25-notch}
+\end{figure}
+
+\section{Merkez frekansı hatası ve ayrık uygulama}
+Merkez frekansı yük, sıcaklık ve bağlantı rijitliğiyle kayabilir. Notch kazancı yalnız tam merkezde 0.1'dir; kaymış rezonans için gerçek frekans cevabı hesaplanmalıdır. Geniş notch daha geniş bandı bastırabilir, fakat kontrol bant genişliği ve faz maliyeti artabilir. Tam kutup--sıfır iptaline güvenmek parametre belirsizliği altında kırılgandır.
+
+Tustin dönüşümünde \(s=\gamma(1-z^{-1})/(1+z^{-1})\), merkez frekansını korumak için \(\gamma=\omega_0/\tan(\omega_0 T_s/2)\) seçilebilir. \(\omega_0T_s<\pi\) gerekir. Denklem~\eqref{eq:ch25-notch} pay ve paydasındaki herhangi bir \(\zeta\) için ham katsayılar:
+\begin{align}
+c_0&=\gamma^2+2\zeta\omega_0\gamma+\omega_0^2,\\
+c_1&=2(\omega_0^2-\gamma^2),\\
+c_2&=\gamma^2-2\zeta\omega_0\gamma+\omega_0^2.
+\end{align}
+Pay \(\zeta_z\), payda \(\zeta_p\) ile oluşturulur; bütün katsayılar paydanın \(c_0\) değerine bölünür. Ayrık filtre kutupları, katsayı duyarlılığı, başlangıç durumu ve gerçek yürütme gecikmesi ayrıca sınanır.

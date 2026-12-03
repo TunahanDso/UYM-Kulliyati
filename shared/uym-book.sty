@@ -3,8 +3,7 @@
 
 \RequirePackage[T1]{fontenc}
 \RequirePackage[utf8]{inputenc}
-\RequirePackage[turkish]{babel}
-\AtBeginDocument{\shorthandoff{=}}
+\RequirePackage[turkish,shorthands=off]{babel}
 \RequirePackage{lmodern}
 \RequirePackage{microtype}
 \RequirePackage{setspace}
@@ -29,6 +28,7 @@
 \RequirePackage{tikz}
 \usetikzlibrary{babel,arrows.meta,positioning,calc,fit,shapes.geometric,decorations.pathmorphing}
 \RequirePackage{pgfplots}
+\usepgfplotslibrary{groupplots}
 \pgfplotsset{compat=1.18}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage{titlesec}
@@ -36,7 +36,11 @@
 \RequirePackage{needspace}
 \RequirePackage{etoolbox}
 \RequirePackage[autostyle=false,style=american]{csquotes}
-\RequirePackage[backend=biber,style=ieee,refsegment=chapter,defernumbers=true]{biblatex}
+\RequirePackage[backend=biber,style=ieee,refsegment=chapter,defernumbers=true]{biblatex} 
+% Avoid the Turkish/expl3 case-conversion failure in \mkbibacro{DOI}.
+% Preserve DOI text and hyperlink; do not suppress bibliographic identifiers.
+\DeclareFieldFormat{doi}{DOI\addcolon\space
+  \ifhyperref{\href{https://doi.org/#1}{\nolinkurl{#1}}}{\nolinkurl{#1}}}
 \RequirePackage[hidelinks]{hyperref}
 \RequirePackage{bookmark}
 \RequirePackage[nameinlink,noabbrev]{cleveref}

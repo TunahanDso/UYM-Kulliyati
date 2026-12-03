@@ -1,0 +1,69 @@
+\section{Sayısal deney: regülasyon maliyeti ve örnekleme}
+Sürekli servo için başlangıç konumu \(1\,\mathrm m\), hız sıfırdır. Üç kontrolcü, 12 saniye boyunca RK4 yöntemiyle simüle edilir. Betik maliyet integralini aynı RK4 durumuna ekler; yarım adım ve analitik Lyapunov maliyetini kontrol eder. Ayrık skaler örnek için DARE artığı, kapalı çevrim kutbu ve geometrik seri maliyeti ayrıca sınanır. Bunlar kısıtsız ideal model deneyleridir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,xmin=0,xmax=5,legend style={font=\scriptsize}]
+\addplot[UYMGray,thick] table[x=time_s,y=q_natural,col sep=comma]{simulations/data/ch16_lqr.csv};
+\addlegendentry{Doğal}
+\addplot[UYMGreen,thick] table[x=time_s,y=q_lqr,col sep=comma]{simulations/data/ch16_lqr.csv};
+\addlegendentry{LQR}
+\addplot[UYMAmber,thick] table[x=time_s,y=q_fast,col sep=comma]{simulations/data/ch16_lqr.csv};
+\addlegendentry{Hızlı kutup}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı başlangıç konumundan üç farklı geri besleme ile sıfıra regülasyon.}
+\label{fig:ch16-position}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Birikimli normalize maliyet},grid=major,xmin=0,xmax=5,legend style={font=\scriptsize}]
+\addplot[UYMGray,thick] table[x=time_s,y=j_natural,col sep=comma]{simulations/data/ch16_lqr.csv};
+\addlegendentry{Doğal}
+\addplot[UYMGreen,thick] table[x=time_s,y=j_lqr,col sep=comma]{simulations/data/ch16_lqr.csv};
+\addlegendentry{LQR}
+\addplot[UYMAmber,thick] table[x=time_s,y=j_fast,col sep=comma]{simulations/data/ch16_lqr.csv};
+\addlegendentry{Hızlı kutup}
+\end{axis}
+\end{tikzpicture}
+\caption{Ortak maliyet fonksiyonuyla kontrolcülerin kıyaslanması. LQR sonsuz ufukta en küçük maliyeti verir; her ara zamanda birikimli maliyetin en küçük olması şart değildir.}
+\label{fig:ch16-cost}
+\end{figure}
+
+\section{Gerçek sistem sınırları}
+Örnekleme periyodu yalnız işlemci hızından seçilmez; sensör gecikmesi, aktüatör dinamiği, esnek modlar ve zamanlama değişkenliği birlikte incelenir. Hızlı kutuplar Nyquist frekansının altında olsa bile yeterli faz marjı bulunmayabilir. Uygulamada Riccati çözümü çevrim dışında hesaplanır, gerçek zamanlı çevrimde matris-vektör çarpımı yürütülür. Tam durum yoksa gözleyici gereklidir; bu konu Bölüm 17 ile başlayacaktır.
+
+\begin{fieldbox}{Optimal kontrol kabulü}
+Önce ağırlıkları ve model birimlerini dondurun. Riccati artığını, simetriyi, pozitifliği ve kapalı çevrim kutuplarını raporlayın. Ardından aynı senaryolarda konum hatası, akım/kuvvet, maliyet, doygunluk, örnekleme gecikmesi ve model sapmasını kıyaslayın. Fiziksel enerji tüketimini ayrıca ölçün. Kısıtlar etkinse standart LQR artık kısıtlı problemin optimal çözümü değildir; ileri optimal ve öngörülü tasarım UYM-033 kapsamındadır.
+\end{fieldbox}
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item LQR, kutupları doğrudan seçmek yerine durum ve kontrol maliyetleri üzerinden kazanç üretir.
+\item CARE ve DARE, sürekli ve ayrık değer fonksiyonlarının cebirsel karşılıklarıdır.
+\item Stabilize edici Riccati çözümü ve kapalı çevrim özdeğerleri birlikte doğrulanmalıdır.
+\item ZOH, örneklenmiş sistemin tam modelini verir; maliyet için ayrı dönüşüm gerekir.
+\item Optimalite yalnız seçilmiş model, maliyet ve kısıt varsayımları altında geçerlidir.
+\end{itemize}
+\begin{enumerate}
+\item Durum ve giriş ağırlıkları fiziksel ölçeklerle uyumlu mu?
+\item Stabilize edilebilirlik ve algılanabilirlik kontrol edildi mi?
+\item Riccati artığı ve kapalı çevrim kutupları doğrulandı mı?
+\item Örnekleme ve giriş tutucu modeli doğru mu?
+\item Doygunluk, gecikme, gürültü ve model sapması test edildi mi?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item Servo CARE çözümünü doğrudan matris çarpımıyla doğrulayın.
+\item \(Q\) ve \(R\)'nin aynı pozitif katsayı ile ölçeklenmesinin kazancı neden değiştirmediğini gösterin.
+\item \(x_0=[0\;1]^{\trans}\) için LQR teorik maliyetini hesaplayın. (Kontrol sonucu: \(1\).)
+\item Skaler ayrık örnekte \(Q_d=4,\ R_d=0.1\) alın; pozitif Riccati kökünü ve kapalı çevrim kutbunu bulun.
+\item İleri Euler ile ZOH arasındaki farkı servo için \(T_s=0.1\,\mathrm s\) ve \(0.5\,\mathrm s\) örneklerinde karşılaştırın.
+\item Uygulama: üç regülatör için \(\pm 5\,\mathrm N\) doygunluğu ekleyin. Gerçek uygulanan kuvvet üzerinden maliyeti tekrar hesaplayın, nominal optimalite iddiasının neden değiştiğini açıklayın.
+\end{enumerate}
+\nocite{ogata2010,franklin2015,chen1999,astrom2008}
+\chapterbibliography

@@ -1,0 +1,69 @@
+\section{Yeniden üretilebilir simülasyon}
+Sıfır başlangıç durumları, \(\vect r=[1\;0]^{\trans}\,\mathrm m\) basamak referansı, \(6\,\mathrm s\) deney süresi ve \(0.001\,\mathrm s\) RK4 adımı kullanılır. Dört tasarım: yerel, DC ön filtreli, merkezi dinamik ayrıştırma ve değişen rijitlik altında aynı merkezi kontrolcü. Betik, denge değerlerini, adım yakınsamasını ve nominal çapraz cevabın sıfır olmasını sınar. Kuvvet doygunluğu bu deneyde uygulanmaz.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={İkinci eksen konumu (m)},grid=major,legend style={font=\scriptsize,at={(.98,.03)},anchor=south east},xmin=0,xmax=6]
+\addplot[UYMBlue,thick] table[x=time_s,y=q2_local,col sep=comma]{simulations/data/ch15_coupling.csv};
+\addlegendentry{Yerel}
+\addplot[UYMAmber,thick] table[x=time_s,y=q2_static,col sep=comma]{simulations/data/ch15_coupling.csv};
+\addlegendentry{DC ayrıştırma}
+\addplot[UYMGreen,thick] table[x=time_s,y=q2_dynamic,col sep=comma]{simulations/data/ch15_coupling.csv};
+\addlegendentry{Dinamik, nominal}
+\addplot[UYMRed,dashed,thick] table[x=time_s,y=q2_mismatch,col sep=comma]{simulations/data/ch15_coupling.csv};
+\addlegendentry{Dinamik, model sapması}
+\end{axis}
+\end{tikzpicture}
+\caption{İkinci eksendeki çapraz hareket. Statik ön filtre kalıcı etkileşimi, nominal dinamik ayrıştırma ise geçici etkileşimi de kaldırır; model hatası ayrıştırmayı bozar.}
+\label{fig:ch15-cross-axis}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={İkinci aktüatör kuvveti (N)},grid=major,legend style={font=\scriptsize,at={(.98,.03)},anchor=south east},xmin=0,xmax=6]
+\addplot[UYMBlue,thick] table[x=time_s,y=u2_local,col sep=comma]{simulations/data/ch15_coupling.csv};
+\addlegendentry{Yerel}
+\addplot[UYMAmber,thick] table[x=time_s,y=u2_static,col sep=comma]{simulations/data/ch15_coupling.csv};
+\addlegendentry{DC ayrıştırma}
+\addplot[UYMGreen,thick] table[x=time_s,y=u2_dynamic,col sep=comma]{simulations/data/ch15_coupling.csv};
+\addlegendentry{Dinamik, nominal}
+\addplot[UYMRed,dashed,thick] table[x=time_s,y=u2_mismatch,col sep=comma]{simulations/data/ch15_coupling.csv};
+\addlegendentry{Dinamik, model sapması}
+\end{axis}
+\end{tikzpicture}
+\caption{İkinci aktüatörün kompanzasyon kuvveti. İkinci eksen hareket etmese bile bağlantı yayının etkisini dengelemek için kuvvet üretmesi gerekir.}
+\label{fig:ch15-cross-effort}
+\end{figure}
+
+\begin{fieldbox}{Çok eksenli kabul testi}
+Her eksen için önce tek başına referans basamağı, sonra eşzamanlı ve zıt yönlü referanslar uygulanır. Çapraz tepe konumu, kalıcı hata, aktüatör tepe ve RMS kuvveti, doygunluk süresi ve frekans bantları kaydedilir. Nominal model, parametre sapması, sensör ofseti, gecikme ve aktüatör kaybı ayrı senaryolardır. Fiziksel sınırlar içinde test yapılır; simülasyon sonuçları fiziksel kabul belgesi değildir.
+\end{fieldbox}
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item MIMO transfer matrisi her girişin her çıkışa dinamik etkisini taşır.
+\item RGA eşleştirme için, tekil değerler yönsel kazanç ve tersleme hassasiyeti için kullanılır.
+\item DC ayrıştırma dengeyi düzeltir; geçici rejimi garanti etmez.
+\item Modal dönüşüm fiziksel dinamikleri anlamaya yardımcı olur.
+\item Dinamik ayrıştırma model hatası, nedensellik ve aktüatör otoritesiyle sınırlıdır.
+\end{itemize}
+\begin{enumerate}
+\item Modelin giriş, çıkış ve durum ölçekleri açık mı?
+\item DC rankı, tekil değerler ve çalışma bandındaki etkileşim hesaplandı mı?
+\item Kontrolcü ve ön kompanzatörün iç kararlılığı doğrulandı mı?
+\item Her eksenin tekil ve eşzamanlı referansları denendi mi?
+\item Parametre sapması ve kuvvet limitleri altında çapraz cevap ölçüldü mü?
+\end{enumerate}
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item Bağlantı yayının rijitliği sıfır olduğunda RGA ve modal rijitlikleri bulun. (Kontrol sonucu: \(\Lambda=I_2\), her iki modal rijitlik 2.)
+\item Yerel kontrolcünün kapalı çevrim kutuplarını ortak ve zıt hareket modları üzerinden hesaplayın. (Kontrol sonucu: \(-2,-4,-3\pm j\sqrt3\).)
+\item Merkezi kontrolün nominal ikinci aktüatörünün kararlı kuvvetini hesaplayın. (Kontrol sonucu: \(-2\,\mathrm N\).)
+\item \(\matr G_0\)'ın birimini ve normalize tekil değerlerinin anlamını açıklayın.
+\item Uygulama: simülasyona her iki aktüatör için \(\pm 5\,\mathrm N\) kuvvet sınırı ekleyin. İkinci eksenin nominal dinamik ayrıştırma altında sabit kalıp kalmadığını inceleyin. Ardından yalnız ikinci aktüatör sınırını 1 N değerine düşürün ve çapraz kuvvet kompanzasyonunun bozulmasını karşılaştırın; \(q_1\) ve \(q_2\) tepe hataları ile doygunluk sürelerini raporlayın.
+\item Bağlantı rijitliği \(1\)--\(4\,\mathrm{N/m}\) aralığında değişirken sabit merkezi kazancı kullanın. Modal kutupları, çapraz kalıcı hatayı ve kuvvet ihtiyacını çizdirin.
+\end{enumerate}
+\nocite{skogestad2005,chen1999,franklin2015,astrom2008}
+\chapterbibliography

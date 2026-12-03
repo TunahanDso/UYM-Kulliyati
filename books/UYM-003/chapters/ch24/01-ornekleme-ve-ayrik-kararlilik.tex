@@ -1,0 +1,41 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item örnekleme, sıfırıncı mertebe tutucu ve aliasing etkilerini ayırabilecek,
+\item sürekli modelden tam ZOH ayrık model türetebilecek,
+\item bir örnek gecikmeli kontrol sisteminin artırılmış modelini kurabilecek,
+\item kuantalama ve sayısal türev hatalarını fiziksel birimlerle hesaplayabilecek,
+\item gecikme, jitter, yürütme süresi ve deadline kavramlarını ayırt edebilecek,
+\item nominal bir servo üzerinde örnekleme ve gecikmenin kararlılık etkisini doğrulayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Sürekli fizik, ayrık karar}
+Önceki bölümde aktüatör sınırları nedeniyle ideal kontrol komutu ile uygulanan giriş ayrıldı. Şimdi kontrolcü sayısal bir işlemci üzerinde çalışsın. Sensör sürekli fiziksel büyüklüğü örnekler, algoritma sayısal bir komut hesaplar, aktüatör bu komutu bir sonraki güncellemeye kadar tutabilir. Örnekleme, hesaplama ve aktüatör uygulama zamanları aynı kabul edilmemelidir.
+
+\begin{definitionbox}{Örnekleme ve sıfırıncı mertebe tutucu}
+Düzenli örneklemede \(t_k=kT_s\), \(x_k=x(t_k)\) ve \(f_s=1/T_s\)'dir. Sıfırıncı mertebe tutucu (ZOH) için \(u(t)=u_k\), \(t_k\leq t<t_{k+1}\). Tutucu sürekli fiziksel sisteme parça sabit giriş verir; sensör örneklemesi ile aynı işlem değildir.
+\end{definitionbox}
+
+\section{Aliasing ve anti-aliasing}
+İdeal bant sınırlı bir sinyalin örneklerinden yeniden kurulabilmesi için \(f_s>2f_{\max}\) gerekir. Bu, kapalı çevrim performans şartı değildir. Örneğin \(f_s=100\,\mathrm{Hz}\) ile örneklenen \(80\,\mathrm{Hz}\) sinüs \(20\,\mathrm{Hz}\) bileşeni gibi görünür (işaret veya faz farkıyla). Sayısal filtreleme, örnekleme öncesi katlanmış frekansları genel olarak ayıramaz. Analog anti-aliasing filtresi veya daha hızlı ön örnekleme ve uygun desimasyon gerekir. Filtrenin faz gecikmesi de tasarıma dahil edilir.
+
+Kontrol bant genişliğinin birkaç katı örnekleme hızını seçmek başlangıç sezgisidir; Nyquist şartı tek başına yeterli değildir. İzin verilen faz kaybı, sensör ve aktüatör bant genişliği, işlem yükü ve fiziksel modlar birlikte değerlendirilir.
+
+\section{Tam ayrık durum modeli}
+Sürekli LTI sistem için
+\begin{align}
+x_{k+1}&=A_dx_k+B_du_k,\\
+A_d&=e^{AT_s},\qquad B_d=\int_0^{T_s}e^{A\tau}B\,d\tau.
+\end{align}
+Bu eşitlik nominal model ve ZOH altında tamdır. \(A\) terslenebilir ise \(B_d=A^{-1}(A_d-I)B\); genel durumda blok matris üstelinden hesaplanabilir. İleri Euler \(A_d\approx I+AT_s,\ B_d\approx T_sB\) yalnız yaklaşımdır ve büyük adımda yanlış kararlılık sonucu verebilir.
+
+Sürekli açık modelin kutbu \(s_i\), örneklenmiş açık modelde \(z_i=e^{s_i T_s}\) olur. Ancak sürekli tasarlanmış \(K\) kazancı ZOH ile \(u_k=-Kx_k\) olarak uygulanırsa kapalı çevrim matrisi
+\begin{equation}
+A_{\rm cl,d}=A_d-B_dK
+\end{equation}
+olur; genel olarak \(e^{(A-BK)T_s}\) değildir. Ayrık kararlılık için tüm özdeğerlerin mutlak değeri birden küçük olmalıdır.
+
+\begin{warningbox}{Sürekli kazancı doğrudan taşımak}
+Sürekli zamanda kararlı bulunan kazanç, örneklenmiş ve gecikmeli uygulamada kararsız olabilir. Ayrık model üzerinde kutup kontrolü, örnekler arası fiziksel hareket ve aktüatör sınırları ayrı kabul kapılarıdır.
+\end{warningbox}

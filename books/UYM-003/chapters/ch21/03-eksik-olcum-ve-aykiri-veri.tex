@@ -1,0 +1,40 @@
+\section{Aykırı ölçüm: kapılama}
+NIS, ölçümün öngörülen dağılımla uyumunu sınamak için kullanılabilir. Tek taraflı yüzde 99 üst eşik, bir ölçüm için \(6.634897\), iki ölçüm için \(9.210340\)'tır. Kapılama kuralı:
+\begin{equation}
+\nu^{\trans}S^{-1}\nu>\chi^2_{p,0.99}
+\quad\Longrightarrow\quad
+\text{ölçümü şüpheli olarak işaretle}.
+\end{equation}
+Geçerli bir ölçüm de yaklaşık yüzde 1 olasılıkla bu sınırı aşabilir. İşaretleme ardından reddetme, daha büyük ölçüm kovaryansıyla değerlendirme veya arıza durumu gibi stratejiler uygulama gereklerine göre seçilir. Ölçümler sürekli reddediliyorsa model hatası, sensör arızası ve gerçek manevra olasılıkları ayrıştırılmalıdır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=25mm,minimum height=9mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[blk] (pr) at (0,0) {Tahmin};
+\node[blk] (ni) at (3.5,0) {Yenilik / NIS};
+\node[draw=UYMAmber,diamond,aspect=1.8,align=center,font=\small] (gate) at (7,0) {Eşik\\içinde?};
+\node[blk] (up) at (7,-2) {Güncelleme};
+\node[blk] (skip) at (3.5,-2) {Tahmini koru\\olay kaydet};
+\draw[arr] (pr)--(ni);
+\draw[arr] (ni)--(gate);
+\draw[arr,UYMGreen] (gate)--(up) node[midway,right] {evet};
+\draw[arr,UYMAmber] (gate.south west)--(skip.north east) node[midway,above left] {hayır};
+\end{tikzpicture}
+\caption{Örnek bir NIS kapılama politikası. Eşik aşımı sensör arızasının kesin kanıtı değildir.}
+\label{fig:ch21-gate}
+\end{figure}
+
+\section{Ölçüm kesintisi ve güvenli durum}
+Ölçüm yokken \(\hat x^+=\hat x^-\), \(P^+=P^-\) alınır. Ardışık tahminler:
+\begin{equation}
+P_{k+m}=A_d^mP_k(A_d^m)^{\trans}
++\sum_{i=0}^{m-1}A_d^iQ_d(A_d^i)^{\trans}
+\end{equation}
+olur. Belirsizlik model dinamiğine göre değişir; her kararlı sistemde her kovaryans elemanının monoton büyümesi gerekmez. Sabit hızlı modelde süreç gürültüsü konum ve hız belirsizliğini büyütür.
+
+\begin{fieldbox}{Otonom sistemlerde degrade çalışma}
+GPS kaybında IMU tabanlı tahmin sürdürülebilir; ancak bu, GPS ile aynı konum doğruluğunu garanti etmez. Belirsizlik, son geçerli ölçüm yaşı, sensör sağlık durumu ve görev riski birlikte izlenir. Uygulamaya özgü sınırlar aşıldığında hız azaltma, güvenli bekleme veya kontrollü duruş gibi davranışlar tanımlanır. Tek bir NIS eşiği fiziksel emniyet sertifikası değildir.
+\end{fieldbox}
+
+\section{Ölçüm geri geldiğinde}
+Tahmin kovaryansı büyüdüğünde yeni ölçüm büyük düzeltme üretebilir. Geri kazanımda zaman damgası, koordinat ve fiziksel tutarlılık denetlenmelidir. Kontrolcüye ani kestirim sıçramasının etkisi ayrı senaryoda incelenir; filtre durumunu keyfî olarak eski ölçüme sabitlemek veya kovaryansı sıfırlamak güvenilir bir yeniden başlatma yöntemi değildir.

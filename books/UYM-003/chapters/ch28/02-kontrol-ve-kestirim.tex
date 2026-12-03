@@ -1,0 +1,40 @@
+\section{Üç kontrol mimarisi}
+Klasik PID benzeri konum kontrolü için türev ölçüm üzerinden uygulanır:
+\begin{equation}
+u_c=12(r-\hat q)-4\hat v+I,\qquad \dot I=16(r-\hat q).
+\end{equation}
+Tam durum ve ideal aktüatör varsayımında kapalı çevrim polinomu \(s^3+7s^2+14s+16\)'dır. Bu kazançlar karşılaştırma için seçilmiş, bütün performans ölçütlerine göre optimize edilmemiştir.
+
+Bölüm 16'nın LQR tasarımında \(Q=\operatorname{diag}(12,3), R=1\) için sürekli Riccati çözümü ve kazanç:
+\begin{equation}
+P=\begin{bmatrix}10&2\\2&1\end{bmatrix},\quad K=[2\ 1].
+\end{equation}
+Buradaki \(Q,R\) kontrol maliyeti ağırlıklarıdır, Kalman gürültü kovaryansı değildir. Nominal ön filtre \(4r\) ve artırılmış yük telafisi ile \(u_c=4r-2\hat q-\hat v-\hat d\) seçilir. Bu nominal LQR kazancına eklenen referans ve bozucu terimleri, sınırlı gerçek sistem için küresel optimalite iddiası değildir.
+
+Bölüm 14 ve 22'nin bileşimi olan modern integral tasarım:
+\begin{equation}
+u_c=-46\hat q-7\hat v+I-\hat d,\qquad \dot I=64(r-\hat q).
+\end{equation}
+Tam durum, nominal telafi ve doygunluksuz sürekli modelde hedef kutuplar \(-2,-4\pm4j\)'dir. Her üç tasarım örneklenmiş olarak yürütülür; sürekli kutuplar gerçek sayısal kapalı çevrim kutupları değildir. İdeal kuvvet dengesi \(r=0.5\,\mathrm m,d=-1\,\mathrm N\) için \(u_a=2\,\mathrm N\)'dir.
+
+\section{Artırılmış kestirici ve gerçek uygulanan giriş}
+Bölüm 22'nin \(x_a=[q,v,d]^{\trans}\) modeli kullanılır. \(T_s=0.01\,\mathrm s\), \(a=e^{-T_s},b_e=e^{-2T_s}\) için:
+\begin{align}
+A_a&=\begin{bmatrix}2a-b_e&a-b_e&(1-2a+b_e)/2\\
+-2(a-b_e)&2b_e-a&a-b_e\\0&0&1\end{bmatrix},\\
+B_a&=[(1-2a+b_e)/2,\ a-b_e,\ 0]^{\trans},\quad H_a=[1\ 0\ 0].
+\end{align}
+Bu tam ZOH modelinde \(d\) her aralıkta sabit varsayılır. Tahmin \(\hat x_k^-=A_a\hat x_{k-1}^++B_au_{a,k-1}\), düzeltme \(\hat x_k^+=\hat x_k^-+G(y_k-H_a\hat x_k^-)\) şeklindedir.
+Sabit düzeltme kazancı \(G=[0.09,0.18,0.6]^{\trans}\) seçilir. Bu, Bölüm 22'nin sürekli kazancından örnek süresiyle ölçeklenmiş bir başlangıç tercihidir; tam ayrık kutup yerleştirmesi değildir. \((I-GH_a)A_a\) özdeğerleri yaklaşık \(0.942452,\ 0.968001\pm0.001785j\), dolayısıyla nominal hata dinamiği kararlıdır. Basamak yük geçişinde sabitlik varsayımı geçici olarak bozulur.
+
+\section{Artırılmış Kalman seçeneği}
+Aynı modelle Bölüm 20'nin tahmin ve Joseph güncellemesi yürütülebilir. Bu eğitim örneği için ayrık kovaryanslar:
+\begin{align}
+Q_d&=\operatorname{diag}(10^{-9},10^{-6},10^{-4}),\\
+R&=10^{-6}/3,\qquad P_0^-=\operatorname{diag}(10^{-6},10^{-2},0.25).
+\end{align}
+Durum birimleri sırasıyla m, m/s ve N; köşegen varyanslar bu birimlerin kareleridir. Ölçüm gürültüsü deneyde uniform \([-1,1]\) mm olduğundan \(R\) bu modelin varyansıdır. \(Q_d\) ise fiziksel sürekli gürültü yoğunluğundan türetilmiş değil, ayrık tuning tercihidir. Gerçek sabit yük basamağı bu stokastik modele tam uymaz; Gaussian optimalite veya NIS tutarlılığı iddiası yapılmaz. Filtre kazancı \(K_k=P_k^-H_a^{\trans}(H_aP_k^-H_a^{\trans}+R)^{-1}\) ile her ölçümde güncellenir.
+
+\begin{fieldbox}{Kestirilen yükün anlamı}
+Kütle, sönüm, rijitlik veya sürtünme model hataları da aynı kuvvet kanalına yansıyabilir. Örneğin yeni rijitlik 2.5 N/m ise 0.5 m hedefte nominal modele göre ek 0.25 N geri çağırıcı kuvvet vardır. Kestirilen eşdeğer yük yaklaşık -1.25 N olabilir; fiziksel dış kuvvet hâlâ -1 N'dur. Bu iki büyüklük aynı kabul edilmemelidir.
+\end{fieldbox}

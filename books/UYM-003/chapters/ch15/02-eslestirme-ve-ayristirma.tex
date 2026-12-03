@@ -1,0 +1,43 @@
+\section{Yönsel kazanç ve tekil değerler}
+Belirli bir açısal frekansta \(\matr G(j\omega)\) karmaşık bir matristir. Tekil değer ayrışımı:
+\begin{equation}
+\matr G(j\omega)=\matr U_\sigma\matr\Sigma\matr V_\sigma^*
+\end{equation}
+ile yazılır; yıldız eşlenik transpoz, \(\matr U_\sigma,\matr V_\sigma\) üniter matrislerdir. Tekil değerler, normalize giriş yönlerinin çıkışa hangi büyüklükle taşındığını gösterir. Kare ve tam ranklı matris için:
+\begin{equation}
+\sigma_{\min}\|\vect u\|_2\leq\|\matr G\vect u\|_2
+\leq\sigma_{\max}\|\vect u\|_2,\qquad
+\kappa_2=\frac{\sigma_{\max}}{\sigma_{\min}}.
+\end{equation}
+Küçük \(\sigma_{\min}\), bazı çıkış yönlerinin büyük komut gerektirebileceğini gösterir. Büyük koşul sayısı tersleme hassasiyetine işaret eder; tek başına kararsızlık ölçütü değildir. Rank kaybında kare matris için koşul sayısı sonsuzdur. Bu inceleme tek bir frekansta değil ilgili çalışma bant genişliğinde yapılmalıdır.
+
+\section{Bağıl kazanç dizisi ve giriş-çıkış eşleştirmesi}
+Kare, terslenebilir ve sonlu DC kazancı olan \(\matr G_0=\matr G(0)\) için bağıl kazanç dizisi (relative gain array, RGA):
+\begin{equation}
+\matr\Lambda=\matr G_0\circ(\matr G_0^{-1})^{\trans}.
+\label{eq:ch15-rga}
+\end{equation}
+Burada \(\circ\) eleman bazlı çarpımdır. Bir elemanın fiziksel yorumu, diğer girişler sabit tutulduğundaki kazancın, diğer çıkışlar ideal olarak sabit tutulduğundaki kazanca oranıdır (ilgili oran tanımlıysa). Kare terslenebilir durumda satır ve sütun toplamları birdir. Pozitif ve bire yakın eşleşmeler genellikle merkezi olmayan kontrol için uygun başlangıç adaylarıdır. Negatif bağıl kazanç, çevrimler kapatıldığında etkili kazancın işaret değiştirebileceğine işaret eder.
+
+\begin{warningbox}{RGA bir kararlılık ispatı değildir}
+DC RGA, gecikmeleri, sağ yarı düzlem sıfırlarını, aktüatör limitlerini veya yüksek frekanslı etkileşimi tek başına açıklamaz. Eşleştirme sonrasında çok değişkenli kapalı çevrim kararlılığı ve performansı sınanmalıdır.
+\end{warningbox}
+
+\section{Statik ön filtre ile DC ayrıştırma}
+Bölüm 14'teki nominal denge yaklaşımı çok değişkenli sisteme genişletilebilir. \(\matr D=0\), \(\matr A_{cl}=\matr A-\matr B\matr K\) Hurwitz ve
+\begin{equation}
+\matr H_0=-\matr C\matr A_{cl}^{-1}\matr B
+\end{equation}
+olsun. \(\vect u=-\matr K\vect x+\matr N\vect r\) için birim DC izleme, \(\matr H_0\matr N=\matr I_p\) ile sağlanır. Kare terslenebilir durumda \(\matr N=\matr H_0^{-1}\) seçilir. Bu seçim DC etkileşimini kaldırır; geçici rejim boyunca ayrıştırma sağlaması gerekmez.
+
+Fazla girişli durumda tam satır rankı altında sağ ters vardır. Örneğin pozitif tanımlı \(\matr W\) ile \(\vect u_c^{\trans}\matr W\vect u_c\) maliyetini en aza indiren referans komutu:
+\begin{equation}
+\vect u_c=\matr W^{-1}\matr H_0^{\trans}
+(\matr H_0\matr W^{-1}\matr H_0^{\trans})^{-1}\vect r.
+\end{equation}
+Bu, kısıtsız ağırlıklı en küçük norm çözümüdür; doygunluk veya hız sınırı varsa kısıtlı tahsis gerekir. Sayısal uygulamada açık matris tersleri yerine uygun doğrusal denklem veya ayrışım yöntemleri kullanılmalıdır.
+
+\section{Dinamik ayrıştırma ve tersleme sınırları}
+Dinamik ön kompanzatör \(\matr F(s)\) ile \(\matr G(s)\matr F(s)=\matr T_d(s)\) diyagonal bir haritaya dönüştürülmek istenebilir. Kare, normal rankı tam sistemde cebirsel aday \(\matr F=\matr G^{-1}\matr T_d\)'dir. Ancak bu aday nedensel, düzgün (proper), iç kararlı ve fiziksel olarak uygulanabilir olmak zorundadır. Sağ yarı düzlem iletim sıfırlarının terslenmesi kararsız kutup doğurabilir; gecikmenin tam tersi geleceği gerektirir. Yüksek frekans kazancı ve küçük tekil değerler de gürültüyü ve eforu büyütebilir.
+
+Tam durum ölçümü bulunan mekanik sistemde başka bir yaklaşım, bilinen çapraz kuvvetlerin durum geri beslemesiyle kompanze edilmesidir. Bu yöntem yalnız model doğruluğu ölçüsünde ayrıştırma sağlar. Nominal iptal, robust ayrıştırma garantisi değildir.

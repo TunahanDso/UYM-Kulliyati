@@ -1,44 +1,99 @@
 \begin{titlepage}
 \thispagestyle{empty}
-\centering
-\vspace*{1.8cm}
-
-{\Large\sffamily\color{UYMAmber}\bfseries UYM SERİSİ\par}
-\vspace{0.4cm}
-{\large\sffamily Ultra Yüksek Mekatronikçi\par}
-
-\vspace{1.5cm}
-{\Huge\sffamily\bfseries MODERN KONTROL\par}
-\vspace{0.2cm}
-{\Huge\sffamily\bfseries\color{UYMBlue} SİSTEMLERİ\par}
-\vspace{0.4cm}
-{\LARGE\sffamily\bfseries VE DURUM KESTİRİMİ\par}
-
-\vspace{1.2cm}
-{\large\sffamily Dinamik Davranıştan Geri Beslemeye,\par}
-{\large\sffamily Geri Beslemeden Durum Bilgisine\par}
-
-\vfill
-
-\begin{tikzpicture}[node distance=1.25cm,>=Latex]
-\node[draw=UYMBlue,rounded corners,minimum width=2.4cm,minimum height=1cm] (r) {Referans};
-\node[draw=UYMBlue,circle,right=of r] (sum) {$\Sigma$};
-\node[draw=UYMAmber,rounded corners,right=of sum,minimum width=2.5cm,minimum height=1cm] (c) {Kontrolcü};
-\node[draw=UYMBlue,rounded corners,right=of c,minimum width=2.5cm,minimum height=1cm] (p) {Fiziksel Sistem};
-\node[draw=UYMGreen,rounded corners,below=of p,minimum width=2.5cm,minimum height=1cm] (s) {Sensör / Gözleyici};
-\draw[->] (r)--(sum);
-\draw[->] (sum)--node[above] {$e$}(c);
-\draw[->] (c)--node[above] {$u$}(p);
-\draw[->] (p)--node[right] {$y$}(s);
-\draw[->] (s.west)-|node[pos=0.25,below] {$\hat{x},y_m$}(sum.south);
+\definecolor{CoverNavy}{HTML}{07131F}
+\definecolor{CoverGold}{HTML}{C8A65D}
+\definecolor{CoverSteel}{HTML}{91B5C9}
+\definecolor{CoverWhite}{HTML}{EFF3F4}
+\begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+  every node/.style={font=\sffamily},line join=round]
+\begin{scope}[shift={(current page.south west)}]
+\fill[CoverNavy] (0,0) rectangle (21,29.7);
+\foreach \x in {0,0.7,...,21}{\draw[CoverSteel,opacity=.055] (\x,0)--(\x,29.7);}
+\foreach \y in {0,0.7,...,29.4}{\draw[CoverSteel,opacity=.055] (0,\y)--(21,\y);}
+\draw[CoverGold,opacity=.6,line width=.7pt] (1.05,1.05) rectangle (19.95,28.65);
+\draw[CoverGold,opacity=.85] (2,27.8)--(6.7,27.8) (14.3,27.8)--(19,27.8);
+\node[text=CoverGold,font=\sffamily\bfseries\fontsize{21}{24}\selectfont] at (10.5,27.8) {UYM SERİSİ};
+\node[text=CoverWhite,font=\sffamily\fontsize{15}{18}\selectfont] at (10.5,26.95) {Ultra Yüksek Mekatronikçi};
+\node[text=CoverWhite,font=\sffamily\bfseries\fontsize{32}{35}\selectfont] at (10.5,25.1) {MODERN KONTROL};
+\node[text=CoverWhite,font=\sffamily\bfseries\fontsize{32}{35}\selectfont] at (10.5,23.75) {SİSTEMLERİ VE};
+\node[text=CoverGold,font=\sffamily\bfseries\fontsize{31}{34}\selectfont] at (10.5,22.35) {DURUM KESTİRİMİ};
+\draw[CoverGold,opacity=.8] (2,21.55)--(19,21.55);
+\node[text=CoverWhite,align=center,font=\sffamily\fontsize{15}{19}\selectfont] at (10.5,20.65)
+ {Dinamik Davranıştan Geri Beslemeye,\\Geri Beslemeden Durum Bilgisine};
+\draw[CoverGold,opacity=.6] (2,19.6)--(19,19.6);
+\foreach \x/\t in {4.1/KONTROL,8.35/DURUM UZAYI,12.65/KESTİRİM,16.9/DOĞRULAMA}{
+ \node[text=CoverWhite,font=\sffamily\bfseries\small] at (\x,17.8) {\t};}
+\foreach \x in {6.2,10.5,14.8}{\draw[CoverGold,opacity=.5] (\x,17.5)--(\x,19.2);}
+% Four technical symbols
+\draw[CoverGold,line width=1pt,-{Latex}] (3.1,18.9)--(3.7,18.9);
+\draw[CoverGold,line width=1pt] (3.7,18.6) rectangle (4.5,19.2);
+\draw[CoverGold,line width=1pt,-{Latex}] (4.5,18.9)--(5.1,18.9);
+\draw[CoverGold,line width=1pt,-{Latex}] (4.8,18.9)--(4.8,18.3)--(3.4,18.3)--(3.4,18.9);
+\draw[CoverGold,line width=1pt] (7.6,18.35)--(7.6,19.2) (7.6,18.35)--(9.1,18.35);
+\draw[CoverGold,line width=1pt] plot[smooth] coordinates {(7.7,18.4)(8,19.1)(8.4,18.6)(8.7,18.7)(9,18.8)};
+\draw[CoverGold,line width=1pt] (12.65,18.75) ellipse (.82 and .4);
+\draw[CoverGold,line width=1pt,rotate around={35:(12.65,18.75)}] (12.65,18.75) ellipse (.65 and .22);
+\draw[CoverGold,line width=1pt] (16.4,18.8)--(16.8,18.4)--(17.45,19.1);
+\draw[CoverGold] (16.9,18.75) circle (.75);
+\draw[CoverGold,opacity=.6] (2,17.35)--(19,17.35);
+\node[text=CoverGold,font=\sffamily\bfseries\fontsize{13}{16}\selectfont] at (10.5,16.8)
+ {TEK BİR MODEL. GÜVENİLİR BİR DAVRANIŞ.};
+% Blueprint background
+\foreach \r in {1.4,2.2,3,3.8,4.6}{\draw[CoverSteel,opacity=.19] (10.5,10.5) circle (\r);}
+\draw[CoverSteel,opacity=.28,dashed] (2,10.5)--(19,10.5) (10.5,5.2)--(10.5,15.8);
+\node[text=CoverSteel,opacity=.8,anchor=west,font=\large] at (1.8,15.3) {$\dot{x}=Ax+Bu$};
+\node[text=CoverSteel,opacity=.8,anchor=west,font=\large] at (1.8,14.5) {$y=Cx+Du$};
+\node[text=CoverSteel,opacity=.8,anchor=east,font=\large] at (19.2,15.3) {$K=P^-H^{\mathsf T}S^{-1}$};
+\node[text=CoverSteel,opacity=.8,anchor=east,font=\large] at (19.2,14.5) {$u=-Kx$};
+% Motor and screw: layered axonometric technical illustration
+\fill[CoverSteel!15!CoverNavy,draw=CoverSteel,line width=.8pt] (2.4,8.2)--(15.9,8.2)--(18.4,9.6)--(4.9,9.6)--cycle;
+\fill[CoverSteel!25!CoverNavy,draw=CoverSteel] (2.4,8.2)--(15.9,8.2)--(15.9,7.8)--(2.4,7.8)--cycle;
+\fill[CoverSteel!35!CoverNavy,draw=CoverSteel] (15.9,8.2)--(18.4,9.6)--(18.4,9.2)--(15.9,7.8)--cycle;
+\foreach \y in {8.65,9.05}{\draw[CoverSteel,line width=1.1pt] (4,\y)--(17.1,\y);}
+% motor cylinder side, steel rings and fins
+\shade[left color=CoverSteel!12!CoverNavy,right color=CoverSteel!60!CoverNavy,draw=CoverSteel]
+ (3.0,9.6)--(6.9,9.6)--(6.9,12.25)--(3,12.25)--cycle;
+\shade[inner color=CoverSteel!60!CoverNavy,outer color=CoverSteel!10!CoverNavy,draw=CoverSteel]
+ (3,10.925) ellipse (.75 and 1.325);
+\shade[inner color=CoverSteel!55!CoverNavy,outer color=CoverSteel!10!CoverNavy,draw=CoverSteel]
+ (6.9,10.925) ellipse (.65 and 1.325);
+\foreach \x in {3.5,3.85,...,6.3}{\draw[CoverSteel!65!CoverNavy,line width=1.15pt] (\x,9.7)--(\x,12.15);}
+\draw[CoverGold,line width=1.1pt] (6.9,10.925) ellipse (.47 and .96);
+\draw[CoverSteel,line width=1.1pt] (6.9,10.925) ellipse (.18 and .37);
+\fill[CoverSteel!40!CoverNavy,draw=CoverSteel] (7,10.65) rectangle (8.35,11.2);
+% ballscrew shaft and helix
+\shade[top color=CoverSteel,bottom color=CoverSteel!16!CoverNavy,draw=CoverSteel] (8.3,10.55) rectangle (17.3,11.3);
+\foreach \x in {8.4,8.73,...,16.9}{\draw[CoverNavy!90!CoverSteel,line width=.9pt] (\x,10.55)--++(.32,.75);}
+\foreach \x in {8.6,16.8}{\fill[CoverSteel!28!CoverNavy,draw=CoverSteel] (\x,9.1) rectangle ++(.55,2.7);}
+% carriage and nut
+\fill[CoverSteel!28!CoverNavy,draw=CoverSteel,line width=.9pt] (11.2,9.05) rectangle (14.5,12);
+\fill[CoverSteel!50!CoverNavy,draw=CoverSteel] (11.2,12)--(14.5,12)--(15.5,12.6)--(12.2,12.6)--cycle;
+\fill[CoverSteel!18!CoverNavy,draw=CoverSteel] (14.5,9.05)--(15.5,9.65)--(15.5,12.6)--(14.5,12)--cycle;
+\draw[CoverGold,line width=1pt] (11.65,10.92) ellipse (.43 and .64);
+\draw[CoverGold,-{Latex},line width=1pt] (11.1,13.15)--(15.4,13.15);
+\node[text=CoverGold,font=\small] at (13.25,13.5) {yük konumu $q$};
+% callouts
+\draw[CoverSteel] (4.5,12.4)--(3.4,13.2)--(1.9,13.2);
+\node[text=CoverSteel,anchor=west,font=\scriptsize] at (1.9,13.43) {SERVO MOTOR};
+\draw[CoverSteel] (15.7,11.4)--(17.4,12.8)--(19.1,12.8);
+\node[text=CoverSteel,anchor=east,font=\scriptsize] at (19.1,13.03) {BİLYALI VİDA};
+% feedback and time-response schematic
+\draw[CoverSteel,opacity=.7] (2,5.8)--(2,7.3) (2,5.8)--(8.4,5.8);
+\draw[CoverGold,line width=1pt] plot[smooth] coordinates {(2.1,5.85)(2.6,6)(3.2,7.1)(3.8,6.85)(4.6,6.5)(5.4,6.65)(6.4,6.6)(8.3,6.6)};
+\draw[CoverSteel,dashed] (2,6.6)--(8.4,6.6);
+\node[text=CoverSteel,anchor=west,font=\scriptsize] at (2,5.45) {KAPALI ÇEVRİM CEVABI};
+\foreach \x/\t in {11.1/C,14/P,17/H}{\draw[CoverGold] (\x-.6,6.1) rectangle (\x+.6,7); \node[text=CoverWhite] at (\x,6.55) {$\t$};}
+\draw[CoverGold,-{Latex}] (9.7,6.55)--(10.5,6.55);
+\draw[CoverGold,-{Latex}] (11.7,6.55)--(13.4,6.55);
+\draw[CoverGold,-{Latex}] (14.6,6.55)--(16.4,6.55);
+\draw[CoverGold,-{Latex}] (17,6.1)--(17,5.55)--(10.1,5.55)--(10.1,6.55);
+\node[text=CoverSteel,font=\scriptsize] at (14.3,5.15) {GERİ BESLEME VE KESTİRİM};
+\draw[CoverGold,opacity=.6] (2,4.6)--(19,4.6);
+\node[text=CoverWhite,font=\sffamily\bfseries\fontsize{22}{25}\selectfont] at (10.5,3.85) {Tunahan Delisalihoğlu};
+\node[text=CoverGold,font=\sffamily\bfseries\fontsize{15}{18}\selectfont] at (10.5,2.95) {Yıldız Teknik Üniversitesi};
+\node[text=CoverWhite,font=\sffamily\fontsize{14}{17}\selectfont] at (10.5,2.37) {Mekatronik Mühendisliği};
+\node[text=CoverGold,font=\sffamily\bfseries\large] at (10.5,1.62) {2026 \quad | \quad UYM-003};
+\end{scope}
 \end{tikzpicture}
-
-\vfill
-{\Large\sffamily\bfseries Tunahan Delisalihoğlu\par}
-\vspace{0.3cm}
-{\large\sffamily Yıldız Teknik Üniversitesi\par}
-{\large\sffamily Mekatronik Mühendisliği\par}
-\vspace{0.5cm}
-{\large\sffamily 2026\par}
-
+\null
 \end{titlepage}

@@ -1,0 +1,60 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item viskoz, Coulomb, statik ve Stribeck sürtünme modellerini ayırt edebilecek,
+\item sıfır hızdaki yapışma ile hareket halindeki sürtünmeyi ayrı modelleyebilecek,
+\item mekanik boşluk ve esnekliğin kontrol ve ölçüm üzerindeki etkisini açıklayabilecek,
+\item iki kütleli aktarma sisteminin rezonans ve anti-rezonans frekanslarını türetebilecek,
+\item notch filtresinin kazanç, faz ve frekans hatasına duyarlılığını hesaplayabilecek,
+\item sürtünme, boşluk ve titreşim için bağımsız deney ve kabul koşulları oluşturabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Nominal rijit modelin dışında kalan fizik}
+Bölüm~\ref{chap:ornekleme-gecikme-gercek-zaman} sayısal yürütmenin nominal modeli nasıl değiştirdiğini gösterdi. Bu bölümde fiziksel modelin kendisi sorgulanır. Sürtünme düşük hızda, mekanik boşluk yön değiştirmede, esneklik ise belirli frekanslarda baskın olabilir. Tek bir doğrusal sönüm katsayısı bu üç mekanizmayı aynı anda açıklayamaz.
+
+\section{Sürtünme kuvvetinin işaret sözleşmesi}
+Bir doğrusal eksen için
+\begin{equation}
+m\dot v=u-kq-F_f(v),\qquad \dot q=v
+\end{equation}
+yazılsın. \(F_f\) hareket yönüne karşı etki eden, denklemde çıkarılan sürtünme büyüklüğüdür. Viskoz model \(F_f=bv\), \(b\geq0\); hareket halindeki Coulomb modeli \(F_f=F_c\operatorname{sgn}(v)\), \(F_c\geq0,\ v\ne0\) olur. Birleşik Stribeck modeli:
+\begin{equation}
+F_f(v)=bv+\left[F_c+(F_s-F_c)e^{-(|v|/v_s)^p}\right]\operatorname{sgn}(v),
+\quad v\ne0
+\label{eq:ch25-stribeck}
+\end{equation}
+ile ifade edilebilir. \(F_s\geq F_c\), \(v_s>0\), \(p>0\). \(F_s,F_c\) newton, \(v_s\) metre/saniye, \(b\) newton saniye/metredir. Bu varsayımlarda \(F_f(v)v\geq0\); sürtünme fiziksel sisteme net enerji vermez.
+
+\section{Statik sürtünme ve yapışma}
+Sıfır hızda işaret fonksiyonunu sıfır yapmak statik sürtünmeyi modellemez. Basit ideal yapışma modelinde \(v=0\) ve net dış kuvvet \(F_{\rm ext}=u-kq\) için:
+\begin{equation}
+|F_{\rm ext}|\leq F_s\quad\Longrightarrow\quad
+F_f=F_{\rm ext},\quad \dot v=0.
+\end{equation}
+Eşik aşıldığında hareket başlar ve uygun kayan sürtünme modeli uygulanır. Bu küme değerli yasa sıfır hızda bir diferansiyel denklemden daha dikkatli sayısal olay yönetimi gerektirir. Hız sıfırı geçerken yapışma şartı yeniden sınanmalıdır.
+
+\begin{workedexamplebox}{Harekete başlamak için gereken kuvvet}
+\(m=1\,\mathrm{kg}\), \(F_s=1.5\,\mathrm N\), \(F_c=1\,\mathrm N\), yay kuvveti sıfır olsun. Durgun eksene \(1.2\,\mathrm N\) uygulanınca yapışma mümkündür; \(2\,\mathrm N\) statik eşiği aşar. Sadece Coulomb kuvvetini çıkarmakla elde edilen \(1\,\mathrm{m/s^2}\) ivme hareket halindeki saf Coulomb modeline aittir. Stribeck ve ön kayma davranışı ilk ivmeyi değiştirebilir.
+\end{workedexamplebox}
+
+\section{Düşük hızda kontrol}
+Stribeck bölgesinde hız arttıkça sürtünme büyüklüğü azalabilir. Bu negatif eğim yerel etkin sönümü azaltarak yapışma--kayma (stick-slip) salınımlarını kolaylaştırabilir; enerji tüketen bir sürtünme yasası olması bu kapalı çevrim olasılığını ortadan kaldırmaz. İleri besleme telafisinde tahmin edilen sürtünme aynı kuvvet kanalına eklenir. Hız ölçümü sıfıra yakınken işaret değişimleri gürültüye duyarlıdır. \(\tanh(v/\epsilon)\) gibi düzgün yaklaşım sayısal geçişi kolaylaştırabilir, ancak gerçek statik yapışmayı tek başına modellemez.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Hız (m/s)},ylabel={Sürtünme (N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,dashed] table[x=velocity,y=viscous,col sep=comma]{simulations/data/ch25_friction.csv};
+\addlegendentry{Viskoz}
+\addplot[UYMBlue,thick] table[x=velocity,y=coulomb,col sep=comma]{simulations/data/ch25_friction.csv};
+\addlegendentry{Coulomb ve viskoz}
+\addplot[UYMGreen,thick] table[x=velocity,y=stribeck,col sep=comma]{simulations/data/ch25_friction.csv};
+\addlegendentry{Stribeck ve viskoz}
+\addplot[UYMAmber,very thick] coordinates {(0,-1.5)(0,1.5)};
+\addlegendentry{Statik aralık}
+\end{axis}
+\end{tikzpicture}
+\caption{Örnek kayan sürtünme eğrileri ve sıfır hızdaki küme değerli statik aralık. Çizgi sıfır hızın tek değerli bir kuvveti olduğunu iddia etmez.}
+\label{fig:ch25-friction}
+\end{figure}

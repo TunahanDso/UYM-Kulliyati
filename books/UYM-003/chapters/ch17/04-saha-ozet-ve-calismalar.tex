@@ -1,0 +1,33 @@
+\section{Gerçek sistemde kestirici kabulü}
+Kestirilen durum, mümkünse kontrol tasarımından bağımsız bir referans ölçümle karşılaştırılır. Bir enkoderden kestirilen hızın doğruluğu, aynı enkoderin gürültülü farkı ile tek başına kanıtlanamaz. Zaman damgalarının uyuşması, sensör ölçeği, koordinat yönü, gecikme ve girişin gerçekten uygulanıp uygulanmadığı denetlenir. Ölçüm kesintisinde model tahmini kullanılabilir; kesinti süresi ve hata sınırı fiziksel uygulamanın kabul koşullarına göre sınırlandırılır.
+
+\begin{fieldbox}{Kestirim ve kontrol doğrulamasını ayırın}
+Önce kayıtlı giriş ve ölçümlerle çevrim dışı kestirim testi; ardından SIL/HIL ortamında gecikme, kesinti, bias ve doygunluk senaryoları uygulanır. Kestirim hatası kontrol eforuna taşınabileceğinden güvenli sınırlama ve arıza davranışı ayrıca tanımlanır. Model simülasyonu fiziksel sensör kabulü değildir.
+\end{fieldbox}
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Durum bilgisi sensör ölçümünden daha geniş bir kavramdır.
+\item Bilinen girişin etkisi çıkarılarak başlangıç durumu sonlu pencereden kurulabilir.
+\item Gözlenebilirlik, gürültüye karşı iyi koşulluluk garantisi değildir.
+\item Açık model tahmini, başlangıç ve model hatalarından etkilenir.
+\item Ölçümle düzeltme hata dinamiklerini değiştirir; bilinmeyen yük ve bias ayrıca modellenmelidir.
+\end{itemize}
+\begin{enumerate}
+\item Giriş, ölçüm ve durumların birimleri ve zaman damgaları uyumlu mu?
+\item Sürekli ve örneklenmiş modelin gözlenebilirliği sınandı mı?
+\item Ölçeklendirilmiş ölçüm matrisinin tekil değerleri incelendi mi?
+\item Model, ölçüm hatası ve bilinmeyen bozucu ayrı ayrı test edildi mi?
+\item Kestirilen durumun bağımsız doğrulaması ve güvenli arıza davranışı mevcut mu?
+\end{enumerate}
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item Servo örneğinin sürekli gözlenebilirlik matrisini kurun. (Kontrol sonucu: \(I_2\).)
+\item Denklem~\eqref{eq:ch17-two-samples} için \(\beta\)'nın en büyük olduğu \(T\)'yi bulun. (Kontrol sonucu: \(\ln2\) saniye.)
+\item \(T=0.1\,\mathrm s\) için 1 mm ölçüm hatasının hız sınırını hesaplayın.
+\item Sabit ölçüm ofseti \(v=0.01\,\mathrm m\) ve \(d=0\) iken düzeltmeli gözleyicinin denge hatasını denklem~\eqref{eq:ch17-error-dynamics} ile bulun.
+\item Uygulama: sayısal betiğe konum ölçümünde sinüzoidal hata ekleyin. Frekans ve genliği değiştirerek konum ve hız hatalarının tepe değerlerini karşılaştırın.
+\item Bilinmeyen giriş yerine gerçek uygulanan kuvvet gözleyiciye verilirse ikinci saniyedeki hata dinamiğinin nasıl değişeceğini açıklayın.
+\end{enumerate}
+\nocite{chen1999,brogan1991,franklin2015,astrom2008}
+\chapterbibliography

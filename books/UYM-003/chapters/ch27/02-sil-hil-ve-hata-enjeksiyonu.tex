@@ -1,0 +1,28 @@
+\section{Doğrulama katmanları}
+Model-in-the-loop (MIL), algoritmayı fiziksel modelle kuramsal veya model tabanlı ortamda sınar. Software-in-the-loop (SIL), yürütülebilir yazılımı sentetik fiziksel model ve arabirimlerle sınar. Processor-in-the-loop (PIL), algoritmanın hedef işlemci veya temsilî işlemci üzerinde sayısal davranışını inceleyebilir. Hardware-in-the-loop (HIL), gerçek kontrol donanımını gerçek zamanlı bir tesis benzetimi ve ilgili I/O arabirimleriyle kapalı çevrimde çalıştırır. Fiziksel tesis testi gerçek mekanik, elektrik ve çevresel etkileri içerir. Adlandırma kurumlara göre değişebilir; önemli olan gerçekten sınanan bileşenleri ve temsil edilen etkileri kaydetmektir.
+
+\begin{table}[H]
+\centering
+\caption{Doğrulama katmanlarının kanıt kapsamı.}
+\begin{tabularx}{\textwidth}{p{2cm}XX}
+\toprule
+Katman & Temel kanıt & Tek başına kanıtlamadığı\\
+\midrule
+MIL & Model ve algoritma davranışı & Hedef kod ve I/O zamanlaması\\
+SIL & Yazılım mantığı ve regresyon & Fiziksel zamanlama ve donanım güvenliği\\
+PIL & İşlemci üzerinde sayısal yürütme & Gerçek sensör ve aktüatör dinamiği\\
+HIL & Kontrol donanımı ve benzetilmiş tesis I/O & Benzetimde olmayan fiziksel etkiler\\
+Fiziksel test & Belirtilen gerçek çalışma koşulları & Test edilmemiş bütün koşullar\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Hata enjeksiyonu ve test kehaneti}
+Bir test yalnız hata üretmekten ibaret değildir. Başlangıç durumu, giriş dizisi, enjekte edilen hata, beklenen davranış, ölçüm yöntemi ve kabul eşiği önceden belirlenmelidir. Sensör kaybı, yaşlı veya sırasız paket, NaN, aktüatör doygunluğu, deadline kaçırma ve beklenmeyen yeniden başlama ayrı senaryolardır. Birden çok hata kombinasyonu daha sonra sistematik olarak sınanır. Hata olayının anı ile yazılımın algılama anı aynı değildir.
+
+Örnek gereksinim: geçerli sensör yaşının sınırı aştığı ilk kontrol adımında normal kontrol komutu artık üretilmemelidir. Test kehaneti (oracle), algılanan arıza, çalışma modu ve sınırlanmış komutu birlikte kontrol eder. Gerçek sistem için kabul edilebilir algılama gecikmesi tehlike analiziyle belirlenir.
+
+\section{Güvenli çalışma modu}
+Normal, kısıtlı ve kilitli güvenli modlar tanımlanabilir. Kısıtlı mod yalnız o modda kullanılabilecek veri ve fiziksel güvenlik gerekçesi varsa devam eder. Kilitli mod yeniden geçerli veri gelince otomatik olarak normal çalışmaya dönmemelidir; yeniden başlama yetkisi, sistem koşulları ve başlangıç durumlarının hazırlanması ayrı bir sözleşmedir.
+
+Bu bölümdeki örnek servo için basitleştirilmiş iki mod kullanılır: RUN ve SAFE. Ölçüm geçersiz, eski, gelecek zamanlı, sıra dışı, fiziksel aralık dışı veya deadline aşılmışsa SAFE durumuna geçilir. SAFE kilitlidir; normal veri geri geldiğinde otomatik kalkmaz. Örnek yatay ve sönümlü tesis için sıfır kuvvet bir eğitim politikasıdır, her fiziksel sistem için güvenli seçim değildir.

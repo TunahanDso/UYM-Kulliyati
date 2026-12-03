@@ -1,0 +1,35 @@
+\section{Gereksinim--kanıt izlenebilirliği}
+\begin{table}[H]
+\centering
+\caption{Final vaka kabul matrisi: sayısal ve fiziksel kanıt ayrımı.}
+\begin{tabularx}{\textwidth}{p{1.6cm}XX}
+\toprule
+Kimlik & Sayısal kanıt & Kalan fiziksel kanıt\\
+\midrule
+R-01/02 & Konum zaman serisi, son hata, yerleşme & Gerçek strok, enkoder ve bağımsız referans\\
+R-03 & Her örnekte sınırlandırılmış komut & Akım, kuvvet, gerilim ve termal ölçüm\\
+R-04/05 & Bilinen sentetik yük ve model sapması & Kalibre yük, model tanılama ve bağımsız test\\
+R-06 & Doygunluk stresi ve toparlanma & Güvenli sınırlar içinde fiziksel deney\\
+R-07 & Kilitli SAFE ve sıfır komut & Watchdog, fren, bağımsız güvenlik zinciri\\
+R-08 & CSV, sabit tohum ve regresyon & Hedef donanım, sürüm ve zamanlama kayıtları\\
+\bottomrule
+\end{tabularx}
+\end{table}
+PIL/HIL ve gerçek tesis kabulü yürütülmemiştir. Hedef cihaz, elektriksel limitler, mekanik strok, tehlike analizi ve bağımsız durdurma olanağı tanımlanmadan bu model fiziksel sisteme doğrudan uygulanmamalıdır. Gerçek zaman testi Bölüm 24 ve 27'nin ölçüm sözleşmeleriyle yürütülür. Mekanik boşluk ve elastik modlar Bölüm 25 uyarınca tanılanır, gerekiyorsa model ve kontrolcü değiştirilir. Yeni model için Bölüm 26'nın robustluk ve geçerlilik analizi tekrarlanır.
+
+\section{Bitirme çalışmaları}
+\begin{enumerate}
+\item Aynı fiziksel eksen için gerçek motor, vida adımı, sürücü akımı ve termal sınırları belirleyip modelin geçerlilik alanını yeniden yazın.
+\item Üç kontrolcü için aynı referans ve yükte IAE, RMS hata, enerji ve tepe kuvvet ölçütlerini tanımlayın. Mekanik güç ile elektriksel enerji arasındaki farkı belirtin.
+\item Artırılmış Kalman filtresinin \(Q_d,R\) ayarlarını bağımsız eğitim ve kabul veri setleriyle değerlendirin. Çoklu gerçekleşmelerde NIS ve NEES sınayın.
+\item Bir örnek gecikmesi, kuantalama ve mekanik boşluk ekleyerek kabul matrisini yeniden yürütün; başarısızlıkları gizlemeden raporlayın.
+\item SAFE durumundan yetkili yeniden başlama ve bağımsız donanım koruması için gereksinim, test ve sonuç kayıtları tasarlayın.
+\item Gerçek bir servo için motor ve yük sensörlerini ayrı tanılayın; rezonans kayması ve parametre değişimleriyle HIL planını genişletin.
+\end{enumerate}
+
+\section{Kitabın sonucu: sistem düşün, tasarla, doğrula, geliştir}
+Kontrol tasarımı bir kazanç hesabından ibaret değildir. Fiziksel model, ölçüm bilgisi, kapalı çevrim dinamiği, kestirim belirsizliği, sayısal yürütme ve aktüatör sınırları aynı mühendislik sözleşmesinde birleşir. Modelin neyi açıklayamadığını bilmek, modelin kendisini bilmek kadar önemlidir. Bir sonuç ancak varsayımları, ölçütleri ve doğrulama kanıtı ile birlikte anlamlıdır.
+
+UYM-003 temel ve orta-ileri kontrol ile durum kestirimi omurgasını tamamlar. İleri robust ve öngörülü tasarım UYM-033, servo donanımı ve hassas hareket UYM-034, doğrusal olmayan dinamik UYM-035, sensör füzyonu ve navigasyon UYM-007 ve UYM-036'da derinleştirilecektir. UYM-004 ile gerçek gömülü yürütme platformlarının mimari dili genişletilecektir.
+\nocite{astrom2008,franklin2015,chen1999,anderson1979,astrom2006pid,skogestad2005}
+\chapterbibliography

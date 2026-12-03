@@ -1,0 +1,54 @@
+\section{Bilinmeyen yük için artırılmış gözleyici}
+Bölüm 18'deki servo modeline sabit fakat bilinmeyen kuvvet ekleyelim:
+\begin{align}
+\dot q&=v,\qquad \dot v=-2q-3v+u+d,\qquad\dot d=0,\\
+y&=q.
+\end{align}
+\(x_a=[q,v,d]^{\trans}\) için
+\begin{equation}
+A_a=\begin{bmatrix}0&1&0\\-2&-3&1\\0&0&0\end{bmatrix},\quad
+B_a=\begin{bmatrix}0\\1\\0\end{bmatrix},\quad H_a=[1\ 0\ 0].
+\end{equation}
+Gözlenebilirlik matrisi \(\mathcal O_a=\left[\begin{smallmatrix}1&0&0\\0&1&0\\-2&-3&1\end{smallmatrix}\right]\), determinantı 1'dir. Bu sonuç ideal model ve temiz konum ölçümü altında geçerlidir.
+
+\begin{workedexamplebox}{Artırılmış gözleyici kutupları}
+\(\dot{\hat x}_a=A_a\hat x_a+B_a u+L_a(y-H_a\hat x_a)\) ve \(L_a=[l_1,l_2,l_3]^{\trans}\) olsun. Hata karakteristik polinomu:
+\begin{equation}
+s^3+(3+l_1)s^2+(3l_1+2+l_2)s+l_3.
+\end{equation}
+Hedef kutuplar \(-3,-4,-5\) için polinom \(s^3+12s^2+47s+60\) olur. Katsayı eşlemeyle
+\begin{equation}
+\boxed{L_a=[9\ 18\ 60]^{\trans}}
+\end{equation}
+elde edilir. \(l_1,l_2,l_3\) birimleri sırasıyla \(\mathrm{s^{-1}}\), \(\mathrm{s^{-2}}\), \(\mathrm{N/(m\,s)}\)'dir. Kazançlar nominal bir kilogramlık eksene aittir.
+\end{workedexamplebox}
+
+\section{Bozucu kestirimiyle kontrol}
+Sıfır referans için önceki LQR kazancı \(K=[2\ 1]\) korunarak
+\begin{equation}
+u=-2\hat q-\hat v-\hat d
+\end{equation}
+seçilir. Kuvvet kanalıyla giren bozucunun kestirimi aynı fiziksel kanaldan çıkarılır. \(e_q=q-\hat q,\ e_v=v-\hat v,\ e_d=d-\hat d\) ile
+\begin{equation}
+\ddot q+4\dot q+4q=2e_q+e_v+e_d.
+\end{equation}
+Sabit yük ve nominal model altında hata kutupları kararlı olduğundan fiziksel regülasyon hatası da sıfıra yaklaşır. Basamak biçiminde yük değişiminde \(\dot d=0\) varsayımı geçiş anında ihlal edilir; yeni sabit seviyede hata yeniden söner. Bu ispat doygunluk, yanlış yük kanalı veya sensör biası altında sıfır hata garantisi değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=32mm,minimum height=11mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[blk] (obs) at (0,0) {Artırılmış gözleyici\\$\hat q,\hat v,\hat d$};
+\node[blk] (ctl) at (4.5,0) {Kontrolcü\\$-K\hat x-\hat d$};
+\node[blk] (pl) at (9,0) {Servo\\$q,v$};
+\draw[arr] (obs)--(ctl);
+\draw[arr] (ctl)--(pl) node[midway,above] {$u$};
+\draw[arr,UYMAmber] (9,1.7)--(pl.north) node[midway,right] {$d$};
+\draw[arr] (pl.south)--(9,-1.3)-|(obs.south) node[pos=.45,below] {$y=q$};
+\draw[arr,UYMGreen] (6.7,0)--(6.7,1.3)-|(obs.north) node[pos=.45,above] {uygulanan giriş};
+\end{tikzpicture}
+\caption{Bilinmeyen yükün kestirilip aynı kuvvet kanalından telafi edilmesi.}
+\label{fig:ch22-augmented-observer}
+\end{figure}
+
+\section{Stokastik artırılmış model}
+Yükün rastgele yürüdüğü varsayılırsa sürekli süreç gürültüsü yük türevine girer. Tam ayrık kovaryans Bölüm 19'daki integral ile oluşturulur; dinamik bağ nedeniyle yalnız yük varyansını artıran köşegen bir ayrık model genel olarak tam eşdeğer değildir. Artırılmış Kalman filtresi Bölüm 20'nin aynı tahmin ve güncelleme denklemlerini daha büyük matrislerle kullanır. \(Q_d\) ve \(R\) seçimi gerçek yük değişim hızı ve ölçüm bant genişliğiyle uyumlu olmalıdır.

@@ -5,3 +5,343 @@ figures:
     source: figures/tikz/fig-ch01-closed-loop-map.tex
     purpose: "Kontrol probleminin referans, karar, enerji ve ölçüm kanallarını göstermek"
     status: draft
+
+  - id: fig-ch14-integral-architecture
+    chapter: 14
+    source: chapters/ch14/02-integral-ve-artirilmis-model.tex
+    purpose: "İntegral hata ve ön filtre mimarisi"
+    status: draft
+  - id: fig-ch14-tracking
+    chapter: 14
+    source: chapters/ch14/03-servo-tasarimi-ve-dogrulama.tex
+    purpose: "Sabit yük altında konum izleme"
+    status: draft
+  - id: fig-ch14-effort
+    chapter: 14
+    source: chapters/ch14/03-servo-tasarimi-ve-dogrulama.tex
+    purpose: "İdeal kontrol kuvveti karşılaştırması"
+    status: draft
+
+  - id: fig-ch15-interaction
+    chapter: 15
+    source: chapters/ch15/01-etkilesim-ve-model.tex
+    purpose: "Giriş-çıkış etkileşimi"
+    status: draft
+
+  - id: fig-ch15-two-mass
+    chapter: 15
+    source: chapters/ch15/03-cift-eksen-tasarimi.tex
+    purpose: "İki eksenli mekanik model"
+    status: draft
+
+  - id: fig-ch15-cross-axis
+    chapter: 15
+    source: chapters/ch15/04-dogrulama-ve-calismalar.tex
+    purpose: "Çapraz konum karşılaştırması"
+    status: draft
+
+  - id: fig-ch15-cross-effort
+    chapter: 15
+    source: chapters/ch15/04-dogrulama-ve-calismalar.tex
+    purpose: "Çapraz aktüatör kuvveti"
+    status: draft
+
+  - id: fig-ch16-lqr-design
+    chapter: 16
+    source: chapters/ch16/01-optimal-kontrol-dusuncesi.tex
+    purpose: "LQR maliyet ve kazanç akışı"
+    status: draft
+
+  - id: fig-ch16-position
+    chapter: 16
+    source: chapters/ch16/04-dogrulama-ve-calismalar.tex
+    purpose: "Regülasyon karşılaştırması"
+    status: draft
+
+  - id: fig-ch16-cost
+    chapter: 16
+    source: chapters/ch16/04-dogrulama-ve-calismalar.tex
+    purpose: "Ortak maliyet karşılaştırması"
+    status: draft
+
+  - id: fig-ch17-information-flow
+    chapter: 17
+    source: chapters/ch17/01-bilgi-ve-olcum.tex
+    purpose: "Kestirim bilgi akışı"
+    status: draft
+
+  - id: fig-ch17-window-conditioning
+    chapter: 17
+    source: chapters/ch17/03-servo-kestirim-deneyi.tex
+    purpose: "Ölçüm aralığı ve hız hata sınırı"
+    status: draft
+
+  - id: fig-ch17-position-error
+    chapter: 17
+    source: chapters/ch17/03-servo-kestirim-deneyi.tex
+    purpose: "Konum kestirim hatası"
+    status: draft
+
+  - id: fig-ch17-velocity-error
+    chapter: 17
+    source: chapters/ch17/03-servo-kestirim-deneyi.tex
+    purpose: "Hız kestirim hatası"
+    status: draft
+
+  - id: fig-ch18-output-feedback
+    chapter: 18
+    source: chapters/ch18/02-birlesik-kontrol-ve-kestirim.tex
+    purpose: "Kontrol ve gözleyici mimarisi"
+    status: draft
+
+  - id: fig-ch18-position
+    chapter: 18
+    source: chapters/ch18/04-dogrulama-ozet-ve-calismalar.tex
+    purpose: "Fiziksel konum karşılaştırması"
+    status: draft
+
+  - id: fig-ch18-effort
+    chapter: 18
+    source: chapters/ch18/04-dogrulama-ozet-ve-calismalar.tex
+    purpose: "Kontrol kuvveti"
+    status: draft
+
+  - id: fig-ch18-load
+    chapter: 18
+    source: chapters/ch18/04-dogrulama-ozet-ve-calismalar.tex
+    purpose: "Bilinmeyen yük altında kestirim"
+    status: draft
+
+  - id: fig-ch19-covariance-ellipse
+    chapter: 19
+    source: chapters/ch19/02-kovaryans-ve-cok-degiskenli-belirsizlik.tex
+    purpose: "Kovaryans geometrisi"
+    status: draft
+
+  - id: fig-ch19-position-uncertainty
+    chapter: 19
+    source: chapters/ch19/04-kovaryans-yayilimi-servo-ornegi-ve-ozet.tex
+    purpose: "Konum standart sapması"
+    status: draft
+
+  - id: fig-ch19-monte-carlo-ellipse
+    chapter: 19
+    source: chapters/ch19/04-kovaryans-yayilimi-servo-ornegi-ve-ozet.tex
+    purpose: "Örnekler ve yüzde 95 elipsi"
+    status: draft
+
+  - id: fig-ch20-cycle
+    chapter: 20
+    source: chapters/ch20/02-tahmin-ve-kovaryans.tex
+    purpose: "Kalman tahmin ve düzeltme döngüsü"
+    status: draft
+
+  - id: fig-ch20-position
+    chapter: 20
+    source: chapters/ch20/03-servo-sayisal-deney.tex
+    purpose: "Konum ölçümü ve kestirimi"
+    status: draft
+
+  - id: fig-ch20-velocity
+    chapter: 20
+    source: chapters/ch20/03-servo-sayisal-deney.tex
+    purpose: "Hız kestirimi"
+    status: draft
+
+  - id: fig-ch20-consistency
+    chapter: 20
+    source: chapters/ch20/03-servo-sayisal-deney.tex
+    purpose: "Monte Carlo kovaryans karşılaştırması"
+    status: draft
+
+  - id: fig-ch21-gate
+    chapter: 21
+    source: chapters/ch21/03-eksik-olcum-ve-aykiri-veri.tex
+    purpose: "NIS kapılama akışı"
+    status: draft
+
+  - id: fig-ch21-anis
+    chapter: 21
+    source: chapters/ch21/04-deney-ve-kabul.tex
+    purpose: "ANIS tuning karşılaştırması"
+    status: draft
+
+  - id: fig-ch21-anees
+    chapter: 21
+    source: chapters/ch21/04-deney-ve-kabul.tex
+    purpose: "ANEES tuning karşılaştırması"
+    status: draft
+
+  - id: fig-ch21-dropout
+    chapter: 21
+    source: chapters/ch21/04-deney-ve-kabul.tex
+    purpose: "Ölçüm kesintisi ve kovaryans"
+    status: draft
+
+  - id: fig-ch22-augmented-observer
+    chapter: 22
+    source: chapters/ch22/02-bozucu-kestirimi-servo.tex
+    purpose: "Artırılmış gözleyici ve yük telafisi"
+    status: draft
+
+  - id: fig-ch22-load-position
+    chapter: 22
+    source: chapters/ch22/04-dogrulama-ve-calismalar.tex
+    purpose: "Yük altında konum karşılaştırması"
+    status: draft
+
+  - id: fig-ch22-load-estimate
+    chapter: 22
+    source: chapters/ch22/04-dogrulama-ve-calismalar.tex
+    purpose: "Bilinmeyen yük kestirimi"
+    status: draft
+
+  - id: fig-ch23-aw-flow
+    chapter: 23
+    source: chapters/ch23/02-integral-birikimi-ve-anti-windup.tex
+    purpose: "Anti-windup giriş uyuşmazlığı"
+    status: draft
+
+  - id: fig-ch23-position
+    chapter: 23
+    source: chapters/ch23/03-servo-sayisal-deney.tex
+    purpose: "Referans dönüşü ve konum"
+    status: draft
+
+  - id: fig-ch23-integrator
+    chapter: 23
+    source: chapters/ch23/03-servo-sayisal-deney.tex
+    purpose: "İntegral birikimi"
+    status: draft
+
+  - id: fig-ch23-force
+    chapter: 23
+    source: chapters/ch23/03-servo-sayisal-deney.tex
+    purpose: "Uygulanan aktüatör kuvveti"
+    status: draft
+
+  - id: fig-ch24-timing
+    chapter: 24
+    source: chapters/ch24/02-gecikme-ve-yurutme.tex
+    purpose: "Örnekleme ve uygulama zamanlaması"
+    status: draft
+
+  - id: fig-ch24-poles
+    chapter: 24
+    source: chapters/ch24/03-kuantalama-ve-sayisal-deney.tex
+    purpose: "Örnek periyodu ve spektral yarıçap"
+    status: draft
+
+  - id: fig-ch24-response
+    chapter: 24
+    source: chapters/ch24/03-kuantalama-ve-sayisal-deney.tex
+    purpose: "Gecikmeli regülasyon"
+    status: draft
+
+  - id: fig-ch25-friction
+    chapter: 25
+    source: chapters/ch25/01-surtunme-ve-dusuk-hiz.tex
+    purpose: "Sürtünme eğrileri"
+    status: draft
+
+  - id: fig-ch25-backlash
+    chapter: 25
+    source: chapters/ch25/02-mekanik-bosluk-ve-esneklik.tex
+    purpose: "Mekanik boşluk histerezisi"
+    status: draft
+
+  - id: fig-ch25-two-mass
+    chapter: 25
+    source: chapters/ch25/02-mekanik-bosluk-ve-esneklik.tex
+    purpose: "İki kütleli elastik aktarım"
+    status: draft
+
+  - id: fig-ch25-motor-load
+    chapter: 25
+    source: chapters/ch25/03-rezonans-ve-notch-tasarimi.tex
+    purpose: "Motor ve yük frekans cevabı"
+    status: draft
+
+  - id: fig-ch25-notch
+    chapter: 25
+    source: chapters/ch25/03-rezonans-ve-notch-tasarimi.tex
+    purpose: "Notch ile bağıl hareket azaltma"
+    status: draft
+
+  - id: fig-ch26-sensitivity
+    chapter: 26
+    source: chapters/ch26/02-robust-kararlilik-ve-duyarlilik.tex
+    purpose: "Duyarlılık ve küçük kazanç"
+    status: draft
+
+  - id: fig-ch26-sweep
+    chapter: 26
+    source: chapters/ch26/03-servo-parametre-deneyi.tex
+    purpose: "Parametre taraması ve performans"
+    status: draft
+
+  - id: fig-ch26-response
+    chapter: 26
+    source: chapters/ch26/03-servo-parametre-deneyi.tex
+    purpose: "Nominal ve uç örnek konum cevabı"
+    status: draft
+
+  - id: fig-ch27-architecture
+    chapter: 27
+    source: chapters/ch27/01-yazilim-mimarisi-ve-sozlesmeler.tex
+    purpose: "Modüler kontrol mimarisi"
+    status: draft
+
+  - id: fig-ch27-safe-state
+    chapter: 27
+    source: chapters/ch27/03-ornek-sil-deneyi.tex
+    purpose: "Kilitli güvenli mod"
+    status: draft
+
+  - id: fig-ch27-position
+    chapter: 27
+    source: chapters/ch27/03-ornek-sil-deneyi.tex
+    purpose: "Nominal ve hata enjeksiyonlu konum"
+    status: draft
+
+  - id: fig-ch27-force
+    chapter: 27
+    source: chapters/ch27/03-ornek-sil-deneyi.tex
+    purpose: "Arıza anında uygulanan kuvvet"
+    status: draft
+
+  - id: fig-ch28-architecture
+    chapter: 28
+    source: chapters/ch28/03-kisitlar-ve-yurutme.tex
+    purpose: "Bütünleşik servo mimarisi"
+    status: draft
+
+  - id: fig-ch28-control
+    chapter: 28
+    source: chapters/ch28/04-butunlesik-deney.tex
+    purpose: "Üç kontrol yönteminin karşılaştırması"
+    status: draft
+
+  - id: fig-ch28-load
+    chapter: 28
+    source: chapters/ch28/04-butunlesik-deney.tex
+    purpose: "Eşdeğer yük kestirimi"
+    status: draft
+
+  - id: fig-ch28-stress
+    chapter: 28
+    source: chapters/ch28/04-butunlesik-deney.tex
+    purpose: "Doygunluk ve sensör kaybı"
+    status: draft
+
+  - id: fig-ch28-force
+    chapter: 28
+    source: chapters/ch28/04-butunlesik-deney.tex
+    purpose: "Kuvvet sınırı ve güvenlik"
+    status: draft
+
+  - id: fig-ch28-scaled-speed
+    chapter: 28
+    source: chapters/ch28/06-uym002-gercek-olcekli-vaka.tex
+    purpose: "UYM-002 ölçekli servo hız sınırı"
+    status: draft

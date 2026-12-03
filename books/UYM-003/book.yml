@@ -4,8 +4,12 @@ subtitle: "Dinamik Davranıştan Geri Beslemeye, Geri Beslemeden Durum Bilgisine
 series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
-status: active
-edition: draft-0.1
+status: complete
+edition: "1.0"
 source_format: latex
-current_part: 1
-current_chapter: 1
+current_part: 6
+current_chapter: 28
+
+publication_scope: "educational"
+pdf_pages: 322
+validated_source_commit: 85d35d1d41b970159b8d97288ddf2ca44a52c7c4

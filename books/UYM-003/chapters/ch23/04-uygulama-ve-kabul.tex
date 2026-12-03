@@ -1,0 +1,37 @@
+\section{Kaskat ve çok aktüatörlü sistemler}
+Dış konum döngüsünün hız isteği, iç hız döngüsünün tork isteği ve akım kontrolcüsünün gerilim isteği ayrı ayrı sınırlanabilir. Her integral için kendi fiziksel giriş uyuşmazlığı veya doğru dönüştürülmüş iç çevrim sınır bilgisi gerekir. Newton cinsinden kuvvet farkı, doğrudan metre/saniye cinsinden hız integraline eklenmez.
+
+Çok aktüatörlü modelde genelleştirilmiş kuvvet \(w=Mf\), aktüatör kuvvetleri \(f\) olsun. Kısıtlı dağıtım, nominal \(w_c\)'yi tam üretemeyebilir. \(w_a=Mf_a\) üzerinden \(w_a-w_c\) farkı dış kontrolcüye doğru koordinat ve birimle taşınır. Kısıtlı dağıtım için örnek problem:
+\begin{equation}
+\min_{f_{\min}\le f\le f_{\max}}
+\|W(Mf-w_c)\|_2^2+\lambda\|f-f_{\rm prev}\|_2^2
+\end{equation}
+olabilir. Ağırlıklar, eksen öncelikleri ve aktüatör sürekliliği fiziksel olarak ölçeklenir; aynı kuvvet/ moment eksenlerinin kontrol edilmesi emniyet garantisi değildir. Hız, güç ve arızalı kanal kısıtları eklenebilir.
+
+\section{Referans yönetimi ve yumuşak geçiş}
+Referans rampası, hız/ivme sınırlı yörünge ve gerekirse referans yöneticisi, komutu fiziksel çalışma alanına yaklaştırır. Anti-windup, referans yönetiminin veya fiziksel güvenlik sınırlayıcısının yerine geçmez. Manuelden otomatiğe geçişte ilk komutun eşlenmesi için \(I_0=u_{a,0}-u_{0,0}\) seçimi, diğer durumlar tutarlı olduğunda sıçramasız başlangıç sağlayabilir. Doygunluk, filtre başlangıcı ve integral sınırları ayrıca kontrol edilir.
+
+\begin{fieldbox}{Kestirici ile kontrolcünün ortak giriş sözleşmesi}
+Gözleyici gerçek uygulanan \(u_a\) ile tahmin yapmalıdır. Aksi halde \(B(u_a-u_c)\) etkisi yanlışlıkla bilinmeyen dış bozucu olarak kestirilebilir. Bozucu telafisi sınırda daha fazla kuvvet isteyerek sorunu büyütebilir. Sınır durumu, zaman damgası, istenen ve uygulanan komut ile gözleyici güvenilirliği ortak telemetride saklanır. Fiziksel emniyet, yazılım anti-windup başarımından bağımsız bir kabul kapısıdır.
+\end{fieldbox}
+
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Sürekli ve tepe aktüatör limitleri çalışma koşullarına göre tanımlandı mı?
+\item Komut ile uygulanan giriş ayrı kaydediliyor mu?
+\item Referansın statik ve dinamik gerçekleştirilebilirliği sınandı mı?
+\item İntegral güncellemesi örnek süresine ve birimlere uygun mu?
+\item Sınırdan dönüş, işaret değişimi, manuel/otomatik geçiş ve sensör kaybı test edildi mi?
+\item Akım, sıcaklık, güç ve mekanik emniyet kabulü ayrı mı?
+\end{enumerate}
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item \(|u|\le6\,\mathrm N,\ d=-2\,\mathrm N\) için statik referans aralığını bulun. (Kontrol sonucu: \([-4,2]\,\mathrm m\).)
+\item \(k_i=64,\ T_t=0.2\,\mathrm s,\ e=1\,\mathrm m,\ u_0=0,\ u_a=6\,\mathrm N\) için geri hesaplama donmuş denge integralini bulun. (Kontrol sonucu: \(18.8\,\mathrm N\).)
+\item Koşullu integrasyon için alt sınırda pozitif ve negatif hata yönlerini inceleyin.
+\item Betikte örnekleme süresini 5 ms yapın ve toparlanma ölçütlerini karşılaştırın.
+\item Betiğe kuvvet değişim hızı sınırı ekleyin ve geri hesaplama için gerçek uygulanmış kuvveti kullanın.
+\item Aynı eksende yük kestirimi ile anti-windup'ı birleştirin; doyma, model hatası ve sensör biasını ayrı senaryolarda sınayın.
+\end{enumerate}
+\nocite{astrom2006pid,astrom2008,franklin2015}
+\chapterbibliography

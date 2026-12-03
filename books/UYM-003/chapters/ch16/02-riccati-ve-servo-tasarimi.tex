@@ -1,0 +1,63 @@
+\section{Sürekli Riccati denkleminin türetilmesi}
+Değer fonksiyonu \(V(\vect x)=\vect x^{\trans}\matr P\vect x\), \(\matr P=\matr P^{\trans}\) olarak seçilsin. Sonsuz ufukta zamandan bağımsız Hamilton--Jacobi--Bellman koşulu:
+\begin{equation}
+0=\min_{\vect u}\{\vect x^{\trans}\matr Q\vect x+\vect u^{\trans}\matr R\vect u+
+2\vect x^{\trans}\matr P(\matr A\vect x+\matr B\vect u)\}.
+\end{equation}
+Girişe göre türev sıfıra eşitlenirse, pozitif tanımlı \(\matr R\) sayesinde tek minimum:
+\begin{equation}
+\vect u_\star=-\matr R^{-1}\matr B^{\trans}\matr P\vect x=-\matr K\vect x.
+\label{eq:ch16-lqr-gain}
+\end{equation}
+Bu yasayı yerine koyunca sürekli cebirsel Riccati denklemi (CARE):
+\begin{equation}
+\matr A^{\trans}\matr P+\matr P\matr A-\matr P\matr B\matr R^{-1}\matr B^{\trans}\matr P+\matr Q=0.
+\label{eq:ch16-care}
+\end{equation}
+\((\matr A,\matr B)\) stabilize edilebilir, \((\matr Q^{1/2},\matr A)\) algılanabilir (detectable) ise standart sonsuz ufuklu problemde tek stabilize edici pozitif yarı tanımlı çözüm elde edilir. Algılanabilirlik, maliyetin görmediği kararsız veya sınırda kararlı modların bulunmamasını gerektirir.
+
+\subsection{Maliyet eşitliği ve optimalite kontrolü}
+CARE kullanılarak herhangi bir giriş için:
+\begin{equation}
+\vect x^{\trans}\matr Q\vect x+\vect u^{\trans}\matr R\vect u+\dot V
+=(\vect u+\matr K\vect x)^{\trans}\matr R(\vect u+\matr K\vect x)
+\end{equation}
+elde edilir. Son durumu sıfıra yakınsayan kabul edilebilir kontrol yasaları için integrasyon:
+\begin{equation}
+J=V(\vect x_0)+\int_0^\infty(\vect u+\matr K\vect x)^{\trans}\matr R(\vect u+\matr K\vect x)\,dt
+\end{equation}
+sonucunu verir. Dolayısıyla optimal geri beslemede \(J_\star=\vect x_0^{\trans}\matr P\vect x_0\). Ayrıca
+\begin{equation}
+(\matr A-\matr B\matr K)^{\trans}\matr P+\matr P(\matr A-\matr B\matr K)
+=-(\matr Q+\matr K^{\trans}\matr R\matr K)
+\end{equation}
+olur. Sağ taraf pozitif yarı tanımlıysa yalnız bu eşitlikten kesin asimptotik kararlılık çıkarmak yeterli değildir; algılanabilirlik veya kapalı çevrim özdeğerleri kontrol edilir.
+
+\section{Çözülmüş örnek: aynı servo ekseninde LQR}
+Bölüm 13'teki normalize edilmiş ekseni sıfır referansa regülasyon için kullanalım:
+\begin{equation}
+\matr A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix},\qquad
+\matr B=\begin{bmatrix}0\\1\end{bmatrix},\qquad
+\vect x=[q\ \dot q]^{\trans}.
+\end{equation}
+Sayısal SI koordinatları için \(\matr Q=\operatorname{diag}(12,3)\), \(R=1\) seçilsin. Ağırlıkların birimleri maliyet normalizasyonuna göre atanır; bunlar örnek tasarım tercihleridir.
+
+\begin{workedexamplebox}{CARE çözümünün elle doğrulanması}
+\(\matr P=\left[\begin{smallmatrix}p_{11}&p_{12}\\p_{12}&p_{22}\end{smallmatrix}\right]\) yazılırsa CARE bileşenleri:
+\begin{align}
+-4p_{12}-p_{12}^2+12&=0,\\
+p_{11}-3p_{12}-2p_{22}-p_{12}p_{22}&=0,\\
+2p_{12}-6p_{22}-p_{22}^2+3&=0.
+\end{align}
+Stabilize edici çözüm \(p_{12}=2,\ p_{22}=1,\ p_{11}=10\)'dur. \(\det P=6>0\) ve \(p_{11}>0\) olduğu için \(\matr P\succ0\).
+\begin{equation}
+\boxed{\matr P=\begin{bmatrix}10&2\\2&1\end{bmatrix},\quad
+\matr K=[2\;1]}
+\end{equation}
+Kapalı çevrim polinomu \(s^2+4s+4=(s+2)^2\)'dir. Başlangıç \(\vect x_0=[1\;0]^{\trans}\) için teorik maliyet \(J_\star=10\) olur.
+\end{workedexamplebox}
+
+\section{Ağırlıkları değiştirmenin bedeli}
+Aynı \(\vect x_0\) için üç kontrolcü aynı maliyet üzerinden karşılaştırılır: doğal sönümlenen sistem \(K=[0\;0]\), LQR \(K=[2\;1]\), Bölüm 13'ün hızlı tasarımı \(K=[30\;5]\). Hızlı tasarımın başka bir maliyette optimal olması mümkündür; burada yalnız \(Q=\operatorname{diag}(12,3),R=1\) karşılaştırılır.
+
+Sabit sıfırdan farklı referans için nominal denge \((\vect x_\star,\vect u_\star)\) Bölüm 14'teki denklemlerle bulunur ve \(\vect u=\vect u_\star-\matr K(\vect x-\vect x_\star)\) kullanılır. Maliyet sapma koordinatlarında tanımlanmalıdır; aksi halde sabit, sıfırdan farklı referans sonsuz ufukta sonsuz maliyet oluşturabilir. Bilinmeyen sabit bozucu reddi için artırılmış integral model ve yeni LQR tasarımı gerekebilir.

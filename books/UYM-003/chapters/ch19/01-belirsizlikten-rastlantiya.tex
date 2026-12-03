@@ -1,0 +1,138 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+  \item deterministik bozucu modeli ile stokastik gürültü modeli arasındaki farkı açıklayabilecek,
+  \item beklenen değer, varyans, kovaryans ve çapraz kovaryans kavramlarını fiziksel olarak yorumlayabilecek,
+  \item çok değişkenli belirsizliği kovaryans matrisiyle ifade edebilecek,
+  \item süreç gürültüsü ile ölçüm gürültüsünü sistem modelinde doğru kanallara yerleştirebilecek,
+  \item beyaz gürültü varsayımının ne söylediğini ve ne söylemediğini açıklayabilecek,
+  \item sürekli ve ayrık gürültü kovaryanslarının birimlerini ayırt edebilecek,
+  \item doğrusal sistemde durum kovaryansının nasıl yayıldığını türetebilecek,
+  \item deneysel sensör verisinden kovaryans tahmini yaparken bias ve durağanlık sorunlarını değerlendirebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Deterministik gözleyiciden stokastik kestirime geçiş}
+
+Önceki iki bölümde kestirim hatası, belirli bir başlangıç hatası ve belirli bozucular altında incelendi. Luenberger gözleyicisinde tasarımcı \(A-LC\) kutuplarını seçerek hata dinamiğinin nasıl sönümleneceğini belirledi.
+
+Gerçek sensör ve fiziksel süreçlerde ise her etkiyi tek bir belirli fonksiyonla ifade etmek mümkün değildir. Enkoder kuantalaması, IMU gürültüsü, elektronik termal gürültü, küçük yük dalgalanmaları, hava akımı, yüzey pürüzlülüğü ve modellenmeyen mikro etkiler aynı deney tekrarlandığında farklı örnekler üretebilir.
+
+Bu durumda soru yalnızca
+\begin{quote}
+Kestirim hatası sıfıra gider mi?
+\end{quote}
+değildir. Daha güçlü soru şudur:
+\begin{quote}
+Hata hangi olasılıksal dağılımla yayılıyor, belirsizliğin büyüklüğü ne ve farklı durum hataları birbirleriyle nasıl ilişkili?
+\end{quote}
+
+Stokastik sistem modeli bu ikinci sorunun dilini kurar \cite{anderson1979,kalman1960}.
+
+\begin{intuitionbox}{Stokastik model bilgisizlik ilanı değildir}
+Bir etkiye rastlantısal model vermek, fiziksel nedenini bilmediğimiz anlamına gelmek zorunda değildir. Çok sayıda küçük etkinin tek tek modellenmesi pratik olmadığında, bunların toplam etkisi istatistiksel özelliklerle temsil edilebilir.
+\end{intuitionbox}
+
+\section{Rastlantı değişkeni ve gerçekleşme}
+
+Bir sensörün aynı sabit fiziksel büyüklüğü tekrar tekrar ölçtüğünü düşünelim. Ölçüm sonucu her seferinde biraz farklı olabilir. Bu ölçüm teorik olarak bir rastlantı değişkeni \(X\), deneyde görülen tek sayı ise onun bir gerçekleşmesi \(x\) olarak düşünülebilir.
+
+Beklenen değer
+\begin{equation}
+  \mu_X=\mathbb E[X]
+  \label{eq:ch19-expectation}
+\end{equation}
+rastlantı değişkeninin uzun dönem merkezini temsil eder. Varyans
+\begin{equation}
+  \sigma_X^2
+  =\operatorname{Var}(X)
+  =\mathbb E\left[(X-\mu_X)^2\right]
+  \label{eq:ch19-variance}
+\end{equation}
+ise dağılımın bu merkez etrafındaki yayılımını ölçer.
+
+Standart sapma
+\begin{equation}
+  \sigma_X=\sqrt{\operatorname{Var}(X)}
+\end{equation}
+olduğundan fiziksel birimi \(X\) ile aynıdır; varyansın birimi ise fiziksel birimin karesidir.
+
+\begin{dimensionbox}{Varyansın birimi}
+Bir konum sensörünün standart sapması \(\SI{0.2}{\milli\metre}\) ise varyansı \(\SI{0.04}{\milli\metre\squared}\) olur. Kovaryans matrisindeki elemanların birimleri satır ve sütundaki durum birimlerinin çarpımıdır.
+\end{dimensionbox}
+
+\section{Bias ile rastlantısal gürültüyü ayırmak}
+
+Ölçüm modeli
+\begin{equation}
+  y=x+b+v
+  \label{eq:ch19-bias-noise-model}
+\end{equation}
+şeklinde yazılsın. Burada \(b\) sabit veya yavaş değişen bias, \(v\) ise sıfır ortalamalı rastlantısal gürültü olsun:
+\begin{equation}
+  \mathbb E[v]=0.
+\end{equation}
+
+Bias ile gürültü aynı şey değildir. Çok sayıda ölçümün ortalamasını almak sıfır ortalamalı gürültüyü azaltabilir; fakat sabit biası ortadan kaldırmaz. Hatta yeterince çok örnek alındığında ortalama daha hassas biçimde yanlış değere yakınsayabilir.
+
+\begin{warningbox}{Her ölçüm hatasını beyaz gürültü saymak}
+Sensör ofseti, sıcaklık sürüklenmesi, ölçek faktörü hatası ve zaman senkronizasyon hatası sıfır ortalamalı beyaz gürültü değildir. Bu etkiler ayrı durumlar veya parametreler olarak modellenmediğinde kestirici sistematik hata üretebilir.
+\end{warningbox}
+
+\section{Rastlantısal süreç: gürültünün zaman boyutu}
+
+Tek bir rastlantı değişkeni bir andaki belirsizliği tanımlar. Sensör gürültüsü ise zaman boyunca örnekler üreten bir rastlantısal süreçtir:
+\begin{equation}
+  v(t)
+  \quad\text{veya}\quad
+  v_k.
+\end{equation}
+
+Bir sürecin yalnızca her andaki varyansı değil, farklı zamanlar arasındaki korelasyonu da önemlidir. Otokovaryans
+\begin{equation}
+  R_v(t_1,t_2)
+  =\mathbb E\left[(v(t_1)-\mu_v(t_1))(v(t_2)-\mu_v(t_2))\right]
+  \label{eq:ch19-autocovariance}
+\end{equation}
+ile tanımlanabilir.
+
+Ortalama zamandan bağımsız, ikinci momentler sonlu ve otokovaryans yalnızca zaman farkına bağlıysa süreç geniş anlamda durağandır ve otokovaryans
+\begin{equation}
+  R_v(\tau)
+\end{equation}
+biçiminde yazılır.
+
+\section{Beyaz gürültü ne demektir?}
+
+İdeal ayrık beyaz gürültü, farklı zamanlardaki örnekleri korelasyonsuz olan ve Nyquist bandında sabit güç spektral yoğunluğu taşıyan süreçtir. Sürekli ideal beyaz gürültü, sıradan sonlu varyanslı bir noktasal rastlantı değişkeni değil, Dirac delta korelasyonuyla tanımlanan genelleştirilmiş bir süreçtir. Ayrık zamanda sıfır ortalamalı beyaz gürültü için
+\begin{equation}
+  \mathbb E[v_k]=0,
+  \qquad
+  \mathbb E[v_k v_j^{\trans}]
+  =\matr R\,\delta_{kj}
+  \label{eq:ch19-discrete-white-noise}
+\end{equation}
+yazılır.
+
+Burada \(\delta_{kj}\) Kronecker deltasıdır. \(k=j\) olduğunda bir, diğer durumlarda sıfırdır.
+
+Gerçek fiziksel sensör sonsuz bant genişliğine sahip olamayacağı için ideal beyaz gürültü fiziksel bir limit modelidir. Yine de kontrol ve kestirim teorisinde belirli bant içinde yararlı ve güçlü bir yaklaşık model sağlar.
+
+\begin{fieldbox}{Beyazlık veriyle sorgulanmalıdır}
+Sensör verisinin histogramının Gauss dağılımına benzemesi, gürültünün beyaz olduğunu göstermez. Beyazlık zaman korelasyonuyla ilgilidir; otokorelasyon veya güç spektral yoğunluğu ayrıca incelenmelidir.
+\end{fieldbox}
+
+\section{Gauss dağılımı ile beyazlık aynı şey değildir}
+
+İki kavram sık karıştırılır:
+\begin{itemize}
+  \item \emph{Gaussian} sözcüğü örneklerin olasılık dağılımının biçimini,
+  \item \emph{white} sözcüğü örneklerin zaman/frekans korelasyon yapısını
+\end{itemize}
+ifade eder.
+
+Bir süreç Gaussian olup renkli olabilir; beyaz olup Gaussian olmayabilir. Kalman filtresinin doğrusal minimum varyans özellikleri için ikinci mertebe istatistikleri merkezîdir; Gaussian varsayımı ise koşullu dağılımın tamamının ortalama ve kovaryansla tanımlanması açısından ek güç sağlar.
+
+\begin{uymbox}
+Gürültüyü tek bir ``sigma'' sayısına indirgemeden önce üç ayrı soruyu sor: ortalaması sıfır mı, zamansal korelasyonu var mı, dağılım biçimi nedir? Bu üç sorunun cevabı aynı kavram değildir.
+\end{uymbox}

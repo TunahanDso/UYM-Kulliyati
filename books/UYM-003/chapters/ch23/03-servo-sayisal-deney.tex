@@ -1,0 +1,82 @@
+\section{Çözülmüş örnek: gerçekleştirilemeyen komuttan dönüş}
+Bölüm 14'teki integral durum geri beslemesi, nominal \(k_q=46,k_v=7,k_i=64\) kazançlarıyla ve ön filtre olmadan kullanılsın:
+\begin{equation}
+u_c=-46q-7v+I,\quad e=r-q,\quad |u_a|\le6\,\mathrm N.
+\end{equation}
+Başlangıç \(q=v=I=0\), yük sıfırdır. Referans ilk beş saniye \(4\,\mathrm m\), daha sonra \(1\,\mathrm m\)'dir. İlk referans için gerekli denge kuvveti \(8\,\mathrm N\) olup sınırı aşar; ikinci referans için \(2\,\mathrm N\) yeterlidir. Bu büyük hareket, önceki normalize edilmiş eğitim eksenine aittir; fiziksel bir strok önerisi değildir.
+
+Üç yöntem aynı örnek süresi \(T=0.01\,\mathrm s\) ile karşılaştırılır: sınırsız integral birikimi, koşullu integrasyon ve \(T_t=0.2\,\mathrm s\) geri hesaplama. Kontrol komutu aralık boyunca sabit tutulur. Fiziksel model tam ZOH çözümüyle, integral açık Euler ile yürütülür; bu sayede aktüatör komutu ile uygulanan kuvvet arasındaki fark açıkça izlenir.
+
+\begin{workedexamplebox}{Tam örneklenmiş mekanik çözüm}
+Sabit \(u_a\) altında \(q_\star=u_a/2\), \(a=2(q_k-q_\star)+v_k\), \(b=-(q_k-q_\star)-v_k\) tanımlanır (sayısal SI koordinatları). Tam geçiş:
+\begin{align}
+q_{k+1}&=q_\star+ae^{-T}+be^{-2T},\\
+v_{k+1}&=-ae^{-T}-2be^{-2T}.
+\end{align}
+Bu geçişin iki yarım adım uygulanması aynı sabit girişle bir tam adıma eşittir. Yarım örnekleme süresiyle kontrol güncellemesi ise farklı bir sayısal kontrolcü oluşturur; sonuçların birebir eşit olması beklenmez.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,dashed,const plot] table[x=time_s,y=reference,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Referans}
+\addplot[UYMRed,thick] table[x=time_s,y=q_plain,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Anti-windup yok}
+\addplot[UYMGreen,thick] table[x=time_s,y=q_conditional,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Koşullu}
+\addplot[UYMBlue,dashed,thick] table[x=time_s,y=q_backcalc,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Geri hesaplama}
+\end{axis}
+\end{tikzpicture}
+\caption{Gerçekleştirilemeyen referanstan gerçekleştirilebilir referansa dönüş.}
+\label{fig:ch23-position}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={İntegral katkısı (N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMRed,thick] table[x=time_s,y=i_plain,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Anti-windup yok}
+\addplot[UYMGreen,thick] table[x=time_s,y=i_conditional,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Koşullu}
+\addplot[UYMBlue,dashed,thick] table[x=time_s,y=i_backcalc,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Geri hesaplama}
+\end{axis}
+\end{tikzpicture}
+\caption{İntegral katkısının büyümesi. Bu iç komut bileşeni fiziksel aktüatör kuvveti değildir.}
+\label{fig:ch23-integrator}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Uygulanan kuvvet (N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMRed,thick,const plot] table[x=time_s,y=ua_plain,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Anti-windup yok}
+\addplot[UYMGreen,thick,const plot] table[x=time_s,y=ua_conditional,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Koşullu}
+\addplot[UYMBlue,dashed,thick,const plot] table[x=time_s,y=ua_backcalc,col sep=comma]{simulations/data/ch23_windup.csv};
+\addlegendentry{Geri hesaplama}
+\end{axis}
+\end{tikzpicture}
+\caption{Üç kontrolcü de fiziksel kuvvet sınırına uyar, ancak sınırda kalma süreleri farklıdır.}
+\label{fig:ch23-force}
+\end{figure}
+
+\section{Sonuçların nicel karşılaştırması}
+Yerleşme süresi, \(t=5\,\mathrm s\)'den sonra örneklenmiş konumun \(1\pm0.02\,\mathrm m\) bandına girip deney sonuna kadar çıkmadığı ilk zamana göre ölçülür. Sürekli zamanlı sonsuz ufuk garantisi değildir.
+\begin{table}[H]
+\centering
+\caption{Örneklenmiş nominal deneyin karşılaştırma sonuçları.}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Yöntem & Tepe $|I|$ (N) & Yerleşme (s) & Doygunluk (s)\\
+\midrule
+Anti-windup yok & 609.68 & 6.17 & 3.73\\
+Koşullu & 142.54 & 2.52 & 0.02\\
+Geri hesaplama & 155.46 & 2.58 & 0.14\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Doygunluk süresi yalnız referansın değiştiği beşinci saniyeden deney sonuna kadar, \(|u_c|>6\,\mathrm N\) olan tutma aralıklarının toplamıdır. Koşullu integrasyon bu özel senaryoda daha hızlıdır; genel bir yöntem üstünlüğü iddiası değildir. İlk beş saniye boyunca anti-windup yöntemleri de gerçekleştirilemeyen referansı izleyemez.
