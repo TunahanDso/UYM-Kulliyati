@@ -8,7 +8,7 @@ chapters:
   - number: 02
     title: "İşlemci, Bellek ve Donanım Kaynakları"
     part: 1
-    status: planned
+    status: draft
   - number: 03
     title: "Mikrodenetleyici, MPU, SoC ve Platform Seçimi"
     part: 1

@@ -1,0 +1,60 @@
+\section{Kaynak bütçesi ve gerçek zaman}
+1 kHz dış kontrol ve 20 kHz iç kontrol aynı işlemciyi paylaşsın. Görev periyodu \(T_i\), muhafazakâr örnek yürütme süresi \(C_i\) olsun. Tek işlemcide kullanım
+\[
+U=\sum_i C_i/T_i
+\]
+olarak tanımlanır. \(U>1\) ise bütün periyodik görevlerin tamamlanması bu modelde mümkün değildir. \(U\leq1\) tek başına deadline kabulü değildir. Sabit öncelikli, öncelik kesmeli, periyodik bağımsız görevler, sınırlı bloklama ve uygun yürütme modeli için yanıt süresi yinelemesi \cite{buttazzo2011}:
+\[
+R_i^{(n+1)}=C_i+B_i+
+\sum_{j\in hp(i)}\left\lceil\frac{R_i^{(n)}}{T_j}\right\rceil C_j.
+\]
+\(B_i\) üstten sınırlı bloklama, \(hp(i)\) yüksek öncelikli görevler, \(D_i\) göreli deadline. \(R_i^{(0)}=C_i+B_i\). Üst sınır deadline'ı aşarsa kabul başarısız, sabit noktada \(R_i\le D_i\) ise bu varsayımlarla kabul sağlanır. Bu bölümde \(D_i\le T_i\); release jitter ve görev bağımlılıkları model dışında. Kesme ve zamanlayıcı maliyetleri ya yürütme süresinde ya ayrı engellemede sayılır, iki kez sayılmaz.
+
+\begin{table}[H]
+\centering
+\caption{Örnek görev bütçesi (süreler mikrosaniye; ölçülmüş WCET değildir).}
+\begin{tabular}{lrrrr}
+\toprule
+Görev & $T$ & $D$ & $C$ & $B$\\
+\midrule
+Akım denetimi &50&50&12&2\\
+Dış kontrol &1000&1000&80&4\\
+Güvenlik denetimi &2000&2000&50&4\\
+Telemetri &10000&10000&500&4\\
+\bottomrule
+\end{tabular}
+\end{table}
+Öncelik tablo sırasıdır. Gerçek güvenlik kesmelerinin önceliği ve bağımsız donanım yolu tehlike analizine göre belirlenir. Kullanım \(0.24+0.08+0.025+0.05=0.395\), yani yüzde 39.5.
+
+\begin{derivationbox}{Dış kontrol yanıt süresi}
+En yüksek öncelikli akım denetimi için \(R_1=12+2=14\,\mu\mathrm s\).
+Dış kontrol için \(R_2^{(0)}=84\), ardından
+\[
+R_2^{(1)}=84+\lceil84/50\rceil12=108,\quad
+R_2^{(2)}=84+\lceil108/50\rceil12=120.
+\]
+Bir sonraki değer yine 120'dir. Güvenlik görevi için \(54\to158\to182\to182\); telemetri için \(504\to766\to826\to838\to838\) mikrosaniye bulunur. Dolayısıyla bu ideal bütçe altında dört görev de deadline'ını sağlar. Telemetriye 838 mikrosaniye üst hesaplamak, gerçek UART veya ağ teslim süresini garanti etmez.
+\end{derivationbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=6cm,ybar,bar width=12pt,
+symbolic x coords={Akim,Dis,Guvenlik,Telemetri},xtick=data,
+xticklabels={Akım,Dış,Güvenlik,Telemetri},ylabel={Deadline kullanımı (\%)},
+ymin=0,ymax=110,grid=major,legend style={font=\scriptsize}]
+\addplot[fill=UYMBlue!65] table[x=task,y=baseline,col sep=comma]{simulations/data/ch02_timing.csv};
+\addlegendentry{Temel bütçe}
+\addplot[UYMRed,dashed,no markers,sharp plot] coordinates {(Akim,100)(Telemetri,100)};
+\addlegendentry{Deadline sınırı}
+\end{axis}
+\end{tikzpicture}
+\caption{Varsayımsal görev bütçesinde yanıt süresi/deadline oranı.}
+\label{fig:ch02-budget}
+\end{figure}
+
+\section{Karşı örnek: kullanım oranı ve deadline}
+Akım denetimi maliyeti 49 mikrosaniyeye çıkarsa, 2 mikrosaniye bloklama ile \(R=51\,\mu\mathrm{s}>50\,\mu\mathrm{s}\) olur. Bütün görev seti kullanımı yüzde 113.5'tir. Hem kapasite hem deadline ihlali vardır. Düşük kullanımlı ayrı bir karşı örnekte tek görevin \(T=1000,D=100,C=120\) mikrosaniye olması yüzde 12 kullanıma rağmen deadline'ı kaçırır.
+\begin{validitybox}{Donmuş bütçe, gerçek donanım değildir}
+Ölçülmemiş \(C_i,B_i\) değerlerinden gerçek WCET sonucu çıkarılamaz. Görev öncelikleri, kaynak protokolü, saat ağacı, DMA yoğunluğu ve ISR davranışı değişirse bütçe yeniden kurulur. FPU bağlam geçişi ve cache davranışı cihaza özgüdür.
+\end{validitybox}

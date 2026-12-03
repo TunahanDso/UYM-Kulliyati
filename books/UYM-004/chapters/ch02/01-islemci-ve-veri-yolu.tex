@@ -1,0 +1,44 @@
+\begin{chaptergoalbox}
+İşlemci çekirdeği, bellek, veri yolu ve çevre birimlerinin rollerini ayırmak; saat çevriminden süre hesaplamak; DMA ve önbellek kaynak çekişmesini açıklamak; örnek servo denetleyicisi için işlemci, bellek ve gecikme bütçesi çıkarmak.
+\end{chaptergoalbox}
+
+\section{İşlemci bir komut yürütme makinesidir}
+Bir komutun program belleğinden alınması, çözülmesi, operand okunması, yürütülmesi ve sonucun yazılması kavramsal adımlardır. Gerçek çekirdek boru hattı (pipeline), dallanma, yürütme birimleri ve bekleme durumları kullanabilir. Frekans saniyedeki saat çevrimidir, saniyedeki tamamlanan komut sayısı değildir. Çekirdek mikro mimarisi, derleyici ve bellek sistemi süreyi belirler \cite{yiu2013}.
+\(N\) yürütülen komut, ortalama komut başına çevrim (CPI) \(c\), işlemci frekansı \(f\) için kaba süre:
+\[
+t_{\rm cpu}=\frac{Nc}{f}.
+\]
+Bu ortalama performans modelidir. Kesme, cache miss, flash wait state ve veri yolu bloklaması gerçek süreyi değiştirir. En kötü durum yürütme süresi (WCET) için ortalama CPI kullanılamaz; yürütme yolları ve erişim üst sınırları gerekir.
+
+\begin{workedexamplebox}{20 kHz akım çevriminin çevrim bütçesi}
+168 MHz varsayımsal çekirdekte 4200 çevrim 25 mikrosaniye; 8400 çevrim 50 mikrosaniyedir. 20 kHz akım kontrolü için bütün periyot 8400 çevrimdir. 4200 çevrim algoritma, 1200 çevrim kesme, 800 çevrim veri aktarımı varsayılırsa toplam 6200 çevrim, 36.90 mikrosaniye; aritmetik kalan 13.10 mikrosaniyedir. Bu bütçede aktarım ile CPU yürütmesinin örtüşmediği muhafazakâr bir yaklaşım vardır. Ölçüm, gecikme ve PWM güncelleme penceresi ayrıca denetlenir. Bu sayılar bir üreticinin ölçülmüş performansı değildir.
+\end{workedexamplebox}
+
+\section{Harvard, von Neumann ve fiziksel veri yolu}
+Kavramsal von Neumann modelinde komut ve veri ortak bellek yolu kullanır. Harvard yaklaşımında komut/veri yolları ayrıdır. Modern MCU'larda ayrı komut/veri erişimi ve ortak fiziksel bellek veya çok katmanlı bus matrisi bulunabilir; isim tek başına paralellik garantisi değildir. DMA, CPU dışında bir bus master olarak belleğe erişebilir. Aynı hedef banka veya köprüye erişimler arbitraj gerektirebilir.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=27mm,minimum height=11mm,align=center,font=\small},a/.style={<->,thick}]
+\node[b] (cpu) at (0,2) {CPU};
+\node[b] (dma) at (4,2) {DMA};
+\node[b] (bus) at (4,0) {Bus matrisi};
+\node[b] (flash) at (0,-2) {Flash};
+\node[b] (ram) at (4,-2) {SRAM};
+\node[b] (io) at (8,-2) {ADC / PWM};
+\draw[a] (cpu)|-(bus);
+\draw[a] (dma)--(bus);
+\draw[a] (bus)--(4,-1)-|(flash);
+\draw[a] (bus)--(ram);
+\draw[a] (bus)--(4,-1)-|(io);
+\end{tikzpicture}
+\caption{Kavramsal veri yolu ve kaynak paylaşımı; gerçek MCU bus topolojisi değildir.}
+\label{fig:ch02-bus}
+\end{figure}
+\section{Bant genişliği ve hizmet gecikmesi}
+32 bit veri yolu 84 MHz'de her çevrim bir 32 bit kelime taşıyabilse teorik üst sınır \(4\cdot84\,10^6=336\,\mathrm{MB/s}\) olur. Adres fazı, bekleme, erişim genişliği, köprü, arbitraj ve burst davranışı bu değeri azaltabilir. Bant genişliği yüksek olsa bile kısa süreli arbitraj beklemesi deadline'ı bozabilir. Veri yolu verimi \(\eta\) biliniyorsa sürdürülebilir kaba kapasite \(\eta B_{\max}\) ile temsil edilebilir; tek bir ortalama verim en kötü gecikmeyi sınırlandırmaz.
+
+\section{Çevre birimi özerkliği}
+Timer PWM çıkışını donanımda oluşturabilir; CPU her kenarda pin yazmak zorunda değildir. ADC timer ile tetiklenebilir, DMA sonucu belleğe aktarabilir. CPU blok hazır olduğunda çalışabilir. ADC edinimi, DMA arbitrajı ve PWM latch anı ölçülmelidir. ARM Cortex-M NVIC'de küçük sayısal öncelik daha yüksek kesme önceliği ifade eder; uygulanan bit sayısı ve öncelik gruplaması cihaza bağlıdır \cite{armcmsis}. Bu davranış diğer mimarilere doğrudan genellenmez.
+\begin{wrongmodelbox}{İşlemci yükü azsa sistem gerçek zamanlıdır}
+DMA aktarımı ortalama CPU yükünü düşürebilir; ancak veri hazır olmadan kontrol çalışırsa eski ölçüm kullanılır. Kaynak kapasitesi ile verinin zamanında kullanılabilirliği ayrı ölçütlerdir.
+\end{wrongmodelbox}

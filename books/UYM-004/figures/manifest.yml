@@ -12,3 +12,11 @@ figures:
     chapter: 1
     source: chapters/ch01/03-guvenli-yurutme.tex
     status: draft
+  - id: fig:ch02-bus
+    chapter: 2
+    source: chapters/ch02/01-islemci-ve-veri-yolu.tex
+    status: draft
+  - id: fig:ch02-budget
+    chapter: 2
+    source: chapters/ch02/03-zaman-butcesi.tex
+    status: draft

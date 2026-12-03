@@ -1,0 +1,55 @@
+\section{Yeniden üretilebilir kaynak bütçesi}
+Python betiği tamsayı mikrosaniye ile yanıt süresi yinelemesini yapar, kullanım oranını kesirlerle tam hesaplar ve RAM/flash bütçelerini sınar. Tamsayı yukarı yuvarlama, kayan nokta hatasını önler. Her görevin sonuçları bağımsız hesaplanan sabit kehanetle karşılaştırılır. Stres vakasında en yüksek öncelikli görevin başarısızlığı sınanır; düşük önceliklerin kabulü iddia edilmez.
+
+\begin{lstlisting}[language=Python]
+def response(task, higher):
+    r = task.cost + task.block
+    while r <= task.deadline:
+        nxt = task.cost + task.block + sum(
+            ((r+t.period-1)//t.period)*t.cost
+            for t in higher)
+        if nxt == r:
+            return r, True
+        r = nxt
+    return r, False
+\end{lstlisting}
+Bu fonksiyonun sözleşmesi pozitif periyot, negatif olmayan maliyet, sonlu tamsayı ve sabit öncelik sırasıdır. Tam betikte artan yineleme doğrulanır. Uygun olmayan görev modellerinde bu fonksiyon tek başına kullanılmaz.
+\section{Hedef ölçüm planı}
+\begin{table}[H]
+\centering
+\caption{Analitik bütçeden gerçek kanıta geçiş.}
+\begin{tabularx}{\textwidth}{p{3cm}XX}
+\toprule
+Büyüklük & İlk kanıt & Hedef kanıtı\\
+\midrule
+CPU süresi & Çevrim hesabı & Trace, cycle counter, GPIO zaman izi\\
+RAM & Bütçe tablosu & Linker map, stack high-water\\
+ADC gecikmesi & Blok süresi & Tetik, EOC ve DMA zaman izi\\
+PWM uygulaması & Periyot & Timer latch ve fiziksel çıkış\\
+Bus çekişmesi & Kapasite varsayımı & Eşzamanlı DMA ve CPU stres testi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Derleyici, optimizasyon, clock ve flash ayarları, FPU, kesme yoğunluğu, DMA etkinliği, stack ve gerçek uygulama anları kaydedilir. Ortalama, en yüksek gözlem ve analitik üst sınır ayrı raporlanır. En yüksek gözlem tüm koşullar için garanti değildir.
+\section{Bölüm özeti}
+CPU frekansı ve komut sayısı kaba hesap sağlar. Bellek, bus çekişmesi, çevre birimleri ve kesmeler zaman davranışını belirler. RAM toplamı, bank erişimi ve stack ayrı sınırlardır. Düşük kullanım deadline garantisi değildir. Tamsayı bütçe analizi hedef ölçümüne başlangıç verir.
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Gerçek MCU saat ve çevrim bütçesi biliniyor mu?
+\item DMA ve CPU'nun eriştiği banklar belgeli mi?
+\item Stack, statik veri ve büyüme payı ayrı mı?
+\item ADC blok gecikmesi kontrol periyoduna uyuyor mu?
+\item Kullanım ve yanıt süresi ayrı hesaplandı mı?
+\item Bütçe ile gerçek ölçüm karıştırılmadı mı?
+\end{enumerate}
+\section{Çözümlü kontrol soruları}
+\begin{enumerate}
+\item 168 MHz'de 10 mikrosaniye kaç çevrimdir? 1680 çevrim.
+\item 4 kanal, 10 kHz, 32 bit saklama kaç B/s? \(4\cdot10000\cdot4=160000\) B/s.
+\item 512 KiB flash, iki 192 KiB slot ve 32 KiB bootloader ile kalan? 96 KiB; metadata ve sektör hizalaması hariç.
+\item En yüksek öncelikli 50 mikrosaniye deadline'lı görevin bloklaması 2 mikrosaniyeyse üst maliyet? Bu modelde en fazla 48 mikrosaniye; diğer kaynak gereksinimleri ayrıca sınanır.
+\end{enumerate}
+\section{Uygulama çalışması}
+Betikte 10 kHz sensör görevi ekleyin. Öncelik ve yürütme maliyetlerini değiştirerek hangi görevlerin deadline'ı aştığını bulun. Hedef kart seçildiğinde linker map ile RAM/flash varsayımlarını karşılaştırın; DMA erişim haritasını üretici kılavuzundan doğrulayın. Bir bellek taşması ve deadline ihlali için iki bağımsız kabul testi tasarlayın.
+\nocite{yiu2013,buttazzo2011,armcmsis}
+\chapterbibliography

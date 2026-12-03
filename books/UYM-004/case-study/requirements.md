@@ -9,8 +9,8 @@ Varsayımlar (ölçüm değil): 168 MHz Cortex-M sınıfı örnek MCU, 128 KiB R
 | EMB-001 | Açılışta hareket kapalı, açık yetki | ch01 host |
 | EMB-002 | Yaşlı, gelecek, tekrar ve aralık dışı komut reddi | ch01 host |
 | EMB-003 | Hata kilitlenir, otomatik yeniden başlama yok | ch01 host |
-| EMB-004 | 50 µs iç ve 1 ms dış deadline | ilerleyen analitik/ölçüm |
-| EMB-005 | RAM/flash/stack/DMA bütçesi | ilerleyen analiz |
+| EMB-004 | 50 µs iç ve 1 ms dış deadline | ch02 analitik bütçe; gerçek ölçüm bekliyor |
+| EMB-005 | RAM/flash/stack/DMA bütçesi | ch02 analitik bütçe; linker map bekliyor |
 | EMB-006 | Ölçüm ve uygulanan giriş zaman sözleşmesi | ilerleyen bölümler |
 | EMB-007 | Güç kaybı ve güncelleme sonrası güvenli başlangıç | ilerleyen bölümler |
 | EMB-008 | Fiziksel hız, ivme, tork, ısıl ve duruş sınırı | gerçek donanım kabulü |
