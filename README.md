@@ -8,7 +8,7 @@
 
 - **UYM-001** — tamamlandı
 - **UYM-002** — tamamlandı; modüler kaynak aktarımı planlandı
-- **UYM-003** — aktif geliştirme
+- **UYM-003** — tamamlandı; birinci eğitim baskısı (322 sayfa)
 - **UYM-004–050** — planlandı
 
 Tam katalog için [`CATALOG.md`](CATALOG.md), yayın ilkeleri için [`docs/EDITORIAL_STANDARD.md`](docs/EDITORIAL_STANDARD.md), görsel sistem için [`docs/VISUAL_SYSTEM.md`](docs/VISUAL_SYSTEM.md) dosyasına bakın.
