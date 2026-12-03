@@ -1,0 +1,63 @@
+\section{Mekanik boşluk: komut yönü değiştiğinde}
+Dişli, vida veya bağlantı elemanındaki boşluk motor ve yük konumunun aynı olmadığını gösterir. İdeal kinematik play operatöründe \(b_h>0\) yarı boşluk, \(x_k\) giriş ve \(y_k\) çıkış konumu olsun:
+\begin{equation}
+y_k=\min\left(x_k+b_h,\max(x_k-b_h,y_{k-1})\right).
+\label{eq:ch25-play}
+\end{equation}
+Bu bağıntı giriş değiştiğinde önceki çıkışı mümkün olduğu sürece korur. Tek yönde temas kurulunca çıkış girişle ilerler; yön değişiminden sonra karşı yüzeye ulaşmak için toplam \(2b_h\) hareket gerekir. Operatör bellek taşır ve tek değerli statik ölü bölge değildir. Bu kinematik model temas kuvveti, çarpma ve enerji hesabı sağlamaz.
+
+\begin{workedexamplebox}{Yön değişimindeki kayıp hareket}
+Yarı boşluk \(b_h=2\,\mathrm{mm}\), giriş önce \(20\,\mathrm{mm}\)'ye yükselmiş ve çıkış \(18\,\mathrm{mm}\)'ye ulaşmış olsun. Giriş \(16\,\mathrm{mm}\)'ye düşünceye kadar çıkış \(18\,\mathrm{mm}\)'de kalabilir. Toplam kayıp hareket \(4\,\mathrm{mm}\)'dir. Motor enkoderi bu hareketi görür, yük cetveli ise görmez.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\textwidth,height=6cm,xlabel={Motor konumu (mm)},ylabel={Yük konumu (mm)},grid=major,axis equal image]
+\addplot[UYMGray,dashed] coordinates {(-20,-20)(20,20)};
+\addplot[UYMBlue,thick] table[x=input_mm,y=output_mm,col sep=comma]{simulations/data/ch25_backlash.csv};
+\end{axis}
+\end{tikzpicture}
+\caption{Kinematik play operatörünün üçgen giriş altındaki histerezis çevrimi. Boşluk yön değişiminde bellek oluşturur.}
+\label{fig:ch25-backlash}
+\end{figure}
+
+\section{İki kütleli elastik aktarım}
+Motor tarafının eşdeğer doğrusal kütlesi \(m_1\), yük tarafının \(m_2\), bağlantı rijitliği \(k_c\), bağlantı sönümü \(c_c\) olsun. Motor tarafına \(u\) kuvveti uygulanır. Zemin yayı ve zemin sönümü bu örnekte yoktur:
+\begin{align}
+m_1\ddot q_1&=u-k_c(q_1-q_2)-c_c(\dot q_1-\dot q_2),\\
+m_2\ddot q_2&=k_c(q_1-q_2)+c_c(\dot q_1-\dot q_2).
+\end{align}
+İç kuvvetler toplam momentum denkleminde birbirini götürür. Kütle merkezi \(q_c=(m_1q_1+m_2q_2)/(m_1+m_2)\) için \((m_1+m_2)\ddot q_c=u\). Bağlantı deformasyonu \(\delta=q_1-q_2\) için:
+\begin{equation}
+\ddot\delta+c_c(1/m_1+1/m_2)\dot\delta
++k_c(1/m_1+1/m_2)\delta=u/m_1.
+\label{eq:ch25-relative}
+\end{equation}
+Dolayısıyla elastik modun sönümsüz doğal frekansı ve sönüm oranı:
+\begin{equation}
+\omega_n=\sqrt{k_c(1/m_1+1/m_2)},\qquad
+\zeta=\frac{c_c(1/m_1+1/m_2)}{2\omega_n}.
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[mass/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=25mm,minimum height=14mm,align=center},arr/.style={-{Latex[length=2mm]},thick}]
+\node[mass] (m1) at (0,0) {$m_1$\\motor};
+\node[mass] (m2) at (7,0) {$m_2$\\yük};
+\draw[arr,UYMGreen] (-2.6,0)--(m1.west) node[midway,above] {$u$};
+\draw (m1.east)--(1.6,0)--(1.6,.8)--(2,.8);
+\draw (2,.8)--(2.2,1.05)--(2.6,.55)--(3,1.05)--(3.4,.55)--(3.8,1.05)--(4.2,.55)--(4.4,.8)--(5.4,.8)--(5.4,0)--(m2.west);
+\draw (1.6,0)--(1.6,-.8)--(3,-.8);
+\draw (3,-1.05)--(3,-.55);
+\draw (3,-.8)--(3.8,-.8);
+\draw (3.35,-1.05)--(4.3,-1.05)--(4.3,-.55)--(3.35,-.55);
+\draw (4.3,-.8)--(5.4,-.8)--(5.4,0);
+\node at (3.5,1.35) {$k_c$};
+\node at (3.8,-1.4) {$c_c$};
+\draw[arr] (-.8,-1.35)--(.8,-1.35) node[right] {$q_1$};
+\draw[arr] (6.2,-1.35)--(7.8,-1.35) node[right] {$q_2$};
+\end{tikzpicture}
+\caption{İki kütleli motor--yük modeli. Motor konumu ile gerçek yük konumu elastik mod nedeniyle ayrışabilir.}
+\label{fig:ch25-two-mass}
+\end{figure}

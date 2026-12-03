@@ -100,7 +100,7 @@ chapters:
   - number: 25
     title: "Sürtünme, Boşluk, Rezonans ve Filtreler"
     part: 5
-    status: planned
+    status: draft
   - number: 26
     title: "Belirsizlik, Robustluk ve Model Geçerliliği"
     part: 5

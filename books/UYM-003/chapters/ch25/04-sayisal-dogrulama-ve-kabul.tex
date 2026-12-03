@@ -1,0 +1,31 @@
+\section{Yeniden üretilebilir doğrulama}
+Python betiği sürtünme eğrisinin enerji işaretini, play operatörünün sınır ve ters yön davranışını, iki kütleli modelin aktarım fonksiyonlarını ve notch merkez kazancını doğrular. Frekans cevabı kompleks sayılarla doğrudan hesaplanır. \(T_s=0.01\,\mathrm s\) için ön çarpıtmalı Tustin filtresi de kontrol edilir. Bu deneyler analitik ve sentetik doğrulamadır; fiziksel sistemin sürtünme veya rezonans değerlerinin ölçüldüğü anlamına gelmez.
+
+\section{Fiziksel tanılama ve kontrol stratejisi}
+Sürtünme, birden fazla hız ve her iki yön için kararlı kuvvet kayıtlarından tanılanır. Statik eşik için kontrollü düşük kuvvet rampası ve güvenli mekanik sınırlar gerekir. Boşluk, motor ve yük konumu birlikte ölçülerek yön değiştirme deneyinden ayrılır; elastik deformasyon ile boşluk aynı büyüklük değildir. Rezonans için düşük genlikli ve sınırlandırılmış frekans taraması, motor/yük sensörleri ve koherens incelemesi kullanılır. Mekanik güvenlik, akım ve titreşim limitleri deneyden önce belirlenir.
+
+\begin{fieldbox}{Mekanik sorunu yalnız yazılımla gizlemeyin}
+Gevşek bağlantı, aşınmış redüktör veya yetersiz rijitlik önce mekanik olarak değerlendirilmelidir. Notch filtresi belirli titreşimi azaltabilir, fakat hasarlı mekanik parçayı onarmaz. Sürtünme telafisi yanlış işaret veya aşırı kuvvetle limit çevrimi yaratabilir. Model güncellemesi, kontrol tasarımı ve bağımsız fiziksel kabul birbirinden ayrılmalıdır.
+\end{fieldbox}
+
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Sürtünme işareti, birimleri ve durgunluk koşulu doğru mu?
+\item Motor ve yük konumları ayrı ölçülüyor mu; boşluk ve esneklik ayrıldı mı?
+\item Rezonans ve anti-rezonans frekansları hangi sensör kanalına ait?
+\item Notch merkez kayması, faz etkisi ve ayrık kutupları sınandı mı?
+\item Doygunluk, örnekleme, gürültü ve mekanik emniyet ayrı değerlendirildi mi?
+\item Tanılama verisi ile bağımsız kabul verisi ayrıldı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item \(F_s=2\,\mathrm N\), \(F_c=1\,\mathrm N\) için durgun halde 1.5 N kuvvetin neden ivme üretmek zorunda olmadığını açıklayın.
+\item Yarı boşluğu 0.5 mm olan play operatöründe yön değişimindeki kayıp hareketi hesaplayın. (Kontrol sonucu: 1 mm.)
+\item İki kütleli modelde \(m_2=2\,\mathrm{kg}\) yapılırsa sönümsüz rezonans ve anti-rezonans frekanslarını bulun.
+\item \(\zeta_z=0.02,\zeta_p=0.2\) için notch merkez zayıflatmasını bulun. (Kontrol sonucu: -20 dB.)
+\item Betikte bağlantı rijitliğini yüzde 20 azaltıp notch merkezini sabit tutun; yeni doğal frekanstaki bağıl hareketi hesaplayın.
+\item Ayrık notch'u kontrol döngüsüne ekleyerek gecikme ve doygunluk ile birlikte kapalı çevrim kararlılık ve zaman cevabı analizi yapın.
+\end{enumerate}
+\nocite{astrom2008,franklin2015,astrom2006pid,ohnishi1996,armstrong1994}
+\chapterbibliography

@@ -237,3 +237,33 @@ figures:
     source: chapters/ch24/03-kuantalama-ve-sayisal-deney.tex
     purpose: "Gecikmeli regülasyon"
     status: draft
+
+  - id: fig-ch25-friction
+    chapter: 25
+    source: chapters/ch25/01-surtunme-ve-dusuk-hiz.tex
+    purpose: "Sürtünme eğrileri"
+    status: draft
+
+  - id: fig-ch25-backlash
+    chapter: 25
+    source: chapters/ch25/02-mekanik-bosluk-ve-esneklik.tex
+    purpose: "Mekanik boşluk histerezisi"
+    status: draft
+
+  - id: fig-ch25-two-mass
+    chapter: 25
+    source: chapters/ch25/02-mekanik-bosluk-ve-esneklik.tex
+    purpose: "İki kütleli elastik aktarım"
+    status: draft
+
+  - id: fig-ch25-motor-load
+    chapter: 25
+    source: chapters/ch25/03-rezonans-ve-notch-tasarimi.tex
+    purpose: "Motor ve yük frekans cevabı"
+    status: draft
+
+  - id: fig-ch25-notch
+    chapter: 25
+    source: chapters/ch25/03-rezonans-ve-notch-tasarimi.tex
+    purpose: "Notch ile bağıl hareket azaltma"
+    status: draft
