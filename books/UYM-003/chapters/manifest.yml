@@ -64,7 +64,7 @@ chapters:
   - number: 16
     title: "Optimal Durum Geri Beslemeye ve Ayrık Tasarıma Giriş"
     part: 3
-    status: planned
+    status: draft
   - number: 17
     title: "Durum Kestirimi Problemi ve Deterministik Gözleyiciler"
     part: 4

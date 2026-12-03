@@ -45,3 +45,21 @@ figures:
     source: chapters/ch15/04-dogrulama-ve-calismalar.tex
     purpose: "Çapraz aktüatör kuvveti"
     status: draft
+
+  - id: fig-ch16-lqr-design
+    chapter: 16
+    source: chapters/ch16/01-optimal-kontrol-dusuncesi.tex
+    purpose: "LQR maliyet ve kazanç akışı"
+    status: draft
+
+  - id: fig-ch16-position
+    chapter: 16
+    source: chapters/ch16/04-dogrulama-ve-calismalar.tex
+    purpose: "Regülasyon karşılaştırması"
+    status: draft
+
+  - id: fig-ch16-cost
+    chapter: 16
+    source: chapters/ch16/04-dogrulama-ve-calismalar.tex
+    purpose: "Ortak maliyet karşılaştırması"
+    status: draft

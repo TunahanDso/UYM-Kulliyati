@@ -1,0 +1,52 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item kutup yerleştirme ile optimal durum geri beslemesinin tasarım felsefelerini karşılaştırabilecek,
+\item doğrusal karesel regülatör (LQR) maliyetini fiziksel ölçeklere bağlayabilecek,
+\item Riccati denklemini değer fonksiyonundan türetebilecek ve çözüm şartlarını açıklayabilecek,
+\item sürekli zamanlı bir servo modeli üzerinde kazanç ve maliyet doğrulayabilecek,
+\item sıfırıncı mertebe tutucu ile ayrık model kurabilecek ve ayrık Riccati denklemini yorumlayabilecek,
+\item örnekleme, doygunluk ve model belirsizliğinin optimal tasarım sınırlarını değerlendirebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Kutupları seçmek mi, davranışı ödünleşimle seçmek mi?}
+Bölüm~\ref{chap:durum-geri-besleme-ve-kutup-yerlestirme} istenen kapalı çevrim kutuplarından kazanç üretti. Bölüm~\ref{chap:mimo-ayristirma} fiziksel kanallar arasındaki etkileşimi inceledi. Ancak hızlı cevap, düşük kuvvet, küçük enerji tüketimi ve az titreşim aynı anda en iyi değerlerine ulaşmayabilir. Optimal kontrol, bu hedeflerin tanımlı bir maliyet üzerinden karşılaştırılmasına dayanır.
+
+\begin{definitionbox}{Doğrusal karesel regülatör}
+\(\dot{\vect x}=\matr A\vect x+\matr B\vect u\) modeli için sonsuz ufuklu sürekli zamanlı LQR, başlangıç durumu sabitken
+\begin{equation}
+J=\int_0^\infty(\vect x^{\trans}\matr Q\vect x+\vect u^{\trans}\matr R\vect u)\,dt
+\label{eq:ch16-cost}
+\end{equation}
+maliyetini en aza indiren kontrol yasasını arar. Burada \(\matr Q=\matr Q^{\trans}\succeq0\), \(\matr R=\matr R^{\trans}\succ0\) ve model doğrusal, zamanla değişmeyen, tam durum bilgili ve kısıtsız kabul edilir.
+\end{definitionbox}
+
+Maliyet bir fiziksel enerji ölçümü olmak zorunda değildir. Örneğin kuvvet karesinin zaman integrali \(\mathrm{N^2\,s}\) birimindedir; mekanik iş ise \(\int u\dot q\,dt\) ile hesaplanır. Akım karesi belirli bir motor modelinde bakır kaybıyla ilişkilendirilebilir; kuvvet karesi ancak uygun dönüşüm ve varsayımlarla enerji tüketimine bağlanabilir.
+
+\section{Ağırlıkların fiziksel ölçekleri}
+Durum ve girişlerin anlamlı sınırları \(x_{i,\max}\), \(u_{j,\max}\) ile diyagonal bir ilk seçim:
+\begin{equation}
+Q_{ii}=\frac{w_i}{x_{i,\max}^2},\qquad R_{jj}=\frac{\rho_j}{u_{j,\max}^2}
+\end{equation}
+olabilir. \(w_i,\rho_j\) boyutsuz göreli önceliklerdir. Bu normalizasyon (Bryson tipi başlangıç seçimi) sınırların otomatik sağlanacağını göstermez. \(x\) ve \(u\) bileşenleri farklı birimlerde olduğunda ağırlıklar ilgili birimlerin ters karelerini taşır; böylece maliyet terimleri aynı ölçekte karşılaştırılır. Her iki matrisi aynı pozitif sayıyla çarpmak optimal kazancı değiştirmez, yalnız maliyeti ölçekler.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=28mm,minimum height=11mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[blk] (q) at (0,1.2) {Durum hedefleri\\$\matr Q$};
+\node[blk] (r) at (0,-1.2) {Giriş maliyeti\\$\matr R$};
+\node[blk] (p) at (4,0) {Riccati çözümü\\$\matr P$};
+\node[blk] (k) at (7.6,0) {Optimal kazanç\\$\matr K$};
+\draw[arr] (q)--(p);
+\draw[arr] (r)--(p);
+\draw[arr] (p)--(k);
+\node[font=\small,align=center] at (4,-2) {Model, ölçekler ve kısıtlar ayrıca doğrulanır.};
+\end{tikzpicture}
+\caption{LQR tasarımında durum başarımı ile kontrol eforunun ortak maliyete dönüştürülmesi.}
+\label{fig:ch16-lqr-design}
+\end{figure}
+
+\begin{warningbox}{Büyük Q veya küçük R her zaman iyi değildir}
+Daha agresif kazançlar aktüatör doygunluğu, sensör gürültüsü, örnekleme ve esnek modlar nedeniyle gerçek sistemde başarımı azaltabilir. Maliyet, yalnız tanımlanan model ve varsayımlar altında optimaldir.
+\end{warningbox}

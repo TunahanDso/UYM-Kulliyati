@@ -1,0 +1,56 @@
+\section{Sürekli modelden örneklenmiş modele}
+Sayısal kontrolcü komutu \(T_s\) saniyede bir günceller. Sıfırıncı mertebe tutucu (zero-order hold, ZOH) girişin iki örnek arasında sabit kaldığını varsayar. Varyasyon sabitleri çözümü:
+\begin{align}
+\vect x_{k+1}&=\matr A_d\vect x_k+\matr B_d\vect u_k,\\
+\matr A_d&=e^{\matr A T_s},\qquad
+\matr B_d=\int_0^{T_s}e^{\matr A\tau}\matr B\,d\tau.
+\label{eq:ch16-zoh}
+\end{align}
+\(\matr A\) terslenebilir ise \(\matr B_d=\matr A^{-1}(\matr A_d-\matr I)\matr B\); genel durumda blok üstel güvenli bir formdur:
+\begin{equation}
+\exp\left(T_s\begin{bmatrix}\matr A&\matr B\\0&0\end{bmatrix}\right)
+=\begin{bmatrix}\matr A_d&\matr B_d\\0&\matr I\end{bmatrix}.
+\end{equation}
+İleri Euler \(A_d\simeq I+AT_s,\ B_d\simeq BT_s\) yalnız küçük adım yaklaşımıdır. Sürekli kapalı çevrimin \(e^{(A-BK)T_s}\) matrisi, tutulan sayısal geri beslemenin \(A_d-B_dK\) matrisiyle genel olarak aynı değildir. Ayrık kararlılık için bütün özdeğerler birim çemberin kesin içinde olmalıdır.
+
+\section{Ayrık LQR ve Bellman denklemi}
+Sonsuz ufuklu ayrık maliyet:
+\begin{equation}
+J_d=\sum_{k=0}^\infty(\vect x_k^{\trans}\matr Q_d\vect x_k+
+\vect u_k^{\trans}\matr R_d\vect u_k)
+\end{equation}
+olsun. Bellman eşitliği \(V(x)=\min_u\{x^{\trans}Q_dx+u^{\trans}R_du+V(A_dx+B_du)\}\) ve \(V(x)=x^{\trans}P_dx\) ile:
+\begin{align}
+\matr K_d&=(\matr R_d+\matr B_d^{\trans}\matr P_d\matr B_d)^{-1}
+\matr B_d^{\trans}\matr P_d\matr A_d,\\
+\matr P_d&=\matr Q_d+\matr A_d^{\trans}\matr P_d\matr A_d
+-\matr A_d^{\trans}\matr P_d\matr B_d
+(\matr R_d+\matr B_d^{\trans}\matr P_d\matr B_d)^{-1}
+\matr B_d^{\trans}\matr P_d\matr A_d.
+\label{eq:ch16-dare}
+\end{align}
+Bu ayrık cebirsel Riccati denklemidir (DARE). Standart \(Q_d\succeq0,\ R_d\succ0\), stabilize edilebilirlik ve algılanabilirlik şartlarında stabilize edici çözüm kullanılır. Sonlu ufuklu problemde terminal maliyetten geriye doğru Riccati yinelemesi yapılır.
+
+\subsection{Sürekli maliyetin ayrık karşılığı}
+\(Q_d=T_sQ,\ R_d=T_sR\) küçük adım için yaklaşık bir seçimdir. Tam ZOH maliyeti için \(\Phi(t)=e^{At}\), \(\Gamma(t)=\int_0^t e^{A\tau}B\,d\tau\) yazılır ve
+\begin{equation}
+\int_0^{T_s}
+\begin{bmatrix}\Phi&\Gamma\\0&I\end{bmatrix}^{\trans}
+\begin{bmatrix}Q&0\\0&R\end{bmatrix}
+\begin{bmatrix}\Phi&\Gamma\\0&I\end{bmatrix}\,dt
+=\begin{bmatrix}Q_d&S_d\\S_d^{\trans}&R_d\end{bmatrix}.
+\end{equation}
+Genel durumda \(S_d\neq0\); DARE'de \(A_d^{\trans}P_dB_d\) yerine \(A_d^{\trans}P_dB_d+S_d\) ve eşleniği kullanılır. Kazanç payında da \(B_d^{\trans}P_dA_d+S_d^{\trans}\) yer alır. Böylece modelin tam ayrıklaştırılması ile maliyetin tam ayrıklaştırılması karıştırılmaz.
+
+\begin{workedexamplebox}{Bir boyutlu ayrık LQR}
+Birimleri normalize edilmiş \(\dot x=u\) integratörü ve \(T_s=0.1\,\mathrm s\) için ZOH modeli \(x_{k+1}=x_k+0.1u_k\)'dir. Bağımsız olarak seçilen ayrık ağırlıklar \(Q_d=1,\ R_d=0.1\) olsun. DARE:
+\begin{equation}
+P=1+P-\frac{0.01P^2}{0.1+0.01P}
+\end{equation}
+ve \(P^2-P-10=0\) sonucunu verir. Pozitif kök:
+\begin{equation}
+P=\frac{1+\sqrt{41}}2\approx3.70156,\quad
+K_d=\frac{0.1P}{0.1+0.01P}\approx2.70156.
+\end{equation}
+Kapalı çevrim kutbu \(1-0.1K_d\approx0.729844\) ile birim çember içindedir. \(x_0=1\) için sonsuz ufuk maliyeti \(P\)'ye eşittir.
+\end{workedexamplebox}
