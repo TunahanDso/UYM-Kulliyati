@@ -1,0 +1,50 @@
+\section{Duyarlılık ve tamamlayıcı duyarlılık}
+Negatif birim geri beslemeli skaler doğrusal modelde \(L=PC\) çevrim aktarımı olsun:
+\begin{equation}
+S=(1+L)^{-1},\qquad T=L(1+L)^{-1},\qquad S+T=1.
+\end{equation}
+Referans \(r\), bitki girişine eklenen \(d_i\), bitki çıkışına eklenen \(d_o\) ve ölçüm gürültüsü \(n\) için:
+\begin{align}
+y&=Tr+PSd_i+Sd_o-Tn,\\
+u&=CSr-CPSd_i-CSd_o-CSn.
+\end{align}
+Burada \(y\) gerçek fiziksel çıkış, ölçülen çıkış \(y+n\)'dir. Nominal iç kararlılık varsayılır. Düşük frekansta küçük \(S\), çıkış bozucusunun reddini iyileştirebilir; yüksek frekansta büyük \(T\), ölçüm gürültüsünün fiziksel sisteme taşınmasını artırabilir. \(CS\) kontrol eforu açısından da değerlendirilmelidir.
+
+\section{Çarpımsal belirsizlik ve küçük kazanç}
+Skaler çarpımsal bitki belirsizliği
+\begin{equation}
+P_\Delta=P_0(1+W_m\Delta),\qquad \|\Delta\|_\infty\leq1
+\end{equation}
+olsun. \(W_m\) model hatasının frekansa bağlı üst sınırı, \(\Delta\) kararlı uygun boyutlu belirsizliktir. Nominal çevrim iç kararlı, \(W_m\) ve \(\Delta\) kararlı uygun aktarım fonksiyonları ve bağlantı iyi tanımlı ise belirsizlik çevrimi için yeterli robust kararlılık koşulu:
+\begin{equation}
+\boxed{\|W_mT_0\|_\infty<1}.
+\label{eq:ch26-small-gain}
+\end{equation}
+Skaler kararlı uygun rasyonel aktarım için norm, frekans eksenindeki genliğin supremumudur. Koşul, seçilen belirsizlik modelinin kapsadığı aile için geçerlidir; fiziksel sistemin gerçekten bu ailede bulunduğu deneysel/modelleme kanıtı ister. Başarısız bir yeter koşul tek başına kararsızlık kanıtı değildir.
+
+\begin{workedexamplebox}{Basit küçük kazanç hesabı}
+\(P_0=1/(s+1)\), \(C=2\), \(W_m=0.4\) boyutsuz normalize edilmiş model olsun. \(T_0=2/(s+3)\), \(\|W_m T_0\|_\infty=0.8/3=0.266667\). Tanımlı kararlı çarpımsal belirsizlik ailesi için küçük kazanç koşulu sağlanır. Bu sonuç, birim dışındaki doğrusal olmayan doygunluk veya zamanlama arızası için garanti değildir.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xmode=log,xlabel={Açısal frekans (rad/s)},ylabel={Genlik},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=omega,y=s_mag,col sep=comma]{simulations/data/ch26_frequency.csv};
+\addlegendentry{$|S|$}
+\addplot[UYMGreen,thick] table[x=omega,y=t_mag,col sep=comma]{simulations/data/ch26_frequency.csv};
+\addlegendentry{$|T|$}
+\addplot[UYMAmber,thick] table[x=omega,y=weighted_t,col sep=comma]{simulations/data/ch26_frequency.csv};
+\addlegendentry{$|W_mT|$}
+\addplot[UYMRed,dashed] coordinates {(.01,1)(100,1)};
+\addlegendentry{Küçük kazanç sınırı}
+\end{axis}
+\end{tikzpicture}
+\caption{Basit nominal çevrimde duyarlılık ve tanımlı çarpımsal belirsizlik ağırlığı.}
+\label{fig:ch26-sensitivity}
+\end{figure}
+
+\section{Model hatasını ağırlıklandırmak}
+Ölçülen frekans cevabı \(P_i(j\omega)\) ile nominal \(P_0(j\omega)\) için, \(P_0\ne0\) olduğunda \(|P_i/P_0-1|\) bağıl hata örneğidir. \(W_m\) seçimi, ilgili çalışma koşullarındaki hata zarfını uygun kararlı bir aktarım ile üstten kapsamalıdır. Nominal sıfır yakınında bağıl hata kötü koşullu olabilir; eklemsel belirsizlik daha uygun olabilir. Eklemeli \(P=P_0+W_a\Delta\) modelinde skaler karşılık \(\|W_a CS_0\|_\infty<1\)'dir. Ölçüm noktaları arasında veya test bandının dışında hiçbir hata olmadığı varsayılmaz.
+
+Bu kitapta temel robustluk dili kurulmaktadır. Çok değişkenli yapılandırılmış belirsizlik, \(H_\infty\) sentezi ve ileri robust tasarım UYM-033 kapsamındadır.

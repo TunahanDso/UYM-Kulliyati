@@ -1,0 +1,33 @@
+\section{Model geçerliliği için kanıt zinciri}
+Model tanılama verisi, parametre kestirimi ve kabul verisi ayrı yönetilmelidir. Bilinen uygulanan giriş, senkronize çıkışlar, çalışma koşulları ve sensör kalibrasyonu kaydedilir. Önce fiziksel birim ve işaretler, sonra zaman cevabı, frekans cevabı ve hata yapısı kontrol edilir. Bir model yalnız tanılama verisini iyi açıklıyorsa bağımsız performansı henüz bilinmez.
+
+Ölçülen çıkış \(y_k\), model öngörüsü \(\hat y_k\) için residual \(e_k=y_k-\hat y_k\)'dir. RMS hata, bias, tepe hata, otokorelasyon ve girişle ilişkisi ayrı incelenir. Kestirici kullanılıyorsa Bölüm 21'in NIS ve NEES testleri uygun varsayımlarla eklenebilir. Tek bir iyi RMS değeri, bütün frekanslarda ve bütün çalışma alanında geçerli model anlamına gelmez.
+
+\begin{fieldbox}{Geçerlilik alanı ve değişiklik yönetimi}
+Kütle değişimi, bağlantı revizyonu, sensör değişimi, kontrol frekansı ve sürücü firmware'i model kabulünü etkileyebilir. Her model sürümünde parametre kaynağı, geçerlilik bandı, sınırlar, test verisi ve bilinen eksiklikler saklanmalıdır. Sınır dışında çalışırken güvenli politika ve yeniden tanılama gereksinimi tanımlanır.
+\end{fieldbox}
+
+\section{Sayısal örnekleme ile analitik garanti}
+Köşelerde veya rastgele deneylerde bulunan en kötü gözlem, matematiksel en kötü durumdan küçük olabilir. Güvenilir tüm-küme performans garantisi için aralık analizi, uygun konveks sertifika veya doğrulanmış global optimizasyon gibi yöntemler gerekebilir. Olasılık temelli Monte Carlo sonuçları, ancak tanımlı örnekleme dağılımı, bağımsızlık ve güven aralığı varsayımlarıyla olasılık iddiasına dönüşür. Bu bölümün deterministik sabit tohumlu taraması fiziksel dağılım kabulü yapmaz.
+
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Parametre sınırları, korelasyonlar ve geçerlilik koşulları belgeli mi?
+\item Nominal kararlılık, robust kararlılık ve performans ayrı mı?
+\item Belirsizlik ağırlığı test bandını ve model hatasını kapsıyor mu?
+\item Uygulanan kuvvet, doygunluk ve gecikme ayrıca sınandı mı?
+\item Sayısal tarama ile tüm-küme garantisi birbirine karıştırılmadı mı?
+\item Bağımsız fiziksel kabul ve değişiklik sonrası yeniden test tanımlı mı?
+\end{enumerate}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item Servo ailesinde \(m_{\max}\) büyütüldüğünde Routh eşitsizliğinden yeterli üst kütle sınırını bulun. (Kontrol sonucu: \(m_{\max}<5.875\,\mathrm{kg}\), diğer aralıklar sabit.)
+\item Örnek modelde \(W_m=1.8\) alınırsa küçük kazanç koşulunu değerlendirin; koşulun sağlanmaması neyi kanıtlar?
+\item \(k\in[1,4]\) ve \(d=-4\,\mathrm N\) için 6 N kuvvet sınırında bütün ailede gerçekleştirilebilir pozitif referansın üst sınırını bulun. (Kontrol sonucu: \(0.5\,\mathrm m\).)
+\item Parametre taramasında doygunluk ve Bölüm 23'ün geri hesaplamasını ekleyin. İdeal Routh ispatının artık neden doğrudan kullanılamadığını açıklayın.
+\item Uniform parametre örneklemesini farklı, gerekçelendirilmiş dağılımla değiştirin; örnek istatistiklerini karşılaştırın.
+\item Gerçek sensör ve aktüatör kayıtları için model geçerlilik test planı hazırlayın. Tanılama, doğrulama ve nihai kabul veri kümelerini ayırın.
+\end{enumerate}
+\nocite{skogestad2005,astrom2008,franklin2015,ogata2010}
+\chapterbibliography

@@ -104,7 +104,7 @@ chapters:
   - number: 26
     title: "Belirsizlik, Robustluk ve Model Geçerliliği"
     part: 5
-    status: planned
+    status: draft
   - number: 27
     title: "Gömülü Uygulama, SIL, HIL ve Sistem Kabulü"
     part: 5

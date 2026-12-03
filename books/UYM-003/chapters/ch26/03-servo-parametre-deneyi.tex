@@ -1,0 +1,81 @@
+\section{Parametrik servo ailesi}
+Bölüm 14'ün integral durum geri beslemesi \(k_q=46,k_v=7,k_i=64\) ile korunsun. Model
+\begin{align}
+m\ddot q+b\dot q+kq&=u+d,\\
+u&=-46q-7\dot q+I,\qquad \dot I=64(r-q)
+\end{align}
+olsun. Sayısal SI katsayıları ve varsayımsal eğitim belirsizlik kutusu:
+\begin{equation}
+m\in[0.7,1.5]\,\mathrm{kg},\quad
+b\in[1,5]\,\mathrm{N\,s/m},\quad
+k\in[1,4]\,\mathrm{N/m}.
+\end{equation}
+Bu aralıklar ölçülmüş bir donanım toleransı değildir. Parametreler her deney boyunca sabit, durum ölçümleri ideal, kuvvet sınırsızdır.
+
+\begin{workedexamplebox}{Bütün kutu için Routh--Hurwitz garantisi}
+Nominal karakteristik polinom ailesi:
+\begin{equation}
+p(s)=ms^3+(b+7)s^2+(k+46)s+64.
+\end{equation}
+Üçüncü derece polinom için bütün katsayıların pozitif olması ve
+\begin{equation}
+(b+7)(k+46)>64m
+\end{equation}
+gerekli ve yeterli Hurwitz şartlarıdır. Belirtilen kutuda katsayılar pozitiftir ve
+\begin{equation}
+(b+7)(k+46)-64m\geq8\cdot47-64\cdot1.5=280>0.
+\end{equation}
+Alt sınır fiziksel olarak mümkün olan köşede gerçekleşir. Böylece bütün sabit parametre ailesinde ideal doğrusal kapalı çevrim asimptotik kararlıdır. Sayısal fark 280, bir faz marjı veya boyutsuz robustluk ölçütü değildir; polinom katsayılarının SI konvansiyonundaki Routh eşitsizliği farkıdır.
+\end{workedexamplebox}
+
+Sabit referans ve yük altında \(q_\star=r,\ \dot q_\star=0,\ u_\star=kr-d\) elde edilir. \(r=1\,\mathrm m,\ d=-4\,\mathrm N\) için gerekli kuvvet \(5\) ile \(8\,\mathrm N\) arasındadır. Dolayısıyla \(|u|\le6\,\mathrm N\) gerçek aktüatör sınırı altında \(k>2\,\mathrm{N/m}\) için sıfır hata dengesi fiziksel olarak gerçekleştirilemez. Robust kararlılık ispatımız doygunluk içermediğinden bu farklı modelin kararlılığını da garanti etmez.
+
+\section{Sayısal parametre taraması}
+Nominal örnek, sekiz kutu köşesi ve sabit tohumlu 512 uniform parametre üçlüsü olmak üzere 521 deney yapılır. Başlangıç durumları sıfır, referans \(1\,\mathrm m\); yük ikinci saniyede \(-4\,\mathrm N\) olur. Klasik RK4 ile 5 ms adım ve 12 saniye ufuk kullanılır. Son yük değişiminden sonraki yerleşme süresi, konumun \(1\pm0.02\,\mathrm m\) bandına girip deney sonuna kadar çıkmadığı ilk örneğe göre tanımlanır. Tepe kuvveti ve tepe konumu örnek noktalarında değerlendirilir. Yarım adımlı tekrar en yüksek kuvvet ve en geç yerleşme bulunan vakalara uygulanır.
+
+\begin{table}[H]
+\centering
+\caption{Nominal ve 521 örnek içinde gözlenen en uç değerler.}
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+Ölçüt & Nominal & Gözlenen en büyük\\
+\midrule
+Tepe kuvvet (N)&6.638&9.119\\
+Yerleşme (s)&1.235&1.340\\
+Tepe konum (m)&1.000000&1.000135\\
+\bottomrule
+\end{tabularx}
+\end{table}
+521 örneğin 492'sinde tepe komut kuvveti 6 N'u aşar. Bu sayı fiziksel arıza olasılığı değildir: sekiz köşe ve nominal örnek bilinçli eklenmiştir, uniform dağılım ise yalnız eğitim taraması tercihidir. Örneklerin hiçbirinde 35 N aşımı gözlenmemesi de bütün model ailesi için kuvvet garantisi değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Yerleşme süresi (s)},ylabel={Tepe kuvvet (N)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,only marks,mark=*,mark size=1.2pt] table[x=settle_s,y=peak_force,col sep=comma]{simulations/data/ch26_sweep.csv};
+\addlegendentry{521 örnek}
+\addplot[UYMRed,dashed] coordinates {(0,6)(1.5,6)};
+\addlegendentry{Örnek aktüatör sınırı}
+\end{axis}
+\end{tikzpicture}
+\caption{Parametre taramasında nominal kararlılığa rağmen fiziksel kuvvet sınırının aşılabildiği görülür.}
+\label{fig:ch26-sweep}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,dashed] coordinates {(0,1)(12,1)};
+\addlegendentry{Referans}
+\addplot[UYMBlue,thick] table[x=time_s,y=nominal,col sep=comma]{simulations/data/ch26_response.csv};
+\addlegendentry{Nominal}
+\addplot[UYMAmber,thick] table[x=time_s,y=slowest,col sep=comma]{simulations/data/ch26_response.csv};
+\addlegendentry{En geç yerleşen örnek}
+\addplot[UYMGreen,densely dashed,thick] table[x=time_s,y=max_force,col sep=comma]{simulations/data/ch26_response.csv};
+\addlegendentry{En yüksek kuvvetli örnek}
+\end{axis}
+\end{tikzpicture}
+\caption{Nominal model ve taramada seçilmiş iki farklı parametre üçlüsünün konum cevabı.}
+\label{fig:ch26-response}
+\end{figure}

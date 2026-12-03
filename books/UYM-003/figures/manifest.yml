@@ -267,3 +267,21 @@ figures:
     source: chapters/ch25/03-rezonans-ve-notch-tasarimi.tex
     purpose: "Notch ile bağıl hareket azaltma"
     status: draft
+
+  - id: fig-ch26-sensitivity
+    chapter: 26
+    source: chapters/ch26/02-robust-kararlilik-ve-duyarlilik.tex
+    purpose: "Duyarlılık ve küçük kazanç"
+    status: draft
+
+  - id: fig-ch26-sweep
+    chapter: 26
+    source: chapters/ch26/03-servo-parametre-deneyi.tex
+    purpose: "Parametre taraması ve performans"
+    status: draft
+
+  - id: fig-ch26-response
+    chapter: 26
+    source: chapters/ch26/03-servo-parametre-deneyi.tex
+    purpose: "Nominal ve uç örnek konum cevabı"
+    status: draft

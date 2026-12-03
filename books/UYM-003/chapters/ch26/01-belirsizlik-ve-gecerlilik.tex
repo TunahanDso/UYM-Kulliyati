@@ -1,0 +1,27 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item parametrik, modellenmemiş dinamik ve stokastik belirsizlikleri ayırt edebilecek,
+\item nominal kararlılık, robust kararlılık ve robust performans kavramlarını ayrı sınayabilecek,
+\item duyarlılık fonksiyonları ve küçük kazanç koşulunu fiziksel anlamıyla açıklayabilecek,
+\item aralık parametreli servo için Routh--Hurwitz temelli kararlılık garantisi kurabilecek,
+\item parametre taraması ve örnekleme deneyinin hangi sonuçları kanıtlamadığını belirtebilecek,
+\item model tanılama, geçerlilik alanı ve bağımsız kabul verisini ilişkilendirebilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Model ne zaman geçerlidir?}
+Bölüm~\ref{chap:surtunme-bosluk-rezonans} mekanik kusurların frekans cevabını nasıl değiştirdiğini gösterdi. Bir model, fiziksel sistemin bütün koşullardaki tam kopyası değildir. Geçerlilik, belirli çalışma alanı, giriş genliği, zaman/frekans ölçeği ve kabul edilen hata için tanımlanır. Bir doğrusal model düşük hızda statik sürtünmeyi, yüksek hızda geri EMK sınırını veya esnek modları açıklamakta yetersiz olabilir.
+
+\begin{definitionbox}{Üç farklı belirsizlik türü}
+Parametrik belirsizlik: yapı bilinir, kütle, sönüm veya rijitlik gibi katsayılar kesin değildir. Yapısal belirsizlik: modelde bulunmayan esnek mod, gecikme, temas veya başka dinamikler vardır. Stokastik belirsizlik: süreç ve ölçüm etkileri olasılıksal model ile temsil edilir. Bir etki birden çok sınıfa temas edebilir; seçilen temsil ve varsayımlar açık tutulmalıdır.
+\end{definitionbox}
+
+Parametre vektörü \(\theta\in\Theta\) ile bir model ailesi \(P(s,\theta)\) kurulur. \(\Theta\) bir kutu, elipsoid, fiziksel bağıntılarla sınırlı küme veya başka bir tanımlı bölge olabilir. Bağımsız aralıkların çarpımını seçmek, fiziksel olarak korelasyonlu parametreler için aşırı muhafazakâr olabilir. Aralık sınırları birer olasılık dağılımı değildir; uniform örnekleme seçimi ayrıca gerekçelendirilir.
+
+\section{Kararlılık ve performans ayrımı}
+Nominal kararlılık tek \(\theta_0\) için, robust kararlılık bütün \(\theta\in\Theta\) için kararlılık ister. Robust performans ise kararlılığa ek olarak örneğin hata, aşım, yerleşme süresi ve kontrol eforunun bütün ailede belirlenen sınırları sağlamasını ister. Bir kontrolcü robust kararlı olup fiziksel kuvvet sınırını aşabilir.
+
+\begin{warningbox}{Sonlu örnekleme garanti değildir}
+Köşe taraması ve rastgele parametre deneyleri model ailesi hakkında güçlü sayısal kanıt sağlayabilir. Genel olarak kararsız veya kabul dışı bir bölgenin hiçbir örneğe denk gelmemesi mümkündür. Bütün küme için garanti ancak uygun analitik veya sertifikalı sayısal yöntemle verilir. Zamanla değişen parametreler için her donmuş modelin kararlı olması tek başına yeterli değildir.
+\end{warningbox}
