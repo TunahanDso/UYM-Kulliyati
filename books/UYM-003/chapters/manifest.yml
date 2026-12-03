@@ -96,7 +96,7 @@ chapters:
   - number: 24
     title: "Örnekleme, Gecikme, Kuantalama ve Gerçek Zaman"
     part: 5
-    status: planned
+    status: draft
   - number: 25
     title: "Sürtünme, Boşluk, Rezonans ve Filtreler"
     part: 5

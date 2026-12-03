@@ -1,0 +1,38 @@
+\section{Gerçek zamanlı yürütme sözleşmesi}
+Gerçek zamanlı sistemin doğruluğu yalnız çıktıya değil, çıktının gerekli zamanda hazır olmasına bağlıdır. Periyodik görevde \(T\) periyot, \(D\) göreli deadline, \(C\) yürütme süresi, \(R_t\) yanıt süresi olsun. Tek görev için dahi ortalama \(C<T\) olması deadline garantisi değildir. En kötü yürütme süresi, kesmeler, paylaşılan kaynak bloklaması ve haberleşme gecikmesi dikkate alınır. Sabit öncelikli basit bağımsız periyodik görev modelinde yanıt süresi analizi:
+\begin{equation}
+R_i=C_i+B_i+\sum_{j\in hp(i)}
+\left\lceil R_i/T_j\right\rceil C_j
+\end{equation}
+ile yinelemeli yapılabilir. \(B_i\) üstten sınırlı bloklama, \(hp(i)\) daha yüksek öncelikli görev kümesidir. Bu eşitlik uygun tek işlemcili sabit öncelikli model içindir; çok çekirdek, release jitter ve karma kaynak paylaşımı ayrı analiz ister. Kabul şartı \(R_i\le D_i\)'dir.
+
+\begin{workedexamplebox}{Basit görev bütçesi}
+Kontrol görevi \(T=D=10\,\mathrm{ms}\), \(C=2\,\mathrm{ms}\), bloklama üst sınırı \(0.5\,\mathrm{ms}\). Daha yüksek öncelikli sensör görevi \(T_j=4\,\mathrm{ms}\), \(C_j=1\,\mathrm{ms}\) olsun. \(R^{(0)}=2.5\), \(R^{(1)}=3.5\), \(R^{(2)}=3.5\,\mathrm{ms}\) ile uygun model altında deadline sağlanır. Gerçek donanımda kullanılan üst sınırlar ölçüm ve analizle gerekçelendirilmelidir.
+\end{workedexamplebox}
+
+\section{Gömülü kontrol döngüsü tasarımı}
+\begin{enumerate}
+\item Monoton saat ve fiziksel sensör zaman damgasıyla yeni ölçümü al.
+\item Geçen süreyi, ölçüm yaşını ve geçerlilik durumunu doğrula.
+\item Gerçek uygulanmış girişle kestirim yap; geçerli ölçümleri güncelle.
+\item Kontrol komutunu hesapla, fiziksel ve emniyet sınırlarını uygula.
+\item Aktüatör komutunu zamanında gönder; gerçek uygulama bilgisini kaydet.
+\item Deadline kaçırma, sensör kaybı veya geçersiz sayısal değer durumunda önceden doğrulanmış güvenli politikayı kullan.
+\end{enumerate}
+Telemetri ve dosya yazımı kontrol görevini belirsiz süreyle bloke etmemelidir. Zamanlayıcı uyandırma ve aktüatör uygulama anı farklı kaydedilir. Ortalama, p95 ve p99 gecikme yararlı istatistiklerdir; bunlar en kötü durum üst sınırı yerine geçmez. Deadline kaçıran görevlerin üst üste birikip eski komutları uygulamasını önlemek için örnek yaşı ve kuyruk politikası tanımlanır.
+
+\begin{fieldbox}{SIL ve HIL zamanlama kabulü}
+SIL ortamında gecikme, jitter, kuantalama, sırasız sensör ve deadline kaçırma kontrollü enjekte edilir. HIL ortamında gerçek işlemci, sürücü arabirimi ve saatler kullanılır. Fiziksel ölçümde zaman damgası hatası ile gerçek gecikme ayrıştırılır. Güvenli davranış sınırları yalnız ortalama performansa göre seçilmez.
+\end{fieldbox}
+
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item 100 Hz örneklemede 130 Hz sinüsün alias frekansını bulun. (Kontrol sonucu: 30 Hz.)
+\item \(T_s=0.02\,\mathrm s\), ek gecikme \(0.01\,\mathrm s\), \(\omega_c=15\,\mathrm{rad/s}\) için yaklaşık faz kaybını bulun.
+\item Bir örnek gecikmeli modeli iki örnek gecikmesine genişletin ve durum boyutunu hesaplayın.
+\item 16 bit ADC için Bölümün kuantalama örneğini yeniden hesaplayın.
+\item Betikte gecikme olmadan ve bir örnek gecikmeyle kararlılık sınırlarını araştırın. Gecikmeli model için yeniden ayrık kutup yerleştirmesi yapmayı deneyin.
+\item Gerçek zamanlı görev örneğine daha yüksek öncelikli ikinci bir görev ekleyin; yanıt süresi yinelemesiyle deadline kabulünü sınayın.
+\end{enumerate}
+\nocite{franklin2015,astrom2008,ogata2010}
+\chapterbibliography

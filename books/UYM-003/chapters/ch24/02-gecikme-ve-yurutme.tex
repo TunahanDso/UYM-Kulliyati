@@ -1,0 +1,49 @@
+\section{Gecikme ve faz bütçesi}
+Saf sürekli gecikme \(e^{-s\tau}\) frekans cevabında genliği değiştirmez, fazı \(-\omega\tau\) radyan azaltır. ZOH'nin normalize edilmiş frekans cevabı
+\begin{equation}
+H_{\rm ZOH}(j\omega)=e^{-j\omega T_s/2}
+\frac{\sin(\omega T_s/2)}{\omega T_s/2}
+\end{equation}
+olur. İlk sıfırın altındaki bantta tutucu fazı yaklaşık hesaplamada \(-\omega T_s/2\) olarak bütçelenebilir. Saf hesaplama gecikmesi buna eklenir; tutucu etkisi ayrık modelde zaten varsa tekrar eklenmez.
+
+\begin{workedexamplebox}{Faz kaybı bütçesi}
+Nominal geçiş frekansı \(\omega_c=20\,\mathrm{rad/s}\), \(T_s=10\,\mathrm{ms}\), ek gecikme \(5\,\mathrm{ms}\) olsun. Tutucu ve saf gecikmenin toplam faz katkısı yaklaşık \(-20(0.005+0.005)=-0.2\,\mathrm{rad}\), yani \(-11.46^\circ\)'dir. Bu yalnız sabit frekanstaki faz katkısıdır; gerçek yeni geçiş frekansı ve faz marjı yeniden hesaplanmalıdır.
+\end{workedexamplebox}
+
+\section{Bir tam örnek gecikmesi}
+Komutun bir sonraki örnekte uygulanması halinde \(u_{a,k}=u_{c,k-1}\) olsun. Regülasyon için \(u_{c,k}=-Kx_k\), \(z_k=[x_k^{\trans}\ u_{c,k-1}^{\trans}]^{\trans}\):
+\begin{equation}
+z_{k+1}=
+\begin{bmatrix}A_d&B_d\\-K&0\end{bmatrix}z_k.
+\label{eq:ch24-delay}
+\end{equation}
+Daha uzun tam örnek gecikmesi giriş tamponu ile modellenebilir. \(0\leq\tau\leq T_s\) kesirli gecikmede eski komut ilk \(\tau\) boyunca, yeni komut kalan süre boyunca uygulanır:
+\begin{align}
+x_{k+1}&=A_dx_k+B_{\rm old}u_{k-1}+B_{\rm new}u_k,\\
+B_{\rm old}&=\int_{T_s-\tau}^{T_s}e^{A\sigma}B\,d\sigma,\quad
+B_{\rm new}=\int_0^{T_s-\tau}e^{A\sigma}B\,d\sigma.
+\end{align}
+Bu iki matrisin toplamı \(B_d\)'dir. Zamanlama bilinmeden gecikme modelini tam örnek gecikmesine yuvarlamak yalnız bir yaklaşımdır.
+
+\section{Jitter ve deadline}
+Örnek periyodu, işlem süresi ve uçtan uca gecikme farklı büyüklüklerdir. Jitter bu zamanların nominal değerden değişimini temsil eder. Örnekleme jitter'ı modelin \(A_d,B_d,Q_d\) katsayılarını değiştirebilir; uygulama jitter'ı ise girişin tutulduğu süreyi değiştirir. Tek tek her sabit gecikme matrisinin kararlı olması, keyfî anahtarlanan gecikme dizilerinin kararlı olduğunu kanıtlamaz. Sınırlı jitter analizi ve en kötü durum testleri gerekir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,arr/.style={-{Latex[length=2mm]},thick}]
+\draw[arr] (0,0)--(12,0) node[right] {$t$};
+\foreach \x/\n in {1/k,6/k+1,11/k+2}{
+\draw[UYMGray] (\x,-.15)--(\x,.2);
+\node[below] at (\x,-.15) {$t_{\n}$};
+}
+\draw[UYMBlue,very thick] (1,1)--(2.5,1) node[midway,above] {hesap};
+\draw[UYMGreen,very thick] (2.5,.55)--(7.5,.55) node[midway,above] {komut tutulur};
+\draw[UYMBlue,very thick] (6,1)--(7.5,1);
+\draw[<->,UYMAmber] (1,1.8)--(2.5,1.8) node[midway,above] {$\tau$};
+\draw[<->] (1,-1)--(6,-1) node[midway,below] {$T_s$};
+\draw[dashed,UYMGray] (1,.2)--(1,1.8);
+\draw[dashed,UYMGray] (2.5,.2)--(2.5,1.8);
+\end{tikzpicture}
+\caption{Örnekleme anı, hesaplama gecikmesi ve komut uygulama aralığının ayrımı.}
+\label{fig:ch24-timing}
+\end{figure}

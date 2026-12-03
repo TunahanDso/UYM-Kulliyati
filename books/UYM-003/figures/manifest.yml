@@ -219,3 +219,21 @@ figures:
     source: chapters/ch23/03-servo-sayisal-deney.tex
     purpose: "Uygulanan aktüatör kuvveti"
     status: draft
+
+  - id: fig-ch24-timing
+    chapter: 24
+    source: chapters/ch24/02-gecikme-ve-yurutme.tex
+    purpose: "Örnekleme ve uygulama zamanlaması"
+    status: draft
+
+  - id: fig-ch24-poles
+    chapter: 24
+    source: chapters/ch24/03-kuantalama-ve-sayisal-deney.tex
+    purpose: "Örnek periyodu ve spektral yarıçap"
+    status: draft
+
+  - id: fig-ch24-response
+    chapter: 24
+    source: chapters/ch24/03-kuantalama-ve-sayisal-deney.tex
+    purpose: "Gecikmeli regülasyon"
+    status: draft
