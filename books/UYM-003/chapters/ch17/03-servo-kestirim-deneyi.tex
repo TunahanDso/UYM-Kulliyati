@@ -1,0 +1,86 @@
+\section{Çözülmüş örnek: yalnız konum ölçülen servo}
+Önceki bölümlerin \(m=1\,\mathrm{kg}\), \(b=3\,\mathrm{N\,s/m}\), \(k=2\,\mathrm{N/m}\) servo modeli:
+\begin{equation}
+A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix},\
+B=\begin{bmatrix}0\\1\end{bmatrix},\
+C=[1\ 0],\quad D=0
+\end{equation}
+olsun. \(q\) metre, hız metre/saniye ve giriş newtondur. İlk örnekte \(u=0\), \(d=0\), konum ölçümü vardır.
+\begin{workedexamplebox}{Adım 1: iki ölçümden hız kestirimi}
+Özdeğerler \(-1,-2\) olduğundan durum geçiş matrisinin ilk satırı:
+\begin{equation}
+Ce^{At}=[2e^{-t}-e^{-2t}\quad e^{-t}-e^{-2t}]
+\end{equation}
+olur (sayısal SI koordinatları). Bunu doğrulamak için \(q(t)=a e^{-t}+b e^{-2t}\) yazıp \(q(0)=q_0,\ \dot q(0)=v_0\) koşullarından \(a=2q_0+v_0,\ b=-q_0-v_0\) bulunur.
+Ölçümler \(y_0,y_T\) için:
+\begin{equation}
+\hat q_0=y_0,\qquad
+\hat v_0=\frac{y_T-\alpha y_0}{\beta},\
+\alpha=2e^{-T}-e^{-2T},\quad \beta=e^{-T}-e^{-2T}.
+\label{eq:ch17-two-samples}
+\end{equation}
+Her sonlu \(T>0\) için \(\beta>0\). Ancak \(T\to0\) iken \(\beta\to0\); \(T\to\infty\) iken sistem başlangıç bilgisini kaybettiği için yine \(\beta\to0\). Buradaki \(\beta\), hızdan konuma geçişi sağlayan saniye birimli katsayıdır.
+
+\(q_0=1\,\mathrm m,\ v_0=-0.5\,\mathrm{m/s},\ T=\ln2\,\mathrm s\) için \(\alpha=0.75,\ \beta=0.25\) sayısal değerlerine ve \(y_T=0.625\,\mathrm m\) sonucuna ulaşılır. Denklem~\eqref{eq:ch17-two-samples} başlangıç hızını tam olarak geri verir.
+\end{workedexamplebox}
+
+\begin{workedexamplebox}{Adım 2: sonlu fark ve hata büyütme}
+Basit ileri fark \((y_T-y_0)/T\), bu örnekte yaklaşık \(-0.541\,\mathrm{m/s}\) verir; başlangıç hızı değildir, pencerenin ortalama hızıdır.
+Ölçümlerde \(|v_y|\leq\epsilon=0.001\,\mathrm m\) ise model tabanlı başlangıç hız kestiriminin en kötü mutlak hatası:
+\begin{equation}
+|\Delta \hat v_0|\leq \epsilon(1+|\alpha|)/|\beta|.
+\label{eq:ch17-noise-bound}
+\end{equation}
+\(T=\ln2\) için sınır \(0.007\,\mathrm{m/s}\), \(T=0.01\,\mathrm s\) için yaklaşık \(0.203\,\mathrm{m/s}\)'dir. Bu deterministik bir sınırdır; standart sapma veya güven aralığı değildir.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Ölçüm aralığı (s)},ylabel={Hız hata sınırı (m/s)},xmode=log,ymode=log,grid=major]
+\addplot[UYMBlue,thick] table[x=interval_s,y=velocity_bound,col sep=comma]{simulations/data/ch17_window.csv};
+\end{axis}
+\end{tikzpicture}
+\caption{İki konum ölçümüyle başlangıç hızını kurarken 1 mm ölçüm hatasının en kötü büyütülmesi. Çok kısa ve çok uzun aralıklarda başlangıç hız bilgisi zayıflar.}
+\label{fig:ch17-window-conditioning}
+\end{figure}
+
+\section{Adım 3: ölçümle sürekli düzeltme}
+Örnek bir \(L=[7\ 6]^{\trans}\) seçimi için:
+\begin{equation}
+A-LC=\begin{bmatrix}-7&1\\-8&-3\end{bmatrix},\qquad
+\det(sI-(A-LC))=s^2+10s+29.
+\end{equation}
+Kutuplar \(-5\pm2j\)'dir. Konum ölçüm artığı birinci bileşende hız, ikinci bileşende ivme düzeltmesine dönüşür. \(L_1\) birimi \(\mathrm{s^{-1}}\), \(L_2\) birimi \(\mathrm{s^{-2}}\)'dir. Başlangıç kestirimi \(\hat x(0)=[0\ 0]^{\trans}\) olsun. Gerçek sistemin başlangıcı \([1\ -0.5]^{\trans}\), giriş sıfırdır. \(t=2\,\mathrm s\)'de bilinmeyen \(d=1\,\mathrm N\) yükü uygulanırsa açık model ve düzeltmeli model için kararlı hatalar sırasıyla:
+\begin{equation}
+e_{x,\mathrm{acik}}=[0.5\ 0]^{\trans},\qquad
+e_{x,\mathrm{duz}}=[1/29\ 7/29]^{\trans}.
+\end{equation}
+Düzeltme konum hatasını azaltır fakat hız hatasını sıfırlamaz. Bilinmeyen sabit kuvvet için artırılmış bozucu durumu veya başka bir model gerekir. Tam gözleyici tasarımına Bölüm 18'de devam edilecektir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum kestirim hatası (m)},grid=major,legend style={font=\scriptsize,at={(.98,.97)},anchor=north east}]
+\addplot[UYMAmber,thick] table[x=time_s,y=e_q_open,col sep=comma]{simulations/data/ch17_observer.csv};
+\addlegendentry{Açık model}
+\addplot[UYMGreen,thick] table[x=time_s,y=e_q_corrected,col sep=comma]{simulations/data/ch17_observer.csv};
+\addlegendentry{Ölçümle düzeltme}
+\end{axis}
+\end{tikzpicture}
+\caption{Başlangıç hatası ve ikinci saniyede uygulanan bilinmeyen yük altında konum kestirim hatası.}
+\label{fig:ch17-position-error}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Hız kestirim hatası (m/s)},grid=major,legend style={font=\scriptsize,at={(.98,.03)},anchor=south east}]
+\addplot[UYMAmber,thick] table[x=time_s,y=e_v_open,col sep=comma]{simulations/data/ch17_observer.csv};
+\addlegendentry{Açık model}
+\addplot[UYMGreen,thick] table[x=time_s,y=e_v_corrected,col sep=comma]{simulations/data/ch17_observer.csv};
+\addlegendentry{Ölçümle düzeltme}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı deneyde hız hatası. Küçük konum artığı, bütün durumların doğru kestirildiğini tek başına kanıtlamaz.}
+\label{fig:ch17-velocity-error}
+\end{figure}

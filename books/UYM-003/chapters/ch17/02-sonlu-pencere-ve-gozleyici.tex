@@ -1,0 +1,61 @@
+\section{Sonlu zaman aralığında başlangıç durumunu kurmak}
+Nominal modelde durum çözümü:
+\begin{equation}
+\vect x(t)=e^{At}\vect x_0+\int_0^t e^{A(t-\tau)}B\vect u(\tau)\,d\tau
+\end{equation}
+olur. Bilinen giriş ve doğrudan geçiş çıkarılırsa:
+\begin{equation}
+\vect{\tilde y}(t)=\vect y_m(t)-D\vect u(t)
+-C\int_0^t e^{A(t-\tau)}B\vect u(\tau)\,d\tau
+=Ce^{At}\vect x_0
+\end{equation}
+elde edilir. \(T>0\) için gözlenebilirlik Gram matrisi:
+\begin{equation}
+W_o(T)=\int_0^T e^{A^{\trans}t}C^{\trans}Ce^{At}\,dt
+\end{equation}
+olsun. Ölçüm artıklarına karşı en küçük kareler problemi
+\(\min_\xi\int_0^T\|\tilde y(t)-Ce^{At}\xi\|_2^2dt\)
+normal denklemleri verir:
+\begin{equation}
+W_o(T)\hat{\vect x}_0=\int_0^T e^{A^{\trans}t}C^{\trans}\tilde y(t)\,dt.
+\label{eq:ch17-window-gramian}
+\end{equation}
+Gözlenebilir sistemde \(W_o(T)\) her \(T>0\) için pozitif tanımlıdır. Çok kısa pencere veya kötü durum ölçekleri sayısal hassasiyet yaratabilir. Tam rank ile iyi koşulluluk farklı özelliklerdir.
+
+\section{Örneklenmiş ölçümler ve en küçük kareler}
+Bölüm 16'daki ZOH modeli \(x_{k+1}=A_dx_k+B_du_k\) için, bilinen giriş etkileri çıkarılmış ölçüm dizisi:
+\begin{equation}
+\begin{bmatrix}\tilde y_0\\\tilde y_1\\\vdots\\\tilde y_{N-1}\end{bmatrix}
+=\underbrace{\begin{bmatrix}C\\CA_d\\\vdots\\CA_d^{N-1}\end{bmatrix}}_{H_N}x_0
+\end{equation}
+olur. Başlangıç durumunun benzersiz belirlenebilmesi için \(\operatorname{rank}H_N=n\) gerekir. Örnekleme bazı sürekli gözlenebilir sistemleri belirli periyotlarda gözlenemez yapabilir; ayrık rank ayrıca kontrol edilmelidir. Gürültülü veri için \(\min_\xi\|H_N\xi-\tilde Y\|_2^2\) çözülür. QR veya SVD, açık ters ve normal denklem kurmaktan daha güvenilir olabilir; normal denklemler koşul sayısını karesine çıkarır.
+
+Normalize koordinatlarda tam sütun rankı altında ölçüm hatasının etkisi
+\begin{equation}
+\|\Delta \hat x_0\|_2\leq\frac{\|\Delta\tilde Y\|_2}{\sigma_{\min}(H_N)}
+\end{equation}
+ile sınırlanır. Daha uzun pencere nominal modelde bilgi sağlayabilir; değişen parametreler ve bozucular ise pencere boyunca model hatası biriktirir. Pencere sonunda güncel durumu elde etmek için kestirilen başlangıç durumu bilinen girişle ileri taşınır. Gelecekteki ölçümleri kullanarak geçmişi kestirmek ile çevrim anında nedensel kestirim yapmak aynı görev değildir.
+
+\section{Açık çevrim model tahmini}
+Ölçümle düzeltme yapmayan model kopyası:
+\begin{equation}
+\dot{\hat x}=A\hat x+B u
+\end{equation}
+için
+\begin{equation}
+\dot e_x=A e_x+E d.
+\end{equation}
+Nominal Hurwitz modelde başlangıç hatası zamanla söner. Kararsız modelde büyüyebilir; sabit bozucu varlığında kararlı modelde bile kalıcı hata oluşabilir. Örneğin \(\dot x=ax+bu\) sisteminde \(a>0\) ise başlangıç hatası \(e^{at}e_x(0)\) biçiminde büyür.
+
+\section{Ölçümle düzeltmenin temel düşüncesi}
+Ölçüm yeniliği (innovation/residual) \(r_y=y_m-C\hat x-Du\) tanımlanır. Model tahminine \(Lr_y\) eklenirse:
+\begin{align}
+\dot{\hat x}&=A\hat x+Bu+Lr_y,\\
+\dot e_x&=(A-LC)e_x+Ed-Lv.
+\label{eq:ch17-error-dynamics}
+\end{align}
+\(L\) boyutu \(n\times p\)'dir ve ölçüm artığını durum türevine taşır. Nominal modelde \(A-LC\) Hurwitz ise başlangıç hatası söner. Büyük düzeltme kazancı ölçüm hatasını da kestirime taşır. Kazanç yerleştirme, dualite ve kontrolcü ile gözleyicinin birleşik kararlılığı Bölüm 18'de ayrıntılı türetilecektir.
+
+\begin{intuitionbox}{Tahmin ve düzeltme}
+Model, ölçümler arasında fiziğe göre hareketi tahmin eder. Sensör, modelin gerçek sistemden ne kadar ayrıldığını bildirir. Kestirici bu iki bilgi kaynağını bir araya getirir; sensör ölçümünün kendisi bir durum vektörü değildir.
+\end{intuitionbox}

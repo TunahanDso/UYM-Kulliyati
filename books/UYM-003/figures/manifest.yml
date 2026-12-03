@@ -63,3 +63,27 @@ figures:
     source: chapters/ch16/04-dogrulama-ve-calismalar.tex
     purpose: "Ortak maliyet karşılaştırması"
     status: draft
+
+  - id: fig-ch17-information-flow
+    chapter: 17
+    source: chapters/ch17/01-bilgi-ve-olcum.tex
+    purpose: "Kestirim bilgi akışı"
+    status: draft
+
+  - id: fig-ch17-window-conditioning
+    chapter: 17
+    source: chapters/ch17/03-servo-kestirim-deneyi.tex
+    purpose: "Ölçüm aralığı ve hız hata sınırı"
+    status: draft
+
+  - id: fig-ch17-position-error
+    chapter: 17
+    source: chapters/ch17/03-servo-kestirim-deneyi.tex
+    purpose: "Konum kestirim hatası"
+    status: draft
+
+  - id: fig-ch17-velocity-error
+    chapter: 17
+    source: chapters/ch17/03-servo-kestirim-deneyi.tex
+    purpose: "Hız kestirim hatası"
+    status: draft
