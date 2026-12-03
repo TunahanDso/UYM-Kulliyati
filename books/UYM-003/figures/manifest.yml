@@ -111,3 +111,21 @@ figures:
     source: chapters/ch18/04-dogrulama-ozet-ve-calismalar.tex
     purpose: "Bilinmeyen yük altında kestirim"
     status: draft
+
+  - id: fig-ch19-covariance-ellipse
+    chapter: 19
+    source: chapters/ch19/02-kovaryans-ve-cok-degiskenli-belirsizlik.tex
+    purpose: "Kovaryans geometrisi"
+    status: draft
+
+  - id: fig-ch19-position-uncertainty
+    chapter: 19
+    source: chapters/ch19/04-kovaryans-yayilimi-servo-ornegi-ve-ozet.tex
+    purpose: "Konum standart sapması"
+    status: draft
+
+  - id: fig-ch19-monte-carlo-ellipse
+    chapter: 19
+    source: chapters/ch19/04-kovaryans-yayilimi-servo-ornegi-ve-ozet.tex
+    purpose: "Örnekler ve yüzde 95 elipsi"
+    status: draft

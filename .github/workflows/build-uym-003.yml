@@ -51,6 +51,7 @@ jobs:
           python3 books/UYM-003/simulations/python/ch16_generate_data.py
           python3 books/UYM-003/simulations/python/ch17_generate_data.py
           python3 books/UYM-003/simulations/python/ch18_generate_data.py
+          python3 books/UYM-003/simulations/python/ch19_generate_data.py
 
       - name: Build PDF
         run: make BOOK=UYM-003 build

@@ -1,0 +1,288 @@
+\section{Belirsizlik model üzerinden nasıl yayılır?}
+
+Ayrık doğrusal sistem
+\begin{equation}
+  \vect x_{k+1}
+  =\matr A\vect x_k+\matr G\vect w_k
+\end{equation}
+olsun. Durumun ortalaması
+\begin{equation}
+  \bar{\vect x}_{k+1}=\matr A\bar{\vect x}_k
+\end{equation}
+ile yayılır. Hata
+\begin{equation}
+  \vect e_k=\vect x_k-\bar{\vect x}_k
+\end{equation}
+olarak tanımlanırsa
+\begin{equation}
+  \vect e_{k+1}=\matr A\vect e_k+\matr G\vect w_k
+\end{equation}
+olur.
+
+\(\vect e_k\) ile \(\vect w_k\)'nin korelasyonsuz olduğu standart varsayım altında kovaryans
+\begin{equation}
+  \boxed{
+  \matr P_{k+1}
+  =\matr A\matr P_k\matr A^{\trans}
+  +\matr G\matr Q\matr G^{\trans}}
+  \label{eq:ch19-discrete-covariance-propagation}
+\end{equation}
+ile yayılır.
+
+İlk terim mevcut belirsizliğin sistem dinamiğiyle taşınmasını, ikinci terim ise bir örnekleme aralığında sürece eklenen yeni belirsizliği temsil eder.
+
+\begin{derivationbox}{Ayrık kovaryans yayılımı}
+\begin{align}
+P_{k+1}
+&=\mathbb E[e_{k+1}e_{k+1}^T]\\
+&=\mathbb E[(Ae_k+Gw_k)(Ae_k+Gw_k)^T].
+\end{align}
+Çapraz terimler sıfır kabul edildiğinde
+\begin{equation}
+P_{k+1}=AP_kA^T+GQG^T
+\end{equation}
+elde edilir.
+\end{derivationbox}
+
+\section{Sürekli zamanda kovaryans dinamiği}
+
+Sürekli stokastik model
+\begin{equation}
+  \dot{\vect x}=\matr A\vect x+\matr G\vect w(t)
+\end{equation}
+ve beyaz süreç yoğunluğu \(Q_c\) için kovaryansın diferansiyel denklemi
+\begin{equation}
+  \boxed{
+  \dot{\matr P}
+  =\matr A\matr P
+  +\matr P\matr A^{\trans}
+  +\matr G\matr Q_c\matr G^{\trans}}
+  \label{eq:ch19-continuous-covariance-dynamics}
+\end{equation}
+şeklindedir. Bu yapı sürekli Lyapunov denklemiyle yakından ilişkilidir \cite{anderson1979}.
+
+Kararlı \(A\) ve uygun gürültü modeli altında kovaryans sabit bir değere yaklaşabilir. Denge kovaryansı
+\begin{equation}
+  \matr A\matr P_{ss}
+  +\matr P_{ss}\matr A^{\trans}
+  +\matr G\matr Q_c\matr G^{\trans}
+  =\matr 0
+\end{equation}
+şartını sağlar.
+
+\section{Durum belirsizliğini ölçüm uzayına taşımak}
+
+Ölçüm
+\begin{equation}
+  \vect y=\matr C\vect x+\vect v
+\end{equation}
+olsun. Ölçüm öncesi durum kestirim hatasının kovaryansı \(\matr P\) ise ve bu hata ölçüm gürültüsüyle korelasyonsuz ise modelden öngörülen ölçüm belirsizliği
+\begin{equation}
+  \matr C\matr P\matr C^{\trans}
+\end{equation}
+dir. Sensör gürültüsü de eklendiğinde residual için beklenen kovaryans
+\begin{equation}
+  \boxed{
+  \matr S
+  =\matr C\matr P\matr C^{\trans}+\matr R}
+  \label{eq:ch19-innovation-covariance-preview}
+\end{equation}
+olur.
+
+Bu \(\matr S\) matrisi bir sonraki bölümde Kalman kazancının merkezî parçalarından biri olacaktır. Şimdilik fiziksel anlamı önemlidir: sensör ile model arasındaki farkın ne kadar büyük olmasını normal kabul etmemiz gerektiğini söyler.
+
+\begin{intuitionbox}{Residual tek başına büyük veya küçük değildir}
+\(0.1\) birim residual, beklenen standart sapma \(0.001\) ise olağan dışı; beklenen standart sapma \(1\) ise son derece normal olabilir. Residual büyüklüğü kendi kovaryansına göre normalize edilmelidir.
+\end{intuitionbox}
+
+\section{Servo için rastlantısal ivme modeli}
+
+Önceki yay-sönüm servo modelinden farklı olarak, burada kısa aralıkta ivme bozucusunu izole etmek için basitleştirilmiş bir sabit hızlı kinematik model kullanılacaktır. Basit kinematik durumlar
+\begin{equation}
+  \vect x=
+  \begin{bmatrix}
+    q\\v
+  \end{bmatrix}
+\end{equation}
+olsun. Örnekleme süresi \(T_s\) için nominal sabit hızlı model
+\begin{equation}
+  \vect x_{k+1}
+  =
+  \begin{bmatrix}
+    1&T_s\\
+    0&1
+  \end{bmatrix}\vect x_k
+  +\text{rastlantısal ivme etkisi}
+\end{equation}
+şeklinde düşünülebilir.
+
+Sürekli beyaz ivme yoğunluğu \(q_a\) ile modellenen rastlantısal ivme için eşdeğer ayrık süreç kovaryansı
+\begin{equation}
+  \boxed{
+  \matr Q_d
+  =q_a
+  \begin{bmatrix}
+    T_s^3/3&T_s^2/2\\
+    T_s^2/2&T_s
+  \end{bmatrix}}
+  \label{eq:ch19-white-acceleration-q}
+\end{equation}
+olur.
+
+Bu matris çok öğreticidir. Aynı rastlantısal ivme hem konum hem hız belirsizliği üretir ve bu iki belirsizlik arasında çapraz kovaryans oluşur. Yani süreç gürültüsünü yalnızca iki bağımsız köşegen sayı olarak yazmak fiziksel ilişkiyi kaybedebilir.
+
+\begin{principlebox}{Q matrisinin köşegen dışı elemanları fizik taşır}
+Aynı bozucu birden fazla durumu birlikte etkiliyorsa süreç kovaryansı doğal olarak çapraz terimler üretir. Bu terimleri sırf modeli sadeleştirmek için sıfırlamak kestirim geometrisini değiştirebilir.
+\end{principlebox}
+
+\section{Konum sensörünün ölçüm kovaryansı}
+
+Aynı servo yalnızca konumu ölçsün:
+\begin{equation}
+  y_k=
+  \begin{bmatrix}1&0\end{bmatrix}\vect x_k+v_k.
+\end{equation}
+Sensörün sıfır ortalamalı ölçüm gürültüsünün standart sapması \(\sigma_q\) ise
+\begin{equation}
+  R=\sigma_q^2
+  \label{eq:ch19-position-measurement-r}
+\end{equation}
+olur.
+
+Böylece kestirici iki farklı bilgi kaynağı görür:
+\begin{itemize}
+  \item model, hızın konumu nasıl taşıdığını söyler fakat \(Q_d\) kadar yeni belirsizlik üretir,
+  \item sensör konumu doğrudan bildirir fakat \(R\) kadar ölçüm belirsizliği taşır.
+\end{itemize}
+
+Kalman filtresinin temel görevi, doğrusal model ve belirtilen ikinci moment varsayımları altında bu iki bilgi kaynağını minimum hata kovaryansı üretecek doğrusal güncellemede birleştirmektir. Ortak Gaussian modelde bu güncelleme koşullu ortalamadır.
+
+\section{Örnekleme süresi değişince süreç kovaryansı}
+
+\cref{eq:ch19-white-acceleration-q} doğrudan örnekleme süresine bağlıdır. Örneğin \(T_s\) yarıya indirildiğinde:
+\begin{itemize}
+  \item konum varyansına katkı sekizde bire,
+  \item konum--hız çapraz terimi dörtte bire,
+  \item hız varyansına katkı yarıya
+\end{itemize}
+düşer.
+
+Bu, ayrık süreç gürültüsünün fiziksel zaman aralığında biriken belirsizlik olduğunu çok net gösterir.
+
+\begin{fieldbox}{Frekansı değiştirip aynı Q ile devam etme}
+Bir kontrol/kestirim döngüsünün örnekleme frekansı değiştirildiğinde aynı sayısal \(Q_d\)'yu kullanmak, fiziksel gürültü yoğunlığını da değiştirmişsiniz gibi davranır. Tuning parametreleri zaman ölçeğiyle birlikte yeniden değerlendirilmelidir.
+\end{fieldbox}
+
+\section{Kovaryans tutarlılığına ilk bakış}
+
+Bir kestirici kendi hata kovaryansını \(P\) olarak raporluyorsa, gerçek hata örnekleri istatistiksel olarak bu ölçekle uyumlu olmalıdır. Filtre sürekli çok küçük \(P\) raporladığı hâlde gerçek hata büyükse kestirici aşırı güvenlidir. Tersine çok büyük \(P\) raporlayıp küçük hata üretiyorsa gereğinden temkinli olabilir.
+
+Bu fikir ilerleyen bölümlerde normalized innovation squared ve normalized estimation error squared gibi tutarlılık ölçülerine taşınacaktır. Şimdilik temel ilke şudur: kovaryans yalnızca algoritmanın iç değişkeni değil, deneyle sınanabilecek bir belirsizlik iddiasıdır.
+
+\begin{warningbox}{Kovaryansı performans grafiği sanmak}
+Küçük \(P\) her zaman iyi filtre demek değildir. Eğer gerçek hata küçük değilse yalnızca filtrenin kendine aşırı güvendiğini gösterir. Kovaryansın değeri gerçek hata istatistikleriyle birlikte doğrulanmalıdır.
+\end{warningbox}
+
+\section{Çözülmüş örnek: iki gürültü modelini ayırmak}
+Sabit hızlı eksen için \(T_s=0.1\,\mathrm{s}\), beyaz ivme yoğunluğu \(q_a=0.04\,\mathrm{m^2/s^3}\) ve konum sensörü standart sapması \(0.002\,\mathrm m\) seçilsin. İvme yoğunluğunun birimi ivme karesi çarpı saniyedir; ayrık örnek ivme varyansı değildir.
+\begin{workedexamplebox}{Adım 1: fiziksel süreç ve ölçüm kovaryansı}
+Denklem~\eqref{eq:ch19-white-acceleration-q} ile:
+\begin{equation}
+Q_d=\begin{bmatrix}
+1.333333\,10^{-5}&2\,10^{-4}\\
+2\,10^{-4}&4\,10^{-3}
+\end{bmatrix},\qquad R=4\,10^{-6}.
+\end{equation}
+Köşegen birimleri sırasıyla \(\mathrm{m^2}\), \(\mathrm{m^2/s^2}\), çapraz terim birimi \(\mathrm{m^2/s}\), \(R\) birimi \(\mathrm{m^2}\)'dir. Determinant \(q_a^2T_s^4/12>0\) olduğundan \(Q_d\) pozitif tanımlıdır.
+
+Her aralık boyunca sabit kalan, aralıklar arasında bağımsız rastlantısal ivme \(a_k\) için ise
+\begin{equation}
+G_d=\begin{bmatrix}T_s^2/2\\T_s\end{bmatrix},\qquad Q_{\mathrm{hold}}=\sigma_a^2G_dG_d^{\trans}
+\end{equation}
+elde edilir. Bu matris rank birdir. \(\sigma_a^2=q_a/T_s\) seçimi hız varyansını eşleştirir, ancak konum varyansı \(q_aT_s^3/4\) olur; beyaz ivme modelindeki \(q_aT_s^3/3\) ile aynı değildir. İki model fiziksel olarak farklıdır.
+\end{workedexamplebox}
+
+\begin{workedexamplebox}{Adım 2: bir saniyelik açık model belirsizliği}
+Başlangıç kesin bilinsin, \(P_0=0\). Ölçüm güncellemesi olmadan 10 adım sonunda toplam zaman \(t=1\,\mathrm s\)'dir.
+\begin{equation}
+P(1)=\begin{bmatrix}0.04/3&0.02\\0.02&0.04\end{bmatrix}.
+\end{equation}
+Dolayısıyla konum standart sapması yaklaşık \(0.11547\,\mathrm m\), hız standart sapması \(0.2\,\mathrm{m/s}\), korelasyon katsayısı \(\sqrt{3}/2\)'dir. Bunlar tek bir hareketin hata değeri değil, model altında tekrarların dağılım ölçüleridir.
+\end{workedexamplebox}
+
+\section{Sayısal doğrulama ve Monte Carlo deneyi}
+Python betiği bir saniyeye kadar analitik kovaryansı ve ayrık yinelemeyi karşılaştırır. Aynı deney 20000 bağımsız, sıfır başlangıçlı Gaussian yol ile tekrarlanır. Sabit tohum yeniden üretilebilirlik içindir; örnek kovaryans sonlu tekrar nedeniyle teoriden sapabilir. Birim uyumlu matris elemanları teorik standart sapma çarpımına göre normalize edilerek regresyon sınanır.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum standart sapması (m)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=time_s,y=sigma_q,col sep=comma]{simulations/data/ch19_covariance.csv};
+\addlegendentry{Analitik}
+\addplot[UYMGreen,only marks,mark=*,mark size=1.5pt] table[x=time_s,y=mc_sigma_q,col sep=comma]{simulations/data/ch19_covariance.csv};
+\addlegendentry{Monte Carlo}
+\end{axis}
+\end{tikzpicture}
+\caption{Ölçüm güncellemesi olmadan konum belirsizliğinin zamanla büyümesi.}
+\label{fig:ch19-position-uncertainty}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\textwidth,height=6cm,xlabel={Konum hatası (m)},ylabel={Hız hatası (m/s)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGray,only marks,mark=*,mark size=.7pt] table[x=q_error,y=v_error,col sep=comma]{simulations/data/ch19_samples.csv};
+\addlegendentry{Örnekler}
+\addplot[UYMBlue,thick] table[x=q_error,y=v_error,col sep=comma]{simulations/data/ch19_ellipse.csv};
+\addlegendentry{Gaussian yüzde 95 elipsi}
+\end{axis}
+\end{tikzpicture}
+\caption{Bir saniye sonundaki konum--hız çapraz kovaryansı. Görselde ilk 500 örnek; sayısal kabulde 20000 örnek kullanılır.}
+\label{fig:ch19-monte-carlo-ellipse}
+\end{figure}
+
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Bias, sürüklenme ve rastlantısal bileşenler ayrıldı mı?
+\item Gürültü kanalı fiziksel modele uygun mu; yoğunluk ve ayrık kovaryans birimleri tutarlı mı?
+\item Kovaryans simetrik ve pozitif yarı tanımlı mı?
+\item Örnekleme değişince \(Q_d\) yeniden türetildi mi?
+\item Sensör verilerinde otokorelasyon, çalışma koşulları ve çapraz korelasyon incelendi mi?
+\item Raporlanan belirsizlik bağımsız deney ve gerçek hata ile karşılaştırıldı mı?
+\end{enumerate}
+\section{Bölüm sonu çalışmaları}
+\begin{enumerate}
+\item \(0.5\,\mathrm{mm}\) standart sapmalı sensörün SI varyansını hesaplayın. (Kontrol sonucu: \(2.5\,10^{-7}\,\mathrm{m^2}\).)
+\item \(P=\left[\begin{smallmatrix}4&1\\1&1\end{smallmatrix}\right]\) için korelasyon ve pozitif tanımlılık şartını sınayın.
+\item Örnek beyaz ivme modelinde \(T_s=0.05\,\mathrm s\) için \(Q_d\)'yi yeniden hesaplayın.
+\item Sabit ivme ve beyaz ivme modellerinin konum varyanslarını aynı hız varyansı altında karşılaştırın.
+\item Uygulama: betikte 2000, 20000 ve 100000 yol kullanarak örnek kovaryans sapmasını inceleyin; aynı fiziksel sürenin farklı adımlarla analitik kovaryansını doğrulayın.
+\item Uygulama: gerçek sabit sensör verisinde ortalama, kovaryans ve birkaç gecikmedeki otokorelasyonu hesaplayın. Gerçek veri yoksa sentetik bias ve renkli gürültüyü ayrı etiketleyerek deneyin.
+\end{enumerate}
+
+\section{Bölüm özeti}
+
+Bu bölümde deterministik kestirimden stokastik kestirime geçiş için gerekli dil kuruldu. Beklenen değer, varyans, kovaryans, çapraz kovaryans, korelasyon ve kovaryans elipsi kavramları çok değişkenli belirsizliğin fiziksel geometrisiyle ilişkilendirildi.
+
+Süreç modeli
+\begin{equation}
+  x_{k+1}=Ax_k+Bu_k+Gw_k
+\end{equation}
+ve ölçüm modeli
+\begin{equation}
+  y_k=Cx_k+v_k
+\end{equation}
+üzerinden süreç gürültüsü kovaryansı \(Q\) ile ölçüm gürültüsü kovaryansı \(R\) ayrıldı. Bu harflerin LQR maliyet ağırlıklarıyla karıştırılmaması gerektiği özellikle vurgulandı.
+
+Kovaryans yayılımı
+\begin{equation}
+  P_{k+1}=AP_kA^T+GQG^T
+\end{equation}
+ve ölçüm uzayındaki belirsizlik
+\begin{equation}
+  S=CPC^T+R
+\end{equation}
+kuruldu. Servo örneğinde rastlantısal ivmenin konum ve hız belirsizliğini birlikte ürettiği ve doğal çapraz kovaryans oluşturduğu gösterildi.
+
+Bir sonraki bölümde bu yapı artık bir tasarım algoritmasına dönüşecektir. Model tahmini ile sensör ölçümü arasında, kovaryanslara göre değişen optimal bir ağırlık hesaplanacak ve \emph{Kalman filtresi} adım adım türetilecektir.
+
+\nocite{kalman1960,anderson1979}
+\chapterbibliography

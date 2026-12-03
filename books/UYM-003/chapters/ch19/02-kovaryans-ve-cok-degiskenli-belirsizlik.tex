@@ -1,0 +1,189 @@
+\section{İki değişken birlikte nasıl belirsizdir?}
+
+Tek değişkenli varyans, belirsizliğin büyüklüğünü söyler; fakat çok durumlu sistemlerde değişkenlerin birlikte nasıl hareket ettiğini de bilmek gerekir. İki rastlantı değişkeni \(X\) ve \(Y\) için kovaryans
+\begin{equation}
+  \operatorname{Cov}(X,Y)
+  =\mathbb E\left[(X-\mu_X)(Y-\mu_Y)\right]
+  \label{eq:ch19-covariance-scalar}
+\end{equation}
+olarak tanımlanır.
+
+Pozitif kovaryans, iki değişkenin ortalamalarından aynı yönde sapma eğiliminde olduğunu; negatif kovaryans zıt yönde sapma eğiliminde olduğunu gösterir. Sıfıra yakın kovaryans doğrusal ilişkinin zayıf olduğunu söyler, fakat genel anlamda bağımsızlığı garanti etmez.
+
+\begin{warningbox}{Korelasyonsuz olmak bağımsız olmak değildir}
+Bağımsızlık genellikle sıfır kovaryanstan daha güçlü bir koşuldur. Özellikle Gaussian olmayan değişkenlerde sıfır kovaryans, doğrusal olmayan istatistiksel bağımlılıkları dışlamaz.
+\end{warningbox}
+
+\section{Kovaryans matrisi}
+
+Rastlantısal durum vektörü
+\begin{equation}
+  \vect x\in\mathbb R^n,
+  \qquad
+  \bar{\vect x}=\mathbb E[\vect x]
+\end{equation}
+olsun. Kovaryans matrisi
+\begin{equation}
+  \boxed{
+  \matr P
+  =\mathbb E\left[
+  (\vect x-\bar{\vect x})
+  (\vect x-\bar{\vect x})^{\trans}
+  \right]}
+  \label{eq:ch19-covariance-matrix}
+\end{equation}
+ile tanımlanır.
+
+Köşegen elemanlar durumların varyanslarını,
+\begin{equation}
+  P_{ii}=\operatorname{Var}(x_i),
+\end{equation}
+köşegen dışı elemanlar ise durum çiftlerinin kovaryanslarını taşır:
+\begin{equation}
+  P_{ij}=\operatorname{Cov}(x_i,x_j).
+\end{equation}
+
+Kovaryans matrisi simetriktir ve pozitif yarı-belirlidir:
+\begin{equation}
+  \matr P=\matr P^{\trans},
+  \qquad
+  \vect z^{\trans}\matr P\vect z\ge0
+  \quad\forall\vect z.
+\end{equation}
+
+\begin{principlebox}{Kovaryans yalnızca hata büyüklüğü değildir}
+\(P\), her durumun ne kadar belirsiz olduğunu ve belirsizliklerin hangi yönlerde birlikte hareket ettiğini aynı anda taşır. Çok değişkenli kestirimde bu yön bilgisi en az varyans kadar önemlidir.
+\end{principlebox}
+
+\section{Kovaryans elipsi}
+
+İki boyutlu durumda
+\begin{equation}
+  \vect e=
+  \begin{bmatrix}
+    e_1\\e_2
+  \end{bmatrix},
+  \qquad
+  \matr P=
+  \begin{bmatrix}
+    \sigma_1^2 & p_{12}\\
+    p_{12} & \sigma_2^2
+  \end{bmatrix}
+\end{equation}
+olsun. Pozitif tanımlı $P$ için, ortalamadan sapma vektörünün sabit karesel Mahalanobis uzaklığı
+\begin{equation}
+  \vect e^{\trans}\matr P^{-1}\vect e=c
+  \label{eq:ch19-covariance-ellipse}
+\end{equation}
+bir elips tanımlar. Elipsin ana eksenleri \(P\)'nin özvektörleri, yarı eksen uzunlukları ise $\sqrt{c\lambda_i}$ ile bulunur. Farklı fiziksel birimlerdeki koordinatlar önce uygun ölçeklerle normalize edilmelidir. Tekil kovaryansta sıradan ters yoktur; belirsizlik daha düşük boyutlu bir alt uzaya çöker. İki boyutlu Gauss dağılımında $c=5.991$ yaklaşık yüzde 95 olasılık bölgesini verir; $c=1$ ise yaklaşık yüzde 39.3 kapsar. Gaussian olmayan dağılımda aynı kapsam garanti edilmez.
+
+Bu geometrik yorum çok değerlidir. Kovaryansın köşegen dışı elemanları sıfır değilse belirsizlik elipsi koordinat eksenlerine paralel olmak zorunda değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  axis/.style={-{Latex[length=2.4mm]},line width=0.8pt,UYMGray},
+  lab/.style={font=\small\sffamily,align=center}
+]
+\path[use as bounding box] (-4.8,-3.1) rectangle (5.0,3.2);
+\draw[axis] (-4.2,0)--(4.4,0) node[right] {$e_1$};
+\draw[axis] (0,-2.7)--(0,2.8) node[above] {$e_2$};
+\begin{scope}[rotate=28]
+  \draw[UYMBlue,line width=1.1pt] (0,0) ellipse (3.0 and 1.15);
+  \draw[UYMGreen,dashed,line width=0.9pt] (-3.3,0)--(3.3,0);
+  \draw[UYMAmber,dashed,line width=0.9pt] (0,-1.45)--(0,1.45);
+\end{scope}
+\fill[UYMRed] (0,0) circle (2pt);
+\node[lab,text=UYMBlue] at (3.2,2.15) {kovaryans elipsi};
+\node[lab] at (-2.7,-2.1) {eğik eksenler\\çapraz kovaryansı gösterir};
+\end{tikzpicture}
+\caption{İki boyutlu kovaryansın geometrik yorumu. Belirsizlik yalnızca iki eksendeki standart sapmalardan ibaret değildir.}
+\label{fig:ch19-covariance-ellipse}
+\end{figure}
+
+\section{Korelasyon katsayısı}
+
+Farklı birimlerdeki iki değişkenin doğrusal ilişki gücünü boyutsuz ifade etmek için korelasyon katsayısı
+\begin{equation}
+  \rho_{XY}
+  =\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}
+  \label{eq:ch19-correlation}
+\end{equation}
+her iki standart sapma sıfırdan büyükse kullanılır ve
+\begin{equation}
+  -1\le\rho_{XY}\le1
+\end{equation}
+olur.
+
+Kovaryans fiziksel birim taşırken korelasyon boyutsuzdur. Kestirim algoritmasında doğrudan gereken büyüklük çoğu zaman kovaryanstır; korelasyon ise veri analizi ve yorum için yararlıdır.
+
+\section{Çapraz kovaryans}
+
+İki rastlantısal vektör \(\vect a\) ve \(\vect b\) için çapraz kovaryans
+\begin{equation}
+  \matr P_{ab}
+  =\mathbb E\left[
+  (\vect a-\bar{\vect a})
+  (\vect b-\bar{\vect b})^{\trans}
+  \right]
+  \label{eq:ch19-cross-covariance}
+\end{equation}
+ile tanımlanır. Genel olarak
+\begin{equation}
+  \matr P_{ba}=\matr P_{ab}^{\trans}.
+\end{equation}
+
+Kalman filtresinde durum kestirim hatası ile ölçüm residual'ı arasındaki çapraz ilişkiler güncelleme kazancının neden belirli yönlerde daha güçlü olduğunu anlamak için önemlidir. Bu bölümde yapıyı kuruyoruz; optimal kazanç bir sonraki bölümde türetilecektir.
+
+\section{Doğrusal dönüşüm altında kovaryans}
+
+Rastlantısal vektör
+\begin{equation}
+  \vect z=\matr H\vect x+\vect b
+\end{equation}
+ile tanımlansın. Sabit \(\vect b\) kovaryansı değiştirmez. Eğer \(\vect x\)'in kovaryansı \(\matr P_x\) ise
+\begin{equation}
+  \boxed{
+  \matr P_z
+  =\matr H\matr P_x\matr H^{\trans}}
+  \label{eq:ch19-linear-covariance-transform}
+\end{equation}
+olur.
+
+Bu eşitlik kestirim teorisinin temel araçlarından biridir. Durum belirsizliği ölçüm uzayına \(CPC^T\) ile, sensör koordinatlarından başka bir koordinata ise ilgili Jacobian veya doğrusal dönüşüm üzerinden taşınır.
+
+\begin{derivationbox}{Doğrusal dönüşümün kovaryansı}
+\(\bar z=H\bar x+b\) olduğundan
+\begin{equation}
+  z-\bar z=H(x-\bar x).
+\end{equation}
+Dolayısıyla
+\begin{align}
+  P_z
+  &=\mathbb E[(z-\bar z)(z-\bar z)^T]\\
+  &=\mathbb E[H(x-\bar x)(x-\bar x)^TH^T]\\
+  &=HP_xH^T.
+\end{align}
+\end{derivationbox}
+
+\section{Toplanan bağımsız belirsizlikler}
+
+İki sıfır ortalamalı rastlantısal vektör \(\vect a\) ve \(\vect b\) bağımsız veya en azından korelasyonsuz ise
+\begin{equation}
+  \operatorname{Cov}(\vect a+\vect b)
+  =\matr P_a+\matr P_b.
+  \label{eq:ch19-additive-covariance}
+\end{equation}
+
+Eğer aralarında çapraz kovaryans varsa genel ifade
+\begin{equation}
+  \operatorname{Cov}(\vect a+\vect b)
+  =\matr P_a+\matr P_b+\matr P_{ab}+\matr P_{ab}^{\trans}
+\end{equation}
+olur.
+
+Bu ayrıntı süreç gürültüsü ile ölçüm gürültüsünün bağımsız kabul edildiği standart Kalman modelinin neden matematiği sadeleştirdiğini gösterir.
+
+\begin{uymbox}
+Bir kestiricide ``belirsizlik 0.1'' demek çoğu zaman eksik bir cümledir. Hangi durumun belirsizliği, hangi birimde, diğer durumlarla hangi korelasyonda ve hangi koordinat sisteminde? Kovaryans matrisi bu soruların ortak dilidir.
+\end{uymbox}

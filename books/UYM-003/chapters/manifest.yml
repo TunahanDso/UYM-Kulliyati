@@ -76,7 +76,7 @@ chapters:
   - number: 19
     title: "Stokastik Sistem Modelleri ve Kovaryans"
     part: 4
-    status: planned
+    status: draft
   - number: 20
     title: "Kalman Filtresi"
     part: 4
