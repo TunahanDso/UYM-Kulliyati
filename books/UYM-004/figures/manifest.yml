@@ -20,3 +20,11 @@ figures:
     chapter: 2
     source: chapters/ch02/03-zaman-butcesi.tex
     status: draft
+  - id: fig:ch03-layers
+    chapter: 3
+    source: chapters/ch03/01-platform-ve-isa.tex
+    status: draft
+  - id: fig:ch03-scores
+    chapter: 3
+    source: chapters/ch03/03-karar-modeli.tex
+    status: draft

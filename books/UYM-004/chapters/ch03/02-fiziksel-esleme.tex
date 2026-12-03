@@ -1,0 +1,36 @@
+\section{Fiziksel gereksinimden çevre birimi zincirine}
+Ortak vakada 20 kHz iç akım çevrimi ve 1 kHz dış konum çevrimi öngörüyoruz. Bunlar tasarım varsayımıdır, UYM-002'nin zorunlu kontrol frekansı değildir. Her akım çevrimi için timer tetiklemesi, ADC edinimi, dönüşüm, sonuç aktarımı, hesap ve PWM gölge register güncellemesi birlikte düşünülür.
+\[
+t_{\rm acq}+t_{\rm conv}+t_{\rm transfer}+R_{\rm cpu}
++t_{\rm setup}\leq T_{\rm latch}.
+\]
+Bu seri üst hesap örtüşmeleri yok sayar; gerçek zincirde örtüşmeler kanıtlanırsa daha sıkı bir zaman bütçesi kurulabilir. \(T_{\rm latch}\) tetikten hedef uygulama kenarına kalan süredir; PWM periyoduna eşit olmak zorunda değildir.
+
+\begin{workedexamplebox}{50 mikrosaniyelik çevrim}
+Örnek edinim ve dönüşüm 3, aktarım 2, işlemci yanıt üst hesabı 14, PWM setup 1 mikrosaniye olsun. Seri zincir 20 mikrosaniye. Hedef latch penceresi 25 mikrosaniye ise kalan 5 mikrosaniye; 15 mikrosaniyelik pencere ise ihlal vardır. Bu hesap ADC kanallarının örnekleme devresinin oturma süresini ayrıca varsayar. Gerçek ADC saat ve örnekleme çevrimleri, giriş empedansı ve PWM faz ilişkisi doğrulanmadan sayı kabul edilmez.
+\end{workedexamplebox}
+
+\section{PWM çözünürlüğü ve saat}
+Kenar hizalı, prescaler 1 ve timer frekansı \(f_t\) olan ideal sayaçta \(N=f_t/f_{\rm PWM}\) sayım periyodu, yaklaşık görev oranı adımı \(1/N\) olur. ARR'nin sıfırdan sayılması nedeniyle tipik register değeri \(N-1\)'dir; gerçek timer sayma kuralı kılavuza göre belirlenir. Merkez hizalı saymada yukarı/aşağı yol nedeniyle yaklaşık \(N=f_t/(2f_{\rm PWM})\) sayım genişliği kullanılır; uç noktaların sayımı ve update olayları cihaza özgüdür.
+\begin{table}[H]
+\centering
+\caption{20 kHz PWM için ideal sayım karşılaştırması.}
+\begin{tabular}{lrrr}
+\toprule
+Timer saati & Hizalama & $N$ & Yaklaşık adım\\
+\midrule
+48 MHz & Kenar &2400&0.04167\%\\
+168 MHz & Kenar &8400&0.01190\%\\
+168 MHz & Merkez &4200&0.02381\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+Dead-time, minimum pulse, sürücü gecikmesi ve güç anahtarlarının fiziksel davranışı kullanılabilir görev oranı aralığını daraltır. Bu hesap tork çözünürlüğü değildir.
+
+\section{Enkoder, pin ve kaynak çakışması}
+Varsayımsal 2048 pulse/rev artımlı enkoder, dört kenar sayımında 8192 count/rev verir. 10 mm/rev vida ve doğrudan aktarım için nominal motor tarafı konum adımı \(10/8192=0.0012207\) mm, yani 1.221 mikrometredir. 0.6 m/s hızda vida 60 rev/s, kenar sayım hızı 491520 count/s. Timer ve giriş filtresi bu hızı taşımalı, sayaç sarılması örnekleme aralığına göre çözülmelidir. Bu sayısal çözünürlük, yük cetveli doğruluğunu veya ±5 mikrometre tekrarlanabilirliği kanıtlamaz: boşluk, esneklik, hizalama ve termal genleşme etkilidir.
+
+MCU seçiminin pin matrisi aşamasında PWM çıkışları, tamamlayıcı çıkışlar, donanımsal break girişi, ADC kanalları, enkoder timer girişleri, haberleşme ve debug pinleri aynı paket içinde eşlenmelidir. Aynı pin veya timer kanalının iki işlev için eşzamanlı kullanıldığı bir tasarım, veri sayfasındaki toplam çevre birimi sayısı yeterli olsa da uygulanamaz. DMA request, interrupt önceliği, analog pin ve saat domain'i çakışmaları da tabloya eklenir.
+
+\section{Güç, termal ve yaşam döngüsü}
+Örnek 3.3 V MCU rail'i 80 mA, 5 V çevre birimi rail'i 120 mA çekiyorsa yük gücü \(0.264+0.6=0.864\) W. Ortak 12 V beslemeden toplam yüzde 85 verimle dönüştürülürse giriş yaklaşık \(1.0165\) W, 84.7 mA'dır. Başlangıç akımı, regülatör sıcaklığı ve motor kaynaklı besleme çökmesi bu sabit çalışma hesabının dışında kalır. Kaba termal tahminde \(T_j=T_a+\theta_{JA}P_{\rm loss}\) yalnız belirtilen kart ve ortam koşulları için kullanılır. Tedarik sürekliliği, errata, debug/programlama, yazılım lisansı ve güncelleme mekanizması da platform seçiminin yaşam döngüsü maliyetidir.

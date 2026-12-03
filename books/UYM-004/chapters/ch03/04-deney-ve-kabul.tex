@@ -1,0 +1,27 @@
+\section{Yeniden üretilebilir platform kararı}
+Python betiği sert kapıları ayrı değerlendirir. Eksik zaman ölçütü UNKNOWN kalır; FAIL ile birlikte bulunursa aday elenir. Puanlamaya yalnız kavramsal PASS adaylar katılır. 101 ağırlık noktası ve kesişimlerin analitik sonuçları doğrulanır. Aynı betik PWM, enkoder ve bellek hesabını sınar. Gerçek donanım ölçümleri eklenince aday varsayımları sürümlenerek değiştirilmelidir.
+\begin{fieldbox}{Ürün seçiminin teslim dosyası}
+Parça numarası, paket, silicon revision, errata, clock tree, pin multiplexer, DMA request haritası, ADC giriş koşulları, güç ağacı, programlama/debug arabirimi, linker map ve ölçüm raporu birlikte teslim edilir. Yalnız değerlendirme kartının çalışması ürün PCB'sinin aynı davrandığını kanıtlamaz.
+\end{fieldbox}
+\section{Bölüm özeti}
+ISA, çekirdek, yonga, kart ve yazılım platformu ayrı seçim katmanlarıdır. Fiziksel I/O ve zaman penceresi, hesap kapasitesinden önce belirlenir. Sert uygunluk koşulları tercih puanından bağımsızdır. Belirsizlikler ölçüm veya belgeyle kapatılır; ağırlıklı puan değiştiğinde tercih sırası değişebilir.
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Tam parça ve paket, çevre birimi/pin çakışmaları belgelendi mi?
+\item ADC--DMA--CPU--PWM zincirinin gerçek pencere bütçesi var mı?
+\item Enkoder veri hızı, sayım ve filtre koşulu hesaplandı mı?
+\item Güç, sıcaklık, reset, debug ve bakım gereksinimleri ayrı mı?
+\item FAIL ve UNKNOWN puanlamadan dışlandı mı?
+\item Karar ağırlıkları, kaynakları ve duyarlılık kaydedildi mi?
+\end{enumerate}
+\section{Çözümlü sorular}
+\begin{enumerate}
+\item 80 MHz kenar hizalı 20 kHz PWM'de sayaç genişliği 4000, yaklaşık adım yüzde 0.025'tir. Merkez hizalı yaklaşık 2000, yüzde 0.05.
+\item 4096 pulse/rev, dört kenar, 5 mm vida adımı için ideal konum adımı \(5/16384=0.0003052\) mm. Gerçek doğruluk farklıdır.
+\item 8 KiB erişilebilir RAM'de 6 KiB DMA ve 3 KiB çalışma tamponu aynı bankta bulunamaz; toplam 9 KiB'dir.
+\item ADC 5, DMA 3, CPU 14, setup 2 mikrosaniye ise 25 mikrosaniye pencerede 1 mikrosaniye pay kalır; ölçüm ve worst-case analizi şarttır.
+\end{enumerate}
+\section{Uygulama çalışması}
+Bir küçük MCU, motor kontrolüne uygun MCU ve Linux destekli hibrit kart için üretici belgelerinden pin ve saat tablosu çıkarın. PWM ve enkoderin aynı timer kanalını istemesi gibi bir çakışma oluşturup alternatif pin haritası bulun. Bir zorunlu değeri bilinmiyor işaretleyerek puanlamadan nasıl dışlandığını sınayın. Gerçek karta geçmeden bağımsız koruma tasarımını belirtin.
+\nocite{pic887,stg4,esp32,riscv,linuxrt,yiu2013}
+\chapterbibliography

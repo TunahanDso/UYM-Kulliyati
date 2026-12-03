@@ -1,7 +1,7 @@
 \section{Yeniden üretilebilir kaynak bütçesi}
 Python betiği tamsayı mikrosaniye ile yanıt süresi yinelemesini yapar, kullanım oranını kesirlerle tam hesaplar ve RAM/flash bütçelerini sınar. Tamsayı yukarı yuvarlama, kayan nokta hatasını önler. Her görevin sonuçları bağımsız hesaplanan sabit kehanetle karşılaştırılır. Stres vakasında en yüksek öncelikli görevin başarısızlığı sınanır; düşük önceliklerin kabulü iddia edilmez.
 
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}
 def response(task, higher):
     r = task.cost + task.block
     while r <= task.deadline:

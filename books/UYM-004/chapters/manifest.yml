@@ -12,7 +12,7 @@ chapters:
   - number: 03
     title: "Mikrodenetleyici, MPU, SoC ve Platform Seçimi"
     part: 1
-    status: planned
+    status: draft
   - number: 04
     title: "Gereksinimler, Arayüzler ve Mimari Kararlar"
     part: 1

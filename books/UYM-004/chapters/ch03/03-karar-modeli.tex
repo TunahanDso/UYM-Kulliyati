@@ -1,0 +1,64 @@
+\section{Sert kapılar ve tercih ölçütleri}
+Bir güvenlik veya deadline şartı, ucuzluk veya yüksek CPU frekansıyla telafi edilemez. Bu nedenle önce zorunlu kapıları üç değerle değerlendiriyoruz: PASS, FAIL, UNKNOWN. FAIL olan aday elenir; UNKNOWN olan aday kanıt bekler. Yalnız tüm kapıları sağladığı varsayılan adaylar için tercih puanı hesaplanır. Bu puan ürün güvenlik sertifikası değildir.
+
+Ortak vaka için kavramsal kart tasarım adayları aşağıdaki varsayımlarla kurulmuştur. Sayılar gerçek PIC, STM32, ESP32 veya başka ürün verisi değildir; önceki bölümün 88 KiB RAM ve 432 KiB flash bütçesiyle ilişkilidir. İç kontrol yanıtı 50 mikrosaniye ve dış kontrol 1000 mikrosaniye sınırına göre değerlendirilir. PWM/ADC tetik ve bağımsız donanım kesme yolu için mimari özellik varsayılır; fiziksel doğrulama açık kalır.
+
+\begin{table}[H]
+\centering
+\caption{Örnek adayların varsayımsal kaynak ve zaman kapıları.}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Aday & RAM KiB & Flash KiB & İç $R$ ($\mu$s) & Dış $R$ ($\mu$s)\\
+\midrule
+A: küçük MCU &8&64&70&400\\
+B: kontrol MCU &128&512&14&120\\
+C: MCU + Linux &128&512&14&120\\
+D: yalnız MPU &512000&8192&--&--\\
+E: büyük MCU &256&1024&11&100\\
+\bottomrule
+\end{tabularx}
+\end{table}
+A bellek ve zaman şartını ihlal eder. D'nin yerel I/O zinciri ve deadline kanıtı belirsizdir; RAM büyüklüğü bunları kapatmaz. B, C ve E bu örnek modelde uygun kabul edilir. B ve E'de üst seviye işlevler harici bilgisayar olmadan çalışacak şekilde kısıtlı tasarlanabilir; C'de yerel denetim aynı MCU üzerinde kalır. Bu varsayımsal uygunluk, satın alınacak gerçek kart için ölçülmüş uygunluk değildir.
+
+\section{Ağırlıklı karar ve duyarlılık}
+Her uygun aday için yüksek değer daha iyi olmak üzere dört normalize tercih puanı \(s_{ij}\in[0,1]\) seçelim: zaman/bellek rezervi, üst seviye hesap esnekliği, entegrasyon sadeliği, maliyet/güç ekonomisi. Puanlar ölçüm değil, açıklanmış tasarım değerlendirmeleridir. Ağırlıklar \(w_j\ge0,\sum_jw_j=1\) ile
+\[
+V_i=\sum_{j=1}^{4}w_js_{ij}.
+\]
+Örnek puanlar:
+\begin{table}[H]
+\centering
+\caption{Ağırlıklı tercih girdileri; sert kapılar bu tablodan önce uygulanır.}
+\begin{tabular}{lrrrrr}
+\toprule
+Aday & Rezerv & Esneklik & Sadelik & Ekonomi & $V$\\
+\midrule
+B&0.8&0.4&0.9&0.9&0.740\\
+C&0.8&1.0&0.5&0.5&0.730\\
+E&1.0&0.6&0.8&0.6&0.780\\
+\bottomrule
+\end{tabular}
+\end{table}
+Tabloda \(w=(0.35,0.25,0.20,0.20)\) kullanılmıştır. E, bu tercih setinde ilk sıradadır. Ancak esneklik ağırlığı arttığında C öne geçebilir. Esneklik ağırlığı \(\alpha\) olsun; diğer üç ağırlık \(0.35:0.20:0.20\) oranında kalan \(1-\alpha\)'yı paylaşsın. B, C ve E için doğrusal puan eğrileri elde edilir. C ile E kesişimi
+\[
+(1-\alpha)\frac{0.48}{0.75}+\alpha
+=(1-\alpha)\frac{0.63}{0.75}+0.6\alpha
+\]
+verir; \(\alpha=1/3\). E'nin rezerv tercihi ağır basarken C'nin üst seviye esnekliği daha yüksek ağırlıkta belirleyicidir. B'nin C ile kesişimi için B'nin esneklik dışı ağırlıklı toplamı 0.64, C'ninki 0.48 olduğundan \((1-\alpha)0.16/0.75=0.6\alpha\), \(\alpha=16/61\simeq0.2623\). Puanların nasıl üretildiği, kararın kendisi kadar önemlidir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.94\textwidth,height=6cm,xlabel={Esneklik ağırlığı},ylabel={Tercih puanı},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=alpha,y=B,col sep=comma]{simulations/data/ch03_scores.csv};
+\addlegendentry{B: kontrol MCU}
+\addplot[UYMGreen,thick] table[x=alpha,y=C,col sep=comma]{simulations/data/ch03_scores.csv};
+\addlegendentry{C: MCU + Linux}
+\addplot[UYMAmber,thick] table[x=alpha,y=E,col sep=comma]{simulations/data/ch03_scores.csv};
+\addlegendentry{E: büyük MCU}
+\end{axis}
+\end{tikzpicture}
+\caption{Tercih ağırlığının sıralamaya etkisi. Elenmiş veya kanıtı eksik adaylar çizilmemiştir.}
+\label{fig:ch03-scores}
+\end{figure}
+Kitabın ortak vakasında C'yi, üst seviye görev ve yerel kontrol arasındaki ayrımı öğretmek amacıyla seçiyoruz. Örnek tercih ağırlığı \(\alpha=0.4\) olduğunda C öne geçer. Bunun tek MCU'lu ürünlerden her zaman daha iyi olduğu iddia edilmez. Gerçek kart ve parça numarası seçimi için pin eşleme, hedef benchmark, güç/EMC, tedarik ve risk verisi eksiktir.

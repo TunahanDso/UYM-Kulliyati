@@ -1,6 +1,6 @@
 \section{Çalıştırılabilir C11 çekirdeği}
 Donanıma bağımlı register erişimi olmayan çekirdek; aynı kaynakta testler de bulunur. Testler gerçek firmware zamanlamasını değil açık durum sözleşmesini sınar.
-\lstinputlisting[language=C,firstline=1,lastline=53]{code/c/ch01_contract.c}
+\lstinputlisting[firstline=1,lastline=53]{code/c/ch01_contract.c}
 \section{Test kehanetleri}
 Beklenen durum ve komut doğrudan karşılaştırılır. Tam yaş sınırı, bir mikrosaniye aşım, zaman ve sıra sarılması, gelecek damga, tekrarlanan sıra, eski sıra, yarım aralık, kuvvet ihlali, eksik komut ve hazır kaybı ayrı testlerdir. Başarısız assertion CI'ı başarısız yapar. Derleyici uyarıları hata sayılır; hedef cihaz atomikliği ve ISR eşzamanlılığı daha sonra sınanır.
 \begin{table}[H]
