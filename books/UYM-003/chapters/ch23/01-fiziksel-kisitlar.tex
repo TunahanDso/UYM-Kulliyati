@@ -1,0 +1,67 @@
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item istenen komut ile fiziksel olarak uygulanabilen girişin farkını modelleyebilecek,
+\item genlik, değişim hızı, akım, gerilim, güç ve termal kısıtları birbirinden ayırabilecek,
+\item integral birikiminin nedenini ve anti-windup yöntemlerini türetebilecek,
+\item gerçekleştirilemeyen referans ile geçici doygunluk arasındaki farkı gösterebilecek,
+\item aynı örneklenmiş servo üzerinde farklı anti-windup yöntemlerini karşılaştırabilecek,
+\item kontrolcü, kestirici ve aktüatör yöneticisinin sınır bilgisini ortak kullanmasını tasarlayabilecektir.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{İdeal kontrol isteği fiziksel giriş değildir}
+Önceki kısımlarda doğrusal kontrol yasaları ve durum kestirimi kuruldu. Bölüm~\ref{chap:artirilmis-durum-ve-dogrusal-olmayan-kestirim} bilinmeyen yükü telafi eden gözleyicinin geçici kuvvet talebinin artabileceğini gösterdi. Gerçek sürücü bu talebi sınırsız biçimde üretemez. Komut \(u_c\), uygulanabilen giriş \(u_a\) olarak ayrılmalıdır:
+\begin{equation}
+\dot x=Ax+Bu_a+Ed,\qquad
+u_a=\operatorname{sat}_{[u_{\min},u_{\max}]}(u_c).
+\label{eq:ch23-plant}
+\end{equation}
+Skaler statik genlik doygunluğu:
+\begin{equation}
+\operatorname{sat}(u_c)=
+\begin{cases}
+u_{\min},&u_c<u_{\min},\\
+u_c,&u_{\min}\le u_c\le u_{\max},\\
+u_{\max},&u_c>u_{\max}.
+\end{cases}
+\end{equation}
+Bu parça doğrusal olmayan modeldir. Nominal kapalı çevrim kutupları yalnız doygunluğun etkin olmadığı çalışma bölgesini açıklar. Global kararlılık ve bölgesel çekim alanı ayrı analiz ister.
+
+\section{Kısıtların fiziksel kaynakları}
+\begin{table}[H]
+\centering
+\caption{Aktüatör sınırları ve mühendislik karşılıkları.}
+\begin{tabularx}{\textwidth}{p{3.3cm}XX}
+\toprule
+Kısıt & Fiziksel neden & Doğrulama büyüklüğü\\
+\midrule
+Genlik & Akım, tork veya kuvvet sınırı & Tepe ve sürekli akım/kuvvet\\
+Değişim hızı & Endüktans, sürücü bant genişliği & Komut ve ölçülen giriş eğimi\\
+Gerilim & DC bara, PWM ve geri EMK & Hız altında kullanılabilir akım\\
+Güç ve enerji & Besleme, batarya, rejenerasyon & Bara gücü, enerji, gerilim\\
+Termal & Sargı ve güç elektroniği kayıpları & Sıcaklık ve görev çevrimi\\
+Hareket & Mekanik durdurucu ve strok & Konum, hız, emniyet mesafesi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Basit DC motor yaklaşımında \(V=Ri+L\dot i+k_e\omega,\ \tau=k_t i\). Tork limiti yalnız nominal akım sınırına bağlı değildir: yüksek hızda geri EMK gerilim başlığını azaltır. Sürekli tork ve kısa süreli tepe tork aynı değildir. Mekanik güç \(P_m=\tau\omega\), doğrusal eksende \(P_m=Fv\)'dir; sıfır hızda mekanik güç sıfır olsa da motor akımı ısı üretebilir. Güç sınırını sıfıra yakın hızda \(F=P_{\max}/v\) ile tek başına ifade etmek hatalıdır.
+
+\section{Değişim hızı ve dinamik sınırlar}
+Örneklenmiş bir hız sınırlayıcı için
+\begin{align}
+u_{a,k}&=\operatorname{clip}(u_{c,k},\,l_k,h_k),\\
+l_k&=\max(u_{\min},u_{a,k-1}-\rho_-T),\\
+h_k&=\min(u_{\max},u_{a,k-1}+\rho_+T).
+\end{align}
+\(\rho_\pm\) giriş birimi/saniye cinsinden izin verilen değişim hızlarıdır. Sabit genlik sınırları ve önceki girişin geçerli olduğu durumda aralık boş değildir. Zamanla değişen sınırların kesişimi boşsa sıradan clip uygulanamaz; güvenlik öncelikleri ve fiziksel olarak erişilebilir geçiş ayrıca tanımlanmalıdır. Hız sınırlama ve statik doygunluk farklı bellek özelliklerine sahiptir.
+
+\section{Gerçekleştirilebilir referans}
+Bölüm 14'ün nominal ekseni
+\(\ddot q+3\dot q+2q=u_a+d\) için sabit referans \(r\)'de gerekli denge kuvveti \(u_\star=2r-d\)'dir. Dolayısıyla
+\begin{equation}
+u_{\min}\le 2r-d\le u_{\max}
+\label{eq:ch23-feasible}
+\end{equation}
+gereklidir; geçici rejim ve diğer kısıtlar için yeterli değildir. Örneğin \(d=0,\ |u_a|\le6\,\mathrm N\) ise statik olarak \(|r|\le3\,\mathrm m\). Anti-windup, fiziksel kapasiteyi artırmaz ve gerçekleştirilemeyen referansın hatasını sıfırlamaz.

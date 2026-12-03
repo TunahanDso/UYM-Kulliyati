@@ -195,3 +195,27 @@ figures:
     source: chapters/ch22/04-dogrulama-ve-calismalar.tex
     purpose: "Bilinmeyen yük kestirimi"
     status: draft
+
+  - id: fig-ch23-aw-flow
+    chapter: 23
+    source: chapters/ch23/02-integral-birikimi-ve-anti-windup.tex
+    purpose: "Anti-windup giriş uyuşmazlığı"
+    status: draft
+
+  - id: fig-ch23-position
+    chapter: 23
+    source: chapters/ch23/03-servo-sayisal-deney.tex
+    purpose: "Referans dönüşü ve konum"
+    status: draft
+
+  - id: fig-ch23-integrator
+    chapter: 23
+    source: chapters/ch23/03-servo-sayisal-deney.tex
+    purpose: "İntegral birikimi"
+    status: draft
+
+  - id: fig-ch23-force
+    chapter: 23
+    source: chapters/ch23/03-servo-sayisal-deney.tex
+    purpose: "Uygulanan aktüatör kuvveti"
+    status: draft

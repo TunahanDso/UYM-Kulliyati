@@ -1,0 +1,61 @@
+\section{İntegral birikimi (windup)}
+PI veya integral durum geri beslemesinde
+\begin{equation}
+u_c=u_0+I,\qquad \dot I=k_i e,\quad e=r-y
+\end{equation}
+olsun. \(I\) integralin komuta katkısıdır; girişle aynı birimdedir. Doygunlukta \(u_a\neq u_c\) olmasına rağmen hata integrali büyümeye devam edebilir. Referans tekrar gerçekleştirilebilir olduğunda integralin çözülmesi zaman alır; gecikmiş toparlanma ve aşım oluşabilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=1mm,minimum width=28mm,minimum height=10mm,align=center,font=\small},arr/.style={-{Latex[length=2mm]},thick}]
+\node[blk] (ctl) at (0,0) {Kontrolcü\\$u_c$};
+\node[blk] (sat) at (4,0) {Aktüatör\\sınırları};
+\node[blk] (p) at (8,0) {Fiziksel\\sistem};
+\node[blk] (aw) at (2,-2) {Anti-windup\\$u_a-u_c$};
+\draw[arr] (ctl)--(sat) node[midway,above] {$u_c$};
+\draw[arr] (sat)--(p) node[midway,above] {$u_a$};
+\draw[arr,UYMGreen] (2,0)--(aw.north west);
+\draw[arr,UYMGreen] (6,0)|-(aw.east);
+\draw[arr,UYMGreen] (aw.west)-|(ctl.south);
+\end{tikzpicture}
+\caption{Komut ile gerçekten uygulanabilen giriş arasındaki farkın kontrolcünün integral durumuna geri taşınması.}
+\label{fig:ch23-aw-flow}
+\end{figure}
+
+\section{Koşullu integrasyon}
+Pozitif integral kazancı ve komuta \(+I\) katkısı için \(g=k_i e\) olsun. Doygunluğu artıran integral yönü durdurulur:
+\begin{equation}
+\dot I=
+\begin{cases}
+0,&u_c\ge u_{\max},\ g>0,\\
+0,&u_c\le u_{\min},\ g<0,\\
+g,&\text{diğer durumlarda}.
+\end{cases}
+\label{eq:ch23-clamping}
+\end{equation}
+Sınırdan çıkaran yön korunur. Bu işaret mantığı komuta eklenen integral katkısı için geçerlidir; farklı işaret konvansiyonlarında uyarlanmalıdır. Örneklenmiş uygulamada sınır yakınında bir adımlık aşım veya anahtarlama görülebilir. Sabit integral sınırı kullanmak başka bir yöntemdir; oransal, türevsel ve önbesleme katkıları değişirken yalnız integral sınırının aktüatör komutunu geçerli tuttuğu söylenemez.
+
+\section{Geri hesaplama (back-calculation)}
+Aktüatör uyuşmazlığı doğrudan integral dinamiğine eklenebilir:
+\begin{equation}
+\boxed{\dot I=k_i e+\frac{u_a-u_c}{T_t}},\qquad T_t>0.
+\label{eq:ch23-backcalc}
+\end{equation}
+\(T_t\) izleme zaman sabitidir, \(1/T_t\) birimi \(\mathrm{s^{-1}}\)'dir. Integral durumu \(z=\int e\,dt\), \(I=k_i z\) biçiminde tutuluyorsa \(\dot z=e+(u_a-u_c)/(k_iT_t)\) olur (\(k_i\ne0\)). İki gösterimin kazanç birimleri farklıdır.
+
+Sabit \(u_0,e,u_a\) altında doygunluk devam ederken:
+\begin{equation}
+\dot I=-I/T_t+k_i e+(u_a-u_0)/T_t.
+\end{equation}
+Bu yerel donmuş değişkenler modelinde \(I_\star=u_a-u_0+T_t k_i e\)'ye yakınsama görülür. Bütün fiziksel kapalı çevrim için bu tek denklem yeterli kararlılık ispatı değildir. Çok küçük \(T_t\) sert düzeltme ve örnekleme hassasiyeti, büyük \(T_t\) yavaş çözülme yaratabilir.
+
+\section{Örneklenmiş integral güncellemesi}
+Örnek anında önce \(u_{c,k}\), sonra \(u_{a,k}\) hesaplanır. Açık Euler geri hesaplaması:
+\begin{equation}
+I_{k+1}=I_k+T\left[k_i e_k+(u_{a,k}-u_{c,k})/T_t\right].
+\end{equation}
+Donmuş doygunluk denkleminde integral kutbu \(1-T/T_t\)'dir. Bu alt model için \(|1-T/T_t|<1\), yani \(0<T/T_t<2\) gerekir; gerçek kapalı çevrim için ayrıca örneklenmiş model ve doğrulama gerekir. \(T/T_t\) küçük tutulması başlangıç tasarım tercihidir.
+
+\begin{warningbox}{Gerçekleşen giriş bilinmeli}
+Bir motor sürücüsü içeride akım sınırına veya termal derating durumuna giriyorsa dış kontrolcü yalnız yazılımsal clip değerini gerçek kuvvet sanmamalıdır. Uygulanan giriş ölçümü veya doğrulanmış kestirimi zaman damgasıyla kullanılmalıdır. Gecikmiş veya gürültülü geri hesaplama sinyali yeni bir dinamik kanaldır.
+\end{warningbox}
