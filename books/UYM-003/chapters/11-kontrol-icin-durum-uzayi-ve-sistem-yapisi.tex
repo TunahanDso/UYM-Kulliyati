@@ -328,13 +328,13 @@ Girişli sistemin tam çözümü:
 \begin{tikzpicture}[
   term/.style={draw=UYMBlue,rounded corners=1.4mm,minimum width=3.6cm,minimum height=1.3cm,align=center,fill=UYMLightBlue,font=\small\sffamily},
   sum/.style={circle,draw=UYMGreen,fill=green!7,minimum size=9mm,font=\large},
-  out/.style={draw=UYMGreen,rounded corners=1.4mm,minimum width=3.0cm,minimum height=1.1cm,align=center,fill=green!6,font=\small\sffamily},
+  chElevenOutput/.style={draw=UYMGreen,rounded corners=1.4mm,minimum width=3.0cm,minimum height=1.1cm,align=center,fill=green!6,font=\small\sffamily},
   arrow/.style={-{Latex[length=2.5mm]},line width=0.9pt}
 ]
 \node[term] (zi) at (2.2,1.2) {Başlangıç enerjisi\\\(e^{At}x(0)\)};
 \node[term] (zs) at (2.2,-1.2) {Giriş birikimi\\\(\int e^{A(t-\tau)}Bu(\tau)d\tau\)};
 \node[sum] (s) at (6.2,0) {$+$};
-\node[out] (x) at (9.5,0) {Toplam durum\\\(x(t)\)};
+\node[chElevenOutput] (x) at (9.5,0) {Toplam durum\\\(x(t)\)};
 \draw[arrow] (zi.east)--(s.north west);
 \draw[arrow] (zs.east)--(s.south west);
 \draw[arrow] (s.east)--(x.west);
