@@ -60,7 +60,7 @@ chapters:
   - number: 15
     title: "Çok Girişli Çok Çıkışlı Sistemler ve Ayrıştırma"
     part: 3
-    status: planned
+    status: draft
   - number: 16
     title: "Optimal Durum Geri Beslemeye ve Ayrık Tasarıma Giriş"
     part: 3

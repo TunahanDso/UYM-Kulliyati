@@ -21,3 +21,27 @@ figures:
     source: chapters/ch14/03-servo-tasarimi-ve-dogrulama.tex
     purpose: "İdeal kontrol kuvveti karşılaştırması"
     status: draft
+
+  - id: fig-ch15-interaction
+    chapter: 15
+    source: chapters/ch15/01-etkilesim-ve-model.tex
+    purpose: "Giriş-çıkış etkileşimi"
+    status: draft
+
+  - id: fig-ch15-two-mass
+    chapter: 15
+    source: chapters/ch15/03-cift-eksen-tasarimi.tex
+    purpose: "İki eksenli mekanik model"
+    status: draft
+
+  - id: fig-ch15-cross-axis
+    chapter: 15
+    source: chapters/ch15/04-dogrulama-ve-calismalar.tex
+    purpose: "Çapraz konum karşılaştırması"
+    status: draft
+
+  - id: fig-ch15-cross-effort
+    chapter: 15
+    source: chapters/ch15/04-dogrulama-ve-calismalar.tex
+    purpose: "Çapraz aktüatör kuvveti"
+    status: draft

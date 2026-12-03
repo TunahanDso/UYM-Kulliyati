@@ -1,0 +1,95 @@
+\section{Çözülmüş örnek: yayla bağlı iki servo ekseni}
+İki eşit kütle, zemine bağlı iki yay ve ortak bağlantı yayı ile modellenir. \(q_1,q_2\) konum (m), \(u_1,u_2\) kuvvet (N), her kütle \(1\,\mathrm{kg}\), viskoz sönüm \(3\,\mathrm{N\,s/m}\), zemin yayları \(2\,\mathrm{N/m}\) ve bağlantı yayı \(2\,\mathrm{N/m}\) olsun.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[mass/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=22mm,minimum height=13mm},spring/.style={thick,UYMGray},arr/.style={-{Latex[length=2mm]},thick}]
+\node[mass] (m1) at (2,0) {$m_1$};
+\node[mass] (m2) at (7,0) {$m_2$};
+\draw[thick] (0,-.8)--(0,.8);
+\draw[thick] (9,-.8)--(9,.8);
+\draw[spring] (0,0)--(.15,0)--(.25,.12)--(.35,-.12)--(.45,.12)--(.55,-.12)--(.65,.12)--(.75,0)--(m1.west) node[midway,above=3mm] {$k_g$};
+\draw[spring] (m1.east)--(3.3,0)--(3.5,.15)--(3.8,-.15)--(4.1,.15)--(4.4,-.15)--(4.7,.15)--(5,-.15)--(5.3,.15)--(5.7,0)--(m2.west) node[midway,above=3mm] {$k_c$};
+\draw[spring] (m2.east)--(8.25,0)--(8.35,.12)--(8.45,-.12)--(8.55,.12)--(8.65,-.12)--(8.75,.12)--(8.85,0)--(9,0) node[midway,above=3mm] {$k_g$};
+\draw[arr,UYMGreen] (1.2,1.3)--(2.8,1.3) node[right] {$u_1,q_1$};
+\draw[arr,UYMGreen] (6.2,1.3)--(7.8,1.3) node[right] {$u_2,q_2$};
+\node[font=\small] at (4.5,-1) {Her kütle zemine viskoz sönümle bağlıdır.};
+\end{tikzpicture}
+\caption{Elastik bağlantılı iki eksenli mekanik model. Bağlantı yayı iki konum arasındaki farka karşı kuvvet üretir.}
+\label{fig:ch15-two-mass}
+\end{figure}
+Sayısal SI modeli:
+\begin{equation}
+\ddot{\vect q}+3\dot{\vect q}+\matr K_s\vect q=\vect u,\qquad
+\matr K_s=\begin{bmatrix}4&-2\\-2&4\end{bmatrix}.
+\label{eq:ch15-mechanics}
+\end{equation}
+Kütle matrisi birim matrisin sayısal değerine eşittir; hız ve rijitlik katsayıları uygun SI birimlerine sahiptir. \(\vect x=[\vect q^{\trans}\ \dot{\vect q}^{\trans}]^{\trans}\) seçilirse:
+\begin{equation}
+\matr A=\begin{bmatrix}0&I_2\\-\matr K_s&-3I_2\end{bmatrix},\
+\matr B=\begin{bmatrix}0\\I_2\end{bmatrix},\
+\matr C=\begin{bmatrix}I_2&0\end{bmatrix}.
+\end{equation}
+\([\matr B\ \matr A\matr B]\) matrisi tam ranklıdır: üst blokta \(0,I_2\), alt blokta \(I_2,-3I_2\) vardır. Dolayısıyla dört durum kontrol edilebilirdir.
+
+\begin{workedexamplebox}{Adım 1: DC kazancı ve RGA}
+\begin{equation}
+\matr G(s)=(s^2 I_2+3s I_2+\matr K_s)^{-1},\qquad
+\matr G_0=\frac1{12}\begin{bmatrix}4&2\\2&4\end{bmatrix}.
+\end{equation}
+Kazanç birimi metre/newtondur. Aynı birimdeki giriş ve çıkışlar eşit ölçeklenirse DC koşul sayısı üçtür: özdeğerler ve tekil değerler \(1/2,1/6\).
+\begin{equation}
+\matr\Lambda=\begin{bmatrix}4/3&-1/3\\-1/3&4/3\end{bmatrix}.
+\end{equation}
+Diyagonal eşleştirme uygun ilk adaydır ancak çapraz etkileşim ihmal edilebilir değildir.
+\end{workedexamplebox}
+
+\section{Modal koordinatların fiziksel anlamı}
+Ortonormal dönüşüm:
+\begin{equation}
+\matr T=\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix},\quad
+\vect\eta=\matr T^{\trans}\vect q,\quad
+\vect w=\matr T^{\trans}\vect u
+\end{equation}
+ile \(\matr T^{\trans}\matr K_s\matr T=\operatorname{diag}(2,6)\) olur. Böylece ortak hareket ve zıt hareket modları:
+\begin{align}
+\ddot\eta_1+3\dot\eta_1+2\eta_1&=w_1,\\
+\ddot\eta_2+3\dot\eta_2+6\eta_2&=w_2
+\end{align}
+şeklinde ayrılır. Bağlantı yayı ortak harekette uzamaz, zıt harekette ek rijitlik oluşturur. Modal ayrıştırma fiziksel eksenlerin otomatik olarak bağımsız izlendiği anlamına gelmez; iki modun kapalı çevrim davranışları eşitlenmedikçe fiziksel eksenler arasında geçici etkileşim olabilir. Genel mekanik sistemlerde kütle ağırlıklı modlar ve modal sönüm koşulları ayrıca değerlendirilir.
+
+\begin{workedexamplebox}{Adım 2: yerel kontrol ve DC ön filtre}
+Yerel durum geri beslemesi \(\vect u=-6\vect q-3\dot{\vect q}+\matr N\vect r\) olsun. Kapalı çevrim rijitliği
+\begin{equation}
+\matr K_{cl}=\begin{bmatrix}10&-2\\-2&10\end{bmatrix}
+\end{equation}
+ve sönümü \(6I_2\)'dir. İlk tasarımda \(\matr N=10I_2\) seçilirse \(\vect r=[1\;0]^{\trans}\,\mathrm m\) için:
+\begin{equation}
+\vect q_\star=\matr K_{cl}^{-1}\begin{bmatrix}10\\0\end{bmatrix}
+=\begin{bmatrix}25/24\\5/24\end{bmatrix}\,\mathrm m.
+\end{equation}
+İkinci eksen yaklaşık \(0.2083\,\mathrm m\) hareket eder. \(\matr N=\matr K_{cl}\) seçildiğinde denge tam olarak \([1\;0]^{\trans}\) olur. Bununla birlikte başlangıçta \(q_2''(0)=-2\,\mathrm{m/s^2}\) olduğundan geçici çapraz hareket kalır.
+\end{workedexamplebox}
+
+\begin{workedexamplebox}{Adım 3: merkezi durum geri beslemesi}
+Her fiziksel eksen için hedef denklem
+\begin{equation}
+\ddot{\vect q}+6\dot{\vect q}+9\vect q=9\vect r
+\end{equation}
+olsun. İstenen her kanal çift kutup \(-3\) taşır. Kontrol:
+\begin{align}
+\vect u&=-\matr K_q\vect q-3\dot{\vect q}+9\vect r,\\
+\matr K_q&=9I_2-\matr K_s=\begin{bmatrix}5&2\\2&5\end{bmatrix}.
+\end{align}
+Fiziksel modelle birleştirilince hedef denklem elde edilir. Nominal sistemde ikinci referans ve başlangıç durumu sıfırsa ikinci konum tüm zamanlarda sıfırdır. Bunun için her iki konum ve hızın güvenilir biçimde ölçülmesi veya kestirilmesi gerekir.
+\end{workedexamplebox}
+
+\section{Bağlantı rijitliği değişirse ne olur?}
+Bağlantı yayı \(2\)'den \(3\,\mathrm{N/m}\)'ye yükselsin, kontrolcü değişmesin. Yeni gerçek rijitlik
+\(\matr K_s'=\left[\begin{smallmatrix}5&-3\\-3&5\end{smallmatrix}\right]\)
+ve merkezi kontrol altındaki rijitlik
+\(\left[\begin{smallmatrix}10&-1\\-1&10\end{smallmatrix}\right]\) olur. Sabit referans için:
+\begin{equation}
+\vect q_\star=\frac1{99}\begin{bmatrix}90\\9\end{bmatrix}
+=\begin{bmatrix}10/11\\1/11\end{bmatrix}\,\mathrm m.
+\end{equation}
+Modların kapalı çevrim polinomları \(s^2+6s+9\) ve \(s^2+6s+11\)'dir; bu örnekte kararlılık korunur fakat ayrıştırma bozulur. İkinci eksen yaklaşık \(91\,\mathrm{mm}\) hareket eder. İntegral etki kalıcı hatayı azaltabilir ancak çok değişkenli artırılmış sistemin kararlılığı ve kısıtları yeniden sınanmalıdır.
