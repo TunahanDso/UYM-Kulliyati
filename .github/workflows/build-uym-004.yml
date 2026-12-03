@@ -21,6 +21,8 @@ jobs:
         run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch01_contract.c -o /tmp/uym004-ch01
           /tmp/uym004-ch01
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch04_session.c -o /tmp/uym004-ch04
+          /tmp/uym004-ch04
       - name: Generate budget data
         run: |
           python3 books/UYM-004/simulations/python/ch02_budget.py

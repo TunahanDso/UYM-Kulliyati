@@ -28,3 +28,15 @@ figures:
     chapter: 3
     source: chapters/ch03/03-karar-modeli.tex
     status: draft
+  - id: fig:ch04-allocation
+    chapter: 4
+    source: chapters/ch04/01-gereksinim-ve-tahsis.tex
+    status: draft
+  - id: fig:ch04-hold
+    chapter: 4
+    source: chapters/ch04/02-zaman-ve-arayuz.tex
+    status: draft
+  - id: fig:ch04-state
+    chapter: 4
+    source: chapters/ch04/03-oturum-ve-durum-makinesi.tex
+    status: draft

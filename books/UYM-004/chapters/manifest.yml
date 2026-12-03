@@ -16,7 +16,7 @@ chapters:
   - number: 04
     title: "Gereksinimler, Arayüzler ve Mimari Kararlar"
     part: 1
-    status: planned
+    status: draft
   - number: 05
     title: "Reset, Boot Zinciri ve Başlangıç Kodu"
     part: 2

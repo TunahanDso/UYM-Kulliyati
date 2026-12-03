@@ -16,3 +16,5 @@ Varsayımlar (ölçüm değil): 168 MHz Cortex-M sınıfı örnek MCU, 128 KiB R
 | EMB-008 | Fiziksel hız, ivme, tork, ısıl ve duruş sınırı | gerçek donanım kabulü |
 
 Sıfır yazılım komutu güvenli fiziksel duruş garantisi değildir; bağımsız koruma gerekir.
+
+Kısım I kararları: [ADR-001](adr-001-hybrid.md), [ADR-002](adr-002-command-lifetime.md). 100 Hz üst komut ve 1 kHz yerel tick ayrıldı. EMB-001–003 için ch04 host testleri eklendi; oturum belirteci kimlik doğrulama değildir.
