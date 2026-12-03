@@ -1,0 +1,14 @@
+book: UYM-004
+figures:
+  - id: fig:ch01-energy-information
+    chapter: 1
+    source: chapters/ch01/01-fizik-bilgi-karar.tex
+    status: draft
+  - id: fig:ch01-time-contract
+    chapter: 1
+    source: chapters/ch01/02-zaman-ve-sozlesme.tex
+    status: draft
+  - id: fig:ch01-hybrid
+    chapter: 1
+    source: chapters/ch01/03-guvenli-yurutme.tex
+    status: draft

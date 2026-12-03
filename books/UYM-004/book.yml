@@ -1,7 +1,12 @@
 id: UYM-004
 title: "Modern Gömülü Sistem Mimarisi"
+subtitle: "Fiziksel Sinyalden Deterministik Yürütmeye"
 series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
-status: planned
+status: active
+edition: draft-0.1
 source_format: latex
+current_part: 1
+current_chapter: 1
+planned_chapters: 30

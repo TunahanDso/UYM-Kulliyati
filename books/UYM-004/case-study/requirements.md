@@ -1,0 +1,18 @@
+# Ortak vaka: hibrit servo denetleyicisi
+
+UYM-002/003 kaynak hedefleri: 300 mm, 35 kg, 0.6 m/s, 5 m/s², 120 ms yerleşme, ±5 µm tekrarlanabilirlik. UYM-003 ölçekli ideal modelde hız sınırı ihlali görülmüştür; ürün kabulü değildir.
+
+Varsayımlar (ölçüm değil): 168 MHz Cortex-M sınıfı örnek MCU, 128 KiB RAM ve 512 KiB flash bütçesi, 20 kHz iç akım ve 1 kHz dış kontrol, Linux üst seviye görev. Komut ömrü 20 ms, monoton 32 bit mikro-saniye sayacı, yarım aralık sözleşmesi. Gerçek kart/sürücü seçilmedi.
+
+| ID | Gereksinim | Kanıt |
+|---|---|---|
+| EMB-001 | Açılışta hareket kapalı, açık yetki | ch01 host |
+| EMB-002 | Yaşlı, gelecek, tekrar ve aralık dışı komut reddi | ch01 host |
+| EMB-003 | Hata kilitlenir, otomatik yeniden başlama yok | ch01 host |
+| EMB-004 | 50 µs iç ve 1 ms dış deadline | ilerleyen analitik/ölçüm |
+| EMB-005 | RAM/flash/stack/DMA bütçesi | ilerleyen analiz |
+| EMB-006 | Ölçüm ve uygulanan giriş zaman sözleşmesi | ilerleyen bölümler |
+| EMB-007 | Güç kaybı ve güncelleme sonrası güvenli başlangıç | ilerleyen bölümler |
+| EMB-008 | Fiziksel hız, ivme, tork, ısıl ve duruş sınırı | gerçek donanım kabulü |
+
+Sıfır yazılım komutu güvenli fiziksel duruş garantisi değildir; bağımsız koruma gerekir.

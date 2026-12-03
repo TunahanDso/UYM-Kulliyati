@@ -1,0 +1,46 @@
+name: Build UYM-004
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["books/UYM-004/**", "shared/**", ".github/workflows/build-uym-004.yml"]
+  pull_request:
+    paths: ["books/UYM-004/**", "shared/**", ".github/workflows/build-uym-004.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check catalog and LaTeX structure
+        run: |
+          python3 tools/check_catalog.py
+          python3 tools/check_latex_structure.py books/UYM-004
+      - name: Compile and run C11 contract tests
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch01_contract.c -o /tmp/uym004-ch01
+          /tmp/uym004-ch01
+      - name: Install TeX and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-science texlive-pictures texlive-fonts-recommended texlive-bibtex-extra
+      - name: Build PDF
+        run: make BOOK=UYM-004 build
+      - name: Check included chapters and final references
+        run: python3 books/UYM-004/tools/check_pdf.py
+      - name: Preserve diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: UYM-004-diagnostics
+          path: |
+            books/UYM-004/*.log
+            books/UYM-004/*.blg
+          if-no-files-found: warn
+      - name: Upload draft PDF
+        uses: actions/upload-artifact@v7
+        with:
+          name: UYM-004-draft-PDF
+          path: books/UYM-004/main.pdf
+          if-no-files-found: error

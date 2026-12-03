@@ -5,7 +5,7 @@
 | [UYM-001](books/UYM-001/) | Modern Mekatronik Sistem Mimarisi | Tamamlandı |
 | [UYM-002](books/UYM-002/) | Mekatronik Sistemlerin Matematiksel Modellemesi ve Dinamiği | Tamamlandı |
 | [UYM-003](books/UYM-003/) | Modern Kontrol Sistemleri ve Durum Kestirimi | Tamamlandı (1. eğitim baskısı) |
-| [UYM-004](books/UYM-004/) | Modern Gömülü Sistem Mimarisi | Planlandı |
+| [UYM-004](books/UYM-004/) | Modern Gömülü Sistem Mimarisi | Aktif |
 | [UYM-005](books/UYM-005/) | Güç Elektroniği, Elektrik Makineleri ve Hareket Sistemleri | Planlandı |
 | [UYM-006](books/UYM-006/) | Modern Robotik: Kinematik, Dinamik ve Hareket | Planlandı |
 | [UYM-007](books/UYM-007/) | Algılama, Sensör Füzyonu ve Makine Görüsü | Planlandı |

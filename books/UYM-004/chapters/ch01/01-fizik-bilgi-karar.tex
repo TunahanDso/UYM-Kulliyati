@@ -1,0 +1,39 @@
+\begin{chaptergoalbox}
+Gömülü sistemi fiziksel tesis, ölçüm, hesap ve eylem döngüsü olarak tanımlamak; enerji ve bilgi yollarını ayırmak; birim ve zaman sözleşmeleri kurmak; yetkilendirme, hata kilidi ve komut yaşını test etmek.
+\end{chaptergoalbox}
+\section{Gömülü sistemin sınırı}
+Bir sıcaklık ölçer, motor sürücüsü veya robotta işlemcinin amacı genel hesap yapmak değil, belirli fiziksel işlevi tanımlı koşullarda gerçekleştirmektir. Sistem sınırı yalnız kart değildir: güç kaynağı, sensör, analog ön uç, işlemci, bellek, iletişim, sürücü ve fiziksel tesis arasındaki etkileşim tasarımın parçasıdır. UYM-001'deki akış yaklaşımı \cite{uym001}, UYM-002'nin dinamik modeli \cite{uym002} ve UYM-003'ün kontrol/kestirim sözleşmesi \cite{uym003} burada birleşir.
+\begin{definitionbox}{Siber-fiziksel yürütme}
+Fiziksel durum \(x(t)\), ölçüm \(y_k\), hesap durumu \(s_k\) ve uygulanan giriş \(u_a(t)\) arasında zamanla bağ kurulmasıdır. Hesap çıktısının değeri kadar hangi ölçüme dayandığı ve ne zaman uygulandığı önemlidir \cite{lee2017}.
+\end{definitionbox}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=25mm,minimum height=11mm,align=center,font=\small},a/.style={-{Latex[length=2mm]},thick}]
+\node[b] (p) at (0,0) {Fiziksel\\tesis};
+\node[b] (s) at (3.2,0) {Sensör\\ve ADC};
+\node[b] (c) at (6.4,0) {MCU\\karar};
+\node[b] (d) at (9.6,0) {Sürücü\\ve aktüatör};
+\node[b,draw=UYMAmber] (e) at (9.6,2) {Enerji\\kaynağı};
+\draw[a] (p)--(s) node[midway,above] {$x$};
+\draw[a] (s)--(c) node[midway,above] {$y_k$};
+\draw[a] (c)--(d) node[midway,above] {$u_c$};
+\draw[a,UYMAmber] (e)--(d);
+\draw[a,UYMGreen] (d.south)--(9.6,-1.4)-|(p.south) node[pos=.45,below] {$u_a(t)$};
+\end{tikzpicture}
+\caption{Bilgi yolu ve fiziksel enerji dönüşümü. İşlemci motor enerjisini sağlamaz.}
+\label{fig:ch01-energy-information}
+\end{figure}
+\section{Enerji, bilgi ve karar}
+DC motor için \(P_e=Vi\), \(P_m=\tau\omega\). MCU'nun PWM lojik seviyesinden motor gücü hesaplanamaz; bara gerilimi, anahtar durumu, akım ve verim gerekir. Örnek 3.3 V lojik pin 8 mA verdiğinde 26.4 mW mertebesi, 24 V baradan 10 A çeken sürücüde 240 W söz konusudur. Bunlar pin anma değerleri değildir. Sinyal toprağı, izolasyon, geri akım yolu ve güç açma sırası tasarımın parçasıdır.
+\begin{wrongmodelbox}{PWM yüzdesi fiziksel kuvvet değildir}
+Yüzde 50 PWM, yüzde 50 tork anlamına gelmez. Akım kontrolü, geri EMK, doygunluk, besleme ve sıcaklık sonucu değiştirir. Uygulanan giriş ayrı bir bilgi sözleşmesidir.
+\end{wrongmodelbox}
+\section{Sorumlulukların ayrılması}
+Donanım sürücüsü register ve fiziksel I/O erişiminden sorumludur. HAL platform ayrıntılarını sınırlar. Uygulama çekirdeği kontrol ve kestirim durumunu taşır. Güvenlik denetimi izin verilen eylemi belirler. Telemetri kararları kaydeder ancak kontrol çevrimini bloke etmemelidir. Katman sayısını artırmak değil, bağımlılık ve doğrulama sınırlarını kurmak amaçlanır.
+Bir arayüz yalnız fonksiyon imzası değildir: birim, yön, koordinat, zaman, geçerli aralık, çağrı bağlamı, hata ve kaynak sahipliği tanımlanır. Motor komutu newton, amper veya görev oranı olabilir. Başarı dönüşü kuyruğa alınmayı mı, sürücüye ulaşmayı mı, gerçek fiziksel girişin ölçülmesini mi bildirir? Bu ayrım uygulanan giriş geri beslemesini belirler.
+\section{Fiziksel işlev ve hesap sözleşmesi}
+Bir kontrol çekirdeği, önceki iç durum \(s_k\), ölçüm \(y_k\), gerçek uygulanan giriş \(u_{a,k-1}\) ve zaman farkı \(\Delta t_k\) ile
+\[
+(s_{k+1},u_{c,k})=F(s_k,y_k,u_{a,k-1},\Delta t_k).
+\]
+şeklinde düşünülebilir. Sınır yöneticisi \(u_{a,k}=G(u_{c,k},z_k)\) ile izin verilen komutu, sürücü durumu \(z_k\)'ya göre belirler. Gerçek fiziksel giriş bununla aynı olmayabilir. Açık durum ve girişler deterministik host testi sağlar; sürücünün yan etkileri çekirdeğe gizlenmez. Sensör veya sürücü test doubles kullanıldığında temsil edilen ve edilmeyen fiziksel etkiler kayıt altına alınır.

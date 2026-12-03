@@ -1,0 +1,39 @@
+\section{Çalıştırılabilir C11 çekirdeği}
+Donanıma bağımlı register erişimi olmayan çekirdek; aynı kaynakta testler de bulunur. Testler gerçek firmware zamanlamasını değil açık durum sözleşmesini sınar.
+\lstinputlisting[language=C,firstline=1,lastline=53]{code/c/ch01_contract.c}
+\section{Test kehanetleri}
+Beklenen durum ve komut doğrudan karşılaştırılır. Tam yaş sınırı, bir mikrosaniye aşım, zaman ve sıra sarılması, gelecek damga, tekrarlanan sıra, eski sıra, yarım aralık, kuvvet ihlali, eksik komut ve hazır kaybı ayrı testlerdir. Başarısız assertion CI'ı başarısız yapar. Derleyici uyarıları hata sayılır; hedef cihaz atomikliği ve ISR eşzamanlılığı daha sonra sınanır.
+\begin{table}[H]
+\centering
+\caption{Gereksinim ve beklenen host kanıtı.}
+\begin{tabularx}{\textwidth}{p{2cm}XX}
+\toprule
+Kimlik & Olumlu & Olumsuz\\
+\midrule
+EMB-001 & Açık yetki & Yetkisiz başlangıç\\
+EMB-002 & 20 ms dahil, sayaç sarılması & Eski, gelecek, tekrar, yarım aralık\\
+EMB-003 & RUN'da geçerli komut & Hazır kaybı ve kalıcı FAULT\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Bölüm özeti}
+Enerji ve bilgi akışları ayrı fakat koordinelidir. Algoritmanın doğru sonucu yetmez; zaman, birim, uygulanan giriş ve emniyet sözleşmeleri gerekir. Monoton zaman ve sıra sarılabilir. Host testi mantık kanıtıdır, gerçek gecikme veya güvenli duruş kanıtı değildir.
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Sistem sınırı, bilgi ve enerji yolu çizildi mi?
+\item Ölçüm, hesap ve uygulama zamanları ayrı mı?
+\item Birim, oturum, sıra ve sarılma sözleşmeleri açık mı?
+\item Açılış ve hata sonrası hareket otoritesi belirli mi?
+\item Test kehaneti bağımsız beklenen değer içeriyor mu?
+\item Fiziksel emniyet ayrı kabul ediliyor mu?
+\end{enumerate}
+\section{Çözümlü kontrol soruları}
+\begin{enumerate}
+\item 1 MHz 16 bit sayacın sarma süresi? \(65536\,\mu\mathrm{s}=65.536\,\mathrm{ms}\); yarım aralık 32.768 ms.
+\item Tam zamanlı 20 ms ömürlü komut ne zaman geçersiz? 20. ms dahil geçerli, 20 ms + 1 mikrosaniyede geçersiz. Denetim örneklerinde faz farkı ayrıca hesaplanır.
+\item 0.6 m/s hızda 10 ms gecikme kaç mm yol? 6 mm; fren mesafesi dahil değildir.
+\end{enumerate}
+\section{Uygulama çalışması}
+Kodu oturum kimliğiyle genişletin; yeniden başlayan üst bilgisayarın eski oturum paketini reddedin. Ayrı komut kabul ve periyodik tutma işlevleri tasarlayın. Yetkili kurtarma protokolü için durum makinesi kurun, fiziksel sürücüye bağlamadan host testini çalıştırın.
+\nocite{lee2017,uym001,uym002,uym003}
+\chapterbibliography
