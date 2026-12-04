@@ -1,0 +1,29 @@
+\begin{chaptergoalbox}
+300 mm servo ekseninin akım döngüsünde bir ADC kodunun hangi gerilim aralığını ve hangi fiziksel anı temsil ettiğini belirlemek. Kazanç, edinim süresi ve tetik fazı seçimlerini ayrı hata bütçelerine bağlamak.
+\end{chaptergoalbox}
+
+\section{Akım örneği ne zaman ve hangi aralıkta geçerlidir?}
+Sürücüdeki şönt direnç akımı gerilime çevirir. Çift yönlü akımda yükselteç sıfır akımı ADC aralığının ortasına taşır. Örnek hesapta şönt \(R_s=10\,\mathrm{m}\Omega\), kazanç \(G=20\), ofset \(V_0=1{,}65\,\mathrm{V}\), referans \(V_r=3{,}30\,\mathrm{V}\) ve çözünürlük \(N=12\) bit olsun. Bunlar seçilmiş kartın değerleri değil, deney varsayımlarıdır. İdeal aktarım
+\[
+ V_{\mathrm{in}}=V_0+G R_s I,\qquad
+ \Delta V=V_r/2^N,\qquad \Delta I=\Delta V/(G R_s)
+\]
+verir. Burada \(G R_s=0{,}20\,\mathrm{V/A}\), bir kod basamağı yaklaşık \(0{,}806\,\mathrm{mV}\) veya \(4{,}03\,\mathrm{mA}\) eder. Örnek olarak \(\pm 6\,\mathrm{A}\) giriş aralığı \(0{,}45\) ile \(2{,}85\,\mathrm{V}\) arasına düşer. Kazancı iki katına çıkarmak basamağı küçültür ama aynı uç akımlarında yükselteçten ADC aralığı dışında gerilim ister. Tasarımda yükseltecin çıkış salınımı ve geçici aşırı akımlar için bırakılan pay da hesaba girer.
+
+\subsection{Uç kodların anlamı}
+Bu deneyde ideal tek kutuplu ADC için eşikler \(k\Delta V\)'dir. Aralık içindeki gerilim aşağı yuvarlanır ve sonuç \(0\) ile \(4095\) arasına kırpılır. İç kod \(k\), \([k\Delta V,(k+1)\Delta V)\) aralığını bildirir. Merkezden yeniden kurma ile ideal nicemleme hatasının mutlak değeri yarım basamağı aşmaz. Kırpılan girişte bu sınır geçersizdir. Uç kod hem son geçerli aralığı hem de taşmayı temsil edebildiğinden ölçüm kaydına uç kod bilgisi eklenir. ADC'nin gerçek eşik tanımı hedef parçanın veri sayfasından alınmalıdır.
+
+\subsection{Örnekleme kondansatörünün önceki kanalı hatırlaması}
+Çoklayıcı kanal değiştirdiğinde örnekleme kondansatöründe önceki kanalın gerilimi kalabilir. İdeal tek kutuplu modelde gerilim farkı \(e(t)=e(0)\exp[-t/(R_{\mathrm{eq}}C_s)]\) ile söner. Tam ölçek adımından sonra edinim hatasına yarım basamak ayrılırsa
+\[
+ t_{\mathrm{acq}}\ge R_{\mathrm{eq}}C_s\ln(2^{N+1}).
+\]
+Örnek toplam direnç \(10\,\mathrm{k}\Omega\) ve kapasite \(10\,\mathrm{pF}\) için zaman sabiti \(100\,\mathrm{ns}\), alt sınır yaklaşık \(0{,}9011\,\mu\mathrm{s}\) olur. \(0{,}5\,\mu\mathrm{s}\) edinimde kalan hata \(4096\exp(-5)\simeq27{,}6\) basamaktır. Bu hata önceki kanala bağlı olduğundan ardışık okumaların ortalamasını almak sistematik sapmayı gidermeyebilir. Edinim penceresini uzatmanın bedeli, PWM döneminde anahtarlama geçişlerinden uzak kullanılabilir zamanın daralmasıdır.
+
+\subsection{Çözümlü zamanlama sorusu}
+İç döngü \(20\,\mathrm{kHz}\) olduğunda dönem \(50\,\mu\mathrm{s}\)'dir. Örnekleme anı ile zaman damgası arasında \(2\,\mu\mathrm{s}\) fark varsa ve akımın yerel eğimi \(0{,}10\,\mathrm{A}/\mu\mathrm{s}\) ise yanlış ana atfedilen akım yaklaşık \(0{,}20\,\mathrm{A}\), yani yaklaşık 50 basamak sapar. Sabit akımla yapılan kalibrasyon bu hatayı açığa çıkarmaz. EMB-006 kaydında tetik anı, edinim penceresinin sonu ve verinin yazılıma hazır olduğu an ayrı tutulur. Zaman damgasına düzeltme uygulanacaksa tetikten etkin örnekleme anına gecikme ve bu gecikmenin değişimi bilinmelidir.
+
+\subsection{Yeniden üretilebilir eşik deneyi}
+İdeal modeli sınamak için gerilimi basamak biriminde \(u=V_{\mathrm{in}}/\Delta V\) olarak verin. Sırayla \(-1,\ 0,\ 2047{,}75,\ 2048,\ 2048{,}25,\ 4095{,}75,\ 4096\) girişlerini uygulayın. Aşağı yuvarlama ve kırpma sonrası beklenen kod dizisi \(0,\ 0,\ 2047,\ 2048,\ 2048,\ 4095,\ 4095\)'tir. Özellikle son iki girdinin aynı kodu verdiğini kaydedin. Bu girdiler sayısal model içindir. Kart deneyinde izin verilen giriş sınırları içinde kalınır.
+
+Hedef kart seçildiğinde önce sabit, bilinen iki kanal gerilimiyle tek kanal tekrarlarını ve dönüşümlü kanal okumalarını karşılaştırın. Kanal sırasını ters çevirip edinim süresini tarayın; ilk örneğin uzun edinimli referansa göre işaretli farkını kod cinsinden kaydedin. Geçiş yönüyle ters dönen ve edinim uzadıkça küçülen sapma yerleşme modelinin sınanabilir öngörüsüdür. Ardından PWM tetik fazını tararken bağımsız akım ölçümünü aynı zaman tabanında kaydedin. Sabit giriş deneyiyle anahtarlama altındaki faz deneyi farklı hata kaynaklarını sınar. Bu hesaplar fiziksel kabul ölçümü içermez.
