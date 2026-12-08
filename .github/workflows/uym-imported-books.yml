@@ -39,7 +39,20 @@ jobs:
           cp "books/$BOOK/main.tex" "books/$BOOK/cover.png" "$RUNNER_TEMP/book/"
           cd "$RUNNER_TEMP/book"
           if [ "$BOOK" = "UYM-002" ]; then
-            python -c 'from pathlib import Path;p=Path("main.tex");s=p.read_text(encoding="utf-8-sig");old=chr(92)+"fastcompiletrue";assert s.count(old)==1;p.write_text(s.replace(old,chr(92)+"fastcompilefalse"),encoding="utf-8")'
+            python - <<'PY'
+          from pathlib import Path
+          p = Path("main.tex")
+          s = p.read_text(encoding="utf-8-sig")
+          fixes = [
+              (r"\fastcompiletrue", r"\fastcompilefalse"),
+              (r"\usepackage[turkish,shorthands=off]{babel}", r"\usepackage[english,main=turkish,shorthands=off]{babel}"),
+              (r"\addbibresource{references.bib}", "\\DeclareBibliographyAlias{standard}{manual}\n\\AtBeginBibliography{\\selectlanguage{english}}\n\\addbibresource{references.bib}"),
+          ]
+          for old, new in fixes:
+              assert s.count(old) == 1, f"Source compatibility anchor missing or ambiguous: {old}"
+              s = s.replace(old, new)
+          p.write_text(s, encoding="utf-8")
+          PY
           fi
           latexmk -pdf -pdflatex='pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error %O %S' main.tex
           if grep -E 'There were undefined (references|citations)|Citation.*undefined|Reference.*undefined|Please \(re\)run Biber' main.log; then
@@ -49,6 +62,20 @@ jobs:
           cp main.pdf "$GITHUB_WORKSPACE/book-output/$BOOK.pdf"
           cp main.log "$GITHUB_WORKSPACE/book-output/$BOOK.log"
           sha256sum main.pdf
+      - name: Capture failed TeX diagnostics
+        if: failure()
+        run: |
+          mkdir -p book-diagnostics
+          for f in main.log main.blg main.bcf-SAVE-ERROR; do
+            if [ -f "$RUNNER_TEMP/book/$f" ]; then cp "$RUNNER_TEMP/book/$f" book-diagnostics/; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ${{ matrix.book }}-diagnostics
+          path: book-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: steps.sources.outputs.present == 'true'
         with:
