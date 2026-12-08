@@ -26,7 +26,9 @@ pub fn open(path: &Path) -> rusqlite::Result<Connection> {
         id INTEGER PRIMARY KEY, account TEXT NOT NULL, title TEXT NOT NULL CHECK(length(title) BETWEEN 1 AND 200),
         due_ms INTEGER NOT NULL CHECK(due_ms>0), reminder INTEGER NOT NULL CHECK(reminder IN(0,1)), done INTEGER NOT NULL DEFAULT 0 CHECK(done IN(0,1)),
         notified INTEGER NOT NULL DEFAULT 0 CHECK(notified IN(0,1)));
-    CREATE INDEX IF NOT EXISTS planner_account_due ON planner(account,due_ms);")?;
+    CREATE INDEX IF NOT EXISTS planner_account_due ON planner(account,due_ms);
+    CREATE TABLE IF NOT EXISTS notebook (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT NOT NULL, title TEXT NOT NULL CHECK(length(title) BETWEEN 1 AND 160), body TEXT NOT NULL CHECK(length(body)<=24000), formula TEXT NOT NULL CHECK(length(formula)<=2000), updated_ms INTEGER NOT NULL);
+    CREATE INDEX IF NOT EXISTS notebook_account_updated ON notebook(account,updated_ms DESC);")?;
     Ok(db)
 }
 pub fn load(db:&Connection,a:&str,b:&str,r:&str)->rusqlite::Result<Study>{
@@ -75,9 +77,51 @@ pub fn plan_action(db:&Connection,a:&str,id:i64,kind:&str)->rusqlite::Result<()>
     };
     db.execute(sql,params![a,id])?;Ok(())
 }
+
+#[derive(Serialize,Debug,PartialEq)]
+pub struct Notebook {pub id:i64,pub title:String,pub body:String,pub formula:String,pub updated_ms:i64}
+#[derive(Serialize,Debug,PartialEq)]
+pub struct PageNote {pub book_id:String,pub release:String,pub page:u32,pub text:String}
+pub fn notebooks(db:&Connection,a:&str)->rusqlite::Result<Vec<Notebook>>{
+    let mut q=db.prepare("SELECT id,title,body,formula,updated_ms FROM notebook WHERE account=?1 ORDER BY updated_ms DESC,id DESC LIMIT 200")?;
+    let rows=q.query_map([a],|r|Ok(Notebook{id:r.get(0)?,title:r.get(1)?,body:r.get(2)?,formula:r.get(3)?,updated_ms:r.get(4)?}))?;
+    rows.collect()
+}
+pub fn page_notes(db:&Connection,a:&str)->rusqlite::Result<Vec<PageNote>>{
+    let mut q=db.prepare("SELECT book,release,page,text FROM notes WHERE account=?1 ORDER BY book,release,page LIMIT 1000")?;
+    let rows=q.query_map([a],|r|Ok(PageNote{book_id:r.get(0)?,release:r.get(1)?,page:r.get(2)?,text:r.get(3)?}))?;
+    rows.collect()
+}
+pub fn notebook_save(db:&Connection,a:&str,id:Option<i64>,title:&str,body:&str,formula:&str,now:i64)->rusqlite::Result<i64>{
+    if let Some(id)=id{
+        if db.execute("UPDATE notebook SET title=?3,body=?4,formula=?5,updated_ms=?6 WHERE account=?1 AND id=?2",params![a,id,title,body,formula,now])?!=1{return Err(rusqlite::Error::QueryReturnedNoRows);}
+        Ok(id)
+    }else{
+        if db.execute("INSERT INTO notebook(account,title,body,formula,updated_ms) SELECT ?1,?2,?3,?4,?5 WHERE (SELECT count(*) FROM notebook WHERE account=?1)<200",params![a,title,body,formula,now])?!=1{return Err(rusqlite::Error::InvalidQuery);}
+        Ok(db.last_insert_rowid())
+    }
+}
+pub fn notebook_delete(db:&Connection,a:&str,id:i64)->rusqlite::Result<()>{
+    if db.execute("DELETE FROM notebook WHERE account=?1 AND id=?2",params![a,id])?!=1{return Err(rusqlite::Error::QueryReturnedNoRows);}
+    Ok(())
+}
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]fn notebook_scope(){
+        let db=open(Path::new(":memory:")).unwrap();
+        let id=notebook_save(&db,"a",None,"Kontrol","Türkçe not","x^2",1).unwrap();
+        assert!(notebook_save(&db,"b",Some(id),"bad","","",2).is_err());
+        assert!(notebook_delete(&db,"b",id).is_err());
+        assert!(notebooks(&db,"b").unwrap().is_empty());
+        assert_eq!(notebook_save(&db,"a",Some(id),"Kontrol 2","not","x^3",2).unwrap(),id);
+        assert_eq!(notebooks(&db,"a").unwrap()[0].formula,"x^3");
+        note(&db,"a","UYM-003","v1",8,"sayfa",None).unwrap();
+        assert_eq!(page_notes(&db,"a").unwrap()[0].page,8);
+        assert!(page_notes(&db,"b").unwrap().is_empty());
+        notebook_delete(&db,"a",id).unwrap();
+        assert!(notebooks(&db,"a").unwrap().is_empty());
+    }
     #[test]fn planner_scope(){
         let db=open(Path::new(":memory:")).unwrap();
         plan_add(&db,"a","Sınav",12345,true).unwrap();
