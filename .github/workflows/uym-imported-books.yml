@@ -1,0 +1,58 @@
+name: UYM 001-002 source acceptance
+on:
+  push:
+    branches: ['work/uym-books-001-002-*', 'work/uym-scholar-foundation', 'main']
+    paths: ['books/UYM-001/main.tex','books/UYM-001/cover.png','books/UYM-002/main.tex','books/UYM-002/cover.png','.github/workflows/uym-imported-books.yml']
+permissions:
+  contents: read
+jobs:
+  books:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        book: [UYM-001,UYM-002]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify sources present
+        id: sources
+        run: |
+          if [ -f "books/${{ matrix.book }}/main.tex" ] && [ -f "books/${{ matrix.book }}/cover.png" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Source import not present on this branch; no publication acceptance."
+          fi
+      - name: Install TeX and PDF validation
+        if: steps.sources.outputs.present == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk texlive-latex-extra texlive-lang-other texlive-science texlive-pictures texlive-bibtex-extra biber lmodern poppler-utils
+      - name: Compile publication candidate in isolated copy
+        if: steps.sources.outputs.present == 'true'
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/book" "$GITHUB_WORKSPACE/book-output"
+          cp "books/$BOOK/main.tex" "books/$BOOK/cover.png" "$RUNNER_TEMP/book/"
+          cd "$RUNNER_TEMP/book"
+          if [ "$BOOK" = "UYM-002" ]; then
+            python -c 'from pathlib import Path;p=Path("main.tex");s=p.read_text(encoding="utf-8-sig");old=chr(92)+"fastcompiletrue";assert s.count(old)==1;p.write_text(s.replace(old,chr(92)+"fastcompilefalse"),encoding="utf-8")'
+          fi
+          latexmk -pdf -pdflatex='pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error %O %S' main.tex
+          if grep -E 'There were undefined (references|citations)|Citation.*undefined|Reference.*undefined|Please \(re\)run Biber' main.log; then
+            echo 'Unresolved references or bibliography'; exit 1
+          fi
+          pdfinfo main.pdf
+          cp main.pdf "$GITHUB_WORKSPACE/book-output/$BOOK.pdf"
+          cp main.log "$GITHUB_WORKSPACE/book-output/$BOOK.log"
+          sha256sum main.pdf
+      - uses: actions/upload-artifact@v4
+        if: steps.sources.outputs.present == 'true'
+        with:
+          name: ${{ matrix.book }}-publication-candidate
+          path: book-output/
+          if-no-files-found: error
+          retention-days: 14
