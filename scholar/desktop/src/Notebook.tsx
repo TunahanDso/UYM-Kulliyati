@@ -23,11 +23,12 @@ function Equation({formula}:{formula:string}){
   },[formula]);
   return <div className="equation-preview"><div ref={ref}/>{!formula.trim()&&<p>Formül önizlemesi</p>}{error&&<p role="status">{error}</p>}</div>
 }
-export default function Notebook({onExpired}:{onExpired:()=>void}){
+export default function Notebook({onExpired,onDirty}:{onExpired:()=>void;onDirty:(dirty:boolean)=>void}){
   const [entries,setEntries]=useState<Entry[]>([]),[pageNotes,setPageNotes]=useState<PageNote[]>([]),[tab,setTab]=useState<"own"|"pages">("own"),[query,setQuery]=useState("");
   const [draft,setDraft]=useState<Draft>(empty),[baseline,setBaseline]=useState<Draft>(empty),[busy,setBusy]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const alive=useRef(true),formulaRef=useRef<HTMLTextAreaElement>(null);
   const dirty=JSON.stringify(draft)!==JSON.stringify(baseline);
+  useEffect(()=>{onDirty(dirty);return()=>onDirty(false)},[dirty,onDirty]);
   const failure=(e:unknown)=>{if(!alive.current)return;const s=typeof e==="string"?e:"Not defteri işlemi tamamlanamadı.";setError(s);if(s.startsWith("Oturum sona erdi"))onExpired()};
   async function load(){setBusy(true);setError("");try{const [items,pages]=await Promise.all([invoke<Entry[]>("load_notebook"),invoke<PageNote[]>("load_page_notes")]);if(alive.current){setEntries(items);setPageNotes(pages)}}catch(e){failure(e)}finally{if(alive.current)setBusy(false)}}
   useEffect(()=>{alive.current=true;void load();return()=>{alive.current=false}},[]);
