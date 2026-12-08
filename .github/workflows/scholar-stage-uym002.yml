@@ -1,0 +1,51 @@
+name: Scholar stage verified UYM-002 candidate
+on:
+  push:
+    branches: ['work/uym-books-001-002-20261208-233333']
+    paths: ['.github/workflows/scholar-stage-uym002.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8a8a5190b1e93393d26dd72858c10499b9bc857b
+          path: trusted
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: UYM-002-publication-candidate
+          run-id: 48158373702
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify exact accepted build bytes
+        run: |
+          set -euo pipefail
+          test "$(stat -c %s candidate/UYM-002.pdf)" = 4363137
+          printf '%s  %s\n' 'b521eb3188a54a99817ff60092ba72bcce5dbd95f55b5f0e9d42aa10f1840706' candidate/UYM-002.pdf | sha256sum -c -
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
+          python -m pip install -r trusted/scholar/publishing/requirements.txt
+          test "$(qpdf --show-npages candidate/UYM-002.pdf)" = 821
+      - name: Stage only — no publication activation
+        env:
+          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
+          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
+        run: |
+          python trusted/scholar/publishing/publish.py --book UYM-002 --version 1.0.0 --title "Mekatronik Sistemlerin Matematiksel Modellemesi ve Dinamiği" --pdf candidate/UYM-002.pdf --source-commit d584e162f9124cf2e591439f733d0fbc04eec54f --stage-only --receipt receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UYM-002-staging-receipt
+          path: receipt.json
+          if-no-files-found: error
+          retention-days: 14
