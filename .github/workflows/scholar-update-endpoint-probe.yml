@@ -1,0 +1,32 @@
+name: Scholar public update endpoint probe
+on:
+  push:
+    branches: ['work/scholar-release-channel']
+    paths: ['.github/workflows/scholar-update-endpoint-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      BASE: ${{ vars.SCHOLAR_UPDATE_BASE_URL }}
+    steps:
+      - name: Inspect public HTTPS update manifest without credentials
+        run: |
+          set -euo pipefail
+          test "$BASE" = 'https://updates.scholar.ytucore.com'
+          status=$(curl --silent --show-error --proto '=https' --connect-timeout 10 --max-time 25 -H 'Cache-Control: no-cache' -w '%{http_code}' -o latest.json "$BASE/latest.json")
+          echo "Manifest HTTP status: $status"
+          if [ "$status" = 404 ]; then echo 'Manifest not published yet.'; exit 1; fi
+          test "$status" = 200
+          python - <<'PY'
+          import json,os,re
+          d=json.load(open('latest.json',encoding='utf-8-sig'))
+          v=d['version']
+          assert re.fullmatch(r'\d+\.\d+\.\d+',v)
+          for p in ('windows-x86_64','windows-x86_64-nsis'):
+              a=d['platforms'][p]
+              assert a['signature'] and a['url']==os.environ['BASE']+'/'+v+'/uym-scholar-setup.exe'
+          print('Public manifest version:',v)
+          PY
