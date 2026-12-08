@@ -39,10 +39,13 @@ def upload_verified(s3, bucket, pdf, manifest):
     obj = s3.get_object(Bucket=bucket, Key=a["key"])
     sha = hashlib.sha256()
     count = 0
-    with obj["Body"] as body:
-        for chunk in body.iter_chunks(chunk_size=1024 * 1024):
+    body = obj["Body"]
+    try:
+        while chunk := body.read(1024 * 1024):
             sha.update(chunk)
             count += len(chunk)
+    finally:
+        body.close()
     if count != a["bytes"] or sha.hexdigest() != a["sha256"]:
         raise ValueError("R2 integrity check failed; catalog unchanged")
 
