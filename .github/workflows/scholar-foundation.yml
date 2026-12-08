@@ -17,6 +17,11 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s scholar/publishing/tests -v
       - run: python -m json.tool scholar/branding/tokens.json
+      - run: python -m py_compile scholar/publishing/publish.py scholar/supabase/auth_smoke.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scholar/api/tests/api.test.mjs
 
   staging-r2-smoke:
     if: github.event_name == 'push' && github.ref == 'refs/heads/work/uym-scholar-foundation'
