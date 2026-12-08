@@ -12,4 +12,4 @@ Her kapı bir öncekinin doğrulanmış sözleşmelerine dayanır; kullanılabil
 | G6 Academy/Lab | Öğrenme yolları, sorular, bilgi kartları, kod ve deney ekleri, opt-in istatistik | İçerik doğrulaması; güvenli kod yürütme veya yalnız indirme |
 | G7 Beta/1.0 | Tehdit modelini tekrar inceleme, yedek/restore, imzalı kurulum ve updater, destek | İmzalı Windows installer, kabul raporu, geri alma ve operasyon planı |
 
-Durum: G0 uygulanıyor. G1 dış servis sahibi işlemleri bekliyor. Hiçbir kapı yalnız dosya oluşturulmasıyla geçmiş sayılmaz. Kitap kapsamı 50 cilttir; yayımlanmamış ciltlerin PDF erişimi açılmaz. Başlangıç fiyatı önerisi 99 TL/ay veya 799 TL/yıl olup ticari aktivasyondan önce ayrıca kararlaştırılır.
+Durum: G0 ve G1 staging kabulü tamamlandı (son adım sahip onayı); G2 iç test masaüstü önizlemesi geliştirme dalında, Windows build ve manuel UI kabulü bekliyor. Hiçbir kapı yalnız dosya oluşturulmasıyla geçmiş sayılmaz. Kitap kapsamı 50 cilttir; yayımlanmamış ciltlerin PDF erişimi açılmaz. Başlangıç fiyatı önerisi 99 TL/ay veya 799 TL/yıl olup ticari aktivasyondan önce ayrıca kararlaştırılır.
