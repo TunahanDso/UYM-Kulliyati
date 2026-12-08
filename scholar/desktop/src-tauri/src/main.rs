@@ -315,6 +315,24 @@ async fn delete_notebook(handle:tauri::AppHandle,app:State<'_,App>,id:i64)->Resu
     workspace::notebook_delete(&db,&s.account,id).map_err(|_|"Not silinemedi.".into())
 }
 #[tauri::command]
+async fn load_markup(handle:tauri::AppHandle,app:State<'_,App>,book_id:String,release:String,page:u32)->Result<Vec<workspace::Mark>,String>{
+    if !valid_book(&book_id)||!valid_release(&release)||!(1..=100000).contains(&page){return Err("Geçersiz sayfa.".into());}
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    workspace::markup_load(&db,&s.account,&book_id,&release,page).map_err(|_|"Sayfa işaretleri okunamadı.".into())
+}
+#[tauri::command]
+async fn save_markup(handle:tauri::AppHandle,app:State<'_,App>,book_id:String,release:String,page:u32,marks:Vec<workspace::Mark>)->Result<(),String>{
+    if !valid_book(&book_id)||!valid_release(&release)||!(1..=100000).contains(&page)||!workspace::valid_marks(&marks){return Err("Geçersiz veya fazla sayfa işareti.".into());}
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    workspace::markup_save(&db,&s.account,&book_id,&release,page,&marks).map_err(|_|"Sayfa işaretleri kaydedilemedi.".into())
+}
+#[tauri::command]
 async fn logout(app:State<'_,App>)->Result<(),String>{
     let mut guard=app.session.lock().await;
     if let Some(s)=guard.take(){
@@ -356,7 +374,7 @@ fn main(){
     let mut builder=tauri::Builder::default();
     if updater_enabled(){builder=builder.plugin(tauri_plugin_updater::Builder::new().build());}
     builder.manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,check_update,install_update,logout])
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,check_update,install_update,load_markup,save_markup,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]
