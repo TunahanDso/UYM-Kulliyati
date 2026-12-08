@@ -1,7 +1,7 @@
 name: Scholar desktop Windows
 on:
   push:
-    branches: [work/uym-scholar-foundation, main]
+    branches: [work/uym-scholar-foundation, work/scholar-catalog-updater, main]
     paths: ['scholar/desktop/**', '.github/workflows/scholar-desktop.yml']
   pull_request:
     paths: ['scholar/desktop/**', '.github/workflows/scholar-desktop.yml']
