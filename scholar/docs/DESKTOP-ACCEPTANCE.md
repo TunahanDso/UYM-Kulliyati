@@ -71,3 +71,20 @@ Owner explicitly reported PASS for the following on the online-configured Window
 - UYM-003 appears in the library.
 
 Evidence is owner confirmation, not an independently captured GUI trace. D04 and the save portion of D06 are accepted; full D01, profile persistence after logout, duplicate username, password recovery, and entitlement/reader/workspace acceptance remain open. No personal identifiers or credentials recorded. Next: dedicated staging test account, bounded test entitlement, reader and persistent study acceptance, then revoke the test entitlement.
+
+
+## Owner-reported G3/G4 acceptance — Build #49
+
+Owner explicitly marked all ten reader/workspace checks PASS on the online-configured internal candidate:
+1. Active trial membership and successful opening of UYM-003.
+2. 322 pages displayed.
+3. Page navigation.
+4. Zoom and fit-width.
+5. Embedded table of contents.
+6. In-book text search.
+7. Personal note creation.
+8. Bookmark creation.
+9. Reading position restored after signing in again.
+10. Notes and bookmarks preserved after signing in again.
+
+This records user-reported functional results, not an independently captured GUI trace. D08–D11 core functionality passes on owner confirmation; forced termination, full DPI/resizing matrix, note edit/delete, discard warning, second-account GUI isolation, release change, invalid release/transport, expiry/recovery and revocation remain separate acceptance gates. SQLite account/release isolation unit test previously passed. Temporary desktop49-test-* trial should be revoked for the dedicated test account only, then reader closed and reopened after refresh to verify denial while catalog remains visible. Do not infer production readiness or DRM from these tests.
