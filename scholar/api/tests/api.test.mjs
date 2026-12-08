@@ -13,6 +13,7 @@ function fixture({verified=true,allowed=true,auth=200,releases=[row],broken=fals
   }};
   const transport=async (url,opts)=>{
     assert.equal(opts.headers.Authorization,"Bearer a.b.c");
+    assert.equal(opts.redirect,"manual");
     assert.equal(opts.headers.apikey,"sb_publishable_test");
     if(upstreamFailure) return new Response("{}",{status:500});
     if(url.endsWith("/auth/v1/user"))return Response.json({id:"test"},{status:auth});
@@ -45,10 +46,24 @@ test("no arbitrary route or write access",async()=>{const f=fixture();assert.equ
 test("readiness checks actual bindings without exposing metadata",async()=>{
   const env={SUPABASE_PUBLISHABLE_KEY:"sb_publishable_test",BOOKS:{async head(k){assert.equal(k,"_health/readiness-probe");return null;}}};
   const req=new Request("https://test.invalid/ready");
-  const transport=async(url,opts)=>{assert.ok(url.endsWith("/auth/v1/settings"));assert.equal(opts.headers.apikey,env.SUPABASE_PUBLISHABLE_KEY);return Response.json({});};
+  const transport=async(url,opts)=>{assert.ok(url.endsWith("/auth/v1/settings"));assert.equal(opts.headers.apikey,env.SUPABASE_PUBLISHABLE_KEY);assert.equal(opts.redirect,"manual");return Response.json({});};
   const r=await handle(req,env,transport);
   assert.equal(r.status,200);assert.deepEqual(await r.json(),{status:"ready",environment:"staging"});
   assert.equal((await handle(req,{},transport)).status,503);
   assert.equal((await handle(req,env,async()=>new Response("",{status:401}))).status,503);
   assert.equal((await handle(req,{...env,BOOKS:{async head(){throw Error("outage");}}},transport)).status,503);
+});
+
+test("readiness diagnoses dependencies independently and rejects redirects",async()=>{
+  const req=new Request("https://test.invalid/ready");
+  const env={SUPABASE_PUBLISHABLE_KEY:"sb_publishable_test",BOOKS:{async head(){return null;}}};
+  const ok=async()=>Response.json({});
+  let r=await handle(req,{...env,SUPABASE_PUBLISHABLE_KEY:"invalid"},ok);
+  assert.equal(r.status,503);assert.deepEqual((await r.json()).checks,{r2:"ok",supabase:"key_missing_or_invalid_format"});
+  r=await handle(req,{...env,BOOKS:undefined},ok);
+  assert.equal(r.status,503);assert.deepEqual((await r.json()).checks,{r2:"binding_missing",supabase:"ok"});
+  r=await handle(req,env,async()=>new Response(null,{status:302,headers:{Location:"https://example.invalid/"}}));
+  assert.equal(r.status,503);assert.deepEqual((await r.json()).checks,{r2:"ok",supabase:"http_302"});
+  r=await handle(req,env,async()=>{throw Error("sensitive internal detail");});
+  assert.equal(r.status,503);assert.deepEqual((await r.json()).checks,{r2:"ok",supabase:"probe_failed"});
 });
