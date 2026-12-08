@@ -114,7 +114,7 @@ jobs:
           test -n "$AWS_ACCESS_KEY_ID"
           test -n "$AWS_SECRET_ACCESS_KEY"
           # A dedicated distribution bucket only; never reuse the private book bucket.
-          test "$R2_BUCKET" != "uym-scholar-books-staging"
+          test "$R2_BUCKET" = "uym-scholar-updates"
           version=$(python -c 'import json;print(json.load(open("release-output/latest.json",encoding="utf-8-sig"))["version"])')
           target="s3://$R2_BUCKET/$version/uym-scholar-setup.exe"
           # Fail closed: list permission or network errors abort instead of permitting overwrite.
@@ -131,5 +131,8 @@ jobs:
           aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/uym-scholar-setup.exe "$target" --content-type application/octet-stream --cache-control 'public,max-age=31536000,immutable' --only-show-errors
           aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/uym-scholar-setup.exe.sig "$target.sig" --only-show-errors
           # Confirm public distribution can serve the immutable artifact before exposing latest.
-          curl --fail --silent --show-error --head "$UPDATE_BASE_URL/$version/uym-scholar-setup.exe" >/dev/null
-          aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/latest.json "s3://$R2_BUCKET/latest.json" --content-type application/json --cache-control 'no-cache,max-age=0' --only-show-errors
+          curl --fail --silent --show-error --proto "=https" --connect-timeout 15 --max-time 180 "$UPDATE_BASE_URL/$version/uym-scholar-setup.exe" -o public-installer.exe
+          printf '%s  %s\n' "$sha" public-installer.exe | sha256sum -c -
+          aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/latest.json "s3://$R2_BUCKET/latest.json" --content-type application/json --cache-control 'no-cache,max-age=0,must-revalidate' --only-show-errors
+          curl --fail --silent --show-error --proto "=https" --connect-timeout 15 --max-time 30 -H "Cache-Control: no-cache" "$UPDATE_BASE_URL/latest.json" -o public-latest.json
+          cmp release-output/latest.json public-latest.json
