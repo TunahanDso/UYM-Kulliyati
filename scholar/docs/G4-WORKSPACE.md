@@ -24,3 +24,10 @@ Position autosaves after a short debounce and flushes on return to library. One 
 - New tables are additive; old records should remain intact. Actual migration on existing Windows installation not yet accepted. Notes remain unencrypted on disk.
 
 Acceptance: confirm four palettes and restart persistence; 900x600 at DPI 100/125/150%; profile form hidden after save; resize via pointer and keyboard; focus and exit; create pin at known PDF location, zoom and resize, restart, verify position and text, edit/delete; add calendar event, complete/reopen/delete, verify restart persistence and account isolation; due reminder dismiss, timer start/pause/reset, cross-view timer continuity, logout reset. All new checks pending latest Windows build and owner test.
+
+
+## Notebook increment after Build #71
+
+Build #71 succeeded (Windows run 48146787823, artifact 16208837801); live UX acceptance remains open. This next increment adds independent local academic notes, one optional TeX expression per document, account-scoped page-note index and copy into an independent note. SQLite additive notebook table (max 200 documents/account, title 160 chars, body 24000 chars, formula 2000 chars), explicit save/update/delete and cross-account mutation rejection unit test. Page note list bounded at 1000, carries book ID and exact release SHA prefix. Copy does not change original or establish a live link. Local KaTeX 0.19.1 rendering with trust disabled, bounded expansion and size; no remote math rendering, arbitrary HTML or symbolic computation. Unsaved drafts prompt on in-app navigation/logout, but app exit, session expiration and process termination can lose drafts. No sync, cloud upload, OS credential changes or encryption in this increment.
+
+Acceptance: existing database migration; notebook create/search/update/delete, Ctrl+S, cancel navigation, restart persistence; second-account denial; page-note copy preserves original; valid and invalid equations, matrices and integrals under CSP, light/dark/sepia/slate. Confirm no external resources fetched by math renderer. Do not infer runtime acceptance from successful compilation.
