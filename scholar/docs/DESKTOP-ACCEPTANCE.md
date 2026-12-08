@@ -88,3 +88,6 @@ Owner explicitly marked all ten reader/workspace checks PASS on the online-confi
 10. Notes and bookmarks preserved after signing in again.
 
 This records user-reported functional results, not an independently captured GUI trace. D08–D11 core functionality passes on owner confirmation; forced termination, full DPI/resizing matrix, note edit/delete, discard warning, second-account GUI isolation, release change, invalid release/transport, expiry/recovery and revocation remain separate acceptance gates. SQLite account/release isolation unit test previously passed. Temporary desktop49-test-* trial should be revoked for the dedicated test account only, then reader closed and reopened after refresh to verify denial while catalog remains visible. Do not infer production readiness or DRM from these tests.
+
+## Build #49 revocation follow-up
+Owner reported all three checks correct: membership inactive, catalog preserved, reader access denied after test revocation. Owner confirmation only; no independent raw SQL result or HTTP transcript. This closes the core revocation flow on owner report; it does not prove retroactive removal of already-open bytes.
