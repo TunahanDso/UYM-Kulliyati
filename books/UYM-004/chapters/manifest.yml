@@ -36,7 +36,7 @@ chapters:
   - number: 09
     title: "ADC, DAC, PWM ve Enkoder Arabirimleri"
     part: 2
-    status: planned
+    status: draft
   - number: 10
     title: "DMA, Veri Yolları ve Bellek Tutarlılığı"
     part: 2
