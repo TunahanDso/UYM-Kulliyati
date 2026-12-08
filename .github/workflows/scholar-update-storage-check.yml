@@ -1,0 +1,51 @@
+name: Scholar update storage check
+on:
+  push:
+    branches: ['work/scholar-admin-foundation']
+    paths: ['.github/workflows/scholar-update-storage-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scholar-update-storage-check
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: scholar-update-publication
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_UPDATE_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_UPDATE_R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: ${{ vars.SCHOLAR_UPDATE_R2_ENDPOINT }}
+      R2_BUCKET: ${{ vars.SCHOLAR_UPDATE_R2_BUCKET }}
+      UPDATE_BASE_URL: ${{ vars.SCHOLAR_UPDATE_BASE_URL }}
+    steps:
+      - name: Validate isolated distribution configuration
+        run: |
+          set -euo pipefail
+          test "$R2_BUCKET" = 'uym-scholar-updates'
+          test -n "$AWS_ACCESS_KEY_ID"
+          test -n "$AWS_SECRET_ACCESS_KEY"
+          python - <<'PY'
+          import os,re
+          from urllib.parse import urlsplit
+          endpoint=os.environ['R2_ENDPOINT']
+          assert re.fullmatch(r'https://[a-f0-9]{32}\.r2\.cloudflarestorage\.com', endpoint), 'Expected account S3 endpoint'
+          u=urlsplit(os.environ['UPDATE_BASE_URL'])
+          assert u.scheme=='https' and u.hostname and u.path in ('','/') and not (u.username or u.password or u.port or u.query or u.fragment), 'Expected dedicated HTTPS bucket root'
+          assert not u.hostname.endswith('.r2.cloudflarestorage.com'), 'Use public custom domain, not S3 endpoint'
+          PY
+      - name: Verify private S3 write and public HTTPS byte identity
+        run: |
+          set -euo pipefail
+          key="_checks/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
+          uri="s3://$R2_BUCKET/$key"
+          printf 'Scholar distribution check %s/%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > expected.txt
+          aws --endpoint-url "$R2_ENDPOINT" s3 cp expected.txt "$uri" --content-type text/plain --cache-control 'no-store' --only-show-errors
+          trap 'aws --endpoint-url "$R2_ENDPOINT" s3 rm "$uri" --only-show-errors' EXIT
+          aws --endpoint-url "$R2_ENDPOINT" s3 cp "$uri" private.txt --only-show-errors
+          cmp expected.txt private.txt
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 30 "${UPDATE_BASE_URL%/}/$key" -o public.txt
+          cmp expected.txt public.txt
+          echo 'PASS: isolated update bucket, S3 access and public HTTPS object identity. No installer or book was published.'
