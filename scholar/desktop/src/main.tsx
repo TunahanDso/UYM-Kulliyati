@@ -1,8 +1,9 @@
-import React, {useEffect,useState,useRef} from "react";
+import React, {useEffect,useState,useRef,useCallback} from "react";
 import {createRoot} from "react-dom/client";
 import {invoke} from "@tauri-apps/api/core";
 import {BookOpen,Library as LibraryIcon,Search,Sun,Moon,LogOut,RefreshCw,ShieldCheck,ArrowRight,LockKeyhole,PanelLeftClose,PanelLeftOpen,GraduationCap,Info} from "lucide-react";
 import "./styles.css";
+import Reader from "./Reader";
 type Book={book_id:string;title:string};
 type Profile={username:string;display_name:string};
 type Library={email:string;books:Book[];member:boolean;profile:Profile|null};
@@ -16,6 +17,8 @@ function App(){
   const [mode,setMode]=useState<AuthMode>("login"),[code,setCode]=useState(""),[notice,setNotice]=useState("");
   const [username,setUsername]=useState(""),[displayName,setDisplayName]=useState("");
   const [view,setView]=useState<View>("library"),[collapsed,setCollapsed]=useState(false),[selected,setSelected]=useState<Book|null>(null);
+  const [reading,setReading]=useState<Book|null>(null);
+  const expire=useCallback(()=>{setData(null);setReading(null);setSelected(null);setMode("login");setNotice("");setError("Oturum sona erdi. Yeniden giriş yapın.")},[]);
   const searchRef=useRef<HTMLInputElement>(null);
   const dialogRef=useRef<HTMLDialogElement>(null);
   useEffect(()=>{document.documentElement.dataset.theme=theme},[theme]);
@@ -40,10 +43,10 @@ function App(){
   async function saveProfile(e:React.FormEvent){
     e.preventDefault();if(busy)return;setBusy(true);setError("");setNotice("");
     try{setData(await invoke<Library>("save_profile",{username,displayName}));setNotice("Profil kaydedildi.")}
-    catch(e){setError(message(e))}finally{setBusy(false)}
+    catch(e){if(message(e).startsWith("Oturum sona erdi"))expire();else setError(message(e))}finally{setBusy(false)}
   }
   async function refresh(){if(busy)return;setBusy(true);setError("");try{setData(await invoke<Library>("refresh_library"))}catch(e){setError(message(e))}finally{setBusy(false)}}
-  async function logout(){if(busy)return;setBusy(true);try{await invoke("logout")}catch(e){setError(message(e))}finally{setData(null);setSelected(null);setQuery("");setNotice("");setMode("login");setBusy(false)}}
+  async function logout(){if(busy)return;setBusy(true);try{await invoke("logout")}catch(e){setError(message(e))}finally{setData(null);setReading(null);setSelected(null);setQuery("");setNotice("");setMode("login");setBusy(false)}}
   const themeButton=<button className="icon-button" aria-label={theme==="dark"?"Açık tema":"Koyu tema"} title={theme==="dark"?"Açık tema":"Koyu tema"} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</button>;
   if(!data)return <div className="auth-layout">
     <aside className="auth-brand"><div className="brand"><span className="brand-mark"><BookOpen/></span><div>UYM <strong>Scholar</strong><small>TUNIX · DIGITAL LIBRARY</small></div></div><div className="brand-copy"><div className="eyebrow">MÜHENDİSLİK KÜTÜPHANESİ</div><h1>Bilginin<br/>yeni çalışma<br/>alanı.</h1><p>UYM Külliyatı için tasarlanmış dijital akademik çalışma ortamı.</p><div className="brand-rule"/></div><div className="brand-footer"><GraduationCap size={20}/> YTÜ öğrencileri için bağımsız bir ürün.</div></aside>
@@ -60,13 +63,14 @@ function App(){
       <p className="note"><ShieldCheck size={17}/> Oturum verisi yalnızca uygulama belleğinde tutulur.</p>
       </form><footer>© Tunix · UYM Scholar · Üniversitenin resmî ürünü değildir.</footer></main>
   </div>;
+  if(reading)return <Reader key={reading.book_id} book={reading} close={()=>{setReading(null);void refresh()}} onExpired={expire}/>;
   const books=data.books.filter(b=>(b.book_id+" "+b.title).toLocaleLowerCase("tr").includes(query.toLocaleLowerCase("tr")));
   return <div className={collapsed?"shell collapsed":"shell"}>
     <aside className="sidebar"><div className="brand"><span className="brand-mark"><BookOpen/></span>{!collapsed&&<div>UYM <strong>Scholar</strong><small>ACADEMIC LIBRARY</small></div>}</div><nav aria-label="Ana menü"><button title="Kütüphane" className={view==="library"?"nav active":"nav"} onClick={()=>setView("library")}><LibraryIcon size={19}/>{!collapsed&&"Kütüphane"}</button><button title="Hesap" className={view==="account"?"nav active":"nav"} onClick={()=>setView("account")}><GraduationCap size={20}/>{!collapsed&&"Hesap"}</button></nav><div className="sidebar-bottom">{!collapsed&&<div className="small muted">İÇ TEST · 0.1.0</div>}<button title="Çıkış yap" className="nav" onClick={logout} disabled={busy}><LogOut size={19}/>{!collapsed&&"Çıkış yap"}</button></div></aside>
     <div className="workspace"><header className="toolbar"><button className="icon-button" aria-label="Kenar çubuğunu değiştir" onClick={()=>setCollapsed(v=>!v)}>{collapsed?<PanelLeftOpen size={20}/>:<PanelLeftClose size={20}/>}</button><span className="crumb">{view==="library"?"Kütüphane":"Hesap"}</span><div className="spacer"/>{view==="library"&&<div className="search"><Search size={17}/><input ref={searchRef} aria-label="Kitap ara" placeholder="Kitap ara…" value={query} onChange={e=>setQuery(e.target.value)}/><kbd>Ctrl K</kbd></div>}<button className="icon-button" aria-label="Yenile" title="Yenile" disabled={busy} onClick={refresh}><RefreshCw size={18}/></button>{themeButton}</header>
     <main className="content">{error&&<div role="alert" className="error">{error}</div>}{view==="library"?<><div className="page-head"><div><div className="eyebrow">UYM KÜLLİYATI</div><h1>Kütüphane</h1><p>Yayımlanmış mühendislik kitaplarını keşfet.</p></div><span className="count">{data.books.length} yayın</span></div><div className="access-strip"><ShieldCheck size={19}/><span>{data.member?"Kütüphane üyeliğin aktif.":"Öğrenci hesabın doğrulandı. Kitap okumak için üyelik gerekir."}</span></div><div className="book-grid">{books.map(b=><button className="book-card" key={b.book_id} onClick={()=>setSelected(b)}><div className="book-cover"><span>UYM / {b.book_id.slice(4)}</span><BookOpen size={40} strokeWidth={1.2}/><strong>{b.title}</strong><small>ULTRA YÜKSEK MEKATRONİKÇİ</small></div><div className="book-info"><div className="small muted">{b.book_id}</div><h3>{b.title}</h3><div className="book-status">{data.member?<BookOpen size={15}/>:<LockKeyhole size={15}/>} {data.member?"Kitap ayrıntıları":"Üyelik gerekli"}</div></div></button>)}</div>{!books.length&&<div className="empty"><BookOpen size={34}/><h3>{query?"Sonuç bulunamadı":"Henüz yayın yok"}</h3><p>{query?"Farklı bir arama deneyin.":"Yeni kitaplar yayınlandığında burada görünecek."}</p></div>}</>:<><div className="page-head"><div><div className="eyebrow">ÖĞRENCİ HESABI</div><h1>Hesap</h1><p>Kimlik ve erişim durumunu görüntüle.</p></div></div><section className="account-card"><div className="avatar">{data.email.slice(0,1).toUpperCase()}</div><div><h3>{data.email}</h3><p>Doğrulanmış öğrenci e-postası</p></div><ShieldCheck size={22}/></section><section className="account-card"><LibraryIcon/><div><h3>Kütüphane üyeliği</h3><p>{data.member?"Aktif":"Aktif üyelik yok"}</p></div></section><form className="profile-form" onSubmit={saveProfile}><h2>Öğrenci profili</h2><p>Görünen adını ve benzersiz kullanıcı adını belirle.</p><label htmlFor="displayName">Görünen ad</label><input id="displayName" value={displayName} onChange={e=>setDisplayName(e.target.value)} maxLength={100} required disabled={busy}/><label htmlFor="username">Kullanıcı adı</label><input id="username" value={username} onChange={e=>setUsername(e.target.value)} pattern="[a-z0-9_]{3,32}" maxLength={32} required disabled={busy}/>{notice&&<div className="notice" role="status">{notice}</div>}<button className="primary" type="submit" disabled={busy}>{busy?"Kaydediliyor…":"Profili kaydet"}</button></form></>}</main>
     <footer className="status"><span><i/> Staging bağlantısı</span><span>{busy?"İşlem sürüyor…":"UYM Scholar · 0.1.0"}</span></footer></div>
-    <dialog ref={dialogRef} className="dialog" onCancel={()=>setSelected(null)} onClose={()=>setSelected(null)}>{selected&&<><div className="eyebrow">{selected.book_id}</div><h2>{selected.title}</h2><p>{data.member?"Entegre PDF okuyucu G3 aşamasında eklenecek.":"Bu kitabı okumak için aktif kütüphane üyeliği gerekir."}</p><div className="note"><Info size={17}/> Bu önizleme sürümünde ödeme veya okuyucu etkin değil.</div><button className="primary" onClick={()=>setSelected(null)}>Kapat</button></>}</dialog>
+    <dialog ref={dialogRef} className="dialog" onCancel={()=>setSelected(null)} onClose={()=>setSelected(null)}>{selected&&<><div className="eyebrow">{selected.book_id}</div><h2>{selected.title}</h2><p>{data.member?"Kitabı uygulama içindeki okuyucuda açabilirsin.":"Bu kitabı okumak için aktif kütüphane üyeliği gerekir."}</p><div className="note"><Info size={17}/> Kitap açılırken sunucu erişim yetkisini yeniden kontrol eder.</div>{data.member&&<button className="primary" onClick={()=>{setReading(selected);setSelected(null)}}>Kitabı oku <BookOpen size={18}/></button>}<button className="secondary" onClick={()=>setSelected(null)}>Kapat</button></>}</dialog>
   </div>
 }
 createRoot(document.getElementById("root")!).render(<App/>);
