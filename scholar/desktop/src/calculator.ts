@@ -1,5 +1,5 @@
 // Bounded arithmetic parser. No eval, code execution, property access or implicit multiplication.
-export function calculate(source:string,degrees:boolean,answer=0):number{
+export function calculate(source:string,degrees:boolean,answer=0,x?:number):number{
  if(source.length>512)throw Error("İfade çok uzun.");
  const s=source.replaceAll("×","*").replaceAll("÷","/").replaceAll("−","-").replaceAll("π","pi").replaceAll(" ","").toLowerCase();
  const tokens=s.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-z]+|[()+\-*/^%,!]/g)??[];
@@ -14,7 +14,7 @@ export function calculate(source:string,degrees:boolean,answer=0):number{
   if(take("(")){const n=sum();need(")");return n}
   const t=tokens[i++];if(!t)throw Error("Eksik ifade.");
   if(/^(?:\d|\.)/.test(t))return finite(Number(t));
-  if(t==="pi")return Math.PI;if(t==="e")return Math.E;if(t==="ans")return answer;
+  if(t==="pi")return Math.PI;if(t==="e")return Math.E;if(t==="ans")return answer;if(t==="x"&&x!==undefined)return finite(x);
   if(Object.prototype.hasOwnProperty.call(funcs,t)){need("(");const n=sum();need(")");return finite(funcs[t](n))}
   throw Error("Bilinmeyen işlev: "+t);
  }finally{depth--}}
