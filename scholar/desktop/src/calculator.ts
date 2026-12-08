@@ -25,4 +25,4 @@ export function calculate(source:string,degrees:boolean,answer=0):number{
  function sum():number{let n=product();while(true){if(take("+"))n=finite(n+product());else if(take("-"))n=finite(n-product());else return n}}
  const n=finite(sum());if(i!==tokens.length)throw Error("Beklenmeyen simge: "+tokens[i]);return n;
 }
-export function engineering(n:number){if(n===0)return "0";const power=Math.floor(Math.log10(Math.abs(n))/3)*3;return Number((n/10**power).toPrecision(12))+" × 10^"+power;}
+export function engineering(n:number){if(n===0)return "0";const power=Math.max(-321,Math.floor(Math.log10(Math.abs(n))/3)*3);return Number((n/10**power).toPrecision(12))+" × 10^"+power;}
