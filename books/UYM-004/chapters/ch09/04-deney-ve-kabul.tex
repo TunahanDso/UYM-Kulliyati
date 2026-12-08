@@ -1,0 +1,50 @@
+\section{Sayısal deney: aralık, zaman ve mekanik sayım}
+Bölümün bağımsız Python modeli ideal ADC kodlarını, edinim kalıntısını, PWM ortalamasını, kuadratür durumlarını, modüler farkı ve mekanik ölçeği sınar. Grafikler için CSV üretir; MCU register erişimi veya gerçek köprü sürüşü yapmaz. Hedef kart belirlenmediğinden register adresi, motor akım sınırı ve fiziksel dead time değeri uydurulmaz.
+\lstinputlisting[firstline=1,lastline=43]{simulations/python/ch09_interfaces.py}
+
+\begin{table}[H]
+\centering
+\caption{Ortak servo vakasında nominal tasarım hesabı.}
+\begin{tabularx}{\textwidth}{p{4.1cm}XX}
+\toprule
+Büyüklük & Nominal sonuç & Kabul sınırı\\
+\midrule
+ADC akım basamağı & 4,03 mA & Kalibrasyon ve gürültü ölçümü\\
+RC edinim alt sınırı & 0,901 mikrosaniye & Kanal geçiş deneyleri\\
+PWM 20 kHz & 4200 tick & Clock ve update ölçümü\\
+Akım ripple & 0,576 A & Akım probu ve topoloji\\
+Enkoder konum basamağı & 1,221 mikrometre & Mekanik referans ölçümü\\
+Azami kenar hızı & 491520 sayım/s & Filtre, bant genişliği\\
+Örnek--update & 37 mikrosaniye & Ortak zaman izinde ölçüm\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Hatalı yaklaşım ve hata enjeksiyonu}
+Bir uç ADC kodunu kesin olarak maksimum akım kabul etmek, doyma durumunu geçerli ölçüm gibi kullanabilir. Önceki kanaldan kalan gerilimi ortalamakla gidermeye çalışmak sistematik hatayı gizler. PWM duty komutunu fiziksel çıkışın anlık gerilimi sanmak ısıl ve akım tepe hesabını bozar. Enkoderde \(00\to11\) geçişini iki ileri adım kabul etmek yönü uydurur. Testte bunların her biri ayrı enjeksiyon olmalıdır; paket geçersizlik, hata sayacı ve kontrol politikasının birbirine bağlı olduğu gösterilmelidir. Yazılım fault enjeksiyonu, bağımsız fiziksel koruma testi değildir.
+
+\section{Çözümlü mühendislik soruları}
+\begin{enumerate}
+\item ADC kazancı 40 olursa akım basamağı 2,014 mA olur; ancak 6 A girişte \(1{,}65+2{,}4=4{,}05\) V ideal ADC aralığının dışındadır. Çözünürlük kazancı aralık kaybıyla birlikte değerlendirilir.
+\item 0,5 mikrosaniye edinimden 1 mikrosaniyeye geçmek örnek RC modelinde kalıntıyı \(4096e^{-5}=27{,}60\) basamaktan \(4096e^{-10}=0{,}186\) basamağa indirir. Gerçek sürücü yerleşmesi yalnız bu modelden çıkarılamaz.
+\item 84 MHz timer, 40 kHz PWM için 2100 tick verir. 35 yüzde duty için compare 735'tir; 20 kHz ile aynı normalize komut farklı tamsayı ölçeğine sahip olur.
+\item 16 bit sayımda 4'ten 65530'a geçişin yönlü farkı \(-10\)'dur. 0,5 ms pencerede doğrudan 5 mm vida ile yaklaşık \(-24{,}414\) mm/s elde edilir.
+\item 13 mikrosaniye etkin örneklemeden 50 mikrosaniye uygulamaya 37 mikrosaniye; update bir periyot kaçarsa 87 mikrosaniye geçer. İkinci sonuç nominal 50 mikrosaniye döngünün zaman sözleşmesini ihlal eder.
+\end{enumerate}
+
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item ADC giriş aralığı, koruma, referans, kalibrasyon ve doyma politikası ayrı mı?
+\item Edinim, dönüşüm ve tetik fazı hedef parça üzerinde doğrulandı mı?
+\item PWM sayım modu, uç değerler, preload, break ve dead time belgeli mi?
+\item Enkoder PPR/CPR tanımı, işaret, home, taşma ve kenar hızı sözleşmesi açık mı?
+\item Örnek kimliği, fiziksel zaman, veri yaşı ve etkin komut kaydediliyor mu?
+\item Analitik model, host testi ve gerçek kart kabulü açıkça ayrılmış mı?
+\end{enumerate}
+
+\section{Uygulama çalışması ve bölüm özeti}
+CSV'deki duty değerlerini kullanarak 20 ve 40 kHz'de akım dalgalanması ile gerilim basamağını karşılaştırın. Motor enerjilenmeden önce timer çıkışını, ADC tetik işaretini ve kontrollü A/B test sinyalini ölçün. Enerjili kabul ancak uygun koruma, akım sınırı, bağımsız durdurma ve yetkili test düzeni belirlendikten sonra planlanır. EMB-004 ve EMB-006 için zaman izi ve kalibrasyon verileri saklanır.
+
+ADC fiziksel sinyali nicemler, DAC analog komutu yeniden kurar, PWM anahtarlama üzerinden enerji aktarımını düzenler, enkoder ise hareketi olaylara dönüştürür. Bunların ortak mimari sorunu yalnız bit genişliği değil; zaman, geçerlilik, fiziksel sınır ve ölçülebilir sözleşmedir. Sonraki bölüm bu verilerin DMA ve bellek tutarlılığı üzerinden taşınmasını ele alır.
+\nocite{lee2017,stg4,pic887}
+\chapterbibliography
