@@ -6,6 +6,7 @@ Scope: G2 desktop, first G3 reader and G4 local workspace. G1 staging service ac
 1. Open the latest Scholar desktop Windows run for the candidate commit. Require successful frontend compilation, Rust unit tests, release build and artifact upload. Record commit SHA, run ID, exact EXE SHA-256, file size and configuration state.
 2. Repository Actions variable SCHOLAR_SUPABASE_PUBLISHABLE_KEY must contain the staging **public publishable key** before building an online candidate. Never set a service-role key in desktop build inputs. Build without it is compile-only and login will report missing configuration.
 3. Download uym-scholar-windows-x64-internal from the successful run's Artifacts. Extract to a new directory. Check Get-FileHash and record result. Unsigned executable for controlled internal use only. Keep Windows protections enabled; if policy blocks it, build locally or arrange signing rather than bypassing protection. WebView2 and supported Windows required.
+4. Optional verifier: `powershell -File scholar/tools/verify-desktop.ps1 -Executable <path-to-exe> -Commit <candidate-sha> -RunId <run-id>` reports PE architecture, SHA-256 and Authenticode status. Supply `-ExpectedSha256` only from an independently trusted build record; hashing locally alone is not proof of provenance. The script does not execute by default and does not establish functional acceptance.
 
 ## B. Manual matrix
 | ID | Action | Pass evidence |
