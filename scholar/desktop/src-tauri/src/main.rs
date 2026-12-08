@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use reqwest::{Client, Method, Response};
+use sha2::{Digest, Sha256};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tauri::State;
@@ -174,6 +175,42 @@ async fn refresh_library(app:State<'_,App>)->Result<Library,String>{
     let s=guard.as_ref().ok_or(EXPIRED)?;
     library(&app,s).await
 }
+#[derive(Deserialize)]
+struct ReleaseIdentity { sha256: String, bytes: u64, version: String }
+const MAX_PDF: u64 = 32 * 1024 * 1024;
+fn valid_book(id:&str)->bool {
+    let Some(digits)=id.strip_prefix("UYM-") else {return false;};
+    digits.len()==3 && digits.bytes().all(|b|b.is_ascii_digit()) && digits.parse::<u32>().is_ok_and(|n|(1..=50).contains(&n))
+}
+#[tauri::command]
+async fn read_book(app:State<'_,App>, book_id:String)->Result<tauri::ipc::Response,String>{
+    if !valid_book(&book_id){return Err("Geçersiz kitap kimliği.".into());}
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    // RLS returns only currently readable, active releases; Worker independently authorizes GET.
+    let rows:Vec<ReleaseIdentity>=body(send(app.http.get(format!("{AUTH}/rest/v1/scholar_releases"))
+        .query(&[("select","sha256,bytes,version"),("book_id",&format!("eq.{book_id}")),("active","eq.true")])
+        .header("apikey",&app.key).bearer_auth(&s.access)).await?).await?;
+    if rows.len()!=1{return Err("Bu kitap için aktif erişim yetkiniz yok.".into());}
+    let release=&rows[0];
+    if release.bytes==0 || release.bytes>MAX_PDF {return Err("Bu önizleme sürümünün 32 MiB kitap sınırı aşıldı.".into());}
+    let mut r=send(app.http.get(format!("{API}/v1/books/{book_id}/pdf")).bearer_auth(&s.access)).await?;
+    if r.status().as_u16()!=200 || r.content_length()!=Some(release.bytes) ||
+        r.headers().get("x-scholar-release").and_then(|v|v.to_str().ok())!=Some(release.version.as_str()) {
+        return Err("Kitap sürümü değişti veya yanıt boyutu geçersiz. Yeniden deneyin.".into());
+    }
+    let mut bytes=Vec::with_capacity(release.bytes as usize);
+    while let Some(chunk)=r.chunk().await.map_err(|_|"Kitap aktarımı kesildi.".to_string())? {
+        if (bytes.len() as u64).saturating_add(chunk.len() as u64)>release.bytes {return Err("Kitap boyutu geçersiz.".into());}
+        bytes.extend_from_slice(&chunk);
+    }
+    if bytes.len() as u64 != release.bytes || !bytes.starts_with(b"%PDF-") ||
+        format!("{:x}",Sha256::digest(&bytes))!=release.sha256 {
+        return Err("Kitap bütünlük denetimi başarısız.".into());
+    }
+    Ok(tauri::ipc::Response::new(bytes))
+}
 #[tauri::command]
 async fn logout(app:State<'_,App>)->Result<(),String>{
     let mut guard=app.session.lock().await;
@@ -187,12 +224,13 @@ fn main(){
     let http=Client::builder().timeout(Duration::from_secs(20)).redirect(reqwest::redirect::Policy::none()).build().expect("HTTP client");
     let key=option_env!("SCHOLAR_SUPABASE_PUBLISHABLE_KEY").unwrap_or("").to_owned();
     tauri::Builder::default().manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,logout])
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]fn book_validation(){for b in ["UYM-001","UYM-050"]{assert!(valid_book(b));}for b in ["UYM-000","UYM-051","../x","UYM-1","UYM-001?x"]{assert!(!valid_book(b));}}
     #[test]fn session_expiry(){
         let s=Session::from_login(Login{access_token:"a".into(),refresh_token:"b".into(),expires_in:3600},"a@std.yildiz.edu.tr".into()).unwrap();
         assert!(s.renew_at>Instant::now()+Duration::from_secs(3500));
