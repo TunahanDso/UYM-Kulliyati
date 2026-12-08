@@ -12,9 +12,9 @@ function json(status, data, extra = {}) {
 class HttpError extends Error {
   constructor(status, code) { super(code); this.status = status; }
 }
-async function upstream(env, bearer, path, method="GET", transport=fetch) {
+async function upstream(env, bearer, path, method="GET", transport=(input,init)=>globalThis.fetch(input,init)) {
   const r = await transport(BASE + path, {
-    method, redirect:"error", headers:{
+    method, redirect:"manual", headers:{
       apikey:env.SUPABASE_PUBLISHABLE_KEY, Authorization:bearer, "Content-Type":"application/json"
     }, ...(method==="POST"?{body:"{}"}:{}), signal:AbortSignal.timeout(8000)
   });
@@ -47,17 +47,29 @@ export function releaseKey(row, id) {
   if (row.object_key!==key) throw new HttpError(503,"invalid_release");
   return key;
 }
-export async function handle(request,env,transport=fetch) {
+export async function handle(request,env,transport=(input,init)=>globalThis.fetch(input,init)) {
   const url = new URL(request.url);
   if (url.pathname==="/health"&&request.method==="GET") return json(200,{status:"ok",service:"uym-scholar",environment:"staging"});
   if (url.pathname==="/ready"&&request.method==="GET") {
-    if (!env.SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_publishable_") || !env.BOOKS) return json(503,{status:"not_ready"});
-    try {
-      await env.BOOKS.head("_health/readiness-probe");
-      const upstream=await transport(BASE+"/auth/v1/settings",{headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY},redirect:"error",signal:AbortSignal.timeout(5000)});
-      if (!upstream.ok) return json(503,{status:"not_ready"});
-      return json(200,{status:"ready",environment:"staging"});
-    } catch {return json(503,{status:"not_ready"});}
+    const checks={r2:"not_checked",supabase:"not_checked"};
+    if (!env.BOOKS || typeof env.BOOKS.head!=="function") checks.r2="binding_missing";
+    else {
+      try { await env.BOOKS.head("_health/readiness-probe"); checks.r2="ok"; }
+      catch { checks.r2="probe_failed"; }
+    }
+    if (typeof env.SUPABASE_PUBLISHABLE_KEY!=="string" ||
+        !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.SUPABASE_PUBLISHABLE_KEY))
+      checks.supabase="key_missing_or_invalid_format";
+    else {
+      try {
+        const r=await transport(BASE+"/auth/v1/settings",{headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY},redirect:"manual",signal:AbortSignal.timeout(5000)});
+        checks.supabase=r.ok?"ok":"http_"+r.status;
+        if(r.body) await r.body.cancel();
+      } catch { checks.supabase="probe_failed"; }
+    }
+    if(checks.r2!=="ok"||checks.supabase!=="ok")
+      return json(503,{status:"not_ready",checks});
+    return json(200,{status:"ready",environment:"staging"});
   }
   const match=/^\/v1\/books\/(UYM-\d{3})\/pdf$/.exec(url.pathname);
   const catalog=url.pathname==="/v1/books";
