@@ -29,3 +29,9 @@ if (!(Test-Path -LiteralPath $key) -or !(Test-Path -LiteralPath ($key+'.pub'))) 
 Choose a strong password in the local prompt and keep it with an encrypted backup of the private key. Do not pass passwords on command lines. Repository settings: https://github.com/TunahanDso/UYM-Kulliyati/settings/secrets/actions . Copy the private file contents directly into the named secret, password into its separate secret, and the public file contents into the named Actions variable. Never paste the private key, password, OTP or token into chat. The private key stays out of Git and the installer. If a key already exists, use it rather than this generation command.
 
 Choose a dedicated app-distribution R2 bucket and HTTPS hostname/path (not the books bucket); keep automatic publication disabled until endpoint and manifest have been verified. Do not tag a release until the current candidate passes live Windows acceptance. Only owner confirmation of setup status is needed, not any credential values.
+
+## Accepted baseline and ongoing distribution — 2026-12-09
+- 0.2.0 signed bootstrap: successful run 48166994388, artifact 16221139411.
+- 0.2.2 signed build: successful run 48173601545, artifact 16225246202; immutable R2 publication and public installer/manifest byte verification: run 48179374093.
+- Owner confirmed on 2026-12-09 that installed 0.2.0 detected 0.2.2 and completed the in-app update successfully; updated app works. Separate preservation of notes/ink has not been explicitly confirmed.
+- Ongoing channel: release/scholar, promoted with increasing semver; public manifest version gate skips already published versions, rejects older versions and fails closed if the manifest cannot be fetched. SCHOLAR_UPDATE_AUTO_PUBLISH must be true for automatic distribution of a successful approved release. Build and publish locks are separate; publication remains serialized. No need to re-download a standalone EXE for supported future upgrades.
