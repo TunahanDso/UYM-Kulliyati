@@ -12,3 +12,15 @@ Position autosaves after a short debounce and flushes on return to library. One 
 - Login as another authorized test account (same OS user) and confirm no first account data appears. Change release hash and verify separation; return to original hash and verify preservation.
 - Test disk permission failure, note removal, rapid navigation and close with unsaved drafts.
 - Next: encrypted or OS-protected data policy, explicit export/delete independent of library access, schema migration, sync and conflict handling, Windows credential storage, native large-book range transport. No claim of G4 completion.
+
+
+## Workstation UX and planner increment (after Build #49)
+
+- Four application palettes (Porcelain, Midnight, Parchment, Graphite), device-local non-sensitive appearance preferences and motion toggle; system reduced-motion takes precedence. PDF colors remain original.
+- Read-only account summary, explicit edit and cancel; first-time profile creation remains mandatory in the initial account view.
+- Resizable reader panel (220–460 px) with pointer and keyboard separator, focus mode, reading progress and shared focus timer.
+- A page note can have one normalized visual pin (x/y 0–1); notes and pins updated in one SQLite transaction and scoped to authenticated UUID + book ID + release SHA. Existing unpinned notes retained. No freehand ink, multi-pin annotations, text selection highlighting or PDF mutation.
+- Local planner with monthly calendar, dated events, completion/reopen/delete, one-time in-app reminders and 15/25/50-minute focus timer. Native SQLite queries scope by session account. Timer continues across views while app and session remain active, resets on logout/exit. Reminder appears during active app session when due or overdue; no Windows background notification, recurring events, cloud sync or external calendar integration.
+- New tables are additive; old records should remain intact. Actual migration on existing Windows installation not yet accepted. Notes remain unencrypted on disk.
+
+Acceptance: confirm four palettes and restart persistence; 900x600 at DPI 100/125/150%; profile form hidden after save; resize via pointer and keyboard; focus and exit; create pin at known PDF location, zoom and resize, restart, verify position and text, edit/delete; add calendar event, complete/reopen/delete, verify restart persistence and account isolation; due reminder dismiss, timer start/pause/reset, cross-view timer continuity, logout reset. All new checks pending latest Windows build and owner test.
