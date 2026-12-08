@@ -238,7 +238,7 @@ async fn load_study(handle:tauri::AppHandle,app:State<'_,App>,book_id:String,rel
     workspace::load(&db,&s.account,&book_id,&release).map_err(|_|"Çalışma alanı okunamadı.".into())
 }
 #[tauri::command]
-async fn save_study(handle:tauri::AppHandle,app:State<'_,App>,book_id:String,release:String,page:u32,kind:String,enabled:Option<bool>,text:Option<String>)->Result<workspace::Study,String>{
+async fn save_study(handle:tauri::AppHandle,app:State<'_,App>,book_id:String,release:String,page:u32,kind:String,enabled:Option<bool>,text:Option<String>,x:Option<f64>,y:Option<f64>)->Result<workspace::Study,String>{
     if !valid_book(&book_id)||!valid_release(&release)||!(1..=100000).contains(&page){return Err("Geçersiz çalışma kaydı.".into());}
     let mut guard=app.session.lock().await;
     // Keep local study edits available during transient network failure until session expiry.
@@ -249,10 +249,35 @@ async fn save_study(handle:tauri::AppHandle,app:State<'_,App>,book_id:String,rel
     match kind.as_str(){
       "position"=>workspace::position(&db,&s.account,&book_id,&release,page),
       "bookmark"=>workspace::bookmark(&db,&s.account,&book_id,&release,page,enabled.ok_or("Yer imi durumu eksik.")?),
-      "note"=>{let text=text.ok_or("Not metni eksik.")?;if text.chars().count()>4000{return Err("Not en fazla 4000 karakter olabilir.".into());}workspace::note(&db,&s.account,&book_id,&release,page,&text)},
+      "note"=>{let text=text.ok_or("Not metni eksik.")?;if text.chars().count()>4000{return Err("Not en fazla 4000 karakter olabilir.".into());}let anchor=match (x,y){(None,None)=>None,(Some(x),Some(y)) if (0.0..=1.0).contains(&x)&&(0.0..=1.0).contains(&y)=>Some((x,y)),_=>return Err("Geçersiz sayfa konumu.".into())};workspace::note(&db,&s.account,&book_id,&release,page,&text,anchor)},
       _=>return Err("Bilinmeyen çalışma işlemi.".into())
     }.map_err(|_|"Çalışma kaydı yazılamadı.".to_string())?;
     workspace::load(&db,&s.account,&book_id,&release).map_err(|_|"Çalışma alanı okunamadı.".into())
+}
+#[tauri::command]
+async fn load_plans(handle:tauri::AppHandle,app:State<'_,App>)->Result<Vec<workspace::Plan>,String>{
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    workspace::plans(&db,&s.account).map_err(|_|"Takvim okunamadı.".into())
+}
+#[tauri::command]
+async fn change_plan(handle:tauri::AppHandle,app:State<'_,App>,kind:String,id:Option<i64>,title:Option<String>,due_ms:Option<i64>,reminder:Option<bool>)->Result<Vec<workspace::Plan>,String>{
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    if kind=="add" {
+        let title=title.unwrap_or_default();let title=title.trim();let due=due_ms.unwrap_or(0);
+        if title.is_empty()||title.chars().count()>200||due<=0||due>4102444800000{return Err("Geçersiz plan bilgisi.".into());}
+        if workspace::plans(&db,&s.account).map_err(|_|"Takvim okunamadı.".to_string())?.len()>=1000{return Err("Takvim kayıt sınırına ulaşıldı.".into());}
+        workspace::plan_add(&db,&s.account,title,due,reminder.unwrap_or(false))
+    } else {
+        let id=id.filter(|v|*v>0).ok_or("Geçersiz plan kimliği.")?;
+        workspace::plan_action(&db,&s.account,id,&kind)
+    }.map_err(|_|"Takvim kaydedilemedi.".to_string())?;
+    workspace::plans(&db,&s.account).map_err(|_|"Takvim okunamadı.".into())
 }
 #[tauri::command]
 async fn logout(app:State<'_,App>)->Result<(),String>{
@@ -267,7 +292,7 @@ fn main(){
     let http=Client::builder().timeout(Duration::from_secs(20)).redirect(reqwest::redirect::Policy::none()).build().expect("HTTP client");
     let key=option_env!("SCHOLAR_SUPABASE_PUBLISHABLE_KEY").unwrap_or("").to_owned();
     tauri::Builder::default().manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,logout])
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]
