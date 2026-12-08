@@ -10,3 +10,22 @@ Owner setup:
 - Confirm source versions in package.json, Cargo.toml, tauri.conf.json and UI agree. Push a tag scholar-v0.2.0 at approved commit. Workflow produces installer + signature + latest manifest; publishing job writes immutable versioned artifact before latest pointer. No downgrades. Use signed-version enforcement. For future version, bump versions and repeat tag after acceptance; publication failure may leave immutable orphan version prefix, requiring operator reconciliation rather than overwrite.
 - Install first signed candidate; next approved version 0.2.1 tests actual update from app. Check valid update, cancellation, invalid signature, tampered manifest version, no update, network failure, preservation of SQLite and theme, no private credentials in installer. Existing app data path stays same identifier. Avoid exit while unsaved data exists. No automatic silent install.
 - Signing pipeline not yet exercised with real keys or endpoint. No public update availability asserted. Official reference: https://v2.tauri.app/plugin/updater/
+
+
+## One-time owner bootstrap (Windows PowerShell)
+
+Run locally, not on a shared machine or in a recorded terminal. Do not share CLI output containing key material.
+```powershell
+$dir = Join-Path $env:LOCALAPPDATA 'Tunix\ScholarSigning'
+$key = Join-Path $dir 'scholar-update.key'
+New-Item -ItemType Directory -Path $dir -Force | Out-Null
+if ((Test-Path -LiteralPath $key) -or (Test-Path -LiteralPath ($key+'.pub'))) {
+  throw 'Signing key already exists. Reuse it; never regenerate over it.'
+}
+npm.cmd exec --yes --package @tauri-apps/cli@2.12.0 -- tauri signer generate -w "$key"
+if ($LASTEXITCODE -ne 0) { throw 'Signing key generation failed.' }
+if (!(Test-Path -LiteralPath $key) -or !(Test-Path -LiteralPath ($key+'.pub'))) { throw 'Expected key pair missing.' }
+```
+Choose a strong password in the local prompt and keep it with an encrypted backup of the private key. Do not pass passwords on command lines. Repository settings: https://github.com/TunahanDso/UYM-Kulliyati/settings/secrets/actions . Copy the private file contents directly into the named secret, password into its separate secret, and the public file contents into the named Actions variable. Never paste the private key, password, OTP or token into chat. The private key stays out of Git and the installer. If a key already exists, use it rather than this generation command.
+
+Choose a dedicated app-distribution R2 bucket and HTTPS hostname/path (not the books bucket); keep automatic publication disabled until endpoint and manifest have been verified. Do not tag a release until the current candidate passes live Windows acceptance. Only owner confirmation of setup status is needed, not any credential values.
