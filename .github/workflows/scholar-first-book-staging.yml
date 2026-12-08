@@ -1,0 +1,65 @@
+name: Scholar first book staging upload
+on:
+  push:
+    branches: [work/uym-scholar-foundation]
+    paths: ['.github/workflows/scholar-first-book-staging.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scholar-first-book-staging
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/work/uym-scholar-foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: trusted
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: adf13dfd11777421f04333b7b68c369a6c6e9347
+          path: approved
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
+          python -m pip install -r trusted/scholar/publishing/requirements.txt
+      - name: Stage completed UYM-003 without activating
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
+          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          source=adf13dfd11777421f04333b7b68c369a6c6e9347
+          test "$(git -C approved rev-parse HEAD)" = "$source"
+          pdf=approved/dist/UYM-003-latest.pdf
+          test -f "$pdf" && test ! -L "$pdf"
+          python trusted/scholar/publishing/publish.py --book UYM-003 --version 1.0.0 --title "Modern Kontrol Sistemleri ve Durum Kestirimi" --pdf "$pdf" --source-commit "$source" --stage-only --receipt receipt.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          m=json.load(open("receipt.json",encoding="utf-8"))
+          a=m["artifact"]
+          print("## Verified staging upload")
+          print("Not registered or activated. Owner SQL action required.")
+          print("\n```sql")
+          print("select public.scholar_publish_release(")
+          print("  'UYM-003', 'Modern Kontrol Sistemleri ve Durum Kestirimi', '1.0.0',")
+          print(f"  '{a['sha256']}', '{m['source_commit']}', {a['bytes']}, false);")
+          print("```")
+          print(f"Pages: {m['pages']}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scholar-first-book-receipt
+          path: receipt.json
+          retention-days: 14
