@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {matrix,multiply,transpose,add,eliminate,inverse,complex,quadratic,convert,sample} from "./advancedCalc.js";
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+const A=matrix("2 1\n1 3"),B=matrix("1 0;0 1");
+assert.deepEqual(multiply(A,B),A);assert.deepEqual(transpose(matrix("1 2 3;4 5 6")),[[1,4],[2,5],[3,6]]);
+assert.deepEqual(add(A,A,-1),[[0,0],[0,0]]);near(eliminate(A).det,5);
+const x=eliminate(A,matrix("5;7")).solution;near(x[0][0],1.6);near(x[1][0],1.8);
+const id=multiply(A,inverse(A));id.forEach((row,i)=>row.forEach((v,j)=>near(v,i===j?1:0)));
+near(eliminate(matrix("0 2;3 4")).det,-6);
+assert.equal(eliminate(matrix("1 2;2 4")).det,0);
+assert.throws(()=>inverse(matrix("1 2;2 4")));assert.throws(()=>matrix("1 2;3"));assert.throws(()=>matrix("Infinity"));assert.throws(()=>multiply(A,matrix("1")));
+assert.deepEqual(complex({re:1,im:2},{re:3,im:4},"mul"),{re:-5,im:10});
+const z=complex({re:1,im:2},{re:3,im:4},"div");near(z.re,.44);near(z.im,.08);
+assert.throws(()=>complex({re:1,im:1},{re:0,im:0},"div"));
+assert.deepEqual(quadratic(1,-3,2).map(z=>z.re).sort(),[1,2]);near(Math.abs(quadratic(1,0,1)[0].im),1);near(quadratic(0,2,-4)[0].re,2);
+assert.throws(()=>quadratic(0,0,1));near(convert("Uzunluk","in","mm",1),25.4);near(convert("Açısal hız","rpm","rad/s",60),2*Math.PI);near(convert("Sıcaklık","°F","°C",32),0);near(convert("Sıcaklık","°C","K",0),273.15);assert.throws(()=>convert("Sıcaklık","K","°C",-1));
+const pts=sample("x^2",-2,2,false);assert.equal(pts.length,241);near(pts[0].y,4);near(pts[120].y,0);assert.equal(sample("1/x",-1,1,false)[120].y,null);assert.throws(()=>sample("sqrt(-1)",0,1,false));
+console.log("Calculator Pro numerical contract passed.");
