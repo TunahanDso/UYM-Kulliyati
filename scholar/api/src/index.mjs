@@ -50,6 +50,15 @@ export function releaseKey(row, id) {
 export async function handle(request,env,transport=fetch) {
   const url = new URL(request.url);
   if (url.pathname==="/health"&&request.method==="GET") return json(200,{status:"ok",service:"uym-scholar",environment:"staging"});
+  if (url.pathname==="/ready"&&request.method==="GET") {
+    if (!env.SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_publishable_") || !env.BOOKS) return json(503,{status:"not_ready"});
+    try {
+      await env.BOOKS.head("_health/readiness-probe");
+      const upstream=await transport(BASE+"/auth/v1/settings",{headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY},redirect:"error",signal:AbortSignal.timeout(5000)});
+      if (!upstream.ok) return json(503,{status:"not_ready"});
+      return json(200,{status:"ready",environment:"staging"});
+    } catch {return json(503,{status:"not_ready"});}
+  }
   const match=/^\/v1\/books\/(UYM-\d{3})\/pdf$/.exec(url.pathname);
   const catalog=url.pathname==="/v1/books";
   if (!catalog && (!match||!BOOK.test(match[1]))) return json(404,{error:"not_found"});
