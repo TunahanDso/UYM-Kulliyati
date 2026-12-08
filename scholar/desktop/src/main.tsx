@@ -5,7 +5,7 @@ import {BookOpen,Library as LibraryIcon,Search,Sun,Moon,LogOut,RefreshCw,ShieldC
 import "./styles.css";
 import Reader from "./Reader";
 import Notebook from "./Notebook";
-import Catalog,{CatalogDetails,type CatalogBook} from "./Catalog";
+import Catalog,{CatalogDetails,type CatalogBook} from "./CatalogView";
 import {useAppearance,AppearanceSettings} from "./Appearance";
 import Planner,{usePlanner,StudyAlerts,Dashboard} from "./Planner";
 type Book={book_id:string;title:string};
