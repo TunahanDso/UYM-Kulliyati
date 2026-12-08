@@ -110,7 +110,7 @@ jobs:
         with:
           name: scholar-signed-release
           path: release-output
-      - name: Publish immutable installer then latest pointer
+      - name: Publish exact verified installer and manifest
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_UPDATE_R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_UPDATE_R2_SECRET_ACCESS_KEY }}
@@ -120,30 +120,55 @@ jobs:
           UPDATE_BASE_URL: ${{ vars.SCHOLAR_UPDATE_BASE_URL }}
         run: |
           set -euo pipefail
-          test -n "$R2_BUCKET"
-          test -n "$R2_ENDPOINT"
-          test -n "$AWS_ACCESS_KEY_ID"
-          test -n "$AWS_SECRET_ACCESS_KEY"
-          # A dedicated distribution bucket only; never reuse the private book bucket.
           test "$R2_BUCKET" = "uym-scholar-updates"
-          version=$(python -c 'import json;print(json.load(open("release-output/latest.json",encoding="utf-8-sig"))["version"])')
-          target="s3://$R2_BUCKET/$version/uym-scholar-setup.exe"
-          # Fail closed: list permission or network errors abort instead of permitting overwrite.
-          existing=$(aws --endpoint-url "$R2_ENDPOINT" s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "$version/" --query 'KeyCount' --output text)
-          test "$existing" = "0"
-          python -c 'import json,os;d=json.load(open("release-output/latest.json",encoding="utf-8-sig"));assert d["platforms"]["windows-x86_64"]["url"]==os.environ["UPDATE_BASE_URL"].rstrip("/")+"/"+d["version"]+"/uym-scholar-setup.exe"'
-          old=$(aws --endpoint-url "$R2_ENDPOINT" s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix latest.json --query 'KeyCount' --output text)
-          if [ "$old" != "0" ]; then
-            aws --endpoint-url "$R2_ENDPOINT" s3 cp "s3://$R2_BUCKET/latest.json" old-latest.json --only-show-errors
-            python -c 'import json,sys;v=lambda p:tuple(map(int,json.load(open(p,encoding="utf-8-sig"))["version"].split(".")));assert v("release-output/latest.json")>v("old-latest.json"),"Refusing non-increasing version"'
-          fi
+          test "$UPDATE_BASE_URL" = "https://updates.scholar.ytucore.com"
+          test -n "$R2_ENDPOINT" && test -n "$AWS_ACCESS_KEY_ID" && test -n "$AWS_SECRET_ACCESS_KEY"
+          echo 'Configuration validated'
+          version=$(python -c 'import json,re; v=json.load(open("release-output/latest.json",encoding="utf-8-sig"))["version"]; assert re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+",v); print(v)')
+          export RELEASE_VERSION="$version"
+          python - <<'PY'
+          import json,os
+          d=json.load(open('release-output/latest.json',encoding='utf-8-sig'))
+          assert d['version']==os.environ['RELEASE_VERSION']
+          for k in ('windows-x86_64','windows-x86_64-nsis'):
+              assert d['platforms'][k]['url']==os.environ['UPDATE_BASE_URL']+'/'+d['version']+'/uym-scholar-setup.exe'
+          PY
           sha=$(tr -d '\r\n' < release-output/installer.sha256)
           printf '%s  %s\n' "$sha" release-output/uym-scholar-setup.exe | sha256sum -c -
-          aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/uym-scholar-setup.exe "$target" --content-type application/octet-stream --cache-control 'public,max-age=31536000,immutable' --only-show-errors
-          aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/uym-scholar-setup.exe.sig "$target.sig" --only-show-errors
-          # Confirm public distribution can serve the immutable artifact before exposing latest.
-          curl --fail --silent --show-error --proto "=https" --connect-timeout 15 --max-time 180 "$UPDATE_BASE_URL/$version/uym-scholar-setup.exe" -o public-installer.exe
+          aws --endpoint-url "$R2_ENDPOINT" s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix latest.json --output json > latest-list.json
+          old=$(python -c 'import json; print(int(any(x["Key"]=="latest.json" for x in json.load(open("latest-list.json")).get("Contents",[]))))')
+          if [ "$old" = 1 ]; then
+            aws --endpoint-url "$R2_ENDPOINT" s3 cp "s3://$R2_BUCKET/latest.json" old-latest.json --only-show-errors
+            python - <<'PY'
+          import json
+          old=json.load(open('old-latest.json',encoding='utf-8-sig'))
+          new=json.load(open('release-output/latest.json',encoding='utf-8-sig'))
+          v=lambda d:tuple(map(int,d['version'].split('.')))
+          assert v(new)>v(old) or new==old, 'Existing manifest is newer or has conflicting release identity'
+          PY
+          fi
+          echo 'Version monotonicity validated'
+          aws --endpoint-url "$R2_ENDPOINT" s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "$version/" --output json > prefix.json
+          python - <<'PY'
+          import json,os
+          keys={x['Key'] for x in json.load(open('prefix.json')).get('Contents',[])}
+          v=os.environ['RELEASE_VERSION']
+          assert keys <= {v+'/uym-scholar-setup.exe',v+'/uym-scholar-setup.exe.sig'}, 'Unexpected existing release objects'
+          print('Existing version object count:',len(keys))
+          PY
+          for file in uym-scholar-setup.exe uym-scholar-setup.exe.sig; do
+            key="$version/$file"
+            exists=$(python -c 'import json,sys; print(int(any(x["Key"]==sys.argv[1] for x in json.load(open("prefix.json")).get("Contents",[]))))' "$key")
+            if [ "$exists" = 0 ]; then
+              aws --endpoint-url "$R2_ENDPOINT" s3api put-object --bucket "$R2_BUCKET" --key "$key" --body "release-output/$file" --if-none-match '*' --content-type application/octet-stream --cache-control 'public,max-age=31536000,immutable' >/dev/null
+            fi
+            aws --endpoint-url "$R2_ENDPOINT" s3 cp "s3://$R2_BUCKET/$key" "remote-$file" --only-show-errors
+            cmp "release-output/$file" "remote-$file"
+          done
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 15 --max-time 180 "$UPDATE_BASE_URL/$version/uym-scholar-setup.exe" -o public-installer.exe
           printf '%s  %s\n' "$sha" public-installer.exe | sha256sum -c -
+          echo 'Public immutable installer verified'
           aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/latest.json "s3://$R2_BUCKET/latest.json" --content-type application/json --cache-control 'no-cache,max-age=0,must-revalidate' --only-show-errors
-          curl --fail --silent --show-error --proto "=https" --connect-timeout 15 --max-time 30 -H "Cache-Control: no-cache" "$UPDATE_BASE_URL/latest.json" -o public-latest.json
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 15 --max-time 30 -H 'Cache-Control: no-cache' "$UPDATE_BASE_URL/latest.json" -o public-latest.json
           cmp release-output/latest.json public-latest.json
+          echo "PASS: public $version manifest and installer verified"
