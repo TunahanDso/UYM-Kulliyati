@@ -18,16 +18,28 @@ jobs:
     defaults:
       run:
         working-directory: scholar/desktop
-    env:
-      SCHOLAR_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SCHOLAR_SUPABASE_PUBLISHABLE_KEY || secrets.SCHOLAR_SUPABASE_PUBLISHABLE_KEY || vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Verify staging public configuration
         working-directory: .
         shell: pwsh
+        env:
+          SCHOLAR_PUBLIC_CANDIDATE: ${{ vars.SCHOLAR_SUPABASE_PUBLISHABLE_KEY || secrets.SCHOLAR_SUPABASE_PUBLISHABLE_KEY || vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $key = ([string]$env:SCHOLAR_SUPABASE_PUBLISHABLE_KEY).Trim()
-          if ($key -notmatch '^sb_publishable_[A-Za-z0-9_-]+
+          $key = ([string]$env:SCHOLAR_PUBLIC_CANDIDATE).Trim()
+          if ($key -notmatch '^sb_publishable_[A-Za-z0-9_-]+$') {
+            throw 'Missing or invalid staging publishable key. Check repository Actions variables or secrets. Never use a service-role key.'
+          }
+          Write-Output "::add-mask::$key"
+          try {
+            $response = Invoke-WebRequest -Uri 'https://mdknugxofamcvjbxyhcy.supabase.co/auth/v1/settings' -Headers @{apikey=$key} -TimeoutSec 20 -ErrorAction Stop
+            if ([int]$response.StatusCode -ne 200) { throw 'Unexpected status' }
+          } catch {
+            throw 'Staging Auth settings preflight failed. Verify the publishable key belongs to the staging project and check connectivity.'
+          }
+          "SCHOLAR_SUPABASE_PUBLISHABLE_KEY=$key" >> $env:GITHUB_ENV
+          Write-Host 'PASS: Staging public key accepted by Auth endpoint.'
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -69,41 +81,5 @@ jobs:
           path: |
             scholar/desktop/src-tauri/target/release/uym-scholar.exe
             scholar/desktop/src-tauri/target/release/build-manifest.json
-          if-no-files-found: error
-          retention-days: 14
-) {
-            throw 'Missing or invalid staging publishable key. Check repository Actions variables or secrets. Never use a service-role key.'
-          }
-          Write-Output "::add-mask::$key"
-          try {
-            $response = Invoke-WebRequest -Uri 'https://mdknugxofamcvjbxyhcy.supabase.co/auth/v1/settings' -Headers @{apikey=$key} -TimeoutSec 20 -ErrorAction Stop
-            if ([int]$response.StatusCode -ne 200) { throw 'Unexpected status' }
-          } catch {
-            throw 'Staging Auth settings preflight failed. Verify the publishable key belongs to the staging project and check connectivity.'
-          }
-          "SCHOLAR_SUPABASE_PUBLISHABLE_KEY=$key" >> $env:GITHUB_ENV
-          Write-Host 'PASS: Staging public key accepted by Auth endpoint.'
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Prepare dependencies and icons
-        run: |
-          npm install --no-audit --no-fund
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/icons.py
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm run build
-      - name: Rust tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml
-      - name: Build internal Windows executable
-        run: npm run tauri build -- --no-bundle
-      - uses: actions/upload-artifact@v4
-        with:
-          name: uym-scholar-windows-x64-internal
-          path: scholar/desktop/src-tauri/target/release/uym-scholar.exe
           if-no-files-found: error
           retention-days: 14
