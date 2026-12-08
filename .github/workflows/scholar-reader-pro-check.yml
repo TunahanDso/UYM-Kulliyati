@@ -1,0 +1,33 @@
+name: Scholar Reader Pro candidate checks
+on:
+  push:
+    branches: ['work/scholar-reader-pro']
+    paths:
+      - 'scholar/desktop/**'
+      - '.github/workflows/scholar-reader-pro-check.yml'
+permissions:
+  contents: read
+concurrency:
+  group: scholar-reader-pro-check
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: scholar/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Type check and bundle application
+        run: npm run build
+      - name: Scientific and advanced numerical regression tests
+        run: |
+          npx tsc src/calculator.ts src/advancedCalc.ts --target ES2022 --module ES2022 --outDir calc-test --skipLibCheck
+          cp src/calculator.test.mjs src/advancedCalc.test.mjs calc-test/
+          node calc-test/calculator.test.mjs
+          node calc-test/advancedCalc.test.mjs
