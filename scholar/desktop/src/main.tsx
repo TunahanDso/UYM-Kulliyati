@@ -45,7 +45,7 @@ function App(){
     try{setData(await invoke<Library>("save_profile",{username,displayName}));setNotice("Profil kaydedildi.")}
     catch(e){if(message(e).startsWith("Oturum sona erdi"))expire();else setError(message(e))}finally{setBusy(false)}
   }
-  async function refresh(){if(busy)return;setBusy(true);setError("");try{setData(await invoke<Library>("refresh_library"))}catch(e){setError(message(e))}finally{setBusy(false)}}
+  async function refresh(){if(busy)return;setBusy(true);setError("");try{setData(await invoke<Library>("refresh_library"))}catch(e){if(message(e).startsWith("Oturum sona erdi"))expire();else setError(message(e))}finally{setBusy(false)}}
   async function logout(){if(busy)return;setBusy(true);try{await invoke("logout")}catch(e){setError(message(e))}finally{setData(null);setReading(null);setSelected(null);setQuery("");setNotice("");setMode("login");setBusy(false)}}
   const themeButton=<button className="icon-button" aria-label={theme==="dark"?"Açık tema":"Koyu tema"} title={theme==="dark"?"Açık tema":"Koyu tema"} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</button>;
   if(!data)return <div className="auth-layout">
