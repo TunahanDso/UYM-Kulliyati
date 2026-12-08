@@ -3,8 +3,9 @@ import {invoke} from "@tauri-apps/api/core";
 import {getDocument,GlobalWorkerOptions,type PDFDocumentProxy,type RenderTask} from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import {ArrowLeft,ChevronLeft,ChevronRight,Minus,Plus,BookOpen,ListTree,Search,Bookmark,BookmarkPlus,PanelLeftClose,Maximize,NotebookPen,MapPin,Focus,Timer} from "lucide-react";
+import {FocusTimer,type PlannerModel} from "./Planner";
 GlobalWorkerOptions.workerSrc=workerUrl;
-type Props={book:{book_id:string;title:string};close:()=>void;onExpired:()=>void};
+type Props={book:{book_id:string;title:string};close:()=>void;onExpired:()=>void;timer:PlannerModel};
 type OutlineNode=NonNullable<Awaited<ReturnType<PDFDocumentProxy["getOutline"]>>>[number];
 type OutlineEntry={title:string;depth:number;dest:OutlineNode["dest"]};
 type SearchHit={page:number;excerpt:string};
@@ -22,13 +23,14 @@ function flattenOutline(nodes:OutlineNode[],depth=0,out:OutlineEntry[]=[]):Outli
 }
 function normalizeText(s:string){return s.normalize("NFKC").toLocaleLowerCase("tr").replace(/\s+/g," ").trim();}
 const errorText=(e:unknown)=>typeof e==="string"?e:"PDF görüntülenemedi. Yeniden açmayı deneyin.";
-export default function Reader({book,close,onExpired}:Props){
+export default function Reader({book,close,onExpired,timer}:Props){
   const [doc,setDoc]=useState<PDFDocumentProxy|null>(null);
   const [page,setPage]=useState(1),[draft,setDraft]=useState("1"),[zoom,setZoom]=useState(1);
   const [error,setError]=useState(""),[loading,setLoading]=useState(true),[rendering,setRendering]=useState(false);
   const [panel,setPanel]=useState<Panel>("outline"),[outline,setOutline]=useState<OutlineEntry[]>([]);
   const [outlineBusy,setOutlineBusy]=useState(false),[outlineError,setOutlineError]=useState("");
   const [search,setSearch]=useState(""),[hits,setHits]=useState<SearchHit[]>([]),[scanned,setScanned]=useState(0),[searching,setSearching]=useState(false),[searchError,setSearchError]=useState("");
+  const [showTimer,setShowTimer]=useState(false);
   const [sideWidth,setSideWidth]=useState(280),[focus,setFocus]=useState(false),[pinMode,setPinMode]=useState(false),[anchors,setAnchors]=useState<Record<number,Anchor>>({});
   const [bookmarks,setBookmarks]=useState<number[]>([]),[notes,setNotes]=useState<Note[]>([]);
   const [release,setRelease]=useState(""),[studyReady,setStudyReady]=useState(false),[studyError,setStudyError]=useState("");
@@ -196,7 +198,7 @@ export default function Reader({book,close,onExpired}:Props){
   return <section className="reader">
     <header className="reader-toolbar"><button className="icon-button" onClick={()=>void closeReader()} disabled={closing||saving} title="Kütüphaneye dön" aria-label="Kütüphaneye dön"><ArrowLeft/></button><div className="reader-title"><strong>{book.title}</strong><small>{book.book_id} · Çevrimiçi okuma</small></div><span className="spacer"/><button className="icon-button" disabled={!doc||page<=1} onClick={()=>changePage(page-1)} aria-label="Önceki sayfa"><ChevronLeft/></button>
       <form className="reader-page" onSubmit={e=>{e.preventDefault();changePage(Number(draft));setDraft(String(Math.max(1,Math.min(doc?.numPages??1,Number(draft)||1))))}}><input aria-label="Sayfa numarası" inputMode="numeric" value={draft} disabled={!doc} onChange={e=>setDraft(e.target.value.replace(/\D/g,"").slice(0,6))}/><span>/ {doc?.numPages??"—"}</span></form>
-      <button className="icon-button" disabled={!doc||page>=doc.numPages} onClick={()=>changePage(page+1)} aria-label="Sonraki sayfa"><ChevronRight/></button><span className="toolbar-separator"/><button className="icon-button" disabled={!doc||(!fit&&zoom<=.5)} onClick={()=>{setFit(false);setZoom(z=>Math.max(.5,z-.25))}} aria-label="Uzaklaştır"><Minus/></button><span className="zoom-label">{fit?"Sığdır":Math.round(zoom*100)+"%"}</span><button className="icon-button" disabled={!doc||(!fit&&zoom>=2.5)} onClick={()=>{setFit(false);setZoom(z=>Math.min(2.5,z+.25))}} aria-label="Yakınlaştır"><Plus/></button><button className="icon-button" aria-label="Genişliğe sığdır" title="Genişliğe sığdır" aria-pressed={fit} disabled={!doc} onClick={()=>setFit(v=>!v)}><Maximize size={18}/></button><button className="icon-button" aria-label="Odak modu" title="Odak modu" aria-pressed={focus} onClick={()=>setFocus(v=>!v)}><Focus size={18}/></button><button className="icon-button" aria-label="Sayfaya not işareti koy" title="Sayfaya not işareti koy" aria-pressed={pinMode} disabled={!studyReady||saving||closing} onClick={()=>{setPinMode(v=>!v);setFocus(false);setPanel("notes")}}><MapPin size={18}/></button></header>
+      <button className="icon-button" disabled={!doc||page>=doc.numPages} onClick={()=>changePage(page+1)} aria-label="Sonraki sayfa"><ChevronRight/></button><span className="toolbar-separator"/><button className="icon-button" disabled={!doc||(!fit&&zoom<=.5)} onClick={()=>{setFit(false);setZoom(z=>Math.max(.5,z-.25))}} aria-label="Uzaklaştır"><Minus/></button><span className="zoom-label">{fit?"Sığdır":Math.round(zoom*100)+"%"}</span><button className="icon-button" disabled={!doc||(!fit&&zoom>=2.5)} onClick={()=>{setFit(false);setZoom(z=>Math.min(2.5,z+.25))}} aria-label="Yakınlaştır"><Plus/></button><button className="icon-button" aria-label="Genişliğe sığdır" title="Genişliğe sığdır" aria-pressed={fit} disabled={!doc} onClick={()=>setFit(v=>!v)}><Maximize size={18}/></button><button className="icon-button" aria-label="Odak modu" title="Odak modu" aria-pressed={focus} onClick={()=>setFocus(v=>!v)}><Focus size={18}/></button><button className="icon-button" aria-label="Sayfaya not işareti koy" title="Sayfaya not işareti koy" aria-pressed={pinMode} disabled={!studyReady||saving||closing} onClick={()=>{setPinMode(v=>!v);setFocus(false);setPanel("notes")}}><MapPin size={18}/></button><button className="icon-button" title="Odak zamanlayıcısı" aria-label="Odak zamanlayıcısı" aria-pressed={showTimer} onClick={()=>setShowTimer(v=>!v)}><Timer size={18}/></button>{showTimer&&<FocusTimer compact model={timer}/>}<div className="reader-progress" role="progressbar" aria-label="Okuma ilerlemesi" aria-valuemin={0} aria-valuemax={doc?.numPages??1} aria-valuenow={doc?page:0}><i style={{width:doc?page/doc.numPages*100+"%":"0%"}}/></div></header>
     <div className="reader-workspace" style={{gridTemplateColumns:focus?"minmax(0,1fr)":panel?`${sideWidth}px 5px minmax(0,1fr)`:"44px minmax(0,1fr)"}}>
     {!focus&&<aside className="reader-side">
       <nav aria-label="Okuyucu araçları" className={"reader-tools"+(panel?"":" vertical")}>
