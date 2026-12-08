@@ -58,3 +58,16 @@ The five Rust tests cover credential validation, book ID validation, institution
 - [Artifact 16208075712](https://github.com/TunahanDso/UYM-Kulliyati/actions/runs/48139633329/artifacts/16208075712): 5624766 ZIP bytes, archive SHA-256 6c621a248d835bd5941384e8c3c83a4ae9bd48623f04b2e34aea4b4418c79d39. Archive digest is not the EXE checksum; use the included build-manifest.json for executable SHA-256.
 - Owner reported the earlier compile-only build opened and displayed the registration screen, but registration was blocked by missing configuration. New build resolves the configuration preflight; live desktop registration, OTP, profile, reading and workspace tests remain open.
 - No production distribution, no persistent credential storage, no main merge.
+
+
+## Owner-reported desktop acceptance — Build #49, 2026-12-08
+
+Owner explicitly reported PASS for the following on the online-configured Windows candidate (run 48139633329):
+- EXE launches.
+- Student signup succeeds.
+- Verification email arrives.
+- OTP verification succeeds.
+- Student profile saves.
+- UYM-003 appears in the library.
+
+Evidence is owner confirmation, not an independently captured GUI trace. D04 and the save portion of D06 are accepted; full D01, profile persistence after logout, duplicate username, password recovery, and entitlement/reader/workspace acceptance remain open. No personal identifiers or credentials recorded. Next: dedicated staging test account, bounded test entitlement, reader and persistent study acceptance, then revoke the test entitlement.
