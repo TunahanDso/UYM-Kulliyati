@@ -22,3 +22,5 @@ Kısım I kararları: [ADR-001](adr-001-hybrid.md), [ADR-002](adr-002-command-li
 Kısım II: EMB-001/007 için ch05 boot politika modeli; EMB-005 için ch06 Slot A, RAM, stack ve ELF statik yerleşim deneyi. Gerçek reset, flash sektörleri ve fiziksel inhibit açık.
 
 Ch07: register erişim ve yan etki sözleşmesi (C/Rust host). Ch08: 1 MHz örnek zaman tabanı, mutlak faz ve missed release modeli; EMB-004/006 gerçek clock ve fiziksel ölçüm bekliyor.
+
+Ch09: EMB-004/006 için ADC edinim ve etkin örnekleme zamanı, PWM preload/update, enkoder snapshot ve komut kimliği sözleşmesi. İdeal 20 kHz örneğinde 37 µs örnek–update süresi; 5 mm vida ve 4096 sayım/devir varsayımında 491520 sayım/s. Hedef kart, gerçek sinyal ve fiziksel kabul bekliyor.
