@@ -1,4 +1,4 @@
-import {calculate} from "./calculator";
+import {calculate} from "./calculator.js";
 export type Matrix=number[][];
 const finite=(n:number)=>{if(!Number.isFinite(n))throw Error("Sayısal taşma veya tanımsız sonuç.");return n};
 export function matrix(text:string):Matrix{
