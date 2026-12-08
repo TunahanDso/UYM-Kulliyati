@@ -3,30 +3,37 @@ use reqwest::{Client, Method, Response};
 use sha2::{Digest, Sha256};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use tauri::State;
+use tauri::{State, Manager};
+mod workspace;
 use tokio::sync::Mutex;
 use std::time::{Duration, Instant};
 
 const AUTH: &str = "https://mdknugxofamcvjbxyhcy.supabase.co";
 const API: &str = "https://uym-scholar-api-staging.oyuncunun61.workers.dev";
-struct Session { access: String, refresh: String, email: String, renew_at: Instant }
+struct Session { access: String, refresh: String, email: String, account: String, renew_at: Instant }
 struct App { http: Client, key: String, session: Mutex<Option<Session>> }
 #[derive(Deserialize)]
-struct Login { access_token: String, refresh_token: String, expires_in: u64 }
+struct Login { access_token: String, refresh_token: String, expires_in: u64, user: AuthUser }
+#[derive(Deserialize)]
+struct AuthUser { id: String }
 impl Session {
     fn from_login(token: Login, email: String) -> Result<Self,String> {
-        if token.access_token.is_empty() || token.refresh_token.is_empty() || token.expires_in == 0 || token.expires_in > 86400 {
+        if token.access_token.is_empty() || token.refresh_token.is_empty() || token.expires_in == 0 || token.expires_in > 86400 || !valid_account(&token.user.id) {
             return Err("Geçersiz oturum yanıtı.".into());
         }
-        Ok(Self { access: token.access_token, refresh: token.refresh_token, email,
+        Ok(Self { access: token.access_token, refresh: token.refresh_token, email, account: token.user.id,
             renew_at: Instant::now()+Duration::from_secs(token.expires_in.saturating_sub(60)) })
     }
+}
+fn valid_account(s:&str)->bool {
+    s.len()==36 && s.bytes().enumerate().all(|(i,b)|if [8,13,18,23].contains(&i){b==b'-'}else{b.is_ascii_hexdigit()})
 }
 const EXPIRED: &str = "Oturum sona erdi. Yeniden giriş yapın.";
 async fn renew(app:&App, slot:&mut Option<Session>) -> Result<(),String> {
     let s=slot.as_ref().ok_or(EXPIRED)?;
     if Instant::now()<s.renew_at {return Ok(());}
     let email=s.email.clone();
+    let account=s.account.clone();
     let r=app.http.post(format!("{AUTH}/auth/v1/token?grant_type=refresh_token"))
         .header("apikey",&app.key).json(&json!({"refresh_token":&s.refresh})).send().await
         .map_err(|_|"Bağlantı kesildi. Yeniden deneyin.".to_string())?;
@@ -35,6 +42,7 @@ async fn renew(app:&App, slot:&mut Option<Session>) -> Result<(),String> {
         return Err(EXPIRED.into());
     }
     let login:Login=body(status(r)?).await?;
+    if login.user.id!=account { *slot=None; return Err(EXPIRED.into()); }
     *slot=Some(Session::from_login(login,email)?);
     Ok(())
 }
@@ -209,7 +217,42 @@ async fn read_book(app:State<'_,App>, book_id:String)->Result<tauri::ipc::Respon
         format!("{:x}",Sha256::digest(&bytes))!=release.sha256 {
         return Err("Kitap bütünlük denetimi başarısız.".into());
     }
-    Ok(tauri::ipc::Response::new(bytes))
+    let mut payload=Vec::with_capacity(64+bytes.len());
+    payload.extend_from_slice(release.sha256.as_bytes());
+    payload.extend_from_slice(&bytes);
+    Ok(tauri::ipc::Response::new(payload))
+}
+fn valid_release(r:&str)->bool {r.len()==64&&r.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
+fn workspace_db(handle:&tauri::AppHandle)->Result<rusqlite::Connection,String>{
+    let root=handle.path().app_local_data_dir().map_err(|_|"Yerel veri konumu bulunamadı.".to_string())?;
+    std::fs::create_dir_all(&root).map_err(|_|"Yerel veri dizini oluşturulamadı.".to_string())?;
+    workspace::open(&root.join("study-v1.sqlite3")).map_err(|_|"Çalışma veritabanı açılamadı.".to_string())
+}
+#[tauri::command]
+async fn load_study(handle:tauri::AppHandle,app:State<'_,App>,book_id:String,release:String)->Result<workspace::Study,String>{
+    if !valid_book(&book_id)||!valid_release(&release){return Err("Geçersiz çalışma kimliği.".into());}
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    workspace::load(&db,&s.account,&book_id,&release).map_err(|_|"Çalışma alanı okunamadı.".into())
+}
+#[tauri::command]
+async fn save_study(handle:tauri::AppHandle,app:State<'_,App>,book_id:String,release:String,page:u32,kind:String,enabled:Option<bool>,text:Option<String>)->Result<workspace::Study,String>{
+    if !valid_book(&book_id)||!valid_release(&release)||!(1..=100000).contains(&page){return Err("Geçersiz çalışma kaydı.".into());}
+    let mut guard=app.session.lock().await;
+    // Keep local study edits available during transient network failure until session expiry.
+    let s=guard.as_mut().ok_or(EXPIRED)?;
+    if Instant::now()>=s.renew_at {renew(&app,&mut guard).await?;}
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    match kind.as_str(){
+      "position"=>workspace::position(&db,&s.account,&book_id,&release,page),
+      "bookmark"=>workspace::bookmark(&db,&s.account,&book_id,&release,page,enabled.ok_or("Yer imi durumu eksik.")?),
+      "note"=>{let text=text.ok_or("Not metni eksik.")?;if text.chars().count()>4000{return Err("Not en fazla 4000 karakter olabilir.".into());}workspace::note(&db,&s.account,&book_id,&release,page,&text)},
+      _=>return Err("Bilinmeyen çalışma işlemi.".into())
+    }.map_err(|_|"Çalışma kaydı yazılamadı.".to_string())?;
+    workspace::load(&db,&s.account,&book_id,&release).map_err(|_|"Çalışma alanı okunamadı.".into())
 }
 #[tauri::command]
 async fn logout(app:State<'_,App>)->Result<(),String>{
@@ -224,7 +267,7 @@ fn main(){
     let http=Client::builder().timeout(Duration::from_secs(20)).redirect(reqwest::redirect::Policy::none()).build().expect("HTTP client");
     let key=option_env!("SCHOLAR_SUPABASE_PUBLISHABLE_KEY").unwrap_or("").to_owned();
     tauri::Builder::default().manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,logout])
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]
@@ -232,9 +275,9 @@ mod tests{
     use super::*;
     #[test]fn book_validation(){for b in ["UYM-001","UYM-050"]{assert!(valid_book(b));}for b in ["UYM-000","UYM-051","../x","UYM-1","UYM-001?x"]{assert!(!valid_book(b));}}
     #[test]fn session_expiry(){
-        let s=Session::from_login(Login{access_token:"a".into(),refresh_token:"b".into(),expires_in:3600},"a@std.yildiz.edu.tr".into()).unwrap();
+        let s=Session::from_login(Login{access_token:"a".into(),refresh_token:"b".into(),expires_in:3600,user:AuthUser{id:"00000000-0000-0000-0000-000000000001".into()}},"a@std.yildiz.edu.tr".into()).unwrap();
         assert!(s.renew_at>Instant::now()+Duration::from_secs(3500));
-        let s=Session::from_login(Login{access_token:"a".into(),refresh_token:"b".into(),expires_in:10},"a@std.yildiz.edu.tr".into()).unwrap();
+        let s=Session::from_login(Login{access_token:"a".into(),refresh_token:"b".into(),expires_in:10,user:AuthUser{id:"00000000-0000-0000-0000-000000000001".into()}},"a@std.yildiz.edu.tr".into()).unwrap();
         assert!(s.renew_at<=Instant::now());
     }
     #[test]fn credential_validation(){
