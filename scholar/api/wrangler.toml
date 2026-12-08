@@ -1,0 +1,10 @@
+name = "uym-scholar-api-staging"
+main = "src/index.mjs"
+compatibility_date = "2026-12-08"
+workers_dev = true
+preview_urls = false
+[[r2_buckets]]
+binding = "BOOKS"
+bucket_name = "uym-scholar-books-staging"
+# Configure SUPABASE_PUBLISHABLE_KEY as a Worker variable.
+# This API must never contain a Supabase service-role / secret key.
