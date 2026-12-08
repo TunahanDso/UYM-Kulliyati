@@ -2,7 +2,7 @@ name: Scholar signed update release
 on:
   push:
     tags: ['scholar-v*']
-    branches: ['work/scholar-update-021']
+    branches: ['work/scholar-update-022']
 permissions:
   contents: read
 concurrency:
@@ -36,8 +36,8 @@ jobs:
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid app version.' }
           if ($env:GITHUB_REF_TYPE -eq 'tag') {
             if ($env:GITHUB_REF_NAME -ne "scholar-v$version") { throw 'Tag must match app version.' }
-          } elseif ($env:GITHUB_REF -ne 'refs/heads/work/scholar-update-021' -or $version -ne '0.2.1') {
-            throw 'Only 0.2.1 update candidate may build on this branch.'
+          } elseif ($env:GITHUB_REF -ne 'refs/heads/work/scholar-update-022' -or $version -ne '0.2.2') {
+            throw 'Only 0.2.2 update candidate may build on this branch.'
           }
           if ((Get-Content package.json -Raw | ConvertFrom-Json).version -ne $version) { throw 'Package version mismatch.' }
           $key = $env:PUBLIC_KEY
@@ -58,6 +58,11 @@ jobs:
       - name: Prepare and test
         run: |
           npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx tsc src/calculator.ts --target ES2022 --module ES2022 --outDir calc-test --skipLibCheck
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item src/calculator.test.mjs calc-test/calculator.test.mjs
+          node calc-test/calculator.test.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/icons.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -86,7 +91,7 @@ jobs:
           Copy-Item $sig.FullName release-output/uym-scholar-setup.exe.sig
           $url = "$env:UPDATE_BASE_URL/$env:RELEASE_VERSION/uym-scholar-setup.exe"
           $platform = @{url=$url;signature=$signature}
-          $manifest = @{version=$env:RELEASE_VERSION;pub_date=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ');notes="UYM Scholar $env:RELEASE_VERSION — Okuyucu klavye kisayollari, yakinlastirma ve guncelleme hata yonetimi.";platforms=@{'windows-x86_64'=$platform;'windows-x86_64-nsis'=$platform}}
+          $manifest = @{version=$env:RELEASE_VERSION;pub_date=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ');notes="UYM Scholar $env:RELEASE_VERSION — 50 cilt bolum plani, okuma arayuzu ve bilimsel hesap makinesi.";platforms=@{'windows-x86_64'=$platform;'windows-x86_64-nsis'=$platform}}
           $manifest | ConvertTo-Json -Depth 8 | Set-Content release-output/latest.json -Encoding utf8
           (Get-FileHash release-output/uym-scholar-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content release-output/installer.sha256
       - uses: actions/upload-artifact@v4
