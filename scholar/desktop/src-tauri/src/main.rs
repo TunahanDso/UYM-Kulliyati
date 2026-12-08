@@ -280,6 +280,41 @@ async fn change_plan(handle:tauri::AppHandle,app:State<'_,App>,kind:String,id:Op
     workspace::plans(&db,&s.account).map_err(|_|"Takvim okunamadı.".into())
 }
 #[tauri::command]
+async fn load_notebook(handle:tauri::AppHandle,app:State<'_,App>)->Result<Vec<workspace::Notebook>,String>{
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    workspace::notebooks(&db,&s.account).map_err(|_|"Not defteri okunamadı.".into())
+}
+#[tauri::command]
+async fn load_page_notes(handle:tauri::AppHandle,app:State<'_,App>)->Result<Vec<workspace::PageNote>,String>{
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    workspace::page_notes(&db,&s.account).map_err(|_|"Sayfa notları okunamadı.".into())
+}
+#[tauri::command]
+async fn save_notebook(handle:tauri::AppHandle,app:State<'_,App>,id:Option<i64>,title:String,body:String,formula:String)->Result<i64,String>{
+    let title=title.trim();
+    if title.is_empty()||title.chars().count()>160||body.chars().count()>24000||formula.chars().count()>2000||id.is_some_and(|n|n<=0){return Err("Geçersiz not defteri kaydı.".into());}
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"Sistem saati geçersiz.")?.as_millis() as i64;
+    workspace::notebook_save(&db,&s.account,id,title,&body,&formula,now).map_err(|_|"Not kaydedilemedi; kayıt sınırını kontrol et.".into())
+}
+#[tauri::command]
+async fn delete_notebook(handle:tauri::AppHandle,app:State<'_,App>,id:i64)->Result<(),String>{
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let db=workspace_db(&handle)?;
+    workspace::notebook_delete(&db,&s.account,id).map_err(|_|"Not silinemedi.".into())
+}
+#[tauri::command]
 async fn logout(app:State<'_,App>)->Result<(),String>{
     let mut guard=app.session.lock().await;
     if let Some(s)=guard.take(){
@@ -292,7 +327,7 @@ fn main(){
     let http=Client::builder().timeout(Duration::from_secs(20)).redirect(reqwest::redirect::Policy::none()).build().expect("HTTP client");
     let key=option_env!("SCHOLAR_SUPABASE_PUBLISHABLE_KEY").unwrap_or("").to_owned();
     tauri::Builder::default().manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,logout])
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]
