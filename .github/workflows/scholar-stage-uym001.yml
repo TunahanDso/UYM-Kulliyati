@@ -1,0 +1,51 @@
+name: Scholar stage verified UYM-001 candidate
+on:
+  push:
+    branches: ['work/uym-books-001-002-20261208-233333']
+    paths: ['.github/workflows/scholar-stage-uym001.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8a8a5190b1e93393d26dd72858c10499b9bc857b
+          path: trusted
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: UYM-001-publication-candidate
+          run-id: 48156705991
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify exact accepted build bytes
+        run: |
+          set -euo pipefail
+          test "$(stat -c %s candidate/UYM-001.pdf)" = 3205852
+          printf '%s  %s\n' 'b7627ca4d7d322b52401e9e6fd8f7e9f79d962dd1b6a78e3a6c8408e63ee3644' candidate/UYM-001.pdf | sha256sum -c -
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
+          python -m pip install -r trusted/scholar/publishing/requirements.txt
+          test "$(qpdf --show-npages candidate/UYM-001.pdf)" = 367
+      - name: Stage only — no publication activation
+        env:
+          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
+          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
+        run: |
+          python trusted/scholar/publishing/publish.py --book UYM-001 --version 1.0.0 --title "Modern Mekatronik Sistem Mimarisi" --pdf candidate/UYM-001.pdf --source-commit 143cbec2ca12eaaaad10b7cb3ceb821eeafa5ecd --stage-only --receipt receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UYM-001-staging-receipt
+          path: receipt.json
+          if-no-files-found: error
+          retention-days: 14
