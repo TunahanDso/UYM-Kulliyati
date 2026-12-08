@@ -16,8 +16,23 @@ struct Login { access_token: String }
 struct Book { book_id: String, title: String }
 #[derive(Deserialize)]
 struct Catalog { books: Vec<Book> }
+#[derive(Serialize, Deserialize, Clone)]
+struct Profile { username: String, display_name: String }
 #[derive(Serialize)]
-struct Library { email: String, books: Vec<Book>, member: bool }
+struct Library { email: String, books: Vec<Book>, member: bool, profile: Option<Profile> }
+fn password_valid(p: &str) -> bool {
+    p.chars().count() >= 12 && p.len() <= 128 && p.chars().any(|c| c.is_ascii_uppercase())
+    && p.chars().any(|c| c.is_ascii_lowercase()) && p.chars().any(|c| c.is_ascii_digit())
+}
+fn otp_valid(code: &str) -> bool { code.len()==6 && code.bytes().all(|b| b.is_ascii_digit()) }
+fn configured(app: &App) -> Result<(),String> {
+    if app.key.starts_with("sb_publishable_") { Ok(()) } else { Err("Staging yapılandırması eksik.".into()) }
+}
+async fn profile(app: &App, s: &Session) -> Result<Option<Profile>,String> {
+    let mut rows:Vec<Profile>=body(send(app.http.get(format!("{AUTH}/rest/v1/scholar_profiles?select=username,display_name&limit=1"))
+        .header("apikey",&app.key).bearer_auth(&s.access)).await?).await?;
+    Ok(rows.pop())
+}
 fn student(email: &str) -> bool {
     let (local, domain) = match email.split_once('@') { Some(v)=>v,None=>return false };
     !local.is_empty() && !local.chars().any(char::is_whitespace) && domain.eq_ignore_ascii_case("std.yildiz.edu.tr")
@@ -42,7 +57,8 @@ async fn library(app: &App, s: &Session)->Result<Library,String>{
     let catalog: Catalog=body(send(app.http.get(format!("{API}/v1/books")).bearer_auth(&s.access)).await?).await?;
     let member:bool=body(send(app.http.post(format!("{AUTH}/rest/v1/rpc/scholar_has_library_access"))
         .header("apikey",&app.key).bearer_auth(&s.access).json(&json!({}))).await?).await?;
-    Ok(Library {email:s.email.clone(),books:catalog.books,member})
+    let profile=profile(app,s).await?;
+    Ok(Library {email:s.email.clone(),books:catalog.books,member,profile})
 }
 #[tauri::command]
 async fn login(app:State<'_,App>, email:String, password:String)->Result<Library,String>{
@@ -58,6 +74,72 @@ async fn login(app:State<'_,App>, email:String, password:String)->Result<Library
     let result=library(&app,&s).await?;
     *guard=Some(s);
     Ok(result)
+}
+#[tauri::command]
+async fn signup(app:State<'_,App>, email:String, password:String)->Result<(),String>{
+    configured(&app)?;
+    let email=email.trim().to_lowercase();
+    if !student(&email)||!password_valid(&password){return Err("Geçerli öğrenci e-postası ve en az 12 karakterli güçlü şifre gerekli.".into());}
+    send(app.http.post(format!("{AUTH}/auth/v1/signup")).header("apikey",&app.key)
+        .json(&json!({"email":email,"password":password}))).await?;
+    Ok(())
+}
+#[tauri::command]
+async fn confirm_signup(app:State<'_,App>, email:String, code:String)->Result<Library,String>{
+    configured(&app)?;
+    let email=email.trim().to_lowercase();
+    if !student(&email)||!otp_valid(&code){return Err("Altı haneli doğrulama kodunu girin.".into());}
+    let mut guard=app.session.lock().await;
+    *guard=None;
+    let token:Login=body(send(app.http.post(format!("{AUTH}/auth/v1/verify")).header("apikey",&app.key)
+        .json(&json!({"email":email,"token":code,"type":"email"}))).await?).await?;
+    let s=Session{access:token.access_token,email};
+    let result=library(&app,&s).await?;
+    *guard=Some(s);
+    Ok(result)
+}
+#[tauri::command]
+async fn request_recovery(app:State<'_,App>, email:String)->Result<(),String>{
+    configured(&app)?;
+    let email=email.trim().to_lowercase();
+    if !student(&email){return Err("YTÜ öğrenci e-postası gerekli.".into());}
+    send(app.http.post(format!("{AUTH}/auth/v1/recover")).header("apikey",&app.key)
+        .json(&json!({"email":email}))).await?;
+    Ok(())
+}
+#[tauri::command]
+async fn complete_recovery(app:State<'_,App>, email:String, code:String, password:String)->Result<(),String>{
+    configured(&app)?;
+    let email=email.trim().to_lowercase();
+    if !student(&email)||!otp_valid(&code)||!password_valid(&password){return Err("Kod ve güçlü yeni şifre gerekli.".into());}
+    let mut guard=app.session.lock().await;
+    *guard=None;
+    let recovery:Login=body(send(app.http.post(format!("{AUTH}/auth/v1/verify")).header("apikey",&app.key)
+        .json(&json!({"email":email,"token":code,"type":"recovery"}))).await?).await?;
+    let result=send(app.http.put(format!("{AUTH}/auth/v1/user")).header("apikey",&app.key)
+        .bearer_auth(&recovery.access_token).json(&json!({"password":password}))).await;
+    let _=app.http.post(format!("{AUTH}/auth/v1/logout?scope=local")).header("apikey",&app.key)
+        .bearer_auth(&recovery.access_token).send().await;
+    result.map(|_|())
+}
+#[tauri::command]
+async fn save_profile(app:State<'_,App>, username:String, display_name:String)->Result<Library,String>{
+    let username=username.trim().to_lowercase();
+    let display_name=display_name.trim();
+    if !(3..=32).contains(&username.len()) || !username.bytes().all(|b| b.is_ascii_lowercase()||b.is_ascii_digit()||b==b'_') ||
+        !(1..=100).contains(&display_name.chars().count()){
+        return Err("Kullanıcı adı 3–32 küçük harf, rakam veya alt çizgi; görünen ad 1–100 karakter olmalı.".into());
+    }
+    let guard=app.session.lock().await;
+    let s=guard.as_ref().ok_or("Önce giriş yapın.")?;
+    let existing=profile(&app,s).await?;
+    let request=if existing.is_some() {app.http.patch(format!("{AUTH}/rest/v1/scholar_profiles"))} else {app.http.post(format!("{AUTH}/rest/v1/scholar_profiles"))};
+    let r=request.header("apikey",&app.key).bearer_auth(&s.access)
+        .header("Prefer","return=minimal").json(&json!({"username":username,"display_name":display_name}))
+        .send().await.map_err(|_|"Sunucuya bağlanılamadı.".to_string())?;
+    if r.status().as_u16()==409 {return Err("Bu kullanıcı adı kullanılıyor.".into());}
+    status(r)?;
+    library(&app,s).await
 }
 #[tauri::command]
 async fn refresh_library(app:State<'_,App>)->Result<Library,String>{
@@ -78,12 +160,19 @@ fn main(){
     let http=Client::builder().timeout(Duration::from_secs(20)).redirect(reqwest::redirect::Policy::none()).build().expect("HTTP client");
     let key=option_env!("SCHOLAR_SUPABASE_PUBLISHABLE_KEY").unwrap_or("").to_owned();
     tauri::Builder::default().manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,refresh_library,logout])
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]fn credential_validation(){
+        assert!(password_valid("ScholarTest123"));
+        assert!(!password_valid("short1A"));
+        assert!(!password_valid("longlowercase123"));
+        assert!(otp_valid("012345"));
+        assert!(!otp_valid("12345x"));
+    }
     #[test]fn institution_domain(){
         assert!(student("a@STD.YILDIZ.EDU.TR"));
         for e in ["a@example.com","a@std.yildiz.edu.tr.evil","a@x@std.yildiz.edu.tr","@std.yildiz.edu.tr","a b@std.yildiz.edu.tr"]{assert!(!student(e));}
