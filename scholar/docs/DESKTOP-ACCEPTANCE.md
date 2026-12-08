@@ -32,3 +32,20 @@ Scope: G2 desktop, first G3 reader and G4 local workspace. G1 staging service ac
 For each test record PASS/FAIL/BLOCKED, candidate commit, Windows version/scaling, and actual result. Screenshots must exclude email addresses, OTPs, passwords, bearer tokens and key values. Failed or skipped tests stay open. Test PDF is processed in memory, not explicitly written to disk; local study DB contains unencrypted notes. Not a DRM solution. Already-loaded PDF bytes cannot be revoked retroactively. Use non-sensitive notes. Do not enable production payments or persistent authentication from this build.
 
 Remaining release gates: dependency locks, signed installer/update, credential store, local-data protection and export/delete, larger-book range reader, accessibility, security review and production isolation.
+
+## First compiled candidate — 2026-12-08
+
+| Evidence | Result |
+|---|---|
+| Candidate commit | `83664b1f86a6968598f56a51c5976dbf81751dc2` |
+| Windows Actions run | [48134823136](https://github.com/TunahanDso/UYM-Kulliyati/actions/runs/48134823136) |
+| Frontend compilation | PASS |
+| Rust tests | PASS: 5 passed, 0 failed |
+| Release executable | PASS: uym-scholar.exe |
+| Artifact | [16202443082](https://github.com/TunahanDso/UYM-Kulliyati/actions/runs/48134823136/artifacts/16202443082) |
+| ZIP bytes | 5624268 |
+| ZIP SHA-256 (GitHub artifact digest, not EXE hash) | `889b822aaad67c0523ea7ce72c46d9f05646b4eb5c591aa81ddeebc2e59684f2` |
+| Staging publishable key at build time | EMPTY in job logs; compile-only candidate |
+| Windows launch / live account / reader / study acceptance | NOT RUN |
+
+The five Rust tests cover credential validation, book ID validation, institution domain, session expiry and workspace persistence/isolation in an in-memory SQLite test. They do not establish actual GUI functionality or disk persistence across app restarts. The release is unsigned and is not for distribution to students. Configure the repository public variable and start a fresh workflow run for online acceptance.
