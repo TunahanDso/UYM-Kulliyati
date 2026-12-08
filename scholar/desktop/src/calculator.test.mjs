@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {calculate,engineering} from "./calculator.js";
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,`${a} != ${b}`);
+for(const [expr,value] of [["2+3*4",14],["(2+3)*4",20],["2^3^2",512],["-2^2",-4],["2^-2",0.25],["5!",120],["1e-3*1000",1],["sqrt(16)+log(100)",6],["10%3",1],["sin(30)",0.5],["cos(60)",0.5],["asin(0.5)",30]])near(calculate(expr,true),value);
+near(calculate("sin(pi/2)",false),1);near(calculate("ans+1",false,4),5);
+for(const expr of ["1/0","sqrt(-1)","tan(90)","171!","2(3)","constructor(1)","sin(1","1,2","0/0","1e999","alert(1)"])assert.throws(()=>calculate(expr,true),expr);
+assert.equal(engineering(12345),"12.345 × 10^3");
+assert.equal(engineering(0),"0");
+assert.ok(!engineering(Number.MIN_VALUE).includes("Infinity"));
+console.log("Scientific calculator contract passed.");
