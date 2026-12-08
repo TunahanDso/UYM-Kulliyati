@@ -49,3 +49,12 @@ Remaining release gates: dependency locks, signed installer/update, credential s
 | Windows launch / live account / reader / study acceptance | NOT RUN |
 
 The five Rust tests cover credential validation, book ID validation, institution domain, session expiry and workspace persistence/isolation in an in-memory SQLite test. They do not establish actual GUI functionality or disk persistence across app restarts. The release is unsigned and is not for distribution to students. Configure the repository public variable and start a fresh workflow run for online acceptance.
+
+
+## Online-configured internal candidate — 2026-12-08
+
+- Source: 0c85825e85c7b16fb73083dba990e03df4b9843f
+- [Windows run 48139633329](https://github.com/TunahanDso/UYM-Kulliyati/actions/runs/48139633329): SUCCESS. Staging Auth key preflight, frontend build, Rust tests, release executable, build manifest and artifact upload all successful.
+- [Artifact 16208075712](https://github.com/TunahanDso/UYM-Kulliyati/actions/runs/48139633329/artifacts/16208075712): 5624766 ZIP bytes, archive SHA-256 6c621a248d835bd5941384e8c3c83a4ae9bd48623f04b2e34aea4b4418c79d39. Archive digest is not the EXE checksum; use the included build-manifest.json for executable SHA-256.
+- Owner reported the earlier compile-only build opened and displayed the registration screen, but registration was blocked by missing configuration. New build resolves the configuration preflight; live desktop registration, OTP, profile, reading and workspace tests remain open.
+- No production distribution, no persistent credential storage, no main merge.
