@@ -84,3 +84,15 @@ figures:
     chapter: 8
     source: chapters/ch08/03-periyodik-yurutme.tex
     status: draft
+  - id: fig:ch09-pwm-duty
+    chapter: 9
+    source: chapters/ch09/02-dac-pwm-ve-uygulama.tex
+    status: draft
+  - id: fig:ch09-preload
+    chapter: 9
+    source: chapters/ch09/02-dac-pwm-ve-uygulama.tex
+    status: draft
+  - id: fig:ch09-quadrature
+    chapter: 9
+    source: chapters/ch09/03-enkoder-ve-olcum-zamani.tex
+    status: draft
