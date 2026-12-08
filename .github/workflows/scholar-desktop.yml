@@ -64,7 +64,7 @@ jobs:
           $file = Get-Item 'src-tauri/target/release/uym-scholar.exe'
           $manifest = [ordered]@{
             schema_version = 1
-            version = '0.1.0'
+            version = (Get-Content 'src-tauri/tauri.conf.json' -Raw | ConvertFrom-Json).version
             environment = 'staging'
             source_commit = $env:GITHUB_SHA
             run_id = $env:GITHUB_RUN_ID
