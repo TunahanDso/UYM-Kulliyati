@@ -2,15 +2,16 @@ import {useEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {getDocument,GlobalWorkerOptions,type PDFDocumentProxy,type RenderTask} from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import {ArrowLeft,ChevronLeft,ChevronRight,Minus,Plus,BookOpen,ListTree,Search,Bookmark,BookmarkPlus,PanelLeftClose,Maximize,NotebookPen,MapPin,Focus,Timer,Trash2} from "lucide-react";
+import {ArrowLeft,ChevronLeft,ChevronRight,Minus,Plus,BookOpen,ListTree,Search,Bookmark,BookmarkPlus,PanelLeftClose,Maximize,NotebookPen,MapPin,Focus,Timer,Trash2,Images,Save} from "lucide-react";
 import {FocusTimer,type PlannerModel} from "./Planner";
 import {MarkupLayer,MarkupTools,type Mark,type Tool} from "./Markup";
+import ReaderThumbnails from "./ReaderThumbnails";
 GlobalWorkerOptions.workerSrc=workerUrl;
 type Props={book:{book_id:string;title:string};close:()=>void;onExpired:()=>void;timer:PlannerModel};
 type OutlineNode=NonNullable<Awaited<ReturnType<PDFDocumentProxy["getOutline"]>>>[number];
 type OutlineEntry={title:string;depth:number;dest:OutlineNode["dest"]};
 type SearchHit={page:number;excerpt:string};
-type Panel="outline"|"search"|"bookmarks"|"notes"|null;
+type Panel="outline"|"search"|"bookmarks"|"notes"|"thumbnails"|null;
 type Anchor={x:number;y:number};
 type Note={page:number;text:string;x:number|null;y:number|null};
 type Study={page:number;bookmarks:number[];notes:Note[]};
@@ -81,6 +82,30 @@ export default function Reader({book,close,onExpired,timer}:Props){
     setClosing(true);
     try{if(studyReady&&doc)await enqueue(page,"position");else await queue.current;close()}
     catch(e){studyFailure(e);setClosing(false)}
+  }
+  async function saveAllAndClose(){
+    if(!studyReady||saving||closing||markupBusy)return;
+    setClosing(true);setStudyError("");setMarkupError("");
+    try{
+      const pages=new Set([...Object.keys(drafts),...Object.keys(anchors)].map(Number));
+      for(const p of pages){
+        const text=drafts[p]??notes.find(n=>n.page===p)?.text??"";
+        // A note pin without text cannot be persisted; require the user to add text or explicitly discard it.
+        if(anchors[p]&&!text.trim())throw "Konum işareti olan "+p+". sayfaya not metni ekle veya işareti iptal et.";
+        const result=await enqueue(p,"note",undefined,text,anchors[p]);
+        if(aliveRef.current){setNotes(result.notes);setDrafts(old=>{const n={...old};delete n[p];return n});setAnchors(old=>{const n={...old};delete n[p];return n})}
+      }
+      for(const [key,m] of Object.entries(markup)){
+        if(sameMarks(m.present,m.saved))continue;
+        const p=Number(key),snapshot=m.present;
+        const pending=queue.current.then(()=>invoke<void>("save_markup",{bookId:book.book_id,release,page:p,marks:snapshot}));
+        queue.current=pending.then(()=>{},()=>{});
+        await pending;
+        if(aliveRef.current)setMarkup(old=>old[p]?{...old,[p]:{...old[p],saved:snapshot}}:old);
+      }
+      await enqueue(page,"position");
+      if(aliveRef.current)close();
+    }catch(e){if(aliveRef.current){studyFailure(e);setClosing(false)}}
   }
   async function saveNote(){
     if(!studyReady||saving||closing)return;
@@ -232,8 +257,10 @@ export default function Reader({book,close,onExpired,timer}:Props){
     function key(e:KeyboardEvent){if(e.key==="Control")setCtrlHeld(true);if(!doc)return;
       if(e.key==="Escape"){setTool("read");setPinMode(false);return;}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="f"){e.preventDefault();setFocus(false);setPanel("search");requestAnimationFrame(()=>searchInput.current?.focus());return;}
-      if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLButtonElement)return;
+      if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLButtonElement||e.target instanceof HTMLSelectElement||(e.target instanceof HTMLElement&&e.target.isContentEditable))return;
       if((e.ctrlKey||e.metaKey)&&!e.altKey){
+        if(e.key.toLowerCase()==="z"&&!closing){e.preventDefault();history(e.shiftKey);return;}
+        if(e.key.toLowerCase()==="y"&&!closing){e.preventDefault();history(true);return;}
         if(e.key==="+"||e.key==="="||e.key==="-"){e.preventDefault();setFit(false);setZoom(Math.max(.5,Math.min(2.5,zoomActual.current+(e.key==="-"?-.25:.25))));return;}
         if(e.key==="0"){e.preventDefault();setFit(false);setZoom(1);return;}
       }
@@ -243,7 +270,7 @@ export default function Reader({book,close,onExpired,timer}:Props){
       if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();setPage(p=>Math.min(doc.numPages,p+1));}
       if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();setPage(p=>Math.max(1,p-1));}}
     const up=(e:KeyboardEvent)=>{if(e.key==="Control")setCtrlHeld(false)};const blur=()=>{setCtrlHeld(false);setPanning(false);pan.current=null;};window.addEventListener("keydown",key);window.addEventListener("keyup",up);window.addEventListener("blur",blur);return()=>{window.removeEventListener("keydown",key);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur)};
-  },[doc]);
+  },[doc,page,closing]);
   return <section className="reader">
     <header className="reader-toolbar"><button className="icon-button" onClick={()=>void closeReader()} disabled={closing||saving||markupBusy} title="Kütüphaneye dön" aria-label="Kütüphaneye dön"><ArrowLeft/></button><div className="reader-title"><strong>{book.title}</strong><small>{book.book_id} · Çevrimiçi okuma</small></div><span className="spacer"/><button className="icon-button" disabled={!doc||page<=1} onClick={()=>changePage(page-1)} aria-label="Önceki sayfa"><ChevronLeft/></button>
       <form className="reader-page" onSubmit={e=>{e.preventDefault();changePage(Number(draft));setDraft(String(Math.max(1,Math.min(doc?.numPages??1,Number(draft)||1))))}}><input aria-label="Sayfa numarası" inputMode="numeric" value={draft} disabled={!doc} onChange={e=>setDraft(e.target.value.replace(/\D/g,"").slice(0,6))}/><span>/ {doc?.numPages??"—"}</span></form>
@@ -253,6 +280,7 @@ export default function Reader({book,close,onExpired,timer}:Props){
     {!focus&&<aside className="reader-side">
       <nav aria-label="Okuyucu araçları" className={"reader-tools"+(panel?"":" vertical")}>
         <button className="icon-button" aria-label="İçindekiler" title="İçindekiler" aria-pressed={panel==="outline"} onClick={()=>setPanel(p=>p==="outline"?null:"outline")}><ListTree size={18}/></button>
+        <button className="icon-button" aria-label="Sayfa önizlemeleri" title="Sayfa önizlemeleri" aria-pressed={panel==="thumbnails"} onClick={()=>setPanel(p=>p==="thumbnails"?null:"thumbnails")}><Images size={18}/></button>
         <button className="icon-button" aria-label="Kitapta ara" title="Kitapta ara (Ctrl+F)" aria-pressed={panel==="search"} onClick={()=>{setPanel("search");requestAnimationFrame(()=>searchInput.current?.focus())}}><Search size={18}/></button>
         <button className="icon-button" aria-label="Yer imleri" title="Yer imleri" aria-pressed={panel==="bookmarks"} onClick={()=>setPanel(p=>p==="bookmarks"?null:"bookmarks")}><Bookmark size={18}/></button>
         <button className="icon-button" aria-label="Notlar" title="Notlar" aria-pressed={panel==="notes"} onClick={()=>setPanel(p=>p==="notes"?null:"notes")}><NotebookPen size={18}/></button>
@@ -260,9 +288,10 @@ export default function Reader({book,close,onExpired,timer}:Props){
       </nav>
       {panel&&<div className="reader-panel" key={panel}>
       {panel==="outline"&&<><h3 style={{fontSize:14}}>İçindekiler</h3>{outlineBusy&&<p className="small">Bölümler okunuyor…</p>}{outlineError&&<div role="alert" className="error">{outlineError}</div>}{doc&&!outlineBusy&&!outline.length&&<p className="small">Bu PDF'de gömülü içindekiler bulunamadı.</p>}{outline.map((item,i)=><button className="nav" key={i} disabled={!item.dest} onClick={()=>void goToOutline(item)} style={{whiteSpace:"normal",overflowWrap:"anywhere",fontSize:12,paddingLeft:8+Math.min(item.depth,6)*12}}>{item.title}</button>)}</>}
+      {panel==="thumbnails"&&doc&&<ReaderThumbnails doc={doc} page={page} bookmarks={bookmarks} notes={notes.map(n=>n.page)} go={changePage}/>}
       {panel==="search"&&<><h3 style={{fontSize:14}}>Kitapta ara</h3><form onSubmit={runSearch} style={{display:"grid",gap:6}}><input ref={searchInput} aria-label="Aranacak metin" placeholder="Kelime veya ifade" value={search} maxLength={120} onChange={e=>{stopSearch();setSearch(e.target.value);setHits([]);setScanned(0);setSearchError("")}} style={{width:"100%",minWidth:0,padding:9,border:"1px solid var(--line)",borderRadius:6,background:"var(--bg)",color:"var(--text)"}}/><button className="primary" disabled={!doc||searching} type="submit">Ara</button></form>{searching&&<button className="secondary" onClick={stopSearch}>Aramayı durdur</button>}{doc&&scanned>0&&<p className="small" role="status">{scanned}/{doc.numPages} sayfa · {hits.length} eşleşen sayfa</p>}{searchError&&<p className="small" role="status">{searchError}</p>}{doc&&!searching&&scanned===doc.numPages&&!hits.length&&<p className="small">Eşleşme bulunamadı.</p>}{hits.map(h=><button className="nav" key={h.page} onClick={()=>changePage(h.page)} style={{display:"grid",whiteSpace:"normal",gap:4,textAlign:"left",fontSize:12,overflowWrap:"anywhere"}}><strong>Sayfa {h.page}</strong><span className="muted">{h.excerpt}</span></button>)}</>}
       {panel==="bookmarks"&&<><h3 style={{fontSize:14}}>Yer imleri</h3><p className="small">Bu hesap ve kitap sürümü için cihazda saklanır.</p><button className="primary" disabled={!doc||!studyReady||saving||closing} onClick={()=>void toggleBookmark()}><BookmarkPlus size={16}/>{bookmarks.includes(page)?"Bu sayfayı kaldır":"Bu sayfayı işaretle"}</button>{bookmarks.map(n=><button key={n} className="nav" onClick={()=>changePage(n)}><Bookmark size={16}/> Sayfa {n}</button>)}</>}
-      {panel==="notes"&&<><h3 style={{fontSize:14}}>Kişisel notlar</h3><p className="small">Sayfa {page} · Bu cihazda saklanır.</p><button className="compact-button" disabled={!studyReady||saving||closing} onClick={()=>{setTool("read");setPinMode(v=>!v)}}><MapPin size={15}/>{pinMode?"Konum seçimini iptal et":pin?"İşareti taşı":"Sayfaya işaret koy"}</button>{pinMode&&<p className="small">PDF üzerinde istediğin noktaya tıkla, ardından notu kaydet.</p>}<textarea aria-label="Sayfa notu" value={noteText} maxLength={4000} disabled={!doc||!studyReady||saving||closing} onChange={e=>setDrafts(old=>({...old,[page]:e.target.value}))} style={{width:"100%",minHeight:130,resize:"vertical",padding:10,border:"1px solid var(--line)",borderRadius:8,background:"var(--bg)",color:"var(--text)",font:"inherit",fontSize:13}}/><button className="primary" disabled={!studyReady||saving||closing} onClick={()=>void saveNote()}>{saving?"Kaydediliyor…":"Notu kaydet"}</button><button className="compact-button" disabled={!studyReady||saving||closing||(!savedNote&&!noteText)} onClick={()=>void deleteNote(page)}><Trash2 size={15}/>Notu sil</button><h3>Kitaptaki notlar ({notes.length})</h3>{notes.length===0&&<p className="small">Henüz kayıtlı not yok.</p>}{[...notes].sort((a,b)=>a.page-b.page).map(n=><div className={"reader-note-row"+(n.page===page?" selected":"")} key={n.page}><button className="nav" onClick={()=>changePage(n.page)}><strong>Sayfa {n.page}</strong><span className="muted">{n.text.slice(0,120)}</span></button><button className="icon-button" disabled={saving||closing} title={"Sayfa "+n.page+" notunu sil"} aria-label={"Sayfa "+n.page+" notunu sil"} onClick={()=>void deleteNote(n.page)}><Trash2 size={15}/></button></div>)}</>}
+      {panel==="notes"&&<><h3 style={{fontSize:14}}>Kişisel notlar</h3><p className="small">Sayfa {page} · Bu cihazda saklanır.</p><button className="compact-button" disabled={!studyReady||saving||closing} onClick={()=>{setTool("read");setPinMode(v=>!v)}}><MapPin size={15}/>{pinMode?"Konum seçimini iptal et":pin?"İşareti taşı":"Sayfaya işaret koy"}</button>{pinMode&&<p className="small">PDF üzerinde istediğin noktaya tıkla, ardından notu kaydet.</p>}{anchors[page]&&<button className="compact-button" disabled={closing||saving} onClick={()=>setAnchors(old=>{const next={...old};delete next[page];return next})}>Yeni konum işaretini iptal et</button>}<textarea aria-label="Sayfa notu" value={noteText} maxLength={4000} disabled={!doc||!studyReady||saving||closing} onChange={e=>setDrafts(old=>({...old,[page]:e.target.value}))} style={{width:"100%",minHeight:130,resize:"vertical",padding:10,border:"1px solid var(--line)",borderRadius:8,background:"var(--bg)",color:"var(--text)",font:"inherit",fontSize:13}}/><button className="primary" disabled={!studyReady||saving||closing} onClick={()=>void saveNote()}>{saving?"Kaydediliyor…":"Notu kaydet"}</button><button className="compact-button" disabled={!studyReady||saving||closing||(!savedNote&&!noteText)} onClick={()=>void deleteNote(page)}><Trash2 size={15}/>Notu sil</button><h3>Kitaptaki notlar ({notes.length})</h3>{notes.length===0&&<p className="small">Henüz kayıtlı not yok.</p>}{[...notes].sort((a,b)=>a.page-b.page).map(n=><div className={"reader-note-row"+(n.page===page?" selected":"")} key={n.page}><button className="nav" onClick={()=>changePage(n.page)}><strong>Sayfa {n.page}</strong><span className="muted">{n.text.slice(0,120)}</span></button><button className="icon-button" disabled={saving||closing} title={"Sayfa "+n.page+" notunu sil"} aria-label={"Sayfa "+n.page+" notunu sil"} onClick={()=>void deleteNote(n.page)}><Trash2 size={15}/></button></div>)}</>}
       {studyError&&<div className="error" role="alert">{studyError}</div>}
       </div>}
     </aside>}{!focus&&panel&&<div role="separator" aria-label="Yan panel genişliği" aria-orientation="vertical" aria-valuemin={220} aria-valuemax={460} aria-valuenow={sideWidth} tabIndex={0} className="reader-resizer" onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();setSideWidth(w=>Math.max(220,Math.min(460,w+(e.key==="ArrowRight"?20:-20))))}}} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))setSideWidth(Math.max(220,Math.min(460,e.clientX)))}}/>}
@@ -270,7 +299,7 @@ export default function Reader({book,close,onExpired,timer}:Props){
       onPointerDownCapture={e=>{if(!e.ctrlKey||e.button!==0||!(e.target instanceof Element)||!e.target.closest(".page-frame"))return;e.preventDefault();e.stopPropagation();const el=e.currentTarget;pan.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:el.scrollLeft,top:el.scrollTop};panClick.current=true;el.setPointerCapture(e.pointerId);setPanning(true)}}
       onPointerMove={e=>{const p=pan.current;if(!p||p.id!==e.pointerId)return;e.preventDefault();e.currentTarget.scrollLeft=p.left+p.x-e.clientX;e.currentTarget.scrollTop=p.top+p.y-e.clientY;}}
       onPointerUp={e=>{if(pan.current?.id===e.pointerId){pan.current=null;setPanning(false);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);window.setTimeout(()=>{panClick.current=false},0)}}}
-      onPointerCancel={()=>{pan.current=null;panClick.current=false;setPanning(false)}} onLostPointerCapture={()=>{pan.current=null;setPanning(false)}} onClickCapture={e=>{if(panClick.current||e.ctrlKey){e.stopPropagation();e.preventDefault();panClick.current=false}}}>{confirmClose&&<div className="notice" role="alert">Kaydedilmemiş notların veya çizimlerin var. Kaydet veya <button className="secondary" onClick={()=>void closeReader(true)} disabled={closing||saving}>Kaydetmeden dön</button><button className="secondary" onClick={()=>setConfirmClose(false)}>Okumaya devam et</button></div>}{!studyReady&&doc&&studyError&&<div className="error" role="alert">Çalışma alanı kullanılamıyor: {studyError}</div>}{studyReady&&studyError&&<div className="error" role="alert">{studyError} <button className="secondary" onClick={()=>void closeReader(true)}>Kaydetmeden dön</button></div>}
+      onPointerCancel={()=>{pan.current=null;panClick.current=false;setPanning(false)}} onLostPointerCapture={()=>{pan.current=null;setPanning(false)}} onClickCapture={e=>{if(panClick.current||e.ctrlKey){e.stopPropagation();e.preventDefault();panClick.current=false}}}>{confirmClose&&<div className="notice" role="alert">Kaydedilmemiş notların veya çizimlerin var. <button className="primary" onClick={()=>void saveAllAndClose()} disabled={!studyReady||closing||saving||markupBusy}><Save size={16}/>{closing?"Kaydediliyor…":"Tümünü kaydet ve dön"}</button><button className="secondary" onClick={()=>void closeReader(true)} disabled={closing||saving}>Kaydetmeden dön</button><button className="secondary" disabled={closing} onClick={()=>setConfirmClose(false)}>Okumaya devam et</button></div>}{!studyReady&&doc&&studyError&&<div className="error" role="alert">Çalışma alanı kullanılamıyor: {studyError}</div>}{studyReady&&studyError&&<div className="error" role="alert">{studyError} <button className="secondary" onClick={()=>void closeReader(true)}>Kaydetmeden dön</button></div>}
       {markupError&&<div className="error" role="alert">{markupError} {markState&&<button className="compact-button" onClick={()=>{setMarkupError("");void saveMarks(page)}}>Tekrar kaydet</button>}</div>}{loading&&<div className="empty"><BookOpen size={34}/><h3>Kitap doğrulanıyor…</h3><p>Güvenli bağlantı üzerinden hazırlanıyor.</p></div>}
       {error&&<div role="alert" className="error">{error}</div>}
       {doc&&<div className={"page-frame"+(pinMode?" pin-mode":"")} onClick={e=>{if(!pinMode||rendering||saving||closing)return;const rect=e.currentTarget.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;setAnchors(old=>({...old,[page]:{x:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))}}));setPinMode(false);setFocus(false);setPanel("notes")}}><canvas ref={canvasRef} aria-label={`PDF sayfa ${page}`} className="pdf-page"/>{markState&&!rendering&&<MarkupLayer key={page} marks={markState.present} tool={tool} color={inkColor} width={inkWidth} label={inkLabel} disabled={!studyReady||closing||pinMode} change={updateMarks}/>}{pin&&!rendering&&<button className="page-note-pin" style={{left:pin.x*100+"%",top:pin.y*100+"%"}} title="Sayfa notunu aç" aria-label="Sayfa notunu aç" onClick={e=>{e.stopPropagation();setFocus(false);setPanel("notes")}}><NotebookPen size={15}/></button>}</div>}
