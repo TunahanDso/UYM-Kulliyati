@@ -2,6 +2,7 @@ name: Scholar signed update release
 on:
   push:
     tags: ['scholar-v*']
+    branches: ['work/scholar-signed-bootstrap']
 permissions:
   contents: read
 concurrency:
@@ -32,7 +33,116 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          if ($env:GITHUB_REF_NAME -ne "scholar-v$version" -or $version -notmatch '^\d+\.\d+\.\d+$') { throw 'Tag must match app version.' }
+          if ($version -notmatch '^\d+\.\d+\.\d+
+          if ((Get-Content package.json -Raw | ConvertFrom-Json).version -ne $version) { throw 'Package version mismatch.' }
+          $key = $env:PUBLIC_KEY
+          $base = $env:BASE_URL.TrimEnd('/')
+          if ([string]::IsNullOrWhiteSpace($key) -or $base -notmatch '^https://[^/?#]+(?:/[^?#]*)?$') { throw 'Public verification key and HTTPS update base URL required.' }
+          $authKey = ([string]$env:SCHOLAR_SUPABASE_PUBLISHABLE_KEY).Trim()
+          if ($authKey -notmatch '^sb_publishable_[A-Za-z0-9_-]+$') { throw 'Staging Auth key missing.' }
+          Write-Output "::add-mask::$authKey"
+          try { $null = Invoke-WebRequest -Uri 'https://mdknugxofamcvjbxyhcy.supabase.co/auth/v1/settings' -Headers @{apikey=$authKey} -TimeoutSec 20 -ErrorAction Stop } catch { throw 'Staging Auth preflight failed.' }
+          "SCHOLAR_SUPABASE_PUBLISHABLE_KEY=$authKey" >> $env:GITHUB_ENV
+          $config = @{
+            bundle = @{active=$true; targets=@('nsis');createUpdaterArtifacts=$true;windows=@{nsis=@{installMode='currentUser'}}}
+            plugins = @{updater=@{pubkey=$key.Trim();endpoints=@("$base/latest.json");requireSignedVersion=$true;windows=@{installMode='passive'}}}
+          }
+          $config | ConvertTo-Json -Depth 10 | Set-Content src-tauri/tauri.release.json -Encoding utf8
+          "RELEASE_VERSION=$version" >> $env:GITHUB_ENV
+          "UPDATE_BASE_URL=$base" >> $env:GITHUB_ENV
+      - name: Prepare and test
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/icons.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build version-bound signed installer
+        env:
+          SCHOLAR_UPDATER_ENABLED: '1'
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) { throw 'Updater private signing key missing.' }
+          npm run tauri build -- --config src-tauri/tauri.release.json --bundles nsis
+      - name: Prepare static update manifest and installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem src-tauri/target/release/bundle/nsis -Filter '*.exe')
+          if ($files.Count -ne 1) { throw 'Expected one NSIS installer.' }
+          $installer = $files[0]
+          $sig = Get-Item ($installer.FullName+'.sig')
+          $signature = (Get-Content $sig.FullName -Raw).Trim()
+          if (-not $signature) { throw 'Missing updater signature.' }
+          New-Item -ItemType Directory -Path release-output -Force | Out-Null
+          Copy-Item $installer.FullName release-output/uym-scholar-setup.exe
+          Copy-Item $sig.FullName release-output/uym-scholar-setup.exe.sig
+          $url = "$env:UPDATE_BASE_URL/$env:RELEASE_VERSION/uym-scholar-setup.exe"
+          $platform = @{url=$url;signature=$signature}
+          $manifest = @{version=$env:RELEASE_VERSION;pub_date=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ');notes="UYM Scholar $env:RELEASE_VERSION";platforms=@{'windows-x86_64'=$platform;'windows-x86_64-nsis'=$platform}}
+          $manifest | ConvertTo-Json -Depth 8 | Set-Content release-output/latest.json -Encoding utf8
+          (Get-FileHash release-output/uym-scholar-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content release-output/installer.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scholar-signed-release
+          path: scholar/desktop/release-output/
+          if-no-files-found: error
+          retention-days: 30
+  publish:
+    needs: sign
+    if: ${{ github.ref_type == 'tag' && vars.SCHOLAR_UPDATE_AUTO_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    environment: scholar-update-publication
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: scholar-signed-release
+          path: release-output
+      - name: Publish immutable installer then latest pointer
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_UPDATE_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_UPDATE_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ vars.SCHOLAR_UPDATE_R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.SCHOLAR_UPDATE_R2_BUCKET }}
+          UPDATE_BASE_URL: ${{ vars.SCHOLAR_UPDATE_BASE_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$R2_BUCKET"
+          test -n "$R2_ENDPOINT"
+          test -n "$AWS_ACCESS_KEY_ID"
+          test -n "$AWS_SECRET_ACCESS_KEY"
+          # A dedicated distribution bucket only; never reuse the private book bucket.
+          test "$R2_BUCKET" = "uym-scholar-updates"
+          version=$(python -c 'import json;print(json.load(open("release-output/latest.json",encoding="utf-8-sig"))["version"])')
+          target="s3://$R2_BUCKET/$version/uym-scholar-setup.exe"
+          # Fail closed: list permission or network errors abort instead of permitting overwrite.
+          existing=$(aws --endpoint-url "$R2_ENDPOINT" s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "$version/" --query 'KeyCount' --output text)
+          test "$existing" = "0"
+          python -c 'import json,os;d=json.load(open("release-output/latest.json",encoding="utf-8-sig"));assert d["platforms"]["windows-x86_64"]["url"]==os.environ["UPDATE_BASE_URL"].rstrip("/")+"/"+d["version"]+"/uym-scholar-setup.exe"'
+          old=$(aws --endpoint-url "$R2_ENDPOINT" s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix latest.json --query 'KeyCount' --output text)
+          if [ "$old" != "0" ]; then
+            aws --endpoint-url "$R2_ENDPOINT" s3 cp "s3://$R2_BUCKET/latest.json" old-latest.json --only-show-errors
+            python -c 'import json,sys;v=lambda p:tuple(map(int,json.load(open(p,encoding="utf-8-sig"))["version"].split(".")));assert v("release-output/latest.json")>v("old-latest.json"),"Refusing non-increasing version"'
+          fi
+          sha=$(tr -d '\r\n' < release-output/installer.sha256)
+          printf '%s  %s\n' "$sha" release-output/uym-scholar-setup.exe | sha256sum -c -
+          aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/uym-scholar-setup.exe "$target" --content-type application/octet-stream --cache-control 'public,max-age=31536000,immutable' --only-show-errors
+          aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/uym-scholar-setup.exe.sig "$target.sig" --only-show-errors
+          # Confirm public distribution can serve the immutable artifact before exposing latest.
+          curl --fail --silent --show-error --proto "=https" --connect-timeout 15 --max-time 180 "$UPDATE_BASE_URL/$version/uym-scholar-setup.exe" -o public-installer.exe
+          printf '%s  %s\n' "$sha" public-installer.exe | sha256sum -c -
+          aws --endpoint-url "$R2_ENDPOINT" s3 cp release-output/latest.json "s3://$R2_BUCKET/latest.json" --content-type application/json --cache-control 'no-cache,max-age=0,must-revalidate' --only-show-errors
+          curl --fail --silent --show-error --proto "=https" --connect-timeout 15 --max-time 30 -H "Cache-Control: no-cache" "$UPDATE_BASE_URL/latest.json" -o public-latest.json
+          cmp release-output/latest.json public-latest.json
+) { throw 'Invalid app version.' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -ne "scholar-v$version") { throw 'Tag must match app version.' }
+          } elseif ($env:GITHUB_REF -ne 'refs/heads/work/scholar-signed-bootstrap' -or $version -ne '0.2.0') {
+            throw 'Only the initial 0.2.0 bootstrap candidate may build on this branch.'
+          }
           if ((Get-Content package.json -Raw | ConvertFrom-Json).version -ne $version) { throw 'Package version mismatch.' }
           $key = $env:PUBLIC_KEY
           $base = $env:BASE_URL.TrimEnd('/')
