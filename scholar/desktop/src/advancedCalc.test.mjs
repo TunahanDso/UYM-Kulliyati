@@ -12,7 +12,7 @@ assert.throws(()=>inverse(matrix("1 2;2 4")));assert.throws(()=>matrix("1 2;3"))
 assert.deepEqual(complex({re:1,im:2},{re:3,im:4},"mul"),{re:-5,im:10});
 const z=complex({re:1,im:2},{re:3,im:4},"div");near(z.re,.44);near(z.im,.08);
 assert.throws(()=>complex({re:1,im:1},{re:0,im:0},"div"));
-assert.deepEqual(quadratic(1,-3,2).map(z=>z.re).sort(),[1,2]);near(Math.abs(quadratic(1,0,1)[0].im),1);near(quadratic(0,2,-4)[0].re,2);
+const roots=quadratic(1,-3,2).map(z=>z.re).sort((a,b)=>a-b);near(roots[0],1);near(roots[1],2);roots.forEach(r=>near(r*r-3*r+2,0));near(Math.abs(quadratic(1,0,1)[0].im),1);near(quadratic(0,2,-4)[0].re,2);
 assert.throws(()=>quadratic(0,0,1));near(convert("Uzunluk","in","mm",1),25.4);near(convert("Açısal hız","rpm","rad/s",60),2*Math.PI);near(convert("Sıcaklık","°F","°C",32),0);near(convert("Sıcaklık","°C","K",0),273.15);assert.throws(()=>convert("Sıcaklık","K","°C",-1));
 const pts=sample("x^2",-2,2,false);assert.equal(pts.length,241);near(pts[0].y,4);near(pts[120].y,0);assert.equal(sample("1/x",-1,1,false)[120].y,null);assert.throws(()=>sample("sqrt(-1)",0,1,false));
 console.log("Calculator Pro numerical contract passed.");
