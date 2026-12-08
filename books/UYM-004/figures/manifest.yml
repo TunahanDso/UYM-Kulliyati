@@ -96,3 +96,7 @@ figures:
     chapter: 9
     source: chapters/ch09/03-enkoder-ve-olcum-zamani.tex
     status: draft
+  - id: fig:ch09-settling
+    chapter: 9
+    source: chapters/ch09/01-akim-ornekleme.tex
+    status: draft
