@@ -1,0 +1,47 @@
+name: Scholar desktop Windows
+on:
+  push:
+    branches: [work/uym-scholar-foundation, main]
+    paths: ['scholar/desktop/**', '.github/workflows/scholar-desktop.yml']
+  pull_request:
+    paths: ['scholar/desktop/**', '.github/workflows/scholar-desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scholar-desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: scholar/desktop
+    env:
+      SCHOLAR_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SCHOLAR_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare dependencies and icons
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/icons.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build
+      - name: Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build internal Windows executable
+        run: npm run tauri build -- --no-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uym-scholar-windows-x64-internal
+          path: scholar/desktop/src-tauri/target/release/uym-scholar.exe
+          if-no-files-found: error
+          retention-days: 14
