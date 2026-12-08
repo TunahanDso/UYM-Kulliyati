@@ -70,6 +70,8 @@ def main():
         p.add_argument("--" + name, required=True)
     p.add_argument("--activate", action="store_true", help="explicitly switch active release")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--stage-only", action="store_true", help="Upload and verify; no database credential or mutation")
+    p.add_argument("--receipt", type=Path, help="Write verified manifest after upload")
     a = p.parse_args()
     manifest = build_manifest(a.book, a.version, a.title, a.pdf, a.source_commit)
     pages = verify_pdf(a.pdf)
@@ -78,8 +80,10 @@ def main():
         return
     if os.environ.get("SCHOLAR_R2_ENDPOINT") != ENDPOINT or os.environ.get("SCHOLAR_R2_BUCKET") != BUCKET:
         raise SystemExit("Refusing non-staging destination")
+    if a.stage_only and a.activate:
+        p.error("--stage-only cannot activate")
     key = os.environ.get("SCHOLAR_SUPABASE_PUBLISHER_KEY", "")
-    if not key.startswith("sb_secret_"):
+    if not a.stage_only and not key.startswith("sb_secret_"):
         raise SystemExit("Server publisher key missing")
     import boto3
     from botocore.config import Config
@@ -88,6 +92,11 @@ def main():
                                     request_checksum_calculation="when_required",
                                     response_checksum_validation="when_required"))
     upload_verified(s3, BUCKET, a.pdf, manifest)
+    if a.receipt:
+        a.receipt.write_text(json.dumps({**manifest, "pages": pages}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if a.stage_only:
+        print(json.dumps({**manifest, "pages": pages, "state": "uploaded_verified_not_registered"}, ensure_ascii=False))
+        return
     result = register(manifest, a.activate, key)
     print(json.dumps({**result, "pages": pages}, ensure_ascii=False))
 
