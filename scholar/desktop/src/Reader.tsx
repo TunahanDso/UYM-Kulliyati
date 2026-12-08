@@ -22,7 +22,7 @@ export default function Reader({book,close,onExpired}:Props){
       try{
         const raw=await invoke<ArrayBuffer>("read_book",{bookId:book.book_id});
         if(!alive)return;
-        task=getDocument({data:new Uint8Array(raw),isEvalSupported:false,enableXfa:false,useWasm:false});
+        task=getDocument({data:new Uint8Array(raw),enableXfa:false,useWasm:false});
         const pdf=await task.promise;
         if(alive)setDoc(pdf);
       }catch(e){if(alive){setError(errorText(e));if(typeof e==="string"&&e.startsWith("Oturum sona erdi"))onExpired();}}
