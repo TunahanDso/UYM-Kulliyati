@@ -1,15 +1,25 @@
-# Ürün teslim planı
-Her kapı bir öncekinin doğrulanmış sözleşmelerine dayanır; kullanılabilirlik, güvenlik, erişilebilirlik ve testler özellik kadar teslim şartıdır.
+# UYM Scholar teslim planı — 2026-12-08
 
-| Kapı | Kapsam | Çıkış kanıtı |
+Durumlar: canlı kabul = sahibin gerçek uygulamada doğruladığı; CI = derleme/test; geliştirme = kaynak kod eklendi, kabul bekleniyor. Staging ürün değildir.
+
+| Kapı | Durum | Kalan |
 |---|---|---|
-| G0 Temel | Monorepo, güven modeli, marka sistemi, yayın manifesti, kimlik şeması | CI, mimari inceleme, migration testi |
-| G1 Kimlik ve yayın | Gerçek Supabase + SMTP, OTP, R2 özel bucket, onaylı PDF yayın işlemi, yetkili Worker API | YTÜ e-postası doğrulaması; diğer alan adı reddi; yetkisiz dosya 401/403; immutable sürüm |
-| G2 Masaüstü | Tauri/Rust, React, Türkçe, tasarım tokenları, erişilebilir shell, gerçek oturum, katalog | Windows dev ve imzasız iç test build; klavye/dpi/resize testi |
-| G3 Reader | PDF.js, outline, arama, zoom, sayfa/okuma konumu, offline cache, sürüm değişimi | Gerçek UYM PDF'leri, büyük kitap bellek ve performans testi |
-| G4 Workspace | Not, yer imi, metin çapasını yeniden eşleme, planlayıcı, bildirimler, sync | Hesap izolasyonu, offline çatışma ve yeniden bağlanma testleri |
-| G5 Ticari | Admin RBAC/MFA, iyzico checkout/webhook, entitlements, iade, KVKK, fatura | Sandbox ödeme ve tekrar/iptal testleri; canlı satıcı onayı |
-| G6 Academy/Lab | Öğrenme yolları, sorular, bilgi kartları, kod ve deney ekleri, opt-in istatistik | İçerik doğrulaması; güvenli kod yürütme veya yalnız indirme |
-| G7 Beta/1.0 | Tehdit modelini tekrar inceleme, yedek/restore, imzalı kurulum ve updater, destek | İmzalı Windows installer, kabul raporu, geri alma ve operasyon planı |
+| G0 Temel | Staging kabul | Üretim ortamı, operasyon belgeleri |
+| G1 Kimlik/yayın | OTP, öğrenci, profil, UYM-003 ve iptal canlı kabul | 001/002 kaynak aktarımı, tam PDF derleme, yayın onayı; 004–050 editoryal durum |
+| G2 Masaüstü | Build #49 canlı; #71 dört tema, profil, dashboard CI | #74 Notebook canlı test; 0.2.0 katalog ve updater CI; DPI/resize/erişilebilirlik; şifre kurtarma |
+| G3 Okuyucu | PDF.js, 322 sayfa, arama, outline, zoom, yer imi ve konum canlı | Esnek panel ve tek pin yeni sürüm canlı; çoklu pin, seçim vurgusu, çizim, performans, sürüm değişimi; çevrimdışı lisans modeli |
+| G4 Workspace | Yerel notlar canlı; planner/timer CI; Notebook kaynak/CI adayı | Takvim, hatırlatma, formüller canlı; çoklu bloklar, etiket, istatistik, şifreleme, cloud sync ve hesap izolasyonu GUI |
+| G5 Ticari | Başlamadı | Admin RBAC/MFA, iyzico sandbox, webhook idempotence, iade, KVKK, fatura |
+| G6 Academy/Lab | Başlamadı | Öğrenme yolları, soru bankası, bilgi kartları, kod/deney ekleri |
+| G7 Dağıtım | İmzasız iç test EXE; 0.2.0 updater kodu ve imzalı NSIS pipeline | Anahtar ve ayrı R2 dağıtım alanı, ilk kurulum, gerçek 0.2.0→0.2.1 yükseltme, hatalı imza reddi, Windows Authenticode, rollback ve destek |
 
-Durum: G0 ve G1 staging kabulü tamamlandı (son adım sahip onayı); G2 iç test masaüstü önizlemesi geliştirme dalında, Windows build ve manuel UI kabulü bekliyor. Hiçbir kapı yalnız dosya oluşturulmasıyla geçmiş sayılmaz. Kitap kapsamı 50 cilttir; yayımlanmamış ciltlerin PDF erişimi açılmaz. Başlangıç fiyatı önerisi 99 TL/ay veya 799 TL/yıl olup ticari aktivasyondan önce ayrıca kararlaştırılır.
+## Öncelik sırası
+
+1. 50 cilt kataloğu, ayrıntılar, yayın durumu ve UYM-001/002 yayın adayları; gerçek yayın erişimi yalnız sunucu yetkisiyle.
+2. İmzalı güncelleme kanalı; uygulama üzerinden sürüm kontrolü/indirme/kurulum. İlk kurulum ayrı gereklidir.
+3. Okuyucu + Notebook kabul ve UX iyileştirme.
+4. Akademik çalışma alanı ve senkronizasyon (hesap ayrımı, veri taşınabilirliği, yedek).
+5. Ticari üyelik ve yönetim, ardından Academy/Lab.
+6. Üretim güvenliği, Windows imzası, yük testi, operasyon ve Beta.
+
+Fiyat önerisi 99 TL/ay veya 799 TL/yıl, henüz onaylanmadı.
