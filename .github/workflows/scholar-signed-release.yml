@@ -94,10 +94,13 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npx tsc src/calculator.ts --target ES2022 --module ES2022 --outDir calc-test --skipLibCheck
+          npx tsc src/calculator.ts src/advancedCalc.ts --target ES2022 --module ES2022 --outDir calc-test --skipLibCheck
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item src/calculator.test.mjs calc-test/calculator.test.mjs
           node calc-test/calculator.test.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item src/advancedCalc.test.mjs calc-test/advancedCalc.test.mjs
+          node calc-test/advancedCalc.test.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/icons.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -126,7 +129,7 @@ jobs:
           Copy-Item $sig.FullName release-output/uym-scholar-setup.exe.sig
           $url = "$env:UPDATE_BASE_URL/$env:RELEASE_VERSION/uym-scholar-setup.exe"
           $platform = @{url=$url;signature=$signature}
-          $manifest = @{version=$env:RELEASE_VERSION;pub_date=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ');notes="UYM Scholar $env:RELEASE_VERSION — 50 cilt bolum plani, okuma arayuzu ve bilimsel hesap makinesi.";platforms=@{'windows-x86_64'=$platform;'windows-x86_64-nsis'=$platform}}
+          $manifest = @{version=$env:RELEASE_VERSION;pub_date=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ');notes="UYM Scholar $env:RELEASE_VERSION — Calculator Pro: matrisler, kompleks sayilar, denklem cozumu, birim donusumleri ve grafik.";platforms=@{'windows-x86_64'=$platform;'windows-x86_64-nsis'=$platform}}
           $manifest | ConvertTo-Json -Depth 8 | Set-Content release-output/latest.json -Encoding utf8
           (Get-FileHash release-output/uym-scholar-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content release-output/installer.sha256
       - uses: actions/upload-artifact@v4
