@@ -2,7 +2,7 @@ name: Scholar signed update release
 on:
   push:
     tags: ['scholar-v*']
-    branches: ['work/scholar-update-022']
+    branches: ['release/scholar']
 permissions:
   contents: read
 concurrency:
@@ -36,8 +36,8 @@ jobs:
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid app version.' }
           if ($env:GITHUB_REF_TYPE -eq 'tag') {
             if ($env:GITHUB_REF_NAME -ne "scholar-v$version") { throw 'Tag must match app version.' }
-          } elseif ($env:GITHUB_REF -ne 'refs/heads/work/scholar-update-022' -or $version -ne '0.2.2') {
-            throw 'Only 0.2.2 update candidate may build on this branch.'
+          } elseif ($env:GITHUB_REF -ne 'refs/heads/release/scholar') {
+            throw 'Only the approved release branch or a matching version tag can build here.'
           }
           if ((Get-Content package.json -Raw | ConvertFrom-Json).version -ne $version) { throw 'Package version mismatch.' }
           $key = $env:PUBLIC_KEY
@@ -102,7 +102,7 @@ jobs:
           retention-days: 30
   publish:
     needs: sign
-    if: ${{ github.ref_type == 'tag' && vars.SCHOLAR_UPDATE_AUTO_PUBLISH == 'true' }}
+    if: ${{ (github.ref_type == 'tag' || github.ref == 'refs/heads/release/scholar') && vars.SCHOLAR_UPDATE_AUTO_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
     environment: scholar-update-publication
     steps:
