@@ -323,11 +323,40 @@ async fn logout(app:State<'_,App>)->Result<(),String>{
     }
     Ok(())
 }
+// Release endpoint and verification key are embedded only in the signed installer.
+fn updater_enabled()->bool {option_env!("SCHOLAR_UPDATER_ENABLED")==Some("1")}
+#[derive(serde::Serialize)]
+struct UpdateStatus {enabled:bool,current:String,available:Option<String>,notes:Option<String>}
+#[tauri::command]
+async fn check_update(handle:tauri::AppHandle)->Result<UpdateStatus,String>{
+    use tauri_plugin_updater::UpdaterExt;
+    let current=handle.package_info().version.to_string();
+    if !updater_enabled(){return Ok(UpdateStatus{enabled:false,current,available:None,notes:None});}
+    let update=handle.updater().map_err(|_|"Güncelleme yapılandırması geçersiz.")?.check().await.map_err(|_|"Güncelleme sunucusuna ulaşılamadı veya sürüm bilgisi geçersiz.")?;
+    Ok(UpdateStatus{enabled:true,current,available:update.as_ref().map(|u|u.version.to_string()),notes:update.and_then(|u|u.body)})
+}
+static INSTALLING:std::sync::atomic::AtomicBool=std::sync::atomic::AtomicBool::new(false);
+#[tauri::command]
+async fn install_update(handle:tauri::AppHandle,expected:String,progress:tauri::ipc::Channel<u64>)->Result<(),String>{
+    use tauri_plugin_updater::UpdaterExt;
+    use std::sync::atomic::Ordering;
+    if !updater_enabled(){return Err("Bu iç test sürümünde güncelleme kanalı etkin değil.".into());}
+    if INSTALLING.swap(true,Ordering::AcqRel){return Err("Güncelleme zaten sürüyor.".into());}
+    struct Reset;
+    impl Drop for Reset{fn drop(&mut self){INSTALLING.store(false,std::sync::atomic::Ordering::Release);}}
+    let _reset=Reset;
+    let update=handle.updater().map_err(|_|"Güncelleme yapılandırması geçersiz.")?.check().await.map_err(|_|"Güncelleme kontrolü başarısız.")?.ok_or("Yeni sürüm bulunamadı.")?;
+    if update.version.to_string()!=expected{return Err("Sürüm değişti; tekrar kontrol et.".into());}
+    let mut received=0u64;
+    update.download_and_install(|chunk,_total|{received=received.saturating_add(chunk as u64);let _=progress.send(received);},||{}).await.map_err(|_|"Güncelleme indirilemedi, imza doğrulanamadı veya kurulum başlatılamadı.".into())
+}
 fn main(){
     let http=Client::builder().timeout(Duration::from_secs(20)).redirect(reqwest::redirect::Policy::none()).build().expect("HTTP client");
     let key=option_env!("SCHOLAR_SUPABASE_PUBLISHABLE_KEY").unwrap_or("").to_owned();
-    tauri::Builder::default().manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,logout])
+    let mut builder=tauri::Builder::default();
+    if updater_enabled(){builder=builder.plugin(tauri_plugin_updater::Builder::new().build());}
+    builder.manage(App{http,key,session:Mutex::new(None)})
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,check_update,install_update,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]
