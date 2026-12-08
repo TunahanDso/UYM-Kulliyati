@@ -4,7 +4,7 @@ use serde::Serialize;
 use std::path::Path;
 
 #[derive(Serialize, Debug, PartialEq)]
-pub struct Note { pub page: u32, pub text: String }
+pub struct Note { pub page: u32, pub text: String, pub x: Option<f64>, pub y: Option<f64> }
 #[derive(Serialize, Debug, PartialEq)]
 pub struct Study { pub page: u32, pub bookmarks: Vec<u32>, pub notes: Vec<Note> }
 pub fn open(path: &Path) -> rusqlite::Result<Connection> {
@@ -18,15 +18,23 @@ pub fn open(path: &Path) -> rusqlite::Result<Connection> {
         PRIMARY KEY(account,book,release,page));
     CREATE TABLE IF NOT EXISTS notes (
         account TEXT NOT NULL, book TEXT NOT NULL, release TEXT NOT NULL, page INTEGER NOT NULL CHECK(page BETWEEN 1 AND 100000),
-        text TEXT NOT NULL CHECK(length(text) BETWEEN 1 AND 4000), PRIMARY KEY(account,book,release,page));")?;
+        text TEXT NOT NULL CHECK(length(text) BETWEEN 1 AND 4000), PRIMARY KEY(account,book,release,page));
+    CREATE TABLE IF NOT EXISTS note_pins (
+        account TEXT NOT NULL, book TEXT NOT NULL, release TEXT NOT NULL, page INTEGER NOT NULL,
+        x REAL NOT NULL CHECK(x BETWEEN 0 AND 1), y REAL NOT NULL CHECK(y BETWEEN 0 AND 1), PRIMARY KEY(account,book,release,page));
+    CREATE TABLE IF NOT EXISTS planner (
+        id INTEGER PRIMARY KEY, account TEXT NOT NULL, title TEXT NOT NULL CHECK(length(title) BETWEEN 1 AND 200),
+        due_ms INTEGER NOT NULL CHECK(due_ms>0), reminder INTEGER NOT NULL CHECK(reminder IN(0,1)), done INTEGER NOT NULL DEFAULT 0 CHECK(done IN(0,1)),
+        notified INTEGER NOT NULL DEFAULT 0 CHECK(notified IN(0,1)));
+    CREATE INDEX IF NOT EXISTS planner_account_due ON planner(account,due_ms);")?;
     Ok(db)
 }
 pub fn load(db:&Connection,a:&str,b:&str,r:&str)->rusqlite::Result<Study>{
     let page=db.query_row("SELECT page FROM reading WHERE account=?1 AND book=?2 AND release=?3",params![a,b,r],|row|row.get(0)).optional()?.unwrap_or(1);
     let mut q=db.prepare("SELECT page FROM bookmarks WHERE account=?1 AND book=?2 AND release=?3 ORDER BY page")?;
     let bookmarks=q.query_map(params![a,b,r],|row|row.get(0))?.collect::<rusqlite::Result<Vec<u32>>>()?;
-    let mut q=db.prepare("SELECT page,text FROM notes WHERE account=?1 AND book=?2 AND release=?3 ORDER BY page")?;
-    let notes=q.query_map(params![a,b,r],|row|Ok(Note{page:row.get(0)?,text:row.get(1)?}))?.collect::<rusqlite::Result<Vec<Note>>>()?;
+    let mut q=db.prepare("SELECT n.page,n.text,p.x,p.y FROM notes n LEFT JOIN note_pins p ON p.account=n.account AND p.book=n.book AND p.release=n.release AND p.page=n.page WHERE n.account=?1 AND n.book=?2 AND n.release=?3 ORDER BY n.page")?;
+    let notes=q.query_map(params![a,b,r],|row|Ok(Note{page:row.get(0)?,text:row.get(1)?,x:row.get(2)?,y:row.get(3)?}))?.collect::<rusqlite::Result<Vec<Note>>>()?;
     Ok(Study{page,bookmarks,notes})
 }
 pub fn position(db:&Connection,a:&str,b:&str,r:&str,p:u32)->rusqlite::Result<()>{
@@ -39,27 +47,60 @@ pub fn bookmark(db:&Connection,a:&str,b:&str,r:&str,p:u32,enabled:bool)->rusqlit
     else {db.execute("DELETE FROM bookmarks WHERE account=?1 AND book=?2 AND release=?3 AND page=?4",params![a,b,r,p])?;}
     Ok(())
 }
-pub fn note(db:&Connection,a:&str,b:&str,r:&str,p:u32,text:&str)->rusqlite::Result<()>{
-    if text.trim().is_empty(){db.execute("DELETE FROM notes WHERE account=?1 AND book=?2 AND release=?3 AND page=?4",params![a,b,r,p])?;}
-    else {db.execute("INSERT INTO notes VALUES(?1,?2,?3,?4,?5) ON CONFLICT(account,book,release,page) DO UPDATE SET text=excluded.text",params![a,b,r,p,text])?;}
+pub fn note(db:&Connection,a:&str,b:&str,r:&str,p:u32,text:&str,anchor:Option<(f64,f64)>)->rusqlite::Result<()>{
+    let tx=db.unchecked_transaction()?;
+    if text.trim().is_empty(){tx.execute("DELETE FROM note_pins WHERE account=?1 AND book=?2 AND release=?3 AND page=?4",params![a,b,r,p])?;tx.execute("DELETE FROM notes WHERE account=?1 AND book=?2 AND release=?3 AND page=?4",params![a,b,r,p])?;}
+    else {tx.execute("INSERT INTO notes VALUES(?1,?2,?3,?4,?5) ON CONFLICT(account,book,release,page) DO UPDATE SET text=excluded.text",params![a,b,r,p,text])?;if let Some((x,y))=anchor{tx.execute("INSERT INTO note_pins VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(account,book,release,page) DO UPDATE SET x=excluded.x,y=excluded.y",params![a,b,r,p,x,y])?;}}
+    tx.commit()
+}
+
+#[derive(Serialize, Debug, PartialEq)]
+pub struct Plan { pub id:i64,pub title:String,pub due_ms:i64,pub reminder:bool,pub done:bool,pub notified:bool }
+pub fn plans(db:&Connection,a:&str)->rusqlite::Result<Vec<Plan>>{
+    let mut q=db.prepare("SELECT id,title,due_ms,reminder,done,notified FROM planner WHERE account=?1 ORDER BY due_ms,id LIMIT 1000")?;
+    let rows=q.query_map([a],|row|Ok(Plan{id:row.get(0)?,title:row.get(1)?,due_ms:row.get(2)?,reminder:row.get(3)?,done:row.get(4)?,notified:row.get(5)?}))?;
+    rows.collect()
+}
+pub fn plan_add(db:&Connection,a:&str,title:&str,due:i64,reminder:bool)->rusqlite::Result<()>{
+    db.execute("INSERT INTO planner(account,title,due_ms,reminder) SELECT ?1,?2,?3,?4 WHERE (SELECT count(*) FROM planner WHERE account=?1)<1000",params![a,title,due,reminder])?;
     Ok(())
+}
+pub fn plan_action(db:&Connection,a:&str,id:i64,kind:&str)->rusqlite::Result<()>{
+    let sql=match kind{
+        "complete"=>"UPDATE planner SET done=1 WHERE account=?1 AND id=?2",
+        "reopen"=>"UPDATE planner SET done=0 WHERE account=?1 AND id=?2",
+        "dismiss"=>"UPDATE planner SET notified=1 WHERE account=?1 AND id=?2",
+        "delete"=>"DELETE FROM planner WHERE account=?1 AND id=?2",
+        _=>return Err(rusqlite::Error::InvalidQuery)
+    };
+    db.execute(sql,params![a,id])?;Ok(())
 }
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]fn planner_scope(){
+        let db=open(Path::new(":memory:")).unwrap();
+        plan_add(&db,"a","Sınav",12345,true).unwrap();
+        let id=plans(&db,"a").unwrap()[0].id;
+        plan_action(&db,"b",id,"delete").unwrap();
+        assert_eq!(plans(&db,"a").unwrap().len(),1);
+        assert!(plans(&db,"b").unwrap().is_empty());
+        plan_action(&db,"a",id,"complete").unwrap();
+        assert!(plans(&db,"a").unwrap()[0].done);
+    }
     #[test]fn persistent_state_and_isolation(){
         let db=open(Path::new(":memory:")).unwrap();
         position(&db,"a","UYM-003","v1",42).unwrap();
         bookmark(&db,"a","UYM-003","v1",12,true).unwrap();
         bookmark(&db,"a","UYM-003","v1",12,true).unwrap();
-        note(&db,"a","UYM-003","v1",12,"özdeğer").unwrap();
+        note(&db,"a","UYM-003","v1",12,"özdeğer",Some((0.3,0.7))).unwrap();
         let s=load(&db,"a","UYM-003","v1").unwrap();
-        assert_eq!(s.page,42);assert_eq!(s.bookmarks,vec![12]);assert_eq!(s.notes[0].text,"özdeğer");
+        assert_eq!(s.page,42);assert_eq!(s.bookmarks,vec![12]);assert_eq!(s.notes[0].text,"özdeğer");assert_eq!(s.notes[0].x,Some(0.3));
         for (a,b,r) in [("b","UYM-003","v1"),("a","UYM-004","v1"),("a","UYM-003","v2")]{
             assert_eq!(load(&db,a,b,r).unwrap(),Study{page:1,bookmarks:vec![],notes:vec![]});
         }
         bookmark(&db,"a","UYM-003","v1",12,false).unwrap();
-        note(&db,"a","UYM-003","v1",12,"").unwrap();
+        note(&db,"a","UYM-003","v1",12,"",None).unwrap();
         let s=load(&db,"a","UYM-003","v1").unwrap();assert!(s.bookmarks.is_empty()&&s.notes.is_empty());
         assert!(position(&db,"a","UYM-003","v1",0).is_err());
     }
