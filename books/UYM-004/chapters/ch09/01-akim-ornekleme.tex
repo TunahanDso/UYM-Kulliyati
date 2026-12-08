@@ -27,3 +27,24 @@ Bu deneyde ideal tek kutuplu ADC için eşikler \(k\Delta V\)'dir. Aralık için
 İdeal modeli sınamak için gerilimi basamak biriminde \(u=V_{\mathrm{in}}/\Delta V\) olarak verin. Sırayla \(-1,\ 0,\ 2047{,}75,\ 2048,\ 2048{,}25,\ 4095{,}75,\ 4096\) girişlerini uygulayın. Aşağı yuvarlama ve kırpma sonrası beklenen kod dizisi \(0,\ 0,\ 2047,\ 2048,\ 2048,\ 4095,\ 4095\)'tir. Özellikle son iki girdinin aynı kodu verdiğini kaydedin. Bu girdiler sayısal model içindir. Kart deneyinde izin verilen giriş sınırları içinde kalınır.
 
 Hedef kart seçildiğinde önce sabit, bilinen iki kanal gerilimiyle tek kanal tekrarlarını ve dönüşümlü kanal okumalarını karşılaştırın. Kanal sırasını ters çevirip edinim süresini tarayın; ilk örneğin uzun edinimli referansa göre işaretli farkını kod cinsinden kaydedin. Geçiş yönüyle ters dönen ve edinim uzadıkça küçülen sapma yerleşme modelinin sınanabilir öngörüsüdür. Ardından PWM tetik fazını tararken bağımsız akım ölçümünü aynı zaman tabanında kaydedin. Sabit giriş deneyiyle anahtarlama altındaki faz deneyi farklı hata kaynaklarını sınar. Bu hesaplar fiziksel kabul ölçümü içermez.
+
+\subsection{Ölçüm zinciri, aliasing ve analog bant genişliği}
+ADC öncesindeki analog filtre ile ADC sonrasındaki sayısal filtre aynı görevi görmez. Örnekleme frekansı \(f_s=20\,\mathrm{kHz}\) iken 19 kHz'lik sinüzoidal parazit, ideal eşit aralıklı örneklerde 1 kHz'lik bir bileşen gibi görünür; \(f_{\rm alias}=|f-kf_s|\) uygun tamsayı \(k\) ile Nyquist aralığına katlanır. Örnekleme gerçekleştikten sonra sayısal filtre gerçek 1 kHz bileşen ile katlanmış paraziti yalnız frekansına bakarak ayıramaz. Analog anti-alias filtre, güç elektroniği anahtarlama fazı ve dönüştürücü tetiklemesi birlikte tasarlanır. Birinci dereceden analog filtre için \(H(s)=1/(1+s\tau_f)\); burada \(\tau_f\) saniye cinsinden filtre zaman sabitidir. 2 kHz kesim frekansında 1 kHz'deki faz yaklaşık \(-26{,}6^\circ\), genlik oranı yaklaşık 0,894'tür. Daha kuvvetli filtre her zaman daha iyi kontrol anlamına gelmez; faz marjı ve edinim sürücüsünün yerleşmesi birlikte değerlendirilmelidir. Üreticiye özgü ADC giriş ve kalibrasyon ayrıntıları için AN2834 başlangıç kaynağıdır \cite{stan2834}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+\draw[-{Latex}] (0,0)--(10.8,0) node[right] {$t$};
+\draw[-{Latex}] (0,0)--(0,3) node[above] {Hata (LSB)};
+\draw[UYMBlue,thick,domain=0:10,samples=51] plot (\x,{2.6*exp(-\x)});
+\draw[UYMAmber,dashed] (0,0.0003174)--(10,0.0003174);
+\draw[UYMGreen,dashed] (9.011,0)--(9.011,2.5);
+\node[above left] at (9.011,2.5) {0,901 $\mu$s};
+\node[above right] at (.3,2.6) {4096 LSB};
+\node[below] at (5,0) {0,5 $\mu$s};
+\node[below] at (10,0) {1,0 $\mu$s};
+\node[align=left] at (6,1.5) {Yarım basamak eşiği\\yakınında doğrusal ölçek\\ayrıntıyı sıkıştırır.};
+\end{tikzpicture}
+\caption{100 ns zaman sabitinde tam ölçek RC yerleşme eğrisi; düşey eksen doğrusal, eşik sıfıra çok yakındır.}
+\label{fig:ch09-settling}
+\end{figure}
