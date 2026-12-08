@@ -1,0 +1,90 @@
+name: Scholar publish approved PDF (staging)
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Reviewed source commit (full 40 hex SHA)
+        required: true
+        type: string
+      pdf_path:
+        description: Reviewed PDF path within dist/
+        required: true
+        type: string
+      book:
+        description: Approved book ID
+        required: true
+        type: choice
+        options: [UYM-001, UYM-002, UYM-003]
+      version:
+        description: Immutable semantic version
+        required: true
+        type: string
+      title:
+        description: Catalog title
+        required: true
+        type: string
+      activate:
+        description: Make this release active (otherwise register only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: scholar-publish-staging
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: scholar-staging-publisher
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: trusted
+      - name: Validate explicit source inputs
+        env:
+          SOURCE: ${{ inputs.source_commit }}
+          PDF_PATH: ${{ inputs.pdf_path }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$PDF_PATH" == dist/*.pdf ]]
+          [[ "$PDF_PATH" != *..* ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_commit }}
+          path: approved
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install publisher dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
+          python -m pip install -r trusted/scholar/publishing/requirements.txt
+      - name: Check approved artifact and publish
+        env:
+          SOURCE: ${{ inputs.source_commit }}
+          PDF_PATH: ${{ inputs.pdf_path }}
+          BOOK: ${{ inputs.book }}
+          VERSION: ${{ inputs.version }}
+          TITLE: ${{ inputs.title }}
+          ACTIVATE: ${{ inputs.activate }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
+          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+          SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
+        run: |
+          set -euo pipefail
+          test "$(git -C approved rev-parse HEAD)" = "$SOURCE"
+          root="$(realpath approved/dist)"
+          pdf="$(realpath -e "approved/$PDF_PATH")"
+          [[ "$pdf" == "$root/"* && -f "$pdf" ]]
+          flags=()
+          if [[ "$ACTIVATE" == true ]]; then flags+=(--activate); fi
+          python trusted/scholar/publishing/publish.py --book "$BOOK" --version "$VERSION" --title "$TITLE" --pdf "$pdf" --source-commit "$SOURCE" "${flags[@]}"
