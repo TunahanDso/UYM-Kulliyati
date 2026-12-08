@@ -2,7 +2,7 @@ name: UYM 001-002 source acceptance
 on:
   push:
     branches: ['work/uym-books-001-002-*', 'work/uym-scholar-foundation', 'main']
-    paths: ['books/UYM-001/main.tex','books/UYM-001/cover.png','books/UYM-002/main.tex','books/UYM-002/cover.png','.github/workflows/uym-imported-books.yml']
+    paths: ['books/UYM-001/main.tex','books/UYM-001/cover.png','books/UYM-002/main.tex','books/UYM-002/cover.png','books/UYM-002/references-supplement.bib','.github/workflows/uym-imported-books.yml']
 permissions:
   contents: read
 jobs:
@@ -39,6 +39,7 @@ jobs:
           cp "books/$BOOK/main.tex" "books/$BOOK/cover.png" "$RUNNER_TEMP/book/"
           cd "$RUNNER_TEMP/book"
           if [ "$BOOK" = "UYM-002" ]; then
+            cp "$GITHUB_WORKSPACE/books/$BOOK/references-supplement.bib" .
             python - <<'PY'
           from pathlib import Path
           p = Path("main.tex")
@@ -51,6 +52,10 @@ jobs:
           for old, new in fixes:
               assert s.count(old) == 1, f"Source compatibility anchor missing or ambiguous: {old}"
               s = s.replace(old, new)
+          supplement = Path("references-supplement.bib").read_text(encoding="utf-8")
+          anchor = r"\end{filecontents*}"
+          assert s.count(anchor) == 1
+          s = s.replace(anchor, supplement + "\n" + anchor)
           p.write_text(s, encoding="utf-8")
           PY
           fi
