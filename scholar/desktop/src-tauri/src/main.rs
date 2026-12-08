@@ -4,14 +4,39 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tauri::State;
 use tokio::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const AUTH: &str = "https://mdknugxofamcvjbxyhcy.supabase.co";
 const API: &str = "https://uym-scholar-api-staging.oyuncunun61.workers.dev";
-struct Session { access: String, email: String }
+struct Session { access: String, refresh: String, email: String, renew_at: Instant }
 struct App { http: Client, key: String, session: Mutex<Option<Session>> }
 #[derive(Deserialize)]
-struct Login { access_token: String }
+struct Login { access_token: String, refresh_token: String, expires_in: u64 }
+impl Session {
+    fn from_login(token: Login, email: String) -> Result<Self,String> {
+        if token.access_token.is_empty() || token.refresh_token.is_empty() || token.expires_in == 0 || token.expires_in > 86400 {
+            return Err("Geçersiz oturum yanıtı.".into());
+        }
+        Ok(Self { access: token.access_token, refresh: token.refresh_token, email,
+            renew_at: Instant::now()+Duration::from_secs(token.expires_in.saturating_sub(60)) })
+    }
+}
+const EXPIRED: &str = "Oturum sona erdi. Yeniden giriş yapın.";
+async fn renew(app:&App, slot:&mut Option<Session>) -> Result<(),String> {
+    let s=slot.as_ref().ok_or(EXPIRED)?;
+    if Instant::now()<s.renew_at {return Ok(());}
+    let email=s.email.clone();
+    let r=app.http.post(format!("{AUTH}/auth/v1/token?grant_type=refresh_token"))
+        .header("apikey",&app.key).json(&json!({"refresh_token":&s.refresh})).send().await
+        .map_err(|_|"Bağlantı kesildi. Yeniden deneyin.".to_string())?;
+    if matches!(r.status().as_u16(),400|401|403|422) {
+        *slot=None;
+        return Err(EXPIRED.into());
+    }
+    let login:Login=body(status(r)?).await?;
+    *slot=Some(Session::from_login(login,email)?);
+    Ok(())
+}
 #[derive(Serialize, Deserialize)]
 struct Book { book_id: String, title: String }
 #[derive(Deserialize)]
@@ -70,7 +95,7 @@ async fn login(app:State<'_,App>, email:String, password:String)->Result<Library
     let response=send(app.http.post(format!("{AUTH}/auth/v1/token?grant_type=password"))
         .header("apikey",&app.key).json(&json!({"email":email,"password":password}))).await?;
     let token:Login=body(response).await?;
-    let s=Session{access:token.access_token,email};
+    let s=Session::from_login(token,email)?;
     let result=library(&app,&s).await?;
     *guard=Some(s);
     Ok(result)
@@ -93,7 +118,7 @@ async fn confirm_signup(app:State<'_,App>, email:String, code:String)->Result<Li
     *guard=None;
     let token:Login=body(send(app.http.post(format!("{AUTH}/auth/v1/verify")).header("apikey",&app.key)
         .json(&json!({"email":email,"token":code,"type":"email"}))).await?).await?;
-    let s=Session{access:token.access_token,email};
+    let s=Session::from_login(token,email)?;
     let result=library(&app,&s).await?;
     *guard=Some(s);
     Ok(result)
@@ -130,8 +155,9 @@ async fn save_profile(app:State<'_,App>, username:String, display_name:String)->
         !(1..=100).contains(&display_name.chars().count()){
         return Err("Kullanıcı adı 3–32 küçük harf, rakam veya alt çizgi; görünen ad 1–100 karakter olmalı.".into());
     }
-    let guard=app.session.lock().await;
-    let s=guard.as_ref().ok_or("Önce giriş yapın.")?;
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
     let existing=profile(&app,s).await?;
     let request=if existing.is_some() {app.http.patch(format!("{AUTH}/rest/v1/scholar_profiles"))} else {app.http.post(format!("{AUTH}/rest/v1/scholar_profiles"))};
     let r=request.header("apikey",&app.key).bearer_auth(&s.access)
@@ -143,8 +169,9 @@ async fn save_profile(app:State<'_,App>, username:String, display_name:String)->
 }
 #[tauri::command]
 async fn refresh_library(app:State<'_,App>)->Result<Library,String>{
-    let guard=app.session.lock().await;
-    let s=guard.as_ref().ok_or("Önce giriş yapın.")?;
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
     library(&app,s).await
 }
 #[tauri::command]
@@ -166,6 +193,12 @@ fn main(){
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]fn session_expiry(){
+        let s=Session::from_login(Login{access_token:"a".into(),refresh_token:"b".into(),expires_in:3600},"a@std.yildiz.edu.tr".into()).unwrap();
+        assert!(s.renew_at>Instant::now()+Duration::from_secs(3500));
+        let s=Session::from_login(Login{access_token:"a".into(),refresh_token:"b".into(),expires_in:10},"a@std.yildiz.edu.tr".into()).unwrap();
+        assert!(s.renew_at<=Instant::now());
+    }
     #[test]fn credential_validation(){
         assert!(password_valid("ScholarTest123"));
         assert!(!password_valid("short1A"));
