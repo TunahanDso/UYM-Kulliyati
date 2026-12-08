@@ -41,3 +41,14 @@ test("arbitrary key blocked",async()=>{const f=fixture({releases:[{...row,object
 test("missing release and bad metadata fail closed",async()=>{assert.equal((await get(fixture({releases:[]}))).status,404);assert.equal((await get(fixture({broken:true}))).status,503);});
 test("identity outage fails closed",async()=>{const f=fixture({upstreamFailure:true});assert.equal((await get(f)).status,503);assert.deepEqual(f.calls,[]);});
 test("no arbitrary route or write access",async()=>{const f=fixture();assert.equal((await get(f,{},"/v1/books/UYM-999/pdf")).status,404);assert.equal((await get(f,{},undefined,"POST")).status,405);assert.deepEqual(f.calls,[]);});
+
+test("readiness checks actual bindings without exposing metadata",async()=>{
+  const env={SUPABASE_PUBLISHABLE_KEY:"sb_publishable_test",BOOKS:{async head(k){assert.equal(k,"_health/readiness-probe");return null;}}};
+  const req=new Request("https://test.invalid/ready");
+  const transport=async(url,opts)=>{assert.ok(url.endsWith("/auth/v1/settings"));assert.equal(opts.headers.apikey,env.SUPABASE_PUBLISHABLE_KEY);return Response.json({});};
+  const r=await handle(req,env,transport);
+  assert.equal(r.status,200);assert.deepEqual(await r.json(),{status:"ready",environment:"staging"});
+  assert.equal((await handle(req,{},transport)).status,503);
+  assert.equal((await handle(req,env,async()=>new Response("",{status:401}))).status,503);
+  assert.equal((await handle(req,{...env,BOOKS:{async head(){throw Error("outage");}}},transport)).status,503);
+});
