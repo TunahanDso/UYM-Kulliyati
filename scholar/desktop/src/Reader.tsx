@@ -4,6 +4,7 @@ import {getDocument,GlobalWorkerOptions,type PDFDocumentProxy,type RenderTask} f
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import {ArrowLeft,ChevronLeft,ChevronRight,Minus,Plus,BookOpen,ListTree,Search,Bookmark,BookmarkPlus,PanelLeftClose,Maximize,NotebookPen,MapPin,Focus,Timer} from "lucide-react";
 import {FocusTimer,type PlannerModel} from "./Planner";
+import {MarkupLayer,MarkupTools,type Mark,type Tool} from "./Markup";
 GlobalWorkerOptions.workerSrc=workerUrl;
 type Props={book:{book_id:string;title:string};close:()=>void;onExpired:()=>void;timer:PlannerModel};
 type OutlineNode=NonNullable<Awaited<ReturnType<PDFDocumentProxy["getOutline"]>>>[number];
@@ -13,6 +14,8 @@ type Panel="outline"|"search"|"bookmarks"|"notes"|null;
 type Anchor={x:number;y:number};
 type Note={page:number;text:string;x:number|null;y:number|null};
 type Study={page:number;bookmarks:number[];notes:Note[]};
+type MarkState={present:Mark[];saved:Mark[];past:Mark[][];future:Mark[][]};
+const sameMarks=(a:Mark[],b:Mark[])=>a===b||JSON.stringify(a)===JSON.stringify(b);
 function flattenOutline(nodes:OutlineNode[],depth=0,out:OutlineEntry[]=[]):OutlineEntry[]{
   if(depth>20)return out;
   for(const n of nodes){if(out.length>=500)break;
@@ -31,6 +34,11 @@ export default function Reader({book,close,onExpired,timer}:Props){
   const [outlineBusy,setOutlineBusy]=useState(false),[outlineError,setOutlineError]=useState("");
   const [search,setSearch]=useState(""),[hits,setHits]=useState<SearchHit[]>([]),[scanned,setScanned]=useState(0),[searching,setSearching]=useState(false),[searchError,setSearchError]=useState("");
   const [showTimer,setShowTimer]=useState(false);
+  const [tool,setTool]=useState<Tool>("read"),[inkColor,setInkColor]=useState("#2463eb"),[inkWidth,setInkWidth]=useState(3),[inkLabel,setInkLabel]=useState("");
+  const [markup,setMarkup]=useState<Record<number,MarkState>>({}),[markupBusy,setMarkupBusy]=useState(false),[markupError,setMarkupError]=useState("");
+  const markState=markup[page];
+  const markDirty=Object.values(markup).some(m=>!sameMarks(m.present,m.saved));
+  const zoomActual=useRef(1),wheelGate=useRef({until:0,sum:0,sign:0}),arriveBottom=useRef(false);
   const [sideWidth,setSideWidth]=useState(280),[focus,setFocus]=useState(false),[pinMode,setPinMode]=useState(false),[anchors,setAnchors]=useState<Record<number,Anchor>>({});
   const [bookmarks,setBookmarks]=useState<number[]>([]),[notes,setNotes]=useState<Note[]>([]);
   const [release,setRelease]=useState(""),[studyReady,setStudyReady]=useState(false),[studyError,setStudyError]=useState("");
@@ -40,7 +48,7 @@ export default function Reader({book,close,onExpired,timer}:Props){
   const noteText=drafts[page]??notes.find(n=>n.page===page)?.text??"";
   const savedNote=notes.find(n=>n.page===page);
   const pin=anchors[page]??(savedNote?.x!=null&&savedNote.y!=null?{x:savedNote.x,y:savedNote.y}:null);
-  const dirty=Object.keys(anchors).length>0||Object.entries(drafts).some(([n,t])=>t!==(notes.find(x=>x.page===Number(n))?.text??""));
+  const dirty=markDirty||Object.keys(anchors).length>0||Object.entries(drafts).some(([n,t])=>t!==(notes.find(x=>x.page===Number(n))?.text??""));
   function studyFailure(e:unknown){if(!aliveRef.current)return;setStudyError(errorText(e));if(typeof e==="string"&&e.startsWith("Oturum sona erdi"))onExpired()}
   function enqueue(p:number,kind:string,enabled?:boolean,text?:string,anchor?:Anchor):Promise<Study>{
     const result=queue.current.then(()=>invoke<Study>("save_study",{bookId:book.book_id,release,page:p,kind,enabled:enabled??null,text:text??null,x:anchor?.x??null,y:anchor?.y??null}));
@@ -52,8 +60,21 @@ export default function Reader({book,close,onExpired,timer}:Props){
     const t=window.setTimeout(()=>{void enqueue(page,"position").catch(studyFailure)},250);
     return()=>window.clearTimeout(t);
   },[page,release,studyReady,doc]);
+  useEffect(()=>{
+    if(!studyReady||!release||!doc||markup[page])return;
+    let active=true;setMarkupError("");
+    invoke<Mark[]>("load_markup",{bookId:book.book_id,release,page}).then(m=>{if(active&&aliveRef.current)setMarkup(old=>old[page]?old:{...old,[page]:{present:m,saved:m,past:[],future:[]}})}).catch(e=>{if(active){setMarkupError(errorText(e));studyFailure(e)}});
+    return()=>{active=false};
+  },[studyReady,release,doc,page]);
+  function updateMarks(next:Mark[]){setMarkup(old=>{const m=old[page];if(!m||sameMarks(next,m.present))return old;return {...old,[page]:{...m,present:next,past:[...m.past.slice(-19),m.present],future:[]}}});setMarkupError("");}
+  function history(redo=false){setMarkup(old=>{const m=old[page];if(!m)return old;const from=redo?m.future:m.past;if(!from.length)return old;return {...old,[page]:{...m,present:from[from.length-1],past:redo?[...m.past.slice(-19),m.present]:m.past.slice(0,-1),future:redo?m.future.slice(0,-1):[...m.future.slice(-19),m.present]}}});setMarkupError("");}
+  async function saveMarks(p:number){const m=markup[p];if(!m||markupBusy||!studyReady||!release||sameMarks(m.present,m.saved))return;setMarkupBusy(true);setMarkupError("");const snapshot=m.present;
+    const pending=queue.current.then(()=>invoke<void>("save_markup",{bookId:book.book_id,release,page:p,marks:snapshot}));queue.current=pending.then(()=>{},()=>{});
+    try{await pending;if(aliveRef.current)setMarkup(old=>old[p]?{...old,[p]:{...old[p],saved:snapshot}}:old)}catch(e){if(aliveRef.current){setMarkupError(errorText(e));studyFailure(e)}}finally{if(aliveRef.current)setMarkupBusy(false)}
+  }
+  useEffect(()=>{if(markupBusy||markupError||closing||!studyReady)return;const pending=Object.keys(markup).map(Number).find(p=>!sameMarks(markup[p].present,markup[p].saved));if(pending===undefined)return;const t=window.setTimeout(()=>void saveMarks(pending),850);return()=>window.clearTimeout(t)},[markup,markupBusy,markupError,closing,studyReady,release]);
   async function closeReader(discard=false){
-    if(closing)return;
+    if(closing||markupBusy)return;
     if(dirty&&!discard){setConfirmClose(true);setFocus(false);setPanel("notes");return}
     setClosing(true);
     try{if(studyReady&&doc)await enqueue(page,"position");else await queue.current;close()}
@@ -126,7 +147,16 @@ export default function Reader({book,close,onExpired,timer}:Props){
     try{const result=await enqueue(page,"bookmark",!bookmarks.includes(page));if(aliveRef.current)setBookmarks(result.bookmarks)}
     catch(e){studyFailure(e)}finally{if(aliveRef.current)setSaving(false)}
   }
-  useEffect(()=>{setDraft(String(page));setPinMode(false);scrollRef.current?.scrollTo(0,0)},[page]);
+  useEffect(()=>{setDraft(String(page));setPinMode(false);if(!arriveBottom.current)scrollRef.current?.scrollTo(0,0)},[page]);
+  useEffect(()=>{const el=scrollRef.current;if(!el||!doc)return;
+    const wheel=(e:WheelEvent)=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const scale=fit?zoomActual.current:zoom;setFit(false);setZoom(Math.max(.5,Math.min(2.5,scale*Math.exp(-Math.max(-150,Math.min(150,e.deltaY))*.002))));return;}
+      if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||rendering||loading||closing||tool!=="read"||pinMode||!e.deltaY)return;
+      const direction=Math.sign(e.deltaY),atEdge=direction>0?el.scrollTop+el.clientHeight>=el.scrollHeight-3:el.scrollTop<=3;
+      if(!atEdge){wheelGate.current.sum=0;return;}e.preventDefault();const g=wheelGate.current,now=performance.now();if(now<g.until)return;
+      if(g.sign!==direction){g.sign=direction;g.sum=0;}g.sum+=Math.abs(e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?el.clientHeight:1);if(g.sum<45)return;g.sum=0;
+      const next=page+direction;if(next<1||next>doc.numPages)return;g.until=now+400;arriveBottom.current=direction<0;changePage(next);
+    };el.addEventListener("wheel",wheel,{passive:false});return()=>el.removeEventListener("wheel",wheel);
+  },[doc,page,zoom,fit,rendering,loading,closing,tool,pinMode]);
   useEffect(()=>{
     let alive=true;
     let task:ReturnType<typeof getDocument>|undefined;
@@ -174,6 +204,7 @@ export default function Reader({book,close,onExpired,timer}:Props){
         const ratio=Math.min(window.devicePixelRatio||1,2);
         const desired=fit&&available>0?available/base.width:zoom;
         const scale=Math.min(desired,Math.sqrt(16000000/(base.width*base.height*ratio*ratio)));
+        zoomActual.current=scale;
         const vp=p.getViewport({scale});
         canvas.width=Math.ceil(vp.width*ratio);canvas.height=Math.ceil(vp.height*ratio);
         canvas.style.width=vp.width+"px";canvas.style.height=vp.height+"px";
@@ -182,6 +213,7 @@ export default function Reader({book,close,onExpired,timer}:Props){
         current=p.render({canvas,canvasContext:ctx,viewport:vp,transform:ratio===1?undefined:[ratio,0,0,ratio,0,0]});
         renderRef.current=current;
         await current.promise;
+        if(active&&arriveBottom.current){const el=scrollRef.current;if(el)el.scrollTop=el.scrollHeight;arriveBottom.current=false;}
       }catch(e){if(active)setError(errorText(e));}
       finally{if(active)setRendering(false);}
     })();
@@ -196,9 +228,10 @@ export default function Reader({book,close,onExpired,timer}:Props){
     window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);
   },[doc]);
   return <section className="reader">
-    <header className="reader-toolbar"><button className="icon-button" onClick={()=>void closeReader()} disabled={closing||saving} title="Kütüphaneye dön" aria-label="Kütüphaneye dön"><ArrowLeft/></button><div className="reader-title"><strong>{book.title}</strong><small>{book.book_id} · Çevrimiçi okuma</small></div><span className="spacer"/><button className="icon-button" disabled={!doc||page<=1} onClick={()=>changePage(page-1)} aria-label="Önceki sayfa"><ChevronLeft/></button>
+    <header className="reader-toolbar"><button className="icon-button" onClick={()=>void closeReader()} disabled={closing||saving||markupBusy} title="Kütüphaneye dön" aria-label="Kütüphaneye dön"><ArrowLeft/></button><div className="reader-title"><strong>{book.title}</strong><small>{book.book_id} · Çevrimiçi okuma</small></div><span className="spacer"/><button className="icon-button" disabled={!doc||page<=1} onClick={()=>changePage(page-1)} aria-label="Önceki sayfa"><ChevronLeft/></button>
       <form className="reader-page" onSubmit={e=>{e.preventDefault();changePage(Number(draft));setDraft(String(Math.max(1,Math.min(doc?.numPages??1,Number(draft)||1))))}}><input aria-label="Sayfa numarası" inputMode="numeric" value={draft} disabled={!doc} onChange={e=>setDraft(e.target.value.replace(/\D/g,"").slice(0,6))}/><span>/ {doc?.numPages??"—"}</span></form>
-      <button className="icon-button" disabled={!doc||page>=doc.numPages} onClick={()=>changePage(page+1)} aria-label="Sonraki sayfa"><ChevronRight/></button><span className="toolbar-separator"/><button className="icon-button" disabled={!doc||(!fit&&zoom<=.5)} onClick={()=>{setFit(false);setZoom(z=>Math.max(.5,z-.25))}} aria-label="Uzaklaştır"><Minus/></button><span className="zoom-label">{fit?"Sığdır":Math.round(zoom*100)+"%"}</span><button className="icon-button" disabled={!doc||(!fit&&zoom>=2.5)} onClick={()=>{setFit(false);setZoom(z=>Math.min(2.5,z+.25))}} aria-label="Yakınlaştır"><Plus/></button><button className="icon-button" aria-label="Genişliğe sığdır" title="Genişliğe sığdır" aria-pressed={fit} disabled={!doc} onClick={()=>setFit(v=>!v)}><Maximize size={18}/></button><button className="icon-button" aria-label="Odak modu" title="Odak modu" aria-pressed={focus} onClick={()=>setFocus(v=>!v)}><Focus size={18}/></button><button className="icon-button" aria-label="Sayfaya not işareti koy" title="Sayfaya not işareti koy" aria-pressed={pinMode} disabled={!studyReady||saving||closing} onClick={()=>{setPinMode(v=>!v);setFocus(false);setPanel("notes")}}><MapPin size={18}/></button><button className="icon-button" title="Odak zamanlayıcısı" aria-label="Odak zamanlayıcısı" aria-pressed={showTimer} onClick={()=>setShowTimer(v=>!v)}><Timer size={18}/></button>{showTimer&&<FocusTimer compact model={timer}/>}<div className="reader-progress" role="progressbar" aria-label="Okuma ilerlemesi" aria-valuemin={0} aria-valuemax={doc?.numPages??1} aria-valuenow={doc?page:0}><i style={{width:doc?page/doc.numPages*100+"%":"0%"}}/></div></header>
+      <button className="icon-button" disabled={!doc||page>=doc.numPages} onClick={()=>changePage(page+1)} aria-label="Sonraki sayfa"><ChevronRight/></button><span className="toolbar-separator"/><button className="icon-button" disabled={!doc||(!fit&&zoom<=.5)} onClick={()=>{setFit(false);setZoom(z=>Math.max(.5,z-.25))}} aria-label="Uzaklaştır"><Minus/></button><span className="zoom-label">{fit?"Sığdır":Math.round(zoom*100)+"%"}</span><button className="icon-button" disabled={!doc||(!fit&&zoom>=2.5)} onClick={()=>{setFit(false);setZoom(z=>Math.min(2.5,z+.25))}} aria-label="Yakınlaştır"><Plus/></button><button className="icon-button" aria-label="Genişliğe sığdır" title="Genişliğe sığdır" aria-pressed={fit} disabled={!doc} onClick={()=>setFit(v=>!v)}><Maximize size={18}/></button><button className="icon-button" aria-label="Odak modu" title="Odak modu" aria-pressed={focus} onClick={()=>setFocus(v=>!v)}><Focus size={18}/></button><button className="icon-button" aria-label="Sayfaya not işareti koy" title="Sayfaya not işareti koy" aria-pressed={pinMode} disabled={!studyReady||saving||closing} onClick={()=>{setTool("read");setPinMode(v=>!v);setFocus(false);setPanel("notes")}}><MapPin size={18}/></button><button className="icon-button" title="Odak zamanlayıcısı" aria-label="Odak zamanlayıcısı" aria-pressed={showTimer} onClick={()=>setShowTimer(v=>!v)}><Timer size={18}/></button>{showTimer&&<FocusTimer compact model={timer}/>}<div className="reader-progress" role="progressbar" aria-label="Okuma ilerlemesi" aria-valuemin={0} aria-valuemax={doc?.numPages??1} aria-valuenow={doc?page:0}><i style={{width:doc?page/doc.numPages*100+"%":"0%"}}/></div></header>
+    <MarkupTools tool={tool} setTool={t=>{setTool(t);setPinMode(false)}} color={inkColor} setColor={setInkColor} width={inkWidth} setWidth={setInkWidth} label={inkLabel} setLabel={setInkLabel} undo={()=>history()} redo={()=>history(true)} clear={()=>updateMarks([])} save={()=>void saveMarks(page)} dirty={!!markState&&!sameMarks(markState.present,markState.saved)} busy={markupBusy} ready={!!markState&&studyReady&&!rendering&&!closing} canUndo={!!markState?.past.length} canRedo={!!markState?.future.length}/>
     <div className="reader-workspace" style={{gridTemplateColumns:focus?"minmax(0,1fr)":panel?`${sideWidth}px 5px minmax(0,1fr)`:"44px minmax(0,1fr)"}}>
     {!focus&&<aside className="reader-side">
       <nav aria-label="Okuyucu araçları" className={"reader-tools"+(panel?"":" vertical")}>
@@ -212,14 +245,14 @@ export default function Reader({book,close,onExpired,timer}:Props){
       {panel==="outline"&&<><h3 style={{fontSize:14}}>İçindekiler</h3>{outlineBusy&&<p className="small">Bölümler okunuyor…</p>}{outlineError&&<div role="alert" className="error">{outlineError}</div>}{doc&&!outlineBusy&&!outline.length&&<p className="small">Bu PDF'de gömülü içindekiler bulunamadı.</p>}{outline.map((item,i)=><button className="nav" key={i} disabled={!item.dest} onClick={()=>void goToOutline(item)} style={{whiteSpace:"normal",overflowWrap:"anywhere",fontSize:12,paddingLeft:8+Math.min(item.depth,6)*12}}>{item.title}</button>)}</>}
       {panel==="search"&&<><h3 style={{fontSize:14}}>Kitapta ara</h3><form onSubmit={runSearch} style={{display:"grid",gap:6}}><input ref={searchInput} aria-label="Aranacak metin" placeholder="Kelime veya ifade" value={search} maxLength={120} onChange={e=>{stopSearch();setSearch(e.target.value);setHits([]);setScanned(0);setSearchError("")}} style={{width:"100%",minWidth:0,padding:9,border:"1px solid var(--line)",borderRadius:6,background:"var(--bg)",color:"var(--text)"}}/><button className="primary" disabled={!doc||searching} type="submit">Ara</button></form>{searching&&<button className="secondary" onClick={stopSearch}>Aramayı durdur</button>}{doc&&scanned>0&&<p className="small" role="status">{scanned}/{doc.numPages} sayfa · {hits.length} eşleşen sayfa</p>}{searchError&&<p className="small" role="status">{searchError}</p>}{doc&&!searching&&scanned===doc.numPages&&!hits.length&&<p className="small">Eşleşme bulunamadı.</p>}{hits.map(h=><button className="nav" key={h.page} onClick={()=>changePage(h.page)} style={{display:"grid",whiteSpace:"normal",gap:4,textAlign:"left",fontSize:12,overflowWrap:"anywhere"}}><strong>Sayfa {h.page}</strong><span className="muted">{h.excerpt}</span></button>)}</>}
       {panel==="bookmarks"&&<><h3 style={{fontSize:14}}>Yer imleri</h3><p className="small">Bu hesap ve kitap sürümü için cihazda saklanır.</p><button className="primary" disabled={!doc||!studyReady||saving||closing} onClick={()=>void toggleBookmark()}><BookmarkPlus size={16}/>{bookmarks.includes(page)?"Bu sayfayı kaldır":"Bu sayfayı işaretle"}</button>{bookmarks.map(n=><button key={n} className="nav" onClick={()=>changePage(n)}><Bookmark size={16}/> Sayfa {n}</button>)}</>}
-      {panel==="notes"&&<><h3 style={{fontSize:14}}>Kişisel notlar</h3><p className="small">Sayfa {page} · Bu cihazda saklanır.</p><button className="compact-button" disabled={!studyReady||saving||closing} onClick={()=>setPinMode(v=>!v)}><MapPin size={15}/>{pinMode?"Konum seçimini iptal et":pin?"İşareti taşı":"Sayfaya işaret koy"}</button>{pinMode&&<p className="small">PDF üzerinde istediğin noktaya tıkla, ardından notu kaydet.</p>}<textarea aria-label="Sayfa notu" value={noteText} maxLength={4000} disabled={!doc||!studyReady||saving||closing} onChange={e=>setDrafts(old=>({...old,[page]:e.target.value}))} style={{width:"100%",minHeight:130,resize:"vertical",padding:10,border:"1px solid var(--line)",borderRadius:8,background:"var(--bg)",color:"var(--text)",font:"inherit",fontSize:13}}/><button className="primary" disabled={!studyReady||saving||closing} onClick={()=>void saveNote()}>{saving?"Kaydediliyor…":"Notu kaydet"}</button><p className="small">Notu silmek için metni temizleyip kaydet.</p>{notes.map(n=><button key={n.page} className="nav" onClick={()=>changePage(n.page)} style={{display:"grid",whiteSpace:"normal",fontSize:12,overflowWrap:"anywhere"}}><strong>Sayfa {n.page}</strong><span className="muted">{n.text.slice(0,100)}</span></button>)}</>}
+      {panel==="notes"&&<><h3 style={{fontSize:14}}>Kişisel notlar</h3><p className="small">Sayfa {page} · Bu cihazda saklanır.</p><button className="compact-button" disabled={!studyReady||saving||closing} onClick={()=>{setTool("read");setPinMode(v=>!v)}}><MapPin size={15}/>{pinMode?"Konum seçimini iptal et":pin?"İşareti taşı":"Sayfaya işaret koy"}</button>{pinMode&&<p className="small">PDF üzerinde istediğin noktaya tıkla, ardından notu kaydet.</p>}<textarea aria-label="Sayfa notu" value={noteText} maxLength={4000} disabled={!doc||!studyReady||saving||closing} onChange={e=>setDrafts(old=>({...old,[page]:e.target.value}))} style={{width:"100%",minHeight:130,resize:"vertical",padding:10,border:"1px solid var(--line)",borderRadius:8,background:"var(--bg)",color:"var(--text)",font:"inherit",fontSize:13}}/><button className="primary" disabled={!studyReady||saving||closing} onClick={()=>void saveNote()}>{saving?"Kaydediliyor…":"Notu kaydet"}</button><p className="small">Notu silmek için metni temizleyip kaydet.</p>{notes.map(n=><button key={n.page} className="nav" onClick={()=>changePage(n.page)} style={{display:"grid",whiteSpace:"normal",fontSize:12,overflowWrap:"anywhere"}}><strong>Sayfa {n.page}</strong><span className="muted">{n.text.slice(0,100)}</span></button>)}</>}
       {studyError&&<div className="error" role="alert">{studyError}</div>}
       </div>}
     </aside>}{!focus&&panel&&<div role="separator" aria-label="Yan panel genişliği" aria-orientation="vertical" aria-valuemin={220} aria-valuemax={460} aria-valuenow={sideWidth} tabIndex={0} className="reader-resizer" onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();setSideWidth(w=>Math.max(220,Math.min(460,w+(e.key==="ArrowRight"?20:-20))))}}} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))setSideWidth(Math.max(220,Math.min(460,e.clientX)))}}/>}
-    <div className="reader-scroll" ref={scrollRef} aria-busy={loading||rendering}>{confirmClose&&<div className="notice" role="alert">Kaydedilmemiş notların var. Notları kaydet veya <button className="secondary" onClick={()=>void closeReader(true)} disabled={closing||saving}>Kaydetmeden dön</button><button className="secondary" onClick={()=>setConfirmClose(false)}>Okumaya devam et</button></div>}{!studyReady&&doc&&studyError&&<div className="error" role="alert">Çalışma alanı kullanılamıyor: {studyError}</div>}{studyReady&&studyError&&<div className="error" role="alert">{studyError} <button className="secondary" onClick={()=>void closeReader(true)}>Yeniden kaydet ve dön</button></div>}
-      {loading&&<div className="empty"><BookOpen size={34}/><h3>Kitap doğrulanıyor…</h3><p>Güvenli bağlantı üzerinden hazırlanıyor.</p></div>}
+    <div className="reader-scroll" ref={scrollRef} aria-busy={loading||rendering}>{confirmClose&&<div className="notice" role="alert">Kaydedilmemiş notların veya çizimlerin var. Kaydet veya <button className="secondary" onClick={()=>void closeReader(true)} disabled={closing||saving}>Kaydetmeden dön</button><button className="secondary" onClick={()=>setConfirmClose(false)}>Okumaya devam et</button></div>}{!studyReady&&doc&&studyError&&<div className="error" role="alert">Çalışma alanı kullanılamıyor: {studyError}</div>}{studyReady&&studyError&&<div className="error" role="alert">{studyError} <button className="secondary" onClick={()=>void closeReader(true)}>Yeniden kaydet ve dön</button></div>}
+      {markupError&&<div className="error" role="alert">{markupError} {markState&&<button className="compact-button" onClick={()=>{setMarkupError("");void saveMarks(page)}}>Tekrar kaydet</button>}</div>}{loading&&<div className="empty"><BookOpen size={34}/><h3>Kitap doğrulanıyor…</h3><p>Güvenli bağlantı üzerinden hazırlanıyor.</p></div>}
       {error&&<div role="alert" className="error">{error}</div>}
-      {doc&&<div className={"page-frame"+(pinMode?" pin-mode":"")} onClick={e=>{if(!pinMode||rendering||saving||closing)return;const rect=e.currentTarget.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;setAnchors(old=>({...old,[page]:{x:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))}}));setPinMode(false);setFocus(false);setPanel("notes")}}><canvas ref={canvasRef} aria-label={`PDF sayfa ${page}`} className="pdf-page"/>{pin&&!rendering&&<button className="page-note-pin" style={{left:pin.x*100+"%",top:pin.y*100+"%"}} title="Sayfa notunu aç" aria-label="Sayfa notunu aç" onClick={e=>{e.stopPropagation();setFocus(false);setPanel("notes")}}><NotebookPen size={15}/></button>}</div>}
-    </div></div><footer className="status"><span>{rendering?"Sayfa hazırlanıyor…":dirty?"Kaydedilmemiş not var":studyReady?"Yerel çalışma alanı · Staging":"Bellek içi okuyucu · Staging"}</span><span>{doc? page+" / "+doc.numPages:""}</span></footer>
+      {doc&&<div className={"page-frame"+(pinMode?" pin-mode":"")} onClick={e=>{if(!pinMode||rendering||saving||closing)return;const rect=e.currentTarget.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;setAnchors(old=>({...old,[page]:{x:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))}}));setPinMode(false);setFocus(false);setPanel("notes")}}><canvas ref={canvasRef} aria-label={`PDF sayfa ${page}`} className="pdf-page"/>{markState&&!rendering&&<MarkupLayer key={page} marks={markState.present} tool={tool} color={inkColor} width={inkWidth} label={inkLabel} disabled={!studyReady||closing||pinMode} change={updateMarks}/>}{pin&&!rendering&&<button className="page-note-pin" style={{left:pin.x*100+"%",top:pin.y*100+"%"}} title="Sayfa notunu aç" aria-label="Sayfa notunu aç" onClick={e=>{e.stopPropagation();setFocus(false);setPanel("notes")}}><NotebookPen size={15}/></button>}</div>}
+    </div></div><footer className="status"><span>{rendering?"Sayfa hazırlanıyor…":markupBusy?"İşaretler kaydediliyor…":dirty?"Kaydedilmemiş çalışma var":studyReady?"Yerel çalışma alanı · Staging":"Bellek içi okuyucu · Staging"}</span><span>{doc? page+" / "+doc.numPages:""}</span></footer>
   </section>
 }
