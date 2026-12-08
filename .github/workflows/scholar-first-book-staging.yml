@@ -2,7 +2,7 @@ name: Scholar first book staging upload
 on:
   push:
     branches: [work/uym-scholar-foundation]
-    paths: ['.github/workflows/scholar-first-book-staging.yml']
+    paths: ['.github/workflows/scholar-first-book-staging.yml', 'scholar/publishing/publish.py']
   workflow_dispatch:
 permissions:
   contents: read
