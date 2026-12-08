@@ -1,6 +1,6 @@
 //! Local study state; account scope is derived exclusively from native authenticated session.
 use rusqlite::{params, Connection, OptionalExtension};
-use serde::Serialize;
+use serde::{Serialize,Deserialize};
 use std::path::Path;
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -28,7 +28,8 @@ pub fn open(path: &Path) -> rusqlite::Result<Connection> {
         notified INTEGER NOT NULL DEFAULT 0 CHECK(notified IN(0,1)));
     CREATE INDEX IF NOT EXISTS planner_account_due ON planner(account,due_ms);
     CREATE TABLE IF NOT EXISTS notebook (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT NOT NULL, title TEXT NOT NULL CHECK(length(title) BETWEEN 1 AND 160), body TEXT NOT NULL CHECK(length(body)<=24000), formula TEXT NOT NULL CHECK(length(formula)<=2000), updated_ms INTEGER NOT NULL);
-    CREATE INDEX IF NOT EXISTS notebook_account_updated ON notebook(account,updated_ms DESC);")?;
+    CREATE INDEX IF NOT EXISTS notebook_account_updated ON notebook(account,updated_ms DESC);
+    CREATE TABLE IF NOT EXISTS page_markup (account TEXT NOT NULL, book TEXT NOT NULL, release TEXT NOT NULL, page INTEGER NOT NULL CHECK(page BETWEEN 1 AND 100000), payload TEXT NOT NULL CHECK(length(payload)<=500000), PRIMARY KEY(account,book,release,page));")?;
     Ok(db)
 }
 pub fn load(db:&Connection,a:&str,b:&str,r:&str)->rusqlite::Result<Study>{
@@ -105,9 +106,49 @@ pub fn notebook_delete(db:&Connection,a:&str,id:i64)->rusqlite::Result<()>{
     if db.execute("DELETE FROM notebook WHERE account=?1 AND id=?2",params![a,id])?!=1{return Err(rusqlite::Error::QueryReturnedNoRows);}
     Ok(())
 }
+
+#[derive(Serialize,Deserialize,Debug,Clone,PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Point { pub x:f64,pub y:f64 }
+#[derive(Serialize,Deserialize,Debug,Clone,PartialEq)]
+#[serde(tag="kind",rename_all="lowercase",deny_unknown_fields)]
+pub enum Mark {
+    Ink { color:String,width:f64,points:Vec<Point>,highlight:bool },
+    Text { color:String,at:Point,text:String,size:f64 }
+}
+fn good_point(p:&Point)->bool{(0.0..=1.0).contains(&p.x)&&(0.0..=1.0).contains(&p.y)}
+fn good_color(s:&str)->bool{matches!(s,"#172033"|"#2463eb"|"#c52b38"|"#16834b"|"#e6aa00")}
+pub fn valid_marks(m:&[Mark])->bool{
+    m.len()<=300 && m.iter().all(|m|match m{
+        Mark::Ink{color,width,points,highlight:_}=>good_color(color)&&(1.0..=24.0).contains(width)&&!points.is_empty()&&points.len()<=1000&&points.iter().all(good_point),
+        Mark::Text{color,at,text,size}=>good_color(color)&&good_point(at)&&!text.trim().is_empty()&&text.chars().count()<=240&&(10.0..=36.0).contains(size)
+    })
+}
+pub fn markup_load(db:&Connection,a:&str,b:&str,r:&str,p:u32)->rusqlite::Result<Vec<Mark>>{
+    let raw:Option<String>=db.query_row("SELECT payload FROM page_markup WHERE account=?1 AND book=?2 AND release=?3 AND page=?4",params![a,b,r,p],|row|row.get(0)).optional()?;
+    match raw {None=>Ok(vec![]),Some(s)=>serde_json::from_str(&s).map_err(|e|rusqlite::Error::FromSqlConversionFailure(0,rusqlite::types::Type::Text,Box::new(e)))}
+}
+pub fn markup_save(db:&Connection,a:&str,b:&str,r:&str,p:u32,marks:&[Mark])->rusqlite::Result<()>{
+    if !valid_marks(marks){return Err(rusqlite::Error::InvalidQuery);}
+    let payload=serde_json::to_string(marks).map_err(|_|rusqlite::Error::InvalidQuery)?;
+    if payload.len()>500000{return Err(rusqlite::Error::InvalidQuery);}
+    if marks.is_empty(){db.execute("DELETE FROM page_markup WHERE account=?1 AND book=?2 AND release=?3 AND page=?4",params![a,b,r,p])?;}
+    else{db.execute("INSERT INTO page_markup VALUES(?1,?2,?3,?4,?5) ON CONFLICT(account,book,release,page) DO UPDATE SET payload=excluded.payload",params![a,b,r,p,payload])?;}
+    Ok(())
+}
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]fn markup_scope_and_validation(){
+        let db=open(Path::new(":memory:")).unwrap();
+        let marks=vec![Mark::Ink{color:"#2463eb".into(),width:3.0,points:vec![Point{x:0.2,y:0.5}],highlight:false}];
+        markup_save(&db,"a","UYM-003","v1",1,&marks).unwrap();
+        assert_eq!(markup_load(&db,"a","UYM-003","v1",1).unwrap(),marks);
+        for (a,b,r,p) in [("b","UYM-003","v1",1),("a","UYM-004","v1",1),("a","UYM-003","v2",1),("a","UYM-003","v1",2)]{assert!(markup_load(&db,a,b,r,p).unwrap().is_empty());}
+        assert!(!valid_marks(&[Mark::Text{color:"#badbad".into(),at:Point{x:2.0,y:0.5},text:"x".into(),size:16.0}]));
+        markup_save(&db,"a","UYM-003","v1",1,&[]).unwrap();
+        assert!(markup_load(&db,"a","UYM-003","v1",1).unwrap().is_empty());
+    }
     #[test]fn notebook_scope(){
         let db=open(Path::new(":memory:")).unwrap();
         let id=notebook_save(&db,"a",None,"Kontrol","Türkçe not","x^2",1).unwrap();
