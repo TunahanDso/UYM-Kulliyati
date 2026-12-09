@@ -29,7 +29,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 |---|---|---|
 | 12 | Fırçalı DC makineler | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 13 | Üç fazlı sargılar, döner alan ve uzay vektörleri | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 14 | Asenkron makineler ve eşdeğer devreler | Planlandı |
+| 14 | Asenkron makineler ve eşdeğer devreler | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 15 | Senkron makineler ve uyarma sistemleri | Planlandı |
 | 16 | PMSM ve BLDC makineler | Planlandı |
 | 17 | Relüktans makineleri, adım motorları ve lineer motorlar | Planlandı |
