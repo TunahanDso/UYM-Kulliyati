@@ -43,7 +43,7 @@ def decision(book,source):
     c,a=snapshot(book)
     if a and not a["version"].startswith("0."): return False
     return not (a and c and a["source_commit"]==source and c["source_commit"]==source and c["preview_source_commit"]==source and c["preview_version"]==a["version"])
-def validate_candidate(book,source,version,folder):
+def validate_candidate(book,source,version,folder,verified_pages=None):
     if not BOOK_ID.fullmatch(book) or not re.fullmatch("[a-f0-9]{40}",source):raise ValueError("Invalid candidate identity")
     meta_path=folder/"catalog.json";pdf=folder/"book.pdf"
     if meta_path.is_symlink() or pdf.is_symlink() or not meta_path.is_file() or not pdf.is_file():raise ValueError("Invalid candidate files")
@@ -58,13 +58,14 @@ def validate_candidate(book,source,version,folder):
     if not included or included!=list(range(1,len(included)+1)):raise ValueError("Invalid included chapters")
     if (d["total_chapters"],d["draft_chapters"],d["included_chapters"])!=(len(chapters),sum(x["status"]=="draft" for x in chapters),len(included)):raise ValueError("Invalid counts")
     manifest=build_manifest(book,version,title,pdf,source)
-    a=manifest["artifact"];pages=verify_pdf(pdf)
+    a=manifest["artifact"];pages=verify_pdf(pdf) if verified_pages is None else verified_pages
+    if type(pages) is not int or not 1<=pages<=100000:raise ValueError("Invalid verified page count")
     if d["artifact"]!={"sha256":a["sha256"],"bytes":a["bytes"],"pages":pages} or pages<len(included):raise ValueError("PDF receipt mismatch")
     return d,manifest,pages
 
-def publish(book,source,version,folder):
+def publish(book,source,version,folder,verified_pages=None):
     if os.environ.get("SCHOLAR_R2_BUCKET")!=BUCKET or os.environ.get("SCHOLAR_R2_ENDPOINT")!=ENDPOINT: raise RuntimeError("Unexpected R2 destination")
-    d,manifest,pages=validate_candidate(book,source,version,folder)
+    d,manifest,pages=validate_candidate(book,source,version,folder,verified_pages)
     title=d["title"];chapters=d["chapters"];a=manifest["artifact"];pdf=folder/"book.pdf"
     c,active=snapshot(book)
     if active and not active["version"].startswith("0."):
