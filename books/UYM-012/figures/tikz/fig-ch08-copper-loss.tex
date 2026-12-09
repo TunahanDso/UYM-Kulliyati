@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\textwidth,height=6cm,xlabel={Bakır yol genişliği (mm)},ylabel={DC kayıp (mW)},xmin=.25,xmax=3,grid=major,legend pos=north east]
+\addplot[UYMBlue,thick,domain=.25:3,samples=80]{98.285714/x};
+\addlegendentry{2 A}
+\addplot[UYMGreen,thick,domain=.25:3,samples=80]{24.571429/x};
+\addlegendentry{1 A}
+\end{axis}
+\end{tikzpicture}
+\caption{50 mm uzunluk ve 35 mikrometre bakır için ideal DC kayıp; akım kapasitesi grafiği değildir.}
+\end{figure}
