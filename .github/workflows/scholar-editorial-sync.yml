@@ -12,13 +12,13 @@ concurrency:
   group: scholar-editorial-sync
   cancel-in-progress: false
 jobs:
-  sync:
+  inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f378994338e638010b24b18461113e3c139c776a
+          ref: d56c1d0f2c711ed6730e462d4757afac03fd00f3
           persist-credentials: false
       - name: Install trusted parser dependencies
         run: python -m pip install PyYAML==6.0.2 -r scholar/publishing/requirements.txt
@@ -28,8 +28,31 @@ jobs:
         run: |
           gh auth setup-git
           python scholar/publishing/sync_editorial.py collect --file editorial.json
-      - name: Reconcile catalog only, retaining published PDF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editorial-metadata-${{ github.run_attempt }}
+          path: editorial.json
+          if-no-files-found: error
+          retention-days: 2
+  sync:
+    needs: inspect
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d56c1d0f2c711ed6730e462d4757afac03fd00f3
+          persist-credentials: false
+      - name: Install trusted parser dependencies
+        run: python -m pip install PyYAML==6.0.2 -r scholar/publishing/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: editorial-metadata-${{ github.run_attempt }}
+          path: verified-metadata
+      - name: Reconcile catalog using short-lived OIDC
         env:
           GH_TOKEN: ${{ github.token }}
-          SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
-        run: python scholar/publishing/sync_editorial.py apply --file editorial.json
+        run: python scholar/publishing/sync_editorial.py apply --file verified-metadata/editorial.json
