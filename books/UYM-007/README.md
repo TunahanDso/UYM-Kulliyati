@@ -47,3 +47,5 @@ Doğrusal olmayan kestirim laboratuvarı: `python3 books/UYM-007/simulations/non
 Veri eşleme ve smoothing laboratuvarı: `python3 books/UYM-007/simulations/tracking_smoothing_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-03-tracking-smoothing.md).
 
 Kamera laboratuvarı: `python3 books/UYM-007/simulations/camera_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-04-camera.md).
+
+Görüntü işleme ve öznitelik laboratuvarı: `python3 books/UYM-007/simulations/image_feature_lab.py` (NumPy, SciPy, OpenCV). [Doğrulama kaydı](validation/part-04-image-feature.md).
