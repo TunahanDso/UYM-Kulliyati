@@ -126,6 +126,11 @@ jobs:
           PY
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$(cat artifact-id)/zip" > candidate.zip
           python publisher/scholar/publishing/verify_candidate_archive.py --archive candidate.zip --digest "$(cat artifact-digest)" --book "$BOOK" --source "$SOURCE" --version 0.1.1 --source-folder "source/books/$BOOK" > verification.json
+          python - <<'PY'
+          import json,os
+          p='verification.json';d=json.load(open(p));d.update(candidate_id=int(open('artifact-id').read()),candidate_digest=open('artifact-digest').read(),run_id=int(os.environ['GITHUB_RUN_ID']),run_attempt=int(os.environ['GITHUB_RUN_ATTEMPT']))
+          with open(p,'w') as f:json.dump(d,f)
+          PY
           cat verification.json
       - uses: actions/upload-artifact@v4
         with:
