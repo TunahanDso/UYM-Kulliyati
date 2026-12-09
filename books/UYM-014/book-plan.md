@@ -1,12 +1,12 @@
 # UYM-014 — Akademik kapsam ve bölüm planı
 
-Önerilen 40 bölümlük gelişim planı; ilk iki bölüm ilk taslak durumundadır. UYM-013 matematiksel önkoşulları, UYM-003 kontrol uygulamalarını destekler. Burada sinyal/sistem temsilleri ve dönüşüm teorisi merkezi konudur.
+Önerilen 40 bölümlük gelişim planı; ilk üç bölüm ilk taslak durumundadır. UYM-013 matematiksel önkoşulları, UYM-003 kontrol uygulamalarını destekler. Burada sinyal/sistem temsilleri ve dönüşüm teorisi merkezi konudur.
 
 | Kısım | Bölüm | Kapsam |
 |---|---:|---|
 | I. Sinyal ve sistem düşüncesi | 1 | Sinyal, ölçüm ve temsil (ilk taslak) |
 | I. Sinyal ve sistem düşüncesi | 2 | Temel sinyaller, birim basamak ve Dirac dağılımı (ilk taslak) |
-| I. Sinyal ve sistem düşüncesi | 3 | Zaman dönüşümleri ve simetri |
+| I. Sinyal ve sistem düşüncesi | 3 | Zaman dönüşümleri ve simetri (ilk taslak) |
 | I. Sinyal ve sistem düşüncesi | 4 | Sinyal uzayları, normlar ve iç çarpım |
 | I. Sinyal ve sistem düşüncesi | 5 | Sistem özellikleri ve sınıflandırma |
 | II. Zaman alanı | 6 | Sürekli zaman LTI sistemleri ve evrişim |

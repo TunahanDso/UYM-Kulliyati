@@ -1,0 +1,209 @@
+\chapter{Zaman dönüşümleri ve simetri}
+\label{ch:time-transform}
+
+\begin{chaptergoalbox}
+Bu bölüm sonunda okuyucu zaman kaydırma, yansıma ve ölçekleme işlemlerini tek bir afin zaman eşlemesiyle ifade edebilecek; olay zamanlarını ve destek aralıklarını doğru dönüştürebilecek; işlem sırasının neden değiştirilemediğini ispatlayabilecek; enerji, ortalama güç, frekans ve türev üzerindeki etkileri hesaplayabilecek; sinyalleri çift ve tek bileşenlere ayırarak yeniden kurabilecek; ayrık zamanlı dönüşümlerde bilgi kaybı, enterpolasyon ve sınır koşullarını tanıyabilecektir.
+\end{chaptergoalbox}
+
+\section{Aynı şekil, farklı zaman ekseni}
+Bir milin hareketi, iki deneyde aynı konum eğrisini izleyebilir fakat deneyler farklı anlarda başlayabilir veya farklı hızlarda yürütülebilir. Bir haberleşme kanalında alıcı sinyali gecikmiş olarak görebilir; bir titreşim kaydında iki olayın karşılaştırılması için kayıtların ortak bir zaman eksenine getirilmesi gerekebilir. Bu örneklerde değişen yalnızca sinyalin genliği değildir: bağımsız değişkenin fiziksel anlamı da değişmektedir.
+
+Bu bölümde $x(t)$ özgün sinyal, $y(t)$ dönüştürülmüş sinyal, $t$ yeni zaman koordinatı ve $\tau$ özgün zaman koordinatıdır. Her iki zaman değişkeni saniye cinsindendir. Temel dönüşüm kuralları için \cite{oppenheim1997,lathi2005}.
+
+\begin{definitionbox}{Afin zaman eşlemesi}
+$a\ne0$ boyutsuz gerçek sayı, $b$ saniye olmak üzere
+\[
+\tau=at+b,\qquad y(t)=x(at+b)
+\]
+tanımlansın. $a$ zaman ölçeğini ve yönünü, $b$ ise özgün zamanın yeni eksendeki başlangıç değerini belirler. $a=0$ halinde sonuç $x(b)$ sabitidir; özgün zaman ekseni geri kazanılamadığından bu durum terslenebilir afin dönüşüm ailesinin dışında tutulur.
+\end{definitionbox}
+
+\section{Zaman kaydırma, yansıma ve ölçekleme}
+\subsection{Gecikme ve ilerletme}
+$y(t)=x(t-d)$ için $d>0$ ise özgün sinyalde $\tau_0$ anında gerçekleşen olay yeni eksende $t=\tau_0+d$ anında oluşur. Bu gecikmedir. $d<0$ ise ilerletme gerçekleşir. İlerletme bir kayıt üzerinde çevrimdışı uygulanabilir; bilinmeyen gelecekteki girdiye bağlı gerçek zamanlı bir operatör olarak genel durumda nedensel değildir.
+
+\subsection{Zamanın ters çevrilmesi}
+$y(t)=x(-t)$ özgün zaman ekseninin sıfır çevresindeki yansımasıdır. Özgün sinyalin $\tau_0$ olay zamanı $-\tau_0$ olur. Daha genel olarak $x(2c-t)$, $c$ saniye çevresinde yansımayı ifade eder. Bu matematiksel işlem bir fiziksel sistemin enerji kayıplarını tersine çevirdiğini veya geçmişe dönüldüğünü göstermez.
+
+\subsection{Zaman ölçekleme}
+$y(t)=x(at)$ için $|a|>1$ zaman sıkıştırması, $0<|a|<1$ genişlemedir. $a<0$ ayrıca yansımaya neden olur. Genlik değeri ilgili özgün olayda aynıdır; zaman süresi ise $1/|a|$ ile çarpılır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,vertical sep=11mm,horizontal sep=12mm},width=.43\linewidth,height=4.3cm,xmin=-3,xmax=5,ymin=-.2,ymax=2.5,grid=major,xlabel={$t$ (s)}]
+\nextgroupplot[title={$x(t)$}]
+\addplot[UYMBlue,thick] coordinates {(-3,0)(0,0)(1,2)(3,0)(5,0)};
+\nextgroupplot[title={$x(t-1)$}]
+\addplot[UYMBlue,thick] coordinates {(-3,0)(1,0)(2,2)(4,0)(5,0)};
+\nextgroupplot[title={$x(2t)$}]
+\addplot[UYMGreen,thick] coordinates {(-3,0)(0,0)(.5,2)(1.5,0)(5,0)};
+\nextgroupplot[title={$x(-t)$}]
+\addplot[UYMRed,thick] coordinates {(-3,0)(-1,2)(0,0)(5,0)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Asimetrik üçgen sinyal üzerinde kaydırma, sıkıştırma ve yansıma. Asimetri sayesinde yansıma görünür hale gelir.}
+\label{fig:time-transforms}
+\end{figure}
+
+\section{Olay eşlemesi: işlem sırasına karşı güvenilir yöntem}
+\begin{derivationbox}{Kırılma noktalarının yeni zamana taşınması}
+Özgün sinyalde bir olay $\tau_i$ anında gerçekleşsin. Yeni sinyalde aynı değer, argümanın bu olay zamanına eşit olduğu noktada görülür:
+\[
+at_i+b=\tau_i\quad\Longrightarrow\quad
+t_i=\frac{\tau_i-b}{a}.
+\]
+Özgün destek $[L,U]$ ise yeni destek
+\[
+\left[\min\left(\frac{L-b}{a},\frac{U-b}{a}\right),
+\max\left(\frac{L-b}{a},\frac{U-b}{a}\right)\right]
+\]
+olur. Destek uçlarının sıralanması negatif $a$ için gereklidir. Yarı açık aralıkların açık ve kapalı uçları yansıma altında yer değiştirir.
+\end{derivationbox}
+
+\begin{workedexamplebox}{Asimetrik test darbesi}
+Özgün sinyal 0 s anında sıfırdan başlayıp 1 s anında 2 V tepesine ulaşsın, 3 s anında sıfıra dönsün; bunun dışında sıfır olsun. $y(t)=x(-2t+4)$ dönüşümünde özgün 0, 1 ve 3 s olayları sırasıyla 2, 1.5 ve 0.5 s anlarına gider. Yeni sinyal 0.5 s anında başlar, 1.5 s anında tepeye ulaşır ve 2 s anında sıfırlanır.
+
+Özgün yükseliş eğimi 2 V/s, düşüş eğimi -1 V/s iken yeni yükseliş eğimi 2 V/s, düşüş eğimi -4 V/s olur. Yansıma yalnızca şekli ters çevirmez; zaman sıkıştırması eğimleri de değiştirir.
+\end{workedexamplebox}
+
+\section{Operatör bileşkesi ve değişmeli olmama}
+$D_d x(t)=x(t-d)$ gecikme, $S_a x(t)=x(at)$ ölçekleme operatörü olsun. Sağdaki operatörün önce uygulandığı bileşke konvansiyonuyla
+\[
+(D_dS_a x)(t)=x(a(t-d))=x(at-ad),
+\]
+\[
+(S_aD_d x)(t)=x(at-d).
+\]
+Genel olarak $ad\ne d$ olduğundan iki bileşke farklıdır. Eşdeğerlik $D_dS_a=S_aD_{ad}$ biçiminde kurulabilir. Örneğin $a=2$, $d=1$ s ve $x(t)=u(t)$ için birinci bileşke 1 s, ikinci bileşke 0.5 s anında başlar.
+
+Genel $T_{a,b}x(t)=x(at+b)$ operatörleri için
+\[
+(T_{a,b}T_{c,d}x)(t)=x(c(at+b)+d)=x(cat+cb+d).
+\]
+Ters operatör $T_{1/a,-b/a}$ olur. Bileşke hesabı işaret veya işlem sırası ezberlemek yerine açıkça argüman yerine koyarak yapılmalıdır.
+
+\begin{warningbox}{Parantezin fiziksel anlamı}
+$x(2t-3)$ ifadesi $x(2(t-3))$ ile aynı değildir. Birincinin özgün zaman sıfırına karşılık gelen yeni olay zamanı 1.5 s, ikincininki 3 s'dir. Zaman kaydırma parametresi, argümanın içinde ölçekle çarpıldığında fiziksel gecikme olarak doğrudan okunamaz.
+\end{warningbox}
+
+\section{Alan, enerji, ortalama güç ve türev}
+\begin{derivationbox}{Değişken dönüşümünün Jacobian katsayısı}
+$x$ karesi integrallenebilir olsun. $y(t)=x(at+b)$ için $\tau=at+b$ değişken dönüşümü ve gerekirse integral sınırlarının ters çevrilmesi sonucunda
+\[
+E_y=\int_{\mathbb R}|x(at+b)|^2\dd t
+=\frac{1}{|a|}\int_{\mathbb R}|x(\tau)|^2\dd\tau
+=\frac{E_x}{|a|}.
+\]
+Benzer biçimde $x$ mutlak integrallenebilir ise işaretli (veya karmaşık) toplam alan $A_y=A_x/|a|$ olur. Negatif ölçek, fiziksel alanın işaretini tek başına değiştirmez.
+\end{derivationbox}
+
+Genlik ölçeği $g$ de uygulanırsa $z(t)=g x(at+b)$ için $E_z=|g|^2E_x/|a|$ olur. Enerjiyi koruyan genlik seçimi $|g|=\sqrt{|a|}$, alanı koruyan pozitif genlik seçimi ise $g=|a|$'dır. Bu iki normalizasyon aynı hedefe hizmet etmez. Dirac için $\delta(at+b)=\delta(t+b/a)/|a|$ bağıntısı ikinci bölümdeki alan ölçekleme kuralıyla uyumludur.
+
+Sıfır olmayan periyodik sinyalin temel periyodu $P$ ve periyot ortalaması $P_x$ (karesel ortalama) olsun. $y$ sinyalinin temel periyodu $P/|a|$ ve karesel ortalaması yine $P_x$ olur: integraldeki $1/|a|$ katsayısı periyot süresindeki aynı katsayı ile sadeleşir. Bu ifade sabit veya periyodik olmayan tüm sinyaller için temel periyot iddiası değildir.
+
+Düzgün sinyaller için zincir kuralı
+\[
+\dot y(t)=a\dot x(at+b),\qquad
+y^{(k)}(t)=a^kx^{(k)}(at+b)
+\]
+sonucunu verir. Süreksiz sinyallerde olağan türevin yerine uygun dağılımsal türev kullanılabilir.
+
+\begin{workedexamplebox}{Robot yörüngesinin zaman sıkıştırması}
+Bir eklem referansı $\theta(\tau)=0.2\sin(2\pi\tau)$ rad olsun ($\tau$ saniye, frekans 1 Hz). Tepe hız $0.4\pi$ rad/s, tepe ivme $0.8\pi^2$ rad/s$^2$'dir. Yörüngeyi iki kat hızlı yürütmek için $\theta_r(t)=\theta(2t)$ alınır. Tepe hız $0.8\pi$ rad/s, tepe ivme $3.2\pi^2$ rad/s$^2$ olur. Yani hız iki, ivme dört kat büyür. İdeal sabit atalet $I$ için atalet torku $I\ddot\theta_r$ dört kat büyür; toplam torkun aynı oranda büyümesi sürtünme, yerçekimi ve diğer terimlere bağlıdır.
+\end{workedexamplebox}
+
+\section{Harmonik sinyalde faz ve frekans}
+$x(t)=A\cos(\omega_0t+\phi)$ için
+\[
+x(at+b)=A\cos(a\omega_0t+\omega_0b+\phi).
+\]
+Açısal frekansın işaretli değeri $a\omega_0$, gerçek kosinüsün fiziksel frekans büyüklüğü $|a\omega_0|/(2\pi)$ Hz'dir. Faz kayması $\omega_0 b$ rad olur. Gecikme operatöründe $b=-d$ olduğundan faz farkı $-\omega_0d$'dir. Karmaşık üstel temsilde negatif frekansın dönüşüm yönü bilgisi korunur; yalnızca gerçek kosinüs genlik grafiği bu işareti tek başına göstermez.
+
+\section{Çift ve tek sinyaller}
+\begin{definitionbox}{Simetri}
+Sıfır çevresinde çift sinyal $x_e(-t)=x_e(t)$, tek sinyal $x_o(-t)=-x_o(t)$ koşulunu sağlar. Tek sinyal sıfırda tanımlı ise $x_o(0)=0$ olmalıdır. Çiftlik ve teklik karmaşık değerli sinyaller için de aynı tanımla kullanılabilir.
+\end{definitionbox}
+
+\begin{derivationbox}{Her sinyalin benzersiz simetri ayrışımı}
+Tanım kümesi yansımaya kapalı olsun. Şu iki bileşeni tanımlayalım:
+\[
+x_e(t)=\frac{x(t)+x(-t)}2,\qquad
+x_o(t)=\frac{x(t)-x(-t)}2.
+\]
+Doğrudan yerine koyma birincinin çift, ikincinin tek olduğunu gösterir. Toplamları $x(t)$ olur. Başka bir çift ve tek bileşen çifti $p,q$ için $x(t)=p(t)+q(t)$ ve $x(-t)=p(t)-q(t)$ olduğundan iki denklem çözüldüğünde zorunlu olarak $p=x_e$, $q=x_o$ elde edilir. Ayrışım benzersizdir.
+\end{derivationbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 3,vertical sep=8mm},width=.83\linewidth,height=3.7cm,xmin=-2,xmax=2,ymin=-1.2,ymax=2.2,grid=major]
+\nextgroupplot[title={Özgün sinyal}]
+\addplot[UYMBlue,thick] coordinates {(-2,0)(0,0)(1,2)(2,0)};
+\nextgroupplot[title={Çift bileşen}]
+\addplot[UYMGreen,thick] coordinates {(-2,0)(-1,1)(0,0)(1,1)(2,0)};
+\nextgroupplot[title={Tek bileşen},xlabel={$t$ (s)}]
+\addplot[UYMRed,thick] coordinates {(-2,0)(-1,-1)(0,0)(1,1)(2,0)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Tek taraflı üçgen sinyalin çift ve tek bileşenlerine ayrılması. Toplam, özgün sinyali geri verir.}
+\end{figure}
+
+\subsection{Enerji ayrışımı ve ortogonallik}
+$x$ karesi integrallenebilir olsun. Simetrik gerçek eksende $x_e(t)\overline{x_o(t)}$ tek fonksiyondur; mutlak integrallenebilirliği Cauchy--Schwarz ile sağlanır. Bu nedenle integrali sıfırdır. $|x_e+x_o|^2$ ifadesi açıldığında çapraz terim kaybolur:
+\[
+E_x=E_{x_e}+E_{x_o}.
+\]
+Bu sonuç karmaşık sinyaller için de geçerlidir. Simetrik olmayan bir ölçüm penceresi, eksik negatif zaman verisi veya düzensiz ağırlıklar halinde aynı ortogonallik sonucu doğrudan kullanılamaz. Ayrık zamanlı simetrik indeks kümesinde benzer ispat toplamla yapılır.
+
+\subsection{Simetri merkezinin seçimi}
+$c$ saniye çevresinde çift ve tek bileşenler $x_{e,c}(t)=[x(t)+x(2c-t)]/2$ ve $x_{o,c}(t)=[x(t)-x(2c-t)]/2$ ile tanımlanır. Bir darbenin tetikleme anına göre simetrisini ölçmek isteniyorsa $c$ tetikleme zamanına bağlanır; keyfi kayıt başlangıcına değil. Simetri analizi tek başına arıza tanısı değildir: sensör ofseti, olay hizalama hatası ve fiziksel asimetri aynı ölçütü etkileyebilir.
+
+\section{Ayrık zamanda dönüşüm ve yeniden örnekleme}
+$t=nT_s$ ile örneklenmiş bir dizide $x[n-k]$ tam sayı gecikme, $x[-n]$ yansıma ve $x[Mn]$ ($M$ pozitif tam sayı) desimasyon türü indeks seçimi olarak tanımlanır. Sonuncusu özgün dizinin yalnızca $M$'nin katı indekslerini saklar; başka örnekler kaybolur. Bu nedenle sürekli zaman afin eşlemesinin terslenebilirliği, ayrık zaman desimasyonuna taşınamaz.
+
+$x[n/M]$ ifadesi $n$ değeri $M$'nin katı olmadığında doğrudan tanımlı değildir. Sıfır ekleme operatörü
+\[
+y[n]=\begin{cases}x[n/M],& n\equiv0\pmod M,\\0,&\text{diğer durumlar}\end{cases}
+\]
+bir örnek genişletme kuralıdır. Eksik örneklerin fiziksel değerini kendiliğinden kestirmez; yeniden kurma filtresi gerekebilir.
+
+Kesirli gecikme $d_s=k+\mu$ örnek ($0\leq\mu<1$) için en basit doğrusal enterpolasyon
+\[
+y[n]\approx(1-\mu)x[n-k]+\mu x[n-k-1].
+\]
+Katsayıların toplamı 1 olduğundan DC korunur. Bununla birlikte karmaşık üstel girişe karşı kazanç
+\[
+H(e^{j\Omega})=e^{-j\Omega k}[(1-\mu)+\mu e^{-j\Omega}]
+\]
+olur. $\mu=1/2$ için parantez $e^{-j\Omega/2}\cos(\Omega/2)$ değerini alır; Nyquist açısal frekansında genlik sıfırlanır. İdeal kesirli gecikme birim büyüklüklü iken doğrusal enterpolasyon değildir. Yüksek frekansta kayıp oluşur \cite{oppenheim2010}.
+
+\begin{fieldbox}{Sensör kayıtlarının hizalanması}
+Bir IMU ile enkoderin zamanlarını eşleştirirken saat ofseti $b$ ve saat hız oranı $a$ ayrı kestirilmelidir. 100 ppm hız farkı bir saat sonunda yaklaşık 0.36 s zaman farkı üretir. Sabit gecikme düzeltmesi yalnızca bir noktada hizalama sağlar; hız farkını gidermez. Zaman eşlemesinin yönü (hangi saatin hangi saate dönüştürüldüğü), geçerli aralık, senkronizasyon belirsizliği ve enterpolasyon yöntemi kayıt altına alınmalıdır.
+\end{fieldbox}
+
+\section{Sayısal laboratuvar ve kabul ölçütleri}
+Kitapla birlikte verilen \texttt{simulations/python/ch03-time.py} laboratuvarında asimetrik üçgenin olay noktaları, alan ve enerji dönüşümü, operatör bileşkesinin değişmeli olmaması ve çift/tek ayrışımının ortogonalliği test edilir. Üçgenin alanı 3 V\,s, enerjisi 4 V$^2$s; $x(-2t+4)$ için sırasıyla 1.5 V\,s ve 2 V$^2$s beklenir. Sayısal integral, kırılma noktalarının ızgaraya denk gelmesine bağlı olarak küçük bir hata üretebilir. Sınırlar ve gerçek çalıştırma koşulları doğrulama kaydında belirtilmiştir.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Zaman dönüşümünün yönü ve fiziksel birimleri belirlendi mi?
+\item Olay noktaları ters eşleme ile taşındı mı?
+\item Negatif ölçek için destek uçları yeniden sıralandı mı?
+\item Alan, enerji, genlik ve periyot etkileri ayrı hesaplandı mı?
+\item Yörünge hızlandırmasında hız, ivme ve jerk sınırları kontrol edildi mi?
+\item Simetri merkezi, veri kapsamı ve sınır uzatma kuralı açık mı?
+\item Kesirli gecikme filtresinin genlik ve faz hatası değerlendirildi mi?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulamalar}
+\begin{enumerate}
+\item $x(t)=u(t-1)-u(t-4)$ için $x(-3t+6)$ sinyalinin yarı açık destek aralığını ve alanını bulunuz.
+\item $D_2S_{1/2}$ ile $S_{1/2}D_2$ operatörlerini bir basamak üzerinde karşılaştırınız.
+\item Enerjisi 12 V$^2$s olan sinyali üç kat sıkıştırınız. Enerjiyi korumak ve alanı korumak için gerekli pozitif genlik katsayılarını ayrı hesaplayınız.
+\item $x(t)=e^{-t}u(t)$ için çift ve tek bileşenleri yazınız; enerjilerinin toplamını analitik hesaplayınız. Zamanın saniye, üstel katsayının 1 s$^{-1}$ olduğunu varsayınız.
+\item Doğrusal enterpolasyonun yarım örnek gecikmedeki genlik hatasını $\Omega=\pi/3$, $\pi/2$, $2\pi/3$ için karşılaştırınız.
+\item Bir robot ekleminin referans süresini üçte bire düşürünüz. Hız, ivme ve jerk üst sınırlarının kaç kat değiştiğini türetiniz; gerçek tork sınırını değerlendirmek için gereken ek parametreleri sıralayınız.
+\item İki saatten birinin hız farkı 50 ppm ve başlangıç ofseti 20 ms ise bir saat sonraki işaretli zaman farkını seçtiğiniz saat eşlemesiyle hesaplayınız.
+\end{enumerate}
+\chapterbibliography
