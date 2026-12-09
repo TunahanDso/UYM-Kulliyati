@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from "react";
-import {invoke} from "@tauri-apps/api/core";
+import {invoke} from "./platform";
 import {getDocument,GlobalWorkerOptions,type PDFDocumentProxy,type RenderTask} from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import {ArrowLeft,ChevronLeft,ChevronRight,Minus,Plus,BookOpen,ListTree,Search,Bookmark,BookmarkPlus,PanelLeftClose,Maximize,NotebookPen,MapPin,Focus,Timer,Trash2,Images,Save} from "lucide-react";
