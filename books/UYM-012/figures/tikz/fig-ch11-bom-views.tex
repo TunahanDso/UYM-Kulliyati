@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=44mm,minimum height=11mm,font=\small}]
+\node[b](a){EBOM\\Tasarım yapısı};
+\node[b,right=of a](b){MBOM\\Üretim yapısı};
+\node[b,below=of b](c){BOP\\Operasyon ve kaynak};
+\node[b,below=of a](d){As-built\\Gerçekleşen ürün};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);
+\draw[dashed,<->](a)--(d);
+\end{tikzpicture}
+\caption{Tasarım, üretim planı ve gerçek ürün kayıtlarının farklı görünümleri.}
+\end{figure}
