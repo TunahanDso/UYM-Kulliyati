@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={Zaman [s]},ylabel={J1 torku [Nm]},grid=major,legend pos=north east]
+\addplot[UYMBlue,thick] table[x=t,y=pd_tau1,col sep=comma]{simulations/data/ch20_low_limits.csv};
+\addplot[UYMAmber,thick] table[x=t,y=ff_tau1,col sep=comma]{simulations/data/ch20_low_limits.csv};
+\addplot[UYMGreen,thick] table[x=t,y=ct_tau1,col sep=comma]{simulations/data/ch20_low_limits.csv};
+\addplot[UYMRed,dashed,domain=0:5]{4};
+\addplot[UYMRed,dashed,domain=0:5,forget plot]{-4};
+\legend{PD,İleri beslemeli PD,Hesaplanmış tork,Sınır}
+\end{axis}
+\end{tikzpicture}
+
