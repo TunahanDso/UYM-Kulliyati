@@ -178,3 +178,5 @@ button,textarea,input,select{font:inherit}textarea:focus-visible,select:focus-vi
 .icon-button[aria-pressed=true]{color:var(--accent);background:var(--hover)}
 @media(max-width:1100px){.workspace-body.with-dock{grid-template-columns:minmax(0,1fr) 300px}.workspace-body.with-dock .content{padding:16px}.experience-community{grid-template-columns:minmax(0,1fr)}.experience-community-nav{border-right:0;border-bottom:1px solid var(--line)}.experience-channel-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:720px){.sidebar{gap:10px;padding-top:10px}.sidebar .nav{min-height:32px;padding:6px 9px}.nav-group-title{padding-top:2px}}
+
+.experience-dock>.experience-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.experience-dock>.experience-tabs button{flex-direction:column;gap:4px;padding:6px 2px;font-size:11px}.experience-formula{min-height:62px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}.experience-formula:empty::before{content:"Formül önizlemesi";font-size:12px;color:var(--muted)}
