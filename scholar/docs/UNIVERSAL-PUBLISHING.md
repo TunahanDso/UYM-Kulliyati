@@ -31,3 +31,11 @@ The discovery engine paginates branch results and resolves the canonical Git com
 ## Verification
 
 Run `python -m unittest discover -s scholar/publishing -p 'test_*.py'` after installing the publishing requirements and PyYAML. The CI catalog check also inspects the live discovered source commits without executing authoring code. Database contract and desktop checks are separate gates.
+
+## Incremental orchestration and independent gate
+
+The optional reusable workflow inputs `incremental: true` and `publish: true` enable the candidate release path. Incremental selection reads authoritative release and editorial state; a partial or failed publication is not treated as a checkpoint. Final releases are skipped. New books with zero included chapters can register editorial progress without an active PDF, but an existing release is preserved.
+
+The three phases run in separate jobs: build (no publication credentials), independent archive verification (read-only GitHub access), and publication (only after both preceding phases succeed). The verifier compares receipt metadata with the trusted source commit, validates the GitHub archive digest, checks PDF integrity and emits an artifact/run-bound receipt. The publisher checks both artifact identities and the current source HEAD; if the branch advanced, the candidate is skipped and retried on the next run. Production credentials are scoped to the activation step. Preview version uses the CI run ID; database monotonic-version and atomic activation guards still apply.
+
+The production database was observed to contain the universal activation function; the full new publish path has not yet been run against it. Before enabling a scheduler on main, verify the latest candidate CI, pin the reusable workflow and publisher checkout to the exact reviewed commit, grant only contents/actions read to the caller, and pass only named server credentials. Never use a mutable authoring branch as the publisher ref. Begin with a manual controlled publication, confirm catalog and active release readback, then enable a default-branch scheduled caller. Retire the compatibility automation only after observing autonomous updates.
