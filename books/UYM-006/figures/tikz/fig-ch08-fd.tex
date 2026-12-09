@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{loglogaxis}[width=.85\linewidth,height=6cm,xlabel={Merkezi fark adımı},ylabel={En büyük eleman farkı},grid=major,legend pos=north west]
+\addplot[UYMBlue,thick,mark=*] table[x=step,y=linear_error,col sep=comma]{simulations/data/ch08_fd_steps.csv};
+\addplot[UYMAmber,thick,mark=square*] table[x=step,y=angular_error,col sep=comma]{simulations/data/ch08_fd_steps.csv};
+\legend{Konum sütunu,Açısal sütun}
+\end{loglogaxis}
+\end{tikzpicture}
