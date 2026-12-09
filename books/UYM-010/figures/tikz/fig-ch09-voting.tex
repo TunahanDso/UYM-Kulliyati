@@ -1,0 +1,12 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=61mm,xlabel={Bileşen güvenilirliği},ylabel={Sistem güvenilirliği},xmin=0,xmax=1,ymin=0,ymax=1,grid=major,legend pos=north west]
+\addplot[UYMRed,thick,domain=0:1,samples=100]{x^3};\addlegendentry{3/3}
+\addplot[UYMBlue,thick,domain=0:1,samples=100]{3*x^2-2*x^3};\addlegendentry{2/3}
+\addplot[UYMGreen,thick,domain=0:1,samples=100]{1-(1-x)^3};\addlegendentry{1/3}
+\addplot[black,dashed,domain=0:1]{x};\addlegendentry{Tek kanal}
+\end{axis}
+\end{tikzpicture}
+\caption{Üç bağımsız özdeş kanal ve kusursuz karar mekanizması için görev güvenilirliği.}
+\end{figure}

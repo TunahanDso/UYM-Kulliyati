@@ -1,0 +1,165 @@
+\chapter{Seri, paralel ve k-out-of-n sistemler}
+\label{ch:system-reliability}
+\begin{chaptergoalbox}
+Okuyucu sistem başarısını Boolean yapı fonksiyonu ile tanımlayabilecek; bağımsız seri, paralel ve k-out-of-n yapıların güvenilirliklerini ve ömür ilişkilerini türetebilecek; eşit olmayan bileşenler için dinamik programlama uygulayabilecek; minimal yol ve kesim kümelerini çıkarabilecek; köprü topolojisini koşullandırma ve durum sayımıyla çözebilecek; Birnbaum önemini hesaplayabilecek ve yedeklilik kazancını ortak neden, anahtarlama ve fiziksel kapasite sınırlarıyla değerlendirebilecektir.
+\end{chaptergoalbox}
+
+\section{Sistem başarısının tanımı}
+Bir otonom taşıma platformunun sekiz motoru olması, sekizinin de çalışmasının görev için zorunlu olduğu anlamına gelmez. Manevra, yük ve güvenlik hedefi farklı minimum kapasite şartları oluşturabilir. Bir güç modülünün çalışır olması da çıkışın doğru gerilimde, doğru zamanda ve gerekli akım kapasitesinde olduğunu kendiliğinden göstermez. Sistem güvenilirliği hesabından önce hangi hizmetin başarı olarak kabul edildiği belirlenir.
+
+Bu bölümde \(X_i(t)=1\) bileşen \(i\)'nin görev başlangıcından \(t\)'ye kadar belirtilen hizmeti kaybetmediğini, \(X_i(t)=0\) başarısız olduğunu göstersin. \(p_i(t)=P(X_i(t)=1)\) ve \(q_i(t)=1-p_i(t)\) tanımlanır. Onarımsız, ikili durumlu ve zamana göre değişmeyen bir yapı fonksiyonu için
+\[
+\phi:\{0,1\}^n\longrightarrow\{0,1\},\qquad
+R_S(t)=P(\phi(X(t))=1).
+\]
+Buradaki başarı tanımı görev güvenilirliğidir; güvenli duruşun başarı sayıldığı ayrı bir güvenlik işlevinde farklı yapı fonksiyonu gerekebilir. Onarılabilir sistemde aynı anlık durum hesabı, kesintisiz görev güvenilirliği yerine anlık kullanılabilirliği temsil edebilir.
+
+\begin{assumptionbox}
+Aksi belirtilmedikçe görev boyunca onarım yoktur; bileşen durumları ikilidir, başlangıçta çalışır ve görev boyunca bileşen arıza olayları bağımsızdır. Kapasite paylaşımı, ortak neden, anahtarlama arızası ve zamanla değişen yapı başlangıç modeline dahil değildir. Bu varsayımlar gerçek sistemde gerekçelendirilmeden sonuç saha güvenilirliği kabul edilmez.
+\end{assumptionbox}
+
+\section{Yapı fonksiyonu ve koherent sistemler}
+\(\phi(0,\ldots,0)=0\), \(\phi(1,\ldots,1)=1\) ve bileşen iyileşmesinin sistem başarısını azaltmadığı monoton bir yapı ele alalım. Her bileşenin en az bir durumda kritik olduğu ek koşulu sağlanırsa yapı koherent olarak adlandırılır. Örneğin kusurlu bir kanalı eklemenin oylama sonucunu bozduğu gerçek kontrol mimarisi, yalnızca çalışır/arızalı bitleriyle monoton biçimde temsil edilemeyebilir.
+
+Bağımsız bileşen durumları için tam durum sayımı
+\begin{equation}
+R_S=\sum_{x\in\{0,1\}^n}\phi(x)
+\prod_{i=1}^n p_i^{x_i}(1-p_i)^{1-x_i}
+\label{eq:rbd-enum}
+\end{equation}
+verir. Uç değerlerde üs gösterimi yerine \(x_i=1\) için \(p_i\), aksi halde \(1-p_i\) seçilir. Bu formül \(2^n\) durumu kapsar. Bağımlılık varsa ürün yerine ortak olasılık \(P(X=x)\) yazılır. Durum sayımı küçük yapılarda diğer algoritmaları doğrulamak için yararlı bir referanstır.
+
+\section{Seri sistem}
+Seri yapıda her bileşenin çalışması gerekir \cite{nist-series}:
+\[
+\phi(x)=\prod_i x_i,\quad R_S(t)=\prod_iR_i(t).
+\]
+İlk bileşen başarısızlığı sistemin ilk başarısızlığıdır: \(T_S=\min_iT_i\). Bağımsız mutlak sürekli ömürler ve pozitif sağkalım altında
+\[
+H_S(t)=\sum_i H_i(t),\qquad h_S(t)=\sum_i h_i(t).
+\]
+Üstel bileşenlerde \(\lambda_S=\sum_i\lambda_i\) ve \(\mathrm{MTTF}_S=1/\lambda_S\). Dört özdeş \(p=0.99\) bileşen için \(R_S=0.96059601\). Dört elemanın her biri yüzde 99 güvenilir olsa da sistem yaklaşık yüzde 96.06 güvenilirdir.
+
+\section{Aktif paralel sistem}
+En az bir bağımsız bileşen çalışırken sistem işlevini sürdürebiliyorsa \cite{nist-parallel}
+\[
+R_P(t)=1-\prod_i(1-R_i(t)),\qquad T_P=\max_iT_i.
+\]
+İki özdeş üstel eleman için \(R_P=2e^{-\lambda t}-e^{-2\lambda t}\). İntegralden
+\[
+\mathrm{MTTF}_P=\frac{3}{2\lambda}.
+\]
+Genel \(n\) özdeş üstel eleman için binom açılımı
+\[
+\mathrm{MTTF}_P=\frac1\lambda
+\sum_{j=1}^n(-1)^{j+1}\binom nj\frac1j
+=\frac1\lambda\sum_{j=1}^n\frac1j
+\]
+sonucunu verir. Son eşitlik, \(n\) bağımsız üstel ömrün maksimumunun beklenen değerinden veya \(\int_0^1[1-(1-x)^n]/x\,\dd x\) integralinden elde edilir. Paralel sistemin MTTF değeri genel olarak \(n/\lambda\) değildir.
+
+\input{figures/tikz/fig-ch09-rbd}
+\begin{warningbox}{Aktif paralel ile beklemede yedek aynı değildir}
+Birincil öğe arızalandığında devreye giren soğuk yedek, eşzamanlı çalışan iki aktif kanaldan farklıdır. Kusursuz algılama ve anahtarlama, sıfır bekleme arızası ve bağımsız üstel aktif ömürler altında \(T=T_1+T_2\) bir Erlang(2) modelidir ve \(R=e^{-\lambda t}(1+\lambda t)\). MTTF \(2/\lambda\) olur. Kusurlu anahtarlama, bekleme arızası ve yük paylaşımı bu modeli değiştirir.
+\end{warningbox}
+
+\section{k-out-of-n mimariler}
+En az \(k\) öğe çalışıyorsa görev başarılı kabul edilsin. Özdeş ve bağımsız bileşenlerde \(\sum_iX_i\sim\operatorname{Binomial}(n,p)\) olduğundan \cite{nist-kout}
+\begin{equation}
+R_{k:n}=\sum_{j=k}^n\binom nj p^j(1-p)^{n-j}.
+\end{equation}
+\(k=1\) paralel, \(k=n\) seri modeldir. Üç bileşenli çoğunluk yapısında
+\[
+R_{2:3}=3p^2(1-p)+p^3=3p^2-2p^3.
+\]
+Tek kanala göre fark \(R_{2:3}-p=p(1-p)(2p-1)\). İdeal çoğunluk yapısı \(p>0.5\) için tek kanaldan daha yüksek görev başarısı verir; \(p<0.5\) için daha düşüktür. Bu matematiksel sonuç, gerçek oylayıcı hatalarının bulunmadığı varsayımı altındadır.
+
+\input{figures/tikz/fig-ch09-voting}
+\(p=0.9\) için \(R_{2:3}=0.972\). Oylayıcı bağımsız ve görev güvenilirliği \(p_v=0.95\) ise \(R=0.9234\) olur. \(p_v=0.90\) ise sonuç 0.8748 olup tek kanalın altına düşer. Oylayıcının bağımsız seri blok olması da ayrıca sınanmalıdır. Yanlış komutun kabul edilmesi ile doğru komutun reddedilmesi farklı tehlike sonuçları doğurabilir; güvenlik performansı görev başarısıyla aynı ölçüt değildir.
+
+\subsection{Eşit olmayan bileşenler: Poisson-binomial dinamik programlama}
+İlk \(i\) bileşenden tam \(j\) tanesinin çalışması olasılığı \(a_{i,j}\) olsun.
+\[
+a_{0,0}=1,\quad
+a_{i,j}=(1-p_i)a_{i-1,j}+p_i a_{i-1,j-1}.
+\]
+Geçersiz indekslerde değer sıfırdır. Sonuç \(R_{k:n}=\sum_{j=k}^n a_{n,j}\). Bu yöntem \(O(n^2)\) işlem ve tek diziyle \(O(n)\) bellek kullanır. Dizi azalan \(j\) sırasıyla güncellenmelidir; artan sıra bir önceki satırın gerekli değerlerini bozar. Yalnız \(k\)'ya kadar olan durumlar ve taşma sınıfı ile \(O(nk)\) çözüm de mümkündür.
+
+Üç farklı öğe \(p=(0.9,0.8,0.7)\) için
+\[
+R_{2:3}=p_1p_2(1-p_3)+p_1p_3(1-p_2)+p_2p_3(1-p_1)+p_1p_2p_3=0.902.
+\]
+Ortalama bileşen olasılığı 0.8 kullanılarak özdeş model yazılsaydı 0.896 elde edilirdi. Ortalama parametreyi kullanmak genel olarak tam çözüm değildir.
+
+\section{Minimal yol ve kesim kümeleri}
+Bir yol kümesi, içindeki tüm öğeler çalışınca sistem başarısının garanti edildiği kümedir. Hiçbir öz alt kümesi bu özelliğe sahip değilse minimal yoldur. Benzer şekilde kesim kümesi içindeki bütün öğeler başarısız olduğunda sistem başarısız olur; öz alt kümesi yeterli değilse minimal kesimdir \cite{space-system-methods}. Minimal, en küçük kardinalite ile aynı kavram değildir.
+
+Minimal yollar \(\mathcal P_j\), kesimler \(\mathcal K_j\) ise koherent yapı için
+\[
+\{\phi=1\}=\bigcup_j\bigcap_{i\in\mathcal P_j}\{X_i=1\},
+\quad
+\{\phi=0\}=\bigcup_j\bigcap_{i\in\mathcal K_j}\{X_i=0\}.
+\]
+Kümeler örtüşebileceğinden olasılıkları doğrudan toplamak genellikle tam sonuç vermez. Bağımsız bileşenlerde her kesim olayının olasılığı \(\prod_{i\in\mathcal K_j}q_i\) olur, fakat farklı kesim olayları ortak öğeler içerebilir. Birleşim üst sınırı
+\[
+Q_S\leq\min\left(1,\sum_j\prod_{i\in\mathcal K_j}q_i\right)
+\]
+olur. Nadir olay yaklaşımı olarak kullanılan toplamın hatası, kesimler arası kesişimlerden kaynaklanır. Kesişimler ihmal edilemediğinde tam içerme-dışlama, karar diyagramı veya durum sayımı gerekir.
+
+\section{Seri-paralel olmayan köprü topolojisi}
+Beş bileşenli yönsüz bir ağ oluşturalım: \(A\) girişten üst düğüme, \(B\) üst düğümden çıkışa, \(C\) girişten alt düğüme, \(D\) alt düğümden çıkışa ve \(E\) iki ara düğüm arasına bağlıdır. Başarı girişten çıkışa en az bir çalışan yol bulunmasıdır. Ağ yalnızca bağlantı başarısını temsil eder; akış kapasitesi, gerilim, gecikme ve yönlü veri aktarımı ayrıca modellenmelidir.
+\input{figures/tikz/fig-ch09-bridge}
+
+Minimal yol kümeleri \(\{A,B\},\{C,D\},\{A,E,D\},\{C,E,B\}\); minimal kesimler \(\{A,C\},\{B,D\},\{A,D,E\},\{B,C,E\}\)'dir. Köprü elemanı \(E\)'ye koşullandırarak tam çözüm bulunabilir:
+\[
+R_S=p_E R_{E=1}+(1-p_E)R_{E=0}.
+\]
+Bağımsız diğer elemanlarda \(E=0\) iken iki seri yol paraleldir:
+\[
+R_{E=0}=1-(1-p_Ap_B)(1-p_Cp_D).
+\]
+\(E=1\) iken ara düğümler ideal olarak birleşir:
+\[
+R_{E=1}=[1-(1-p_A)(1-p_C)]
+[1-(1-p_B)(1-p_D)].
+\]
+Tüm \(p_i=0.9\) için \(R_{E=0}=0.9639\), \(R_{E=1}=0.9801\), \(R_S=0.97848\). Tam başarısızlık olasılığı \(0.02152\), minimal kesimlerin toplamı \(0.022\)'dir. Kesim üst sınırı tam değeri yaklaşık yüzde 2.23 göreli farkla aşar. Bu örnekte koşullandırma ve 32 durumlu sayım aynı sonucu verir.
+
+\section{Bileşen önem ölçütleri}
+Bir bileşenin güvenilirliğinde küçük değişimin sistem üzerindeki etkisi Birnbaum marjinal önemidir \cite{space-importance}:
+\[
+I_i^B=\frac{\partial R_S}{\partial p_i}
+=R_S(p_i=1)-R_S(p_i=0).
+\]
+İkinci eşitlik diğer olasılıkların sabit ve bağımsız olduğu çoklu doğrusal yapıdan gelir. Koherent sistemde \(0\leq I_i^B\leq1\). Ölçüt, bileşenin çalışır veya başarısız olmasıyla sistem durumunun değiştiği kritik yapıların olasılığıdır.
+
+Köprü modelinde \(p_i=0.9\) için \(I_A=I_B=I_C=I_D=0.1062\), \(I_E=0.0162\). Yalnızca \(p_A\)'nın 0.90'dan 0.95'e yükseltilmesi tam olarak \(0.05(0.1062)=0.00531\) sistem iyileşmesi verir. Aynı değişim \(E\)'de 0.00081 sağlar. Birden fazla olasılığın birlikte değiştirilmesinde çapraz terimler devreye girer ve bu yerel katkıları doğrudan toplamak tam çözüm olmayabilir.
+\input{figures/tikz/fig-ch09-importance}
+
+Birnbaum önemi maliyet, insan güvenliği, onarım süresi ve sistematik hata önemini tek başına içermez. Görev başarısına az katkı yapan bir eleman, bağımsız bir güvenlik işlevi için kritik olabilir.
+
+\section{Tahsis, optimizasyon ve bağımlılık}
+Seri sistemde \(R_S\geq R_\star\) hedefi, pozitif bileşen güvenilirlikleri için \(\sum_i-\log p_i\leq-\log R_\star\) olarak yazılabilir. Eşit tahsis \(p_i\geq R_\star^{1/n}\) yeterlidir, zorunlu değildir. Örneğin dört özdeş eleman ve \(R_\star=0.99\) için her eleman en az yaklaşık 0.997491 güvenilirlik hedefi alır.
+
+Farklı iyileştirme seçeneklerinin maliyeti \(c_i(p_i)\) ile gösterilirse amaç \(\sum_i c_i(p_i)\)'yi minimize ederken yapı fonksiyonu hedefini karşılamak olabilir. Fiziksel güç, kütle, veri yolu, termal sınırlar ve güvenlik kısıtları optimizasyona ayrıca eklenir. Yalnızca daha fazla bileşen eklemeye odaklanan model bu kısıtları gizler.
+
+Bölüm 4'teki ortak olay modeli, bağımsızlık hipotezinin etkisini gösterir. Örneğin ideal üç bağımsız \(p=0.9\) kanallı çoğunluk için 0.972 bulunur. Bu olasılıklar ortak neden yokken geçerli ve tüm sistemi durduran bağımsız bir ortak olay olasılığı 0.05 ise toplam görev başarısı \(0.95(0.972)=0.9234\)'tür. Bu karşılaştırmada kanal marjinal olasılıkları sabit tutulmamıştır; Bölüm 4'teki sabit marjinal karşılaştırmadan ayrılmalıdır.
+
+\section{Sayısal laboratuvar ve doğrulama}
+Python standart kütüphanesi ile genel durum sayımı, eşit olmayan k-out-of-n dinamik programlaması, minimal kümelerin çıkarımı, önem hesabı ve Monte Carlo gerçekleştirilir. Köprü modelinde 200000 bağımsız örnek (tohum 9010) için 195733 başarılı durum görülmüştür. Kestirim 0.978665, analitik değer 0.97848 ve analitik örnekleme standart hatası 0.00032448'dir. Fark yaklaşık 0.57 standart hatadır. Bu deney modelin hesaplamasını kontrol eder; gerçek ağın güvenilirliğini kanıtlamaz.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Beş bağımsız \(p=0.98\) bileşenli seri sistemin güvenilirliğini hesaplayın.
+\item Üç bağımsız \(p=0.8\) bileşenin paralel güvenilirliğini bulun. Sonuç 0.992.
+\item \(R_{2:3}-p\) farkının işaretini inceleyerek çoğunluk sisteminin hangi koşulda iyileşme sağladığını gösterin.
+\item \(p=(0.95,0.85,0.80,0.70)\) için 3-out-of-4 olasılığını dinamik programlama ve durum sayımıyla karşılaştırın.
+\item İki aktif paralel üstel bileşen ve kusursuz soğuk yedek sistemin MTTF farkını türetin.
+\item Köprüde \(E\) elemanı çalışmıyorken minimal yolları ve kesimleri yeniden çıkarın.
+\item Köprü için iki minimal kesim olayının ortak öğesi olduğunda kesişim olasılığını hesaplayın.
+\item Birnbaum önemini sayısal sonlu fark ile kontrol edin.
+\item Seri sistemde \(R_\star=0.999\) ve \(n=6\) için eşit tahsis hedefini bulun.
+\item Ortak güç kaynağına bağlı üç kanalın bağımsızlık varsayımını ve alternatif olay modelini tartışın.
+\item Sabit k-out-of-n yapısının bir yük paylaşımı probleminde neden geçersiz olabileceğini açıklayın.
+\item Görev başarısı ve güvenli duruş için aynı robotun iki farklı yapı fonksiyonunu tasarlayın.
+\end{enumerate}
+\chapterbibliography
