@@ -1,6 +1,6 @@
 import {createRemoteJWKSet,jwtVerify,type JWTVerifyGetKey,type JWTPayload} from "npm:jose@5.10.0";
 export const REPO="TunahanDso/UYM-Kulliyati";
-export const PIN="5d38b94e37972c87c054abadc45d083840718db5";
+export const PIN="10e0c3f421dab4ce24b8a9fb956cc440c1608050";
 export const ISSUER="https://token.actions.githubusercontent.com";
 export const AUDIENCE="urn:uym-scholar:preview-publisher:v1";
 export const BOOKS={
