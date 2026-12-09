@@ -9,37 +9,57 @@ import re
 import subprocess
 import yaml
 
-BOOKS = {
- "UYM-004": ("Modern Gömülü Sistem Mimarisi", "chapters/manifest.yml", 30),
- "UYM-005": ("Güç Elektroniği, Elektrik Makineleri ve Hareket Sistemleri", "PLAN.md", 32),
- "UYM-006": ("Modern Robotik: Kinematik, Dinamik ve Hareket", "chapters/manifest.yml", 31),
- "UYM-007": ("Algılama, Sensör Füzyonu ve Makine Görüsü", "book-plan.md", 38),
-}
+BOOK_ID = re.compile(r"UYM-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})")
 def normalize_status(s):
     s = str(s).strip().casefold().replace("\u0307","")
-    if s == "planned" or s == "planlandı": return "planned"
-    if s == "draft" or s.startswith(("taslak", "ilk taslak")): return "draft"
+    if s in ("planned","planlandı"): return "planned"
+    if s == "draft" or s.startswith(("taslak","ilk taslak")): return "draft"
     raise ValueError("unknown editorial status: "+s)
 
+def read_source(folder, name, limit=262144):
+    p=folder/name
+    if p.is_symlink() or not p.is_file() or p.stat().st_size>limit:
+        raise ValueError("missing or invalid source: "+name)
+    if not p.resolve().is_relative_to(folder.resolve()):
+        raise ValueError("source outside book")
+    return p.read_text(encoding="utf-8")
+
 def plan(book, folder):
-    title, path, total = BOOKS[book]
-    raw = (folder/path).read_text(encoding="utf-8")
-    if path.endswith(".yml"):
-        d=yaml.safe_load(raw)
-        if d["book"]!=book: raise ValueError("wrong book manifest")
-        rows=[(int(x["number"]),str(x["title"]),normalize_status(x["status"])) for x in d["chapters"]]
+    if not BOOK_ID.fullmatch(book): raise ValueError("invalid book ID")
+    # New projects declare a standard manifest. Legacy books are discovered by
+    # existing YAML or Markdown plan shape, not a book-specific registry.
+    config=folder/"publication.json"
+    if config.exists():
+        d=json.loads(read_source(folder,"publication.json"))
+        if set(d)!={"schema_version","book_id","title","chapters"} or d["schema_version"]!=1 or d["book_id"]!=book:
+            raise ValueError("invalid publication manifest")
+        title=d["title"]
+        rows=[(x["number"],x["title"],normalize_status(x["status"])) for x in d["chapters"] if set(x)=={"number","title","status"}]
+        if len(rows)!=len(d["chapters"]): raise ValueError("invalid chapter fields")
     else:
-        rows=[]
-        for line in raw.splitlines():
-            if not line.startswith("|"): continue
-            cells=[x.strip() for x in line.strip("|").split("|")]
-            i=0 if book=="UYM-005" else 1
-            if len(cells)==i+3 and cells[i].isdigit():
+        readme=read_source(folder,"README.md")
+        m=re.search(r"^# "+re.escape(book)+r"\s+[—–-]\s+(.+)$",readme,re.M)
+        if not m: raise ValueError("missing canonical README title")
+        title=m.group(1).strip()
+        if (folder/"chapters/manifest.yml").exists():
+            d=yaml.safe_load(read_source(folder,"chapters/manifest.yml"))
+            if d["book"]!=book: raise ValueError("wrong book manifest")
+            rows=[(int(x["number"]),x["title"],normalize_status(x["status"])) for x in d["chapters"]]
+        else:
+            candidates=[name for name in ("PLAN.md","book-plan.md") if (folder/name).exists()]
+            if len(candidates)!=1: raise ValueError("missing or ambiguous chapter plan")
+            rows=[]
+            for line in read_source(folder,candidates[0]).splitlines():
+                if not line.startswith("|"): continue
+                cells=[x.strip() for x in line.strip("|").split("|")]
+                if len(cells)==3 and cells[0].isdigit(): i=0
+                elif len(cells)==4 and cells[1].isdigit(): i=1
+                else: continue
                 rows.append((int(cells[i]),cells[i+1],normalize_status(cells[i+2])))
-    if len(rows)!=total or [x[0] for x in rows]!=list(range(1,total+1)):
+    if not isinstance(title,str) or not 1<=len(title.strip())<=270: raise ValueError("invalid book title")
+    if not 1<=len(rows)<=100 or any(type(n) is not int or n!=i or not isinstance(t,str) or not 1<=len(t.strip())<=300 for i,(n,t,s) in enumerate(rows,1)):
         raise ValueError("editorial plan is incomplete or not consecutive")
-    if any(not t.strip() or len(t)>300 for _,t,_ in rows): raise ValueError("invalid title")
-    return title, rows
+    return title.strip(), rows
 
 def inspect(book, folder):
     title, rows=plan(book,folder)
@@ -48,7 +68,7 @@ def inspect(book, folder):
     tex="\n".join(re.split(r"(?<!\\)%",line,maxsplit=1)[0] for line in tex.splitlines())
     includes=re.findall(r"\\(?:input|include)\{(chapters/(\d{2})-[A-Za-z0-9_-]+)(?:\.tex)?\}",tex)
     nums=[int(n) for _,n in includes]
-    if not nums or len(set(nums))!=len(nums) or nums!=list(range(1,len(nums)+1)):
+    if len(set(nums))!=len(nums) or nums!=list(range(1,len(nums)+1)):
         raise ValueError("included chapters must be a consecutive nonempty prefix")
     if any(n>len(rows) for n in nums): raise ValueError("unknown chapter")
     for rel,n in includes:
@@ -74,7 +94,7 @@ def inspect(book, folder):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--book",choices=BOOKS,required=True)
+    p.add_argument("--book",required=True)
     p.add_argument("--source",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--pdf",type=Path)
@@ -88,7 +108,7 @@ def main():
         if a.pdf.stat().st_size>100*1024*1024: raise ValueError("preview exceeds 100 MiB")
         subprocess.run(["qpdf","--check",str(a.pdf)],check=True)
         pages=int(subprocess.check_output(["qpdf","--show-npages",str(a.pdf)]))
-        if pages<meta["included_chapters"]: raise ValueError("invalid PDF page count")
+        if not meta["included_chapters"] or pages<meta["included_chapters"]: raise ValueError("invalid PDF page count")
         meta["artifact"]={"sha256":hashlib.sha256(a.pdf.read_bytes()).hexdigest(),"bytes":a.pdf.stat().st_size,"pages":pages}
     a.output.write_text(json.dumps(meta,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"{a.book}: {meta['draft_chapters']}/{meta['total_chapters']} drafts; {meta['included_chapters']} in PDF; source {commit}")
