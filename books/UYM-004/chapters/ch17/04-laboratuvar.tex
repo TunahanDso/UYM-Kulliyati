@@ -1,0 +1,37 @@
+\section{C11 ve Rust ile kalibrasyon sözleşmesi}
+Her iki öğretim uygulaması aynı sentetik kalibrasyon sürümünü, sıra kimliğini, kod/sıcaklık aralıklarını, muhafazakâr veri yaşını ve kesirli akım sınırını denetler. C uygulaması sonuç kaydını yalnız başarıda değiştirir. Rust uygulaması \texttt{Result} ile veri ve hata yollarını ayırır. İkisi de gerçek SPI/ADC sürücüsü değil, edinimden sonraki deterministik dönüşüm katmanıdır. Sıcaklık değeri geçerli kabul edilen üst katman girdisidir; gerçek sıcaklık damgası ve DMA sahipliği henüz hedef donanım sözleşmesidir.
+
+32 bit mikro-saniye farkı modüler hesaplanır. Aynı oturumda ölçümün tüketim anına yakın olduğu, bir tam sayaç devri kadar eski kayıtların sisteme giremediği varsayılır. Küçük negatif fark büyük unsigned değer vererek reddedilir. Testte saat devrinin hemen öncesinden sonrasına geçiş de sınanır.
+
+Beş sıcaklık noktası (\(-10,0,25,75,85\) derece), 4096 ham kod ve her dilde 34 nominal yaş değeri ile ayrı sınır testleri vardır. Kalibrasyon taraması \(20480\) durum içerir; reddedilen değerler hata olarak kalır, izinli değerler en yakın tamsayıya dönüşür. Referans karşılaştırması kesirli pay üzerinden yapıldığı için yuvarlama hatası yarım mA altında kalmalıdır. Python laboratuvarı kaynak eğrilerini, aynı kabul sayılarını ve belirsizlik hesabını yeniden üretir.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch17_sensor.c \
+  -o /tmp/ch17-c
+/tmp/ch17-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch17_sensor.rs -o /tmp/ch17-rust
+/tmp/ch17-rust
+python3 simulations/python/ch17_calibration.py
+\end{lstlisting}
+
+\subsection{Hedef kart kalibrasyon ve doğrulama planı}
+Önce çalışma sınırları ve referans cihaz izlenebilirliği belirlenir. Sıfır akım ve iki yönlü referans akımlar farklı sıcaklıklarda, birden çok tekrar ve rastgeleleştirilmiş sıralarla kaydedilir. Kalibrasyon setinden ayrı doğrulama seti kullanılır. Artık eğilimi, histerezis, sıcaklık katsayısı, referans ve analog ön uç sürüklenmesi raporlanır. Kalibrasyon sürümü cihaz kimliği ve konfigürasyonla bağlanır. Kalıcı veride bütünlük denetimi ve güvenli geri dönüş mekanizması daha sonraki bölümde ele alınacaktır.
+
+Ardından PWM anahtarlama altında ADC tetik ve etkin örnekleme fazı bağımsız ölçümle ilişkilendirilir. Enkoder ile akım zamanları aynı donanım zaman tabanında veya sınırlandırılmış eşleme üzerinden karşılaştırılır. Veri yolu timeout, uç kod, sıcaklık sınırı, kalibrasyon uyuşmazlığı ve sıra kaybı yapay olarak sınanır. Hata halinde fiziksel çıkış engellemesi ve güvenli yeniden yetkilendirme ayrıca kabul edilir. Host testi tek başına bu deneylerin hiçbiri yerine geçmez.
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Sıcaklık düzeltmesi}
+Ham kod 2306 ve sıcaklık 75 derece C olduğunda ofset kayması 10 koddur. Düzeltilmiş akım \(4(2306-2056-10)=960\) mA olur. Sıcaklık düzeltmesi yapılmazsa 1000 mA görünür. Model farkı 40 mA'dır.
+\end{workedexamplebox}
+\paragraph{1. Veri yaşı.} Nominal yaş 28 mikrosaniye ve belirsizlik 2 mikrosaniye ise muhafazakâr yaş 30 mikrosaniyedir; 29 sınırı nedeniyle reddedilir. Nominal 27 eşitlik sınırında kabul edilir.
+
+\paragraph{2. Doyum.} Ham kod 4095 olduğunda dönüşüm formülü sayısal bir akım üretse bile analog giriş kırpılmış olabilir. Bu nedenle kayıt geçersizdir; akım aralığına kırpılarak geçerli gösterilmez.
+
+\paragraph{3. Saat sapması.} 25 ppm bağıl sapma ve 200 ms eşleme aralığı 5 mikrosaniyelik ek zaman hatası üretir. 1 mikrosaniye başlangıç hata üst sınırı ile toplam 6 olur; 2 mikrosaniyelik örnek bütçeyi karşılamaz.
+
+\paragraph{4. Belirsizlik.} 4 mA ADC basamağı için ideal eşit dağılımda standart belirsizlik yaklaşık 1.155 mA, mutlak nicemleme sınırı 2 mA'dır. Bunlar farklı kavramlardır.
+
+\section{Bölüm özeti}
+Bir sensör kaydı fiziksel birim, kalibrasyon, kimlik, zaman ve kalite bilgilerini birlikte taşır. Kalibrasyon sistematik hatayı azaltmayı hedefler; belirsizlik geriye kalan bilgi sınırını ifade eder. Zaman eşleme hatası fiziksel hata ve kontrol gecikmesine dönüşebilir. Sonraki bölümde bu kayıtların aktüatör komutuna dönüşümünü, doygunluğu ve fiziksel çıkış sözleşmesini işleyeceğiz.

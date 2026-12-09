@@ -68,7 +68,7 @@ chapters:
   - number: 17
     title: "Sensör Sürücüleri, Kalibrasyon ve Zaman Damgası"
     part: 4
-    status: planned
+    status: draft
   - number: 18
     title: "Aktüatör Sürücüleri ve Kontrol Döngüsü"
     part: 4

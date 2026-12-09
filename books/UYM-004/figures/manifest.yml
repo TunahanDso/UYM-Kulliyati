@@ -152,3 +152,15 @@ figures:
     chapter: 16
     source: chapters/ch16/03-kontrol.tex
     status: draft
+  - id: fig:ch17-chain
+    chapter: 17
+    source: chapters/ch17/01-surucu.tex
+    status: draft
+  - id: fig:ch17-cal
+    chapter: 17
+    source: chapters/ch17/02-kalibrasyon.tex
+    status: draft
+  - id: fig:ch17-age
+    chapter: 17
+    source: chapters/ch17/03-zaman.tex
+    status: draft

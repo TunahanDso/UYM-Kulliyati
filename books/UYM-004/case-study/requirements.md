@@ -38,3 +38,5 @@ Ch14: EMB-004/006 için tek çekirdek sabit öncelikli nominal yanıt süreleri 
 Ch15: EMB-004/006 için SPSC sahiplik, FIFO/doluluk ve öncelik terslenmesi [host deneyleri](../validation/ch15.md). Gerçek atomik erişim, kritik bölge ve DMA kabulü açık.
 
 Ch16: EMB-004/006 için 78608 modüler zaman izi kombinasyonu, 256 bütçe senaryosu ve ayrık kontrol gecikmesi [host deneyleri](../validation/ch16.md). Ölçüm tabanlı kart kabulü, gerçek WCET ve fiziksel etkinleşme açık.
+
+Ch17: EMB-004/006 için kalibrasyon sürümü, akım/sıcaklık aralığı, 2 µs varsayımsal zaman hata payı ve C/Rust/Python [host deneyleri](../validation/ch17.md). Fiziksel kalibrasyon ve sensör saat eşleme kabulü açık.
