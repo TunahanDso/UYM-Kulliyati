@@ -1,5 +1,5 @@
 \begin{tikzpicture}
-\begin{axis}[width=.78\linewidth,height=6cm,axis equal image,xlabel={$\Delta x$ [mm]},ylabel={$\Delta y$ [mm]},xmin=-2.5,xmax=2.5,ymin=-2.5,ymax=2.5,grid=major]
+\begin{axis}[width=.78\linewidth,height=6cm,axis equal image,xlabel={$\Delta x$ [mm]},ylabel={$\Delta y$ [mm]},xmin=-3.6,xmax=3.6,ymin=-3.2,ymax=3.2,grid=major]
 \addplot[UYMBlue,thick,domain=0:360,samples=181] ({1.3450*cos(x)},{-.8255*cos(x)+.7947*sin(x)});
 \addplot[UYMAmber,dashed,domain=0:360,samples=181] ({1.3450*sqrt(5.991)*cos(x)},{sqrt(5.991)*(-.8255*cos(x)+.7947*sin(x))});
 \legend{Birim Mahalanobis,\%95 Gauss elipsi}
