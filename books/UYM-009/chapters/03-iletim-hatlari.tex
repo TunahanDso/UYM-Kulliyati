@@ -1,0 +1,266 @@
+\chapter{İletim hatları, empedans ve yansımalar}
+\label{ch:uym009-transmission-lines}
+\begin{chaptergoalbox}
+Okuyucu, toplu ve dağıtılmış devre modellerinin sınırını belirleyebilecek; RLCG parametrelerinden telgraf denklemlerini, karakteristik empedansı ve yayılım sabitini türetebilecek; kaynak ve yük yansımalarını zaman alanında hesaplayabilecek; Smith diyagramını yorumlayabilecek; TDR ölçümlerini, sonlandırma ve dal bağlantısı tasarımını gerçek sistem gereksinimleriyle ilişkilendirebilecektir.
+\end{chaptergoalbox}
+\section{Kablo ne zaman bir iletim hattıdır?}
+Bir kablonun bir ucundaki gerilim değişimi diğer ucunda aynı anda gerçekleşmez. Elektromanyetik alanın iletkenler çevresindeki ortamda yayılması sonlu bir hızla gerçekleşir. Kablonun içinden akan elektronların sürüklenme hızı ile bilgi taşıyan alanın yayılma hızı aynı büyüklük değildir. Devrenin geometrisi, dönüş akımının yolu ve dielektrik ortamı birlikte belirleyicidir.
+
+Bir bağlantının uzunluğu $\ell$ metre, yayılım hızı $v_p$ m/s ve sürücünün 10--90 yükselme süresi $t_r$ saniye olsun. Tek yön gecikme $t_d=\ell/v_p$ ve elektriksel uzunluk göstergesi $\chi=t_d/t_r$ boyutsuzdur. $\chi\ll1$ ise kablo bazı analizlerde toplu parametre ile yaklaştırılabilir; $\chi$ büyüdüğünde dalga davranışı modellenmelidir. Örneğin $t_d<t_r/10$ konservatif bir ilk tarama ölçütü olabilir, evrensel bir kabul standardı değildir. İzin verilen hata, sürücü ve yük koşulları önemlidir.
+
+100 kbit/s haberleşen bir cihazın bit süresi 10 $\mu$s olsa bile 5 ns kenarlı sürücüsü 10 m kabloda yaklaşık 50 ns gecikme oluşturabilir. Bit hızının düşük olması, iletim hattı etkilerinin otomatik olarak önemsiz olduğu anlamına gelmez.
+\section{Dağıtılmış RLCG modeli}
+İki iletkenli bir hattın tek yayılım modu için $z$ konum koordinatı ve $t$ zaman olsun. $v(z,t)$ iletkenler arası gerilim, $i(z,t)$ pozitif $z$ yönündeki akımdır. Birim uzunluk başına $R'$ seri direnç ($\Omega$/m), $L'$ seri endüktans (H/m), $G'$ paralel iletkenlik (S/m), $C'$ paralel kapasitans (F/m) tanımlanır. Bu parametreler geometriye, malzemeye, sıcaklığa ve frekansa bağlı olabilir. İlk türetimde sabit, doğrusal ve homojen parametreler varsayılır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw (0,2)--(.6,2);
+\draw[UYMBlue,thick] (.6,2)--(.75,2.18)--(.95,1.82)--(1.15,2.18)--(1.35,1.82)--(1.55,2)--(1.85,2);
+\draw[UYMBlue,thick] (1.85,2) arc[start angle=180,end angle=0,radius=.22] arc[start angle=180,end angle=0,radius=.22] arc[start angle=180,end angle=0,radius=.22];
+\draw (3.17,2)--(6,2);
+\draw (0,0)--(6,0);
+\draw (3.7,2)--(3.7,1.5)--(3.52,1.35)--(3.88,1.1)--(3.52,.85)--(3.88,.6)--(3.7,.45)--(3.7,0);
+\draw (4.9,2)--(4.9,1.12);
+\draw[UYMGreen,thick] (4.55,1.12)--(5.25,1.12) (4.55,.88)--(5.25,.88);
+\draw (4.9,.88)--(4.9,0);
+\foreach \x in {3.7,4.9}{\fill (\x,2) circle (.045); \fill (\x,0) circle (.045);}
+\node at (1.1,2.55) {$R'\Delta z$};
+\node at (2.5,2.55) {$L'\Delta z$};
+\node[left] at (3.5,1) {$G'\Delta z$};
+\node[right] at (5.25,1) {$C'\Delta z$};
+\draw[-{Latex}] (0,2.9)--(1,2.9) node[right] {$i(z,t)$};
+\draw[-{Latex}] (5.1,2.9)--(6,2.9) node[right] {$i(z+\Delta z,t)$};
+\draw[<->] (-.3,0)--(-.3,2) node[midway,left] {$v(z,t)$};
+\draw[<->] (6.3,0)--(6.3,2) node[midway,right] {$v(z+\Delta z,t)$};
+\draw[<->] (0,-.45)--(6,-.45) node[midway,below] {$\Delta z$};
+\end{tikzpicture}
+\caption{Sonsuz küçük iletim hattı hücresi. Paralel direnç, $1/(G'\Delta z)$ değerini temsil eder.}
+\label{fig:uym009-rlgc}
+\end{figure}
+\begin{derivationbox}{Telgraf denklemleri}
+Kirchhoff gerilim yasasıyla bir hücre için
+\[
+v(z,t)-v(z+\Delta z,t)=R'\Delta z\,i(z,t)+L'\Delta z\,\partial_t i(z,t)
+\]
+yazılır. Kirchhoff akım yasasıyla
+\[
+i(z,t)-i(z+\Delta z,t)=G'\Delta z\,v(z+\Delta z,t)+C'\Delta z\,\partial_t v(z+\Delta z,t).
+\]
+Her iki taraf $\Delta z$ ile bölünür, limit $\Delta z\to0$ alınır:
+\begin{align}
+\partial_z v&=-R'i-L'\partial_t i,\\
+\partial_z i&=-G'v-C'\partial_t v.
+\end{align}
+İlk denklem V/m, ikincisi A/m boyutundadır. Birinci denklemin $z$ türevi alınır ve ikinci denklem yerine konursa
+\[
+\partial_z^2v=L'C'\partial_t^2v+(R'C'+L'G')\partial_tv+R'G'v.
+\]
+Akım için aynı biçimde denklem elde edilir. Bu sonuç düzgün hat ve frekanstan bağımsız parametreler altında geçerlidir; dispersif malzemede zaman alanı evrişimleri gerekebilir.
+\end{derivationbox}
+\section{Enerji akışı ve fiziksel tutarlılık}
+İlk telgraf denklemini $i$, ikincisini $v$ ile çarpıp toplarsak
+\[
+-\partial_z(vi)=R'i^2+G'v^2+
+\partial_t\left(\tfrac12L'i^2+\tfrac12C'v^2\right).
+\]
+Sol taraf güç akısının konuma göre azalmasıdır (W/m). Sağdaki ilk iki terim birim uzunluktaki Joule ve dielektrik kayıplarını, son terim depolanan enerjinin değişimini gösterir. Bu enerji dengesi işaret ve birim doğrulaması sağlar. Pasif $R',G'\geq0$ için kayıp terimleri negatif değildir. Kayıpsız hatta enerji yok olmaz; kaynak, hat ve yük arasında hareket eder.
+\section{Fazör çözümü ve yayılım sabiti}
+Sinüzoidal kararlı durumda $v=\Re\{V(z)e^{j\omega t}\}$, $i=\Re\{I(z)e^{j\omega t}\}$, $\omega=2\pi f$ rad/s kabul edelim. Türev $\partial_t\to j\omega$ olur:
+\[
+V'_{z}=-(R'+j\omega L')I,\quad
+I'_{z}=-(G'+j\omega C')V.
+\]
+Böylece $V''_{zz}=\gamma^2 V$ ve
+\[
+\gamma=\sqrt{(R'+j\omega L')(G'+j\omega C')}=\alpha+j\beta
+\]
+elde edilir. $\alpha$ Np/m, $\beta$ rad/m; pasif ileri yayılım dalı için uygun kök seçilir. Gerilim ve akım çözümleri
+\begin{align}
+V(z)&=V^+e^{-\gamma z}+V^-e^{\gamma z},\\
+I(z)&=\frac{V^+e^{-\gamma z}-V^-e^{\gamma z}}{Z_0},\\
+Z_0&=\sqrt{\frac{R'+j\omega L'}{G'+j\omega C'}}.
+\end{align}
+$Z_0$ ohm cinsindendir; kayıplı hatta karmaşık ve frekansa bağlı olabilir. Geriye giden dalganın akım işareti negatiftir, çünkü referans akım yönü sabit tutulmuştur. Faz hızı $\omega/\beta$, grup hızı uygun dispersif dar bant için $(\dd\beta/\dd\omega)^{-1}$ olur. Kayıpsız ve dispersiyonsuz modelde ikisi eşittir.
+\section{Kayıpsız hat, karakteristik empedans ve gecikme}
+$R'=G'=0$ için
+\[
+Z_0=\sqrt{L'/C'},\quad
+v_p=\frac{1}{\sqrt{L'C'}},\quad
+\gamma=j\omega\sqrt{L'C'}.
+\]
+Birim denetiminde H/F oranının karekökü ohm, H/m ile F/m çarpımının karekökü s/m verir. Karakteristik empedans kablonun DC direnci değildir. İleri giden dalganın gerilim/akım oranıdır.
+\begin{workedexamplebox}{120 ohm hat tasarımı}
+$L'=600$ nH/m ve $C'=41.6667$ pF/m için $Z_0\simeq120\,\Omega$ ve $v_p\simeq2\cdot10^8$ m/s bulunur. 40 m hat için $t_d=200$ ns ve gidiş-dönüş 400 ns'dir. 20 ns kenar süresinde $\chi=10$ olur; kablo bir ideal tel olarak değerlendirilemez. Bu değerler öğretim amaçlıdır, belirli kablonun veri sayfası değildir.
+\end{workedexamplebox}
+Düşük kayıp yaklaşımında $R'\ll\omega L'$, $G'\ll\omega C'$ koşulları altında ilk mertebe açılımıyla
+\[
+\alpha\simeq \frac{R'}{2Z_c}+\frac{G'Z_c}{2},\quad
+\beta\simeq\omega\sqrt{L'C'},\quad Z_c=\sqrt{L'/C'}.
+\]
+Gerilim genliği $e^{-\alpha\ell}$ ile azalır. Pozitif kayıp dB cinsinden $20\log_{10}(e^{\alpha\ell})=8.686\alpha\ell$ olur. Deri etkisi ve dielektrik kayıp frekansla değişebildiği için tek bir zayıflama sayısı bütün kenar spektrumuna uygulanamaz.
+\section{Yük sınır koşulu ve yansıma}
+Yük düzleminde ileri dalga $V_i$, yansıyan dalga $V_r$ olsun. $V_L=V_i+V_r$, $I_L=(V_i-V_r)/Z_0$, $V_L=Z_LI_L$ koşullarından
+\[
+\Gamma_L=\frac{V_r}{V_i}=\frac{Z_L-Z_0}{Z_L+Z_0},\qquad
+V_L=(1+\Gamma_L)V_i
+\]
+elde edilir. Gerçek pozitif $Z_0$ için pasif yükte $|\Gamma_L|\leq1$; karmaşık karakteristik empedansta gerilim katsayısının bu sınırını genellemek doğru değildir. Gerçek $Z_0$ altında yansıyan güç oranı $|\Gamma_L|^2$, yüke aktarılan net güç oranı $1-|\Gamma_L|^2$ olur.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Yük & $\Gamma_L$ ($Z_0=120\,\Omega$) & $V_L/V_i$\\
+\midrule
+Kısa devre & $-1$ & 0\\
+$60\,\Omega$ & $-1/3$ & $2/3$\\
+$120\,\Omega$ & 0 & 1\\
+$240\,\Omega$ & $1/3$ & $4/3$\\
+Açık devre & 1 & 2\\
+\bottomrule
+\end{tabular}
+\caption{İlk dalga varışındaki gerilim sınır koşulları.}
+\end{table}
+Açık uçta akım sıfır olmalıdır; yansıyan gerilim aynı işaretlidir ve akımları birbirini yok eder. Kısa devrede gerilim sıfırdır; ters işaretli yansıma akımları toplar. Eşleşmiş yükte yansıma yoktur. Yük düzlemindeki iki kat gerilim, enerjinin yoktan üretilmesi değildir; ileri ve geri dalganın girişimidir.
+\section{Kaynak yansıması ve tekrar eden dalgalar}
+Thevenin adım kaynağı $V_s$ ve seri kaynak direnci $R_s$ olsun. Hat henüz yükten haber alamamışken ilk ileri dalga $A=V_s Z_0/(R_s+Z_0)$ olur. Kaynak düzlemine geri dönen dalga, bağımsız kaynak artımsal olarak sıfırlanarak
+\[
+\Gamma_S=(R_s-Z_0)/(R_s+Z_0)
+\]
+katsayısıyla yeniden yansır. İdeal kayıpsız hat ve sabit dirençler altında yükte $(2n+1)t_d$ anındaki artım
+\[
+\Delta V_L[n]=(1+\Gamma_L)A(\Gamma_S\Gamma_L)^n,\quad n=0,1,\ldots
+\]
+olur. $|\Gamma_S\Gamma_L|<1$ için seri yakınsar. Toplam $V_L(\infty)=(1+\Gamma_L)A/(1-\Gamma_S\Gamma_L)=V_sR_L/(R_s+R_L)$ sonucunu verir; bu DC devre ile tutarlılık denetimidir. Kayıpsız ve tamamen yansıtıcı iki uçta seri yakınsamayabilir; gerçekte kayıplar ve kaynak dinamiği önem kazanır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.75cm]
+\draw[thick] (0,0)--(0,-6.5) (6,0)--(6,-6.5);
+\node[above] at (0,0) {Kaynak};
+\node[above] at (6,0) {Yük};
+\foreach \n in {0,1,2,3,4,5,6}{\node[left,font=\small] at (0,-\n) {$\n t_d$};}
+\draw[-{Latex},UYMBlue,thick] (0,0)--node[above,sloped] {$A$}(6,-1);
+\draw[-{Latex},UYMRed,thick] (6,-1)--node[above,sloped] {$A\Gamma_L$}(0,-2);
+\draw[-{Latex},UYMBlue,thick] (0,-2)--node[above,sloped] {$A\Gamma_L\Gamma_S$}(6,-3);
+\draw[-{Latex},UYMRed] (6,-3)--(0,-4);
+\draw[-{Latex},UYMBlue] (0,-4)--(6,-5);
+\draw[-{Latex},UYMRed] (6,-5)--(0,-6);
+\end{tikzpicture}
+\caption{Yansıma kafes diyagramı. Zaman aşağı doğru artar.}
+\end{figure}
+\begin{workedexamplebox}{Açık uç ve düşük kaynak empedansı}
+$V_s=3$ V, $R_s=30\,\Omega$, $Z_0=120\,\Omega$, $t_d=200$ ns ve açık yük için $A=2.4$ V, $\Gamma_L=1$, $\Gamma_S=-0.6$ olur. Yük gerilimi 200 ns'de 4.8 V, 600 ns'de 1.92 V, 1000 ns'de 3.648 V olur. Seri 3 V'a yakınsar. İlk geçici gerilim nominal besleme seviyesini aşabilir. Gerçek alıcı koruma diyotları ve sürücü sınırları bu doğrusal sonucu değiştirebilir; değerler doğrudan pin dayanım garantisi değildir.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6cm,xlabel={Zaman (ns)},ylabel={Yük gerilimi (V)},xmin=0,xmax=2400,ymin=0,ymax=5.2,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick,const plot] coordinates {(0,0)(200,4.8)(600,1.92)(1000,3.648)(1400,2.6112)(1800,3.23328)(2200,2.860032)(2400,2.860032)};
+\addlegendentry{Açık yük}
+\addplot[UYMGreen,thick,const plot] coordinates {(0,0)(200,2.4)(2400,2.4)};
+\addlegendentry{120 ohm yük}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı kaynak ve hattın farklı yükler altında ideal adım yanıtları. Eşleşmiş yükte DC gerilim bölücüsü nedeniyle 2.4 V oluşur.}
+\end{figure}
+\section{Giriş empedansı ve duran dalga}
+Uzunluğu $\ell$ olan düzgün hattın yükünden kaynağına fazör bağıntısı uygulanırsa
+\[
+Z_{\mathrm{in}}=Z_0\frac{Z_L+Z_0\tanh(\gamma\ell)}{Z_0+Z_L\tanh(\gamma\ell)}
+\]
+elde edilir. Kayıpsız durumda $\tanh(j\beta\ell)=j\tan(\beta\ell)$ olur. Eşleşmiş yük her uzunlukta $Z_{\mathrm{in}}=Z_0$ verir. Çeyrek dalga hattında ($\beta\ell=\pi/2$) sonlu sıfır olmayan yük için $Z_{\mathrm{in}}=Z_0^2/Z_L$ elde edilir. Bu dönüşüm dar bantlıdır; hızlı dijital kenarları tek frekans üzerinden eşleştirmek için kullanılamaz.
+
+Gerçek $Z_0$ ve kayıpsız hatta duran dalga oranı $\mathrm{VSWR}=(1+|\Gamma|)/(1-|\Gamma|)$, geri dönüş kaybı $\mathrm{RL}=-20\log_{10}|\Gamma|$ dB'dir. $|\Gamma|=0$ idealinde VSWR 1, RL sonsuzdur. 60 ohm yükte $|\Gamma|=1/3$, VSWR 2 ve RL yaklaşık 9.54 dB olur. VSWR bir dijital göz açıklığının doğrudan ölçüsü değildir.
+\section{Smith diyagramının matematiksel yapısı}
+Normalize empedans $z_n=Z_L/Z_0=r+jx$ ve gerçek pozitif referans empedansı için $\Gamma=(z_n-1)/(z_n+1)=u+jw$ olsun. Ters dönüşüm
+\[
+z_n=\frac{1+\Gamma}{1-\Gamma},\quad
+r=\frac{1-u^2-w^2}{(1-u)^2+w^2},\quad
+x=\frac{2w}{(1-u)^2+w^2}
+\]
+olur. Sabit direnç ve reaktans eğrileri
+\[
+\left(u-\frac{r}{1+r}\right)^2+w^2=\frac{1}{(1+r)^2},
+\]
+\[
+(u-1)^2+(w-1/x)^2=1/x^2,\qquad x\ne0
+\]
+çemberlerini verir. $x=0$ gerçek eksendir. Pasif yükler birim çemberin içindedir; üst yarı endüktif, alt yarı kapasitif reaktansa karşılık gelir. Eşleşme merkezde, kısa devre solda, açık devre sağdadır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=3]
+\begin{scope}
+\clip (0,0) circle (1);
+\foreach \r in {0,.2,.5,1,2,5}{\pgfmathsetmacro{\c}{\r/(1+\r)}\pgfmathsetmacro{\rad}{1/(1+\r)}\draw[UYMBlue!50] (\c,0) circle (\rad);}
+\foreach \x in {.2,.5,1,2,5,-.2,-.5,-1,-2,-5}{\pgfmathsetmacro{\c}{1/\x}\pgfmathsetmacro{\rad}{abs(1/\x)}\draw[UYMGray!55] (1,\c) circle (\rad);}
+\draw[gray] (-1,0)--(1,0);
+\end{scope}
+\draw[thick] (0,0) circle (1);
+\fill[UYMRed] (0,0) circle (.025) node[below right,font=\scriptsize] {Eşleşme};
+\fill[UYMRed] (-.333333,0) circle (.023) node[below left,font=\scriptsize] {60 ohm};
+\fill[UYMGreen] (.2,.4) circle (.023) node[above left,font=\scriptsize] {$z_n=1+j$};
+\node[below left,font=\scriptsize] at (-1,0) {Kısa};
+\node[below right,font=\scriptsize] at (1,0) {Açık};
+\end{tikzpicture}
+\caption{Gerçek referans empedansına göre Smith diyagramının seçilmiş direnç ve reaktans çemberleri.}
+\end{figure}
+Örneğin $Z_0=120\,\Omega$ ve $Z_L=120+j120\,\Omega$ için $z_n=1+j$ ve $\Gamma=(j)/(2+j)=0.2+j0.4$ bulunur. Büyüklük $\sqrt{0.2}\simeq0.4472$'dir. Kayıpsız hat boyunca yükten kaynağa $\Gamma_{\mathrm{in}}=\Gamma_Le^{-j2\beta\ell}$ dönüşümü gerçekleşir; sabit yarıçap üzerinde saat yönünde hareket edilir. Kayıplı hatta ayrıca $e^{-2\alpha\ell}$ zayıflaması vardır. Diyagramın kullanımında referans düzlemi ve frekans her zaman belirtilmelidir.
+\section{TDR: yansımanın konumunu ölçmek}
+Zaman alanı reflektometrisi (time-domain reflectometry, TDR), bilinen bir adım veya darbenin geri gelen bileşenini inceleyerek empedans değişimini konumla ilişkilendirir. Basit tek süreksizlik modelinde olayın gidiş-dönüş süresi $\Delta t$ ise
+\[
+d=v_p\Delta t/2,\qquad Z_L=Z_0(1+\Gamma)/(1-\Gamma).
+\]
+İkinci ifade ilk yansımanın uygun kalibrasyonla izole edildiği varsayımıyla kullanılır. 250 ns dönüş süresi ve $2\cdot10^8$ m/s hız için süreksizlik 25 m uzaktadır. Ölçülen $\Gamma=0.2$ ve $Z_0=120\,\Omega$ ise görülen empedans 180 ohmdur. Açık uçta katsayı 1'e yaklaşırken empedans tahmini ölçüm hatasına çok duyarlı hale gelir. Çoklu süreksizliklerde yansımalar birbirine karışabilir; tek yankı formülü bütün profilin kesin ters çözümü değildir.
+
+Etkin 10 ns yükselme süresinde yaklaşık konumsal ayırma ölçeği $v_pt_r/2=1$ m olur. Bu kesin cihaz çözünürlüğü değil, bant genişliği ve darbe şekline bağlı ilk tahmindir. Prob ve fikstür gecikmesi kalibre edilmeli; enerjili saha kablolarına uyumsuz cihaz bağlanmamalıdır.
+\section{Dal bağlantıları, yıldız topolojisi ve sonlandırma}
+İdeal kayıpsız hat üzerinde bir T birleşimine gelen dalga, başlangıçta iki eşit $Z_0$ hatla karşılaşırsa eşdeğer yük $Z_0/2$ ve birleşim yansıması $-1/3$ olur. Her kola ilk gerilim $2A/3$ iletilir. Açık uçlu dalın geri yansıması daha sonra ana hatta döner. Dal uzunluğu $\ell_s$ için yankı gecikmesi $2\ell_s/v_p$'dir. Dalın ucunda yüksek empedanslı alıcının bulunması, geçici olayların ortadan kalkması anlamına gelmez.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[UYMBlue,very thick] (0,1.5)--(10,1.5) (0,1)--(10,1);
+\foreach \x in {0,10}{\draw[thick] (\x,1.5)--(\x,1.42) --++(-.12,-.07)--++(.24,-.08)--++(-.24,-.08)--++(.24,-.08)--(\x,1.04)--(\x,1);}
+\foreach \x in {2.3,5,7.7}{
+\draw (\x,1.5)--(\x,2.35) (\x+.25,1)--(\x+.25,2.35);
+\fill (\x,1.5) circle (.035);\fill (\x+.25,1) circle (.035);
+\node[draw,rounded corners,minimum width=1.65cm,minimum height=.7cm,fill=UYMLightBlue] at (\x+.125,2.75) {Düğüm};
+}
+\node[below] at (0,.9) {$R_T$};
+\node[below] at (10,.9) {$R_T$};
+\node[below] at (5,.9) {Ana hat};
+\end{tikzpicture}
+\caption{Doğrusal çok düğümlü diferansiyel hat ve iki uç sonlandırması. Dal çizimleri kavramsaldır.}
+\end{figure}
+Yük paralel sonlandırması gelen dalgayı yükte soğurur. Kaynak seri sonlandırması tek yönlü noktadan noktaya bağlantılarda geri gelen dalgayı kaynakta soğurabilir; alıcı ilk varışta ve ara düğümlerde görülen seviyeler ayrıca denetlenmelidir. AC sonlandırma DC tüketimini azaltabilir fakat RC zaman sabiti ve veri örüntüsü davranışı analiz edilmelidir. Diferansiyel bölünmüş sonlandırma iki seri direncin orta noktasında uygun kapasitif referans kullanarak ortak mod davranışını etkileyebilir; şasi ve izolasyon mimarisi ayrıca değerlendirilir.
+
+Yüksek hızlı CAN ve yaygın RS-485 doğrusal hatlarında iki fiziksel uçta nominal 120 ohm sonlandırma tipik uygulamadır \cite{ti_rs485term,adi_can1123}. Kablo empedansı, topoloji, sürücü, fiziksel katman türü ve üretici yönergeleri belirleyicidir; bütün CAN türleri veya tüm RS-485 bağlantıları için körlemesine aynı devre uygulanmaz. Güç kapalıyken izole edilmiş ve başka paralel yolları olmayan iki 120 ohm sonlandırıcı diferansiyel uçlar arasında yaklaşık 60 ohm verir. Bu DC test, yüksek frekanslı empedans süreksizliklerini tespit etmeye yetmez.
+\section{Dört eksenli hücre için fiziksel bütçe}
+Örnek hücrede 40 m ana hat, $v_p=2\cdot10^8$ m/s ve 100 ns sürücü kenarı varsayalım. Ana hat tek yön gecikmesi 200 ns, elektriksel uzunluk oranı 2'dir. 1 m açık uçlu dalın yankısı 10 ns sonra birleşime döner; 5 m dalda bu süre 50 ns olur. Dal için $t_{d,s}<t_r/10$ taraması 2 m'den kısa bir dal önerir; bu kural gerçek kabul testi yerine geçmez. 1 Mbit/s varsayımsal bit hızında bir bit 1 $\mu$s sürer; ana hattın gidiş-dönüşü 400 ns, bit süresinin yüzde 40'ıdır. CAN arbitrajı için transceiver ve kontrolcü gecikmeleri ile örnekleme noktası da dikkate alınmalıdır. Bu hesap belirli protokol için erişilebilir maksimum hız garantisi değildir.
+
+Nominal diferansiyel 2 V gerilimin iki 120 ohm sonlandırıcı üzerinde sürekli tutulduğu ideal durumda toplam DC yük 60 ohm, akım 33.3 mA, toplam direnç gücü 66.7 mW olur. Her direnç 33.3 mW harcar. Gerçek sürücü düşümü, kablo DC direnci, görev oranı, ortak mod ve arıza koşulları ayrıca bütçelenir. Sürücü akım sınırını ihlal etmeden daha fazla sonlandırma eklemek mümkün olmayabilir.
+\section{Saha tanılama ve ölçüm planı}
+İlk olarak enerji kesilerek uygun prosedürle bağlantı, sonlandırıcı konumu ve direnç değerleri incelenir. Ardından uygun diferansiyel probla alıcı düzleminde gerilim gözlemlenir. Tek uçlu osiloskop toprak klipsinin yanlış noktaya takılması kısa devre ve güvenlik riski doğurabilir. İzole sistemlerin referansları gelişigüzel birleştirilmemelidir. Prob bant genişliği, giriş kapasitansı ve bağlantı uzunluğu ölçülen dalgayı değiştirir; ölçüm düzeni rapora eklenir.
+
+Göz diyagramı birçok bit aralığının üst üste bindirilmesiyle zaman ve genlik marjını gösterir. Basit yansıma katsayısı tek başına göz açıklığını garanti etmez; gürültü, jitter, semboller arası girişim ve eşik değişimleri birlikte ölçülür. TDR, protokol hata sayaçları ve yük altında osiloskop ölçümü farklı sorunları görünür kılar. Hata sayacı sıfır olsa bile sınıra yakın fiziksel tasarımın sıcaklık veya kablo değişiminde arızalanmayacağı kanıtlanmış değildir.
+\section{Sayısal laboratuvar}
+Eşlik eden Python betiği kayıpsız hat için RLC değerlerinden empedans ve hız, yük katsayıları, adım yanıtı, Smith dönüşümü, düşük kayıp yaklaşımı ve tek süreksizlik TDR hesabını üretir. Açık ve kısa uç, eşleşmiş yük, DC yakınsama, çeyrek dalga dönüşümü ve T birleşimi sınır koşulları doğrulanır. Model doğrusal, sabit parametreli ve tek modludur; transceiver çıkış doygunluğu, koruma elemanları, ortak mod ve frekans bağımlı kayıplar dahil değildir. Gerçek donanım ölçümü veya SPICE doğrulamasının yerine geçmez.
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Kablo elektriksel uzunluğu bit süresinden bağımsız olarak kenar süresiyle değerlendirildi mi?
+\item Karakteristik empedans ile DC direnç ayrıldı mı?
+\item Kaynak, yük, dallar ve bağlantı süreksizlikleri modelde var mı?
+\item Yansıyan dalgaların varış anları ve en büyük geçici gerilimleri incelendi mi?
+\item Sonlandırma gücü, sürücü akımı ve ortak mod sınırları kontrol edildi mi?
+\item TDR ve osiloskop referans düzlemi, prob özellikleri ve kalibrasyon kaydedildi mi?
+\end{itemize}
+\section{Düşünme soruları ve uygulamalar}
+\begin{enumerate}
+\item $L'=500$ nH/m ve $C'=50$ pF/m için karakteristik empedans ve yayılım hızını bulun.
+\item 100 ohm hatta 150 ohm yük bağlıysa gerilim ve güç yansıma oranlarını hesaplayın.
+\item 3.3 V kaynak, 50 ohm kaynak direnci, 100 ohm hat ve açık yük için ilk üç yük gerilimini türetin.
+\item $R'=0.08\,\Omega$/m, $G'=1\,\mu$S/m ve $Z_c=100\,\Omega$ için düşük kayıp koşulu altında 100 m zayıflamayı dB olarak bulun; yaklaşımın hangi frekansta geçerli olduğunu $L',C'$ bilinmeden söyleyebilir misiniz?
+\item 100 ohm hatta $Z_L=50-j50\,\Omega$ için normalize empedansı ve Smith diyagramı konumunu hesaplayın.
+\item TDR'de 180 ns sonra negatif yankı görülüyor. $v_p=1.8\cdot10^8$ m/s ise süreksizliğin konumu ve empedans değişiminin yönü nedir?
+\item Laboratuvarı sonlu yükselme süreli dalga için genişletin; kaynak seri sonlandırması ve yük paralel sonlandırması sonuçlarını karşılaştırın.
+\item 40 m hücre ana hattı için 0.2, 1 ve 5 m dal bağlantılarının gecikmelerini hesaplayıp ölçüm planı hazırlayın.
+\end{enumerate}
+\chapterbibliography
