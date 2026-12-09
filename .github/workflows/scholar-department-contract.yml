@@ -1,0 +1,37 @@
+name: Scholar department entitlement contract
+on:
+  pull_request:
+    branches: [release/scholar]
+    paths: ['scholar/supabase/**', '.github/workflows/scholar-department-contract.yml']
+  push:
+    branches: ['work/scholar-student-product-foundation']
+    paths: ['scholar/supabase/**', '.github/workflows/scholar-department-contract.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify in isolated database
+        env:
+          PGPASSWORD: postgres
+          PGHOST: localhost
+          PGUSER: postgres
+        run: |
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/tests/department_auth_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/migrations/202612080001_identity.sql
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/contracts/department_entitlements.sql
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/tests/department_entitlements_contract.sql
