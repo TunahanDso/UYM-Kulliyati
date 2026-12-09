@@ -1,0 +1,6 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=22mm,minimum height=9mm}]
+\node[n](b)at(0,0){Taban 0};\node[n](a)at(0,-1.5){1};
+\node[n](c)at(-2,-3){2};\node[n](d)at(2,-3){3};\node[n](e)at(-2,-4.5){4};
+\foreach \p/\q in {b/a,a/c,a/d,c/e}{\draw[->,thick,UYMBlue] (\p.south)--(\q.north);\draw[<-,dashed,thick,UYMAmber] ([xshift=3mm]\p.south)--([xshift=3mm]\q.north);}
+\node[UYMBlue,right]at(2,-.6){Hareket};\node[UYMAmber,right]at(2,-1.1){Wrench};
+\end{tikzpicture}
