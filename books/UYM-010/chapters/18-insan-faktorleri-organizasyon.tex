@@ -1,0 +1,123 @@
+\chapter{İnsan faktörleri ve organizasyonel riskler}
+\label{ch:human-factors}
+\begin{chaptergoalbox}
+Okuyucu insan performansını görev, çevre ve organizasyon bağlamıyla açıklayabilecek; hata türlerini ve performans şekillendirici etkenleri ayırabilecek; insan güvenilirliği analizi için koşullu görev modelleri kurabilecek; zaman bütçesi ile karar doğruluğunu birlikte değerlendirebilecek; alarm taban oranı etkisini ve ortak çalışma koşullarından doğan bağımlılığı hesaplayabilecek; insan--makine arayüzü ve organizasyonel kontrol için doğrulama planı oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{İnsan sistemin dışındaki bir arıza kaynağı değildir}
+Bir operatörün yanlış düğmeye basması, incelemeyi bitiren bir neden değil, açıklanması gereken bir olaydır. Arayüzün benzer komutları ayırıp ayırmadığı, görevlerin çakışması, eğitim, personel sayısı, çalışma süresi ve üretim hedefleri davranışın bağlamını oluşturur. HSE insan faktörlerini görev, birey ve organizasyonun birlikte ele alınması gereken alanı olarak tanımlar \cite{hse-hf,hse-human-failure}. Bu yaklaşım Bölüm 17'nin kontrol hiyerarşisiyle tutarlıdır: yönetim de güvenlik kısıtlarının uygulanmasında rol oynayan bir denetçidir.
+
+İnsan bazen otomasyonun göremediği çevre değişimini fark eden kurtarma mekanizmasıdır. Bazen otomasyonla etkileşiminde yanlış süreç modeli edinir. Bu iki rolü tek bir sabit insan hata oranına indirgemek, tasarım seçeneklerinin etkisini gizler. İnsan performansı belirli görev, maruziyet ve çalışma koşullarıyla tanımlanmalıdır.
+
+\section{Hata, ihlal ve bağlamsal uyum}
+Kayma (slip), doğru niyetin yanlış eylemle uygulanması; unutma (lapse), gerekli adımın bellek veya dikkat nedeniyle atlanması; hata (mistake), yanlış plan veya değerlendirme seçilmesidir. İhlal, bilinen kuraldan kasıtlı sapma olabilir; zarar verme niyetini zorunlu olarak içermez. Kuralın uygulanabilirliği, çelişen hedefler, prosedür kalitesi ve gözetim incelenmeden kişisel suçlama yapılmamalıdır \cite{hse-human-failure}.
+
+Aynı yanlış hareket komutu farklı mekanizmalardan doğabilir. Benzer iki düğmenin yanlış seçilmesi bir arayüz problemi, unutulan reset adımı bellek desteği problemi, komut kabulünün fiziksel duruş sanılması ise yanlış süreç modeli olabilir. Her mekanizmanın tasarım karşılığı farklıdır. Eğitim bütün mekanizmaların genel çözümü değildir.
+\input{figures/tikz/fig-ch18-context}
+
+\section{Görev analizi ve işlev tahsisi}
+Hiyerarşik görev analizinde amaç, alt görevler ve bunların sıra veya koşul planı tanımlanır. Referans eksende bakım erişimi talebinin değerlendirilmesi, koruyucu duruşun fiziksel durumunun doğrulanması, erişim izni, işin tamamlanması ve ayrı yeniden başlatma adımları incelenir. Bu sıra bir gerçek bakım prosedürü değildir; enerji izolasyonu ve yetkili saha prosedürlerinin yerini alamaz.
+
+Otomasyonun hangi işlemleri yapacağı, insanın hangi bilgileri gözlemleyebileceği ve hangi yetkiyi kullanacağı tasarım sırasında belirlenmelidir. İnsan denetimi, erişilebilir bilgi, yeterli süre ve etkili fiziksel kontrol olmadan yalnız sorumluluk aktarımı olabilir. Bölüm 5'te tanımlanan 80 ms koruyucu frenleme başlangıç bütçesi, burada saniyeler ölçeğinde modellenen insan gözetim göreviyle değiştirilemez. Hızlı koruma işlevi için insan tepkisine dayanılması ayrıca fiziksel ve güvenlik gereksinimi açısından gerekçelendirilmelidir.
+
+\section{Durumsal farkındalık ve otomasyon}
+Durumsal farkındalık için gözlemlerin algılanması, anlamlandırılması ve gelecekteki durumun öngörülmesi ayrı incelenebilir. Kip karışıklığı, kontrolcünün hangi işlevi yürüttüğünün insan tarafından yanlış anlaşılmasıdır. Otomasyon yanlılığı otomatik önerinin bağımsız değerlendirmeyi bastırması; aşırı güven ise otomasyon sınırlarının gözden kaçması biçiminde görülebilir. Sürekli düşük görev yükü ve uzun süreli gözetim de yüksek iş yükü gibi performansı etkileyebilir \cite{hse-workload}.
+
+Bir arayüz hareket izni, fren komutu kabulü, fiziksel hız, ölçüm geçerliliği ve erişim kilidinin durumunu ayrı ve tutarlı göstermelidir. Bilinmeyen durum güvenli veya kapalı olarak gösterilmemelidir. Renk tek başına bilgi taşıyıcısı olmamalı; metin, simge, kip adı ve zaman damgası destekleyici olmalıdır. Alarm kabulü arızanın giderilmesi değildir. Reset hareket başlatmamalıdır; Bölüm 17'nin SC17-5 kısıtı bunu açıkça belirtir.
+
+\section{Alarm tasarımı ve taban oranı etkisi}
+Gerçek müdahale gerektiren durum \(H\), alarm \(A\) olsun. Duyarlılık \(s=P(A\mid H)\), özgüllük \(c=P(\neg A\mid\neg H)\), taban oranı \(\pi=P(H)\). Bayes teoremi
+\[
+P(H\mid A)=\frac{s\pi}{s\pi+(1-c)(1-\pi)}
+\]
+verir. Bu pozitif öngörü değeridir; duyarlılıkla aynı değildir.
+
+\begin{workedexamplebox}{Alarm sayısı ve güven}
+10000 izleme penceresinin yüzde biri müdahale gerektirsin. Duyarlılık .95, özgüllük .98 için beklenen doğru alarm 95, yanlış alarm 198, kaçırılan durum 5 ve doğru sessizlik 9702'dir. Alarm geldiğinde gerçek durum olasılığı \(95/293\approx .324232\)'dir. İyi görünen duyarlılık ve özgüllük, nadir olaylarda yüksek yanlış alarm payını engellemez.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch18-alarm}
+Alarm sıklığı, öncelik, aynı fiziksel olaydan türeyen tekrarlar, zamanında müdahale ve alarm seli birlikte test edilmelidir. Yanlış alarm azaltılırken gerçek tehlike kaçırma oranının artması mümkündür. Tek bir eşik bütün bağlamlara uygun değildir.
+
+\section{İş yükü ve insan performansının ölçülmesi}
+İş yükü yalnız görev sayısı değildir. Zihinsel, fiziksel ve zamansal talepler; performans algısı, çaba ve rahatsızlık gibi boyutlar farklı bilgi sağlar. NASA-TLX öznel iş yükü değerlendirme aracıdır \cite{nasa-tlx}. Ham puan ortalaması veya ağırlıklı yöntem seçildiğinde uygulama protokolü açık tutulmalıdır. TLX puanı doğrudan insan hata olasılığına çevrilemez. Gözlenen tepki süresi, hata türü, yardım ihtiyacı, görev başarısı ve öznel iş yükü birlikte raporlanabilir.
+
+Deney tasarımında katılımcı özellikleri, deneyim, eğitim, senaryo sırası, öğrenme ve yorgunluk etkisi kontrol edilir. Aynı kişinin tekrarlı denemeleri bağımsız katılımcılar değildir. Tasarım alternatiflerini karşılaştırırken mümkünse karşı dengelenmiş sıra, güvenli simülasyon ve önceden tanımlı başarı ölçütleri kullanılır. Ortalama süreye ek olarak gecikme kuyruğu ve başarısız görevlerin sayısı kaydedilmelidir.
+
+\section{İnsan güvenilirliği analizi (HRA)}
+HRA, insan görevlerinin başarı ve başarısızlık olasılıklarını sistem risk modellerine bağlamayı amaçlar. THERP görev adımları ve olay ağaçları; SPAR-H teşhis ve eylem ayrımı ile performans şekillendirici etkenler; ATHEANA ise bağlam ve güvensiz eylem senaryoları üzerinden farklı yaklaşımlar sunar. NRC'nin SPAR-H teknik raporu NUREG/CR-6883 ve ATHEANA açıklaması nükleer endüstri kökenli yöntemlerdir \cite{nrc-sparh,nrc-atheana}. Bu yöntemlerden alınan sayılar başka bir sektöre otomatik aktarılamaz.
+
+Performans şekillendirici etkenler (PSF), kullanılabilir süre, stres, karmaşıklık, deneyim, prosedür, ergonomi, yorgunluk ve iş süreçleri gibi koşulları kapsayabilir. Etkenlerin birbirinden bağımsız olduğu veya etkilerinin her zaman çarpıldığı kabul edilmez. Bu kitapta kullanılan model, özgün sentetik koşullu görev hesabıdır; SPAR-H puanlaması veya gerçek HEP kestirimi değildir.
+
+\section{Doğruluk ve zaman sınırının ortak modeli}
+Bir gözetim görevi algılama, teşhis ve eylem adımlarından oluşsun. Rejim \(Z=z\) altında \(c_{j,z}\), önceki adımlar doğru olduğunda \(j\)'inci adımın doğru gerçekleşme olasılığıdır. Tüm adımların doğru olma olasılığı zincir kuralından
+\[
+C_z=\prod_{j=1}^{3}c_{j,z}.
+\]
+Doğru tamamlanan görevlerde adım süreleri \(T_1,T_2,T_3\) olsun. Son tarihe yetişme olasılığı \(G_z(b)=P(\sum_jT_j\leq b\mid\text{tüm adımlar doğru},Z=z)\). Başarı hem doğru hem zamanında tamamlanma ise
+\[
+P(\mathrm{success})=\sum_z w_z C_zG_z(b).
+\]
+Sürelerin birbirinden bağımsızlığı yalnız seçilmiş rejimde ve bütün adımların doğru olduğu koşulda varsayılmıştır. Başarısız adımların süre dağılımı hesap için gerekli değildir.
+
+Örnek süreler algılama için 1 veya 3, teşhis için 1 veya 4, eylem için 1 veya 2 saniyedir. Her rejimde sekiz süre kombinasyonu tam sayılır. Son tarih 5 saniye olup hızlı frenleme gereksiniminden ayrı bir öğretim görevidir. Süre toplamı 3 saniyeden küçük olamaz; 9 saniyede tüm süre kombinasyonları yetişir.
+\begin{table}[htbp]\centering
+\caption{Sentetik görev doğruluğu ve hızlı süre olasılıkları.}
+\begin{tabular}{lrrr}\toprule
+Rejim&Ağırlık&Doğru adım olasılıkları&Hızlı süre olasılıkları\\\midrule
+Normal&.9&(.98,.97,.99)&(.90,.85,.95)\\
+Baskı&.1&(.85,.80,.95)&(.60,.50,.80)\\
+\bottomrule\end{tabular}
+\end{table}
+\begin{derivationbox}{Beş saniyede tamamlanma}
+Teşhisin yavaş olması tek başına toplamı en az 6 saniyeye çıkarır. Teşhis hızlıysa algılama hızlı olduğunda iki eylem süresi de uygundur. Algılama yavaşsa yalnız hızlı eylem uygundur. Hızlı süre payları \(f_1,f_2,f_3\) ile
+\[
+G_z(5)=f_2[f_1+(1-f_1)f_3].
+\]
+Normal koşulda .84575, baskıda .46 bulunur. Bu değerler doğru adım olasılıklarıyla birlikte kullanılmalıdır.
+\end{derivationbox}
+\begin{table}[htbp]\centering
+\caption{Koşullu doğruluk, zamanında bitirme ve birleşik başarı.}
+\begin{tabular}{lrrr}\toprule
+Rejim&\(C_z\)&\(G_z(5)\)&\(C_zG_z(5)\)\\\midrule
+Normal&0.941094&0.845750&0.795930\\
+Baskı&0.646000&0.460000&0.297160\\
+\bottomrule\end{tabular}
+\end{table}
+Rejimler ağırlıklandırıldığında birleşik başarı 0.746053225, başarısızlık 0.253946775 olur. Bu sayılar saha insan güvenilirliği verisi değildir.
+\input{figures/tikz/fig-ch18-deadline}
+
+\section{İkinci insan kontrolünün bağımsızlığı}
+İki doğrulayıcının aynı prosedüre, ekran bilgisine, çalışma baskısına ve organizasyonel hedefe dayanması bağımlılık yaratabilir. Rejim \(Z\) altında iki kontrol başarısızlığı koşullu bağımsız olsa bile
+\[
+P(F_1\cap F_2)=\sum_z w_z p_{1z}p_{2z}
+\]
+genellikle \(P(F_1)P(F_2)\)'ye eşit değildir. Normal rejimde .02 ve .03, baskı rejiminde .20 ve .30 seçelim; rejim ağırlıkları .9 ve .1 olsun. Marjinaller .038 ve .057, ortak başarısızlık .00654'tür. Marjinal bağımsızlık çarpımı .002166 verir. Ortak rejim modeli yaklaşık 3.02 kat daha büyük değer üretir. İki kontrolün aynı hatalı kaynağı doğrudan kullanması halinde koşullu bağımsızlık da bozulabilir.
+
+\section{Olay ağacına bağlama ve güvenlik kredisi}
+Bölüm 16'nın M16 azaltıcı bariyer adayı halen açıktır. Bir insan görevine başarı olasılığı atamak, bariyerin fiziksel olarak yeterli olduğunu veya bağımsızlığını kanıtlamaz. Bir olay ağacında insan başarısızlığı \(P(F_H\mid I,T,E)\) gibi ilgili yol bağlamında kullanılmalıdır. Önceden ölçülen genel görev başarısızlığını bu koşullu değerin yerine koymak doğru değildir. Aynı nedenle bu bölümün sentetik sayıları Bölüm 16'nın .08 azaltım girdisinin yerine geçirilmemiştir.
+
+\section{Organizasyonel kontrol ve güvenlik kültürü}
+İş yükü, bakım birikimi, personel yeterliliği, üretim hedefleri ve değişiklik yönetimi sistem davranışını etkiler. HSE organizasyonel öğrenmeyi güvenlik yönetiminin temel unsurlarından biri olarak değerlendirir \cite{hse-learning}. Ramak kala kayıtlarının sayısındaki düşüş hem gerçek iyileşme hem de raporlama isteğinin azalması anlamına gelebilir. Tek başına düşük olay sayısı güvenlik kanıtı değildir.
+
+Öncül göstergeler (leading indicators) açık yüksek önem dereceli aksiyonlar, geciken doğrulama, eğitim kapsamı, bakım birikimi ve geçici koruma devre dışı kalma süreleri gibi kontrol süreçlerini izler. Ardıl göstergeler (lagging indicators) gerçekleşmiş kayıpları, olayları ve başarısızlıkları ölçer. Her gösterge için payda, maruziyet, veri kalitesi ve karar sahibi belirlenmelidir. Göstergeyi hedef haline getirip kayıtları azaltmak gerçek riski azaltmayabilir.
+\input{figures/tikz/fig-ch18-learning}
+
+\section{İzlenebilir insan faktörleri doğrulaması}
+HF18-1 duruş doğrulaması U17-07 ve SC17-1'e, HF18-2 reset/başlatma ayrımı U17-08 ve SC17-5'e bağlanır. HF18-3 veri ve tepki izleme U17-02/04/05 ile ilişkilidir. HF18-4 M16 bariyerinin bozulma raporu ve yetkili inceleme sürecine bağlıdır. Tüm kayıtlar açıktır. Aday testler kontrollü simülasyon, yanlış anlaşılan ACK bildirimi, eski veri, alarm yoğunluğu ve yeniden başlatma sıralaması senaryolarını kapsar. Tehlikeli fiziksel sistemde kişileri riske atan deney yapılmaz.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Aynı yanlış kontrol eylemi için kayma, unutma ve yanlış plan senaryoları yazın.
+\item Erişim isteği görevini alt görevlere ve karar noktalarına ayırın.
+\item ACK ile fiziksel duruşun ayrı arayüz göstergelerini tasarlayın.
+\item Alarm örneğini \(\pi=.001\) için tekrar çözün.
+\item Duyarlılık artışının yanlış alarm oranıyla ilişkisini tartışın.
+\item Sekiz süre kombinasyonunu elle listeleyip \(G_z(5)\)'i doğrulayın.
+\item Son tarih 6 saniye olduğunda normal ve baskı koşullarını karşılaştırın.
+\item Ortak rejim ağırlığı .2 olursa iki kontrolün ortak başarısızlığını bulun.
+\item İnsan görev başarısını bir ETA dalına bağlamak için gereken koşulları yazın.
+\item Tekrarlı katılımcı ölçümlerinde bağımsızlık sorununu açıklayın.
+\item Bakım birikimi için öncül gösterge ve ölçüm sözleşmesi tasarlayın.
+\item Bölüm 13--18 yöntemlerini bir organizasyonel değişiklik örneğinde birlikte uygulayın.
+\end{enumerate}
+\chapterbibliography

@@ -1,0 +1,7 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=57mm,xlabel={Son tarih (s)},ylabel={Doğru ve zamanında başarı},xmin=2,xmax=10,ymin=0,ymax=1,legend pos=south east,grid=major]
+\addplot[very thick,UYMBlue,const plot] coordinates {(2,0.000000000)(3,0.683940065)(4,0.719936910)(5,0.795930250)(6,0.920625206)(7,0.926977590)(8,0.940388180)(9,0.941094000)(10,0.941094000)};\addlegendentry{Normal}
+\addplot[very thick,UYMRed,const plot] coordinates {(2,0.000000000)(3,0.155040000)(4,0.193800000)(5,0.297160000)(6,0.478040000)(7,0.516800000)(8,0.620160000)(9,0.646000000)(10,0.646000000)};\addlegendentry{Baskı}
+\end{axis}\end{tikzpicture}
+\caption{Son tarih ile birleşik görev başarısı. Basamaklar ayrık süre varsayımından doğar.}\end{figure}

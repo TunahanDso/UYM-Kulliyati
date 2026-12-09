@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw,rounded corners,align=center,minimum width=32mm,minimum height=12mm}]
+\node[b] (a) at (-4,2){Görev\\ve arayüz};
+\node[b] (b) at (0,2){Birey\\ve deneyim};
+\node[b] (c) at (4,2){Organizasyon\\ve kaynaklar};
+\node[b,fill=UYMLightBlue] (p) at (0,0){Bağlamsal insan performansı};
+\node[b] (r) at (0,-2){Sistem etkisi};
+\foreach \x in {a,b,c}{\draw[-{Latex}] (\x)--(p);}
+\draw[-{Latex}] (p)--(r);
+\end{tikzpicture}\caption{İnsan performansını şekillendiren etkenler.}\end{figure}

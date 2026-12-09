@@ -1,0 +1,5 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.83\linewidth,height=55mm,ybar,bar width=18pt,symbolic x coords={TP,FP,FN},xtick=data,xticklabels={Doğru alarm,Yanlış alarm,Kaçırılan},ylabel={Beklenen sayı},ymin=0,ymax=220,nodes near coords]
+\addplot[fill=UYMBlue!45] coordinates {(TP,95)(FP,198)(FN,5)};
+\end{axis}\end{tikzpicture}\caption{10000 izleme penceresinde sentetik alarm sonuçları. Doğru sessizlik sayısı 9702 grafiğe dahil edilmemiştir.}\end{figure}

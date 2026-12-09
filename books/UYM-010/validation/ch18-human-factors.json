@@ -1,0 +1,113 @@
+{
+  "purpose": "Synthetic human factors model; not calibrated HEP or SPAR-H assessment",
+  "deadline_s": 5,
+  "stages": [
+    "detection",
+    "diagnosis",
+    "execution"
+  ],
+  "durations_s": [
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "regimes": [
+    {
+      "id": "normal",
+      "weight": 0.9,
+      "correct": [
+        0.98,
+        0.97,
+        0.99
+      ],
+      "fast": [
+        0.9,
+        0.85,
+        0.95
+      ],
+      "check_failure": [
+        0.02,
+        0.03
+      ]
+    },
+    {
+      "id": "pressure",
+      "weight": 0.1,
+      "correct": [
+        0.85,
+        0.8,
+        0.95
+      ],
+      "fast": [
+        0.6,
+        0.5,
+        0.8
+      ],
+      "check_failure": [
+        0.2,
+        0.3
+      ]
+    }
+  ],
+  "alarm": {
+    "prevalence": 0.01,
+    "sensitivity": 0.95,
+    "specificity": 0.98
+  },
+  "tasks": [
+    {
+      "id": "HF18-1",
+      "name": "Duruş durumunun fiziksel doğrulanması",
+      "ucas": [
+        "U17-07"
+      ],
+      "constraint": "SC17-1",
+      "status": "open",
+      "evidence": null
+    },
+    {
+      "id": "HF18-2",
+      "name": "Reset ile yeni başlatmanın ayrılması",
+      "ucas": [
+        "U17-08"
+      ],
+      "constraint": "SC17-5",
+      "status": "open",
+      "evidence": null
+    },
+    {
+      "id": "HF18-3",
+      "name": "Geçerli veri ve koruyucu tepkinin izlenmesi",
+      "ucas": [
+        "U17-02",
+        "U17-04",
+        "U17-05"
+      ],
+      "constraint": "SC17-3",
+      "status": "open",
+      "evidence": null
+    },
+    {
+      "id": "HF18-4",
+      "name": "Bariyer bozulmasının raporlanması ve yetkili inceleme",
+      "barrier": "M16",
+      "status": "open",
+      "evidence": null
+    }
+  ],
+  "assumptions": [
+    "Stage correctness probabilities conditional on prior stage success and regime",
+    "Given all stages correct and regime, stage durations independent",
+    "Checks independent conditional on regime; not necessarily marginally independent",
+    "Deadline is a separate illustrative supervisory task, never SR-52 80 ms protective braking"
+  ]
+}

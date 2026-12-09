@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw,rounded corners,align=center,minimum width=35mm,minimum height=11mm},node distance=8mm]
+\node[b] (a){Olay / ramak kala};
+\node[b,right=of a] (b){Bağlam incelemesi};
+\node[b,right=of b] (c){Açık aksiyon};
+\node[b,below=of c,fill=green!7] (d){Kanıt ve inceleme};
+\node[b,left=of d] (e){Sistem değişikliği};
+\node[b,left=of e] (f){İzleme};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/a}{\draw[-{Latex}] (\x)--(\y);}
+\end{tikzpicture}\caption{Organizasyonel öğrenme ve kapalı çevrim aksiyon yönetimi.}\end{figure}
