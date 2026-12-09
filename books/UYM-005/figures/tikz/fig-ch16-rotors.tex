@@ -1,0 +1,20 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\foreach \x/\lab in {0/SPM,5.8/IPM}{
+\begin{scope}[shift={(\x,0)}]
+\draw[very thick,UYMGray] (0,0) circle (2.1);
+\draw[fill=UYMGray!15,draw=UYMGray] (0,0) circle (1.56);
+\ifdim \x pt=0pt
+\foreach \a/\c in {0/UYMRed,180/UYMBlue}{
+\draw[fill=\c!45,draw=\c] ({\a-65}:1.57) arc[start angle={\a-65},end angle={\a+65},radius=1.57]--({\a+65}:1.8) arc[start angle={\a+65},end angle={\a-65},radius=1.8]--cycle;
+}
+\else
+\draw[fill=UYMRed!45,draw=UYMRed] (.85,-.9) rectangle (1.12,.9);
+\draw[fill=UYMBlue!45,draw=UYMBlue] (-1.12,-.9) rectangle (-.85,.9);
+\fi
+\draw[fill=UYMGray!60] (0,0) circle (.28);
+\draw[->,UYMRed,thick] (0,0)--(2.35,0) node[right]{$d$};
+\draw[->,UYMGreen,thick] (0,0)--(0,2.35) node[above]{$q$};
+\node at (0,-2.55) {\lab};
+\end{scope}
+}
+\end{tikzpicture}
