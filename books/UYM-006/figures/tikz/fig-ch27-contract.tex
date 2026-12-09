@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=38mm,minimum height=18mm}]
+\node[n](s)at(0,0){Durum\\$q,\dot q,t_s$\\model / epoch};
+\node[n](c)at(4,0){Kontrol\\$G(q)+K_pe-K_d\dot q$};
+\node[n](u)at(8,0){Komut\\$\tau,t_c,t_{\rm until}$\\model / epoch};
+\draw[->,thick](s)--(c);\draw[->,thick](c)--(u);
+\node[draw=UYMAmber,rounded corners,font=\small](p)at(4,-1.8){Referans $q_d$, zaman ve model};
+\draw[->,UYMAmber](p)--(c);
+\end{tikzpicture}
