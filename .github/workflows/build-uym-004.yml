@@ -17,6 +17,7 @@ jobs:
         run: |
           python3 tools/check_catalog.py
           python3 tools/check_latex_structure.py books/UYM-004
+          python3 books/UYM-004/tools/check_sources.py
       - name: Compile and run C11 contract tests
         run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch01_contract.c -o /tmp/uym004-ch01

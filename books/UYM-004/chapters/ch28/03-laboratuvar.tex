@@ -7,7 +7,7 @@ Bitki için tamamen sentetik, birinci dereceden, ayrık akım yaklaşımı:
 \[
  i[k+1]=i[k]+\operatorname{trunc}\left(\frac{r[k]-i[k]}{4}\right)
 \]
-kullanılır. Akım mA, \(r=1000\) mA geçerli izin altında, aksi halde 0 mA'dır. Trunc sıfıra doğru tamsayı yuvarlamadır. Sürekli model veya gerçek güç katı değildir. Kutupları ideal doğrusal modelde 0.75, 1 ms adım için eşdeğer zaman sabiti \(-0.001/\ln(0.75)\simeq3.476\) ms'dir. Tamsayı yuvarlama 3 mA'ya kadar kalıcı fark bırakabilir. Sıfır referans fiziksel inhibit veya mekanik duruş kanıtı değildir.
+kullanılır. Akım mA, \(r=1000\) mA geçerli izin altında, aksi halde 0 mA'dır. Trunc sıfıra doğru tamsayı yuvarlamadır. Sürekli model veya gerçek güç katı değildir. Kutupları ideal doğrusal modelde 0.75, 1 ms adım için eşdeğer zaman sabiti \(-0.001/\ln(0.75)\simeq3.476\) ms'dir. Tamsayı yuvarlama 3 mA'ya kadar kalıcı fark bırakabilir. CSV satırındaki t, referans ve durum kararının alındığı adım başlangıcıdır; current alanı bu adımın sonunda hesaplanan i[k+1] değeridir. Fiziksel eşzamanlı örnek olduğu varsayılmaz. Sıfır referans fiziksel inhibit veya mekanik duruş kanıtı değildir.
 
 Altı senaryoda 0--80 ms dahil 81 örnek üretilir: nominal, 20 ms'den itibaren komut kaybı, 20 ms'de sensör hatası, 20--29 ms power-good kaybı, 20 ms'den sonra kimlik doğrulanmamış komut (geçerli aday yok), 20 ms'de deadline hatası. Açık yetki denemeleri 0 ve 40 ms'dedir. Komut kaybında son geçerli kayıt 10 ms, ilk zaman aşımı 30 ms'dir. Sensör ve deadline hatası aynı tick'te referansı sıfırlar. Power-good 30 ms'de dönse de 40 ms açık yetki öncesi referans sıfır kalır. FAULT senaryolarında 40 ms yetki denemesi otomatik kurtarma değildir.
 
