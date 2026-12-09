@@ -1,6 +1,6 @@
 # UYM-007 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.15.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
+Geliştirme baskısı 0.16.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -37,8 +37,8 @@ Geliştirme baskısı 0.15.0. Hedef: ölçüm fiziğini, kestirimi ve makine gö
 | VI. Çoklu sensör mimarisi | 31 | Erken, geç ve hibrit füzyon; korelasyon ve çift sayım | İlk taslak |
 | VI | 32 | Kamera-IMU, LiDAR-IMU ve GNSS-INS entegrasyonu | İlk taslak |
 | VI | 33 | Zaman eşleme, tamponlama, gecikmiş veri ve deterministik replay | İlk taslak |
-| VI | 34 | Sensör arızaları, sağlık izleme ve kontrollü bozulma | Planlandı |
-| VI | 35 | Gömülü algılama, bant genişliği ve hesaplama bütçesi | Planlandı |
+| VI | 34 | Sensör arızaları, sağlık izleme ve kontrollü bozulma | İlk taslak |
+| VI | 35 | Gömülü algılama, bant genişliği ve hesaplama bütçesi | İlk taslak |
 | VII. Bütünleşik laboratuvar | 36 | Mobil robot için çoklu sensör kestirim deneyleri | Planlandı |
 | VII | 37 | Endüstriyel görsel kalite kontrolü ve metrolojik kabul | Planlandı |
 | VII | 38 | Kara/deniz robotu algılama sistemi: veri, replay, SIL/HIL ve saha kabulü | Planlandı |
