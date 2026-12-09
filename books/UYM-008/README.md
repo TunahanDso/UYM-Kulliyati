@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.15.0; 15/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.16.0; 16/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -66,3 +66,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 15 — Örnekleme tabanlı planlama ve çarpışma denetimi](chapters/15-ornekleme-carpisma.tex)
 - [Bölüm 15 laboratuvarı](simulations/python/ch15-sampling.py): `python3 books/UYM-008/simulations/python/ch15-sampling.py`
 - [Bölüm 15 doğrulama kaydı](validation/ch15.md)
+
+- [Bölüm 16 — Kinematik/dinamik kısıtlar, yörünge üretimi](chapters/16-kinematik-yorunge.tex)
+- [Bölüm 16 laboratuvarı](simulations/python/ch16-trajectory.py): `python3 books/UYM-008/simulations/python/ch16-trajectory.py`
+- [Bölüm 16 doğrulama kaydı](validation/ch16.md)

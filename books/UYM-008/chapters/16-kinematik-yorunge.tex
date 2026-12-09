@@ -1,0 +1,259 @@
+\chapter{Kinematik/dinamik kısıtlar, yörünge üretimi}
+\label{ch:008-trajectory}
+\begin{chaptergoalbox}
+Okuyucu geometrik yol, zamana bağlı yörünge ve kontrol girdisi arasındaki farkı kurabilmeli; holonomik ve nonholonomik kısıtları ayırt edebilmeli; diferansiyel sürüş ve bisiklet modelinin ters kinematik ilişkilerini türetebilmeli; eğrilik, hız, ivme ve jerk sınırlarını birimlerle ifade edebilmeli; Dubins ve Reeds--Shepp yollarının varsayımlarını açıklayabilmeli; düzgün eğriler ve zaman ölçeklendirmesiyle uygulanabilirlik koşullarını birleştirebilmeli; sınırlı bir yol parametreleme deneyini bağımsız referansla sınayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Geometrik yol neden yeterli değildir?}
+Bölüm \ref{ch:008-graph-search}'de bir grafın, Bölüm \ref{ch:008-sampling}'de sürekli yapılandırma uzayının çarpışmasız yollarını aradık. Bir robotun köşede anında yön değiştirmesi, dik bir viraja yüksek hızla girmesi veya son noktada sıfır mesafede durması geometrik gösterimde mümkün görünebilir. Gerçek eyleyiciler ise hız, kuvvet, tork ve değişim hızı sınırlarına sahiptir. Bu bölüm, yolun geometrisini ve zamansal yürütme şartlarını birbirinden ayırdıktan sonra tekrar birleştirir.
+
+Geometrik yol $q(s)$, $s\in[0,L]$ ile ifade edilsin. Örneğin düzlemsel ötelemede $s$ metre cinsinden yay uzunluğudur. Yörünge $q(t)=q(s(t))$ ise fiziksel zaman $t$ saniyeye bağlıdır. Aynı yol farklı zaman ölçekleriyle yürütülebilir. Kontrol girdileri $u(t)$, fiziksel sistemin dinamik modelini ve eyleyici sınırlarını sağlamalıdır. Geometrik yolun bulunmuş olması bu girdilerin mevcut olduğunu ispatlamaz.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch16-chain.tex}}
+\caption{Geometrik yoldan fiziksel yörüngeye ve kapalı çevrim uygulamaya geçiş. Her ok ayrı bir doğrulama sözleşmesidir.}
+\label{fig:008-trajectory-chain}
+\end{figure}
+
+\section{Holonomik ve nonholonomik kısıtlar}
+Holonomik kısıtlar $g(q,t)=0$ biçiminde yapılandırma ve zaman üzerinde ifade edilebilir. İdeal sabit uzunluklu bir mekanizma bağlantısı örnektir. Nonholonomik kısıtlar genellikle hız seviyesinde $A(q)\dot q=0$ gibi yazılan ve genel olarak yalnız yapılandırma eşitliğine indirgenemeyen koşullardır. Bir kısıtın hız seviyesinde yazılmış olması tek başına nonholonomik olduğunu kanıtlamaz; integrallenebilirlik incelenmelidir.
+
+Düzlemde ideal kaymasız tekerlekli araç için $q=(x,y,\psi)^\top$, konum metre ve yönelim radyan olsun. Gövdenin yan doğrultusunda hız sıfırdır:
+\[
+-\sin\psi\,\dot x+\cos\psi\,\dot y=0.
+\]
+Buna uygun tek tekerlek (unicycle) modeli
+\[
+\dot x=v\cos\psi,\qquad
+\dot y=v\sin\psi,\qquad
+\dot\psi=\omega
+\]
+ile ifade edilir. $v$ m/s, $\omega$ rad/s'dir. Robotun her an yanal hız üretememesi, bütün yanal konumlara erişemeyeceği anlamına gelmez. İleri, geri ve dönme hareketlerinin bileşimiyle farklı yapılandırmalara erişilebilir. Buna karşılık omni tekerlekli bir platform gövde düzleminde bağımsız öteleme hızları üretebilir; yine de motor ve temas kısıtları vardır.
+
+\section{Diferansiyel sürüş ve eyleyici sınırları}
+İki tekerleğin yarıçapı $r$ metre, aralarındaki iz genişliği $b$ metre, açısal hızları $\omega_R,\omega_L$ rad/s olsun. İdeal düzlemde kaymasız yuvarlanma için
+\[
+v=\frac{r}{2}(\omega_R+\omega_L),\qquad
+\omega=\frac{r}{b}(\omega_R-\omega_L).
+\]
+Toplama ve çıkarma ile ters kinematik
+\[
+\omega_R=\frac{v+b\omega/2}{r},\qquad
+\omega_L=\frac{v-b\omega/2}{r}
+\]
+elde edilir. Her iki motorun aynı mutlak hız sınırı $\bar\omega_w$ ise
+\[
+|v+b\omega/2|\leq r\bar\omega_w,\quad
+|v-b\omega/2|\leq r\bar\omega_w.
+\]
+Gerçek sayılar için $\max(|a+b|,|a-b|)=|a|+|b|$ olduğundan birleşik sınır
+\[
+|v|+\frac b2|\omega|\leq r\bar\omega_w
+\]
+olur. İleri ve açısal hızı ayrı ayrı azami değerlerine getirmek bu eşitsizliği ihlal edebilir.
+
+\begin{workedexamplebox}{Tekerlek hızı doygunluğu}
+$r=0.1$ m, $b=0.5$ m ve $\bar\omega_w=12$ rad/s olsun. $v=1$ m/s ve $\omega=2$ rad/s isteği sağ tekerlekte 15, sol tekerlekte 5 rad/s üretir. Sağ sınır aşılır. Her iki komutu 0.8 ile ölçeklemek $v=0.8$ m/s, $\omega=1.6$ rad/s ve tekerlek hızları 12 ile 4 rad/s verir. İdeal kinematikte eğrilik $\omega/v=2$ m$^{-1}$ korunur. Bağımsız motor kırpması eğriliği değiştirebilir. Bu ölçekleme tork, kayma veya frenleme garantisi değildir.
+\end{workedexamplebox}
+
+\section{Ackermann geometrisi ve kinematik bisiklet modeli}
+Arka aks orta noktası referans alınan, ön tekerlekleri sanal bir orta tekerleğe indirgenen araç için dingil mesafesi $\ell>0$ m, direksiyon açısı $\delta$ rad olsun. Kaymasız düşük hızlı kinematik model
+\[
+\dot x=v\cos\psi,\qquad \dot y=v\sin\psi,\qquad
+\dot\psi=\frac v\ell\tan\delta
+\]
+biçimindedir. İleri yönde yay uzunluğu türevi $ds/dt=v>0$ iken eğrilik
+\[
+\kappa=\frac{d\psi}{ds}=\frac{\tan\delta}{\ell}
+\]
+m$^{-1}$ olur. $|\delta|\leq\delta_{\max}<\pi/2$ için minimum dönüş yarıçapı $R_{\min}=\ell/\tan\delta_{\max}$ metredir. Örneğin $\ell=0.8$ m ve $\delta_{\max}=30^\circ$ ise $R_{\min}\approx1.38564$ m'dir. Bu model diferansiyel sürüşün aksine $v=0$ iken yerinde dönme üretemez.
+
+İdeal gerçek Ackermann düzeninde iz genişliği $b$ ve arka aks orta noktası dönüş yarıçapı $R>b/2$ için iç ve dış direksiyon açıları
+\[
+\tan\delta_{\rm in}=\frac{\ell}{R-b/2},\quad
+\tan\delta_{\rm out}=\frac{\ell}{R+b/2}
+\]
+olur. Sanal bisiklet açısı gerçek iç tekerlek açısına eşit değildir. Direksiyon mafsalı sınırı iç tekerlek üzerinden verilmişse minimum dönüş yarıçapı buna göre yeniden hesaplanmalıdır. Yüksek hızda lastik yan kayması, yük transferi ve kararlılık nedeniyle kinematik modelin geçerlilik alanı daralabilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch16-vehicles.tex}}
+\caption{Diferansiyel sürüş ve kinematik bisiklet için referans noktaları, hız ve dönüş geometrisi.}
+\label{fig:008-trajectory-vehicles}
+\end{figure}
+
+\section{Dubins ve Reeds--Shepp geometrileri}
+Dubins problemi, ileri hareket eden, eğriliği mutlak değerce sınırlı ideal düzlemsel aracın verilen iki poz arasında en kısa geometrik yolunu inceler \cite{dubins1957,lavalle2006}. Düz parçalar ve minimum yarıçaplı sağ/sol daire yaylarından oluşan aday aileler değerlendirilir. Klasik engel içermeyen problemde LSL, RSR, LSR, RSL, RLR ve LRL aileleri yeterlidir; L sol, R sağ yay, S düz parça anlamındadır. Her adayın geometrik varlığı ve uzunluğu hesaplanmalıdır. Engelli ortamda doğrudan en kısa Dubins eğrisinin geçerli olması beklenmez.
+
+Reeds--Shepp problemi ileri ve geri hareketi mümkün kılar \cite{reeds1990}. Geri yön değişimleri daha kısa veya daha dar manevra yolları sağlayabilir. İşaretli hareket parçaları ve cusp noktaları nedeniyle çözüm aileleri genişler. Fiziksel hız sürekli ise ileri-geri geçişte hız sıfırdan geçmelidir. Her iki klasik model de direksiyon değişim hızı, jerk ve lastik dinamiklerini kendiliğinden sınırlandırmaz. Daire ile düz parça arasında eğrilik sıçraması olabilir. Bu yüzden bu eğriler, örneğin örnekleme planlayıcısında yerel geometrik bağlantı olarak kullanılabilir; zaman parametrelemesi ve eyleyici doğrulaması yine gerekir.
+
+\section{Eğriler, spline ve eğrilik sürekliliği}
+Düzlemsel parametrik yol $\mathbf p(u)=(x(u),y(u))^\top$, $u$ boyutsuz ve $\|\mathbf p'(u)\|>0$ olsun. Eğrilik
+\[
+\kappa(u)=\frac{x'(u)y''(u)-y'(u)x''(u)}
+{(x'(u)^2+y'(u)^2)^{3/2}}
+\]
+ile bulunur. Eğrinin parametre hızı sabit olmak zorunda değildir. Yay uzunluğu
+\[
+s(u)=\int_{u_0}^{u}\|\mathbf p'(\xi)\|\,d\xi
+\]
+metredir. Düzenli eğride yönelim teğetten belirlenebilir; durgun parametrik noktada bu formüller tekil hale gelebilir.
+
+Kübik Bezier eğrisi dört kontrol noktasıyla
+\[
+\mathbf p(u)=(1-u)^3P_0+3(1-u)^2uP_1+
+3(1-u)u^2P_2+u^3P_3
+\]
+olarak tanımlanır. Uç teğetler $3(P_1-P_0)$ ve $3(P_3-P_2)$ olur. B-spline ve parçalı polinom temsilleri yerel kontrol ve süreklilik koşulları sağlar. $C^0$ konum, $C^1$ birinci türev, $C^2$ ikinci türev sürekliliğini ifade eder. Geometrik süreklilik ($G^1,G^2$) ile parametrik süreklilik aynı değildir. Düzenli $C^2$ eğride eğrilik süreklidir, fakat eğrilik büyüklüğü izinli sınırı aşabilir. Kontrol noktalarının serbest olması eğrinin tamamının serbest olduğunu ispatlamaz; bütün eğri çarpışma denetimine tabi tutulmalıdır.
+
+Clothoid (Euler spirali) için yay uzunluğuna göre $\kappa(s)=\kappa_0+\sigma s$ seçilebilir. $\sigma$ m$^{-2}$ eğrilik değişimidir. Eğrilik geçişlerinin yumuşatılmasında kullanılabilir. Ancak direksiyon hızının kontrolü yalnız geometrik eğrilik değişimine değil, zaman ölçeklendirmesine de bağlıdır.
+
+\section{Yol zaman ölçeklendirmesi ve fiziksel türevler}
+$s(t)$ monoton artan yay uzunluğu, $v=\dot s\geq0$, $a=\ddot s$ ve $j=\dddot s$ olsun. Genel yapılandırma yolunda zincir kuralı
+\begin{align}
+\dot q&=q'(s)v,\\
+\ddot q&=q''(s)v^2+q'(s)a,\\
+\dddot q&=q'''(s)v^3+3q''(s)va+q'(s)j
+\end{align}
+verir. Eklemsel koordinatlarda her bileşenin kendi rad veya m birimi bulunabilir. Yol üzerindeki eğrilik veya türev büyüdükçe aynı yay hızı daha büyük fiziksel hız ve ivme gerektirebilir.
+
+Birim teğet $\mathbf T$ ve normal $\mathbf N$ ile düzlemsel yol ivmesi
+\[
+\ddot{\mathbf p}=a\mathbf T+v^2\kappa\mathbf N
+\]
+olur. Yanal ivme büyüklüğü $v^2|\kappa|$ m/s$^2$'dir. Yanal ivme sınırı $\bar a_y>0$ için $\kappa\ne0$ iken
+\[
+v\leq v_{\rm curve}=\sqrt{\frac{\bar a_y}{|\kappa|}}
+\]
+gerekir. Düz yolda bu koşul sonlu bir hız sınırı üretmez; başka kısıtlar geçerlidir. Diferansiyel sürüşte $\omega=v\kappa$ olduğundan tekerlek sınırı $v\leq r\bar\omega_w/(1+b|\kappa|/2)$ olur. Bisiklet modelinde $\delta=\arctan(\ell\kappa)$ ise
+\[
+\dot\delta=\frac{\ell\kappa'(s)}{1+\ell^2\kappa(s)^2}\,v.
+\]
+Böylece eğrilik türevi yüksek bölgelerde direksiyon hız sınırı ayrıca hız azaltımı gerektirebilir. Eğrilik sıçramasında bu düzgün türev modeli geçerli değildir.
+
+\section{İleri ve geri hız zarfı}
+Sabit izinli ileri ivme $A>0$ ve fren ivmesi büyüklüğü $B>0$ m/s$^2$ olsun. Yol boyunca $v^2=w$ değişkenini kullanırsak, $v>0$ için
+\[
+\frac{dw}{ds}=\frac{2v\dot v}{\dot s}=2a
+\]
+elde edilir; ilişki duruş noktalarına süreklilikle genişletilebilir. $\Delta s_i>0$ metre uzunluklu iki düğüm arasında gerekli koşullar
+\[
+w_{i+1}\leq w_i+2A\Delta s_i,\qquad
+w_i\leq w_{i+1}+2B\Delta s_i
+\]
+olur. Her düğümde $w_i\leq U_i^2$ yerel hız sınırı bulunur. İleri geçiş erişilebilir hızları, geri geçiş gelecekte frenlenebilme şartlarını uygular. Başlangıç ve bitiş hızları sabitse bunların düşürülmesine izin verilmez; işlem sonunda değişmişlerse problem verilen sınırlar altında uygulanabilir değildir.
+
+\begin{derivationbox}{İki geçişli zarfın bağımsız referansı}
+$s_0<s_1<\cdots<s_n$ ve düğüm üst sınırları $U_j^2$ için herhangi bir izinli hız karesi
+\[
+w_i\leq U_j^2+
+\begin{cases}
+2A(s_i-s_j),&j\leq i,\\
+2B(s_j-s_i),&j>i
+\end{cases}
+\]
+eşitsizliğini sağlar. Bütün $j$ üzerinden minimum alınırsa noktasal en büyük izinli düğüm zarfı elde edilir. Bu minimum komşu fark kısıtlarını da sağlar. Sabit $A,B$ ve yalnız bu zincir kısıtları altında ileri ve geri tarama aynı minimumu doğrusal zamanda hesaplar. Genel durum-bağımlı tork ve sürtünme kısıtları için bu basit algoritmanın optimalitesi varsayılamaz.
+\end{derivationbox}
+
+\section{Parça içinde sürekli hız profili}
+Uzunluğu $D>0$ m olan sabit hız üst sınırı $U$ parçasının giriş hızı $v_0$, çıkış hızı $v_1$ olsun. Uygulanabilir giriş ve çıkış değerleri için en hızlı skaler profil önce $A$ ile hızlanabilir, sonra gerekirse $U$ hızında sabit kalabilir ve $-B$ ile frenleyebilir. Hızlanma ve frenleme mesafeleri
+\[
+d_a=\frac{v_p^2-v_0^2}{2A},\qquad d_b=\frac{v_p^2-v_1^2}{2B}
+\]
+olarak yazılır. Seyir kısmı yokken $d_a+d_b=D$ çözümü
+\[
+v_p^2=\frac{2ABD+Bv_0^2+Av_1^2}{A+B}
+\]
+olur. Gerçek tepe hızı bu değerin karekökü ile $U$ minimumudur. Seyir mesafesi $d_c=D-d_a-d_b\geq0$, toplam süre
+\[
+T=\frac{v_p-v_0}{A}+\frac{d_c}{v_p}+\frac{v_p-v_1}{B}
+\]
+olur. Sabit üst sınır ve yalnız bağımsız teğetsel ivme kısıtı altında bu bang-coast-bang profil noktasal en yüksek hız zarfını kullanır. Parça boyunca ara örneklerin değil tüm hız profilinin sınırı karşılaması sağlanır. Sıfır uzunluk, sıfır hız sınırı ve uygulanamaz sınır hızları ayrı ele alınmalıdır.
+
+\section{Çözümlü örnek: viraja giriş ve duruş}
+Bir robot 12 m uzunluklu bir yolun üç bölümünü izleyecek olsun. Bölüm uzunlukları 4, 3 ve 5 m; hız üst sınırları 2, 1 ve 2.5 m/s; $A=1$ m/s$^2$, $B=1.5$ m/s$^2$ olsun. Başlangıç ve bitişte duruş zorunludur. Orta bölümdeki 1 m/s üst sınırı örneğin $|\kappa|=1$ m$^{-1}$ ve $\bar a_y=1$ m/s$^2$ koşulundan gelebilir. Bu hız modeli teğetsel ve yanal ivme sınırlarını bağımsız kabul eder; tam sürtünme dairesi modeli değildir.
+
+\begin{table}[htbp]
+\centering
+\caption{Parçalı hız zarfı örneği. Hızlar m/s, mesafeler m, süreler s.}
+\begin{tabular}{lrrrrrr}
+\toprule
+Parça & $D$ & $v_0$ & $v_1$ & $v_p$ & $d_c$ & $T$\\
+\midrule
+1 & 4 & 0 & 1 & 2 & 1 & 3.1667\\
+2 & 3 & 1 & 1 & 1 & 3 & 3.0000\\
+3 & 5 & 1 & 0 & 2.5 & 0.2917 & 3.2833\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Birinci bölüm 2 m hızlanma, 1 m seyir ve 1 m frenleme gerektirir. İkinci bölüm boyunca hız 1 m/s korunur. Üçüncü bölümde hızlanma mesafesi 2.625 m, frenleme mesafesi yaklaşık 2.08333 m, kalan seyir 0.29167 m'dir. Toplam süre 9.45 s olur. Viraj başında hızın aniden azaltılması yerine önceki bölümde frenleme planlanmıştır. Aynı yolu yalnız $L/\bar v$ ile zamanlamak bu geçişleri ve duruşu gözden kaçırır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch16-profile.tex}
+\caption{Örnek yolun sürekli hız karesi profili ve bölgesel hız sınırları. Eğimler teğetsel ivme ve frenleme sınırlarını temsil eder.}
+\label{fig:008-trajectory-profile}
+\end{figure}
+
+Bu çözüm hız ve ivme büyüklüğü şartlarını sağlar; ivme geçişlerinde sıçrama vardır. Dolayısıyla sonlu jerk sınırı varsa bu profil doğrudan uygulanamaz. Ayrıca eğrilik geçişlerinin düzgün olduğu, robotun yol boyunca geometrik ve fiziksel olarak uygun olduğu ayrı doğrulanmalıdır.
+
+\section{Jerk sınırlaması ve beşinci derece yörünge}
+Jerk $j=da/dt$ m/s$^3$ birimindedir. İvmenin süreksiz olması ideal modelde sınırsız anlık jerk anlamına gelir. Jerk sınırlı S-eğrisi profilleri, ivme artışını ve azalışını sonlu tutarak eyleyici ve yük üzerindeki geçişleri düzenler. Sabit süre $T>0$ için duruştan duruşa beşinci derece örnek
+\[
+s(t)=L(10\tau^3-15\tau^4+6\tau^5),\qquad \tau=t/T
+\]
+olur. Uçlarda hız ve ivme sıfırdır. Türevler
+\begin{align}
+v&=\frac LT(30\tau^2-60\tau^3+30\tau^4),\\
+a&=\frac L{T^2}(60\tau-180\tau^2+120\tau^3),\\
+j&=\frac L{T^3}(60-360\tau+360\tau^2)
+\end{align}
+şeklindedir. Hızın maksimumu $\tau=1/2$ noktasında $(15/8)L/T$, ivme büyüklüğü maksimumu $(10/\sqrt3)L/T^2$, jerk büyüklüğü maksimumu $60L/T^3$ olur. Bu tek monoton profil için gerekli ve yeterli süre koşulu (yalnız bu üç skaler sınır açısından)
+\[
+T\geq\max\left\{
+\frac{15L}{8\bar v},
+\sqrt{\frac{10L}{\sqrt3\bar a}},
+\sqrt[3]{\frac{60L}{\bar j}}
+\right\}.
+\]
+Bu profil genel minimum zamanlı jerk sınırlı çözüm değildir. Başlangıç ve bitişte jerk sıfır değildir; komşu sabit konum parçalarına bağlandığında jerk süreksiz olabilir, fakat ivme süreklidir. Eğrilik ve eklem kısıtları ayrıca eklenir.
+
+\section{Kinodinamik planlama ve tork kısıtları}
+Geometrik planlama $q$ üzerinde ararken kinodinamik planlama durum $x=(q,\dot q,\ldots)$ ve kontrol $u$ üzerinden
+\[
+\dot x=f(x,u),\qquad x\in\mathcal X,\quad u\in\mathcal U
+\]
+dinamiğini doğrudan ele alır. Yerel bağlantı, iki yapılandırma arasındaki basit çizgi yerine fiziksel modelin kontrollü entegrasyonu olabilir. Rastgele kontrol örnekleme, hareket ilkelleri veya sınır değer problemleri kullanılır. Bu yaklaşım model doğruluğu ve entegrasyon hatasına duyarlıdır; sonlu adım kontrolü sürekli durum kısıtını ihlal edebilir.
+
+Robot kolu için
+\[
+M(q)\ddot q+C(q,\dot q)\dot q+g(q)=\tau
+\]
+şeklindeki ideal rijit cisim dinamiğine yol türevleri yerleştirildiğinde tork, $s,v,a$ değişkenlerine bağlı hale gelir. Bu tür belirli yol üzerindeki zaman optimizasyonu \cite{bobrow1985,lynch2017} ile ilişkilidir. Tork sınırları genel halde sabit ivme sınırına indirgenemez. Suüstü aracında akıntı ve hidrodinamik sürüklenme, hava aracında itki ve yatış açısı, kara aracında temas ve sürtünme modeli önemli olabilir. Örneğin toplam ivme büyüklüğü $\bar a$ ile sınırlıysa $a^2+(v^2\kappa)^2\leq\bar a^2$ koşulu teğetsel frenleme bütçesini virajda azaltır.
+
+\section{Yörünge sözleşmesi ve laboratuvar}
+Yörünge çıktısı zaman referansı, koordinat sistemi, poz ve hız/ivme bilgileri, interpolasyon kuralı, harita sürümü, fiziksel sınırlar ve geçerlilik süresini taşımalıdır. Takip kontrolcüsü yalnız nokta listesini değil aradaki hareketi de bilmelidir. Hata toleransı aşıldığında yeniden planlama veya güvenli davranış gerekebilir. Yörünge, önceki bölümlerdeki bağımsız komut yetkisi ve güncel dünya modeli şartlarını ortadan kaldırmaz.
+
+\texttt{simulations/python/ch16-trajectory.py} sabit teğetsel ivme sınırları altında düğüm hız karesi zarfı, bağımsız tüm kaynak düğümleri minimumu ve parça içi sürekli profil hesaplarını içerir. Üç bölümün her birinde uzunluk 1, 2 veya 4 m, hız üst sınırı 0.5, 1 veya 2 m/s; $A,B$ için 0.5 veya 1.5 m/s$^2$ seçilerek $3^6\,2^2=2916$ kombinasyon oluşturulur. Başlangıç ve bitiş hızları sıfırdır. Her kombinasyonda iki tarama ve tüm çiftler referansı karşılaştırılır. Her parçanın hızlanma, seyir ve frenleme mesafeleri ve süreleri denetlenir. Beşinci derece profilin türevleri analitik sınırlarla karşılaştırılır. Bu deney gerçek eyleyici torku, çarpışma, yönelim, jerk sınırlı optimum veya takip kontrolü kabulü değildir.
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Yol, yörünge ve kontrol girdisini ayrı temsil et.
+\item Referans noktası, kinematik ve eyleyici sınırlarını belge.
+\item Eğrilik, yön değişimi, gövde ve çarpışma koşullarını sürekli kontrol et.
+\item Hız zarfında gelecekteki frenleme ve bitiş şartını koru.
+\item İvme ve jerk ile birleşik kuvvet kısıtlarını birbirine karıştırma.
+\item Yörüngeyi güncel harita, izleme hatası ve bağımsız yetki kapısıyla ilişkilendir.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Diferansiyel sürüş örneğinde iz genişliği 0.7 m olursa izinli $v,\omega$ bölgesini çiziniz.
+\item $\ell=1.2$ m ve sanal direksiyon sınırı 25 derece olan araç için minimum dönüş yarıçapını bulunuz.
+\item $\bar a_y=0.8$ m/s$^2$, $\kappa=0.5$ m$^{-1}$ için hız sınırını hesaplayınız.
+\item Üç parçalı örnekte fren ivmesi 0.5 m/s$^2$ olursa sınır hızlarını ve toplam süreyi yeniden hesaplayınız.
+\item Beşinci derece profil için $L=6$ m, $\bar v=2$ m/s, $\bar a=1$ m/s$^2$, $\bar j=2$ m/s$^3$ altında gerekli süreyi bulunuz.
+\item Bir suüstü robotu için akıntı ve itki sınırlarını içeren kinodinamik planlama durumu tanımlayınız; geometrik planın hangi şartlarda reddedileceğini açıklayınız.
+\end{enumerate}

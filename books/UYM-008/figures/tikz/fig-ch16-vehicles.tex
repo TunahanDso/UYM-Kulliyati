@@ -1,0 +1,23 @@
+\begin{tikzpicture}[every node/.style={font=\small}]
+\draw[UYMBlue,thick,fill=UYMLightBlue] (-1,-1.4) rectangle (1,1.4);
+\fill[UYMGray] (-1.15,-.55) rectangle (-.88,.55);
+\fill[UYMGray] (.88,-.55) rectangle (1.15,.55);
+\draw[<->] (-1,-.9)--node[below]{$b$}(1,-.9);
+\fill[UYMBlue] (0,0) circle (2pt);
+\draw[-{Latex},UYMBlue,thick] (0,0)--node[right]{$v$}(0,2);
+\draw[-{Latex},UYMAmber,thick] (-.4,.35) arc (140:-100:.48);
+\node at (0,-1.85) {Diferansiyel sürüş};
+\begin{scope}[xshift=6cm]
+\draw[UYMBlue,thick,fill=UYMLightBlue] (-.75,-.5) rectangle (.75,2.6);
+\draw[UYMGray,line width=4pt] (-.7,0)--(.7,0);
+\draw[UYMGray,line width=4pt] (-.35,1.6)--(.35,2.4);
+\draw[dashed] (0,0)--(0,3);
+\draw[-{Latex},UYMBlue,thick] (0,0)--(0,1.3);
+\draw[-{Latex},UYMBlue,thick] (0,2)--(.7,2.8);
+\draw[UYMAmber] (0,2.65) arc (90:49:.65);
+\node[UYMAmber] at (.34,2.78) {$\delta$};
+\draw[<->] (-1.05,0)--node[left]{$\ell$}(-1.05,2);
+\fill[UYMBlue] (0,0) circle (2pt);
+\node at (0,-.95) {Kinematik bisiklet};
+\end{scope}
+\end{tikzpicture}
