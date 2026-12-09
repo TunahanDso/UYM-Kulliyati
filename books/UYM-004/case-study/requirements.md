@@ -26,3 +26,5 @@ Ch07: register erişim ve yan etki sözleşmesi (C/Rust host). Ch08: 1 MHz örne
 Ch09: EMB-004/006 için ADC edinim ve etkin örnekleme zamanı, PWM preload/update, enkoder snapshot ve komut kimliği sözleşmesi. İdeal 20 kHz örneğinde 37 µs örnek–update süresi; 5 mm vida ve 4096 sayım/devir varsayımında 491520 sayım/s. Hedef kart, gerçek sinyal ve fiziksel kabul bekliyor.
 
 Ch10: EMB-004/005/006 için blok yaşları, yarım tampon geri verme payı, satır hizası ve tetik–PWM ölçüm planı. [Sayısal doğrulama](../validation/ch10.md).
+
+Ch11: EMB-004/006 için 29 µs örnek yaşı sınırı, beklenen çerçeve kimliği ve miliamper dönüşümü [C11 host deneyinde](../validation/ch11.md) doğrulanır. Altı mikrosaniye yürütme bütçesi ve kart kalibrasyonu hedef ölçümü bekler.

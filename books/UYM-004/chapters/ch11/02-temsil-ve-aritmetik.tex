@@ -1,0 +1,20 @@
+\section{Bayttan fiziksel birime}
+Örnek olarak ilk iki bayt onaltılık \(00\) ve \(0A\) olsun. Düşük bayt önce geldiğinden kod \(0+256\cdot10=2560\)'tır. Pozitif akım bekleriz. İki baytı ters okuyan kod 10 bulur ve sıfır akımın çok altında bir değer üretir. Her iki sonuç da 12 bit aralığındadır. Yalnız aralık kontrolü ile bu hata yakalanamaz. Bu nedenle test örüntüsü byte sırasına duyarlı seçilir.
+
+\lstinputlisting[firstline=31,lastline=42]{code/c/ch11_frame.c}
+
+\subsection{Neden yapıya işaretçi dönüştürmüyoruz?}
+Dört alanlı bir C yapısını bayt dizisinin üzerine yerleştirmek hedefin hizalama ve nesneye erişim kurallarını gündeme getirir. Ayrıca yapıdaki olası dolgu ve işlemcinin bayt sırası protokolü tanımlamaz. Örnekte her kanal iki ayrı bayttan kurulur. Dört kanal için en büyük başlangıç ofseti 6, en büyük okunan ofset 7'dir. Uzunluğun sekiz olduğu erişimden önce kontrol edilir. İşaretçi ve verilen uzunluk arasındaki gerçek ilişkiyi standart C çalışma anında genel olarak doğrulayamaz. Nesneyi ayıran sürücünün sözleşmesi burada başlar.
+
+\subsection{Tam sayı terfisi ve ara sonucun genişliği}
+Baytlar kaydırılmadan önce \texttt{uint32\_t} türüne çevrilir. Böylece yüksek bayt 255 iken bile sola kaydırılan değer için yeterli genişlik vardır. Sonucu sonradan geniş bir değişkene atamak, daha önce dar veya işaretli bir türde hesaplanan ara değeri kurtarmaz. C'nin tam sayı terfisi, aritmetik dönüşüm ve bölme kuralları için WG14 N1570, özellikle 6.3.1.1, 6.5.5 ve 6.5.7'ye bakılabilir \cite{c11draft11}.
+
+Dokuzuncu bölümün ideal aktarımı \(V_r=3{,}30\,\mathrm{V}\), \(GR_s=0{,}20\,\mathrm{V/A}\) ve 4096 kod aralığı kullanıyordu. Burada kalibre edilmiş sıfır kodunu örnek olarak 2048 alıp farkı miliampere dönüştürüyoruz:
+\[
+ I_{\mathrm{mA}}=\frac{(k-2048)\,16500}{4096}.
+\]
+Bu ifade sıfır koduna göre bağıl akımı verir. ADC kod aralığı içindeki gerçek analog değerin ayrıca nicemleme ve kalibrasyon belirsizliği vardır. Miliampere yuvarlama hatası bu fiziksel belirsizliklerden yalnızca biridir.
+
+\paragraph{Çözümlü örnek.} \(k=2560\) için fark 512, ideal sonuç \(2062{,}5\) mA'dir. En yakın tam miliampere, eşit uzaklıkta sıfırdan dışarı yuvarlama ile sonuç 2063 mA olur. Aynı büyüklükte negatif akım için \(k=1536\) seçilir ve sonuç \(-2063\) mA çıkar. İşaret gözetmeden her paya 2048 eklemek negatif yarım basamakta yanlış sonuç verir. Örneğin \(k=2048\) tam sıfır üretir.
+
+\paragraph{Taşma bütçesi.} Geçerli kodlarda en büyük mutlak fark 2048, en büyük mutlak pay \(2048\cdot16500=33\,792\,000\)'dir. Yuvarlama terimi dahil üst sınır \(33\,794\,048<2^{31}\)'dir. Bu nedenle tanımlanan örnekte 32 bit işaretli aritmetik yeterlidir. Çıkış birimini mikroampere çevirirken katsayıyı binle çarpmak bu kanıtı geçersiz kılar. Genişletme çarpmadan önce yapılmalı veya ölçekler yeniden düzenlenmelidir.

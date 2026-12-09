@@ -27,6 +27,12 @@ jobs:
           /tmp/uym004-ch07
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch08_timer.c -o /tmp/uym004-ch08
           /tmp/uym004-ch08
+      - name: Check C11 frame contract with GCC and Clang
+        run: |
+          for compiler in gcc clang; do
+            "$compiler" -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch11_frame.c -o /tmp/uym004-ch11
+            /tmp/uym004-ch11
+          done
       - name: Test Rust register contract
         run: |
           rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch07_registers.rs -o /tmp/uym004-rust-ch07

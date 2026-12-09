@@ -1,0 +1,25 @@
+\section{Deney: 4096 kod ve iki zaman sınırı}
+Testin cevap anahtarı işlevdeki yuvarlama işlemini tekrar etmez. Üretilen tam sayı \(y\) ve kesin pay \(p=(k-2048)16500\) için hata payını daha geniş bir tam sayıda hesaplar:
+\[
+ e=4096y-p,\qquad -2048\leq e\leq2048.
+\]
+Bu eşitsizlik yarım miliamper sınırını ifade eder. Eşitlikte iki komşu tam sayı da bu koşulu sağlayabileceği için ikinci bir denetim gerekir. \(e=2048\) yalnız pozitif payda, \(e=-2048\) yalnız negatif payda kabul edilir. Böylece işaret kuralı ayrıca test edilir. Test girişi her kodu iki bayta ayırıp gerçek işlevden geçirir. Yanlış bayt sırası veya yanlış kanal ofseti de sonuçlara yansır.
+
+\paragraph{Çözümlü soru: 29 mu, 30 mu?} Örnek zamanı 100, çağrı zamanı 129 mikrosaniye olsun. Altı mikrosaniyelik bütçe kullanılırsa yazım 135'te biter, 137'de etkinleşecek PWM için iki mikrosaniye kalır. Çağrı 130'da başlarsa yalnız bir mikrosaniye kalır. İlki girişte kabul edilir, ikincisi reddedilir. Saatin bir mikrosaniye ilerisinde görünen bir zaman da bu sözleşmede reddedilir.
+
+\paragraph{Çözümlü soru: son kanal neden sınanıyor?} Son kanalın yüksek baytını onaltılık \(10\) yapınca kod en az 4096 olur. İlk kanal hâlâ geçerlidir. Test çıkışa önceden ayırt edilebilir bir akım, zaman ve kimlik yazar. Çağrıdan sonra hata türüyle birlikte bu üç alanı da kontrol eder. Alan alan karşılaştırma kullanılır. Bir C yapısının dolgu baytları fiziksel ölçümün parçası değildir.
+
+\paragraph{Tekrarlanabilir uygulama.} Kaynak \texttt{code/c/ch11\_frame.c} hem dönüşümü hem masaüstü deneyini içerir. Kitap dizininde aşağıdaki komutlar kullanılır. Testlerde \texttt{assert} etkin kalmalıdır.
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic \
+  -fsanitize=undefined -fno-sanitize-recover=all \
+  code/c/ch11_frame.c -o /tmp/uym004-ch11
+/tmp/uym004-ch11
+\end{lstlisting}
+Deney bütün 12 bit kodları, eksik ve fazla uzunlukları, boş işaretçileri, sıra tekrarını ve atlamayı, sayaç devrini, gelecekte görünen zaman damgasını ve dört kanalın her birinde geçersiz kodu sınar. Derleyici uyarıları ve çalışma anı denetimi yalnız yürütülen program ve yollar hakkında kanıt sağlar.
+
+\paragraph{Hedef kart çalışması.} Önce bilinen sıfır, pozitif ve negatif test örüntülerini sürücü sınırında kaydedin. Her çerçevenin gerçek bayt sırasını, kanal sırasını ve zaman damgasının hangi olayı temsil ettiğini doğrulayın. Ardından giriş ve preload yazımını aynı izde ölçerek 6 mikrosaniye varsayımını yoğun trafik altında sınayın. Sayaç devrini beklemek yerine sahte zaman kaynağı ile sınır vektörlerini sürücüye uygulayın. Bunlar yazılım ve zamanlama sınamalarıdır. Akım ölçeğinin fiziksel kabulü bağımsız referansla ölçüm gerektirir.
+
+\section{Bölüm özeti}
+Bu bölümde sekiz baytlık bir çerçeveden geçerli akım örneğine kadar beş koşul izledik: depolama ömrü, kullanım hakkı, veri temsili, aritmetik sınırlar ve fiziksel zaman. Bunlardan dördünü sağlayan bir örnek beşincisi yüzünden aynı çevrim için kullanılamaz. Sonraki bölümde aynı tampon devrini Rust'ın ödünç alma ve tür kurallarıyla ele alacağız. Donanımın DMA yazımını ne zaman bitirdiği yine sürücünün sağlaması gereken bir koşuldur.
+\chapterbibliography

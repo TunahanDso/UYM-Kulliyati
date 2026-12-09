@@ -44,7 +44,7 @@ chapters:
   - number: 11
     title: "C ile Güvenilir Firmware Tasarımı"
     part: 3
-    status: planned
+    status: draft
   - number: 12
     title: "Rust ile Donanıma Yakın Güvenli Tasarım"
     part: 3

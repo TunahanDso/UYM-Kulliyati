@@ -104,3 +104,7 @@ figures:
     chapter: 10
     source: chapters/ch10/01-istekten-bellege.tex
     status: draft
+  - id: fig:ch11-commit
+    chapter: 11
+    source: chapters/ch11/03-zaman-ve-hata.tex
+    status: draft
