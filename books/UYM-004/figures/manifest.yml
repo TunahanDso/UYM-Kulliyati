@@ -140,3 +140,15 @@ figures:
     chapter: 15
     source: chapters/ch15/03-kuyruk.tex
     status: draft
+  - id: fig:ch16-cfg
+    chapter: 16
+    source: chapters/ch16/01-sure.tex
+    status: draft
+  - id: fig:ch16-budget
+    chapter: 16
+    source: chapters/ch16/02-butce.tex
+    status: draft
+  - id: fig:ch16-delay
+    chapter: 16
+    source: chapters/ch16/03-kontrol.tex
+    status: draft

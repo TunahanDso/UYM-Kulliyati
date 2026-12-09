@@ -1,0 +1,39 @@
+\section{Zaman hatasının kontrol sistemine etkisi}
+Sabit örneklemeli sürekli bir model \(\dot x=Ax+Bu\) ve sıfırıncı derece tutucu için \(T\) aralığındaki ayrık model:
+\[
+ x_{k+1}=\Phi(T)x_k+\Gamma(T)u_k,\quad
+ \Phi(T)=e^{AT},\quad
+ \Gamma(T)=\int_0^T e^{A\theta}B\,d\theta .
+\]
+Örnek aralığı değişirse \(\Phi(T_k)\) ve \(\Gamma(T_k)\) değişir. Sabit adım varsayan integratör, örnekleme jitter'ını sayısal hata olarak görebilir. Örneğin \(x'=v\), sabit \(v=0.6\) m/s ve zaman hatası 10 mikrosaniye için konum farkı \(v\delta T=6~\mu m\)'dir. Bu büyüklük ortak vakanın mikrometre ölçekli hedefleriyle karşılaştırılabilir, fakat tek başına gerçek servo tekrarlanabilirlik hatası değildir.
+
+\subsection{Bir çevrimlik gecikme kararlılığı değiştirebilir}
+Boyutsuz bir ayrık integratör modeli seçelim:
+\[
+ x_{k+1}=x_k+u_k,\qquad u_k=-Kx_k .
+\]
+Gecikmesiz kapalı çevrim kutbu \(z=1-K\)'dir; \(0<K<2\) aralığında asimptotik kararlıdır. Bir tam örnek gecikmesinde \(u_k=-Kx_{k-1}\) olur:
+\[
+ x_{k+1}=x_k-Kx_{k-1},\qquad z^2-z+K=0.
+\]
+\(K=1.2\) için gecikmesiz kutup \(-0.2\); gecikmeli iki kutup karmaşık eşlenik olup büyüklükleri \(\sqrt{1.2}\simeq1.0954\)'tür. Böylece aynı kazanç gecikmesiz durumda kararlı, her çevrim bir örnek gecikmeli durumda kararsızdır. Bu örnek gerçek servo kazancı veya tek deadline kaçırmanın sonsuza dek kararsızlık yaratacağı iddiası değildir; süreklilik gösteren gecikmenin modeli değiştirdiğini kanıtlayan karşı örnektir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=6cm,xlabel={Örnek \(k\)},ylabel={Boyutsuz durum},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=k,y=instant,col sep=comma]{data/ch16_control.csv};
+\addlegendentry{Gecikmesiz}
+\addplot[UYMAmber,thick] table[x=k,y=delayed,col sep=comma]{data/ch16_control.csv};
+\addlegendentry{Bir örnek gecikme}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı kazanç \(K=1.2\), \(x_{-1}=x_0=1\) başlangıcı. İdeal model, fiziksel servo deneyi değildir.}\label{fig:ch16-delay}
+\end{figure}
+
+\subsection{Faz gecikmesi ve zamanla değişen sistem}
+Sabit saf gecikmenin frekans cevabı \(e^{-j\omega\tau}\), faz etkisi \(-\omega\tau\) radyandır. 1 kHz frekansta 10 mikrosaniye ek gecikme 3.6 derece, 50 mikrosaniye 18 derece faz kaybı getirir. Kazanç geçiş frekansı bilinmeden bu açı doğrudan faz marjı kaybı olarak raporlanmaz; değişen gecikme de tek bir LTI faz kaydırıcıyla tam temsil edilemez. Örnekleme, ZOH, hesap, ağ ve aktüatör gecikmelerinin birlikte modellenmesi gerekir \cite{astrom16}.
+
+Birden fazla zaman aralığı için \(x_{k+1}=F(T_k)x_k\) gibi anahtarlanan modelde her ayrı \(F\)'nin kararlı olması, bütün anahtarlama dizilerinin kararlı olduğunu tek başına göstermez. Ortak pozitif tanımlı \(P\) ve bütün izinli \(F\) için \(F^\top PF-P\prec0\) bir yeterli koşuldur. Süreklilik gösteren parametre aralığı için yalnız birkaç noktada test yapmak bu eşitsizliği tüm aralıkta ispatlamaz.
+
+\subsection{Mimari karşılık}
+ADC örnekleme ve PWM güncellemesini timer fazına bağlamak, görev başlangıcı jitter'ını fiziksel örnekleme jitter'ından ayırır. Denetleyici ölçümün gerçek zamanını, sıra numarasını ve hangi PWM çevrimine komut yazdığını taşır. Bir gecikme sınırı aşıldığında eski komutun sessizce sonraki çevrime uygulanması yerine açık hata politikası gerekir. Uygulanacak politika fiziksel risk analizi ve bağımsız koruma yoluyla birlikte tasarlanır; sıfır komut her mekanik sistem için güvenli duruş değildir.

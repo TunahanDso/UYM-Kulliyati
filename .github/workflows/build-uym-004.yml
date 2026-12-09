@@ -54,6 +54,10 @@ jobs:
           timeout 20s /tmp/uym004-ch15-c
           rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch15_spsc.rs -o /tmp/uym004-ch15-rust
           timeout 20s /tmp/uym004-ch15-rust
+      - name: Verify timing trace contract
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch16_trace.c -o /tmp/uym004-ch16
+          /tmp/uym004-ch16
       - name: Generate budget data
         run: |
           python3 books/UYM-004/simulations/python/ch02_budget.py
@@ -64,7 +68,8 @@ jobs:
           python3 books/UYM-004/simulations/python/ch10_dma.py
           python3 books/UYM-004/simulations/python/ch14_rtos.py
           python3 books/UYM-004/simulations/python/ch15_inversion.py
-          git diff --exit-code -- books/UYM-004/data/ch14_block_sweep.csv books/UYM-004/data/ch15_inversion.csv
+          python3 books/UYM-004/simulations/python/ch16_timing.py
+          git diff --exit-code -- books/UYM-004/data/ch14_block_sweep.csv books/UYM-004/data/ch15_inversion.csv books/UYM-004/data/ch16_budget.csv books/UYM-004/data/ch16_control.csv
       - name: Cross compile Cortex-M4 and verify ELF
         run: |
           if ! command -v clang || ! command -v ld.lld; then

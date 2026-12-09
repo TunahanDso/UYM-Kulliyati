@@ -64,7 +64,7 @@ chapters:
   - number: 16
     title: "Zaman Bütçesi, WCET ve Jitter"
     part: 3
-    status: planned
+    status: draft
   - number: 17
     title: "Sensör Sürücüleri, Kalibrasyon ve Zaman Damgası"
     part: 4

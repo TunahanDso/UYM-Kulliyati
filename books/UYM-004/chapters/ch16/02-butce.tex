@@ -1,0 +1,50 @@
+\section{Servo çevriminin uçtan uca zaman bütçesi}
+Bölüm 13--15 sözleşmesini koruyoruz: periyot 50, örnek fazı 13, nominal hazır olma fazı 17, en geç hesap başlangıcı 42, en geç preload bitişi 48 ve etkin PWM aktarımı 50 mikrosaniyedir. Nominal \(B=3\), bağımsız IRQ girişimi 4, RTOS seçim maliyeti 3, hesap ve yazım 6 mikrosaniyedir. Bunlar fiziksel ölçüm değil öğretim tasarım bütçeleridir.
+
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+Kalem & Süre (\(\mu s\)) & 168 MHz çevrim\\\midrule
+Tam fiziksel periyot &50&8400\\
+Örnekten hazır olmaya &4&672\\
+Engelleme &3&504\\
+Bağımsız IRQ &4&672\\
+RTOS seçim/uyanma &3&504\\
+Hesap ve preload &6&1008\\
+Timer kurulum payı &2&336\\\bottomrule
+\end{tabular}
+\end{center}
+Nominal üst sınırda hesap başlangıcı \(17+3+4+3=27\), bitiş 33, en geç başlangıç ve bitiş payları 15 mikrosaniyedir. Burada 6 mikrosaniye yalnız son hesap/preload yolunun üst sınırı olup gözlenmiş WCET değildir. Hazır olma gecikmesi \(d\), ek girişim \(i\) ve ölçüm/uygulama bütçesinde ayrılmış ek muhafaza payı \(g\) için, her biri mevcut kalemler dışında olmak ve uygun aralığa yerleşmek koşuluyla:
+\[
+ M_f=48-(33+d+i+g)=15-d-i-g .
+\]
+Başlatma payı, ek maliyetin hesap öncesi bölümüne göre ayrıca bulunur. Bir deadline testinde iki payın da negatif olmaması gerekir. Örneğin \(d=4\), \(i=6\), \(g=2\) mikrosaniye için bitiş payı 3'tür. Girişim birden çok periyodik kesmenin yeniden salımını doğuruyorsa sabit ek terim yerine Bölüm 14 yanıt iterasyonu kullanılmalıdır.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=.20cm,y=.85cm]
+\draw[->](0,0)--(53,0) node[right]{\(\mu s\)};
+\foreach \x in {0,13,17,27,33,42,48,50}{\draw(\x,-.12)--(\x,.12);}
+\foreach \x in {0,13,17,27,33,42,48}{\node[below] at (\x,-.12){\x};}
+\node[above] at (50,.12){50};
+\foreach \a/\b in {13/17,17/27,27/33,48/50}{\draw[fill=UYMLightBlue,draw=UYMBlue](\a,.6) rectangle(\b,1.15);}
+\node[above] at (15,1.15){DMA};
+\node[above] at (22,1.85){Bekleme};
+\node[above] at (30,1.15){Hesap};
+\draw[<->,UYMBlue](33,2.4)--node[above]{15 \(\mu s\) pay}(48,2.4);
+\draw[dashed](42,0)--(42,2.1);
+\draw[dashed](48,0)--(48,2.6);
+\draw[dashed](50,0)--(50,1.15);
+\end{tikzpicture}
+\caption{Nominal muhafazakâr çevrim bütçesi; 48 mikrosaniye preload bitiş sınırı, 50 mikrosaniye fiziksel aktarım anıdır.}\label{fig:ch16-budget}
+\end{figure}
+
+\subsection{Saat, sayaç ve ölçüm belirsizliği}
+Örnek 168 MHz Cortex-M çekirdeğinde bir çevrim \(1/168~\mu s\), yaklaşık 5.952 ns'dir. 32 bit çevrim sayacı yaklaşık 25.565 saniyede dolar; fark hesabının tek devirden kısa bir ölçümü temsil ettiği ayrıca bilinmelidir. DWT CYCCNT gibi bir sayaç her çekirdekte bulunmayabilir veya erişim/uyku/debug koşullarında durabilir \cite{yiu2013}. Monoton mikro-saniye timer'ı ile CPU çevrim sayacı farklı amaçlara hizmet eder. Frekans değişiminde sabit çevrim--zaman dönüşümü geçersizleşebilir.
+
+Bir zaman damgasının mutlak hata üst sınırı \(\epsilon\) ise iki bağımsız damganın farkı için muhafazakâr hata \(2\epsilon\)'dir. Ortak sayaç tabanında nicemleme modeli daha sıkı sınır verebilir; bağımsız cihazların senkronizasyon hatası ayrıca eklenir. Ölçülen süre \(m=5.8\), toplam hata üst sınırı \(0.3~\mu s\) ise gerçek süre \(6.1~\mu s\)'ye kadar çıkabilir. 6 mikrosaniyelik sözleşme bu ölçümle doğrulanamaz. Ölçümün en büyük gözlemi yeterli olsaydı bile kapsam eksikliği nedeniyle WCET ispatı ayrı kalır.
+
+\subsection{Ölçüm altyapısı ve deney matrisi}
+ADC tetik, DMA tamamlanma, görev başlangıcı, hesap bitişi, PWM preload ve fiziksel update ayrı iz kanallarına bağlanır. GPIO izlerinin yazım gecikmesi ve mantık analizörünün çözünürlüğü ölçülür. Bir log satırındaki yazılım zamanı, fiziksel PWM kenarı yerine geçmez; ikisinin ilişkilendirilmesi gerekir. Ring buffer izleri kaybolduğunda boşluklar geçerli örnek gibi değerlendirilmez.
+
+Deney matrisi soğuk/sıcak başlangıcı, en uzun kontrol yolunu, sınır değer girişlerini, eşzamanlı DMA, haberleşme yükü, RTOS kritik bölgesi, iç içe kesme, hata yolu ve saat değişimlerini kapsamalıdır. Her koşulda build kimliği, saat, giriş vektörü, sıra, iz kaybı, gözlem aralığı ve maksimum değer saklanır. Kapsanmamış durumlar açıkça yazılır. Ortalama ve yüzdelikler performans izlemek için; doğrulanmış üst sınır ve sözleşme denetimi güvence için kullanılır.
+
+\paragraph{Ölçüm tasarım kararı.} Varsayımsal 1 MHz damgada 1 mikrosaniye adımı, 42 mikrosaniyelik başlatma sınırında önemli bir paydır. Bu nedenle kart kabulünde sınır yakınında bir çevrim sayacı veya daha yüksek çözünürlüklü timer ile çapraz ölçüm yapılması düşünülmelidir. Aşağıdaki host izi ideal tamsayı mikrosaniye modelidir; gerçek ölçüm belirsizliğini gizlemez.

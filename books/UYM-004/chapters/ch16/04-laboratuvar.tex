@@ -1,0 +1,31 @@
+\section{Zaman izi sözleşmesi ve doğrulama laboratuvarı}
+Host C11 deneyi tek çevrim için altı olayı modüler 32 bit mikro-saniye saatinde değerlendirir. Olayların gerçek donanımda bağımsız ve güvenilir biçimde yakalandığı varsayılır. Model ortak zaman tabanı, örnek fazı 13, en erken hazır fazı 17, başlatma sınırı 42, bitiş sınırı 48, başlangıçtan bitişe en çok 6 mikrosaniye ve doğru aktarım fazı 50 ister. Hazır olma fazı 17 bir öğretim senaryosu alt sınırıdır; daha hızlı gerçek DMA seçilirse bu kural yeniden tasarlanır. Beklenen çerçeve ile uygulanan çerçeve kimliği eşleşmelidir.
+
+Modüler fark \((t-t_0)\bmod 2^{32}\), 0--50 aralığındaki olaylar için bir faz verir. İncelenen olayların aynı çevrime ait olduğu, uzun zaman boşluğu veya bir sayaç devri kadar eski kayıt bulunmadığı dış sözleşmedir. Kimlik kontrolü tek başına mutlak zaman tazeliğinin ispatı değildir. İz denetleyicisi tanılama modeli olup gerçek sürücü veya bağımsız güvenlik mekanizması değildir.
+
+C testi 34 hazır fazı, 34 başlangıç fazı, 34 bitiş fazı ve iki çevrim başlangıcı için \(34^3\cdot2=78608\) kombinasyonu tarar. Başlangıçlardan biri sayacın devrini kapsar. Ayrıca yanlış örnek, sıra, aktarım ve ters zaman olayları denetlenir. Python laboratuvarı 0--15 mikrosaniye ek hazır gecikmesi ve 0--15 ek hesap öncesi girişim için 256 bütçe senaryosu oluşturur; iki modelde toplam ek gecikme en çok 15 ise iki sınır da sağlanır. Aynı Python dosyası kontrol örneğinin sayısal izini üretir.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch16_trace.c \
+  -o /tmp/ch16-trace
+/tmp/ch16-trace
+python3 simulations/python/ch16_timing.py
+\end{lstlisting}
+CSV kaynakları \texttt{data/ch16\_budget.csv} ve \texttt{data/ch16\_control.csv} dosyalarıdır. CI bunları yeniden üretir ve sürümdeki sonuçlarla karşılaştırır. Grafik için kaynak verinin tutulması görsel anlatımın sayısal denetimini mümkün kılar.
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Çevrim bütçesi}
+Bir yol 870 çevrim ve olası ek flash/veri yolu beklemesi 160 çevrim ise toplam 1030 çevrimdir. 168 MHz'de \(1030/168\simeq6.131~\mu s\). 1008 çevrimlik bütçe 22 çevrim aşılır. Ölçülmüş ortalama 4 mikrosaniye olsa da bu varsayımsal üst sınır altında tasarımın garantisi yoktur.
+\end{workedexamplebox}
+
+\paragraph{1. Faz ve periyot.} Örnek faz hataları \(-3,+3,-3\) mikrosaniye ise periyot sapmaları \(+6,-6\) mikrosaniyedir. Maksimum mutlak faz 3, maksimum mutlak periyot sapması 6'dır.
+
+\paragraph{2. Uçtan uca yaş.} Örnek 13, hesap 30, preload 36, update 50 mikrosaniye olduğunda hesap başındaki ölçüm yaşı 17 ve fiziksel gecikme 37 mikrosaniyedir. Hesap başlangıcının değişmesi PWM aktarımı zamanında ise fiziksel gecikmeyi değiştirmez.
+
+\paragraph{3. Deadline ve uygulama.} Hesap 41'de başlayıp 47'de biterse iki yazılım sınırı geçilmez; fakat komut 100. mikrosaniyede etkinleşirse yanlış çevrim söz konusudur. Preload yazımının zamanında olduğu gözlemi fiziksel kabul için yeterli değildir.
+
+\paragraph{4. Ölçüm güveni.} 20 mikrosaniye gözlenmiş en büyük maskeli süre, 0.5 mikrosaniye toplam ölçüm hatası ile en az 20.5 mikrosaniye gözlem üst sınırı gerektirir. Bu, gerçek WCET için kanıtlanmış üst sınır değildir; kapsanmamış yollar ayrıca değerlendirilir.
+
+\section{Kısım III kapanışı}
+C ve Rust ile sahiplik, bare-metal durum makinesi, RTOS, eşzamanlılık ve zaman bütçesi aynı fiziksel örnekte birleştirildi. Yazılım sözleşmesinin uygulanabilirliği için doğru sıra, taze veri, sınırlı kaynak engellemesi, sınırlı hesap ve doğru fiziksel etkinleşme birlikte gereklidir. Bu kısım host analizi ve deney taslağı sağlar; hedef MCU, sürücü, derleyici ve gerçek aktüatör kabulü sonraki bölümlerde somutlaştırılacaktır. Kısım IV'te sensör sürücülerinden başlayarak gerçek fiziksel veri ve kontrol zincirini kuracağız.

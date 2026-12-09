@@ -36,3 +36,5 @@ Ch13: EMB-001/003/004/006 için hazır veri, hata ve son başlatma zamanı tek a
 Ch14: EMB-004/006 için tek çekirdek sabit öncelikli nominal yanıt süreleri ve 31 engelleme bütçesi [analitik regresyonu](../validation/ch14.md). Hedef RTOS portu ve fiziksel zaman kabulü açık.
 
 Ch15: EMB-004/006 için SPSC sahiplik, FIFO/doluluk ve öncelik terslenmesi [host deneyleri](../validation/ch15.md). Gerçek atomik erişim, kritik bölge ve DMA kabulü açık.
+
+Ch16: EMB-004/006 için 78608 modüler zaman izi kombinasyonu, 256 bütçe senaryosu ve ayrık kontrol gecikmesi [host deneyleri](../validation/ch16.md). Ölçüm tabanlı kart kabulü, gerçek WCET ve fiziksel etkinleşme açık.
