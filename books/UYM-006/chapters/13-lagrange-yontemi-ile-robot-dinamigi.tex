@@ -1,0 +1,209 @@
+\chapter{Lagrange Yöntemi ile Robot Dinamiği}
+\label{chap:lagrange-dynamics}
+\begin{chaptergoalbox}
+Okuyucu sanal iş ve d'Alembert ilkesinden Euler--Lagrange denklemlerini çıkaracak; kinetik ve potansiyel enerjiden kütle matrisi, hız bağlaşımı ve yerçekimi terimlerini türetecek; Christoffel sembollerinin fiziksel ve sayısal anlamını açıklayacak; ortak 2R modelinin ileri ve ters dinamiğini kuracak; enerji bilançosu, bağımsız Newton denklemleri ve zaman adımı yakınsamasıyla dinamik simülasyonu doğrulayacaktır.
+\end{chaptergoalbox}
+
+\section{Hareketin nedeni: dinamik problemin kurulması}
+Kinematik model \(T=f(q)\), eklem koordinatları ile poz arasındaki geometrik bağıntıdır. Dinamik model ise verilen kuvvetler altında hangi ivmenin oluşacağını veya istenen ivme için hangi kuvvetin gerekli olduğunu belirler. Bölüm 12'nin enerji ve kütle parametreleri bu bölümde doğrudan kullanılır. Euler--Lagrange yaklaşımının avantajı, ideal kısıt kuvvetlerinin her biri için ayrı reaksiyon bilinmeyeni yazmak yerine bağımsız genelleştirilmiş koordinatlarla çalışabilmesidir. Temel kaynaklar \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Sabit tabanlı, rijit, ideal mafsallı açık zincir; bağımsız koordinatlar ve zamana açıkça bağlı olmayan geometrik kısıtlar kullanılır. Kütleler sabittir. Sürtünme, temas ve esneklik temel modelde yoktur; dış wrench ayrı genelleştirilmiş kuvvet olarak girilebilir. Ortak 2R modelinin yerçekimi dünya \(-y\) yönündedir. Zaman entegrasyonu deneyleri sınırsız ideal açı koordinatları kullanır; önceki fiziksel eğitim eklem/hız limitleri bu deneylerde uygulanmaz.
+\end{assumptionbox}
+
+\section{Sanal iş ve d'Alembert ilkesi}
+Sanal yer değiştirme \(\delta q\) sabit zamanda kısıtlarla uyumlu sonsuz küçük koordinat değişimidir; gerçek zaman adımı değildir. Malzeme noktası \(x_k(q)\) için \(\delta x_k=J_k\delta q\). Newton denklemini \(f_k-m_k\ddot x_k=0\) olarak yazıp sanal yer değiştirmeyle çarpar ve toplarsak
+\[
+\sum_k(f_k-m_k\ddot x_k)^\trans\delta x_k=0.
+\]
+İdeal kısıt reaksiyonları izinli sanal harekette iş yapmaz. Genelleştirilmiş kuvvet \(Q_i=\sum_k f_k^\trans\partial x_k/\partial q_i\) olup dönel koordinatta Nm, prizmatikte N birimindedir. Momentler de açısal sanal hareketle aynı biçimde hesaba katılır.
+
+\(K=\frac12\sum_k m_k\dot x_k^\trans\dot x_k\), \(\dot x_k=\sum_j(\partial x_k/\partial q_j)\dot q_j\) için
+\[
+\frac{\partial K}{\partial\dot q_i}
+=\sum_k m_k\dot x_k^\trans\frac{\partial x_k}{\partial q_i}.
+\]
+Zaman türevinde iki terim oluşur. İkinci terim \(\sum_km_k\dot x_k^\trans d(\partial x_k/\partial q_i)/dt=\partial K/\partial q_i\) olduğundan
+\[
+\frac{d}{dt}\frac{\partial K}{\partial\dot q_i}-\frac{\partial K}{\partial q_i}
+=\sum_km_k\ddot x_k^\trans\frac{\partial x_k}{\partial q_i}.
+\]
+Konservatif kuvvetler \(Q_c=-\partial U/\partial q\) ile ayrılırsa \(\mathcal L=K-U\) için
+\[
+\boxed{\frac{d}{dt}\frac{\partial\mathcal L}{\partial\dot q_i}
+-\frac{\partial\mathcal L}{\partial q_i}=Q_{{nc},i}.}
+\]
+Bu denklem kısıt reaksiyonlarının fiziksel olarak sıfır olduğunu söylemez; yalnız seçilen ideal bağımsız hareket üzerinde sanal işlerini dışarıda bırakır. Mafsal reaksiyonu ve yatak boyutlandırması için ek denge hesabı gerekir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch13-flow}
+\caption{Geometrik model ve kütle parametrelerinden hareket denklemine enerji tabanlı türetim.}
+\end{figure}
+
+\section{Kütle matrisi ve hız bağlaşımının türetilmesi}
+Bölüm 12'de \(K=\frac12\dot q^\trans M(q)\dot q\), \(M=M^\trans\) elde edilmiştir. Bileşen türevleri
+\[
+\frac{\partial K}{\partial\dot q_i}=\sum_jM_{ij}\dot q_j,\quad
+\frac{d}{dt}\frac{\partial K}{\partial\dot q_i}
+=\sum_jM_{ij}\ddot q_j+\sum_{j,k}\partial_k M_{ij}\dot q_k\dot q_j,
+\]
+\[
+\frac{\partial K}{\partial q_i}=\tfrac12\sum_{j,k}\partial_i M_{jk}\dot q_j\dot q_k.
+\]
+Çift toplamda \(j,k\) değiştirilebilir. Birinci tür Christoffel sembolü
+\[
+\Gamma_{ijk}=\tfrac12(\partial_k M_{ij}+\partial_j M_{ik}-\partial_i M_{jk})
+\]
+ile \(b_i(q,\dot q)=\sum_{jk}\Gamma_{ijk}\dot q_j\dot q_k\). \(G_i=\partial_i U\), \(C_{ij}=\sum_k\Gamma_{ijk}\dot q_k\) seçilirse
+\[
+M(q)\ddot q+C(q,\dot q)\dot q+G(q)=\tau+J^\trans F_{\rm ext}.
+\]
+\(F_{\rm ext}\) çevrenin robota uyguladığı wrench'tir; Jacobian aynı baz ve referans noktasına ait olmalıdır. Burada \(b=C\dot q\) tek fiziksel hız bağlaşım vektörüdür; \(C\) gösterimi tek değildir. Farklı \(C\) matrisleri aynı çarpımı üretebilir. Christoffel seçimi enerji bakımından yararlı özel bir yapıyı taşır.
+
+\section{Antisimetri ve enerji bilançosu}
+\(\dot M_{ij}=\sum_k\partial_k M_{ij}\dot q_k\). Christoffel tanımından
+\[
+\dot M=C+C^\trans,\qquad (\dot M-2C)^\trans=-(\dot M-2C).
+\]
+Dolayısıyla \(\dot q^\trans(\dot M-2C)\dot q=0\). Kinetik enerji türevi
+\[
+\dot K=\dot q^\trans M\ddot q+\tfrac12\dot q^\trans\dot M\dot q.
+\]
+Potansiyel türevi \(\dot U=G^\trans\dot q\) eklenirse
+\[
+\dot E=\dot q^\trans(\tau+J^\trans F_{\rm ext}),\qquad E=K+U.
+\]
+Pozitif viskoz sönüm \(D\succeq0\) için sol tarafa \(D\dot q\) eklenirse \(\dot E=\dot q^\trans(\tau+J^\trans F_{\rm ext})-\dot q^\trans D\dot q\). Enerji testi, modelin fiziksel işaretlerini ve hız bağlaşımını denetlemek için kuvvetli bir araçtır; tek başına doğru model veya doğru yörünge kanıtı değildir.
+
+\begin{warningbox}{Coriolis terimi bir kayıp değildir}
+\(C\dot q\) genel olarak sıfır değildir; fakat enerji bilançosunda \(\dot M\) ile birlikte değerlendirilir. Bu terimi viskoz sürtünme gibi daima enerji tüketen bir kuvvet olarak modellemek yanlıştır. Hız bağlaşımı işaret değiştirerek eklemler arasında enerji aktarabilir.
+\end{warningbox}
+
+\section{Tek serbestlikli referans: fiziksel sarkaç}
+Uzunluğu \(L\), kütlesi \(m\) olan homojen ince çubuk uçtan yataklanmış, açı \(q\) pozitif x ekseninden CCW ölçülmüş olsun. \(I_O=mL^2/3\), \(U=mgL\sin q/2\). 
+\[
+I_O\ddot q+mgL\cos q/2=\tau.
+\]
+Kararlı denge \(q=-\pi/2\) ve \(\tau=0\). \(q=-\pi/2+\varepsilon\) için \(\cos q=\sin\varepsilon\simeq\varepsilon\):
+\[
+\ddot\varepsilon+\frac{3g}{2L}\varepsilon=0,\quad
+T_0=2\pi\sqrt{\frac{2L}{3g}}.
+\]
+Küçük açı periyodu genlik sıfıra yaklaşırken geçerlidir. Sonlu genlikte doğrusal yaklaşım sapar. \(L=0.4\) m ve \(g=9.81\) m/s$^2$ için yaklaşık 1.036 s. Sabit açı \(q=\pi/2\) de denge olmakla birlikte kararsızdır. Sayısal çözücünün tam kararsız dengeyi koruması modelin kararlılık kanıtı değildir.
+
+\section{Ortak 2R modeli: kapalı form}
+Bölüm 12'nin \texttt{case-study/dynamic-model.json} parametre kaydı kullanılır. \(a=L_1=0.4\), \(c_1=0.2,c_2=0.15\) m; \(m_1=1.2,m_2=0.8\) kg ve \(I_1=0.016,I_2=0.006\) kg m$^2$. 
+\[
+M=\begin{bmatrix}
+A+2B\cos q_2&D+B\cos q_2\\
+D+B\cos q_2&D
+\end{bmatrix},
+\quad A=0.216,\ B=0.048,\ D=0.024.
+\]
+\(B=m_2ac_2\). Tüm sabitler kg m$^2$ birimindedir. \(U=9.81[0.56\sin q_1+0.12\sin(q_1+q_2)]\) J. \(h=B\sin q_2\) ile yalnız \(q_2\) türevleri sıfır değildir:
+\[
+\partial_2M=\begin{bmatrix}-2h&-h\\-h&0\end{bmatrix}.
+\]
+Christoffel hesabı \(\Gamma_{112}=\Gamma_{121}=-h,\ \Gamma_{122}=-h,\ \Gamma_{211}=h\) ve kalanları sıfır verir. Böylece
+\[
+C=\begin{bmatrix}-h\dot q_2&-h(\dot q_1+\dot q_2)\\
+h\dot q_1&0\end{bmatrix},\quad
+b=\begin{bmatrix}-h(2\dot q_1\dot q_2+\dot q_2^2)\\h\dot q_1^2\end{bmatrix}.
+\]
+\[
+G=9.81\begin{bmatrix}0.56\cos q_1+0.12\cos(q_1+q_2)\\
+0.12\cos(q_1+q_2)\end{bmatrix}.
+\]
+İlk hız terimi hem çapraz \(2\dot q_1\dot q_2\) hem karesel \(\dot q_2^2\) bileşen taşır. Sıfır \(q_2\) halinde \(h=0\); bu, geometrik tekillikte kütle matrisinin tekil olduğu anlamına gelmez. Bölüm 12'de tüm açılarda \(\det M\ge0.002304\) ispatlanmıştır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch13-2r}
+\caption{Ortak 2R modelinin genelleştirilmiş kuvvetleri ve yerçekimi yükleri. Eksen torkları şematiktir.}
+\end{figure}
+
+\begin{workedexamplebox}{Ters dinamik için sayısal referans}
+\(q=(0,\pi/2)\), \(\dot q=(0.5,-0.2)\), \(\ddot q=(0.1,0.3)\) olsun. \(M=\left[\begin{smallmatrix}.216&.024\\.024&.024\end{smallmatrix}\right]\), \(b=(.00768,.012)\) Nm, \(G=(5.4936,0)\) Nm. Atalet katkısı \(M\ddot q=(.0288,.0096)\) Nm. Toplam \(\tau=(5.53008,.0216)\) Nm. Bu, ideal robotun anlık istenen ivmesine karşılık gelen torktur; motor akımı veya sürekli motor kapasitesi değildir.
+\end{workedexamplebox}
+
+\section{Bağımsız Newton kuvvetlerinden kontrol}
+2R merkezleri \(p_1=c_1e(q_1)\), \(p_2=ae(q_1)+c_2e(q_1+q_2)\), \(e(t)=(\cos t,\sin t)\) olsun. \(\theta_1=q_1,\theta_2=q_1+q_2\). Bölüm 11'den
+\[
+a_{C_1}=c_1(\ddot\theta_1e_\perp(\theta_1)-\dot\theta_1^2e(\theta_1)),
+\]
+\[
+a_{C_2}=a(\ddot\theta_1e_\perp(\theta_1)-\dot\theta_1^2e(\theta_1))
++c_2(\ddot\theta_2e_\perp(\theta_2)-\dot\theta_2^2e(\theta_2)).
+\]
+D'Alembert eşdeğer kuvvetleri \(f_i=m_i(a_{C_i}-g_W)\); merkez momentleri \(I_i\ddot\theta_i\). Düzlemsel çapraz çarpım \(x\times y=x_xy_y-x_yy_x\). Dış TCP kuvveti yoksa
+\[
+\tau_2=(p_2-ae(q_1))\times f_2+I_2\ddot\theta_2,
+\]
+\[
+\tau_1=p_1\times f_1+p_2\times f_2+I_1\ddot\theta_1+I_2\ddot\theta_2.
+\]
+Bu hesap, kütle matrisi ve Christoffel formülünü kullanmadan fiziksel merkez ivmelerinden aynı genelleştirilmiş kuvveti üretir. Testte iki yaklaşım rastgele poz, hız ve ivmelerde karşılaştırılır. Bölüm 14 bu yapıyı genel üç boyutlu özyinelemeye dönüştürecektir.
+
+\section{İleri ve ters dinamik}
+Ters dinamikte \(q,\dot q,\ddot q\) bilinir, \(\tau=M\ddot q+b+G-J^\trans F_{\rm ext}\). İleri dinamikte \(q,\dot q,\tau,F_{\rm ext}\) bilinir:
+\[
+M\ddot q=\tau+J^\trans F_{\rm ext}-b-G.
+\]
+Pozitif tanımlı \(M\) için Cholesky ayrışımı ile çözüm tercih edilebilir. Eğitim 2R örneğinde iki boyutlu doğrudan doğrusal sistem çözümü kullanılır. Büyük sistemde açık \(M^{-1}\) üretmek gereksiz maliyet ve sayısal hata oluşturabilir. Kuvvet tahmini için \(q,\dot q,\ddot q\)'nun aynı zaman tabanında olması gerekir. Ters dinamik takip kontrolü değildir; model hatası, bozucular ve doygunluk halinde izleme için geri besleme gerekir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch13-dynamics}
+\caption{Aynı dinamik modelden ileri ve ters dinamik hesap akışı.}
+\end{figure}
+
+\section{Zaman entegrasyonu ve durum modeli}
+\(x=(q,\dot q)\) ile \(\dot x=(\dot q,M^{-1}(\tau+J^\trans F-b-G))\). Başlangıç \(x(0)\) ve giriş zaman fonksiyonu tanımlanmalıdır. Açık Euler \(x_{k+1}=x_k+\Delta t f(t_k,x_k)\) birinci mertebelidir. Klasik RK4:
+\[
+k_1=f(t,x),\ k_2=f(t+\Delta t/2,x+\Delta t k_1/2),
+\]
+\[
+k_3=f(t+\Delta t/2,x+\Delta t k_2/2),\
+k_4=f(t+\Delta t,x+\Delta t k_3),
+\quad x^+=x+\Delta t(k_1+2k_2+2k_3+k_4)/6.
+\]
+Düzgün çözümde global hata sırasıyla \(O(\Delta t)\) ve \(O(\Delta t^4)\). Her aşamada kütle, hız bağlaşımı ve zamanla değişen tork yeniden hesaplanır. Torkun yalnız ilk aşamada hesaplanıp diğer aşamalara kopyalanması genel olarak RK4 mertebesini bozabilir. Kesikli kontrol girdisinde örnekleme ve sıfırıncı mertebe tutma ayrıca modellenmelidir.
+
+Hız-önce Euler güncellemesi \(\dot q^+=\dot q+\Delta t\ddot q(q,\dot q)\), \(q^+=q+\Delta t\dot q^+\) sabit kütleli ayrılabilir Hamilton sistemlerinde semplektik Euler ile örtüşebilir. Konfigürasyona bağlı \(M\) için bu basit hız güncellemesi genel olarak kanonik semplektik integratör değildir. Kanonik momentum \(p=M(q)\dot q\) ile Hamiltonyen \(\mathcal H=\frac12p^\trans M^{-1}p+U\) kullanılarak uygun yöntem tasarlanır. Enerji hatasının sınırlı görünmesi tek başına semplektiklik ispatı değildir.
+
+\section{Enerji, zaman adımı ve deney protokolü}
+Serbest ideal 2R modelde \(\tau=0\) ve dış kuvvet yoktur. Başlangıç \(q=(-1.2,0.35)\) rad, \(\dot q=(0.1,-0.15)\) rad/s seçilmiştir. 2 saniyelik deneyde açık Euler, hız-önce Euler ve RK4 aynı başlangıç ve zaman adımlarında karşılaştırılır. Hata ölçütleri: maksimum mutlak enerji sapması, son durumun küçük adımlı RK4 referansına farkı ve zaman adımı yarıya indiğinde gözlenen yakınsama oranı. Açıları adım içinde \([-\pi,\pi]\)'ye sarıp durum farkını değiştirmemek için sürekli koordinatlar korunur. Bu testte limitler uygulanmaz; fiziksel mekanizma için limit/temas dinamiği Bölüm 16'nın konusudur.
+
+Zorlanmış deneyde \(\tau(t)=(0.15\sin(2t),0.08\cos(3t))\) Nm ve \(D=\operatorname{diag}(0.04,0.02)\) Nm s/rad seçilir. İş durumu \(W\) için
+\[
+\dot W=\tau^\trans\dot q-\dot q^\trans D\dot q,\quad W(0)=0.
+\]
+RK4 aşamalarında iş de aynı anda entegre edilir. Bilanço artığı \(E(t)-E(0)-W(t)\) izlenir. İdeal enerji korunumu ile zorlanmış/sönümlü enerji bilançosu birbirinden ayrı deneylerdir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch13-energy}
+\caption{Serbest 2R simülasyonunda integrasyon yöntemlerine göre mutlak enerji sapması.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch13-order}
+\caption{Zaman adımı taramasında son durum hatası; aynı küçük adımlı referans kullanılmıştır.}
+\end{figure}
+
+\section{Yük, dış wrench ve modelleme sınırları}
+TCP noktasal yükü için Bölüm 12'nin \(\Delta M=m_PJ_p^\trans J_p\) ve \(\Delta U\) ifadeleri tüm dinamiğe dahil edilmelidir. Yalnız \(M\)'yi değiştirmek, buna bağlı Christoffel ve yerçekimi terimlerini güncellememek enerji tutarlılığını bozar. Eklem torku dış çevre kuvvetini dengeleyecekse \(-J^\trans F_{\rm ext}\) kullanılır. Aktüatör doygunluğu, redüktör kaybı ve motor elektrik dinamiği ayrı modellerdir. İdeal rijit dinamik model, fiziksel robot için doğrudan güvenli tork komutu değildir.
+
+Kapalı zincirde bağımsız koordinat indirgemesi mümkün değilse \(M\ddot q+b+G=\tau+J_c^\trans\lambda\), \(J_c\ddot q+\dot J_c\dot q=0\) birlikte çözülür. Kısıt kuvveti işareti bu denklemde seçilen \(+\lambda\) sözleşmesidir. Çarpışmada ani hız değişimi ve tek taraflı temas kuvvetleri klasik düzgün ODE varsayımını aşar. Bunlar Bölüm 16'ya bırakılır.
+
+\section{Yazılım sözleşmesi ve yeniden üretilebilirlik}
+Dinamik çekirdek model parametreleri, durum, dış yük ve komutu ayrı girdi olarak alır. Birimleri ve sonlu değerleri kontrol eder; başarısız doğrusal çözüm veya geçersiz model için açık hata döndürür. İntegratör dinamik çekirdekten ayrıdır; simülasyon zamanı ve kontrol çevrimi ayrı yönetilir. Testler: simetrik/pozitif \(M\), \(\dot M-C-C^\trans\), bağımsız Newton kuvvetleri, ileri/ters dinamik geri dönüşü, statik denge, enerji bilançosu ve adım yakınsaması. Ölçülen toleranslar sayısal model doğrulamasıdır; gerçek zaman gecikmesi, donanım yük sınırı veya fiziksel parametre kalibrasyonu değildir.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item d'Alembert ilkesinden Euler--Lagrange denklemini bir noktasal kütle için tekrar türetin.
+\item Fiziksel sarkacın kararlı ve kararsız denge noktalarını potansiyel enerjinin ikinci türeviyle belirleyin.
+\item 2R Christoffel sembollerini kütle matrisinin kısmi türevlerinden hesaplayın.
+\item \(\dot M-2C\) antisimetrisini gösterin; hız bağlaşımının enerji kaybı olmadığını açıklayın.
+\item 2R yatay pozda statik denge torkunu hesaplayın ve 250 g uç yükü için güncelleyin.
+\item Dış TCP kuvveti uygulanan bir ters dinamik örneğinde wrench işaretini sanal güçle doğrulayın.
+\item RK4 ve açık Euler deneylerini zaman adımını yarıya indirerek yeniden çalıştırın. Enerji artığıyla yörünge hatasını ayrı yorumlayın.
+\item Kütle parametresi yüzde 10 hatalı bir modelle hesaplanan ters dinamik torkunun gerçek modelde oluşturduğu ivmeyi bulun. Geri besleme ihtiyacını tartışın.
+\end{enumerate}
+\chapterbibliography
