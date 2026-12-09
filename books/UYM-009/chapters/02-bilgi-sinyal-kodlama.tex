@@ -1,0 +1,288 @@
+\chapter{Bilgi, sinyal, kodlama ve kanal kapasitesi}
+\label{ch:uym009-information}
+\begin{chaptergoalbox}
+Bu bölüm sonunda okuyucu bilgi miktarını ve entropiyi hesaplayabilecek, bir sensörün sayısal temsili ile fiziksel sinyalini ayırabilecek, örnekleme ve kuantalama hata bütçesi hazırlayabilecek, sembol ve bit hızlarını ilişkilendirebilecek, kanal kapasitesini ideal varsayımlar altında hesaplayabilecek ve sonlu paketlerin güvenilirliği ile gerçek zaman gereksinimlerini birlikte yorumlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Bir ölçüm ne kadar bilgi taşır?}
+Bir sıcaklık sensörünün her milisaniyede 16 bit göndermesi, saniyede 16000 bitlik ham veri üretmesi demektir. Ancak sıcaklık neredeyse değişmiyorsa ardışık örnekler birbirini öngörmeye yardım eder. Verinin boyutu, yeni bilgi miktarı ile aynı değildir. Öte yandan tek bitlik bir acil durdurma durumu fiziksel sistem açısından çok önemli olabilir. Bilgi teorisindeki istatistiksel belirsizlik ile uygulamadaki güvenlik önemi ayrı ölçülerdir.
+
+Shannon'ın modeli, bir kaynağın olası mesajlarından birinin seçilmesi ve hedefte yeniden kurulması problemini matematiksel olarak ifade eder \cite{shannon1948a,shannon1948b}. Burada kaynak kodlama istatistiksel fazlalığı azaltır; kanal kodlama ise iletim hatalarına dayanıklılık için yapılandırılmış fazlalık ekler. Her ikisi de uygulamada isteğe bağlı katmanlardır; her endüstriyel bağlantıda ayrı birer blok halinde bulunmaları gerekmez.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,rounded corners,minimum height=9mm,align=center,font=\small,minimum width=27mm}]
+\node[b] (s) {Kaynak};
+\node[b,right=of s] (sc) {Kaynak\\kodlama};
+\node[b,right=of sc] (cc) {Kanal\\kodlama};
+\node[b,below=of cc,fill=UYMLightBlue] (ch) {Fiziksel kanal};
+\node[b,below=of ch] (cd) {Kanal\\çözme};
+\node[b,left=of cd] (sd) {Kaynak\\çözme};
+\node[b,left=of sd] (d) {Hedef};
+\node[left=of ch,font=\small] (n) {Gürültü};
+\draw[-{Latex}] (s)--(sc);
+\draw[-{Latex}] (sc)--(cc);
+\draw[-{Latex}] (cc)--(ch);
+\draw[-{Latex}] (ch)--(cd);
+\draw[-{Latex}] (cd)--(sd);
+\draw[-{Latex}] (sd)--(d);
+\draw[-{Latex},UYMRed] (n)--(ch);
+\end{tikzpicture}
+\caption{Bilgi aktarım zincirinin kavramsal modeli. Modülasyon ve fiziksel alıcı işlevleri kanal arayüzünde soyutlanmıştır.}
+\label{fig:uym009-info-chain}
+\end{figure}
+
+\section{Özbilgi, entropi ve koşullu belirsizlik}
+Bir olayın olasılığı $p$ ise özbilgi (self-information) $i(p)=-\log_2 p$ bit olarak tanımlanır. Bağımsız olaylarda ortak olasılık $p_1p_2$ olduğundan toplam özbilgi
+\[
+-\log_2(p_1p_2)=-\log_2p_1-\log_2p_2
+\]
+olur. Logaritmik ölçü bağımsız seçimlerin bilgi katkısını toplamsal hale getirir. $p=1$ için bilgi sıfırdır; $p=0$ gerçekleşmesi mümkün olmayan olaydır ve özbilginin sonlu bir değeri yoktur.
+
+Ayrık bir rastgele değişken $X$ için entropi
+\begin{equation}
+H(X)=-\sum_{x\in\mathcal X}p(x)\log_2p(x)
+\label{eq:uym009-entropy}
+\end{equation}
+ile tanımlanır. $\mathcal X$ sembol kümesi, $p(x)$ boyutsuz olasılık, $H$ bit/sembol cinsinden ortalama belirsizliktir. $0\log_2 0=0$ süreklilikle tanımlanır. $M$ eş olasılıklı sembol için $H=\log_2M$ olur; bu değer $M$ elemanlı bir alfabenin en yüksek entropisidir. Bu üst sınır, tekdüze dağılıma göre Kullback--Leibler ayrışımının negatif olmamasından gelir:
+\[
+D_{\mathrm{KL}}(p\Vert u)=\sum_xp(x)\log_2\frac{p(x)}{1/M}=\log_2M-H(X)\geq0.
+\]
+Negatif olmama, $\ln z\leq z-1$ eşitsizliğinden türetilebilir; sıfır olasılıklı terimler süreklilikle ele alınır.
+
+\begin{workedexamplebox}{Seyrek arıza durumunun bilgi miktarı}
+Bir sürücü durum bitinin bağımsız örneklerinde arıza olasılığı $0.01$, normal durum olasılığı $0.99$ kabul edilsin. Arıza bildiriminin özbilgisi $-\log_2(0.01)=6.644$ bit, normal bildirimin özbilgisi $0.0145$ bit olur. Entropi
+\[
+H=-0.01\log_2(0.01)-0.99\log_2(0.99)\simeq0.08079
+\]
+bit/semboldür. Saniyede 1000 bağımsız örnek üretilirse entropi hızı yaklaşık 80.79 bit/s olur. Bu değer anlık tek bitlik alarm mesajının 0.08079 bit olarak taşınabileceğini göstermez. Uzun diziler için istatistiksel kodlama sınırıdır; kritik alarmın kısa gecikmeli aktarımı farklı bir tasarım ölçütüdür.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.83\linewidth,height=6cm,xlabel={$p$},ylabel={$H_2(p)$ (bit/sembol)},xmin=0,xmax=1,ymin=0,ymax=1.05,grid=major]
+\addplot[UYMBlue,very thick,domain=.0001:.9999,samples=150] {-x*ln(x)/ln(2)-(1-x)*ln(1-x)/ln(2)};
+\addplot[UYMRed,only marks,mark=*] coordinates {(.01,.080793)(.5,1)};
+\end{axis}
+\end{tikzpicture}
+\caption{İkili entropi: maksimum belirsizlik eş olasılıklı iki sembolde oluşur.}
+\end{figure}
+
+İki değişken arasındaki bağımlılık koşullu entropiyle ifade edilir:
+\[
+H(X|Y)=\sum_y p(y)H(X|Y=y).
+\]
+Ortak dağılım $p(x,y)=p(y)p(x|y)$ kullanıldığında $H(X,Y)=H(Y)+H(X|Y)$ zincir kuralı elde edilir. Karşılıklı bilgi (mutual information)
+\begin{equation}
+I(X;Y)=H(X)-H(X|Y)=H(Y)-H(Y|X)
+\end{equation}
+olarak tanımlanır. Bir gözlem diğer değişkeni tamamen belirliyorsa koşullu belirsizlik sıfırdır. Bağımsızlık durumunda $I=0$ olur. Enkoderin önceki örnekleri, yeni örneğin öngörülebilir kısmını artırabilir; kalan yenilik için koşullu entropi anlamlıdır. Kaynağın hafızalı olması halinde bağımsız örnek varsayımı yerine entropi hızı $\lim_{n\to\infty} H(X_1,\ldots,X_n)/n$ incelenir; limitin varlığı kaynak modeliyle ilişkilidir.
+
+\section{Kaynak kodlama ve mühendislik maliyeti}
+Tek sembol için sabit uzunluklu ikili kodun uzunluğu $\lceil\log_2M\rceil$ bittir. Değişken uzunluklu önek kodunda hiçbir kod sözcüğü başka birinin başlangıcı değildir. Böylece kod sözcüklerinin sınırları ek ayraç olmadan ayrıştırılabilir.
+
+Olasılıkları $(0.5,0.25,0.125,0.125)$ olan dört sembol için sırasıyla 0, 10, 110, 111 kodları seçilsin. Beklenen uzunluk $0.5\cdot1+0.25\cdot2+0.125\cdot3+0.125\cdot3=1.75$ bit/semboldür. Entropi de 1.75 bittir. Sabit iki bitlik koda göre ortalama kazanç yüzde 12.5'tir. En kötü tek sembol uzunluğu ise 3 bite yükselir. Bu nedenle sıkıştırma ortalama bant genişliğini düşürse bile her çevrimin en kötü iletim süresini iyileştirmeyebilir.
+
+\begin{principlebox}{Sıkıştırma ve deterministik çalışma}
+Kontrol trafiğinde ortalama sıkıştırma oranı yeterli bir kabul ölçütü değildir. En kötü çıktı uzunluğu, kodlama süresi, kod çözücü bellek gereksinimi, paket kaybından sonra yeniden eşzamanlanma ve bağımlı örneklerin zincirleme etkisi ayrıca incelenir. Sabit uzunluklu alanlar gerçek zamanlı uygulamalarda bu nedenle tercih edilebilir.
+\end{principlebox}
+
+\section{Fiziksel sinyal ve spektral temsil}
+Sinyal, bilgi taşıması amacıyla ölçülen veya değiştirilen fiziksel büyüklüktür. Bir kabloda gerilim $v(t)$ volt, akım $i(t)$ amper; optik bağlantıda güç watt cinsinden ifade edilebilir. Sayısal bilgi, sürekli fiziksel sinyaller üzerinden iletilir. Sayısal bir seviyenin ideal dikdörtgen olması gerçek kabloda sonsuz bant genişliği olduğu anlamına gelmez.
+
+Bir sinüzoidal gerilim
+\[
+v(t)=A\cos(2\pi f_0t+\phi)
+\]
+ile ifade edilir; $A$ volt, $f_0$ Hz, $t$ saniye ve $\phi$ radyandır. Fourier dönüşümü
+\[
+V(f)=\int_{-\infty}^{\infty}v(t)e^{-j2\pi ft}\,\dd t
+\]
+uygun integrallenebilir sinyaller için frekans alanı temsilidir; ideal sinüzoid dağılımsal delta darbeleriyle temsil edilir. Sonlu yükselme süresi, analog ön uç bant genişliği, filtreler ve kablo zayıflaması kenarların şeklini değiştirir. Bit periyodu uzun olsa bile hızlı kenarlar yüksek frekanslı bileşenlere yol açabilir. Bu ayrım ileride iletim hattı modelinin gerekip gerekmediğini belirleyecektir.
+
+Dikdörtgen darbe $p(t)=A$ ($|t|<T_p/2$) ve diğer anlarda sıfır için
+\[
+P(f)=A T_p\,\operatorname{sinc}(fT_p),\qquad
+\operatorname{sinc}(z)=\frac{\sin(\pi z)}{\pi z}.
+\]
+İlk pozitif spektral sıfır $1/T_p$ Hz'dedir. Darbe kısaldıkça ana lob genişler. Bu formül ideal darbe modelidir; gerçek sürücülerin yükselme süresi ve filtreleri ek spektral sınırlamalar getirir.
+
+\section{Örnekleme, aliasing ve analog ön uç}
+Sürekli sinyal $v(t)$, $T_s$ saniye aralıkla örneklendiğinde $v[k]=v(kT_s)$ elde edilir. Örnekleme frekansı $f_s=1/T_s$ Hz'dir. İdeal olarak $|f|\leq B$ ile sınırlı bir alçak geçiren sinyalin örneklerinden kusursuz yeniden kurulabilmesi için $f_s>2B$ yeterlidir. Sınır eşitliğinde spektral uç noktalar için özel koşullar gerekir. Gerçek filtrelerin geçiş bandı sıfır olmadığı için mühendislik tasarımında marj kullanılır.
+
+Örneklenmiş iki karmaşık üstel sinyalin frekansları $f$ ve $f+mf_s$ ise ($m$ tamsayı)
+\[
+e^{j2\pi(f+mf_s)kT_s}
+=e^{j2\pi fkT_s}e^{j2\pi mk}
+=e^{j2\pi fkT_s}.
+\]
+Örnek dizisi iki frekansı ayıramaz. Bu olaya aliasing denir. Örneğin 1000 Hz örneklenen 900 Hz kosinüs, örneklerde 100 Hz kosinüsle aynıdır. Sonradan sayısal filtreleme, aynı diziyi üreten iki bileşeni tek başına ayıramaz. Analog anti-aliasing filtresi bu yüzden ADC önüne yerleştirilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Zaman (ms)},ylabel={Normalize gerilim},legend pos=south west,grid=major,xmin=0,xmax=10]
+\addplot[UYMRed,thin,domain=0:10,samples=300] {cos(deg(2*pi*.9*x))};
+\addlegendentry{900 Hz}
+\addplot[UYMBlue,thick,domain=0:10,samples=100] {cos(deg(2*pi*.1*x))};
+\addlegendentry{100 Hz}
+\addplot[black,only marks,mark=*] coordinates {(0,1)(1,.80901699)(2,.30901699)(3,-.30901699)(4,-.80901699)(5,-1)(6,-.80901699)(7,-.30901699)(8,.30901699)(9,.80901699)(10,1)};
+\addlegendentry{1000 Hz örnekler}
+\end{axis}
+\end{tikzpicture}
+\caption{Farklı analog frekansların aynı örnek dizisini oluşturması.}
+\end{figure}
+
+Örnekleme saati de kusursuz değildir. Gerçek örnekleme anı $kT_s+\delta t_k$ ise küçük zaman hatasında birinci mertebe Taylor yaklaşımı
+\[
+e_k=v(kT_s+\delta t_k)-v(kT_s)\simeq \dot v(kT_s)\delta t_k
+\]
+olur. Türev volt/s, zaman hatası saniye, gerilim hatası volt birimindedir. Hızlı sinyal değişimi aynı saat jitter'ında daha büyük ölçüm hatasına neden olur. Bu, örnekleme zaman kalitesinin yalnızca ağ zamanlaması değil ölçüm doğruluğu açısından da önemli olduğunu gösterir.
+
+\section{Kuantalama ve ölçüm çözünürlüğü}
+İdeal $N$ bitlik düzgün kuantalayıcının giriş aralığı $[V_{\min},V_{\max})$ ve $2^N$ eş genişlikli bölmesi olsun. Bölme genişliği
+\[
+q=\frac{V_{\max}-V_{\min}}{2^N}
+\]
+volt olur. Her bölme merkezine yuvarlanan ve taşma yapmayan modelde kuantalama hatası $|e_q|\leq q/2$ ile sınırlıdır. Kod bölmesinin merkezinin kullanıldığı bu model, gerçek ADC uç nokta ve kod geçiş özelliklerinden ayrıdır. $N$ bit çözünürlük, $N$ bit mutlak doğruluk garantisi değildir. Referans kayması, ofset, kazanç hatası, doğrusal olmama, gürültü ve sıcaklık etkileri ayrı bütçelenir.
+
+Hata $[-q/2,q/2]$ aralığında düzgün dağılmış ve ortalaması sıfır kabul edildiğinde
+\[
+\sigma_q^2=\frac{1}{q}\int_{-q/2}^{q/2}e^2\,\dd e
+=\frac{q^2}{12}.
+\]
+Tam ölçeğe yakın sinüsün RMS gerilimi yaklaşık $V_{\mathrm{span}}/(2\sqrt 2)$ ise ideal sinyal-kuantalama gürültüsü oranı
+\[
+10\log_{10}\left(\frac{V_{\mathrm{span}}^2/8}{q^2/12}\right)
+=20N\log_{10}2+10\log_{10}(3/2)
+\simeq6.02N+1.76\ \mathrm{dB}
+\]
+olarak bulunur. Bu ifade taşmayan tam ölçekli sinüs ve ideal kuantalama yaklaşımı içindir; sabit veya düşük seviyeli girişte hata sinyalle korelasyon gösterebilir.
+
+\begin{workedexamplebox}{Endüstriyel basınç ölçümü}
+0--10 V girişli ideal 12 bit ADC ile 0--100 bar doğrusal sensör kullanılsın. $q=10/4096=2.4414$ mV, basınç adımı $100/4096=0.024414$ bar olur. Yalnız kuantalamanın en büyük mutlak katkısı 0.012207 bar, düzgün hata yaklaşımında RMS katkısı 0.007048 bar'dır. Sensörün ayrıca en çok 0.2 bar mutlak hatası varsa, yalnız ADC bit sayısını artırarak 0.01 bar sistem doğruluğu sağlanamaz. Garanti edilen toplam sınır için sensör ve ADC sınırları uygun işaret varsayımı olmaksızın toplanabilir; RMS toplamı için hata dağılımları ve korelasyonları bilinmelidir.
+\end{workedexamplebox}
+
+\section{Bit, sembol ve hat kodlaması}
+Bit ikili bilgi birimidir; sembol kanalda seçilebilen fiziksel işaret durumudur. $M=2^m$ eşlenebilir sembol varsa, sabit uzunluklu eşlemede sembol başına $m=\log_2M$ kod biti taşınır. Sembol hızı $R_s$ baud, kod bit hızı $R_b=R_s\log_2M$ bit/s olur. Kanal kodu oranı $r_c=k/n$ ise her $n$ kod bitinde $k$ bilgi biti yer alır. Çerçeve verimi $\eta_f$ eklenirse ideal sürekli trafik için
+\[
+R_{\mathrm{payload}}=R_s\log_2M\,r_c\,\eta_f.
+\]
+Hat boşlukları, yeniden gönderimler ve protokol işlemleri bu model dışında kalıyorsa ek verim çarpanları gerekir. Sembolün kaç gerilim seviyesinden oluştuğu tek başına güvenilir bit hızını belirlemez; alıcı karar bölgelerinin gürültüye dayanıklılığı da değerlendirilmelidir.
+
+NRZ-L modelinde bir bit boyunca seçilen iki seviye korunur. Uzun aynı bit dizileri geçiş üretmeyebilir. NRZI'de seçilen bit değeri geçiş ile temsil edilir; hangi değerin geçişe karşılık geldiği protokole göre değişebilir. Manchester kodunda her bit ortasında geçiş vardır; burada örnek gösterim için 0 düşükten yükseğe, 1 yüksekten düşüğe eşlensin. Bir bit iki yarım-bit düzeyinden oluşur. Aynı bilgi hızında daha sık düzey değişimleri gerekebilir. Her kodun bant gereksinimi kullanılan darbe şekli ve spektral tanıma bağlıdır; evrensel bir kesin iki kat kuralı yoktur.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.65cm]
+\foreach \i/\b in {0/1,1/0,2/0,3/1,4/1,5/0}{
+\draw[gray!40,dashed] (\i,-.3)--(\i,5);
+\node at (\i+.5,5.35) {\b};
+}
+\draw[gray!40,dashed] (6,-.3)--(6,5);
+\node[left] at (0,4.3) {NRZ-L};
+\node[left] at (0,2.3) {Manchester};
+\draw[UYMBlue,thick] (0,4.8)--(1,4.8)--(1,3.8)--(3,3.8)--(3,4.8)--(5,4.8)--(5,3.8)--(6,3.8);
+\draw[UYMGreen,thick] (0,2.8)--(.5,2.8)--(.5,1.8)--(1.5,1.8)--(1.5,2.8)--(2,2.8)--(2,1.8)--(2.5,1.8)--(2.5,2.8)--(3.5,2.8)--(3.5,1.8)--(4,1.8)--(4,2.8)--(4.5,2.8)--(4.5,1.8)--(5.5,1.8)--(5.5,2.8)--(6,2.8);
+\draw[-{Latex}] (0,.3)--(6.2,.3) node[right] {$t$};
+\end{tikzpicture}
+\caption{Aynı bit dizisinin iki örnek hat kodu. Manchester geçiş konvansiyonu bu şekil için tanımlanmıştır.}
+\end{figure}
+
+Modülasyon daha genel olarak taşıyıcının genlik, faz veya frekans gibi parametrelerinin seçilmesini kapsar. PAM, PSK, FSK ve QAM farklı karar uzayları oluşturur. Örneğin eş enerjili iki antipodal BPSK sembolü için eşik sıfırdır. Alıcıdaki karar değişkeni $z=\pm\sqrt{E_b}+n$, $n$ sıfır ortalamalı ve varyansı $N_0/2$ olan Gauss değişkeniyse
+\[
+p_b=\Pr(n<-\sqrt{E_b})
+=Q(\sqrt{2E_b/N_0}),\quad
+Q(a)=\frac{1}{\sqrt{2\pi}}\int_a^\infty e^{-w^2/2}\dd w.
+\]
+$E_b$ bit başına enerji (joule), $N_0$ tek taraflı gürültü spektral yoğunluğu (W/Hz, joule) ve oran boyutsuzdur. Bu bağıntı eş olasılıklı, eşzamanlı, ideal koherent BPSK ve AWGN varsayımlarına aittir; doğrudan CAN veya RS-485 hata modeli değildir.
+
+\section{Gürültü, SNR ve kanal modeli}
+Basit doğrusal kanal $y(t)=(h*x)(t)+n(t)$ ile gösterilsin. $x$ giriş, $y$ çıkış, $h$ dürtü cevabı ve $n$ ek gürültüdür. Evrişim kanalın hafızasını ifade eder. Gürültüye ek olarak darbe yayılması, yansıma, çapraz konuşma, doygunluk ve zamana bağlı kanal davranışı bulunabilir; her biri beyaz Gauss gürültüsü değildir.
+
+Sinyal-gürültü oranı (SNR) aynı ölçüm noktasındaki sinyal ve gürültü güçlerinin oranıdır:
+\[
+\gamma=P_s/P_n,\quad \mathrm{SNR}_{\mathrm{dB}}=10\log_{10}\gamma.
+\]
+Aynı empedans üzerinde RMS gerilim oranı kullanılırsa $20\log_{10}(V_s/V_n)$ eşdeğerdir. 20 dB SNR, doğrusal olarak 100 güç oranıdır. 20 değerini doğrudan doğrusal oran yerine koymak yanlış kapasite hesabına yol açar.
+
+İdeal eşleşmiş dirençte klasik termal gürültünün kullanılabilir gücü $P_n=k_BT B$ ile ifade edilir. $k_B=1.380649\cdot10^{-23}$ J/K, $T$ kelvin ve $B$ Hz'dir. 300 K ve 1 MHz için yaklaşık $4.142\cdot10^{-15}$ W, yani $-113.83$ dBm elde edilir. Gerçek endüstriyel alıcıdaki gürültü tabanı yükselteç gürültüsü, bant şekli ve elektromanyetik girişim nedeniyle farklı olabilir.
+
+\section{Ayrık kanal kapasitesi}
+İkili simetrik kanal (BSC), her bitin bağımsız olarak $p$ olasılıkla terslendiği hafızasız ideal modeldir. Giriş $X$, çıkış $Y=X\oplus Z$ ve $Z$ bağımsız Bernoulli hata değişkenidir. Her sabit giriş için $H(Y|X)=H_2(p)$ olur. Çıkış ikili olduğundan $H(Y)\leq1$; eş olasılıklı giriş bu sınırı sağlar. Böylece
+\[
+C_{\mathrm{BSC}}=\max_{p(x)}I(X;Y)=1-H_2(p)
+\]
+bit/kanal kullanımı elde edilir. $p=0$ için kapasite 1, $p=0.5$ için sıfırdır. $p=1$ durumunda her bit kesin terslenir; bilinen tersleme geri alınabileceğinden kapasite yeniden 1 olur. Bu ideal sonuç, yüksek paket kaybı veya korelasyonlu hataların BSC ile modellenebileceği anlamına gelmez.
+
+\section{Nyquist ve Shannon sınırları}
+İdeal bant sınırlı, gürültüsüz, gerçek değerli alçak geçiren kanalın bant genişliği $B$ Hz ise uygun sıfır semboller arası girişimli darbe şekillendirme ile $2B$ sembol/s sınırı temel Nyquist modelinden gelir. İdeal sinc darbeleri $T_s=1/(2B)$ aralıkla diğer örnekleme anlarında sıfır olur. $M$ ayırt edilebilir sembol ile
+\[
+R_{\mathrm{Nyquist}}=2B\log_2M
+\]
+bit/s elde edilir. Bu, gürültüsüz ve ideal darbe şekilli modeldir. Sonlu yükselme süresi, filtre roll-off'u ve alıcı karmaşıklığı pratik değerleri değiştirir.
+
+Shannon--Hartley kapasitesi, bant genişliği $B$ Hz olan ideal AWGN kanalında ortalama sinyal gücü $P_s$ ve bant içi gürültü gücü $P_n$ için
+\begin{equation}
+C=B\log_2(1+P_s/P_n).
+\label{eq:uym009-shannon}
+\end{equation}
+Bir saniyede $2B$ gerçek serbestlik derecesi bulunduğu ideal modelde her kullanım için Gauss girişinin karşılıklı bilgisi $\tfrac12\log_2(1+\gamma)$ bittir. Çarpım yukarıdaki kapasiteyi verir. Gauss girişinin optimal oluşu, sabit varyans altında Gauss dağılımının diferansiyel entropiyi maksimize etmesine ve bağımsız toplamsal Gauss gürültüsüne dayanır. Bu açıklama ideal modelin kapasite sonucudur; sonlu uzunluklu kodlar için hata olasılığı ve gecikme garantisi ayrıca gerekir \cite{shannon1948a,shannon1948b,polyanskiy2010}.
+
+\begin{workedexamplebox}{Bir kanalın gerçekçi olmayan hız hedefi}
+$B=1$ MHz, SNR $=20$ dB olsun. $\gamma=10^{20/10}=100$ ve $C=10^6\log_2(101)=6.6582$ Mbit/s bulunur. 4 seviyeli ideal gürültüsüz Nyquist modeli $2B\log_2 4=4$ Mbit/s verir. 8 Mbit/s bilgi hızı aynı AWGN koşulunda kapasitenin üstündedir. İstenen 8 Mbit/s için ideal gerekli oran $\gamma\geq2^8-1=255$, yani yaklaşık 24.07 dB'dir. Eşitlik kapasite sınırıdır; sonlu kod uzunluğu ve gerçek alıcı için pozitif tasarım marjı gerekir.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.83\linewidth,height=6cm,xlabel={SNR (dB)},ylabel={Spektral verim (bit/s/Hz)},grid=major,xmin=-10,xmax=30,legend pos=north west]
+\addplot[UYMBlue,thick,domain=-10:30,samples=120] {ln(1+10^(x/10))/ln(2)};
+\addlegendentry{AWGN kapasitesi}
+\addplot[UYMRed,dashed,domain=-10:30] {4};
+\addlegendentry{4 seviyeli ideal Nyquist}
+\end{axis}
+\end{tikzpicture}
+\caption{Farklı varsayımlara dayanan kapasite ve sembol hızı sınırları. Eğrilerin altındaki her nokta pratik bir kodla mutlaka gerçekleştirilemez.}
+\end{figure}
+
+\section{Bit hatasından paket güvenilirliğine}
+Bağımsız bit hata olasılığı $p_b$ ve $L$ bitlik paket kabul edilsin. Hiç hata olmama olasılığı $(1-p_b)^L$ olduğundan en az bir hatalı bit olasılığı
+\[
+p_{\mathrm{err}}=1-(1-p_b)^L
+\]
+olur. $Lp_b\ll1$ ise birinci mertebe yaklaşımı $p_{\mathrm{err}}\simeq Lp_b$ geçerlidir. $p_b=10^{-6}$ ve $L=800$ için sonuç yaklaşık $7.9968\cdot10^{-4}$ olur. Bu, CRC sonrası algılanmamış hata olasılığı değildir; en az bir bozuk bit oluşma olasılığıdır. Paket kaybı, FEC ve yeniden gönderim etkileri farklı olaylardır.
+
+Bir paketin başarısızlık olasılığı $p$ ve ardışık denemeler bağımsızsa en çok $m$ denemeden sonra başarısızlık $p^m$ olur. Sınırsız tekrar için beklenen deneme sayısı $1/(1-p)$'dir ($p<1$). Kontrol çevriminde sınırsız tekrar kabul edilemez: zaman bütçesi tükendiğinde eski komutu iletmek yerine yeni durum üretmek gerekebilir. Burst hatalarında bağımsız deneme varsayımı iyimser olabilir.
+
+\section{Dört eksenli hücreye dönüş: ölçüm ve bilgi bütçesi}
+Birinci bölümdeki 1 kHz koordinasyon çevrimine her eksen için 16 bit konum, 16 bit hız ve 8 bit durum alanı ekleyelim. Dört eksenin ham ölçüm yükü $4(16+16+8)1000=160$ kbit/s olur. Çevrim başına ayrıca dört eksen için 16 bit konum komutu ve 16 bit hız komutu gönderilirse komut yükü $128$ kbit/s, toplam uygulama alanı yükü 288 kbit/s'dir. İlk bölümün 6.4 Mbit/s soyut hat bütçesi başlık, boşluk ve diğer katmanlara da tahsis içeriyordu; iki sayı aynı katmandaki hızlar değildir.
+
+16 bit konum alanı tam bir dönüşü kodluyorsa ideal adım $2\pi/65536=9.5874\cdot10^{-5}$ rad olur. Eksen konumu birden fazla turu kapsıyorsa bu kod tek başına yeterli değildir; tur bilgisi veya daha geniş bir temsil gereklidir. Hız alanı için işaretli ölçek, doygunluk ve byte sırası belirtilmelidir. Durum alanı için bilinmeyen bitlerin davranışı ve şema sürümü tanımlanır. Bu tasarımda aktarım süresi kadar veri anlamının korunması önemlidir.
+
+\section{Sayısal laboratuvar ve doğrulama}
+Eşlik eden Python betiği ikili entropiyi, ayrık kanal kapasitesini, AWGN kapasitesini, ideal kuantalama adımlarını, aliasing eşitliğini ve paket hata olasılığını hesaplar. Analitik sınır durumlarını assert ile denetler; ayrıca sabit tohumlu bir BSC Monte Carlo deneyi üretir. Monte Carlo sonucu belirli tolerans içinde modelle karşılaştırılır. Saha BER ölçümü veya güvenlik sertifikasyonu değildir. Gerçek deneyde osiloskop ve uygun test düzeniyle analog dalga biçimi, paket analizörüyle hat yükü ve zaman damgaları ayrı ayrı gözlemlenmelidir.
+
+\section{Mühendislik kontrol listesi}
+\begin{itemize}
+\item Bilgi hızı, uygulama veri hızı, kod bit hızı ve sembol hızı ayrı tanımlandı mı?
+\item ADC giriş aralığı, referans, çözünürlük ve doğruluk bütçesi belirlendi mi?
+\item Örnekleme frekansı ile anti-aliasing filtresinin geçiş bandı uyumlu mu?
+\item SNR ölçüm noktası ve bant genişliği açık mı?
+\item Kapasite hesabının varsayımları gerçek kanal davranışıyla karşılaştırıldı mı?
+\item Paket hata modeli ile CRC sonrası algılanmamış hata ayrıldı mı?
+\item Sıkıştırma ve tekrar mekanizmaları en kötü durum gecikmesini ihlal ediyor mu?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulamalar}
+\begin{enumerate}
+\item Olasılıkları $(0.4,0.3,0.2,0.1)$ olan dört sembolün entropisini hesaplayın ve sabit uzunluklu kodla karşılaştırın.
+\item 8 kHz ile örneklenen 6.5 kHz kosinüsün görünen frekansını bulun; analog filtre gereksinimini tartışın.
+\item 0--5 V ve 14 bit ideal ADC için adımı ve en büyük kuantalama hatasını hesaplayın.
+\item 2 MHz ve 12 dB SNR için AWGN kapasitesini bulun; 10 Mbit/s hedefinin mümkün olup olmadığını değerlendirin.
+\item 1200 bit paket ve $p_b=10^{-5}$ için hata olasılığını hesaplayıp $Lp_b$ yaklaşımıyla kıyaslayın.
+\item Referans servo hücresine 32 bit zaman damgası ve 16 bit sıra numarası ekleyin. Alanların eksen başına ve ortak çerçeve başına taşındığı iki mimariyi bit/s ve kayıp sonrası davranış açısından karşılaştırın.
+\item Monte Carlo deneyini bağımsız BSC yerine iki durumlu burst hata üreteciyle genişletin. Aynı ortalama BER altında paket hata olasılığı ve ardışık kayıpları karşılaştırın.
+\end{enumerate}
+\chapterbibliography
