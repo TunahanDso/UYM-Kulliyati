@@ -272,3 +272,15 @@ figures:
     chapter: 25
     source: chapters/ch25/04-laboratuvar.tex
     status: draft
+  - id: fig:ch26-activation
+    chapter: 26
+    source: chapters/ch26/01-konfigurasyon.tex
+    status: draft
+  - id: fig:ch26-select
+    chapter: 26
+    source: chapters/ch26/02-kayit.tex
+    status: draft
+  - id: fig:ch26-wear
+    chapter: 26
+    source: chapters/ch26/03-yasam.tex
+    status: draft

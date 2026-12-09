@@ -104,7 +104,7 @@ chapters:
   - number: 26
     title: "Konfigürasyon, Kalıcı Bellek ve Sürümleme"
     part: 5
-    status: planned
+    status: draft
   - number: 27
     title: "Debug, Trace ve Ölçüm Mühendisliği"
     part: 6

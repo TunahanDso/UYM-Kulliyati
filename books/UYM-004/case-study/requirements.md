@@ -56,3 +56,5 @@ Ch23: EMB-001/003/007/008 için [ADR-005](adr-005-power-authority.md), 96016 dur
 Ch24: EMB-001/005/007 için [ADR-006](adr-006-ab-update.md), 128 bit değişimi/48 boot kararı/dil ve 90 kesinti modeli [host deneyleri](../validation/ch24.md). Gerçek flash, güven zinciri ve inhibit kabulü açık.
 
 Ch25: EMB-001/002/003/007 için [ADR-007](adr-007-trust-chain.md), 4200 politika durumu/dil ve HMAC RFC4231/448 bit değişimi [host deneyleri](../validation/ch25.md). Donanımsal güven kökü, korunan atomik sayaç, provisioning ve fiziksel kabul açık.
+
+Ch26: EMB-001/005/007/008 için [ADR-008](adr-008-config-lifecycle.md), 1200 semantik durum/dil, 99 prefix ve ideal aşınma [host deneyleri](../validation/ch26.md). Gerçek bellek, GC, transaction ve fiziksel kalibrasyon kabulü açık.
