@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=7.4cm,axis equal image,xmin=-85,xmax=50,ymin=-48,ymax=48,xlabel={$i_d$ (A)},ylabel={$i_q$ (A)},grid=major,legend pos=north east,domain=0:360,samples=181]
+\addplot[UYMGray,thick] ({45*cos(x)},{45*sin(x)});\addlegendentry{45 A}
+\addplot[UYMBlue,thick] ({-37.5+27.71281292/(400*.0012)*cos(x)},{27.71281292/(400*.002)*sin(x)});\addlegendentry{100 rad/s}
+\addplot[UYMGreen,dashed,thick] ({-37.5+27.71281292/(800*.0012)*cos(x)},{27.71281292/(800*.002)*sin(x)});\addlegendentry{200 rad/s}
+\addplot[UYMRed,dotted,thick] ({-37.5+27.71281292/(1600*.0012)*cos(x)},{27.71281292/(1600*.002)*sin(x)});\addlegendentry{400 rad/s}
+\addplot[only marks,mark=*,UYMGray,forget plot] coordinates {(-37.5,0)};
+\end{axis}
+\end{tikzpicture}
