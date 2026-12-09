@@ -1,4 +1,6 @@
 name: Scholar autonomous publication
+# Candidate CI 48305499520 passed build and independent verification for every discovered book.
+# Editorial progress is reconciled separately; activation retains its own integrity gate.
 on:
   push:
     branches: [main]
