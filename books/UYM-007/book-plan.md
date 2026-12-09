@@ -1,6 +1,6 @@
 # UYM-007 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.3.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
+Geliştirme baskısı 0.4.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -11,8 +11,8 @@ Geliştirme baskısı 0.3.0. Hedef: ölçüm fiziğini, kestirimi ve makine gör
 | I | 5 | Kalibrasyon, deney tasarımı ve tanımlanabilirlik | İlk taslak |
 | II. Fiziksel algılayıcılar | 6 | Enkoderler, takometreler ve konum ölçümü | İlk taslak |
 | II | 7 | MEMS ivmeölçer, jiroskop ve IMU hata fiziği | İlk taslak |
-| II | 8 | Manyetometre, barometre ve çevresel ölçümler | Planlandı |
-| II | 9 | GNSS gözlemleri, RTK, multipath ve bütünlük | Planlandı |
+| II | 8 | Manyetometre, barometre ve çevresel ölçümler | İlk taslak |
+| II | 9 | GNSS gözlemleri, RTK, multipath ve bütünlük | İlk taslak |
 | II | 10 | Ultrason, ToF, LiDAR ve tarama geometrisi | Planlandı |
 | II | 11 | FMCW radar, menzil-Doppler ve açısal kestirim | Planlandı |
 | II | 12 | Sonar, sualtı algılama ve akustik yayılım | Planlandı |

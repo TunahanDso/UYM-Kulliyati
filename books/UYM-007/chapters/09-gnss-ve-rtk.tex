@@ -1,0 +1,143 @@
+\chapter{GNSS gözlemleri, taşıyıcı faz, RTK ve bütünlük}
+\label{ch:007-gnss}
+\begin{chaptergoalbox}
+Okuyucu uydu konumlandırmasının zaman ölçümüne dayalı fiziksel temelini açıklayabilmeli; pseudorange ve taşıyıcı faz ölçüm denklemlerini kurabilmeli; üç boyutlu konum ve saat ofsetini en küçük karelerle kestirebilmeli; uydu geometrisinin DOP ve kovaryansa etkisini yorumlayabilmeli; RTK belirsizliklerini ve bütünlük sınırlarını değerlendirebilmelidir.
+\end{chaptergoalbox}
+
+\section{Uydu konumlandırması bir zaman ölçümü problemidir}
+Global navigation satellite system (GNSS), GPS, Galileo, GLONASS ve BeiDou gibi uydu navigasyon sistemlerini kapsayan terimdir. Bir alıcı, uydulardan yayılan kodlanmış radyo işaretlerini izler. Sinyal yayılım süresi ışık hızıyla çarpıldığında mesafe boyutunda gözlem elde edilir. Alıcının saati uydu sistem zamanına tam eşit olmadığı için bu gözlem geometrik menzile ek olarak saat hatası taşır. Konum kestirimi yalnız uydu sayısına değil, gözlem geometrisine, sinyal kalitesine ve model düzeltmelerine bağlıdır \cite{esa_observables}.
+
+\section{Koordinatlar ve yükseklik referansı}
+GNSS çözümü çoğunlukla Dünya merkezli Dünya ile dönen ECEF koordinatlarıyla temsil edilebilir. WGS84 elipsoidi için yarı büyük eksen $a=6378137$ m, basıklık $f=1/298,257223563$, $e^2=f(2-f)$ olsun. Jeodezik enlem $\varphi$, boylam $\lambda$ radyan, elipsoidal yükseklik $h$ metre için
+\[
+N(\varphi)=\frac{a}{\sqrt{1-e^2\sin^2\varphi}},
+\]
+\[
+\begin{bmatrix}x\\y\\z\end{bmatrix}=
+\begin{bmatrix}
+(N+h)\cos\varphi\cos\lambda\\
+(N+h)\cos\varphi\sin\lambda\\
+(N(1-e^2)+h)\sin\varphi
+\end{bmatrix}.
+\]
+Yerel ENU çerçevesine geçişte referans noktası $r_0$ çıkarılır; referans enlem ve boylamıyla
+\[
+R_{\rm ENU}=\begin{bmatrix}
+-\sin\lambda&\cos\lambda&0\\
+-\sin\varphi\cos\lambda&-\sin\varphi\sin\lambda&\cos\varphi\\
+\cos\varphi\cos\lambda&\cos\varphi\sin\lambda&\sin\varphi
+\end{bmatrix}.
+\]
+$[E,N,U]^\trans=R_{\rm ENU}(r-r_0)$ olur. Jeodezik enlem ile Dünya merkezinden görülen jeosentrik enlem aynı değildir. Elipsoidal yükseklik $h$, yaklaşık ortometrik yükseklik $H_o$ ve geoit ondülasyonu $N_g$ arasında $h=H_o+N_g$ ilişkisi kullanılır. Harita, barometre ve GNSS yüksekliklerinin datum bilgisi eşleşmeden doğrudan füzyonu yanlış sonuç verebilir.
+
+\section{Kod korelasyonu, Doppler ve takip döngüleri}
+Alıcı yerel kod kopyasını gelen işaretle korele ederek kod gecikmesini, taşıyıcı döngüsüyle faz ve frekans farkını kestirir. Code acquisition, delay lock loop ve phase/frequency lock loop farklı görevler üstlenir. Kod korelasyon zirvesi çok yollu yayılım nedeniyle asimetrikleşebilir; taşıyıcı kilidi kaybı cycle slip oluşturabilir. Alıcıdan gelen konum mesajı bu ham gözlemlerin işlenmiş sonucudur. Ham gözlemlerle füzyon, alıcının nihai konumunu kullanmaktan farklı bir model ve hata bütçesi gerektirir \cite{esa_baseband}.
+
+\section{Pseudorange gözlem denklemi}
+Uydu $i$ için geometrik menzil $\rho_i=\|r-s_i\|$ metre; $r$ alıcı, $s_i$ uydu konumu (ECEF metre) olsun. Uygun gönderim/alım zamanı ve Dünya dönüşü düzeltmeleriyle temel kod gözlemi
+\begin{equation}
+P_i=\rho_i+c(\delta t_r-\delta t_{s,i})+I_i+T_i+d_i+M_i+\epsilon_i
+\label{eq:007-gnss-code}
+\end{equation}
+olarak yazılabilir. $c=299792458$ m/s, saat hataları saniye, iyonosfer $I_i$, troposfer $T_i$, donanım gecikmesi $d_i$, multipath $M_i$ ve ölçüm hatası $\epsilon_i$ metre cinsindendir. Uydu konumu gönderim anına, alıcı konumu alım anına aittir; Dünya dönüşünden kaynaklanan çerçeve farkı düzeltilmelidir. Uydu saat ve yörünge parametrelerinin geçerliliği kontrol edilmelidir.
+
+100 ns saat hatası $c(10^{-7})=29,9792458$ m eşdeğer menzil hatası üretir. Bu nedenle saat ofseti konumla birlikte çözülür; alıcı saati yalnız küçük bir ikincil hata değildir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\fill[UYMLightBlue] (0,0) circle(1.1);
+\draw[UYMBlue] (0,0) circle(1.1);
+\fill[UYMRed] (.4,.5) circle(2pt) node[below right]{Alıcı};
+\foreach \x/\y/\i in {-4/2/1,-2/4/2,2/4/3,4/2/4}{
+\draw[fill=white,UYMBlue] (\x,\y) rectangle ++(.65,.35);
+\node[above] at (\x+.3,\y+.35){Uydu \i};
+\draw[dashed,UYMGreen] (\x+.3,\y)--(.4,.5);}
+\node[below] at (0,-1.2){Dünya};
+\end{tikzpicture}
+\caption{Dört uydu gözlemiyle konum ve ortak alıcı saatinin çözümü; ölçekli değildir.}
+\end{figure}
+
+\section{Konum ve saat kestiriminin türetilmesi}
+Düzeltilmiş kod gözlemlerini $z_i=\rho_i+b+\epsilon_i$ şeklinde yazalım; $b=c\delta t_r$ metre cinsinden ortak saat durumudur. $x=[r_x,r_y,r_z,b]^\trans$ ve ölçüm fonksiyonu $h_i(x)=\|r-s_i\|+b$ olsun. Yaklaşık $x_0$ etrafında
+\[
+z-h(x_0)\simeq G\delta x+\epsilon,\qquad
+G_{i,:}=\left[\frac{(r_0-s_i)^\trans}{\|r_0-s_i\|},1\right].
+\]
+Bu dört sütunlu matris, birim görüş hattı türevi ve ortak saat etkisini içerir. Bağımsız/eşit olmayan varyans veya korelasyon için $W=R^{-1}$ seçilir. Ağırlıklı en küçük kareler adımı
+\[
+\delta x=(G^\trans WG)^{-1}G^\trans W(z-h(x_0)).
+\]
+Sonra $x_0$ güncellenir ve artıklar ile adım büyüklüğü denetlenir. Uygulamada QR/SVD, rütbe ve koşul kontrolleri kullanılır; açık ters oluşturulması zorunlu değildir. En az dört bağımsız gözlem ve tam sütun rütbesi gerekir. Birden çok takımyıldızda sistemler arası saat farkları ek bilinmeyenler oluşturabilir; dört uydu her model için yeterli değildir.
+
+\section{Geometri ve DOP}
+Eşit varyanslı bağımsız gözlemler için yerel kovaryans $P_x\simeq\sigma_\rho^2(G^\trans G)^{-1}$ olur. $Q=(G^\trans G)^{-1}$ boyutsuz geometrik matristir. Konum bloğu ECEF'ten ENU'ya dönüştürüldüğünde $Q_{\rm ENU}$ elde edilir:
+\[
+\mathrm{HDOP}=\sqrt{Q_{EE}+Q_{NN}},\quad
+\mathrm{VDOP}=\sqrt{Q_{UU}},\quad
+\mathrm{PDOP}=\sqrt{\operatorname{tr}Q_{rr}}.
+\]
+$\mathrm{TDOP}=\sqrt{Q_{bb}}$ ve $\mathrm{GDOP}=\sqrt{\mathrm{PDOP}^2+\mathrm{TDOP}^2}$ tanımlanır. Saat durumu metre cinsinden olduğu için bu tanımlar tutarlıdır. Ağırlıklı ve korelasyonlu durumda standart DOP tek başına doğru kovaryansı temsil etmez. Uyduların benzer doğrultuda olması zayıf geometrik bilgi üretir; daha çok uydu mutlaka daha iyi geometri demek değildir.
+
+\begin{workedexamplebox}{Sentetik altı uydu çözümü}
+Alıcı ECEF konumu $(6378137,100,-50)$ m, saat durumu 75 m olsun. Yaklaşık 22000 km uzaklıktaki altı sentetik uydu için başlangıç konumu gerçek değerden $(500,-400,300)$ m farklı seçilsin. Eşlik eden laboratuvar ideal kod ölçümleriyle üç iterasyonda konum ve saat durumunu geri kazanır. PDOP yaklaşık 2,33449 ve GDOP 2,69810 bulunur. 2 m bağımsız kod standart sapması kabul edilseydi doğrusal modelde üç boyutlu konum RMS değeri yaklaşık 4,67 m olurdu. Bu hata hesabı gerçek saha performansı veya bütünlük garantisi değildir; sentetik veri atmosfer ve multipath içermez.
+\end{workedexamplebox}
+
+\section{Taşıyıcı faz ve tamsayı belirsizliği}
+Faz gözlemini metreye çevirerek
+\[
+L_i=\rho_i+c(\delta t_r-\delta t_{s,i})-I_i+T_i+\lambda_i N_i+d_{L,i}+M_{L,i}+\epsilon_{L,i}
+\]
+yazalım. $\lambda_i=c/f_i$ metre, $N_i$ tamsayı çevrim belirsizliği (uygun faz ve donanım bias modeli altında) olsun. İyonosferin birinci mertebe faz etkisi kodunkinin ters işaretindedir. GPS L1 için $f=1575,42$ MHz ve $\lambda\simeq0,19029367$ m'dir. Faz ölçümü küçük çevrim kesirlerine duyarlı olabilir; bilinmeyen tamsayıyı çözmeden mutlak menzil kesinliği elde edilmez. Kilit kaybı, faz sıçraması ve donanım biasları açıkça modellenir.
+
+\section{Diferansiyel gözlemler ve RTK}
+Yakın iki alıcı A ve B aynı uyduyu eşzamanlı gözlediğinde tek fark $\Delta L^i=L_B^i-L_A^i$ uydu saatini ideal ortak modelde iptal eder. İki uydu i ve j arasındaki çift fark
+\[
+\nabla\Delta L^{ij}=(L_B^i-L_A^i)-(L_B^j-L_A^j)
+\]
+ortak alıcı saat farkını da iptal eder. Aynı frekansta
+\[
+\nabla\Delta L^{ij}=\nabla\Delta\rho^{ij}
++\lambda\nabla\Delta N^{ij}+\eta^{ij}
+\]
+olur; $\eta$ kalan atmosfer, multipath, donanım ve gürültü etkilerini içerir. Yakın baz varsayımı atmosfer hatalarının kısmi iptalini destekler, ancak uzun baz, farklı uydu yükseklikleri ve yerel yansıma ortaklık varsayımını bozar.
+
+Bağımsız ve eşit varyanslı ham faz gözlemlerinde tek farkın varyansı $2\sigma_L^2$, çift farkın varyansı $4\sigma_L^2$ olur. Aynı referans uydu j kullanılarak oluşturulan iki farklı çift farkın kovaryansı $2\sigma_L^2$ olur; bunları bağımsız saymak yanlış güven oluşturur.
+
+RTK, float çözümde reel değerli faz belirsizliklerini ve baz vektörünü kestirir; integer ambiguity resolution aşamasında aday tamsayılar aranır. Basitleştirilmiş aday maliyeti $(n-\widehat n)^\trans Q_n^{-1}(n-\widehat n)$ biçimindedir. Adaylar arasındaki fark ve kabul testi, doğru sabitlemenin garantisi değildir. Yanlış fixed çözüm küçük bildirilen kovaryansla büyük hata üretebilir. Çözüm durumu, düzeltme yaşı, baz kimliği, uydu kilit bilgileri ve artıklar birlikte taşınmalıdır \cite{esa_augmentation}.
+
+\section{Doppler, hız ve çift anten}
+Menzil türevi
+\[
+\dot\rho_i=u_i^\trans(v_r-v_{s,i}),\qquad u_i=(r-s_i)/\rho_i
+\]
+olur. Kullanılan alıcı işaret konvansiyonuna bağlı olarak Doppler Hz cinsinden yaklaşık $f_D=-\dot L/\lambda$ ilişkisindedir. Saat frekans hatası, uydu hareketi ve atmosfer değişimi modelde yer alır. Konum farkından hız üretmek ile ham Doppler çözümü aynı hata dinamiğine sahip değildir. İki antenli GNSS sisteminde baz doğrultusu yönelim bilgisi verir; baz uzunluğu, faz belirsizliği ve çerçeve kalibrasyonu önemlidir. Tek antenli konum veya hareket doğrultusu, hareketsizken gövde yaw açısını genel durumda vermez.
+
+\section{Multipath, sinyal engellenmesi ve bütünlük}
+Yansıyan sinyal doğrudan sinyalle birleştiğinde kod ve faz gözlemleri bozulabilir. NLOS durumda doğrudan yol tamamen yok olabilir; alıcı yüksek sinyal seviyesi bildirse bile geometrik menzil varsayımı ihlal edilebilir. Yükseklik maskesi, sinyal kalite ölçüleri ve robust artıklar yardımcıdır; tüm bozulmaları tespit edemez. Ortak atmosfer veya alıcı etkileri bağımsız hata varsayımını bozar.
+
+Bütünlük, çözüm hatasının görev için tanımlanan sınırı aştığı durumda zamanında uyarı verme yeteneğiyle ilgilidir. Hassasiyet, doğruluk, kullanılabilirlik, süreklilik ve bütünlük ayrı kavramlardır. Doğrusal, doğru kovaryanslı, Gauss varsayımlı ve tam rütbeli modelde ağırlıklı artık istatistiği $T_r=r^\trans R^{-1}r$, yaklaşık $m-n$ serbestlik dereceli ki-kare dağılımıyla karşılaştırılabilir. $m$ gözlem, $n$ durum sayısıdır. Tam dört gözlem/dört durum çözümünde artık tabanlı fazlalık yoktur; belirli arızalar durum kestirimine tamamen emilebilir. Fazlalık olsa bile geometri ve hata yönü tespit edilebilirliği belirler. Koruma seviyesi hesabı, arıza hipotezleri, risk tahsisi ve doğrulanmış hata modelleri gerektirir; DOP veya nominal kovaryansı tek başına koruma seviyesi saymak doğru değildir.
+
+\section{Gömülü entegrasyon ve doğrulama}
+GNSS mesajında ölçüm zamanı, kullanılan zaman sistemi, referans elipsoid/datum, konum ve hız birimleri, kovaryans çerçevesi, çözüm tipi, uydu sayısı, düzeltme yaşı ve geçerlilik bilgileri saklanmalıdır. Alıcı anteninin gövdeye göre lever arm vektörü Bölüm \ref{ch:007-frames} ile uyumlu dönüştürülmelidir. Geç ulaşan GNSS verisi kendi ölçüm zamanında değerlendirilmelidir. GNSS-INS sıkı ve gevşek bağlı mimariler kitabın füzyon kısmında ayrıntılandırılacaktır.
+
+\begin{warningbox}{Fixed çözümü kusursuz konum saymak}
+RTK fixed bayrağı algoritmanın belirsizlik kararını temsil eder; doğruluk veya bütünlük garantisi değildir. Düzeltme kaybı, yanlış tamsayı, multipath ve referans hataları karşısında görev bazlı geçerlilik ve kontrollü bozulma tasarlanmalıdır.
+\end{warningbox}
+
+\section{Özet ve kontrol listesi}
+\begin{itemize}
+\item ECEF, ENU, datum ve yükseklik referansı belgelenmiş mi?
+\item Gönderim/alım zamanı, uydu saat ve Dünya dönüşü düzeltmeleri ele alındı mı?
+\item Geometri rütbesi, artık ve kovaryans birlikte değerlendiriliyor mu?
+\item Faz belirsizliği, cycle slip ve düzeltme yaşı izleniyor mu?
+\item Çift fark kovaryansı ve ortak hata kaynakları hesaba katıldı mı?
+\item Bütünlük gereksinimi nominal doğruluktan ayrı test ediliyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item 1 mikrosaniye saat hatasının eşdeğer menzil hatasını hesaplayın.
+\item Dört uydunun aynı görüş hattında bulunduğu durumda G matrisinin rütbesini tartışın.
+\item Ortak referans uydulu üç çift fark için kovaryans matrisini yazın.
+\item Laboratuvar: sentetik altı uydu geometrisini kullanarak konum ve saat çözümünü gerçekleştirin. Bir uyduya 20 m hata ekleyip artık ve konum hatasını gözlemleyin. Geometriyi bozarak PDOP değişimini inceleyin; DOP ve gerçek hata arasındaki farkı raporlayın.
+\end{enumerate}

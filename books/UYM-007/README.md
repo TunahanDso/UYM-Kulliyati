@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.3.0; 7/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.4.0; 9/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)
@@ -10,6 +10,8 @@
 - [Bölüm 5](chapters/05-kalibrasyon-ve-tanimlanabilirlik.tex)
 - [Bölüm 6](chapters/06-enkoderler-ve-konum.tex)
 - [Bölüm 7](chapters/07-mems-ve-imu.tex)
+- [Bölüm 8](chapters/08-manyetometre-ve-barometre.tex)
+- [Bölüm 9](chapters/09-gnss-ve-rtk.tex)
 - [Kısım I doğrulama kaydı](validation/part-01.md)
 - [Doğrulama kaydı](validation/foundations.md)
 
@@ -19,3 +21,5 @@ Sayısal örnek denetimi: `python3 books/UYM-007/simulations/measurement_lab.py`
 Yeni laboratuvar: `python3 books/UYM-007/simulations/timing_geometry_calibration.py`.
 
 Enkoder/IMU laboratuvarı: `python3 books/UYM-007/simulations/sensor_lab.py`. [Doğrulama kaydı](validation/part-02.md).
+
+Çevresel sensör/GNSS laboratuvarı: `python3 books/UYM-007/simulations/environment_gnss_lab.py` (NumPy). [Doğrulama kaydı](validation/part-02-environment-gnss.md).
