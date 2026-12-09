@@ -348,3 +348,22 @@ AW örnek tabanlı iki eksen 0,15 A bandına son kalıcı giriş: yaklaşık 32,
 | Maksimum ortak örnek inceltme farkı (kendi birimleri) | 8,028244735669432e-12 | 1,0169642905566434e-11 | 5,514396717032355e-10 |
 
 İki kütleli açık bitki analitik antirezonans 63,245553203367585 rad/s (10,065842420897408 Hz), rezonans 103,27955589886444 rad/s (16,437451841639994 Hz); aktarımın sıfır ve kutup denetimi geçti. PASS: tracking, limits, feedforward, refinement, two-mass frequencies. Son konum ve hız kabulü kayıt sonuna ait; hızlı stres profili zamansal takipte başarısızdır. Gerçek akım referans sınırını hafif aşabilir. Rijit yük, ideal açı/ölçüm ve örnekte sabit dq gerilimi; esnek kapalı çevrim/notch deneyi, gerçek PWM, hesaplama gecikmesi, gözlemci dinamiği, DC bara ve donanım koruması dahil değil. Tam PDF derlemesi ve bağımsız akademik inceleme yapılmadı.
+
+## Bölüm 22 — MTPA, alan zayıflatma ve MTPV kapasite zarfı
+
+2026-12-09. ch22-envelope.py yerel Python 3 ortamında çalıştırıldı; aynı hesap kaynak kodu çalışma dalına eklendi. Sentetik IPMSM p=4, Ld=1,2 mH, Lq=2 mH, psi=0,045 Wb-sarım; 45 A tepe akım sınırı, 48/sqrt(3) V kararlı gerilim sınırı. Rs=0 ve 0,3 ohm, 0–1600 rad/s mekanik hız, 20 rad/s adım. 162 koşul, 9000 ve 18000 aralıkla iç içe iki d ızgarası; 4374324 d aday değerlendirmesi. q üst sınırı analitik gerilim ve akım eşitsizlikleriyle hesaplandı. Seçilmiş 12 koşulda 5000 bağımsız alan-uniform polar aday (toplam 60000, tohum 22); uygulanabilir rastgele aday ince ızgarayı 0,001 Nm'den fazla aşmadı. Bu rastgele sınama küresel optimum sertifikası değildir.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Karakteristik akım (A) | 37,5 |
+| Analitik MTPA id (A) | -20,72620371614901 |
+| Analitik MTPA iq (A) | 39,942765045959085 |
+| Analitik MTPA momenti (Nm) | 14,758283611987308 |
+| Dirençsiz temel mekanik hız (rad/s) | 84,09811859072776 |
+| 100 rad/s moment, Rs=0 / 0,3 (Nm) | 14,05175347 / 8,90141505 |
+| 400 rad/s moment, Rs=0 / 0,3 (Nm) | 3,94201999 / 2,30921248 |
+| 1600 rad/s moment, Rs=0 / 0,3 (Nm) | 0,97499885 / 0,57867874 |
+| En büyük moment ızgara inceltme farkı (Nm) | 0,000771518387006509 |
+| CSV satırı | 162 |
+
+Gerilim ve akım toleransı 1e-9; inceltme farkı eşiği 0,003 Nm. Dirençsiz MTPA ve uygulanabilir MTPV analitik karşılaştırmaları geçti. 0,02 A/V etkin kısıt yakınlığı eşiğinde Rs=0 için I/IV/V örnekleri 5/8/68, Rs=0,3 için 3/1/77. PASS: current/voltage feasibility, nested grid, polar challenge, analytic MTPA/MTPV. Maksimum moment hesabı kararlı pozitif motor bölgesi; termal ve mekanik kısıt, demanyetizasyon, doyum, negatif moment, gerçek evirici, kapalı çevrim alan zayıflatma deneyi ve donanım ölçümü yok. 45 A ve yüksek hız değerleri ürün ayarı değildir. Tam PDF derlemesi ve bağımsız akademik inceleme bekliyor.
