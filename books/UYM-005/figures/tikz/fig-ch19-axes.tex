@@ -1,0 +1,16 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\foreach \a/\n in {0/A,120/B,240/C}{
+\draw[->,UYMGray,thick] (0,0)--(\a:2.65) ;
+\node at (\a:2.95) {\n};
+}
+\draw[->,UYMBlue,thick] (0,0)--(3.5,0) node[right] {$\alpha$};
+\draw[->,UYMBlue,thick] (0,0)--(0,3.1) node[above] {$\beta$};
+\draw[->,UYMRed,very thick] (0,0)--(35:2.4) node[right] {$d$};
+\draw[->,UYMRed,very thick] (0,0)--(125:2.4) node[above] {$q$};
+\draw[->,UYMRed] (.85,0) arc(0:35:.85);
+\node at (18:1.16) {$\theta$};
+\draw[->,UYMGreen,very thick] (0,0)--(68:2.3) node[above right] {$\vect x$};
+\draw[UYMGreen,dashed] (68:2.3)--({2.3*cos(33)*cos(35)},{2.3*cos(33)*sin(35)});
+\node[align=left,anchor=west] at (4.3,1.5) {Duran eksen: $\alpha,\beta$\\Dönen eksen: $d,q$\\Faz eksenleri: A, B, C};
+\node[align=left,anchor=west] at (4.3,-.2) {$\underline x_{dq}=\underline x_{\alpha\beta}e^{-j\theta}$\\$x_d=X\cos(\varphi-\theta)$\\$x_q=X\sin(\varphi-\theta)$};
+\end{tikzpicture}
