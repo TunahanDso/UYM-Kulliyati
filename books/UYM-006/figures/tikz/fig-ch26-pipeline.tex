@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=42mm,minimum height=10mm}]
+\node[n](a)at(0,0){Görev kontrolü\\$F_d$};
+\node[n](b)at(0,-1.5){Kısıtlı dağıtım\\$B,f_{\min},f_{\max}$};
+\node[n](c)at(0,-3){İtici ve sürücü\\komutları};
+\node[n](d)at(0,-4.5){Araç dinamiği};
+\node[n](s)at(4.1,-2.8){Gerçekleşen wrench\\ve durum};
+\foreach \u/\v in {a/b,b/c,c/d}{\draw[->,thick](\u)--(\v);}
+\draw[->,UYMAmber](d.east)-|(s.south);
+\draw[->,UYMAmber](s.north)|-(a.east);
+\end{tikzpicture}

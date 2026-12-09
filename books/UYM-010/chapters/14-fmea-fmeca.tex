@@ -1,0 +1,132 @@
+\chapter{Hata türleri, etkileri ve kritiklik analizi (FMEA ve FMECA)}
+\label{ch:fmea}
+\begin{chaptergoalbox}
+Okuyucu işlev, arıza kipi, neden ve yerel/üst seviye etkileri ayırabilecek; işlevsel ve parça seviyeli FMEA oluşturabilecek; RPN'nin sıralı ölçek sınırlamalarını matematiksel olarak gösterebilecek; arıza modu oranlarıyla nicel kritiklik ve ilk başarısızlık olasılığını türetebilecek; gizli arızaları, sistematik kusurları ve bağımlılıkları ayrı ele alabilecek; PHA/HAZOP kayıtlarıyla FMEA arasında izlenebilir bağlantı kurabilecektir.
+\end{chaptergoalbox}
+\section{Aşağıdan yukarıya analiz}
+Bölüm 13'te HAZOP tasarım niyetinden sapmayı araştırıyordu. FMEA (Failure Modes and Effects Analysis) işlevin hangi biçimde kaybedilebileceğini ve bunun etkilerini inceler. FMECA aynı incelemeye kritiklik değerlendirmesi ekler. IEC 60812:2018 kamuya açık kapsamı planlama, yürütme, dokümantasyon ve sürdürmeyi içerir \cite{iec60812-public}. NASA GSFC-HDBK-8004 ise geliştirme süreciyle eşzamanlı yaşayan değerlendirme yaklaşımını benimser \cite{nasa-fmeca-8004}. Bu bölüm özgün eğitim örneğidir; tam normatif metin üzerinden uygunluk beyanı değildir.
+
+İşlevsel FMEA henüz donanım seçilmemişken işlev kaybına, yanlış çıktıya, zamanlama ve kip sapmasına odaklanabilir. Parça düzeyli FMEA devre elemanları, bağlantılar, mekanik parçalar ve arayüzlerdeki fiziksel başarısızlık biçimlerini inceler. Süreç FMEA ise üretim, montaj ve bakım işlemlerini konu alabilir. Analiz seviyesinin seçimi hangi nedenlerin ve etkilerin kayıt altına alınacağını belirler.
+
+\begin{definitionbox}{Arıza kipi ve etki}
+Arıza kipi (failure mode), belirli işlevin ne şekilde yerine getirilemediğidir. Neden, bu kipin oluşmasına katkıda bulunan mekanizmadır. Etki, kipin yerel öğe, bir sonraki hiyerarşik seviye ve nihai sistem üzerindeki sonucudur. Aynı fiziksel neden farklı kipler oluşturabilir; aynı kip farklı çalışma bağlamlarında farklı sonuçlar doğurabilir.
+\end{definitionbox}
+\input{figures/tikz/fig-ch14-chain}
+
+\section{Analiz sınırı ve işlev sözleşmesi}
+Referans sistem Bölüm 2 ve 13'ün yatay taşıma eksenidir. İşlevler, hareket ölçümü, koruyucu frenleme, haberleşme, erişim algılama ve izin yönetimi olarak ayrılır. Bir sensörün veri üretmesi doğru ölçüm anlamına gelmez. Sözleşmede değer aralığı, doğruluk, veri yaşı, birim, kaynak kimliği ve geçerlilik ayrı yazılmalıdır. Bir fren işlevinde komutun alındığına ilişkin onay, fiziksel yavaşlamanın gerçekleştiği kanıtı değildir.
+
+Her satır bir konfigürasyona, işletim kipine ve başarısızlık ölçütüne bağlıdır. Üretimde gereksiz frenleme görev kaybı olabilir; bakımda beklenmedik hareket farklı bir tehlike yaratır. Arıza etkisinin şiddeti kipten bağımsız sabit sayı olarak ele alınmamalıdır. Bu öğretim dosyasında şiddet puanları seçilmiş sonuç için önceliklendirme örneğidir.
+
+\section{Yerel etki ve sistem etkisinin ayrımı}
+Bir hız sensörünün donmuş çıkışı yerel etkidir. Kontrolcünün eski hızı doğru kabul etmesi sonraki seviyedeki etkidir. Koruma talebinden sonra yeterli ayrımın sağlanamaması sistem sonucudur. Arızanın tespit edilmesi, zamanında güvenli tepki üretilmesi ve tepkinin fiziksel olarak yeterli olması üç ayrı iddiadır.
+
+Bir işlevsel bağımlılık çizgesinde öğe \(i\)'den \(j\)'ye etkiyi yönlü kenarla gösterelim. İkili komşuluk matrisi \(A\) için \((A^k)_{ij}>0\), aritmetik çarpımda \(k\) kenarlı en az bir yürüyüş olduğunu gösterir. Erişilebilirlik, olası yayılım yollarını taramak için yararlıdır; her kenarın her bağlamda etkin olduğu ya da yolun nedensel olarak kesin gerçekleştiği anlamına gelmez. Geri besleme döngülerinde fiziksel zaman ve durum geçişleri ayrıca çözülmelidir.
+
+\section{Örnek FMEA çalışma sayfası}
+\begin{longtable}{p{13mm}p{21mm}p{36mm}p{38mm}p{23mm}}
+\caption{Seçilmiş on arıza kipi; tam kayıt JSON dosyasındadır.}\\
+\toprule ID&Öğe&Arıza kipi&Nihai etki&HAZOP\\\midrule\endfirsthead
+\toprule ID&Öğe&Arıza kipi&Nihai etki&HAZOP\\\midrule\endhead
+FM01&Sensör&Ölçüm kaybı&Geçersiz hareket&D03\\
+FM02&Sensör&Makul yanlış ölçüm&Geçersiz hareket&D10\\
+FM03&Fren&Az frenleme&Ayrım ihlali&D06\\
+FM04&Fren&Fren başlamıyor&Duruş kaybı&D05\\
+FM05&Fren&İstenmeyen fren&Görev kesintisi&Açık\\
+FM06&Ağ&Paket kaybı&Geçersiz hareket&D03\\
+FM07&Ağ&Paket gecikmesi&Eski bilgiyle hareket&D04\\
+FM08&Erişim&Kapalı gösteren donmuş giriş&İnsan maruziyeti&D08\\
+FM09&Erişim&Yanlış açık gösterimi&Görev kesintisi&Açık\\
+FM10&İzin mantığı&Eski iznin korunması&Beklenmedik hareket&D07\\
+\bottomrule
+\end{longtable}
+Bu liste kapsamlı ürün FMEA'sı değildir. FM05 ve FM09 seçilmiş tehlikeli son etki için sıfır ağırlık alır; başka tehlikeleri bulunmadığı iddia edilmez. FM08, D08/A08 açık gereksinimine bağlanır. Bölüm 13'teki tahsis eksikliği bu tabloda kendiliğinden kapanmaz. FM10 sistematik mantık kusuru hipotezidir, rastgele donanım oranıyla modellenmez.
+
+\section{RPN: öncelik göstergesi ve matematiksel sınırları}
+Geleneksel örnek puanlama \(S\) şiddet, \(O\) oluşma, \(D\) algılanamama zorluğu için
+\[
+\operatorname{RPN}=SOD
+\]
+kullanır. Burada her puan 1--10 sıralı kategoridir ve yüksek \(D\) daha zor algılama anlamına gelir. Gerçek proje ölçeklerinin tanımı, kanıtı ve karar kuralları ayrıca belirlenir.
+\begin{workedexamplebox}{Eşit RPN, farklı sonuç}
+\(S,O,D=(10,2,8)\) ve \((4,5,8)\) için RPN 160'tır. Birinci örnekte şiddet daha yüksektir. Eşit RPN eşit risk veya eşit müdahale önceliği kanıtı değildir. Ayrıca \(A=(10,2,2)\), \(B=(5,4,3)\) için 40 ve 60 bulunur. Şiddet kategorilerini sıralamayı koruyan \(S'=S^2\) kodlamasına geçirirsek 400 ve 300 elde edilir; öncelik tersine döner. Sıralı kategorilerin çarpımı ölçek dönüşümüne karşı değişmez değildir.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch14-rpn}
+Bir güvenlik gereksinimi, düşük RPN nedeniyle göz ardı edilemez. Şiddet öncelikli kurallar, kritiklik matrisi, fiziksel risk değerlendirmesi ve açık aksiyonlar RPN ile birlikte veya onun yerine kullanılabilir. Evrensel bir RPN kabul eşiği yoktur. Bu bölümde puanlar kalibre edilmiş oluşma veya algılama olasılıklarına dönüştürülmez.
+
+\section{Nicel FMECA: arıza kipi ve sonuç oranı}
+Bileşen \(i\)'nin sabit toplam ilk arıza hızı \(\lambda_i\), belirli arıza kipinin payı \(\alpha_{ij}\) olsun. Ayrık ve tüm ilk arıza kiplerini kapsayan sınıflamada \(\sum_j\alpha_{ij}=1\). Kip hızı \(\lambda_{ij}=\lambda_i\alpha_{ij}\). Seçilmiş nihai etkinin kip oluştuğunda meydana gelme koşullu olasılığı \(\beta_{ij}\) olsun. Bu \(\beta\), Bölüm 12'deki ortak neden beta faktörü değildir.
+\[
+C_{ij}=\lambda_i\alpha_{ij}\beta_{ij}t.
+\]
+Bu klasik kritiklik çarpımı sabit maruziyetli olay sayısı modeliyle beklenen olay sayısı olarak yorumlanabilir. İlk arıza ile görevden çıkan onarımsız öğe için küçük \(\lambda_i t\) yaklaşımıdır. \(\beta\)'nın zaman ve bağlama bağlı olması durumunda sabit çarpım yeterli değildir.
+\begin{derivationbox}{İlk başarısızlık için kesin sonuç olasılığı}
+Bağımsız üstel rekabet eden kip saatleri, sabit kip oranları ve sabit koşullu sonuç ağırlığı altında
+\[
+P_{ij}(t)=\int_0^t e^{-\lambda_i u}\lambda_i\alpha_{ij}\beta_{ij}\dd u
+=\alpha_{ij}\beta_{ij}(1-e^{-\lambda_i t}).
+\]
+Her bileşenin ilk başarısızlık kipi tektir. Kiplerin ilk olay olasılıkları bu nedenle toplanabilir. Bu ifade olasılık esaslı kritiklik yaklaşımıyla uyumludur \cite{reliasoft-criticality}. Taylor açılımından \(1-e^{-x}=x-x^2/2+O(x^3)\) gelir; \(C_{ij}\geq P_{ij}\) ve fark yaklaşık \(\alpha_{ij}\beta_{ij}x^2/2\)'dir.
+\end{derivationbox}
+\begin{dimensionbox}{Kritiklik sayısının birimi}
+\(\lambda_i\) saat başına, \(t\) saat, \(\alpha,\beta\) boyutsuzdur. Kritiklik çarpımı boyutsuzdur fakat bu tek başına olasılık olduğunu göstermez. Örneğin büyük maruziyette beklenen olay sayısı birden büyük olabilir. Farklı şiddet sınıflarını tek toplamda birleştirmek, sınıfların kayıp anlamlarını gizleyebilir.
+\end{dimensionbox}
+
+\section{Sayısal örnek ve arıza oranı bütçesi}
+Tamamen sentetik oranlar: sensör \(2\times10^{-6}\), fren \(4\times10^{-6}\), ağ \(10^{-6}\), erişim algılayıcı \(1.5\times10^{-6}\,\mathrm{h^{-1}}\). Görev 1000 saattir. Kip payları her donanım öğesinde bire toplamlanır. FM10 için \(\lambda,\alpha,\beta\) tanımlanmamıştır; veri boşluğu sayısal sıfır değildir.
+\begin{table}[htbp]\centering
+\caption{Seçilmiş sonuç için kip kritiklikleri. C ve P sütunları \(10^{-3}\) ölçeğindedir.}
+\begin{tabular}{lrrrrr}\toprule
+Kip&\(\alpha\)&\(\beta\)&RPN&\(10^3 C\)&\(10^3 P\)\\\midrule
+FM01&0.6&0.05&48&0.060000&0.059940\\
+FM02&0.4&0.7&160&0.560000&0.559440\\
+FM03&0.35&0.8&210&1.120000&1.117763\\
+FM04&0.15&0.95&180&0.570000&0.568862\\
+FM05&0.5&0&32&0.000000&0.000000\\
+FM06&0.7&0.04&64&0.028000&0.027986\\
+FM07&0.3&0.6&180&0.180000&0.179910\\
+FM08&0.2&0.9&180&0.270000&0.269798\\
+FM09&0.8&0&24&0.000000&0.000000\\
+FM10&--&--&160&--&--\\
+\bottomrule\end{tabular}
+\end{table}
+\input{figures/tikz/fig-ch14-criticality}
+FM03 seçilmiş nicel son etki için en yüksek katkıdır. FM04 ve FM08 aynı RPN'ye sahiptir, ancak farklı kritiklik değerleri üretir. FM10 sayısal sıralamadan çıkarılmış olsa bile açık güvenlik aksiyonudur. Puanlar ve olasılıklar birbirine dönüştürülmemiştir.
+
+\section{Kritiklik matrisi ve belirsizlik}
+Kritiklik matrisi şiddet sınıfı ile olasılık veya kritiklik kategorisini ayrı eksenlerde gösterir. Kategori sınırları görev, veri ve karar politikasına göre tanımlanır. Örnek bir kayıt için olasılık belirsizliği \([P_L,P_U]\) ise aralık birden fazla hücreye düşebilir. Yalnız orta noktanın kullanılması yüksek risk olasılığını gizler.
+\(\lambda,\alpha,\beta\) belirsizlikleri birbirinden bağımsız olmayabilir. Aynı bileşenin kip paylarının toplamı bir olduğu için paylar birlikte örneklenmelidir. Bölüm 12'nin Dirichlet modeli, uygun tam olay sayımları altında kip payı belirsizliğine de uygulanabilir. Duyarlılık açısından \(\partial C/\partial\lambda=\alpha\beta t\), \(\partial C/\partial\beta=\lambda\alpha t\). Bu türevler hangi veri eksikliğinin kritiklik kestirimine daha fazla etki ettiğini incelemeye yardım eder; fiziksel önlem önceliğini tek başına belirlemez.
+
+\section{Algılama, gizli arıza ve güvenli tepki}
+Tehlikeli kipin zamanında algılanma olasılığı \(c\), algılandığında yeterli tepkinin koşullu olasılığı \(r\) olsun. Algılama ve tepkinin başarılı olması tehlikeli sonucu kesin önlüyorsa ve diğer yollar yoksa, engellenemeyen kip olasılığı \(1-cr\)'dir. Örneğin \(c=.95,r=.90\) için .145 bulunur; yalnız \(1-c=.05\) kullanmak tehlikeli sonuç payını eksik hesaplar. Bu oyuncak model tepki süresi, ortak neden ve talep ilişkisini kapsamaz. \(\beta\) zaten bu etkileri içeriyorsa ayrıca \(1-cr\) ile çarpmak çift sayım olabilir.
+
+Gizli bir arıza normal görevde kendini göstermeyebilir ve ancak koruma talebi veya test sırasında ortaya çıkabilir. Bu durumda görev boyunca ilk arıza olasılığı ile talep anındaki işlev kaybı farklıdır. Bölüm 4'teki kanıt testi modeli ve Bölüm 10'un durum modelleri kullanılabilir. FMEDA (Failure Modes, Effects and Diagnostic Analysis) donanım kiplerini tanılama ve güvenlik etkileriyle daha ayrıntılı sınıflandırır; Bölüm 23'te ayrı ele alınacaktır.
+
+\section{Sistem düzeyine toplama ve FTA köprüsü}
+Seçilmiş etkiler aynı bileşen için ayrık ilk kiplerden geliyorsa \(P_i=\sum_jP_{ij}\). Bileşenlerin seçilmiş sonuç göstergeleri bağımsız ve bunlardan herhangi biri üst olayı oluşturuyorsa
+\[
+Q=1-\prod_i(1-P_i).
+\]
+Bu özel OR modelidir. Gerçek taşıma ekseninde bazı arızalar ancak insan erişimi, başka bir arıza veya koruma talebiyle birleştiğinde kayıp oluşturur. Ortak güç kaynağı, ortak yazılım veya yük aktarımı da bağımsızlığı bozabilir. Dolayısıyla örnek sayısal OR sonucu gerçek sistemin tehlike olasılığı değildir. Bölüm 15'te üst olaydan aşağıya hata ağacı kurarak AND/OR ilişkileri ve ortak temel olayların tekrar kullanımı incelenecektir.
+\input{figures/tikz/fig-ch14-trace}
+
+\section{Aksiyonlar ve yaşayan analiz}
+Her kip için etkili önleyici veya azaltıcı tedbir, beklenen kanıt, sorumlu rol ve konfigürasyon tanımlanır. Var olan önlem, aday önlem ve doğrulanmış önlem farklı durumlardır. Analiz satırını kapatmak için sadece RPN düşürmek yeterli değildir. HAZOP sapmasına bağlanan kipler, o sapmanın tehlike ve gereksinim bağlantısını izler. Birden fazla kip aynı aksiyona bağlanabilir; aksiyonun bütün kipleri kapsadığı ayrıca doğrulanır.
+
+\section{Laboratuvar ve alıştırmalar}
+Python betiği iki önceki JSON dosyasını da okur; kip oranlarının normalizasyonunu, kimlikleri, HAZOP aksiyon bağlantısını ve gereksinim kimliklerini denetler. Sistematik kusura sayısal oran atama ve kanıtsız kapanış reddedilir. Kritiklik çarpımı ve kesin ilk arıza sonucu ayrı hesaplanır. Bu yapısal doğrulama gerçek arıza verisi veya uzman FMEA oturumunun yerine geçmez.
+\begin{enumerate}
+\item Arıza nedeni, kipi, yerel etki ve sistem etkisi için bir enkoder örneği oluşturun.
+\item FM02 ile FM01'in neden farklı testlere ihtiyaç duyduğunu açıklayın.
+\item RPN eşitliğine farklı şiddetli ikinci bir karşı örnek bulun.
+\item Monoton puan dönüşümüyle RPN sıralamasının tersine döndüğünü yeniden hesaplayın.
+\item \(\lambda t=0.1,\alpha=.4,\beta=.7\) için C ve kesin P farkını bulun.
+\item Bir kip payı artarken diğer payları normalize edin; kritiklik bütçesinin değişimini yorumlayın.
+\item FM03'ün beta değeri belirsizse .4--.9 aralığında sonuç sınırlarını hesaplayın.
+\item Algılama ve tepki örneğinde \(c=.99,r=.8\) değerlerini inceleyin.
+\item FM08 için fiziksel erişim güvenliği gereksinimine aday bir kanıt planı yazın.
+\item Aynı güç kaynağına bağlı sensör ve fren için OR bağımsızlığının neden bozulabileceğini açıklayın.
+\item JSON'a geçersiz kip oranı ve kanıtsız kapanış ekleyerek denetimi sınayın.
+\item FMEA'daki iki kipten ortak bir üst olay için hata ağacı taslağı oluşturun.
+\end{enumerate}
+\chapterbibliography

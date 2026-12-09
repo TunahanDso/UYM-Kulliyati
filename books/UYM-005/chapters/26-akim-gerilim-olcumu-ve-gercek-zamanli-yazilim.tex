@@ -1,0 +1,160 @@
+\chapter{Akım/Gerilim Ölçümü, Örnekleme ve Gerçek Zamanlı Yazılım}
+\label{chap:drive-measurement}
+\begin{chaptergoalbox}
+Okuyucu motor sürücüsündeki ölçüm zincirini fiziksel porttan sayısal kontrol değişkenine kadar boyutlandırabilecek; şönt, Hall ve yalıtılmış ölçüm yöntemlerinin sınırlarını açıklayabilecek; ADC nicemleme, ofset, kazanç, kanal zaman kayması ve analog filtre etkilerini türetebilecek; PWM durumlarından akım yeniden oluşturmanın gözlenebilirlik koşullarını belirleyebilecek; DMA, kesme ve PWM gölge kayıtlarıyla deterministik veri akışı kurabilecek; sabit nokta aritmetiğinin taşma sınırlarını ve görevlerin en kötü cevap sürelerini inceleyebilecektir.
+\end{chaptergoalbox}
+
+\section{Ölçüm zinciri, fiziksel gerçeklik ve sayısal sözleşme}
+Bölüm 19--24'teki denetleyiciler doğru akım, gerilim, rotor açısı ve zaman bilgisine ihtiyaç duyar. ADC kodu doğrudan fiziksel akım değildir. Sensör, analog kazanç, filtre, örnekleyici, ADC referansı, kalibrasyon ve zaman damgası birlikte bir ölçüm sistemi oluşturur. Donanım korumasının akımı bağımsız izlemesi ile yazılımın regülasyon akımını ölçmesi farklı görevlerdir. Ortak sensör ve ortak işlemci kullanan iki algoritma tek başına bağımsız koruma kanalı sayılmaz.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch26-chain}
+\caption{Akım ölçüm ve PWM komut zinciri. Hızlı koruma yolu normal örneklemeli kontrol çevriminden ayrıdır.}
+\end{figure}
+
+Faz akımlarının işareti makineye doğru pozitif, bara gerilimi pozitif ray ile negatif ray arasındaki fark olarak tanımlanır. Akım değişkeni A, zaman saniye, açı elektriksel rad, gerilim V; motor akımları anlık faz değerleridir. Faz RMS akım, tepe dq akımı ve ADC tam ölçek sınırı ayrı tutulur. Her örneğe örnek anı, sıra numarası, kanal geçerlilik maskesi, doyum ve kalibrasyon kimliği eklenir. Aynı DMA paketinde bulunmak fiziksel kanalların eşzamanlı örneklendiği anlamına gelmez.
+
+\section{Şönt direnç ve analog ön uç}
+Şönt üzerinde $v_s=R_s i$ (bu bölümde $R_s$ şönt direnci; makine faz direnci gerektiğinde $R_{\rm ph}$ ile gösterilir). Diferansiyel yükselteç ve çift yönlü ofset için
+\[
+v_{\rm ADC}=V_b+G R_s i.
+\]
+ADC kullanılabilir aralığı $[V_l,V_h]$, iki yönlü istenen $I_{\rm pk}$ ise $G R_s I_{\rm pk}\le\min(V_b-V_l,V_h-V_b)$. Analog çıkış salınımı, giriş ortak mod aralığı, besleme toleransı, yükseltecin geçici toparlanması ve ADC giriş sınırları ideal raylardan daha dar olabilir. Şönt kaybı $P_{\rm sh}=R_s I_{\rm rms}^2$; darbe enerjisi $\int i^2R_s\dd t$ ayrıca belirleyicidir. Kelvin bağlantısı ölçüm ile güç akımının iz direnci düşümünü ayırır, fakat parazitik endüktansı tamamen yok etmez. Hızlı akım değişiminde ölçülen gerilim yaklaşık $R_s i+L_s\dot i$ olabilir. Sıcaklık katsayısı, lehim/PCB termal dağılımı ve termal EMK hata bütçesine eklenir.
+
+\begin{workedexamplebox}{Çift yönlü düşük gerilim örnek ön ucu}
+$R_s=5$ mOhm, $G=20$, $V_b=1,65$ V, ideal 3,3 V ADC ile hassasiyet 0,1 V/A ve nominal tam ölçek $\pm16,5$ A. Gerçek yükselteç için 0,15--3,15 V çıkış aralığı varsayılırsa nominal $\pm15$ A kalır. 10 A RMS şönt kaybı 0,5 W, 10 A anlık şönt düşümü 50 mV. Bu sadece eğitim amaçlı ön elemedir; direnç darbe kabulü, yükselteç ortak mod sınırı, izolasyon ve kart termal tasarımı yapılmamıştır.
+\end{workedexamplebox}
+
+Faz üzerinde doğrudan şönt, yüksek ortak mod gerilimi ve hızlı ortak mod geçişleri görür. Alçak taraf şöntü, iletim durumuna bağlı olarak faz akımını ölçebilir; anahtar ve diyot akım yolları incelenir. Bara şöntü faz akımlarını doğrudan değil anahtarlama durumunun seçtiği doğrusal birleşimi ölçer. Yalıtılmış yükselteç veya modülatör, uygun izolasyon sınırında kullanılabilir; ortak mod geçici bağışıklığı, gecikme ve güç beslemesi ayrıca değerlendirilir. Hall sensörü DC ve AC bileşeni ölçebilir, ofset/sıcaklık ve manyetik doyum sınırı vardır. Akım trafosu ideal olarak DC bileşeni ölçmez; Rogowski bobini $di/dt$ bilgisi verir ve integrasyon gerektirir. Bu yüzden yöntemler birbirinin koşulsuz ikamesi değildir \cite{stboards26}.
+
+\section{Bara ve faz gerilimi ölçümü}
+İdeal direnç bölücü $V_{\rm ADC}=V_{\rm dc}R_b/(R_a+R_b)$. ADC kodundan bara gerilimi ölçeklenirken direnç toleransı, referans hatası, sızıntı, filtre ve yükleme hesaba katılır. Bölücünün gücü $V_{\rm dc}^2/(R_a+R_b)$, üst dirençteki gerilim ve çalışma gerilimi sınırları ayrıca kontrol edilir. Yüksek gerilim devresinde yalnız bölücü hesaplamak yeterli izolasyon ve temas güvenliği tasarımı değildir. Faz anahtar düğümü gerilimi hızlı ortak mod geçişleri içerir; ölçüm aralığı, bant genişliği ve güvenli ölçüm yöntemi bara ölçümünden farklı olabilir.
+
+PWM durumları ve bara ölçümüyle ortalama faz gerilim kestirimi yapılabilir. İdeal iki seviyeli eviricide görev oranları $d_a,d_b,d_c$, yüzer nötr için $v_a=V_{\rm dc}(d_a-(d_a+d_b+d_c)/3)$; diğer fazlar benzer. Ölü zaman, iletim düşümleri ve minimum darbe değişikliği nedeniyle bu değer gerçek gerilim değildir. Bölüm 23'teki EMK gözlemcisi için ham PI çıkışından ziyade gerçekleşen görev oranları, bara örneği ve geçerli inverter modeli kullanılır. Açık devre BEMF ölçümü ile anahtarlanan faz gerilimi ölçümü de farklı deneylerdir.
+
+\section{ADC nicemleme ve kalibrasyon}
+İdeal $N$ bit ADC için kod sayısı $M=2^N$, tam ölçek $V_{\rm ref}$, $\Delta V=V_{\rm ref}/M$. Bu bölümde kod $k=\lfloor v/\Delta V\rfloor$ (geçerli aralıkta), orta kutu yeniden oluşturma $\hat v=(k+1/2)\Delta V$. Kod uçlarındaki kırpma doğrusal nicemleme modeli dışındadır. İdeal hata $|\hat v-v|\le\Delta V/2$. Şönt zincirinde $\Delta i=\Delta V/(GR_s)$. Nicemleme hatası düzgün dağılımlı ve sinyalle ilişkisiz varsayılabiliyorsa RMS $\Delta i/\sqrt{12}$; bu istatistik sabit, küçük veya periyodik senkron sinyallerde garanti değildir.
+
+Gerçek ölçüm modeli $\hat i=(1+\epsilon_g)i+\epsilon_o+\nu+\epsilon_q$. Ofset sıfır akımda, kazanç güvenilir bilinen akımlarda kalibre edilir; yükselteç ofseti ve ADC ofseti ayrıştırılmak zorunda değildir. İki nokta için $i=a k+b$ ve $a=(i_2-i_1)/(k_2-k_1)$, $b=i_1-ak_1$. Kalibrasyon noktalarının belirsizliği ve sıcaklığı kaydedilir. Akım gerçekten sıfır değilken sıfır kalibrasyonu yapmak yük akımını ofset olarak kaydeder. ADC INL/DNL, referans değişimi, analog doyum ve histerezis iki nokta düzeltmesiyle yok olmaz. Bağımsız hata kaynakları için standart belirsizlik kareler toplamıyla, garantili en kötü hata için uygun sınırların toplamıyla değerlendirilir; bağımsızlık gerekçesi olmadan tüm hataları RSS toplamak doğru değildir.
+
+\begin{workedexamplebox}{12 bit ADC akım çözünürlüğü}
+3,3 V ve 4096 kod için 0,805664 mV/kod; 0,1 V/A hassasiyette 8,05664 mA/kod. İdeal tek kanal yarım adım hatası 4,02832 mA, düzgün dağılım varsayımıyla RMS 2,32576 mA. Ofset 12 mV ise nominal ölçekle 0,12 A sistematik hata oluşur; ideal bit sayısını artırmak bu ofseti kaldırmaz.
+\end{workedexamplebox}
+
+\section{Analog filtre ve örnekleyici yerleşme süresi}
+Birinci derece RC filtre $H(s)=1/(1+sRC)$, kesim frekansı $f_c=1/(2\pi RC)$. Faz gecikmesi $-\arctan(2\pi fRC)$, genlik $1/\sqrt{1+(f/f_c)^2}$. Filtre PWM geçiş gürültüsünü azaltabilir ama akım çevrimi faz payını azaltır. Örneğin 2 kHz bant genişliğine sahip analog birinci derece filtre 400 Hz sinyali yaklaşık 0,9806 oranında ve 11,31 derece gecikmeyle geçirir. Filtre tasarımı yalnız PWM frekansına göre değil çevrim bant genişliği ve ölçüm zamanlamasına göre yapılır. Nyquist koşulu bandı sınırlı sinyal için gereklidir; PWM harmonikleri ve geçici ortak mod bozulması ayrıca analog bastırma gerektirir.
+
+SAR ADC girişinde örnekleme kondansatörü $C_{\rm SH}$ ve toplam kaynak direnci $R_{\rm eq}$ ile basit yerleşme hatası $|\Delta V|e^{-t_{\rm acq}/(R_{\rm eq}C_{\rm SH})}$. Tam ölçek basamakta yarım LSB sınırı için
+\[
+t_{\rm acq}\ge (N+1)\ln2\,R_{\rm eq}C_{\rm SH}.
+\]
+Bu tek kutuplu modelde $N=12$, $R_{\rm eq}=2$ kOhm, $C_{\rm SH}=10$ pF ise yaklaşık 180 ns. Gerçek ADC anahtar direnci, harici filtre, kanal geçişi, sürücü amplifikatörünün yerleşmesi ve üretici örnekleme süreleri ayrıca incelenir. Örnekleme süresi ve toplam dönüştürme süresi aynı değildir. Çok kanallı ADC ardışık örneklemesi, örnek anlarını farklı yapabilir.
+
+\section{Kanal zaman kaymasının Clarke ve Park dönüşümüne etkisi}
+Üç telli ideal makinede $i_c=-i_a-i_b$, $i_\alpha=i_a$, $i_\beta=(i_a+2i_b)/\sqrt3$. A kanalı $t$, B kanalı $t+\Delta t$ anında örneklenip aynı anda ölçülmüş gibi kullanılırsa
+\[
+\Delta i_\beta=\frac{2}{\sqrt3}[i_b(t+\Delta t)-i_b(t)]
+\simeq \frac{2}{\sqrt3}\dot i_b(t)\Delta t.
+\]
+Park dönüşümü ortogonal olduğundan bu düzlemdeki hata normunu değiştirmez. $i_b=I\cos(\omega_e t-2\pi/3)$ için küçük kaymada tepe hata $2I|\omega_e\Delta t|/\sqrt3$, dönem RMS vektör hatası $\sqrt{2/3}I|\omega_e\Delta t|$. Kesin sinüzoidal RMS ifade $2\sqrt{2/3}I|\sin(\omega_e\Delta t/2)|$. Bu sonuç yalnız diğer kanal ve açı eşzamanlı, ideal dönüşüm ve hatasız diğer ölçüm varsayımıyla elde edilir. 10 A tepe, 400 Hz elektriksel frekans ve 5 mikro saniye için yaklaşık 0,10260 A RMS vektör hatası. PWM akım dalgalanması varken türev yalnız temel frekansla belirlenmez. Eşzamanlı örnekleme, uygun zaman enterpolasyonu veya doğrulanmış durum kestirimi kullanılabilir.
+
+\section{PWM senkronizasyonu ve akım yeniden oluşturma}
+Bölüm 10'un iki seviyeli üç faz eviricisinde üst anahtar durumları $S_a,S_b,S_c\in\{0,1\}$, ideal anahtar akım yönleri ve dengeli üç telli yük için
+\[
+i_{\rm dc}=S_ai_a+S_bi_b+S_ci_c.
+\]
+Bu, eviricinin DC giriş akımıdır; kondansatörün önündeki batarya akımıyla özdeş değildir. Aktif durumlarda 100: $i_a$, 110: $-i_c$, 010: $i_b$, 011: $-i_a$, 001: $i_c$, 101: $-i_b$; 000 ve 111 ideal olarak sıfır. Aynı PWM çevriminde iki bağımsız aktif vektör ölçümü ve sıfır toplam koşulu faz akımlarını yeniden oluşturabilir. Ölçümler farklı anlarda olduğundan tam eşzamanlı rekonstrüksiyon, akımın yeterince az değiştiği veya bir ara örnek modelinin kullanıldığı koşulda geçerlidir. Bara şöntü konumu, diyot akımı, ölü zaman ve yükselteç işareti gerçek topolojide doğrulanır \cite{tisingle26}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch26-window}
+\caption{Simetrik yedi parçalı SVPWM dizisinde aktif vektörlerin yarım bekleme süreleri ve örnek pencereleri. Çizim zaman ölçeği kavramsaldır.}
+\end{figure}
+
+Aktif vektör bekleme süresi $T_1,T_2$, toplam PWM periyodu $T_s$, sektör açısı $\phi\in[0,\pi/3]$, $m=\sqrt3\,V^*/V_{\rm dc}\in[0,1]$:
+\[
+T_1=T_sm\sin(\pi/3-\phi),\quad
+T_2=T_sm\sin\phi,\quad T_0=T_s-T_1-T_2.
+\]
+Simetrik yedi parçalı dizide aktif durumların her görünümü $T_1/2,T_2/2$. Bir geçerli pencere için anahtarlama sonrası blanking, analog yerleşme, örnek alma, tetik belirsizliği ve kenar öncesi güvenlik marjı toplamından $t_{\rm win}$ belirlenir. Dönüştürmenin tamamı pencere içinde olmak zorunda olmayabilir: örnekleme kondansatörü izleme anı ve ADC'nin yeni tetik kabul etme süresi donanıma göre ayrılır. Bu bölümün basit uygunluk ölçütü $\min(T_1,T_2)/2\ge t_{\rm win}$; iki bağımsız örneğin gerçekten alınabildiğini doğrulamak için ADC sıralaması ve toplam süre ayrıca kontrol edilir. Sektör sınırlarında bir aktif vektör süresi sıfır, düşük modülasyonda iki pencere de dar olabilir. Pencere eksikliği akımın sıfır olduğunu göstermez; geçerlilik işareti taşınmalıdır. PWM kaydırma, alternatif modülasyon, çoklu şönt, model tabanlı kestirim ve akım referansı azaltma ayrı seçeneklerdir; dalgalanma, gerilim hatası ve kontrol etkileri incelenir.
+
+\section{Gerçek zamanlı veri yolu: tetik, ADC, DMA ve PWM}
+Donanım zamanlayıcısı merkez hizalı PWM ve ADC tetik olayını aynı zaman tabanından üretebilir. ADC örneği tamamlandığında DMA, önceden ayrılmış tamponu doldurur. Kontrol kesmesi yalnız tamamlanmış örnek grubunu tüketir. PWM komutları gölge kayıtlarına yazılır ve belirlenen güncelleme olayında birlikte etkinleşir. Gölge kayıtlarının geç kullanılması, bir periyot ek gecikme veya fazlar arasında tutarsız güncelleme oluşturabilir. Kayıtların güncellenme olayları, timer sayım yönü ve ADC tetik zamanları hedef donanımın teknik referans kılavuzundan belirlenir. ST'nin motor kontrol kart tanımı analog ölçüm ofset, filtre ve kazanç ağlarının kart/firmware sözleşmesinin parçası olduğunu gösterir; TI'nin tek şöntlü FOC kütüphane açıklaması ayrı tetik ve yerleşme zamanı gereksinimini açıklar \cite{stboards26,tisingle26}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch26-timeline}
+\caption{50 mikro saniye örnek çevriminde örnek anından PWM son tarihine kadar veri yolu ve örnek süre bütçesi.}
+\end{figure}
+
+Örnek zaman damgası DMA tamamlanma anı değildir. Veri gecikmesi $t_{\rm apply}-t_{\rm sample}$, görev cevap süresi $t_{\rm finish}-t_{\rm release}$ ve jitter bu büyüklüklerin değişimidir. 50 mikro saniye periyotta ADC ve DMA 3 mikro saniye, tetik/dağıtım 2, hesaplama 12, kayıt yazımı 2 ve donanım kurulum marjı 2 mikro saniye ise toplam 21 mikro saniye; örnekten 25 mikro saniye sonraki güncelleme için 4 mikro saniye boşluk kalır. Bu sayılar örnek bütçedir, gerçek MCU WCET ölçümü değildir. Hesaplama son tarihi kalan uçtan uca bütçeden türetilir. Bölüm 20'nin saf gecikme faz kaybı $\omega_c T_d$ rad; kayıp PWM güncellemesiyle gecikmenin bir çevrim artması denetim kararlılığını etkileyebilir.
+
+DMA çift tamponda üretici ve tüketici sahipliği açık tanımlanır. DMA'nın yazdığı tamponu aynı anda kontrol görevi okumamalıdır. Tampon sıra numarası ve tek üretici/tek tüketici sözleşmesi kullanılabilir; hedef mimaride cache temizleme/geçersiz kılma ve bellek bariyeri gerekebilir. \texttt{volatile} derleyicinin belirli erişimleri kaldırmasını önleyebilir, fakat atomiklik, bellek sıralaması ve yarış koşulu güvenliği sağlamaz. Kesme ile ana iş parçacığı arasındaki tutarlı veri yayını atomik işaret, kısa kritik bölge veya doğrulanmış tampon protokolüyle sağlanır. Kontrol kesmesinde dinamik bellek ayırma, bloklayan haberleşme, biçimlendirilmiş günlük yazımı ve sınırsız döngü kullanılmaması zaman bütçesini denetlenebilir kılar.
+
+\section{Sabit öncelikli görevlerin cevap süresi}
+Tek işlemci, bağımsız periyodik görevler, kesilebilir sabit öncelik, bilinen en kötü yürütme süresi $C_i$, periyot $T_i$, son tarih $D_i\le T_i$ ve sıfır release jitter varsayımı altında cevap süresi iterasyonu
+\[
+R_i^{(0)}=C_i+B_i,\quad
+R_i^{(k+1)}=C_i+B_i+
+\sum_{j\in hp(i)}\left\lceil R_i^{(k)}/T_j\right\rceil C_j .
+\]
+$B_i$ düşük öncelikli kritik bölge nedeniyle sınırlandırılmış bloklama, $hp(i)$ daha yüksek öncelikli görevler. İterasyon sabit noktaya ulaşırsa $R_i\le D_i$ koşulu aranır; sınır aşılırsa bu test kabul vermez. Kesme yürütmesi ve işletim sistemi masrafı hesap bütçesine veya ayrı yüksek öncelikli etkinliklere katılır. DMA veri yolu çekişmesi yürütme süresini değiştirebilir. Öncelik terslenmesi, paylaşılan kaynak ve çok çekirdekli sistemler ek analiz ister. Liu ve Layland'ın klasik çalışmasında $D_i=T_i$, bağımsız periyodik görevler için rate-monotonic yeterli kullanım sınırı $U\le n(2^{1/n}-1)$; bu sınır genel $D_i<T_i$ görevler için yeterli değildir \cite{liulayland26}.
+
+\begin{workedexamplebox}{İşlemci boşken PWM son tarihi neden kaçabilir?}
+FOC görevi $C=12,T=50,D=25$ mikro saniye, hız görevi $35,500,500$ ve telemetri $120,1000,1000$. Öncelikler verilen sırada, bloklama yok. Toplam kullanım 0,43. Cevap süreleri 12, 47, 215 mikro saniye; bütün son tarihler sağlanır. FOC süresi 27 mikro saniyeye çıkarsa toplam kullanım 0,73 olur, fakat FOC kendi 25 mikro saniyelik son tarihini karşılayamaz. Periyot sonuna yetişmek PWM güncelleme son tarihine yetişmek değildir. Stres koşulunda düşük öncelikli görevlerin cevap süreleri 89 ve 344 mikro saniyedir.
+\end{workedexamplebox}
+
+\section{Sabit nokta, sayısal doyum ve hata bütçesi}
+İşaretli Q1.15 sözleşmesinde değer $x=q/2^{15}$, $q$ 16 bit işaretli tamsayı; aralık $[-1,1-2^{-15}]$. Bazı kütüphaneler Q15 adını farklı biçimde yorumlayabilir; toplam bit, işaret ve kesir bitleri arayüzde yazılır. Akımın per-unit ölçeği $I_b$ ise fiziksel çözünürlük $I_b/32768$. Örneğin $I_b=20$ A için 0,61035 mA; ADC'nin 8,06 mA nicemleme adımından küçük olması ek sensör bilgisi üretmez. İki Q15 sayının çarpımı 30 kesir biti olan geniş bir tamsayıda saklanır, yuvarlanıp kaydırılır; $(-1)(-1)=+1$ Q15 aralığı dışında olduğundan saturasyon gerekir. Birden çok çarpım toplamı geniş akümülatörde yapılmalı, ara taşma ve son saturasyon ayrı denetlenmelidir. İşaretli tamsayı taşması dil ve derleme ayarına göre tanımsız, sarılan veya hata üreten davranışa sahip olabilir; bilinçli genişletme ve saturasyon gerekir.
+
+Clarke/Park katsayıları için altın test vektörleri Bölüm 19'dan alınır. CORDIC veya tablo hatası, açı sarılması, faz sırası ve nicemleme normu kontrol edilir. PI integratörü çıkışla aynı dar aralıkta saklanmak zorunda değildir; integral çözünürlüğü ve anti-windup hesap aralığı ayrıca boyutlandırılır. Kayan nokta FPU kullanımında NaN, sonsuzluk, sıfıra bölme ve geçersiz ölçüm açıkça reddedilir. Sayısal saturasyon motorun fiziksel akım sınırı değildir. Bu bölümde sabit nokta tasarım kuralları analitik verilmiştir; belirli MCU veya C/Rust derleyicisi için bit-düzeyi kabul henüz yoktur.
+
+\section{Kontrol yazılımı katmanları ve durum makinesi}
+Sürücü mimarisinde donanım soyutlama (ADC, PWM, encoder, bağımsız trip), ölçüm kalibrasyonu, dönüşümler, kestirici, referans yöneticisi, akım regülatörü, modülatör, üst hız/konum kontrolü ve telemetri ayrı arayüzlere sahiptir. Örneklemeli hızlı çevrim yalnız önceden hazırlanmış geçerli referansı tüketir. Üst seviye haberleşme veya Linux görevleri PWM zamanlamasını doğrudan belirlememelidir. Çift işlemcili mimaride deterministik MCU çevrimi ile üst planlayıcı arasındaki komutlar zaman damgası, süre aşımı, sıra numarası ve birim bilgisiyle taşınır. Bu ayrım UYM-004'ün gerçek zamanlı gömülü mimarisiyle uyumludur.
+
+Normal durumlar: enerji yok, öz denetim, kalibrasyon, hazır, etkin, kontrollü duruş, arıza kilitli. Her geçişin ön koşulu, maksimum süre, çıkış komutu ve arıza durumu tanımlanır. ADC geçerlilik hatası, zaman aşımı veya PWM son tarihi kaçması durumunda önceki komutun tutulması yalnız açıkça analiz edilmiş kısa süreli bir politika olabilir. Arıza çıkışının güvenli olması yük ve enerji yönüne bağlıdır. Donanım trip yolu, yazılım kilitlense bile belirlenmiş güvenli davranışı tetikleyebilmelidir; bunun devre tasarımı ve risk analizi Bölüm 28'de incelenecektir.
+
+\section{Sayısal laboratuvar ve kabul sonuçları}
+\texttt{simulations/python/ch26-measurement.py} standart Python ile üç deney ailesi üretir. İlkinde 10 A tepe, 400 Hz dengeli akım; ideal 12 bit 3,3 V ADC, 5 mOhm şönt, 20 kazanç, 12 mV ofset, yüzde 1,5 kazanç hatası. İki şöntlü Clarke ve gerçek örnek anına ait Park açısı; B kanalı 0/2/5 mikro saniye gecikmeli. Kalibrasyon koşulunda gerçek ofset ve kazanç biliniyor, yani bu bir ideal kalibrasyon üst sınırı deneyidir. Her koşulda 2000 elektriksel açı, toplam 12000 örnek. İdeal d akımı 10 A, q sıfır; RMS hata düzlem normunun kare ortalamasından hesaplanır.
+
+\begin{table}[H]
+\centering
+\caption{Ölçüm ve kanal kayması deneyinin RMS dq vektör hatası (A).}
+\begin{tabular}{rrr}
+\toprule
+Kanal kayması ($\mu$s)& Kalibrasyonsuz & İdeal kalibrasyon\\
+\midrule
+0 &0,283013&0,003791\\
+2 &0,293646&0,041172\\
+5 &0,319180&0,102714\\
+\bottomrule
+\end{tabular}
+\end{table}
+Kalibre ve eşzamanlı koşulda maksimum hata 0,007879 A, 0,01 A kabul eşiğinin altında. 5 mikro saniyede analitik küçük kayma RMS 0,10260 A ile deney uyumludur; kalibrasyon dinamik zaman kaymasını kaldırmaz.
+
+İkinci deney 50 mikro saniye PWM periyodu ve 2 mikro saniye minimum aktif yarım pencere varsayımıyla 5 modülasyon değeri, her birinde 601 sektör açısı (uçlar dahil). Geçerli açısal örnekler sırasıyla $m=0,1/0,3/0,6/0,9/1$ için 0/291/447/499/509. Bu sayılar eşit açı ızgarasındaki geometrik uygunluk oranıdır, gerçek sürücünün ölçüm başarı yüzdesi değildir. Üçüncü deney bir mikro saniye çözünürlükte 10 ms sabit öncelikli çizelgeleme ve analitik cevap süresi iterasyonu. Nominal koşulda hiç son tarih ihlali yok, stres koşulunda 200 FOC son tarihi ihlal edilir. Simülatör kaçırılan işi iptal etmez, tamamlanana kadar çalıştırır; gerçek arıza politikası değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch26-results}
+\caption{ADC kalibrasyon ve kanal kayması hataları ile tek şöntlü aktif vektör pencere uygunluğu.}
+\end{figure}
+
+Yedi CSV toplam 15005 satır. Testler ADC kalibrasyon iyileşmesi, kanal kayması etkisi, PWM bekleme sürelerinin toplamı, nominal zamanlama ve stres halinde ihlal tespitini doğrular. Model gerçek analog gürültü, PWM akım dalgalanması, ADC INL/DNL, amp CMRR, örnekleyici geçici yerleşmesi, MCU kesme gecikmesi veya veri yolu çekişmesi içermez. Zamanlama simülasyonu verilen sentetik yürütme süreleriyle yapılmıştır, gerçek işlemci WCET ölçümü değildir.
+
+\begin{wrongmodelbox}{Yüzde 100'den düşük işlemci kullanımı zamanlama kabulü değildir}
+Akım çevrimi belirli PWM etkinleşme olayından önce bitmek zorundadır. Ortalama işlemci yükü, en kötü cevap süresi, örnek yaşı, jitter ve komut son tarihi farklı ölçütlerdir. Benzer şekilde ADC bit sayısı ölçüm doğruluğu, kalibrasyon ise kanal eşzamanlılığı garantisi değildir.
+\end{wrongmodelbox}
+
+\section{Alıştırmalar ve uygulama çalışması}
+\begin{enumerate}
+\item 4 mOhm şönt ve 25 kazanç için akım hassasiyeti? \emph{Cevap:} 0,1 V/A.
+\item 3,3 V 10 bit ADC ve 0,1 V/A için ideal akım adımı? \emph{Cevap:} 32,2266 mA.
+\item 500 Hz elektriksel frekansta 3 mikro saniye kanal farkı kaç elektriksel derecedir? \emph{Cevap:} 0,54 derece.
+\item 110 aktif vektöründe üç telli dengeli makinenin ideal bara akımı? \emph{Cevap:} $i_a+i_b=-i_c$.
+\item 20 kHz PWM'de 3 mikro saniye minimum yarım aktif pencere için gereken tam aktif bekleme süresi? \emph{Cevap:} en az 6 mikro saniye.
+\item $C=18,T=50,D=15$ mikro saniye, daha yüksek öncelikli görev yoksa görev kabul edilir mi? \emph{Cevap:} hayır, cevap süresi 18 mikro saniye.
+\end{enumerate}
+Betiğe sıcaklıkla değişen ofset, ADC kırpılması ve açı gecikmesi ekleyin. Akım dalgalanması ve örnek fazı değiştiğinde tek şönt rekonstrüksiyonunu Bölüm 10'un anahtarlama modeline bağlayın. Sabit noktalı dönüşüm uygulamasını kayan nokta altın vektörleriyle sınayın; taşma ve geçersiz veri testleri oluşturun. Hedef MCU'da timer tetik, ADC EOC, DMA ve PWM kayıt etkinleşmesini bağımsız zaman ölçümüyle gözlemleyin. En kötü yürütme süresi, kesme çekişmesi ve cache koşullarını ayrı belgeleyin; yalnız normal koşulda ölçülen maksimum süreyi matematiksel WCET ispatı olarak sunmayın. Gerçek donanım testi uygun akım/gerilim sınırları ve bağımsız koruma gerektirir.
+\chapterbibliography

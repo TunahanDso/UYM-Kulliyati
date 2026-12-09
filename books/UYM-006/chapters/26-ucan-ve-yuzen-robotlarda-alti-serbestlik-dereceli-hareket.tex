@@ -1,0 +1,351 @@
+\chapter{Uçan ve Yüzen Robotlarda Altı Serbestlik Dereceli Hareket}
+\label{chap:air-marine}
+\begin{chaptergoalbox}
+Okuyucu serbest rijit cismin SE(3) kinematiğini ve gövde koordinatındaki momentum denklemini kuracak; hava ve su araçlarının kuvvet kaynaklarını ayıracak; multirotor itki-moment matrisini türetecek; su araçlarında ek kütle, hidrodinamik sönüm, hidrostatik ve bağıl akış hızını modelleyecek; su üstü ve su altı araçlarının hareket yetkisini rank ve aktüatör sınırlarıyla değerlendirecek; kısıtlı itki dağıtımı ve enerji bilançosunu tekrarlanabilir deneylerle doğrulayacaktır.
+\end{chaptergoalbox}
+
+\section{Ortak hareket matematiği, farklı fizik}
+Kara robotu tekerlek veya ayak temasları üzerinden kuvvet üretir. Hava aracı atmosferle, su aracı ise çevresindeki akışkanla momentum alışverişi yapar. Üç durumda da gövde pozu SE(3) üzerinde, rijit cismin hareketi Newton--Euler denklemlerine uygun olarak temsil edilebilir. Fark, dış kuvvet modelleri, aktüatör geometrisi, hareket yetkisi ve çevre sınır koşullarındadır. Ortak yazılım soyutlaması bu farkları silmek değil, aynı konvansiyona dönüştürerek ayrı fizik modüllerinde saklamak olmalıdır.
+
+Bölüm 4'ün Lie grubu, Bölüm 11'in twist ve wrench dualitesi, Bölüm 12'nin uzaysal ataleti, Bölüm 20'nin model tabanlı kontrolü ve Bölüm 22'nin kısıtlı optimizasyonu bu bölümde birleşir. Deniz aracı dinamiğinde Fossen'in matris-vektör modeli, quadrotor geometrik kontrolünde Lee, Leok ve McClamroch'un SE(3) yaklaşımı önemli referanslardır \cite{lynch2017,featherstone2008,fossen2021,lee2010quad}.
+
+\begin{assumptionbox}
+Bu bölümün deneyleri birbirinden bağımsız eğitim modelleridir: artı düzenli quadrotor, sekiz çift yönlü iticili ideal su altı aracı, nötr yüzebilir ve çakışık kaldırma/ağırlık merkezli altı bileşenli hız dinamiği ve sabit doğrultulu akıntıda tek eksenli hareket. Atalet ve sönüm değerleri ölçülmüş bir araçtan alınmamıştır. İticiler anlık kuvvet kaynağı varsayılır; batarya, motor, pervane akışı, serbest yüzey dalgaları ve gerçek araç güvenliği doğrulanmaz. Hız deneyi tam poz ve yönelim simülasyonu değildir.
+\end{assumptionbox}
+
+\section{Çerçeveler, işaretler ve birimler}
+Kitap içi dünya çerçevesi yerel sağ elli \(W\), \(z_W\) yukarı; gövde \(B\), \(x_B\) ileri, \(y_B\) sol, \(z_B\) yukarıdır (FLU). Dünya dönüşümü \(T_{WB}=(R,p)\), \(R\) gövde bileşenlerini dünya bazına taşır. Bölüm 11 ile uyumlu açısal-ilk sözleşme:
+\[
+V=\begin{bmatrix}\omega\\v\end{bmatrix},\qquad
+F=\begin{bmatrix}n\\f\end{bmatrix},\qquad
+\dot p=Rv,\quad \dot R=R[\omega]_\times .
+\]
+\(v\) gövde referans orijininin dünya göreli doğrusal hızının gövde bileşenleridir. \(n\) aynı orijine göre momenttir. Güç \(F^\trans V=n^\trans\omega+f^\trans v\). Açısal hız rad/s, doğrusal hız m/s, moment Nm, kuvvet N. Bir wrench'in bileşenlerini tek birim altında toplayıp fiziksel norm ilan etmek doğru değildir.
+
+Deniz araçlarında yaygın NED dünya ve FRD gövde sözleşmesi kullanılır: north-east-down ve forward-right-down. Dünya \(W\) eksenleri ENU (east-north-up) seçilirse baz dönüşümleri
+\[
+C_{N\leftarrow W}=\begin{bmatrix}0&1&0\\1&0&0\\0&0&-1\end{bmatrix},
+\quad C_{D\leftarrow B}=\operatorname{diag}(1,-1,-1)
+\]
+olur. İkisi de determinantı \(+1\) olan dönüşlerdir. \(R_{ND}=C_{N\leftarrow W}R_{WB}C_{D\leftarrow B}^\trans\). Orijinler aynıysa konum ve kuvvetler de ilgili baz dönüşümüyle taşınır. Orijin farklıysa wrench moment taşıması gerekir. Deniz literatürünün doğrusal-ilk \(\nu=(u,v,w,p,q,r)\) sırasına geçmek için ayrıca blok permütasyon \(P=\left[\begin{smallmatrix}0&I\\I&0\end{smallmatrix}\right]\) kullanılır. Matrisler de aynı permütasyon ve baz dönüşümüyle taşınmalıdır. Sadece Z işaretini değiştirmek sağ elliliği bozabilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch26-frames}
+\caption{FLU ve FRD gövde çerçevelerinin sağ elli dönüşümü; twist sırası ayrıca dönüştürülür.}
+\end{figure}
+
+Euler açıları operatör gösterimi için yararlı olabilir; pitch \(\pm\pi/2\) yakınında ZYX açı türevi dönüşümü tekildir. Fizik entegrasyonu için \(R\) veya birim quaternion kullanılabilir. Hamilton, skaler-ilk ve \(q_{WB}\) aktif dönüşüm sözleşmesiyle \(\dot q=\tfrac12q\otimes(0,\omega_B)\). Quaternion işaretinin iki eşdeğer temsili hata hesabında dikkate alınır. Sabit twist adımı \(T^+=T\exp(h\widehat V)\) ile dünya konumu ve dönme tutarlı güncellenir; değişken twist için uygun integratör gerekir.
+
+\section{Serbest rijit cismin momentum denklemi}
+Gövde orijini kütle merkezinde seçilirse \(M_{RB}=\operatorname{diag}(I_C,mI_3)\). Genel orijin için Bölüm 12'nin çapraz bloklu uzaysal ataleti kullanılır. Gövde koordinatındaki momentum \(H=M_{RB}V=(L,P)\). Sabit gövde ataleti ve dış wrench için
+\[
+M_{RB}\dot V+\operatorname{ad}_V^*M_{RB}V=F_{\rm ext},
+\quad
+\operatorname{ad}_V^*H=
+\begin{bmatrix}\omega\times L+v\times P\\ \omega\times P\end{bmatrix}.
+\]
+Kütle merkezinde \(P=mv\) ve \(v\times P=0\):
+\[
+I_C\dot\omega+\omega\times I_C\omega=n,\qquad
+m(\dot v+\omega\times v)=f.
+\]
+Dünya doğrusal ivmesi \(R(\dot v+\omega\times v)\); \(\dot v\) tek başına ivmeölçer çıktısı değildir. IMU specific force, yerçekimi çıkarılmış fiziksel ivmenin sensör bazındaki ifadesidir; orijin ofseti varsa teğetsel ve merkezcil terimler eklenir.
+
+Kinetik enerji \(K=\tfrac12V^\trans M_{RB}V\). Her \(H\) için
+\[
+V^\trans\operatorname{ad}_V^*H=0
+\]
+çünkü \(\omega^\trans(v\times P)+v^\trans(\omega\times P)=0\) ve \(\omega^\trans(\omega\times L)=0\). Dolayısıyla \(\dot K=V^\trans F_{\rm ext}\). Bu, koordinat dönüşümlerinden doğan jiroskopik terimlerin enerji üretmediğini gösterir; bu terimlerin ihmal edilebileceği anlamına gelmez. Çapraz bağlaşım yüksek açısal hızlarda önemli olabilir.
+
+\section{Hava robotlarında kuvvet kaynakları}
+Kütle merkezi referanslı hava aracı için dünya yerçekimi \(g_W=-g e_3\), ağırlık \(mg_W\). Pervane, kanat, gövde sürüklemesi ve diğer dış etkiler gövde wrench'leri olarak birleştirilir. Sabit kanatlı aracın aerodinamik kaldırma ve sürükleme ölçekleri basit kararlı akış yaklaşımında
+\[
+L=\tfrac12\rho_{\rm air}U_a^2S C_L,\quad
+D=\tfrac12\rho_{\rm air}U_a^2S C_D.
+\]
+\(U_a\) havaya göre hız büyüklüğü, \(S\) referans alan, \(C_L,C_D\) hücum açısı, Reynolds sayısı ve konfigürasyona bağlı katsayılardır. Stall, pervane izi ve dinamik akış bu sade formüllerin geçerliliğini sınırlar. Gövdeye göre rüzgâr \(v_a=v-R^\trans v_{\rm wind,W}\). Yer hızını hava hızının yerine kullanmak özellikle rüzgârlı durumda yanlış kuvvet ve stall değerlendirmesi oluşturabilir. Sabit kanatlı bir araç ile multirotorun sıfır yer hızındaki hareket yetkisi aynı değildir. Bu bölüm aerodinamik katsayı tablosu veya sabit kanatlı kapalı çevrim simülasyonu sunmaz.
+
+\section{Quadrotor: dört giriş, altı hareket koordinatı}
+Artı düzeninde dört rotor gövde orijinine göre \(r_1=(l,0,0), r_2=(0,l,0),r_3=(-l,0,0),r_4=(0,-l,0)\). İtki \(f_i\ge0\), gövde \(+z_B\) yönünde. Dönme hızı \(\Omega_i\ge0\), ideal statik model \(f_i=k_f\Omega_i^2\). Motorun gövdeye uyguladığı yaw reaksiyonu \(\sigma_i k_m\Omega_i^2=\sigma_i c_\tau f_i\); \(\sigma=(+,-,+,-)\) örnek işaret dizisi, \(c_\tau=k_m/k_f\) metre birimindedir. Donanım rotor sırası ve yaw işaretleri ayrıca doğrulanmalıdır.
+
+\[
+\begin{bmatrix}T\\n_x\\n_y\\n_z\end{bmatrix}=
+\begin{bmatrix}
+1&1&1&1\\0&l&0&-l\\-l&0&l&0\\
+c_\tau&-c_\tau&c_\tau&-c_\tau
+\end{bmatrix}f=:A_qf.
+\]
+Momentler \(r_i\times f_ie_3\) ve reaksiyon momentlerinin toplamından türetilmiştir. \(l,c_\tau>0\) ise bu dört boyutlu matris tam ranklıdır. Ancak tam altı boyutlu wrench matrisinin rankı dörttür; \(f_x,f_y\) doğrudan üretilemez. Konum kontrolü için gövde yönelimi değiştirilerek toplam itki vektörü dünyada eğilir. Bu, eksik aktüasyonlu hareketin önemli bir örneğidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch26-quad}
+\caption{Artı düzenli dört rotorun konumları, itki ve yaw reaksiyon işaretleri.}
+\end{figure}
+
+\[
+m\ddot p=TRe_3-mge_3+f_{\rm aero,W},\quad
+I_C\dot\omega+\omega\times I_C\omega=n+n_{\rm aero}.
+\]
+Yatay düz uçuşta \(R e_3=e_3\), rüzgâr yok, \(T=mg,n=0\). Simetrik rotorlar için \(f_i=mg/4\). \(m=1.6\) kg, \(l=.2\) m ve \(c_\tau=.015\) m ile her rotor 3.924 N hover itkisi üretir. Bu değer itki rezervi, motor gücü ve süre sınırlarını belirlemek için tek başına yeterli değildir. Gövde \(\beta\) kadar eğilirse düşey bileşen \(T\cos\beta\). Yükseklik korunacaksa \(T\cos\beta=mg\); yatay ivme büyüklüğü ideal durumda \(g\tan\beta\). \(\beta\to90^\circ\) iken gereken itki sınırsız büyür. Bu bağıntı yalnız sabit eğim, sıfır dikey ivme ve ihmal edilen aerodinamik bozucu içindir.
+
+\begin{workedexamplebox}{Rotor kaybı ve hareket yetkisi}
+Örnek artı düzeninde rotor 1 tamamen kaybedilsin. \(n_y=lf_3=0\) şartı \(f_3=0\) gerektirir. \(n_x=0\) için \(f_2=f_4\), \(n_z=-c_\tau(f_2+f_4)=0\) için ikisi de sıfır olmalıdır. Böylece \(T=mg>0\) ve üç sıfır moment aynı anda gerçekleştirilemez. Bu yalnız belirtilen dört rotor modeliyle sabit yaw'lı hover fizibil olmaması ispatıdır. Özel arıza toleranslı dönen uçuş veya farklı rotor mimarileri ayrı problemdir.
+\end{workedexamplebox}
+
+\section{Geometrik uçuş kontrolünün yapısı}
+Dünya konum hatası \(e_p=p-p_d\), \(e_v=\dot p-\dot p_d\). İdeal kuvvet referansı
+\[
+F_d=m(\ddot p_d+ge_3)-K_pe_p-K_ve_v.
+\]
+\(F_d\ne0\) için istenen itki ekseni \(b_{3d}=F_d/\|F_d\|\). İstenen yatay baş doğrultusu \(b_{1c}\) ile
+\[
+b_{2d}=\frac{b_{3d}\times b_{1c}}{\|b_{3d}\times b_{1c}\|},\quad
+b_{1d}=b_{2d}\times b_{3d},\quad R_d=[b_{1d},b_{2d},b_{3d}].
+\]
+Baş doğrultusu itki eksenine paralelse bu yapı tekildir; alternatif baş vektörü veya geçiş politikası gerekir. Gövde gerçek itki ekseni farklıyken \(T=F_d^\trans Re_3\) kuvvetin mevcut eksene projeksiyonudur. Fiziksel \(T\ge0\) ve rotor limitleri uygulanırsa istenen kuvvet tam gerçekleşmeyebilir.
+
+SO(3) yönelim hatası
+\[
+e_R=\tfrac12(R_d^\trans R-R^\trans R_d)^\vee,\quad
+e_\omega=\omega-R^\trans R_d\omega_d
+\]
+ile tanımlanabilir. Sabit \(R_d\) için \(n=-K_Re_R-K_\omega\omega+\omega\times I_C\omega\) ideal atalet telafili yönelim kontrolüdür. Hareketli \(R_d\) için referans açısal hız/ivme taşıması gerekir. \(\Psi=\tfrac12\operatorname{tr}(I-R_d^\trans R)\) potansiyeli ve skaler \(k_R>0\) ile sabit referansta
+\[
+\mathcal V=\tfrac12\omega^\trans I_C\omega+k_R\Psi,\quad
+\dot{\mathcal V}=-\omega^\trans K_\omega\omega .
+\]
+Dönme açısı \(\pi\) olan kritik noktalar nedeniyle bu düzgün hata fonksiyonu küresel tek denge ispatı sağlamaz. Konum ve yönelim çevrimlerinin birleşik kararlılığı, itki sınırları ve referans düzgünlüğü ayrıca ele alınmalıdır. Lee ve arkadaşlarının geometrik kontrol çalışması ilgili tam tasarım için kaynak olarak verilmiştir \cite{lee2010quad}; burada bu makalenin tüm kontrolör ve ispatları uygulanmamıştır.
+
+\section{Su araçlarında hidrodinamik model}
+Su aracının hareketi çevresindeki akışkanı da ivmelendirir. Rijit cisim ataleti yanında ek kütle matrisi \(M_A\) ile toplam atalet \(M=M_{RB}+M_A\). Açısal-ilk sıralamada dönme blokları kg m$^2$, doğrusal bloklar kg ve karma bloklar kg m ölçeğindedir. Ek kütle gerçek araç tartı kütlesi değildir; ivmeye karşı akışkan reaksiyonunun matematiksel modelidir. İdeal potansiyel akış altında \(M_A\) simetrik ve pozitif yarı tanımlı olabilir; deneysel modellerde çapraz terimler ve frekans bağımlılığı bulunabilir. Hidrodinamik türevlerde negatif işaretli katsayılarla raporlanan büyüklükler doğrudan pozitif atalet matrisine yapıştırılmamalıdır. Kaynak işaretleri ve atalet tanımı dönüştürülmelidir.
+
+Durgun akışkan, sabit gövde ataleti ve seçilmiş enerji tutarlı Coriolis temsilinde
+\[
+M\dot V+\operatorname{ad}_V^*(MV)+d(V)+g_h(R,p)
+=F_{\rm act}+F_{\rm dist}.
+\]
+\(d\) direnç wrench'i sol tarafta pozitif güç kaybı üretir; \(g_h=-F_{\rm hydro}\) geri çağırıcı terimdir. Bu denklem Fossen'in standart deniz aracı çerçevesinin belirtilen durgun akışkan ve sabit katsayı özel durumuyla uyumludur \cite{fossen2021}. Zamanla değişen ıslak yüzey, dalga radyasyonu, serbest yüzey hafızası, sığ su ve karmaşık akış etkileri bu basit sabit katsayı modelinden daha kapsamlı modeller gerektirebilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch26-marine}
+\caption{Su aracında altı gövde hareket doğrultusu ve akışa göre hızın önemi.}
+\end{figure}
+
+\section{Hidrodinamik sönüm ve enerji bilançosu}
+Öğretim amacıyla diyagonal doğrusal ve karesel sönüm:
+\[
+d_i(V)=d_i^{(1)} V_i+d_i^{(2)}|V_i|V_i,\qquad d_i^{(1)},d_i^{(2)}\ge0.
+\]
+Burada her katsayı ilgili doğrusal veya açısal bileşenin birimlerini taşır. Karesel sürükleme işaretli kuvvetin hıza karşı yönlenmesini sağlar. \(V^\trans d(V)=\sum_i(d_i^{(1)}V_i^2+d_i^{(2)}|V_i|^3)\ge0\). Sabit atalet, konservatif hidrostatik potansiyel \(U\), \(\dot U=V^\trans g_h\) ile
+\[
+\frac{d}{dt}\left(\tfrac12V^\trans MV+U\right)
+=V^\trans(F_{\rm act}+F_{\rm dist})-V^\trans d(V).
+\]
+Durgun su ve dış giriş yokken toplam enerji artmaz. Akıntı varsa akışkandan araca enerji aktarılabilir; dünya göreli kinetik enerjinin monoton azalması genel bir sonuç değildir. Sönümün enerji kaybı yorumu bağıl hız portuna bağlıdır.
+
+Diyagonal sönüm modeli sway-yaw, roll-sway veya başka çapraz bağlaşımı dışlar. Genel \(d(V)=D(V)V\) için \(D\)'nin simetrik kısmının pozitif yarı tanımlı olması anlık dissipatiflik açısından yeterlidir; her matris elemanının pozitif olması yeterli değildir. Model tanılamada serbest sönüm, sabit hız çekme ve farklı doğrultularda uyarım deneyleri kullanılabilir. Tek eksenli deneyle bütün altı boyutlu katsayıların bağımsız tanılanması beklenmemelidir.
+
+\section{Hidrostatik: ağırlık, kaldırma ve denge}
+Tam suya batmış hacim \(\mathcal V_b\), su yoğunluğu \(\rho\) ve yerçekimi \(g\). Ağırlık büyüklüğü \(W=mg\), kaldırma büyüklüğü \(B_u=\rho g\mathcal V_b\). Dünya yönleri aşağı ve yukarıdır. Gövde orijinine göre kütle merkezi \(r_G\), kaldırma merkezi \(r_C\):
+\[
+f_G=-W R^\trans e_3,\quad f_C=B_u R^\trans e_3,\quad
+F_{\rm hydro}=\begin{bmatrix}r_G\times f_G+r_C\times f_C\\ f_G+f_C\end{bmatrix}.
+\]
+Kütle merkezi orijin ise \(r_G=0\). Nötr yüzebilirlik \(B_u=W\) net hidrostatik kuvveti sıfırlar fakat momenti mutlaka sıfırlamaz. \(r_C=(0,0,d)\), \(d>0\) (kaldırma merkezi kütle merkezinden yukarıda), saf roll \(R=R_x(\phi)\) için \(R^\trans e_3=(0,\sin\phi,\cos\phi)\).
+\[
+n_x=-B_ud\sin\phi,\qquad U(\phi)=B_ud(1-\cos\phi).
+\]
+Küçük açıda roll geri çağırıcı rijitliği \(k_\phi=B_ud\). \(m=10\) kg, nötr yüzebilirlik, \(d=.04\) m için \(k_\phi=3.924\) Nm/rad. \(d<0\) olması küçük açı dengesini tersine çevirebilir. Nötr yüzebilir ve çakışık merkezli ideal araçta hidrostatik yönelim rijitliği sıfırdır. Tam batmış sabit hacimli araçta düşey konuma bağlı hidrostatik kuvvet değişimi de ihmal edilmiş olur; derinlik stabilizasyonu aktif kontrol gerektirebilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch26-hydro}
+\caption{Ağırlık ve kaldırma merkezleri ayrıldığında roll geri çağırıcı momenti.}
+\end{figure}
+
+Su üstü aracında batmış hacim poz ve dalga yüzeyiyle değişir. Küçük heave yer değiştirmesi için su hattı alanı \(A_{wp}\) sabit yaklaşık ise geri çağırıcı kuvvet \(-\rho g A_{wp}\Delta z\). Küçük roll için metasantr yüksekliği \(GM\) ile \(k_\phi=W GM\); bu yüzeyde yüzen gövdenin değişen kaldırma merkezini kapsayan bir yaklaşık bağıntıdır, tam batmış aracın sabit \(d\) formülüyle aynı geometri değildir. \(GM>0\) küçük roll açısında yerel statik geri çağırıcı etkiyi gösterir. Büyük açılı stabilite, yük kayması, serbest sıvı yüzeyi ve dalgalı deniz için ek analiz gerekir. Düşey konumu denge su hattı üzerinden ölçmekle dünya yüksekliğini karıştırmamak önemlidir.
+
+\section{Akıntı ve bağıl hız}
+Dünya akıntı vektörü \(v_{c,W}\) için \(v_{c,B}=R^\trans v_{c,W}\), \(V_c=(0,v_{c,B})\), \(V_r=V-V_c\). Sabit ve uzaysal olarak uniform akıntıda
+\[
+\dot v_{c,B}=-\omega\times v_{c,B}.
+\]
+Dünya akıntısı değişiyorsa \(\dot v_{c,B}\) ayrıca dünya akıntısının zaman ve yer değişimine ilişkin toplam türevi içerir. Kinematik hâlâ \(\dot p=Rv\) ile mutlak araç hızından güncellenir; hidrodinamik sönüm \(d(V_r)\) ile bağıl akışa bağlıdır. Ek kütle kuvvetlerinde de bağıl ivme gerekir.
+
+Yaygın bir ayrıştırılmış model, uniform dönmesiz akıntı ve sabit katsayılar altında
+\[
+M_{RB}\dot V+C_{RB}(V)V+
+M_A\dot V_r+C_A(V_r)V_r+d(V_r)+g_h
+=F_{\rm act}+F_{\rm dist}
+\]
+şeklindedir. Rijit cisim ve ek kütle Coriolis terimlerinin seçimi kullanılan parametrizasyonla tutarlı olmalıdır. Fossen'in bağıl hız formuna indirgemesi uygun rijit cisim Coriolis parametrizasyonu ve akıntı varsayımlarına dayanır \cite{fossen2021}. Bütün mutlak hızları düşünmeden \(V_r\) ile değiştirmek, özellikle gövde dönerken yanlış kinematik veya eksik akıntı ivmesi üretir. Burada genel zamana bağlı akışın kuvvet alanı türetilmemektedir.
+
+\begin{workedexamplebox}{Sabit eksenli akıntı}
+Gövde yönü sabit, akıntı aynı eksende \(u_c=.35\) m/s. Etkin kütle 14 kg, itki \(T=4\) N, \(d=3\) N s/m, \(q=4\) N s$^2$/m$^2$. 
+\[
+14\dot u=4-3(u-u_c)-4|u-u_c|(u-u_c).
+\]
+Denge bağıl hızı pozitif kök \((-3+\sqrt{9+64})/8=.6930005\) m/s, dünya hızı 1.0430005 m/s. Yanlış şekilde mutlak hız sönümü kullanılırsa dünya denge hızı .6930005 m/s bulunur. Aynı itki komutuna karşı farklı dünya hareketi oluşur.
+\end{workedexamplebox}
+
+\section{Su üstü aracı: üç serbestlik dereceli yaklaşım}
+Uygun küçük heave/roll/pitch, sakin su ve düzlemsel görev varsayımları altında yatay konum \((x,y,\psi)\), gövde surge \(u\), sway \(v\), yaw hızı \(r\). Dünya kinematiği Bölüm 24'teki SE(2) dönüşümüne benzer; ancak standart su üstü aracı için \(v=0\) zorunlu nonholonomik yuvarlanma kısıtı değildir. Yanal hız hidrodinamik kuvvetler ve akıntı nedeniyle oluşabilir. Diyagonal etkin \(M_3=\operatorname{diag}(m_u,m_v,I_z)\), sıralama \((u,v,r)\) için durgun su özel modeli:
+\[
+\begin{split}
+m_u\dot u-m_vvr+d_u(u)&=F_x,\\
+m_v\dot v+m_uur+d_v(v)&=F_y,\\
+I_z\dot r+(m_v-m_u)uv+d_r(r)&=N_z.
+\end{split}
+\]
+Bu çapraz terimler güçte birbirini götürür. İki sabit ileri yönlü iticinin yanal konumları \(+b,-b\) ise \(F_x=f_L+f_R,\ F_y=0,\ N_z=b(f_R-f_L)\). Sway doğrudan aktüasyonlu değildir. Dönme hareketi ve akışkan kuvvetleri üzerinden yanal hareket oluşabilir. İleri hız, baş/yol açısı ve akıntı telafisi farklı hedeflerdir; gövde yönü ile dünya hız vektörünün açısı aynı olmak zorunda değildir. Line-of-sight yol takip yöntemi, yola dik hata üzerinden baş referansı oluşturabilir; örneğin düz yol açısı \(\psi_p\), sol pozitif yanal hata \(e_y\), ön izleme \(\Delta>0\):
+\[
+\chi_d=\psi_p-\arctan(e_y/\Delta).
+\]
+Bu istenen yer hız yönüdür. Akıntı ve sideslip varsa baş açısına dönüştürmek için kestirim veya geri besleme gerekir; doğrudan \(\psi_d=\chi_d\) yapmak kalıcı yanal hata yaratabilir. Bu bölümde USV kapalı çevrim yol takip deneyi yapılmamıştır.
+
+\section{Genel itki dağıtım matrisi}
+İtici \(i\), gövde orijinine göre \(r_i\) konumu ve birim \(d_i\) itki doğrultusuyla tanımlansın. İmzalı kuvvet \(f_i\) (tek yönlü ise \(f_i\ge0\)), motor reaksiyon momenti ayrıca modellenebiliyorsa \(n_i^{\rm reac}=\gamma_i d_i f_i\) özel doğrusal yaklaşık biçiminde. 
+\[
+F_i=\begin{bmatrix}r_i\times d_i+\gamma_i d_i\\d_i\end{bmatrix}f_i,\quad
+F_{\rm act}=Bf,\quad B=[b_1,\ldots,b_N].
+\]
+Sabit doğrultulu ideal iticilerde \(B\) sabittir; azimut iticisinde \(d_i\) değişken olduğu için dağıtım genel olarak doğrusal değildir. \(\gamma_i\) ihmal edilecekse fiziksel gerekçesi belgelenmelidir. Rank \(r\le6\), ulaşılabilir wrench doğrusal altuzayı \(\operatorname{im}B\). Tam rank altı, sınırlandırılmış itki altında her wrench'in üretilebileceğini garanti etmez. Gerçek kutu \(f_{\min}\le f\le f_{\max}\) için wrench kümesi \(B[f_{\min},f_{\max}]\) konveks bir zonotoptur. Tek yönlü iticilerde orijin çevresindeki hareket yetkisi daha da kısıtlanabilir.
+
+İdeal kinematik güç dualitesi:
+\[
+V^\trans Bf=(B^\trans V)^\trans f .
+\]
+\(B^\trans V\) her itki kuvvetinin enerji eşlenik genelleştirilmiş hızıdır. Bu, motor milinin dönme hızı değildir. Elektrik gücü ve itici akış gücü bu eşitlikten tek başına bulunamaz; pervanenin suya/havaya verdiği enerji, motor kaybı ve çalışma noktası ek modeller gerektirir. Bir araç sabit dururken itici kuvveti sıfır mekanik gövde gücü üretebilir ama önemli elektrik gücü tüketebilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch26-allocation}
+\caption{Sekiz iticili eğitim UUV düzeni: dört yatay, dört düşey kuvvet kaynağı.}
+\end{figure}
+
+\section{Sekiz iticili örnek UUV}
+Dikdörtgen gövde köşe noktaları \(r_1=(a,b,0),r_2=(a,-b,0),r_3=(-a,b,0),r_4=(-a,-b,0)\), \(a=.3,b=.2\) m. \(c=1/\sqrt2\), \(k=a+b\). Yatay iticiler sırasıyla \(d_1=(c,-c,0)\), \(d_2=(c,c,0)\), \(d_3=(c,c,0)\), \(d_4=(c,-c,0)\). Düşey iticiler 5--8 aynı köşe noktalarında \(e_3\) doğrultusunda. Reaksiyon momentleri ihmal edilir. Açısal-ilk wrench için
+\[
+B=\begin{bmatrix}
+0&0&0&0&b&-b&b&-b\\
+0&0&0&0&-a&-a&a&a\\
+-kc&kc&-kc&kc&0&0&0&0\\
+c&c&c&c&0&0&0&0\\
+-c&c&c&-c&0&0&0&0\\
+0&0&0&0&1&1&1&1
+\end{bmatrix}.
+\]
+Üç yatay satır ve üç düşey satır birbirinden bağımsızdır; \(a,b>0\) için rank altıdır. Sekiz girişin iki boyutlu null uzayı vardır. Dört yatay ve dört düşey grup ayrı üçer hedefi yönetebilir; bu blok ayrımı yalnız bu özel simetrik geometri için geçerlidir. Tüm iticilere örnek \([-8,8]\) N sınırı uygulanır. Saf surge veya sway maksimumu \(4(8)c=22.6274\) N, saf yaw maksimumu \(4(8)kc=11.3137\) Nm; aynı anda bu maksimumların tamamı gerçekleştirilemez. Düşey saf heave maksimumu 32 N. İtici konumunda değişiklik ve açılı yerleşim gruplar arası bağlaşım yaratabilir.
+
+\section{Kısıtlı dağıtım, hata yönetimi ve arıza}
+Tam ranklı ve sınırsız minimum norm çözümü \(f=B^\dagger F_d\). Kutu kısıtlarında Bölüm 22'nin QP yapısı:
+\[
+\min_f\ \tfrac12\|W(F_d-Bf)\|^2+
+\tfrac12\lambda^2\|f-f_{\rm ref}\|^2,\quad
+f_{\min}\le f\le f_{\max}.
+\]
+Moment ve kuvvet artıkları \(W\) ile boyutsuzlaştırılmalıdır. Örnek deneyde sayısal hedefler 1 Nm ve 1 N referans ölçeğine, itki 1 N ölçeğine göre normalize edilmiştir; \(W=I,\lambda=.03,f_{\rm ref}=0\). Bu ağırlıklar eğitim seçimidir, gerçek görev güvenlik önceliğini temsil etmez. Komut değişim sınırı \(|f_i-f_{i,\rm prev}|\le\dot f_{\max}h\), arızalı itici \(f_i=0\), güç/akım modeli ve termal sınırlar eklenebilir. Basit kutu QP yalnız itki sınırlarını uygular.
+
+Rank düşmesi, itici arızasından sonraki geometriye göre incelenir; rank altı kalsa bile ters yönde rezerv kaybolabilir. Aktüatör arızasının algılanması ve güvenli yeniden yapılandırma ayrı durum makinesidir. Motor komutuyla tahmini kuvvet ve gerçekten uygulanmış wrench birbirine eşit varsayılmamalıdır. İtki modeli \(f=k\,\operatorname{sgn}(s)|s|^2\) gibi imzalı statik yaklaşım olabilir; ileri/geri farklı katsayı, ölü bölge, ESC gecikmesi ve gerilim bağımlılığı gerçek kalibrasyonda önemlidir. Pervane cavitation, havalanma, yakın duvar ve itici etkileşimi matris modelinden sapma yaratabilir. Bu bölüm fiziksel itki eğrisi veya arızalı kapalı çevrim testi sunmaz.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch26-pipeline}
+\caption{İstenen wrench, dağıtım, aktüatör modeli ve gerçekleşen wrench geri bildirimi.}
+\end{figure}
+
+\section{Sayısal deneyler: yapı ve dağıtım}
+6026 tohumuyla 2000 rastgele altı bileşenli twist ve sekiz itki örneği; quadrotor ileri/ters dağıtımı ve hidrostatik potansiyel gradyanı sınanmıştır. İlk 500 sette yatay ve düşey 4 değişkenli kutu QP'leri ayrı çözülerek 1000 optimizasyon elde edilir. Her grupta hedefin üç bileşeni \([-24,24]\) sayısal normalize aralıktan seçilir; 81 serbest/alt/üst desen taranır. Her adayda serbest durağanlık, etkin sınır işaretleri ve kutu fizibilitesi kontrol edilir. Kırpma karşılaştırması aynı düzenlileştirilmiş sınırsız çözümün bileşenlerini \([-8,8]\) ile sınırlayarak yapılır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik&Maksimum sayısal artık\\\midrule
+Jiroskopik güç (W)&$3.553\times10^{-14}$\\
+Sönümün negatif güç ihlali (W)&0\\
+İtki dağıtımı güç dualitesi (W)&$1.421\times10^{-14}$\\
+Quadrotor ileri/ters itki (N)&$4.529\times10^{-15}$\\
+QP kutu ihlali (N)&0\\
+QP KKT durağanlık/işaret artığı&$3.553\times10^{-15}$\\
+QP'nin kırpmaya göre amaç artışı&0\\
+Hidrostatik potansiyel türevi (Nm)&$1.234\times10^{-9}$\\\bottomrule
+\end{tabularx}
+\end{center}
+Sekiz metrik \(10^{-7}\) sayısal toleransından geçmiştir. 1000 grup QP'sinin 945'inde optimum amaç değeri kırpmadan \(10^{-7}\)'den fazla düşük bulunmuştur. Bu, aynı hedef ve maliyet için sayısal optimizasyon karşılaştırmasıdır; toplam elektrik enerjisi tasarrufu veya tüm görev eksenlerinde daha az hata garantisi değildir.
+
+Örnek istenen wrench \((4,-2,6,22,16,28)\) (ilk üç Nm, son üç N). QP itkileri yaklaşık
+\[
+(-4.3331,8,8,8,\;8,8,8,3.2187)\ {\rm N}.
+\]
+Gerçekleşen wrench \((.9563,-1.4344,4.3604,13.9066,8.7208,27.2187)\). Hedefin bütün bileşenleri aynı anda gerçekleşmez. Özellikle \(n_x\) için hata 3.0437 Nm, \(F_x\) için 8.0934 N. Bu artıkları gizleyerek yalnız dağıtıcı başarı durumu raporlamak yanlış olur. Geri besleme, gerçekleşen kontrol yetkisini izlemeli; görev gevşetme, yeniden planlama ve integratör anti-windup stratejisi buna göre yürütülmelidir. Verilen testte QP yumuşak wrench hedefini optimize eder, hedef eşitliğinin fizibilitesini ayrıca sert problem olarak sınıflandırmaz.
+
+\section{Altı bileşenli serbest sönüm deneyi}
+Örnek nötr yüzebilir, ağırlık/kaldırma merkezleri çakışık, durgun su, dış itki yok. Toplam diyagonal atalet, doğrusal ve karesel sönüm:
+\[
+\begin{split}
+\operatorname{diag}M&=(.75,.9,1.1,14,18,20),\\
+d^{(1)}&=(.16,.2,.25,3,5,6),\\
+d^{(2)}&=(.08,.1,.12,4,6,7).
+\end{split}
+\]
+İlk üç atalet kg m$^2$, son üç kg; sönüm katsayıları ilgili bileşen birimindedir. Bu toplam atalet için rijit cisim/ek kütle ayrımı verilmemiştir. Başlangıç \(\omega=(.4,-.3,.6)\) rad/s, \(v=(.7,-.45,.3)\) m/s. Hız denklemi
+\[
+\dot V=-M^{-1}(\operatorname{ad}_V^*MV+d(V)),\quad
+\dot E_{\rm diss}=V^\trans d(V)
+\]
+RK4 ile 2 ms adımda 8 s boyunca çözülmüştür. Enerji bilançosu \(K(t)+E_{\rm diss}(t)-K(0)\).
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule Metrik&Sonuç\\\midrule
+Başlangıç kinetik enerji&6.451 J\\
+8 s son kinetik enerji&.04545924 J\\
+Maksimum enerji bilanço artığı&$4.3503\times10^{-12}$ J\\
+Pozitif ardışık enerji artışı&0\\
+1 ms adım ile son durum farkı (karma)&$4.8367\times10^{-12}$\\\bottomrule
+\end{tabular}
+\end{center}
+Enerji yaklaşık yüzde 99.295 azalır. Yarım adım kontrolü yalnız son durum karşılaştırmasıdır, tüm zaman profili için biçimsel yakınsama sertifikası değildir. Enerji kaybı integrali aynı RK4 durumunda hesaplanır; bağımsız fiziksel ölçüm değildir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch26-decay}
+\caption{Altı bileşenli sönümlü hız modelinde kinetik ve birikimli harcanan enerji.}
+\end{figure}
+
+\section{Akıntı deneyinin sonuçları}
+Önceki tek eksenli sabit akıntı örneği 15 s, 10 ms RK4 ile başlangıç dünya hızı sıfırdan yürütülür. İki matematiksel bitki karşılaştırılır: doğru bağıl su hızı sönümü ve kasıtlı yanlış mutlak hız sönümü. Dünya konumu her ikisinde de kendi mutlak hızından integre edilir. Model farkı dışında aynı kütle, itki ve sönüm katsayıları kullanılır.
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule 15 s sonucu&Bağıl hız modeli&Yanlış mutlak hız\\\midrule
+Dünya hızı (m/s)&1.042794&.692892\\
+Dünya konumu (m)&13.367281&9.022447\\\bottomrule
+\end{tabular}
+\end{center}
+Konumlar 4.344833 m ayrışır. Hızlar analitik terminal değerlere yaklaşmıştır. Bu fark bir gerçek deniz aracı hata ölçümü değil, aynı fiziksel koşulun iki matematiksel modeldeki karşılaştırmasıdır. Dönme, değişken akıntı ve hidrodinamik çapraz bağlaşım yoktur. Dünya pozunu bağıl hızla güncellemenin de ayrı bir hata olacağı vurgulanır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch26-current}
+\caption{Sabit akıntıda doğru bağıl hız ve yanlış mutlak hız sönümüyle bulunan dünya hızları.}
+\end{figure}
+
+\section{Platform bağımsız kontrol mimarisi}
+Ortak soyutlama üç ayrı sözleşme kullanabilir: \(\mathcal K\) poz/hız kinematiği; \(\mathcal D\) durum, çevre ve wrench'ten ivme üreten dinamik model; \(\mathcal A\) istenen wrench'ten uygulanabilir aktüatör komutları üreten dağıtıcı. Kara robotu, quadrotor, USV ve UUV'nin hepsi aynı altı boyutlu durum/wrench taşıyabilir; ancak \(\mathcal A\)'nın rankı, izinli wrench kümesi ve \(\mathcal D\)'nin çevre terimleri platforma özgüdür. Fazladan boyutları sıfır kabul etmekle fiziksel kısıt tanımlamak birbirinden farklıdır. Quadrotorda gövde yanal kuvvet isteği doğrudan motor dağıtıcısına verilmemeli; üst kontrolün yönelim hedefi üzerinden dönüştürülmelidir. USV'nin sürüklenmesi nonholonomik tekerlek kısıtı ile sıfırlanmamalıdır.
+
+Durum mesajı dünya/gövde çerçevesini, açısal-ilk sıralamayı, ölçüm zamanı ve kovaryansı taşır. Çevre mesajı akıntı/rüzgârın dünya bazını, geçerlilik zamanını, ölçülen veya tahmin edilen niteliğini taşır. Dinamik model toplam kütle/atalet ile kalibre edilmiş ek kütleyi ayrı izler; hidrostatik yük modeli batmış hacim, yoğunluk, ağırlık ve kaldırma merkezi bilgilerini saklar. Dağıtıcı istenen ve gerçekleşen wrench'i, doygun iticileri, arıza durumunu, çözüm süresini ve artıkları raporlar. Motor sürücü çıkışı fiziksel limit katmanından geçmeden gerçek eylem sayılmamalıdır.
+
+\section{Mühendislik kabulü ve sınırlar}
+Hava/su aracı tasarımında sayısal model doğruluğundan ayrı fiziksel kabul gerekir. Statik itki sehpası, ağırlık merkezi ve atalet ölçümü, su deplasmanı, trim ve serbest sönüm testleri, kalibre edilmiş rüzgâr/akıntı ölçümleri gibi deneyler parametre kaynaklarını belirler. Tahrik kaybı, ölçüm kaybı, gerilim düşümü, su girişi, basınç ve derinlik sınırı, termal durum ve güvenli kurtarma politikası platforma özgü risk analizinin parçasıdır. Fiziksel testler uygun kontrollü ortam ve yetkili prosedürlerle gerçekleştirilir. Bu kitapta kullanılan eğitim modelleri bir uçuş veya dalış yetkilendirmesi değildir.
+
+V8 ortamında 2000 yapısal set, 1000 grup QP ve iki zaman deney ailesi çalıştırılmıştır. İki CSV dosyasında 201 enerji ve 151 akıntı zaman satırı saklanır. Tam SE(3) poz entegrasyonu, çok eksenli akıntı, hidrostatik yönelim kapalı çevrimi, gerçek rotor/itici dinamiği, genel 6DOF sınırlı kontrol, dalga dinamiği, donanım, Node.js dosya katmanı, PDF derlemesi ve bağımsız teknik/görsel kabul henüz doğrulanmamıştır.
+
+\section{Düşünme soruları ve uygulamalar}
+\begin{enumerate}
+\item ENU/FLU ile NED/FRD arasında dönüşüm matrislerini ve açısal-ilk/doğrusal-ilk permütasyonunu kurun. Gücün neden değişmediğini gösterin.
+\item Gövde momentum denklemindeki jiroskopik güç özdeşliğini çapraz çarpım kullanarak türetin.
+\item Artı quadrotor itki matrisini köşe momentlerinden çıkarın. X düzenine dönüştürün; rotor sırasını ve yönünü açıkça belirtin.
+\item Hover itkisi ile eğimli uçuşta gerekli toplam itkiyi hesaplayın; kutu itki sınırlarının tutarlı olup olmadığını inceleyin.
+\item Nötr yüzebilirlik ile moment dengesinin ayrı koşullar olduğunu gösterin. Kaldırma merkezi kütle merkezinin altına taşındığında küçük açı rijitliğini bulun.
+\item Sabit dünya akıntısının dönen gövde bazındaki zaman türevini çıkarın. Mutlak hız, bağıl hız ve poz türevinin farkını açıklayın.
+\item 3DOF USV modelindeki çapraz terimlerin toplam gücünü hesaplayın. İki iticili sistemin anlık wrench rankını bulun.
+\item Sekiz iticili UUV matrisinin rank ve null boyutunu hesaplayın; bir yatay ve bir düşey itici arızasını ayrı inceleyin.
+\item QP'ye itki değişim sınırları ekleyin. Tork ve kuvvet ağırlıklarının değiştirilmesiyle artıkların nasıl dağıldığını değerlendirin.
+\item Serbest sönüm deneyine farklı başlangıç hızları ekleyin, enerji bilançosunu ve adım yakınsamasını karşılaştırın.
+\item Akıntısı ve yönelimi değişen su aracı görevinde hangi sensörlerin dünya/bağıl hız ayrımını gözleyebildiğini tartışın.
+\item Hava, kara ve su robotu için ortak durum ve wrench arayüzü tasarlayın; uygulanamayan hedef, eski ölçüm ve arızalı aktüatör durumlarını açıkça raporlayın.
+\end{enumerate}
+\chapterbibliography

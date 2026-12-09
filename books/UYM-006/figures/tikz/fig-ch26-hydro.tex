@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=Latex]
+\begin{scope}[rotate=22]
+\draw[fill=UYMLightBlue,draw=UYMBlue,rounded corners](-1.4,-.9)rectangle(1.4,.9);
+\fill[UYMBlue](0,0)circle(.06)node[left]{$G$};
+\fill[UYMGreen](0,.6)circle(.06)node[left]{$C$};
+\draw[dashed](0,-1.1)--(0,1.2);
+\coordinate(G)at(0,0);\coordinate(C)at(0,.6);
+\end{scope}
+\draw[->,thick,UYMRed](G)--++(0,-1.4)node[right]{$W$};
+\draw[->,thick,UYMGreen](C)--++(0,1.4)node[above]{$B_u$};
+\draw[dashed](G)--(0,1.5);
+\draw[->,UYMAmber](0,1.15)arc(90:112:1.15)node[above left]{$\phi$};
+\end{tikzpicture}

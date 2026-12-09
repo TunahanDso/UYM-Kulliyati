@@ -104,7 +104,7 @@ chapters:
   - number: 26
     title: "Uçan ve Yüzen Robotlarda Altı Serbestlik Dereceli Hareket"
     part: 5
-    status: planned
+    status: draft
   - number: 27
     title: "Robot Yazılım Mimarisi, Model Sözleşmeleri ve Gerçek Zaman"
     part: 5

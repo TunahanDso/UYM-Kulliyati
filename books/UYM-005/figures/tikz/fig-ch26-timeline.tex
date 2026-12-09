@@ -1,0 +1,10 @@
+\begin{tikzpicture}[font=\small,>=Latex,x=.19cm]
+\draw[->] (0,0)--(51,0) node[right] {$t$};
+\foreach \x in {0,5,10,15,20,25,30,40,50}{\draw (\x,.09)--(\x,-.09) node[below,font=\scriptsize] {\x};}
+\foreach \a/\b/\c/\n in {0/3/UYMBlue/1,3/5/UYMGray/2,5/17/UYMGreen/3,17/19/UYMBlue/4,19/21/UYMAmber/5,21/25/UYMGray/6}{
+\draw[fill=\c!22,draw=\c] (\a,.5) rectangle (\b,1.15);
+\node[font=\scriptsize] at ({(\a+\b)/2},.825) {\n};
+}
+\draw[UYMRed,very thick,dashed] (25,0)--(25,1.65) node[above,font=\scriptsize] {PWM son tarihi};
+\node[anchor=west,align=left,font=\scriptsize] at (0,-1.1) {1 ADC/DMA (3 us), 2 dağıtım (2 us), 3 hesap (12 us)\\4 kayıt yazımı (2 us), 5 kurulum (2 us), 6 boşluk (4 us)};
+\end{tikzpicture}

@@ -1,6 +1,6 @@
 # UYM-010 — İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama
 
-**Durum:** 0.13.0 geliştirme baskısı; 13/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
+**Durum:** 0.14.0 geliştirme baskısı; 14/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Güvenlik problemini kurmak](chapters/01-guvenlik-problemi.tex)
@@ -63,3 +63,8 @@ Tüm sayısal örnekler eğitim amaçlıdır; gerçek ürünün uygunluk veya se
 - [Bölüm 13 analiz kayıtları](validation/ch13-hazard-register.json)
 - [Bölüm 13 laboratuvarı](simulations/python/ch13-hazop.py)
 - [Bölüm 13 doğrulama kaydı](validation/ch13.md)
+
+- [Bölüm 14 — FMEA ve FMECA](chapters/14-fmea-fmeca.tex)
+- [FMEA veri tabanı](validation/ch14-fmea.json)
+- [Bölüm 14 laboratuvarı](simulations/python/ch14-fmea.py)
+- [Bölüm 14 doğrulama kaydı](validation/ch14.md)

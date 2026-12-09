@@ -1,0 +1,14 @@
+\begin{tikzpicture}[font=\small,>=Latex]
+\foreach \x/\w/\n/\c in {0/1/000/UYMGray,1/1.4/100/UYMBlue,2.4/1.5/110/UYMGreen,3.9/1.8/111/UYMGray,5.7/1.5/110/UYMGreen,7.2/1.4/100/UYMBlue,8.6/1/000/UYMGray}{
+\draw[fill=\c!18,draw=\c] (\x,0) rectangle ++(\w,1);
+\node at ({\x+\w/2},.5) {\n};
+}
+\draw[->] (0,-.45)--(10,-.45) node[right] {$t$};
+\foreach \x in {1.7,3.15}{
+\draw[UYMRed,thick,->] (\x,1.7)--(\x,1.02);
+}
+\node[UYMRed,above] at (2.4,1.7) {ADC tetikleri};
+\draw[<->] (1,-.12)--(2.4,-.12) node[midway,below,font=\scriptsize] {$T_1/2$};
+\draw[<->] (2.4,-.12)--(3.9,-.12) node[midway,below,font=\scriptsize] {$T_2/2$};
+\node[align=center] at (4.8,-1.25) {Ölçüm penceresi: blanking, yerleşme, örnek alma ve marj};
+\end{tikzpicture}
