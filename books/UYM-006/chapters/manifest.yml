@@ -40,7 +40,7 @@ chapters:
   - number: 10
     title: "Kapalı Zincir ve Paralel Robot Kinematiği"
     part: 2
-    status: planned
+    status: draft
   - number: 11
     title: "Hız, İvme, Twist ve Wrench"
     part: 3
