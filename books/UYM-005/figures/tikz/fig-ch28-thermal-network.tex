@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[draw=UYMRed,fill=UYMRed!10,rounded corners,minimum width=2.5cm,minimum height=1cm,align=center] (j) at (0,0) {Yonga\\$T_j,C_j$};
+\node[draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=2.5cm,minimum height=1cm,align=center] (s) at (4,0) {Soğutucu\\$T_s,C_s$};
+\node[draw=UYMGray,rounded corners,minimum width=2cm,minimum height=1cm] (a) at (7.8,0) {Ortam $T_a$};
+\draw[->,thick] (j)--node[above]{$R_j$}(s);
+\draw[->,thick] (s)--node[above]{$R_a$}(a);
+\draw[->,UYMRed,thick] (0,1.6)--node[right]{$P(t)$}(j.north);
+\node[align=center,font=\scriptsize] at (2,-.95) {$q=(T_j-T_s)/R_j$};
+\node[align=center,font=\scriptsize] at (6,-.95) {$q_a=(T_s-T_a)/R_a$};
+\end{tikzpicture}
