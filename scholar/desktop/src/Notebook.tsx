@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from "react";
-import {invoke} from "@tauri-apps/api/core";
+import {invoke} from "./platform";
 import {BookOpen,NotebookPen,Plus,Search,Save,Trash2,Sigma,RefreshCw} from "lucide-react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
