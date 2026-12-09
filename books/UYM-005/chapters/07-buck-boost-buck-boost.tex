@@ -16,7 +16,7 @@ Bu bölümde $V_g>0$ giriş DC gerilimi (V), $v$ çıkış geriliminin pozitif b
 \begin{figure}[H]
 \centering
 \input{figures/tikz/fig-ch07-topologies}
-\caption{Klasik diyotlu buck, boost ve tersleyen buck-boost devreleri. Siyah üçgen çizgiler diyotun iletim yönünü, kırmızı oklar çıkışın referansını gösterir. Senkron eşdeğerleri bu çizimlerden farklı cihaz denetimi gerektirir.}
+\caption{Klasik diyotlu buck, boost ve tersleyen buck-boost devreleri. Siyah üçgen çizgiler diyotun iletim yönünü, kırmızı etiketler çıkışın referansını gösterir. Senkron eşdeğerleri bu çizimlerden farklı cihaz denetimi gerektirir.}
 \label{fig:ch07-topologies}
 \end{figure}
 
@@ -224,7 +224,7 @@ CCM'de küçük dalgalanmayla anahtarlama durumları görev oranıyla ortalanabi
 Üst çizgi yavaş ortalama durumları ifade eder. Bu denklemler anahtarlama dalgalanmasını veya DCM sıfır aralığını temsil etmez. Boost ve buck-boost'ta görev oranının ani artışı, endüktör akımı henüz değişmeden çıkışa enerji aktarılan süreyi azaltabilir. Bu ilk ters tepki, CCM modelinin sağ yarı düzlem sıfırının fiziksel sezgisidir; küçük işaret türetimi ve kontrol tasarımı Bölüm 11'de yapılacaktır.
 
 \section{Sayısal deney: 12 anahtarlamalı koşul}
-\texttt{simulations/python/ch07-converters.py} standart Python kütüphanesiyle ideal durum denklemlerini çözer. $V_g=24$ V, $f_s=50$ kHz, $D=0{,}4$, $L=100$ mikro H, $C=220$ mikro F ve iki direnç (10, 200 ohm) kullanılır. Üç topoloji, iki yük ve iki zaman çözünürlüğü (100 ve 200 adım/periyot) ile 12 koşul vardır. Her koşul 1500 periyot, yani 30 ms boyunca entegre edilir; son 20 periyot ortalama ve dalgalanma için kullanılır. Başlangıç değerleri analitik çalışma noktasına yakın seçilmiştir; bu bir sıfırdan başlatma testi değildir.
+\texttt{simulations/python/ch07-converters.py} standart Python kütüphanesiyle ideal durum denklemlerini çözer. $V_g=24$ V, $f_s=50$ kHz, $D=0{,}4$, $L=100$ mikro H, $C=220$ mikro F ve iki direnç (10 ve 200 ohm) kullanılır. Üç topoloji, iki yük ve iki zaman çözünürlüğü (100 ve 200 adım/periyot) ile 12 koşul vardır. Her koşul 1500 periyot, yani 30 ms boyunca entegre edilir; son 20 periyot ortalama ve dalgalanma için kullanılır. Başlangıç değerleri analitik çalışma noktasına yakın seçilmiştir; bu bir sıfırdan başlatma testi değildir.
 
 İkinci mertebe orta nokta yöntemi kullanılır. Akım sıfırı, adım içinde başlangıç eğimiyle yaklaşık kestirilerek kalan süre için diyot bloklama durumu uygulanır. Bu yaklaşım ideal olay integratörü değildir; adım inceltme karşılaştırması gerekir. Enerji dengesi son pencerede giriş ve çıkış ortalama güçleriyle denetlenir. Kayıpsız olmasına rağmen sonlu zaman adımı ve pencere nedeniyle tam eşitlik beklenmez.
 
@@ -244,7 +244,7 @@ Buck-boost DCM &200&42,9325&42,9326&0\\
 \bottomrule
 \end{tabular}
 \end{table}
-Sonuçlar küçük dalgalanma yaklaşımının bu parametrelerde iyi olduğunu gösterir. Tüm 12 koşulda kazanç hatası yüzde 1,5, giriş--çıkış ortalama güç farkı yüzde 2,5 ve iki çözünürlük arasındaki kazanç farkı yüzde 0,5 kabul eşiklerinin altında kalmıştır. Bu eşikler eğitim amaçlı seçilmiştir; fiziksel dönüştürücü doğrulaması veya üretim kabulü değildir.
+Sonuçlar küçük dalgalanma yaklaşımının bu parametrelerde iyi olduğunu gösterir. Tüm 12 koşulda kazanç hatası yüzde 1,5, giriş--çıkış ortalama güç farkı yüzde 2,5 ve iki çözünürlük arasındaki kazanç farkı yüzde 0,5 kabul eşiklerinin altında kalmıştır. Gerçekleşen maksimum değerler sırasıyla yüzde 0,0220361, yüzde 0,00137367 ve yüzde 0,00002961 olup toplam 2,7 milyon sayısal adım çalıştırılmıştır. Bu eşikler eğitim amaçlı seçilmiştir; fiziksel dönüştürücü doğrulaması veya üretim kabulü değildir.
 
 \begin{figure}[H]
 \centering
