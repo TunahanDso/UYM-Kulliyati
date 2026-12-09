@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.9.0; 9/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.10.0; 10/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -42,3 +42,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 9 laboratuvarı](simulations/python/ch09-planning.py): `python3 books/UYM-008/simulations/python/ch09-planning.py`
 - [PDDL eğitim modeli](simulations/pddl/ch09-domain.pddl) ve [problem](simulations/pddl/ch09-problem.pddl)
 - [Bölüm 9 doğrulama kaydı](validation/ch09.md)
+
+- [Bölüm 10 — Karar teorisi, fayda, risk ve belirsizlik](chapters/10-karar-risk-belirsizlik.tex)
+- [Bölüm 10 laboratuvarı](simulations/python/ch10-risk.py): `python3 books/UYM-008/simulations/python/ch10-risk.py`
+- [Bölüm 10 doğrulama kaydı](validation/ch10.md)

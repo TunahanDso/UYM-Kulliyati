@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=6cm,xlabel={Risk ağırlığı $\lambda$},ylabel={Maliyet (Wh)},xmin=0,xmax=1,ymin=10,ymax=29,legend pos=north west,grid=major]
+\addplot[UYMBlue,thick,domain=0:1]{12.4+14.6*x};\addlegendentry{A}
+\addplot[UYMGreen,thick,domain=0:1]{13.9+2.6*x};\addlegendentry{B}
+\addplot[UYMAmber,thick,dashed,domain=0:1]{13.4+8.6*x};\addlegendentry{C}
+\addplot[gray,dashed] coordinates {(.125,10) (.125,14.225)};
+\addplot[only marks,mark=*,UYMBlue] coordinates {(.125,14.225)};
+\end{axis}
+\end{tikzpicture}
