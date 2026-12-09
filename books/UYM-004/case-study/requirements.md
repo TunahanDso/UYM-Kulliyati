@@ -34,3 +34,5 @@ Ch12: EMB-004/006 için C11 ile aynı ADC/zaman sözleşmesi ve Rust sahiplik mo
 Ch13: EMB-001/003/004/006 için hazır veri, hata ve son başlatma zamanı tek adımlı yürütme modelinde sınanır. [204 faz/olay vakası ve devir/kurtarma izleri](../validation/ch13.md).
 
 Ch14: EMB-004/006 için tek çekirdek sabit öncelikli nominal yanıt süreleri ve 31 engelleme bütçesi [analitik regresyonu](../validation/ch14.md). Hedef RTOS portu ve fiziksel zaman kabulü açık.
+
+Ch15: EMB-004/006 için SPSC sahiplik, FIFO/doluluk ve öncelik terslenmesi [host deneyleri](../validation/ch15.md). Gerçek atomik erişim, kritik bölge ve DMA kabulü açık.

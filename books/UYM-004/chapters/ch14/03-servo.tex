@@ -45,7 +45,7 @@ Akım görevi her olayda çerçeve kimliğini, yaşı ve hata durumunu kontrol e
 
 \subsection{FreeRTOS portuna aktarım taslağı}
 DMA kesmesi geçerli tamamlanmış tanıtıcıyı yayımlayıp görev bildirimi verir. Akım görevi bloklu beklemeden döner, beklenen sıra ve fiziksel fazı okur; izinli pencere içindeyse hesap/preload isteği üretir. Örnek aşağıdaki sözde koddur; derlenebilir kart sürücüsü değildir. Gerçek bildirim sayısının doyması, sahiplik, zaman damgası, kesme önceliği tavanı ve hata hattı port özelinde tasarlanmalıdır.
-\begin{lstlisting}[language=C]
+\begin{lstlisting}
 /* Conceptual task loop; target-specific adapters required. */
 for (;;) {
     count = wait_for_frame_notification();

@@ -1,0 +1,51 @@
+\begin{chaptergoalbox}
+Yürütme sırasının veri tutarlılığı üzerindeki etkisini açıklamak; atomiklik, görünürlük ve sıralamayı ayırmak; C11 ve Rust bellek modelleriyle sahiplik devrini kurmak; kaynak protokollerinin gerçek zaman bütçesine etkisini hesaplamak.
+\end{chaptergoalbox}
+
+\section{Aynı bellek, farklı yürütme bağlamları}
+Bir servo denetleyicisinde akım görevi, haberleşme görevi ve DMA kesmesi aynı fiziksel zamanı paylaşır fakat aynı program akışını izlemez. Tek çekirdekte bile kesme iki komut arasına girebilir. Eşzamanlılık birden fazla işin ilerleme sürelerinin çakışmasıdır; paralellik bunların aynı anda fiziksel olarak yürütülmesidir. Veri yarışının oluşması için iki çekirdek gerekmez. Sıradan bir okuma-değiştirme-yazma dizisi, başka bir bağlam tarafından yarıda kesilebilir.
+
+Örneğin başlangıçta sayaç 7 olsun. A görevi 7'yi okur; B kesmesi 7'yi okur, 8'i yazar ve döner. A kendi yerel 7 değerine bir ekleyerek 8 yazar. İki artış beklenirken bir artış görülür. Bu, soyut komutlar arası geçiş örneğidir. Gerçek C11 programında eşzamanlı çakışan atomik olmayan erişimler (en az biri yazma) uygun happens-before ilişkisi olmaksızın veri yarışı ve tanımsız davranış oluşturur; yalnızca kayıp artışla sınırlı sonuçlar beklenemez \cite{c11draft11}. Donanımda hizalı bir sözcük yüklemenin bölünemez olması bu dil düzeyi kuralını ortadan kaldırmaz.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth]
+\draw[->] (0,0)--(10,0) node[right]{Zaman};
+\node[left] at (0,2.4){A};
+\node[left] at (0,1.1){B};
+\draw[very thick,UYMBlue] (0.5,2.4)--(2,2.4);
+\draw[dashed] (2,2.4)--(7,2.4);
+\draw[very thick,UYMBlue] (7,2.4)--(9.4,2.4);
+\draw[very thick,UYMBlue] (2,1.1)--(7,1.1);
+\node[above] at (1.2,2.4){Oku: 7};
+\node[above] at (8.3,2.4){Yaz: 8};
+\node[above] at (3.2,1.1){Oku: 7};
+\node[above] at (5.9,1.1){Yaz: 8};
+\draw[dashed] (2,0)--(2,2.5);
+\draw[dashed] (7,0)--(7,2.5);
+\end{tikzpicture}
+\caption{Soyut okuma-değiştirme-yazma geçişinde kayıp güncelleme. Dil düzeyi veri yarışı bundan daha geniş bir hata sınıfıdır.}\label{fig:ch15-race}
+\end{figure}
+
+\subsection{Atomiklik, görünürlük ve sıralama}
+Atomiklik tek işlemin araya girilmeden gözlenmesiyle ilgilidir. Görünürlük yazılan değerin diğer bağlam tarafından hangi sözleşmeyle gözleneceğini belirler. Sıralama ise farklı erişimlerin birbirlerine göre hangi sırada etkili olabileceğini sınırlar. Bunlar tek bir kavram değildir. İki ayrı atomik alanın güncellenmesi bir çiftin tutarlı anlık görüntüsünü garanti etmez. Sayaç ve zaman damgası ayrı ayrı atomik olsa bile okuyucu yeni sayaçla eski zamanı eşleyebilir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Sıralama & Sağladığı ilişki & Kullanım örneği\\\midrule
+Relaxed & Tek atomik nesnenin değişim sırası; bağlamlar arası yayınlama garantisi yok & Bağımsız istatistik sayacı\\
+Release & Önceki işlemleri uygun acquire gözlemine bağlar & Tamponu hazır ilan etme\\
+Acquire & Uygun release'ten okunduğunda önceki yazıları izleyen erişimlere taşır & Hazır tamponu teslim alma\\
+AcqRel & Atomik read-modify-write üzerinde iki yön & Durum devri\\
+SeqCst & Sıralı tutarlı atomikler için ortak toplam sıra ve uygun acquire/release anlamı & Basit protokol, daha güçlü sıralama\\\bottomrule
+\end{tabularx}
+\end{center}
+Bu tablo C11 ve Rust atomiklerinin ortak kavramsal kesitidir; yükleme ve saklama için geçerli sıralama seçenekleri farklıdır \cite{c11draft11,rustorder15}. Acquire işleminin uygun release tarafından yayımlanan değeri veya ilgili release sequence'i okuması gerekir. Herhangi bir acquire çağrısının bütün belleği en yeni hale getirdiğini varsayamayız.
+
+Bir üretici veriyi yazıp hazır bayrağını release ile kurduğunda, tüketici bu yayınlamayı acquire ile gözlediğinde önceki veri yazımlarıyla tüketicinin sonraki okumaları arasında happens-before ilişkisi kurulur. Ters yönde tamponun geri verilişi de senkronize edilmelidir. Tek yönlü yayınlama, üreticinin tüketici hâlâ okurken aynı tamponu değiştirmesini engellemez.
+
+\subsection{Volatile, kritik bölge ve donanım erişimi}
+C volatile veya Rust volatile okuma/yazma, MMIO gibi gözlenebilir erişimler için yararlıdır; veri yarışını çözmez, çok alanlı işlemi atomik yapmaz ve DMA önbellek tutarlılığı sağlamaz. Derleyici bariyeri, işlemci bellek bariyeri, cache bakım işlemi ve çevrebirimi tamamlanma kontrolü ayrı araçlardır. Birini diğerinin yerine kullanmadan önce mimari ve sürücü sözleşmesi incelenir.
+
+Kritik bölge, bir çekirdekte belirli kesmelerin veya görev geçişinin önlenmesiyle kısa bir ortak veri işlemine izin verebilir. Kesme maskesi bütün çekirdekleri ve DMA'yı durdurmaz. Girişte önceki maske saklanmalı ve çıkışta geri yüklenmelidir; iç içe bölgede koşulsuz kesme açmak dış bölgenin korumasını bozabilir. Hangi kesmelerin hâlâ çalıştığı, maksimum maske süresi ve hata çıkışları belirlenir. Kritik bölge içinde bloklu ağ işlemi, bellek tahsisi veya sınırsız döngü uygun değildir.
+
+Atomik tipin hedefte gerçekten kilitsiz olup olmadığı ayrıca sınanır. C'de \texttt{atomic\_is\_lock\_free} ve hedef derlemenin assembly çıktısı; Rust'ta hedef atomik genişlik desteği ve üretilen kod incelenir. Kilitsiz bir işlem, otomatik olarak sabit sürede tamamlanır demek değildir. CAS yeniden denemeleri sınırsız kalabilir; RTOS kesmesi içinde örtük yazılım kilidi kullanılması da kabul edilemez.

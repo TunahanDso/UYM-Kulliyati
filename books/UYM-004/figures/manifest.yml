@@ -128,3 +128,15 @@ figures:
     chapter: 14
     source: chapters/ch14/04-deney.tex
     status: draft
+  - id: fig:ch15-race
+    chapter: 15
+    source: chapters/ch15/01-bellek.tex
+    status: draft
+  - id: fig:ch15-inversion
+    chapter: 15
+    source: chapters/ch15/02-kaynak.tex
+    status: draft
+  - id: fig:ch15-ring
+    chapter: 15
+    source: chapters/ch15/03-kuyruk.tex
+    status: draft

@@ -60,7 +60,7 @@ chapters:
   - number: 15
     title: "Eşzamanlılık, Atomiklik ve Öncelik Terslenmesi"
     part: 3
-    status: planned
+    status: draft
   - number: 16
     title: "Zaman Bütçesi, WCET ve Jitter"
     part: 3
