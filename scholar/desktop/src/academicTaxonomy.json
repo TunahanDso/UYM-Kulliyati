@@ -3,7 +3,7 @@
   "source": {
     "url": "https://yildiz.edu.tr/egitim/akademik-birimler/fakulteler",
     "checked": "2026-12-09",
-    "note": "Yalnızca YTÜ resmî fakülteler sayfasında mühendislik olarak adlandırılan bölümler. Konu ve koleksiyon eşleştirmeleri bağımsız UYM editoryal önerisidir."
+    "note": "YTÜ mühendislik bölümleri temel alınır; İnşaat, Harita, Çevre ve Gıda Mühendisliği kapsam dışıdır. Eşleştirmeler bağımsız UYM editoryal önerisidir."
   },
   "faculties": [
     {
@@ -128,40 +128,6 @@
       ]
     },
     {
-      "id": "civil",
-      "title": "İnşaat Fakültesi",
-      "departments": [
-        {
-          "id": "civil-eng",
-          "title": "İnşaat Mühendisliği",
-          "categories": [
-            "civil",
-            "mechanics",
-            "materials",
-            "simulation"
-          ]
-        },
-        {
-          "id": "geomatics",
-          "title": "Harita Mühendisliği",
-          "categories": [
-            "geomatics",
-            "perception",
-            "math"
-          ]
-        },
-        {
-          "id": "environment",
-          "title": "Çevre Mühendisliği",
-          "categories": [
-            "environment",
-            "chemistry",
-            "energy"
-          ]
-        }
-      ]
-    },
-    {
       "id": "chem-met",
       "title": "Kimya-Metalürji Fakültesi",
       "departments": [
@@ -190,16 +156,6 @@
             "biology",
             "biomed",
             "chemistry"
-          ]
-        },
-        {
-          "id": "food",
-          "title": "Gıda Mühendisliği",
-          "categories": [
-            "food",
-            "chemistry",
-            "biology",
-            "thermal"
           ]
         }
       ]
@@ -366,10 +322,6 @@
       "title": "Biyoloji ve biyoteknoloji"
     },
     {
-      "id": "food",
-      "title": "Gıda bilimleri"
-    },
-    {
       "id": "management",
       "title": "Yönetim ve endüstri"
     },
@@ -378,16 +330,8 @@
       "title": "Bilimsel araştırma"
     },
     {
-      "id": "civil",
-      "title": "İnşaat ve yapı"
-    },
-    {
       "id": "geomatics",
       "title": "Harita ve coğrafi bilgi sistemleri"
-    },
-    {
-      "id": "environment",
-      "title": "Çevre ve sürdürülebilirlik"
     }
   ],
   "book_tags": {
@@ -930,78 +874,6 @@
     "UYM-144": [
       "marine"
     ],
-    "UYM-145": [
-      "civil"
-    ],
-    "UYM-146": [
-      "civil"
-    ],
-    "UYM-147": [
-      "civil"
-    ],
-    "UYM-148": [
-      "civil"
-    ],
-    "UYM-149": [
-      "civil"
-    ],
-    "UYM-150": [
-      "civil"
-    ],
-    "UYM-151": [
-      "civil"
-    ],
-    "UYM-152": [
-      "civil"
-    ],
-    "UYM-153": [
-      "geomatics"
-    ],
-    "UYM-154": [
-      "geomatics"
-    ],
-    "UYM-155": [
-      "geomatics"
-    ],
-    "UYM-156": [
-      "geomatics"
-    ],
-    "UYM-157": [
-      "geomatics"
-    ],
-    "UYM-158": [
-      "geomatics"
-    ],
-    "UYM-159": [
-      "geomatics"
-    ],
-    "UYM-160": [
-      "geomatics"
-    ],
-    "UYM-161": [
-      "environment"
-    ],
-    "UYM-162": [
-      "environment"
-    ],
-    "UYM-163": [
-      "environment"
-    ],
-    "UYM-164": [
-      "environment"
-    ],
-    "UYM-165": [
-      "environment"
-    ],
-    "UYM-166": [
-      "environment"
-    ],
-    "UYM-167": [
-      "environment"
-    ],
-    "UYM-168": [
-      "environment"
-    ],
     "UYM-169": [
       "chemistry"
     ],
@@ -1073,30 +945,6 @@
     ],
     "UYM-192": [
       "biology"
-    ],
-    "UYM-193": [
-      "food"
-    ],
-    "UYM-194": [
-      "food"
-    ],
-    "UYM-195": [
-      "food"
-    ],
-    "UYM-196": [
-      "food"
-    ],
-    "UYM-197": [
-      "food"
-    ],
-    "UYM-198": [
-      "food"
-    ],
-    "UYM-199": [
-      "food"
-    ],
-    "UYM-200": [
-      "food"
     ]
   },
   "collections": [
@@ -1187,8 +1035,8 @@
     },
     {
       "id": "engineering-expansion",
-      "title": "Mühendislik genişleme planı · 150 yeni cilt",
-      "description": "UYM-051–200, henüz yazımı başlamamış mühendislik ciltleri.",
+      "title": "Mühendislik genişleme planı · 118 yeni cilt",
+      "description": "118 aktif genişleme cildi; henüz yazımı başlamamış mühendislik kitapları.",
       "books": [
         "UYM-051",
         "UYM-052",
@@ -1284,30 +1132,6 @@
         "UYM-142",
         "UYM-143",
         "UYM-144",
-        "UYM-145",
-        "UYM-146",
-        "UYM-147",
-        "UYM-148",
-        "UYM-149",
-        "UYM-150",
-        "UYM-151",
-        "UYM-152",
-        "UYM-153",
-        "UYM-154",
-        "UYM-155",
-        "UYM-156",
-        "UYM-157",
-        "UYM-158",
-        "UYM-159",
-        "UYM-160",
-        "UYM-161",
-        "UYM-162",
-        "UYM-163",
-        "UYM-164",
-        "UYM-165",
-        "UYM-166",
-        "UYM-167",
-        "UYM-168",
         "UYM-169",
         "UYM-170",
         "UYM-171",
@@ -1331,15 +1155,7 @@
         "UYM-189",
         "UYM-190",
         "UYM-191",
-        "UYM-192",
-        "UYM-193",
-        "UYM-194",
-        "UYM-195",
-        "UYM-196",
-        "UYM-197",
-        "UYM-198",
-        "UYM-199",
-        "UYM-200"
+        "UYM-192"
       ]
     }
   ],
@@ -1626,78 +1442,6 @@
     "UYM-144": [
       "marine-operation"
     ],
-    "UYM-145": [
-      "civil-eng"
-    ],
-    "UYM-146": [
-      "civil-eng"
-    ],
-    "UYM-147": [
-      "civil-eng"
-    ],
-    "UYM-148": [
-      "civil-eng"
-    ],
-    "UYM-149": [
-      "civil-eng"
-    ],
-    "UYM-150": [
-      "civil-eng"
-    ],
-    "UYM-151": [
-      "civil-eng"
-    ],
-    "UYM-152": [
-      "civil-eng"
-    ],
-    "UYM-153": [
-      "geomatics"
-    ],
-    "UYM-154": [
-      "geomatics"
-    ],
-    "UYM-155": [
-      "geomatics"
-    ],
-    "UYM-156": [
-      "geomatics"
-    ],
-    "UYM-157": [
-      "geomatics"
-    ],
-    "UYM-158": [
-      "geomatics"
-    ],
-    "UYM-159": [
-      "geomatics"
-    ],
-    "UYM-160": [
-      "geomatics"
-    ],
-    "UYM-161": [
-      "environment"
-    ],
-    "UYM-162": [
-      "environment"
-    ],
-    "UYM-163": [
-      "environment"
-    ],
-    "UYM-164": [
-      "environment"
-    ],
-    "UYM-165": [
-      "environment"
-    ],
-    "UYM-166": [
-      "environment"
-    ],
-    "UYM-167": [
-      "environment"
-    ],
-    "UYM-168": [
-      "environment"
-    ],
     "UYM-169": [
       "chemical-eng"
     ],
@@ -1769,30 +1513,6 @@
     ],
     "UYM-192": [
       "bioengineering"
-    ],
-    "UYM-193": [
-      "food"
-    ],
-    "UYM-194": [
-      "food"
-    ],
-    "UYM-195": [
-      "food"
-    ],
-    "UYM-196": [
-      "food"
-    ],
-    "UYM-197": [
-      "food"
-    ],
-    "UYM-198": [
-      "food"
-    ],
-    "UYM-199": [
-      "food"
-    ],
-    "UYM-200": [
-      "food"
     ]
   }
 }

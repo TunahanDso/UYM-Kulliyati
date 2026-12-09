@@ -8,7 +8,9 @@ export type CatalogBook={book_id:string;title:string;editorial:string;available:
 type Published={book_id:string;title:string};
 export function mergeCatalog(published:Published[],editorial:EditorialBook[],planned:LivePlan[]=[]):CatalogBook[]{
  const live=new Map(published.map(b=>[b.book_id,b])),drafts=new Map(editorial.map(b=>[b.book_id,b]));
- const all=new Map(catalog.map(b=>[b.book_id,b]));
+ const plansAreAuthoritative=planned.length>0;
+ const planIDs=new Set(planned.map(b=>b.book_id));
+ const all=new Map(catalog.filter(b=>!plansAreAuthoritative||planIDs.has(b.book_id)).map(b=>[b.book_id,b]));
  const plans=new Map(planned.map(b=>[b.book_id,b]));
  for(const b of planned)all.set(b.book_id,{book_id:b.book_id,title:b.title,editorial:all.get(b.book_id)?.editorial??"Planlandı"});
  for(const b of editorial)if(!all.has(b.book_id))all.set(b.book_id,{book_id:b.book_id,title:b.title,editorial:"Geliştiriliyor"});
