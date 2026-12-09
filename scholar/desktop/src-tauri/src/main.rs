@@ -415,6 +415,54 @@ async fn cloud_clear(app:State<'_,App>,email:String,expected:u64)->Result<u64,St
     let s=cloud_session(&guard,&email)?;
     cloud_put(&app,s,expected,None).await
 }
+#[derive(Serialize)]
+struct AdminStatus{configured:bool,eligible:bool,ready:bool}
+#[derive(Serialize,Deserialize)]
+struct AdminEntitlement{id:String,issuer:String,starts_at:String,ends_at:String,revoked_at:Option<String>}
+#[derive(Serialize,Deserialize)]
+struct AdminLookup{user_id:String,active:bool,entitlements:Vec<AdminEntitlement>}
+async fn admin_rpc<T:serde::de::DeserializeOwned>(app:&App,s:&Session,name:&str,payload:serde_json::Value)->Result<T,String>{
+    let r=app.http.post(format!("{AUTH}/rest/v1/rpc/{name}")).header("apikey",&app.key).bearer_auth(&s.access).json(&payload).send().await.map_err(|_|"Yönetim sunucusuna ulaşılamadı; işlem sonucunu yeniden denetle.")?;
+    cloud_body(status(r)?,128_000).await
+}
+#[tauri::command]
+async fn admin_status(app:State<'_,App>,email:String)->Result<AdminStatus,String>{
+    let mut guard=app.session.lock().await;renew(&app,&mut guard).await?;
+    let s=cloud_session(&guard,&email)?;
+    let r=app.http.post(format!("{AUTH}/rest/v1/rpc/scholar_admin_eligible")).header("apikey",&app.key).bearer_auth(&s.access).json(&json!({})).send().await.map_err(|_|"Yönetim sunucusuna ulaşılamadı.")?;
+    if r.status().as_u16()==404{return Ok(AdminStatus{configured:false,eligible:false,ready:false})}
+    let eligible:bool=cloud_body(status(r)?,128).await?;
+    let ready=if eligible{admin_rpc::<bool>(&app,s,"scholar_admin_ready",json!({})).await?}else{false};
+    Ok(AdminStatus{configured:true,eligible,ready})
+}
+async fn admin_require(app:&App,s:&Session)->Result<(),String>{
+    if !admin_rpc::<bool>(app,s,"scholar_admin_ready",json!({})).await?{return Err("Yönetici yetkisi ve AAL2 doğrulaması gerekli.".into())}Ok(())
+}
+#[tauri::command]
+async fn admin_lookup(app:State<'_,App>,email:String,target_email:String)->Result<Option<AdminLookup>,String>{
+    let target_email=target_email.trim().to_lowercase();
+    if target_email.len()>254||!student(&target_email){return Err("Tam öğrenci e-posta adresi gerekli.".into())}
+    let mut guard=app.session.lock().await;renew(&app,&mut guard).await?;
+    let s=cloud_session(&guard,&email)?;admin_require(&app,s).await?;
+    admin_rpc(&app,s,"scholar_admin_lookup",json!({"p_email":target_email})).await
+}
+#[tauri::command]
+async fn admin_grant(app:State<'_,App>,email:String,target:String,days:u32,reason:String,request:String)->Result<String,String>{
+    let reason=reason.trim();
+    if !valid_account(&target)||!valid_account(&request)||!(1..=366).contains(&days)||!(3..=300).contains(&reason.chars().count()){return Err("Geçersiz üyelik talebi.".into())}
+    let mut guard=app.session.lock().await;renew(&app,&mut guard).await?;
+    let s=cloud_session(&guard,&email)?;admin_require(&app,s).await?;
+    if target==s.account{return Err("Kendi hesabına yetki veremezsin.".into())}
+    admin_rpc(&app,s,"scholar_admin_grant",json!({"p_target":target,"p_days":days,"p_reason":reason,"p_request":request})).await
+}
+#[tauri::command]
+async fn admin_revoke(app:State<'_,App>,email:String,entitlement:String,reason:String,request:String)->Result<String,String>{
+    let reason=reason.trim();
+    if !valid_account(&entitlement)||!valid_account(&request)||!(3..=300).contains(&reason.chars().count()){return Err("Geçersiz üyelik iptal talebi.".into())}
+    let mut guard=app.session.lock().await;renew(&app,&mut guard).await?;
+    let s=cloud_session(&guard,&email)?;admin_require(&app,s).await?;
+    admin_rpc(&app,s,"scholar_admin_revoke",json!({"p_entitlement":entitlement,"p_reason":reason,"p_request":request})).await
+}
 #[tauri::command]
 async fn logout(app:State<'_,App>)->Result<(),String>{
     let mut guard=app.session.lock().await;
@@ -457,7 +505,7 @@ fn main(){
     let mut builder=tauri::Builder::default();
     if updater_enabled(){builder=builder.plugin(tauri_plugin_updater::Builder::new().build());}
     builder.manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,check_update,install_update,load_markup,save_markup,cloud_overview,cloud_upload,cloud_restore,cloud_clear,logout])
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,check_update,install_update,load_markup,save_markup,cloud_overview,cloud_upload,cloud_restore,cloud_clear,admin_status,admin_lookup,admin_grant,admin_revoke,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]
