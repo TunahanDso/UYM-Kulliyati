@@ -1,0 +1,209 @@
+\chapter{Rijit Cisimlerin Ataleti ve Enerjisi}
+\label{chap:rigid-inertia-energy}
+\begin{chaptergoalbox}
+Okuyucu kütle dağılımından kütle merkezi ve atalet tensörünü türetecek; asal eksenleri, paralel eksen teoremini ve bileşik cisimleri hesaplayacak; fiziksel olarak gerçekleştirilebilir atalet parametrelerini ayırt edecek; açısal-önce uzaysal atalet matrisini kuracak; momentum, kinetik enerji, yerçekimi potansiyeli ve genelleştirilmiş kütle matrisini birbirine bağlayacak; ortak 2R eğitim manipülatörü için doğrulanabilir fiziksel parametre sözleşmesi hazırlayacaktır.
+\end{chaptergoalbox}
+
+\section{Geometriden kütle dağılımına}
+Aynı dış geometriye sahip iki robot bağlantısı, içindeki motor, batarya ve malzeme dağılımı farklıysa aynı dinamik davranışı göstermez. Kütle cismin doğrusal hareket değişimine karşı direncini, atalet tensörü ise seçilen nokta etrafındaki dönme davranışını temsil eder. Bölüm 11'in hız ve wrench sözleşmesi korunur: twist \(V=(\omega,v)\), wrench \(F=(m_O,f)\) açısal-önce ve moment-önce sıralıdır. Burada \(m_O\) momenti ifade eder; cisim kütlesi \(m\) ile karıştırılmamalıdır. Temel kaynaklar \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Cisimler rijit, kütleleri pozitif ve zamanla sabittir. Dünya çerçevesi eylemsizdir. Kütle yoğunluğu negatif değildir ve sonlu ikinci momentlere sahiptir. Hava, su, temas, esneklik, motor rotorları ve dişli kayıpları bu bölümün temel modeline dahil değildir. Ortak eğitim robotunda yerçekimi \(-y\) yönündedir; gerçek fiziksel donanım parametreleri ölçülmüş kabul edilmez.
+\end{assumptionbox}
+
+\section{Kütle, yoğunluk ve kütle merkezi}
+Cisim hacmi \(\mathcal B\), yoğunluğu \(\rho(x)\) kg/m$^3$ olsun:
+\[
+m=\int_{\mathcal B}\rho(x)\,dV,\qquad
+c=\frac1m\int_{\mathcal B}x\rho(x)\,dV.
+\]
+Noktasal kütle modeli için \(m=\sum_i m_i\), \(c=\sum_i m_i x_i/m\). Kütle merkezi geometrik merkez olmak zorunda değildir; boşluklu gövdede fiziksel malzeme dışında dahi bulunabilir. Referans O'dan C'ye vektör \(c\) gövde bazında sabitken dünya bileşeni \(Rc\)'dir. Birinci kütle momenti \(h=mc\) kg m birimindedir. Hacim hesaplaması mm$^3$ ile verilmişse SI dönüşümü \(10^{-9}\), uzunluk dönüşümü \(10^{-3}\)'tür. CAD malzemesi ve yoğunluğu eksikse hacim tek başına kütle vermez.
+
+\begin{workedexamplebox}{Bileşik bağlantının merkezi}
+0.8 kg'lık taşıyıcı merkezi \(x=0.18\) m, 0.2 kg motor merkezi \(x=0.05\) m olsun. Toplam kütle 1 kg, merkez \(c_x=0.8(0.18)+0.2(0.05)=0.154\) m olur. Motoru geometrik orta noktaya yerleştirmek moment kolunu değiştirir; hata özellikle yerçekimi torkunda sistematik sapma üretir.
+\end{workedexamplebox}
+
+\section{Atalet tensörünün kinetik enerjiden türetilmesi}
+Cisim kütle merkezi C sabitken her malzeme noktasının hızı \(\omega\times r\), \(r=x-c\). Dönme kinetik enerjisi
+\[
+K_{\rm rot}=\frac12\int\|\omega\times r\|^2\,dm
+=\frac12\omega^\trans I_C\omega,\qquad
+I_C=\int(\|r\|^2 I_3-rr^\trans)\,dm.
+\]
+Açık matris
+\[
+I_C=\begin{bmatrix}
+\int(y^2+z^2)dm&-\int xy\,dm&-\int xz\,dm\\
+-\int xy\,dm&\int(x^2+z^2)dm&-\int yz\,dm\\
+-\int xz\,dm&-\int yz\,dm&\int(x^2+y^2)dm
+\end{bmatrix}
+\]
+olur. Buradaki \(x,y,z\) C'ye göredir. Çarpım ataletlerinin işareti önemlidir: bazı CAD raporları \(\int xy\,dm\)'yi ayrı ürün olarak pozitif işaretle verir; tensörün matris dışı elemanı bunun negatifidir. Tensör kg m$^2$ birimindedir. Tek bir \(I_{zz}\) değeri düzlemsel hareket için yeterli olabilir ama üç boyutlu robotun atalet modelini tamamlamaz.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch12-inertia}
+\caption{Atalet tensörü malzeme noktalarının dönme eksenlerine olan uzaklıklarından oluşur.}
+\end{figure}
+
+\section{Asal eksenler ve fiziksel gerçekleştirilebilirlik}
+\(I_C\) gerçel simetriktir; ortogonal özvektörlerle \(I_C=Q\operatorname{diag}(I_1,I_2,I_3)Q^\trans\) yazılır. Özvektörlerin işareti seçimlidir; \(Q\) bir dönme matrisi olarak kullanılacaksa determinantı \(+1\) olacak biçimde işaret seçilir. Tekrarlı özdeğerde ilgili özuzay içindeki asal eksen seçimi tek değildir. Dönme ekseni birim \(n\) için \(I_n=n^\trans I_C n\). Rayleigh oranının uçları en küçük ve en büyük asal atalettir.
+
+Pozitif yarı tanımlılık gereklidir, fakat tek başına fiziksel gerçekleştirilebilirlik için yeterli değildir. İkinci merkezî kütle momenti \(C_2=\int rr^\trans dm\) ile
+\[
+I_C=\operatorname{tr}(C_2)I_3-C_2,\qquad
+C_2=\tfrac12\operatorname{tr}(I_C)I_3-I_C.
+\]
+\(C_2\succeq0\) olduğundan asal ataletler üçgen eşitsizliklerini sağlar:
+\(I_1+I_2\ge I_3\) ve çevrimsel diğerleri. Örneğin \(\operatorname{diag}(1,1,3)\) pozitif tanımlı olsa da bir negatif olmayan kütle dağılımının merkezî atalet tensörü olamaz. Bu koşullar ideal noktasal dağılımlarla gerçekleştirilebilirlik açısından yeterlidir; belirli CAD sınırı, malzeme ve yoğunluk için ek kısıtlar gerekir. İnce çizgisel modelde bir asal atalet sıfır olabilir; hacimli bir rijit cisimde pozitif tanımlılık beklenir.
+
+\begin{warningbox}{Fiziksel olmayan parametreyi sessizce düzeltmeyin}
+Kalibrasyon sonucu negatif özdeğer, üçgen eşitsizliği ihlali veya negatif kütle varsa önce birim, eksen, referans ve tanılama problemi araştırılır. Küçük sayısal simetri artığı belgelenerek giderilebilir; fiziksel olmayan tensörü yalnız özdeğer kırpmasıyla kabul etmek doğru değildir.
+\end{warningbox}
+
+\section{Standart geometriler ve integral referansları}
+Homojen dikdörtgen prizmanın C merkezindeki boyutları \(a,b,c\) ise \(I_C=\frac{m}{12}\operatorname{diag}(b^2+c^2,a^2+c^2,a^2+b^2)\). Örneğin x boyunca \(\int x^2dm=ma^2/12\), diğer terimler benzer çıkar. z eksenli dolu silindir için \(I_{zz}=mR^2/2\), \(I_{xx}=I_{yy}=m(3R^2+H^2)/12\). Homojen kürede üç asal atalet \(2mR^2/5\). x boyunca ideal ince çubukta \(I_{xx}=0,\ I_{yy}=I_{zz}=mL^2/12\). İnce çubuk, x etrafındaki burulma dinamiği için fiziksel hacimli bir bağlantının yerine kullanılamaz.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule Model & Merkezî atalet & Varsayım\\\midrule
+Prizma & \(m(b^2+c^2)/12\) (x ekseni) & Homojen, dolu\\
+Silindir & \(mR^2/2\) (z ekseni) & Homojen, dolu\\
+Küre & \(2mR^2/5\) & Homojen, dolu\\
+İnce çubuk & \(mL^2/12\) (dik eksen) & Sıfır kesit idealizasyonu\\
+Noktasal kütle & \(0\) (kendi merkezinde) & Dönme ataleti yok\\
+\bottomrule
+\end{tabularx}
+\caption{Analitik atalet referansları. Diğer eksenler ve ofsetler ayrı hesaplanır.}
+\end{table}
+
+\section{Baz dönüşümü ve Steiner teoremi}
+\({}^AR_B=R\) ile aynı fiziksel merkeze göre tensör \(I_C^A=RI_C^BR^\trans\). Bu bir baz dönüşümüdür, referans noktası değişimi değildir. O'dan C'ye vektör \(c\) aynı bazda yazılsın. \(x=c+r\) açılımında \(\int r\,dm=0\) olduğundan çapraz terimler yok olur:
+\[
+I_O=I_C+m(\|c\|^2I_3-cc^\trans)=I_C-m\widehat c^2.
+\]
+Steiner (paralel eksen) teoremi yalnız paralel eksenler ve aynı cisim için geçerlidir; baz dönüşümü ayrıca yapılır. Herhangi iki merkez dışı nokta arasında doğrudan \(m d^2\) eklemek genel olarak geçerli değildir: önce kütle merkezine dönmek gerekir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch12-steiner}
+\caption{Merkezî atalet ile paralel eksene taşınan atalet arasındaki fark.}
+\end{figure}
+\begin{workedexamplebox}{Çubukta uç ve merkez ataletleri}
+\(m=1.2\) kg, \(L=0.4\) m için ideal ince çubuğun düzlem dışı merkezî ataleti \(0.016\) kg m$^2$, uçtaki ataleti \(0.016+1.2(0.2)^2=0.064\) kg m$^2$ olur. Aynı cismin uç ve merkez ataletlerini karıştırmak dört kat fark üretir.
+\end{workedexamplebox}
+
+\section{Bileşik rijit cisimlerin ataleti}
+Her bileşen \(m_i,c_i,I_{C_i}\) kendi merkezî ataletine sahip olsun. Ortak bazda \(I_{C_i}^{A}=R_iI_{C_i}R_i^\trans\), toplam merkez \(c=\sum m_ic_i/\sum m_i\). Bileşik merkezî atalet
+\[
+I_C=\sum_i\left(I_{C_i}^{A}+m_i(\|c_i-c\|^2I_3-(c_i-c)(c_i-c)^\trans)\right).
+\]
+Toplam O ataleti de bütün bileşenlerin O'ya taşınmış tensörleriyle hesaplanabilir. Motor, gövde, bağlantı elemanları ve rijit sabit yük bu şekilde birleştirilir. Rotorun statora göre dönmesi halinde rotor bağımsız hız alanına sahiptir; yalnız sabit kütle gibi birleştirilmesi dönme enerjisini eksik bırakabilir.
+
+\section{Uzaysal atalet: twist'ten momentuma}
+Gövde referans noktası O'daki twist \(V=(\omega,v_O)\) aynı gövde bazında ifade edilsin. Kütle merkezi hızı \(v_C=v_O+\omega\times c=v_O-\widehat c\omega\). Toplam kinetik enerji
+\[
+K=\frac12 m\|v_C\|^2+\frac12\omega^\trans I_C\omega
+=\frac12 V^\trans\mathcal I_O V,
+\quad
+\mathcal I_O=
+\begin{bmatrix}I_O&m\widehat c\\-m\widehat c&mI_3\end{bmatrix}.
+\]
+Matris simetriktir, çünkü \(\widehat c^\trans=-\widehat c\). Üst blok kg m$^2$, çapraz blok kg m, alt blok kg. Kütle merkezi O ise çapraz blok sıfırdır. Uzaysal ataletin fiziksel yapısı keyfi bir 6x6 simetrik pozitif matristen daha kısıtlıdır: alt blok izotropik \(mI_3\), çapraz blok antisimetrik birinci moment, üst blok merkezî atalet ve Steiner katkısıdır.
+
+Momentum \(H_O=(h_O,p_{\rm lin})\) için
+\[
+p_{\rm lin}=mv_C,\qquad h_O=I_C\omega+c\times p_{\rm lin},\qquad H_O=\mathcal I_O V.
+\]
+Doğrusal momentum kg m/s, açısal momentum kg m$^2$/s. Burada \(h_O\) açısal momentumdur; önceki birinci kütle momenti \(h=mc\) ile birimleri farklıdır. \(K=\frac12V^\trans H_O\).
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch12-spatial}
+\caption{Uzaysal ataletin dönme, öteleme ve kütle merkezi bağlaşım blokları.}
+\end{figure}
+
+\section{Uzaysal ataletin çerçeve dönüşümü}
+Bölüm 11'e göre \(V_A=A V_B\), \(A=\operatorname{Ad}_T\); momentum dual dönüşür \(H_A=A^{-\trans}H_B\). Bu nedenle
+\[
+\mathcal I_A=A^{-\trans}\mathcal I_B A^{-1}.
+\]
+Bu kongrüans enerji değişmezliğini sağlar. Benzerlik dönüşümü \(A\mathcal I_B A^{-1}\) genel olarak yanlış, simetriyi ve enerjiyi bozabilir. Burada \(T={}^AT_B\); hareket ve momentum aynı referans değişimini kullanır. Başka bir baz/orijin için merkez \(c_A=Rc_B+p\), merkezî tensör \(RI_CB R^\trans\) ile doğrudan yeniden oluşturulan matris kongrüansla aynı olmalıdır.
+
+\section{Momentum dengesi ve hareketli referans}
+Eylemsiz dünyada kütle sabitse \(\dot p_{\rm lin}=f_{\rm ext}\), sabit dünya orijini O'ya göre \(\dot h_O=m_{O,\rm ext}\). Hareketli bir O noktası için \(\dot h_O=m_{O,\rm ext}-v_O\times p_{\rm lin}\) (dünya bileşenlerinde). Kütle merkezinde \(v_C\times mv_C=0\). Gövde orijini ve gövde bazında, sabit uzaysal ataletle Bölüm 11'in dual türevi
+\[
+F_{\rm ext}=\mathcal I_B\dot V_B+\operatorname{ad}_{V_B}^*\mathcal I_BV_B
+\]
+verir. Bu denklem tek serbest rijit cismin Newton--Euler biçimidir; eklem reaksiyonları dahil tüm dış wrench'lerin toplamı gerekir. Bölüm 14'te bağlantı zincirine uygulanacaktır. Kütle merkezi bazında dönme denklemi \(\tau_C=I_C\dot\omega+\omega\times I_C\omega\). Asimetrik cisimde sabit gövde açısal hızının korunması için moment gerekebilir.
+
+\section{Yerçekimi potansiyeli ve işaret}
+Sabit dünya yerçekimi ivmesi \(g_W\) için
+\[
+U=-m g_W^\trans p_C+U_0,\qquad Q_g=-\frac{\partial U}{\partial q}.
+\]
+\(g_W=(0,-g,0)\), \(g=9.81\) m/s$^2$ ise \(U=mg y_C+U_0\). \(U_0\) keyfi sabittir; kuvveti değiştirmez. Robot dinamiğinde sol tarafa yazılan yerçekimi terimi \(G(q)=\partial U/\partial q\), fiziksel yerçekimi genelleştirilmiş kuvveti \(-G\)'dir. İstenen denge torku \(G\) olabilir. Yerçekimi sabit alan varsayımı altında kütle merkezine etkiyen \(mg_W\) ile eşdeğerdir. İvmeölçerin özgül kuvveti ile yerçekimi ivmesi karıştırılmaz.
+
+\section{Seri zincirin kütle matrisi}
+Bağlantı \(i\)'nin gövde Jacobianı \(J_{b,i}\), sabit gövde ataleti \(\mathcal I_i\) ise \(V_i=J_{b,i}\dot q\). Toplam kinetik enerji
+\[
+K=\sum_i\tfrac12V_i^\trans\mathcal I_iV_i
+=\tfrac12\dot q^\trans M(q)\dot q,\qquad
+M(q)=\sum_i J_{b,i}^\trans\mathcal I_iJ_{b,i}.
+\]
+Aynı sonuç kütle merkezi doğrusal ve açısal Jacobianlarıyla
+\(M=\sum_i(m_iJ_{v,i}^\trans J_{v,i}+J_{\omega,i}^\trans R_iI_{C_i}R_i^\trans J_{\omega,i})\) biçiminde bulunur. Matris simetrik yarı tanımlıdır. Pozitif tanımlılık, her sıfır olmayan bağımsız eklem hızının pozitif kütleli/ataletli bağlantılarda sıfır olmayan enerji oluşturmasını gerektirir. Kütlesiz veya ideal çizgisel elemanlar bu koşulu ihlal edebilir. Görev Jacobianı tekilliği, eklem uzayı kütle matrisinin otomatik tekilliği değildir.
+
+\section{Ortak 2R eğitim robotunun fiziksel parametreleri}
+Geometri ve limitler önceki bölümlerden korunur. Bu aşamada tekrarlanabilir bir referans olarak iki homojen ince çubuk ve yüksüz uç seçilmiştir. \(L_1=0.40,L_2=0.30\) m, \(m_1=1.2,m_2=0.8\) kg; \(c_i=L_i/2\) ve \(I_i=m_iL_i^2/12\) düzlem dışı merkezî ataletlerdir. Gerçek üretim verisi değildir. Gövde bazları mafsallarda, yerel x bağlantı doğrultusundadır.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule Parametre & Bağlantı 1 & Bağlantı 2\\\midrule
+Kütle (kg)&1.2&0.8\\
+Uzunluk (m)&0.40&0.30\\
+Merkez uzaklığı (m)&0.20&0.15\\
+Merkezî \(I_{zz}\) (kg m$^2$)&0.016&0.006\\
+\bottomrule
+\end{tabular}
+\end{center}
+Kütle merkezleri \(p_{C_1}=c_1e(q_1)\), \(p_{C_2}=L_1e(q_1)+c_2e(q_1+q_2)\). Burada \(e(t)=(\cos t,\sin t)^\trans\). Açısal hızlar \(\dot q_1\) ve \(\dot q_1+\dot q_2\). Enerjiye konum türevleri yerleştirilirse
+\[
+M_{11}=I_1+I_2+m_1c_1^2+
+m_2(L_1^2+c_2^2+2L_1c_2\cos q_2),
+\]
+\[
+M_{12}=M_{21}=I_2+m_2(c_2^2+L_1c_2\cos q_2),\quad
+M_{22}=I_2+m_2c_2^2.
+\]
+Sayısal olarak \(M_{11}=0.216+0.096\cos q_2\), \(M_{12}=0.024+0.048\cos q_2\), \(M_{22}=0.024\) kg m$^2$. 
+\[
+U=g[(m_1c_1+m_2L_1)\sin q_1+m_2c_2\sin(q_1+q_2)].
+\]
+Böylece \(G_1=g[0.56\cos q_1+0.12\cos(q_1+q_2)]\), \(G_2=0.12g\cos(q_1+q_2)\). Ev pozunda \(G=(6.6708,1.1772)\) Nm. Kütle matrisi ev pozunda \(\left[\begin{smallmatrix}0.312&0.072\\0.072&0.024\end{smallmatrix}\right]\); determinant \(0.002304>0\). 2R konum Jacobianı bu pozda tekil olsa da kütle matrisi pozitif tanımlıdır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch12-2r}
+\caption{2R eğitim robotunda kütle merkezleri, yerçekimi ve bağlantı açıları.}
+\end{figure}
+
+\subsection{Yükün ve aktüatörün enerjiye etkisi}
+TCP'de noktasal \(m_P\) yük varsa \(\Delta M=m_PJ_p^\trans J_p\), \(\Delta U=-m_Pg_W^\trans p_{\rm TCP}\). Bu yalnız noktasal yük modelidir; rijit takımın merkez ofseti ve dönme ataleti varsa tam uzaysal atalet gerekir. İdeal sabit statorlu redüktörün rotor enerjisi \(\frac12 I_m (N\dot q)^2\) olup eklem eksenine yansıyan atalet \(N^2I_m\)'dir. Hareketli stator, rotor ekseninin uzay hareketi ve çok eksenli bağlaşım varsa yalnız bu skaler terim yeterli olmayabilir. Rotor kütlesini ve dönme enerjisini iki kez saymamak gerekir.
+
+\section{CAD aktarımı, birimler ve fiziksel kabul}
+Bir atalet kaydı kütle, merkez koordinatı, merkezî atalet matrisi, baz kimliği ve model sürümü taşımalıdır. CAD raporu orijin ataleti veriyorsa önce Steiner ile merkeze taşınır. mm bazlı kg mm$^2$ değerleri \(10^{-6}\) ile kg m$^2$'ye çevrilir. g mm$^2$ kullanılıyorsa katsayı \(10^{-9}\)'dur. Ürün atalet işareti ve eksen sırası yazılım sözleşmesinde açık tutulur. Kütle merkezi metresi, atalet tensörü SI birimleri ve sağ ellilik denetlenmeden dinamik simülasyon başlatılmaz.
+
+Tanılama bakımından kütle, üç birinci moment ve altı bağımsız orijin atalet elemanı on skaler rijit cisim parametresi oluşturur. Bunların her biri bağımsızca gözlenebilir olmak zorunda değildir; deney ve robot topolojisi belirler. Fiziksel tutarlılık için \(m>0\), \(I_C\) simetrik ve merkezî ikinci moment pozitif yarı tanımlı olmalıdır. Model kabulü için tartım, kütle merkezi deneyi, sarkaç veya uygun atalet ölçümü, güvenli düşük hız testi ve belirsizlik bütçesi gerekir. Simülasyonla aynı denklemin iki kez hesaplanması gerçek parametre doğruluğunu kanıtlamaz.
+
+\section{Enerji bilançosu ve doğrulama yaklaşımı}
+Sabit kütleli rijit cisimlerde \(d(K+U)/dt=P_{\rm nonconservative}\), ideal kısıtların sanal güç yapmadığı ve potansiyelin ilgili konservatif kuvvetleri kapsadığı koşullarda geçerlidir. Sürtünme varsa negatif güç, aktüatör varsa işaretine göre giriş/çıkış gücü vardır. Enerji korunumu bir integratörün her zaman tam doğru olduğu anlamına gelmez; yanlış bir model de kendi enerjisini koruyabilir. Bu bölümde zaman entegrasyonu yerine anlık enerji ve momentum eşdeğerliği, matris fiziksel yapısı ve potansiyel gradyanı doğrulanacaktır.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Noktasal üç kütle için merkezi ve atalet tensörünü elle hesaplayın. Asal ataletlerin üçgen eşitsizliğini sınayın.
+\item Homojen prizmanın atalet tensörünü hacim integraliyle türetin; mm ile m karışmasının etkisini hesaplayın.
+\item İki bileşenli motor-taşıyıcı örneğinde motorun kütle merkezine taşınmasının toplam atalet etkisini bulun.
+\item Uzaysal ataletin çapraz blok işaretlerini kinetik enerji açılımından çıkarın.
+\item Adjoint kongrüansı ile doğrudan merkez kaydırma yönteminin eşdeğerliğini ispatlayın.
+\item 2R kütle matrisinin determinantını tüm \(q_2\) aralığında inceleyin. Tekil konum Jacobianı ile karşılaştırın.
+\item 2R modeline 0.25 kg noktasal TCP yükü ekleyin. Ev pozundaki denge torku farkını hesaplayın.
+\item Bir CAD bağlantısını dinamik modele aktaracak fiziksel kabul ve ölçüm planı hazırlayın.
+\end{enumerate}
+\chapterbibliography
