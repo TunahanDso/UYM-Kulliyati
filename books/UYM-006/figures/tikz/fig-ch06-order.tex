@@ -1,0 +1,7 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum width=21mm,minimum height=8mm,font=\small}]
+\node[left] at (0,1) {DH};\node[left] at (0,0) {MDH};
+\foreach \x/\v in {1/{R_z},3.5/{T_z},6/{T_x},8.5/{R_x}}{\node[n] at (\x,1) {$\v$};}
+\foreach \x/\v in {1/{R_x},3.5/{T_x},6/{R_z},8.5/{T_z}}{\node[n] at (\x,0) {$\v$};}
+\foreach \y in {0,1}{\foreach \x in {2.05,4.55,7.05}{\draw[->,thick] (\x,\y)--++(.4,0);}}
+\node[below] at (4.75,-.65) {MDH: x parametreleri önceki bağlantıya aittir.};
+\end{tikzpicture}
