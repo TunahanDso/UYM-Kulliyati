@@ -1,0 +1,40 @@
+\begin{chaptergoalbox}
+Hata, kusur ve hizmet başarısızlığını ayırmak; zaman ve iş ilerlemesini gözeten watchdog mimarisi kurmak; birikimli hata kaydı ve açık kurtarma sözleşmesini sınamak; fiziksel duruş süresini ve mesafesini hesaplamak.
+\end{chaptergoalbox}
+
+\section{Güvenilirlik yalnız normal çalışmayla ölçülmez}
+Bir gömülü sistemin nominal girişlerle çalışması, anormal giriş, bileşen kaybı veya yazılım kilitlenmesi halinde kabul edilebilir davranacağını göstermez. Kusur (fault), yanlış iç durum (error) ve dışarıdan gözlenen hizmet başarısızlığı (failure) farklı kavramlardır. Örneğin RAM biti bozulması bir kusur, bozuk duty hesaplanması yanlış iç durum, fiziksel çıkış sınırının aşılması hizmet başarısızlığıdır. Bir kusur her zaman başarısızlığa dönüşmez; hata tespiti ve izolasyon zinciri dönüşümü engelleyebilir. Bu terminolojiyle risk analizi, test ve saha kaydı birbirine bağlanır.
+
+Güvenilirlik belirli koşullarda istenen süre boyunca işlevin sürdürülmesi; kullanılabilirlik istenen anda hizmetin erişilebilir olması; güvenlik ise kabul edilemez riskin azaltılmasıdır. Bunlar aynı metrik değildir. Basit iki durumlu, sabit arıza ve onarım oranlı modelde \(A=MTBF/(MTBF+MTTR)\) durağan kullanılabilirlik verir; tehlikeli arıza olasılığını veya güvenli duruşu tek başına göstermez. Örneğin 1000 saat ortalama çalışma ve 2 saat ortalama onarım varsayımında \(A=1000/1002\simeq0.998004\) olur. Bu model gerçek ürün saha verisi değildir ve arıza oranlarının sabitliği ayrıca sınanır.
+
+\subsection{Hata sınıflandırması ve kanıt}
+Her hata için kaynak, yerel etki, sistem etkisi, algılama, tepki, zaman üst sınırı, kurtarma önkoşulu ve test kaydı belirlenir. FMEA (failure modes and effects analysis) bileşen veya işlevden etkilerine ilerleyen bir yöntemdir; hata ağacı analizi ise tanımlı üst olaydan neden kombinasyonlarına ilerler. Her ikisinin kapsamı gerçek sistem sınırlarına ve ortak nedenlere bağlıdır. Aşağıdaki tablo ortak servo için başlangıç niteliğindedir; resmi güvenlik değerlendirmesi değildir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Olay & Algılama & Tasarım tepkisi\\\midrule
+Akım çerçevesi kaybı & Sıra ve faz gözetimi & Hata kilidi, inhibit talebi\\
+Linux referansı yaşlı & Yerel komut watchdog'u & Yeni hareket izni yok\\
+Aşırı akım & Bağımsız karşılaştırıcı/gate fault & Fiziksel engelleme, hata kaydı\\
+MCU görevi durdu & İlerleme ve donanım watchdog'u & Reset veya bağımsız inhibit\\
+Enkoder tutarsız & Sınır ve model karşılaştırması & Risk politikasına uygun duruş\\
+Telemetri kuyruğu dolu & Kayıp sayacı & Sınırlı kayıt kaybı; hızlı yol bloke olmaz\\\bottomrule
+\end{tabularx}
+\end{center}
+Tanılama kaybı her durumda hareket hatası değildir; fakat güvenlik kararı için gerekli bir tanılama kanalının kaybı ayrı kritiktir. Hata sınıflarını bilgi, degrade çalışma, kontrollü duruş ve acil inhibit gibi tepkilere bağlamak mümkündür. Tepki seviyeleri sistemin risk değerlendirmesine dayanmalıdır. Dikey yükte frenleme, yük tutma ve güç kesme sırası başka bir sistemdekinden farklı olabilir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=9mm,align=center}]
+\node[st](a) at (0,0){Kusur};
+\node[st](b) at (3,0){Yanlış\\iç durum};
+\node[st](c) at (6,0){Hizmet\\başarısızlığı};
+\node[st,draw=UYMAmber](d) at (3,-1.7){Algıla ve\\izole et};
+\node[st](e) at (6,-1.7){Sınırlı\\güvenli davranış};
+\draw[->](a)--(b);\draw[->](b)--(c);
+\draw[->,UYMAmber](b)--(d);\draw[->](d)--(e);
+\end{tikzpicture}
+\caption{Kusurdan hizmet başarısızlığına ilerleme ve hata izolasyon yolu.}\label{fig:ch22-fault-chain}
+\end{figure}
+
+\subsection{İlk hata ile birikimli hata kaydı}
+İlk gözlenen hata, kök neden olmak zorunda değildir. Örneğin aşırı akım nedeniyle sürücü çıkışı engellendiğinde daha sonra konum hatası veya komut timeout'u oluşabilir. Birincil gözlem, hata zamanı, oturum ve o anda geçerli konfigürasyon kaydedilir; sonraki olaylar bit maskesi veya sınırlı kayıt halkasında birikir. Aynı anda gözlenen çoklu nedenlerde seçilen öncelik yalnız kayıt kuralıdır, nedensellik ispatı değildir. Hata temizleme ile hareket yetkilendirme ayrı işlemlerdir. Resetin kaydı silmesi, gerçek sorunun giderildiği anlamına gelmez.

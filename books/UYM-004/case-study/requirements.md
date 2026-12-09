@@ -48,3 +48,5 @@ Ch19: EMB-004/005/006 için Q15/IIR aritmetik sınırları ve 201 örnekli konum
 Ch20: EMB-002/004/006 için 24 bayt mesaj, CRC, sıra/oturum/yaş, COBS ve bant genişliği [host deneyleri](../validation/ch20.md). Kimlik doğrulama, gerçek hat, watchdog ve fiziksel kabul açık.
 
 Ch21: EMB-001/002/003/004/006 için [ADR-003](adr-003-hybrid-authority.md), 20010 durum/dil ve 1000 gözetim fazı [host deneyleri](../validation/ch21.md). Fiziksel inhibit, duruş, güvenilir oturum tahsisi ve gerçek IPC kabulü açık.
+
+Ch22: EMB-001/003/004/008 için [ADR-004](adr-004-watchdog-ownership.md), 25704 durum/dil ve 61 ideal duruş mesafesi [host deneyleri](../validation/ch22.md). Fiziksel fren, gerçek watchdog ve risk kabulü açık.

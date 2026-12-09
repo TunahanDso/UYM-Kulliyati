@@ -216,3 +216,15 @@ figures:
     chapter: 21
     source: chapters/ch21/04-laboratuvar.tex
     status: draft
+  - id: fig:ch22-fault-chain
+    chapter: 22
+    source: chapters/ch22/01-hata.tex
+    status: draft
+  - id: fig:ch22-window
+    chapter: 22
+    source: chapters/ch22/02-watchdog.tex
+    status: draft
+  - id: fig:ch22-stop
+    chapter: 22
+    source: chapters/ch22/03-durus.tex
+    status: draft
