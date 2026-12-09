@@ -1,0 +1,15 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw,rounded corners,align=center,minimum width=29mm,minimum height=11mm}]
+\node[b,fill=UYMLightBlue] (n) at (0,2){NORMAL};
+\node[b,fill=orange!12] (d) at (5,2){DEGRADED};
+\node[b] (s) at (2.5,0){STOPPING};
+\node[b,fill=green!8] (h) at (2.5,-2){HOLD};
+\node[b] (l) at (2.5,-4){LOCKOUT};
+\draw[-{Latex}] (n)--node[above,font=\scriptsize]{Geçiş zarfı uygun}(d);
+\draw[-{Latex}] (n)--(s);\draw[-{Latex}] (d)--(s);
+\draw[-{Latex}] (s)--node[right,font=\scriptsize]{Fiziksel doğrulama}(h);
+\draw[-{Latex}] (h)--(l);
+\draw[-{Latex},dashed] (l.west)-|node[pos=.25,below,font=\scriptsize]{Ayrı reset ve başlatma}(n.south);
+\end{tikzpicture}
+\caption{Örnek kipler; oklar ancak ilgili fiziksel sözleşmeler sağlandığında uygulanabilir.}
+\end{figure}

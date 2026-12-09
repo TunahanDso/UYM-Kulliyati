@@ -1,0 +1,12 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw,rounded corners,align=center,minimum width=34mm,minimum height=12mm}]
+\node[b] (t) at (-4,0){Görev kontrolü};
+\node[b,fill=UYMLightBlue] (g) at (0,0){Güvenlik\\gözetmeni};
+\node[b] (p) at (4,0){Aktüatör\\ve süreç};
+\node[b] (c) at (0,2){Kapasite ve\\bağlam sözleşmesi};
+\node[b,fill=green!8] (f) at (0,-2){Fiziksel geri\\bildirim};
+\draw[-{Latex}] (t)--(g);\draw[-{Latex}] (g)--(p);
+\draw[-{Latex}] (c)--(g);
+\draw[-{Latex}] (p.south)|-(f.east);\draw[-{Latex}] (f)--(g);
+\end{tikzpicture}\caption{Komut üretimi ve güvenlik yetkilendirmesi ayrımı; bağımsızlık ayrıca kanıtlanır.}
+\end{figure}
