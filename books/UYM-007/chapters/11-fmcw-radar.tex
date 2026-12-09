@@ -1,0 +1,117 @@
+\chapter{FMCW radar, menzil-Doppler işleme ve açısal kestirim}
+\label{ch:007-radar}
+\begin{chaptergoalbox}
+Okuyucu elektromanyetik radar ölçümünün temelini açıklayabilmeli; doğrusal frekans rampasında beat frekansını türetebilmeli; hızlı ve yavaş zaman örneklemesini ayırabilmeli; menzil, hız ve açı çözünürlüğünü hesaplayabilmeli; FFT, CFAR ve çoklu anten ölçümlerinin geçerlilik sınırlarını tartışabilmelidir.
+\end{chaptergoalbox}
+
+\section{Radar gözlemi ve güç bütçesi}
+Radar, radyo frekansı işaretinin hedeflerden saçılan bileşenlerini ölçer. Hedefin menzili, radyal hızı ve uygun anten dizisiyle doğrultusu kestirilebilir. Radar doğrudan üç boyutlu hız vektörü ölçmez. Tek hedefin radyal hızı görüş hattı boyunca bağıl hızdır; yanal hareket sıfır Doppler'e yakın görünebilir.
+
+İdeal uzak alan monostatik radar denkleminde alınan güç
+\[
+P_r=\frac{P_tG_tG_r\lambda^2\sigma}{(4\pi)^3r^4L}
+\]
+olur. $P_t,P_r$ watt, $G_t,G_r$ boyutsuz anten kazançları, $\lambda$ metre dalga boyu, $\sigma$ metre kare radar kesit alanı, $L\ge1$ boyutsuz kayıp katsayısıdır. Gidiş ve dönüş geometrik yayılımı $r^{-4}$ bağımlılığı doğurur. Bu model tek noktasal hedef, uzak alan ve belirtilen güç tanımları için kullanılır. Hedef radar kesiti malzeme, geometri, polarizasyon ve açıya bağlıdır. Gürültü gücü basit modelde $k_BT_{\rm sys}B_n$ ile hesaplanır; $k_B$ Boltzmann sabiti, $T_{\rm sys}$ kelvin ve $B_n$ Hz gürültü bant genişliğidir. İşleme kazancı ve eşik tasarımı ayrıca değerlendirilir.
+
+\section{Doğrusal chirp ve beat frekansı}
+Taşıyıcı başlangıç frekansı $f_c$, eğim $S=B/T_c$ Hz/s ve aktif chirp süresi $T_c$ saniye olsun. Karmaşık gönderim
+\[
+s(t)=\exp[j2\pi(f_ct+\tfrac12St^2)]
+\]
+ile temsil edilir. Sabit hedef gecikmesi $\tau=2r/c$ için alınan işaret $a s(t-\tau)$ olsun. Gönderimin alınanın eşleniğiyle çarpılması
+\begin{align}
+s(t)s^*(t-\tau)&=\exp\{j2\pi[f_c\tau+St\tau-\tfrac12S\tau^2]\}.
+\end{align}
+Beat frekansı $f_b=S\tau=2Sr/c$ çıkar. Böylece $r=cf_b/(2S)$ olur. Bu model geçerli chirp örtüşmesini, doğrusal rampayı ve durağan hedefi varsayar. Hareketli hedefte seçilen karıştırıcı işaretine göre Doppler terimi eklenir. Bu kitapta yaklaşan/uzaklaşan işaret tanımı ayrı belirtilmek üzere pozitif radyal hızın pozitif yavaş-zaman frekansı ürettiği kompleks veri modeli kullanılacaktır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[->] (0,0)--(10,0) node[right]{$t$};
+\draw[->] (0,0)--(0,5) node[above]{$f$};
+\draw[UYMBlue,thick] (0,1)--(4,4.5)--(4,1)--(8,4.5);
+\draw[UYMGreen,dashed,thick] (.65,1)--(4.65,4.5)--(4.65,1)--(8.65,4.5);
+\draw[<->,UYMRed] (2.5,2.62)--(2.5,3.19) node[right]{$f_b$};
+\draw[<->] (0,.45)--(.65,.45) node[midway,above]{$\tau$};
+\node[UYMBlue] at (7.4,2){TX};
+\node[UYMGreen] at (8.6,3){RX};
+\end{tikzpicture}
+\caption{Doğrusal FMCW chirp ve gecikmeli yankının ideal frekans farkı.}
+\end{figure}
+
+\section{Hızlı zaman, örnekleme ve menzil çözünürlüğü}
+ADC örnekleme hızı $f_s$ ve chirp başına $N$ örnek için gözlem süresi $T_{\rm obs}=N/f_s$. FFT frekans aralığı $\Delta f=f_s/N$, menzil bin aralığı
+\[
+\Delta r=\frac{c f_s}{2SN}=\frac{c}{2B_{\rm obs}},\qquad B_{\rm obs}=S T_{\rm obs}.
+\]
+Tüm rampanın örneklendiği ideal durumda $B_{\rm obs}=B$ olur. Pencereleme yan lobları düşürür, ana lobu genişletebilir; sıfır doldurma spektrumu daha sık örnekler fakat fiziksel iki hedef ayırma yeteneğini artırmaz.
+
+Kompleks veya gerçek ADC, analog IF bant genişliği ve alias-free frekans bölgesi menzil üst sınırını belirler. Örneğin pozitif beat frekanslarının $0\le f_b<f_s/2$ ile sınırlandığı bir gerçek örnekleme modelinde $r_{\max}<cf_s/(4S)$ olur. Bu sınır algılanabilirlik garantisi değildir; radar denklemi, chirp örtüşmesi ve IF filtreleri ayrıca kısıt koyar \cite{ti_chirp}.
+
+\section{Yavaş zaman ve Doppler}
+Chirp başlangıçları arasındaki süre $T_r$ saniye olsun; aktif rampaya boş süre de eklenebilir. Monostatik radar için radyal hız büyüklüğü $|v_r|$ ile Doppler büyüklüğü $|f_D|=2|v_r|/\lambda$ ilişkilidir. Ardışık chirp faz farkı $\Delta\phi=2\pi f_DT_r$ olur. Eşit aralıklı $M$ koherent chirp üzerinden
+\[
+|v_r|<\frac{\lambda}{4T_r},\qquad
+\Delta v=\frac{\lambda}{2MT_r}.
+\]
+İlk ifade ideal tek PRF Nyquist aralığı, ikincisi hız bin aralığıdır. Hız aliasing, ivme, hedef göçü ve TX çoklama zamanlaması bu modeli değiştirebilir. Menzil-Doppler kuplajı nedeniyle hareketli hedefin hızlı zaman beat frekansı yalnız geometrik gecikmeye bağlı olmayabilir.
+
+\section{İki boyutlu Fourier işleme}
+Sentetik ayrılabilir kompleks model
+\[
+x[m,n]=A\exp[j2\pi(k_rn/N+k_dm/M)]+w[m,n]
+\]
+olsun. $n$ hızlı zaman, $m$ yavaş zaman indeksidir; $k_r,k_d$ ideal tamsayı binlerdir. İki eksende DFT ile
+\[
+X[l,k]=\sum_{m=0}^{M-1}\sum_{n=0}^{N-1}x[m,n]
+e^{-j2\pi(kn/N+lm/M)}
+\]
+hesaplanır. Gürültüsüz bin merkezli hedefte tepe $(k_d,k_r)$ konumundadır. FFT uygulamasında Doppler ekseni sıfır çevresine kaydırılır. Gerçek işaretlerde bin dışı hedef, pencere, kuplaj, clutter ve faz gürültüsü ayrı ele alınır.
+
+\begin{workedexamplebox}{77 GHz örnek radar}
+$f_c=77$ GHz, $\lambda=3,8934$ mm; $B=1$ GHz, $T_c=T_r=50$ mikrosaniye; $N=256$, $f_s=5,12$ MHz ve $M=128$ seçelim. Menzil aralığı 0,149896 m, hız aralığı 0,304173 m/s ve ideal alias-free hız büyüklüğü 19,4670 m/s olur. Sentetik $k_r=40$, $k_d=20$ hedefinin menzili 5,995849 m, radyal hızı 6,083451 m/s'dir. Bu ayrılabilir eğitim modeli, hareketin hızlı zaman üzerindeki etkisini ve gerçek RF zincirini içermez.
+\end{workedexamplebox}
+
+\section{Pencere, clutter ve tespit}
+Durağan çevre güçlü sıfır Doppler bileşeni oluşturabilir. Ortalama çıkarma veya yüksek geçiren clutter filtresi durağan hedefleri de baskılayabilir; görev durağan engel algılamayı gerektiriyorsa bu işlem otomatik uygulanmamalıdır. Hann ve diğer pencereler yan lobları düşürür; koherent kazanç ve eşdeğer gürültü bant genişliği değişir. Bir FFT genliği ancak kullanılan normalizasyon ve pencere ile anlamlıdır.
+
+CA-CFAR (cell averaging constant false alarm rate) ideal bağımsız üstel güç örnekleri altında $K$ eğitim hücresinin ortalaması $\bar P$ üzerinden eşik $T=\alpha\bar P$ kullanır. Eğitim hücreleri ve test hücresi bağımsız, aynı gürültü ortalamasına sahipse
+\[
+P_{\rm FA}=(1+\alpha/K)^{-K},\qquad
+\alpha=K(P_{\rm FA}^{-1/K}-1).
+\]
+Bu sonuç üstel test hücresinin koşullu kuyruğunun gamma dağılımlı toplam üzerinden ortalanmasından gelir. Guard hücreleri hedef enerjisinin eğitim hücrelerine sızmasını azaltır. Birden çok hedef, clutter kenarı, korelasyon ve model dışı gürültü istenen yanlış alarm oranını bozabilir. Tespit olasılığı ayrıca SNR ve hedef modeline bağlıdır.
+
+\section{Anten dizisi ve doğrultu}
+Uzak alan düzlemsel dalgada doğrusal dizinin komşu anten aralığı $d$ metre ve broadside'dan açı $\theta$ için seçilen faz konvansiyonuyla
+\[
+\Delta\phi=\frac{2\pi d}{\lambda}\sin\theta.
+\]
+$d\le\lambda/2$ ideal görünür açısal bölge içinde uzaysal aliasing'i önlemeye yardımcı olur; uç açıların ve gerçek anten örüntüsünün sınırları ayrıca değerlendirilir. $d=\lambda/2$, $\theta=30^\circ$ için faz farkı $\pi/2$ rad'dır. $L_a$ antenli düzgün dizinin steering vektörü $a_l(\theta)=\exp(j2\pi ld\sin\theta/\lambda)$ olur. Beamforming $P(\theta)=|a(\theta)^\mathrm{H}x|^2$ ile uzaysal eşleşme arar. Faz kalibrasyonu, eleman kazancı ve karşılıklı kuplaj gerçek performansı etkiler. Açı çözünürlüğü yalnız FFT bin sayısıyla değil fiziksel açıklık, SNR ve hedef ayrımıyla belirlenir.
+
+MIMO radar sanal anten geometrisi oluşturabilir. Zaman bölüşümlü TX kullanımında hareketli hedefin TX anları arasındaki Doppler fazı sanal dizi fazına karışır; düzeltme ve kalibrasyon gerektirir. MUSIC gibi altuzay yöntemleri daha yüksek model çözünürlüğü sağlayabilir, ancak kaynak sayısı, kovaryans kestirimi ve korelasyon varsayımları önemlidir.
+
+\section{Menzil ve hızın füzyon modeli}
+Radarın gözlem vektörü $z=[r,\alpha,\dot r]^\trans$ olarak taşınabilir. İki boyutlu göreli konum $p$ ve göreli hız $v$ için $r=\|p\|$, $\alpha=\operatorname{atan2}(p_y,p_x)$ ve $\dot r=p^\trans v/r$ olur. $r>0$ için
+\[
+\frac{\partial \dot r}{\partial p}
+=\frac{v^\trans}{r}-\frac{(p^\trans v)p^\trans}{r^3},\qquad
+\frac{\partial \dot r}{\partial v}=\frac{p^\trans}{r}.
+\]
+Bu Jacobian, menzil hızının yanal hızdan neden bağımsız bir tam vektör ölçümü olmadığını gösterir. Ego hareketi, anten lever arm ve sensör zamanı Bölüm \ref{ch:007-frames} ile tutarlı ele alınır.
+
+\section{Saha doğrulaması ve kontrol listesi}
+\begin{itemize}
+\item Chirp eğimi, ADC aralığı, aktif süre ve tekrar süresi ayrıldı mı?
+\item Menzil ve hız aliasing sınırları gerçek cihaz ayarlarıyla uyumlu mu?
+\item Pencere normalizasyonu, clutter ve CFAR varsayımları belgeli mi?
+\item Açı kalibrasyonu, sanal dizi geometrisi ve hareket fazı sınandı mı?
+\item Çoklu yol, girişim ve yanlış tespitler ayrı hata durumları mı?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item Bant genişliği 500 MHz olursa menzil bin aralığı ne olur?
+\item Chirp tekrar süresini iki katına çıkarmanın hız aliasing ve hız çözünürlüğüne etkisini tartışın.
+\item 32 eğitim hücresi ve $P_{\rm FA}=10^{-3}$ için CA-CFAR çarpanını hesaplayın.
+\item Sentetik iki boyutlu FFT deneyini bin dışı hedef, iki yakın hedef ve gürültüyle genişletin. Yan lob ve ayrım sonuçlarını karşılaştırın.
+\end{enumerate}

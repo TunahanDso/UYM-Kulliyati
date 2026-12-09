@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.4.0; 9/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.5.0; 12/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)
@@ -12,6 +12,9 @@
 - [Bölüm 7](chapters/07-mems-ve-imu.tex)
 - [Bölüm 8](chapters/08-manyetometre-ve-barometre.tex)
 - [Bölüm 9](chapters/09-gnss-ve-rtk.tex)
+- [Bölüm 10](chapters/10-ultrason-tof-lidar.tex)
+- [Bölüm 11](chapters/11-fmcw-radar.tex)
+- [Bölüm 12](chapters/12-sonar-ve-sualti.tex)
 - [Kısım I doğrulama kaydı](validation/part-01.md)
 - [Doğrulama kaydı](validation/foundations.md)
 
