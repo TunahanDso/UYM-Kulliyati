@@ -1,0 +1,108 @@
+\chapter*{Semboller, birimler ve kısaltmalar}
+\addcontentsline{toc}{chapter}{Semboller, birimler ve kısaltmalar}
+Bu sözlük cilt boyunca kullanılan temel sözleşmeleri toplar. Bir sembol yerel denklemde farklı anlam taşıyabilir; bölümdeki açık tanım önceliklidir. Alt indis, koordinat sistemi, RMS/tepe ayrımı ve güç yönü atlanmamalıdır.
+
+\section*{Temel fiziksel büyüklükler}
+\begin{longtable}{p{.19\linewidth}p{.24\linewidth}p{.46\linewidth}}
+\toprule
+Sembol & Birim & Anlam\\
+\midrule
+\endhead
+$t,T_s$ & s & Zaman, örnekleme periyodu\\
+$f,f_s$ & Hz & Frekans, anahtarlama veya örnekleme frekansı (bağlama göre)\\
+$v,i$ & V, A & Anlık elektriksel gerilim ve akım; hız için $v$ kullanımı yerel tanıma bağlıdır\\
+$V_{\rm dc}$ & V & DC bara gerilimi\\
+$V_{\rm rms}, I_{\rm rms}$ & V, A & Etkin değerler; hat/faz ayrımı ayrıca belirtilir\\
+$R,L,C$ & $\Omega$, H, F & Direnç, endüktans, kapasite\\
+$P,Q,S$ & W, var, VA & Aktif, reaktif ve görünür güç; $Q$ pervane momenti veya elektrik yükü de olabilir\\
+$E,W$ & J veya Wh & Enerji ve iş; EMK için $E$ yerel tanıma bağlıdır\\
+$\vect B,\vect H$ & T, A/m & Manyetik akı yoğunluğu ve alan şiddeti\\
+$\Phi,\lambda,\psi$ & Wb, Wb-sarım & Akı ve akı bağlanımı; $\lambda$ ayrıca ölçekleme katsayısı olabilir\\
+$\mu,\mathcal R_m$ & H/m, A-sarım/Wb & Manyetik geçirgenlik ve relüktans\\
+$F,x,\dot x$ & N, m, m/s & Kuvvet, doğrusal konum ve hız\\
+$\theta_m,\theta_e$ & rad & Mekanik ve elektriksel açı\\
+$\omega_m,\omega_e$ & rad/s & Mekanik ve elektriksel açısal hız\\
+$p$ & 1 & Kutup çifti sayısı (güç için anlık $p(t)$ ile karıştırılmamalı)\\
+$T_e,T_L$ & N m & Elektromanyetik ve dış yük momenti\\
+$J$ & kg m$^2$ & Dönel atalet; pervane ilerleme oranı $J_A$ boyutsuzdur\\
+$B_m,b$ & N m s/rad, N s/m & Dönel ve doğrusal viskoz sönüm; manyetik $B$ ile karıştırılmamalı\\
+$K_t,K_e$ & N m/A, V s/rad & Moment ve geri EMK sabiti; makine ve ölçek tanımına bağlı\\
+$s$ & 1 & Asenkron makine kayması; Laplace değişkeni $s$ farklı anlamdadır\\
+$H$ & s & Senkron makine atalet sabiti; manyetik alan $H$ ile karıştırılmamalı\\
+$L_d,L_q$ & H & d ve q ekseni endüktansları\\
+$\psi_f$ & Wb-sarım & Rotor mıknatısına bağlı faz akı bağlanımı\\
+$i_d,i_q$ & A & dq akımları; bu ciltte aksi belirtilmedikçe genlik değişmez tepe ölçeği\\
+$\eta$ & 1 & Verim; enerji portları ve çalışma yönü belirtilir\\
+$T_j,T_s,T_a$ & derece C veya K & Yonga, soğutucu ve ortam sıcaklıkları; $T_s$ yerel olarak örnekleme süresi de olabilir\\
+$R_\theta,C_\theta$ & K/W, J/K & Termal direnç ve ısı kapasitesi\\
+$U,c$ & m/s & Deniz örneklerinde suya göre seyir ve akıntı hızı\\
+$V_{\rm oc},R_b$ & V, $\Omega$ & Batarya açık devre gerilimi ve iç direnç\\
+\bottomrule
+\end{longtable}
+
+\section*{Ortak hesap sözleşmeleri}
+\begin{itemize}
+\item Pasif elektriksel portta pozitif akım gerilimin pozitif ucuna girer; $P=vi$ pozitifse porttan sisteme enerji girer. Bir kaynağın deşarjı için ayrı tanım açıkça belirtilir.
+\item $\omega_m=2\pi n_{\rm rpm}/60$; sabit kutup çifti ve uygun açı ofseti için $\omega_e=p\omega_m$. rpm ve rad/s doğrudan birbirinin yerine kullanılmaz.
+\item Dengeli sinüzoidal fazlarda $V_{\rm pk}=\sqrt2V_{\rm rms}$. Yıldız bağlantıda $V_{LL,\rm rms}=\sqrt3V_{\rm ph,rms}$; üçgen bağlantıda hat/faz akımı ilişkisi farklıdır.
+\item Genlik değişmez Clarke/Park, sıfır bileşen yokken $P=\tfrac32(v_di_d+v_qi_q)$ verir. Ortonormal dönüşümün güç ölçeği farklıdır; Bölüm 19'a bakınız.
+\item SI enerji birimi J; $1$ Wh $=3600$ J, $1$ Ah $=3600$ C elektrik yüküdür. Ah tek başına enerji değildir.
+\item Termal direnç hesaplarında sıcaklık farkının sayısal büyüklüğü K ve derece C cinsinden aynıdır; mutlak sıcaklık gerektiren fiziksel bağıntılarda Kelvin kullanılır.
+\item Moment ve enerji boyutsal olarak aynı olsa da N m ve J fiziksel anlamı ayırır. Açısal hız, akım ve gerilim işaretleri dört bölgeli çalışmada korunur.
+\end{itemize}
+
+\section*{Kısaltmalar}
+\begin{longtable}{p{.20\linewidth}p{.71\linewidth}}
+\toprule
+Kısaltma & Açılım / Türkçe karşılık\\
+\midrule
+\endhead
+AC / DC & Alternating / Direct Current --- alternatif / doğru akım\\
+ADC / DAC & Analog-to-Digital / Digital-to-Analog Converter --- analog/sayısal dönüştürme\\
+AFE & Active Front End --- aktif şebeke giriş katı\\
+BLDC & Brushless Direct Current Motor --- fırçasız DC motor\\
+BMS & Battery Management System --- batarya yönetim sistemi\\
+CCM / DCM & Continuous / Discontinuous Conduction Mode --- sürekli/kesintili iletim\\
+CMTI & Common-Mode Transient Immunity --- ortak mod geçici bağışıklığı\\
+DAB & Dual Active Bridge --- çift aktif köprü\\
+DMA & Direct Memory Access --- doğrudan bellek erişimi\\
+EMF / EMK & Electromotive Force --- elektromotor kuvvet\\
+EMC / EMI & Electromagnetic Compatibility / Interference --- elektromanyetik uyumluluk/girişim\\
+ESR / ESL & Equivalent Series Resistance / Inductance --- eşdeğer seri direnç/endüktans\\
+FAT / SAT & Factory / Site Acceptance Test --- fabrika/saha kabul testi\\
+FEM & Finite Element Method --- sonlu elemanlar yöntemi\\
+FMEA & Failure Modes and Effects Analysis --- hata türleri ve etkileri analizi\\
+FOC & Field-Oriented Control --- alan yönlendirmeli kontrol\\
+HIL / PIL / SIL / MIL & Hardware / Processor / Software / Model-in-the-Loop --- donanım/işlemci/yazılım/model çevrim içi doğrulama; işlevsel güvenlikte SIL ayrıca Safety Integrity Level anlamındadır\\
+IGBT & Insulated-Gate Bipolar Transistor --- yalıtılmış kapılı bipolar transistör\\
+IM & Induction Machine --- asenkron makine\\
+IPM / SPM & Interior / Surface Permanent Magnet --- gömülü/yüzey mıknatıslı rotor\\
+LISN & Line Impedance Stabilization Network --- hat empedansı kararlama ağı\\
+LLC & İki endüktans ve bir kapasitanslı rezonans tankı\\
+MOSFET & Metal-Oxide-Semiconductor Field-Effect Transistor\\
+MTPA / MTPV & Maximum Torque per Ampere / Volt --- amper/volt başına en yüksek moment\\
+PCB & Printed Circuit Board --- baskı devre kartı\\
+PE & Protective Earth --- koruyucu toprak\\
+PF / PFC & Power Factor / Power Factor Correction --- güç faktörü/düzeltmesi\\
+PI / PID & Proportional-Integral / Proportional-Integral-Derivative --- oransal-integral(/türev) kontrol\\
+PLL & Phase-Locked Loop --- faz kilitlemeli çevrim\\
+PMSM & Permanent Magnet Synchronous Motor --- kalıcı mıknatıslı senkron motor\\
+PRBS & Pseudo-Random Binary Sequence --- sözde rastgele ikili dizi\\
+PWM / SVPWM & Pulse-Width / Space-Vector PWM --- darbe genişliği/uzay vektörü modülasyonu\\
+QR / SVD & QR ayrışımı / Singular Value Decomposition --- tekil değer ayrışımı\\
+RFOC & Rotor Flux-Oriented Control --- rotor akısı yönlendirmeli kontrol\\
+RK4 & Dördüncü mertebeden Runge--Kutta yöntemi\\
+RLS & Recursive Least Squares --- özyinelemeli en küçük kareler\\
+RMSE / RMS & Root Mean Square Error / Root Mean Square --- hata/etkin değer\\
+SOA & Safe Operating Area --- güvenli çalışma alanı\\
+SOC / SOH & State of Charge / Health --- şarj/sağlık durumu\\
+SRM / SynRM & Switched / Synchronous Reluctance Machine --- anahtarlamalı/senkron relüktans makinesi\\
+STO / SS1 & Safe Torque Off / Safe Stop 1 --- güvenli moment engelleme/duruş fonksiyonu; ilgili standardın tam koşulları ayrıca gerekir\\
+THD & Total Harmonic Distortion --- toplam harmonik bozunum\\
+TIM & Thermal Interface Material --- termal arayüz malzemesi\\
+UVLO & Undervoltage Lockout --- düşük besleme geriliminde kilitleme\\
+VSI & Voltage Source Inverter --- gerilim kaynaklı evirici\\
+ZOH & Zero-Order Hold --- sıfırıncı mertebe tutucu\\
+ZVS / ZCS & Zero-Voltage / Zero-Current Switching --- sıfır gerilim/akımda anahtarlama\\
+\bottomrule
+\end{longtable}
