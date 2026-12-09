@@ -53,3 +53,7 @@ Modelica 3.6 resmî dil belirtimi ve OpenModelica 1.26 Scripting API incelendi. 
 ]
 
 Python referans betiğinin yerel kopyası Python 3 ile çalıştırıldı; tüm assert kontrolleri geçti ve her senaryo için 2001 veri satırlı CSV oluşturuldu. Yerel kopya SHA-256: 4d1164cf710103f374510627c786901200fafdca2aa6d227ce302e2dcb2f0dfb. Çıktılar yukarıdaki JavaScript hesabıyla örtüştü. OpenModelica bu ortamda kurulu olmadığından Modelica derlemesi ve yürütmesi yapılmadı; LaTeX derlenmedi. Fiziksel ölçüm yok. Araçlar arası kabul ölçütleri öneri, sonuç değil. Bölüm taslak.
+
+
+## 120 saniyelik genişletme
+Bağımsız JavaScript RK4 hesabı 1 ms ve 2 ms adımlarıyla tamamlandı; sonuçlar chapter-11-long-run.json dosyasında. Yeni Python genişletme betiği bu turda doğrudan yürütülmedi; Modelica ve LaTeX derlemesi açık. Temel deney korunmuştur.

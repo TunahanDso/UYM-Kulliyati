@@ -191,6 +191,54 @@ Ek Python betiği aynı diferansiyel denklemleri açık RK4 ile çözer. 20 s de
 
 Modelica aracıyla yürütüldüğünde ilk koşullar, sonlu değerler, güç işaretleri, enerji artığı ve ortak zaman noktalarındaki durum farkları kontrol edilmelidir. Eğitim kabul adayları olarak son durum hız ve akım farkı $10^{-4}$ rad/s ve A, sıcaklık farkı $10^{-3}$ K ve enerji artığı $10^{-3}$ J sınırları seçilebilir. Bu değerler fiziksel ölçüm belirsizliği veya standart kabul sınırı değildir. Çözücü toleransı, araç sürümü ve çıktı örnekleme aralığı kaydedilmelidir. Gerçek Modelica yürütmesi gerçekleşmeden araçlar arası karşılaştırma başarılı ilan edilemez.
 
+
+\section{Genişletilmiş deney: 120 saniyelik termal geri besleme}
+\label{sec:thermal-long-run}
+20 saniyelik temel deney termal zaman sabitinin yalnızca dörtte birini kapsar. Aynı model 120 saniyeye uzatıldığında direnç geri beslemesinin uzun zaman ölçeğindeki etkisi daha belirgin olur. Bu uzatma için fiziksel topoloji, başlangıç koşulu ve parametreler değiştirilmemiştir. Sıcaklık katsayısı sıfır ve .0039 K$^{-1}$ olan iki senaryo karşılaştırılır. Bağımsız sayısal referans RK4 ve 1 ms adım kullanır; Modelica çalışma zamanı sonucu değildir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+Zaman (s) & $T_0$ (K) & $T_\alpha$ (K) & $\omega_0$ (rad/s) & $\omega_\alpha$ (rad/s)\\
+\midrule
+0 & 298.1500 & 298.1500 & 0.00000 & 0.00000 \\
+20 & 304.7054 & 304.6235 & 3.70370 & 3.62081 \\
+40 & 309.8094 & 309.5364 & 3.70370 & 3.55869 \\
+60 & 313.7844 & 313.2691 & 3.70370 & 3.51289 \\
+80 & 316.8801 & 316.1070 & 3.70370 & 3.47886 \\
+100 & 319.2911 & 318.2655 & 3.70370 & 3.45341 \\
+120 & 321.1688 & 319.9079 & 3.70370 & 3.43429 \\
+\bottomrule
+\end{tabular}
+\caption{Sabit direnç ve termal geri beslemeli senaryolar. Alt indis 0 burada sıcaklık katsayısının sıfır olduğu senaryoyu gösterir.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Zaman (s)},ylabel={Sıcaklık (K)},xmin=0,xmax=120,grid=major,legend pos=north west]
+\addplot[UYMBlue,mark=*] coordinates {(0,298.150000) (20,304.705404) (40,309.809405) (60,313.784405) (80,316.880137) (100,319.291097) (120,321.168753)};
+\addlegendentry{Sabit direnç}
+\addplot[UYMRed,dashed,mark=square*] coordinates {(0,298.150000) (20,304.623540) (40,309.536394) (60,313.269101) (80,316.106960) (100,318.265506) (120,319.907918)};
+\addlegendentry{Termal geri besleme}
+\end{axis}
+\end{tikzpicture}
+\caption{20 saniye aralıkla örneklenen sentetik referans sıcaklıkları. Doğrusal çizgiler yalnız örnekler arasındaki görsel bağlantıdır.}
+\end{figure}
+
+Kararlı elektromekanik çalışma koşulunda $\omega=ki/b$. Sıfır dış yük, sabit ortam ve pozitif tork katsayısı altında $z=T-T_a$, $D=R_0+k^2/b$ ve $a=R_0\alpha$ ile
+\[
+az^2+Dz-R_{\rm th}V^2=0.
+\]
+Pozitif kökün sayısal olarak daha elverişli biçimi
+\[
+z=\frac{2R_{\rm th}V^2}{D+\sqrt{D^2+4aR_{\rm th}V^2}}
+\]
+olur. Bu ifade $\alpha=0$ için de doğru doğrusal sınırı verir ve küçük $a$ değerinde iki yakın sayının çıkarılmasını önler. Sabit dirençte kararlı sıcaklık artışı 29.62963 K, geri beslemeli modelde yaklaşık 26.99760 K'dir. Bu çalışma noktası kararlılık ispatı veya fiziksel termal sınır değildir.
+
+120 saniyede geri beslemeli modelin hızı yaklaşık 3.43429 rad/s, sıcaklığı 319.90792 K'dir. İki farklı adımla bağımsız referans karşılaştırmasında sıcaklık farkı $10^{-5}$ K altında, 1 ms adımındaki maksimum enerji artığı $10^{-6}$ J altında kalmıştır. Bu ölçütler sayısal deneyin tutarlılığı içindir; fiziksel model hatası hakkında güven aralığı oluşturmaz. Uzun deney betiği mevcut reference.py fonksiyonlarını kullanır, ayrı CSV üretir ve temel deneyin dosyalarını değiştirmez.
+
 \section{Alıştırmalar}
 \begin{enumerate}
 \item Üç elektrik Pin bağlayıcısının bağlantı denklemlerini yazın.
