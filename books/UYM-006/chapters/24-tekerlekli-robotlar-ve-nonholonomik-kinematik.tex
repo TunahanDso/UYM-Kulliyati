@@ -1,0 +1,368 @@
+\chapter{Tekerlekli Robotlar ve Nonholonomik Kinematik}
+\label{chap:wheeled-robots}
+\begin{chaptergoalbox}
+Okuyucu düzlemsel mobil robotun dünya ve gövde hızlarını SE(2) üzerinde ilişkilendirecek; kaymasız yuvarlanma kısıtlarını türetecek; diferansiyel sürüş, Ackermann, üç omni tekerlek ve dört Mecanum tekerlek geometrisini aynı işaret sözleşmesiyle kuracak; tekerlek hızları ve gövde twist'i arasındaki ters problemleri çözecek; nonholonomik erişilebilirliği anlık hareket yeteneğinden ayıracak; enkoder odometrisini üstel haritayla güncelleyecek; sistematik parametre hatası, kayma, kalibrasyon ve takip kontrolünü deneylerle değerlendirecektir.
+\end{chaptergoalbox}
+
+\section{Sabit tabandan hareketli tabana}
+İlk dört kısımda bir manipülatörün taban koordinat sistemi çoğunlukla dünyaya göre sabit kabul edilmişti. Mobil robotta tabanın kendisi bir konfigürasyon değişkenidir. Bir tekerlekli robotun dünya pozu, gövde hızı ve tekerlek dönmeleri aynı fiziksel zincirin farklı katmanlarıdır. Tekerlek açılarının ölçülebilmesi dünya pozunun doğrudan ölçüldüğü anlamına gelmez. Tabanın hareketi, temas geometrisi ve yuvarlanma varsayımları üzerinden kestirilir. Bir mobil manipülatörde bu taban pozu, Bölüm 5'in ileri kinematik zincirinin ilk dönüşümü olarak da kullanılabilir \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Bu bölümde zemin düz ve rijit, tekerlekler ideal ve gövde rijit kabul edilir. Kinematik türetimlerde uygun doğrultuda kaymasız yuvarlanma, omni ve Mecanum tekerleklerinde ideal serbest makaralar varsayılır. Yarıçap ve kayma hataları yalnız ayrı odometri deneyinde kullanılır. Örnek robotlar bağımsız eğitim geometrileridir; ortak 2R manipülatörün kütle modeli mobil robota aktarılmamıştır. Fiziksel tekerlek kuvvetleri, motor torkları, süspansiyon, devrilme ve çarpışma güvenliği sayısal deney kapsamı dışındadır.
+\end{assumptionbox}
+
+\section{SE(2) konfigürasyonu ve koordinat sözleşmesi}
+Dünya düzlemi sağ elli \(x_W,y_W,z_W\), gövde \(x_B\) ileri, \(y_B\) sola ve \(z_B\) yukarıdır. Poz \(q=(x,y,\theta)\) ile temsil edilir; pozitif \(\theta\) saat yönünün tersidir.
+\[
+{}^WT_B=
+\begin{bmatrix}
+\cos\theta&-\sin\theta&x\\
+\sin\theta&\cos\theta&y\\
+0&0&1
+\end{bmatrix}.
+\]
+Bu, Bölüm 4'ün SE(3) dönüşümünün düzlemsel alt grubudur. Gövde hızı \(\xi_B=(v_x,v_y,\omega)^\trans\) sıralaması bu bölümde önce doğrusal bileşenler, sonra açısal bileşendir. Bölüm 11'in açısal-ilk uzaysal twist'ine aktarılırken sıralama açıkça dönüştürülmelidir.
+\[
+\begin{bmatrix}\dot x\\\dot y\\\dot\theta\end{bmatrix}
+=\begin{bmatrix}\cos\theta&-\sin\theta&0\\
+\sin\theta&\cos\theta&0\\0&0&1\end{bmatrix}
+\begin{bmatrix}v_x\\v_y\\\omega\end{bmatrix}.
+\]
+Gövde orijininden \(p_i=(a_i,b_i)^\trans\) konumundaki rijit bir noktanın gövde bazındaki hızı
+\[
+v_i=\begin{bmatrix}v_x-\omega b_i\\v_y+\omega a_i\end{bmatrix}.
+\]
+Tekerlek denklemlerinin tamamı bu tek bağıntıdan ve temas doğrultularından türetilebilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch24-frames}
+\caption{Dünya ve gövde eksenleri, pozitif dönme yönü ve tekerlek konumu.}
+\end{figure}
+
+\section{Tekerlek kısıtlarının genel biçimi}
+Standart tekerleğin yuvarlanma doğrultusu \(t_i=(\cos\beta_i,\sin\beta_i)^\trans\), yanal doğrultusu \(n_i=(-\sin\beta_i,\cos\beta_i)^\trans\) olsun. Tekerlek yarıçapı \(r_i>0\); dönme koordinatı \(\phi_i\) ileri yuvarlanmayı pozitif yapan işaretle tanımlanır. İdeal standart tekerlekte
+\[
+t_i^\trans v_i=r_i\dot\phi_i,\qquad n_i^\trans v_i=0.
+\]
+Birinci denklem yuvarlanma hızını, ikinci denklem yanal kaymasızlığı temsil eder. İkinci denklem tekerlek eksenine paralel hareketin engellenmesinden doğar; tekerleğin kendi ekseni etrafındaki açısal hızı robotun yaw hızı değildir. Döndürülebilen direksiyonlu tekerlekte \(\beta_i\) de değişkendir; bu denklem tekerlek temasının direksiyon ekseni orijininde ve ofsetsiz olduğu ideal geometriyi varsayar. Caster ofseti ve direksiyon hareketinin temas noktasına etkisi gerektiğinde eklenmelidir.
+
+Tüm tahrikli tekerleklerin yuvarlanma denklemleri \(\dot\phi=A(q,\beta)\xi_B\), yanal kısıtlar \(C(q,\beta)\xi_B=0\) biçiminde toplanabilir. Fiziksel hareket dağılımı \(C\)'nin null uzayıdır. Tahrik matrisi rankı ve yanal kısıt rankı ayrı değerlendirilmelidir. Fazladan tekerlek eklemek her zaman gövdeye yeni serbestlik kazandırmaz; tutarsız yuvarlanma kısıtları kayma veya mekanik gerilme oluşturabilir.
+
+\section{Diferansiyel sürüş}
+Sol ve sağ tekerlek, gövde orijini aksın ortasında olmak üzere \(p_L=(0,B/2)\) ve \(p_R=(0,-B/2)\) konumlarında, yuvarlanma yönleri \(x_B\) doğrultusundadır. \(B\) iz genişliği, iki tekerlek temas merkezinin yanal uzaklığıdır. Her iki yanal kısıt \(v_y=0\) sonucunu verir. 
+\[
+r_L\dot\phi_L=v_x-\frac B2\omega,\quad
+r_R\dot\phi_R=v_x+\frac B2\omega.
+\]
+Buradan ileri ve ters kinematik:
+\[
+v=\frac{r_L\dot\phi_L+r_R\dot\phi_R}{2},\quad
+\omega=\frac{r_R\dot\phi_R-r_L\dot\phi_L}{B},
+\]
+\[
+\dot\phi_L=\frac{v-B\omega/2}{r_L},\quad
+\dot\phi_R=\frac{v+B\omega/2}{r_R}.
+\]
+Tekerlek hızları eşit doğrusal çevre hızına sahipse düz hareket, eşit büyüklükte ters çevre hızına sahipse yerinde dönüş oluşur. \(v=0,\omega=0\) tam duruştur. \(v\ne0,\omega\ne0\) halinde anlık dönüş merkezi (ICC) gövde bazında \((0,v/\omega)\). \(\omega=0\) halinde sonlu ICC yoktur; düz hareket, dönüş yarıçapının sonsuza gitme limitidir. \(v/\omega\)'nın işareti dönüş merkezinin aksın hangi yanında olduğunu gösterir. Negatif \(v\) geri sürüşü ifade eder.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch24-differential}
+\caption{Diferansiyel sürüşte aks merkezi, iz genişliği ve anlık dönüş merkezi.}
+\end{figure}
+
+\begin{workedexamplebox}{Tekerlek hızından gövde hareketi}
+\(r_L=r_R=.08\) m, \(B=.32\) m, \(\dot\phi_L=3\) ve \(\dot\phi_R=5\) rad/s. Sol ve sağ çevre hızları .24 ve .40 m/s; \(v=.32\) m/s, \(\omega=.5\) rad/s ve dönüş yarıçapı .64 m. Bir saniye boyunca bu hızlar korunursa başlangıç pozu \((0,0,0)\) için \(\theta=.5\) rad, \(x=.64\sin(.5)\simeq.30683\) m, \(y=.64(1-\cos(.5))\simeq.07835\) m.
+\end{workedexamplebox}
+
+Tekerlek hızı sınırları gövde hız uzayında
+\[
+|v-B\omega/2|\le r_L\dot\phi_{L,\max},\qquad
+|v+B\omega/2|\le r_R\dot\phi_{R,\max}
+\]
+eşitsizliklerini oluşturur. Eşit yarıçap ve hız sınırında bu küme \((v,\omega)\) koordinatlarında elmas biçimindedir; bağımsız dikdörtgen \(v,\omega\) sınırları her iki tekerleği aynı anda korumayabilir. Nominal gövde komutunu ortak pozitif \(\gamma\le1\) ile ölçeklemek \(v/\omega\) eğriliğini korur, bağımsız tekerlek kırpması ise genellikle eğriliği değiştirir. Bu yalnız kinematik hız fizibilitesidir; motorun ivme, tork ve frenleme yetkisini garanti etmez.
+
+\section{Nonholonomik kısıt: konum ile hız uzayı arasındaki fark}
+Diferansiyel tabanın \(v_y=0\) kısıtı dünya koordinatlarında
+\[
+-\sin\theta\,\dot x+\cos\theta\,\dot y=0.
+\]
+Pfaff biçimi \(a(q)^\trans\dot q=0\) ile ifade edilir. Holonomik bir kısıtın tersine, bu kısıt genel olarak yalnız \(q\)'ya bağlı bağımsız bir eşitlik olarak integre edilemez. Örneğin robot anlık olarak gövde yanına doğru hareket edemez, fakat ileri/geri ve dönüş manevralarının birleşimiyle yana yer değiştirebilir. Bu fark Bölüm 2'deki konfigürasyon ve hız kısıtı ayrımının uygulamasıdır.
+
+Unicycle modelinde
+\[
+\dot q=g_1(q)v+g_2(q)\omega,\quad
+g_1=(\cos\theta,\sin\theta,0)^\trans,\quad g_2=(0,0,1)^\trans.
+\]
+Bu bölümde Lie bracket \([g_1,g_2]=Dg_2g_1-Dg_1g_2\) olarak tanımlanır:
+\[
+[g_1,g_2]=(\sin\theta,-\cos\theta,0)^\trans.
+\]
+Bu doğrultu, gövde yanal doğrultusunun tersidir. \(g_1,g_2,[g_1,g_2]\) üç bağımsız doğrultu oluşturur. İdeal drift-free, iki yönlü sınırsız küçük girdilere izin veren modelde bracket-generating dağılım, yerel erişilebilirliğin temelini oluşturur. Anlık hız rankı iki iken erişilebilir konfigürasyon boyutu üç olabilir. İleri, dön, geri, ters dön gibi küçük bileşik hareketlerin ikinci mertebe net kayması bracket etkisini gösterir; gerçek manevra alanı, minimum dönüş hızı ve engeller bu erişilebilirliği sınırlar.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch24-bracket}
+\caption{İleri ve dönme hareketlerinin bileşiminden oluşan yanal yer değiştirme; şematik küçük manevra.}
+\end{figure}
+
+Düzgün, zamanla değişmeyen sürekli durum geri beslemesi ile unicycle'ın bütün poz hatalarını tek bir dengeye asimptotik olarak sıfırlamak genel bir sonuç değildir (Brockett türü topolojik engel). Hareketli yörünge izleme, parçalı veya zamanla değişen stabilizasyon ve hibrit manevra planlama farklı problemlerdir. Aşağıdaki takip yasasının hareketli referans varsayımı bu nedenle önemlidir.
+
+\section{Ackermann geometrisi ve kinematik bisiklet}
+Arka aks merkezi gövde orijini, akslar arası uzaklık \(L\), ön iz genişliği \(W\). Arka tekerlekler gövde ileri doğrultusunda sabit. Arka aks \(v_y=0\) kısıtı verir. Ön aks orta noktasının hızı \((v,L\omega)\); eşdeğer tek ön tekerlek direksiyon açısı \(\delta\) için yanal hız sıfır:
+\[
+-v\sin\delta+L\omega\cos\delta=0.
+\]
+\(|\delta|<\pi/2\) aralığında
+\[
+\omega=\frac{v}{L}\tan\delta=v\kappa,\qquad \kappa=\tan\delta/L.
+\]
+Bu kinematik bisiklet modeli arka aks merkezini referans alır. Ön aks merkezi veya kütle merkezi referansında konum türevleri ve yan hız değişir. \(v=0\) iken sonlu \(\delta\) ile yaw hızı sıfırdır: standart Ackermann araç diferansiyel robot gibi yerinde dönemez.
+
+Ön sol ve sağ temas noktaları \(p=(L,\pm W/2)\). Bu noktaların hızı \(v(1-b\kappa,L\kappa)\) olduğundan
+\[
+\delta_i=\operatorname{atan2}(L\kappa,1-b_i\kappa).
+\]
+İleri yön ve \(1-b_i\kappa>0\) normal dönüş aralığında bu çözüm ön tekerlek düzlemlerinin ICC ile tutarlı olmasını sağlar. Geri sürüşte direksiyon açısı aynı geometriden gelir, tekerlek dönme işareti değişir. Ön tekerlek çevre hızı \(v\sqrt{(1-b_i\kappa)^2+(L\kappa)^2}\); arka tekerlek hızı \(v(1-b_i\kappa)\). Ön iç tekerlek dönüş açısı dış tekerlekten büyüktür. Pozitif dönüşte
+\[
+\cot\delta_{\rm dış}-\cot\delta_{\rm iç}=W/L.
+\]
+İki ön tekerleği aynı açıya zorlamak sonlu genişlikte ideal kaymasız dönüşle genel olarak uyumsuzdur. Mekanik direksiyon bağlantısı bu geometriyi sınırlı bir açı aralığında yaklaşık sağlar.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch24-ackermann}
+\caption{Ackermann ön tekerleklerinin farklı direksiyon açıları ve ortak dönüş merkezi.}
+\end{figure}
+
+\begin{workedexamplebox}{İç ve dış tekerlek açıları}
+\(L=.45\) m, \(W=.30\) m, \(\kappa=1\ {\rm m}^{-1}\). Bisiklet açısı \(\arctan(.45)\simeq24.23^\circ\); iç ön tekerlek \(\operatorname{atan2}(.45,.85)\simeq27.90^\circ\), dış \(\operatorname{atan2}(.45,1.15)\simeq21.37^\circ\). ICC arka aks orta noktasının 1 m solundadır. Direksiyon sınırı eşdeğer \(|\delta|\le30^\circ\) ise bisiklet modelinin en küçük merkez dönüş yarıçapı \(.45/\tan30^\circ\simeq.7794\) m. Fiziksel iç tekerlek açı sınırı ayrıca kontrol edilmelidir.
+\end{workedexamplebox}
+
+Kinematik bisiklet planlamasında eğrilik ve direksiyon hızı ayrı kısıtlardır. \(\dot\delta=L\dot\kappa/(1+L^2\kappa^2)\). Yalnız geometrik eğrilik sınırını korumak, eğriliğin aniden değişebileceği anlamına gelmez. İleri sürüş için Dubins tipi, ileri/geri sürüş için Reeds--Shepp tipi ideal eğrilik sınırlı yol aileleri planlama açısından kullanışlıdır; bunlar gerçek direksiyon hızı veya lastik kuvvet sınırlarını kendiliğinden sağlamaz. Yüksek yanal ivmede lastik kayma açısı ve gövde dinamiği önem kazanır; kinematik bisiklet modeli dinamik bisiklet modelinin yerine geçmez.
+
+\section{Omnidirectional tekerlekler ve tam gövde twist'i}
+Omni tekerlekte serbest makaralar bir yanal hareket doğrultusuna izin verir. Standart tekerleğin yanal sıfır hız eşitliği yerine ideal olarak yalnız tahrik doğrultusundaki hız denklemi kalır. \(\beta_i\) tekerlek tahrik doğrultusunun gövde açısı:
+\[
+r_i\dot\phi_i=\cos\beta_i\,v_x+\sin\beta_i\,v_y+
+(-b_i\cos\beta_i+a_i\sin\beta_i)\omega.
+\]
+Üç eşit yarıçaplı omni tekerlek, gövde merkezinden \(\rho\) uzaklıkta \(\gamma_i=0,2\pi/3,4\pi/3\) açılarında konumlandırılsın. Tahrik yönleri çevreye teğet \(t_i=(-\sin\gamma_i,\cos\gamma_i)\):
+\[
+\dot\phi_i=\frac1r[-\sin\gamma_i,\cos\gamma_i,\rho]\xi_B.
+\]
+Üç satır bağımsızdır (\(\rho>0,r>0\)). \(\sum\sin\gamma_i=\sum\cos\gamma_i=0\) ve trigonometrik ortogonallikle
+\[
+v_x=-\frac{2r}{3}\sum_i\dot\phi_i\sin\gamma_i,\quad
+v_y=\frac{2r}{3}\sum_i\dot\phi_i\cos\gamma_i,\quad
+\omega=\frac{r}{3\rho}\sum_i\dot\phi_i.
+\]
+İdeal model tam düzlemsel gövde hızını oluşturabilir. Tekerlek hız ve kuvvet sınırları nedeniyle her twist büyüklüğü uygulanabilir değildir; rankın tam olması sınırsız hareket yetkisi anlamına gelmez.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch24-omni}
+\caption{Üç omni tekerleğin konumları ve teğetsel pozitif tahrik yönleri.}
+\end{figure}
+
+\section{Mecanum geometrisi ve işaretlerin doğrulanması}
+Dört Mecanum tekerlek için gövde merkezinden ön/arka uzaklık \(l_x\), sol/sağ uzaklık \(l_y\). Tekerlek sırası ön sol (FL), ön sağ (FR), arka sol (RL), arka sağ (RR). Tüm pozitif dönme işaretleri ileri gövde hareketine katkı yapar. İdeal 45 derece makara düzeni, FL ve RR için \((1,-1)\), FR ve RL için \((1,1)\) ölçekli kısıtlı hız doğrultusuyla tanımlansın. Bu vektörler birim değildir; ölçek, tekerlek çevre hızının ileri eksen projeksiyonuna göre normalize edilmiştir. Donanımın makara yönü ters ise işaretler değişir; yalnız görsel X/O adı üzerinden sürücü işareti tahmin edilmemelidir.
+
+\(k=l_x+l_y\), eşit \(r\) için
+\[
+\dot\phi=\frac1r
+\begin{bmatrix}1&-1&-k\\1&1&k\\1&1&-k\\1&-1&k\end{bmatrix}
+\xi_B=:A_m\xi_B .
+\]
+İleri kinematik
+\[
+v_x=\frac r4(\dot\phi_{FL}+\dot\phi_{FR}+\dot\phi_{RL}+\dot\phi_{RR}),
+\]
+\[
+v_y=\frac r4(-\dot\phi_{FL}+\dot\phi_{FR}+\dot\phi_{RL}-\dot\phi_{RR}),
+\]
+\[
+\omega=\frac r{4k}(-\dot\phi_{FL}+\dot\phi_{FR}-\dot\phi_{RL}+\dot\phi_{RR}).
+\]
+\(A_m^\trans A_m=\operatorname{diag}(4,4,4k^2)/r^2\). Dört tekerlek ölçümü üç twist bileşeni için fazlalıklıdır. İdeal uyumluluk
+\[
+\dot\phi_{FL}+\dot\phi_{FR}-\dot\phi_{RL}-\dot\phi_{RR}=0.
+\]
+Bu eşitlik bozulduğunda en küçük kareler twist tahmini oluşturulabilir; ancak artık vektörün sıfır olması kayma olmadığını kanıtlamaz. Tüm tekerlekler tutarlı biçimde yanlış çevre hızı ölçebilir. Bu artık yalnız seçilen kinematik model içi tutarsızlığı gözler.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch24-mecanum}
+\caption{Mecanum modelinde tekerlek sırası ve gövde bazında işaretli kısıt doğrultuları.}
+\end{figure}
+
+\begin{workedexamplebox}{Saf yanal hareket}
+\(r=.08\) m, \(k=.35\) m. \(\xi_B=(0,.24,0)\) için \(\dot\phi=(-3,3,3,-3)\) rad/s. Saf pozitif yaw \(\omega=.8\) rad/s için \((-3.5,3.5,-3.5,3.5)\) rad/s. Bu iki test ve saf ileri sürüş, sürücü işaretlerinin düşük hızda doğrulanması için matematiksel referanstır; fiziksel kabulde tekerlek yönü, enkoder polaritesi ve mekanik makara düzeni bağımsız kontrol edilir.
+\end{workedexamplebox}
+
+\section{Genel tekerlek matrisi, ağırlıklı kestirim ve güç}
+Tam sütun ranklı \(A\) için ölçülen tekerlek hızlarından
+\[
+\hat\xi=(A^\trans W A)^{-1}A^\trans W\dot\phi_m
+\]
+elde edilir. \(W\succ0\) ölçüm güvenilirliğini temsil edebilir; bağımsız olmayan ölçüm hatalarında kovaryansın tersi kullanılabilir. Çözüm uygulamada QR veya SVD ile yapılabilir; normal denklemler koşul sayısını karesine çıkarabilir. Rank kaybı ve hatalı tekerlek ölçümünün gözlenebilirliğe etkisi kontrol edilir. \(v_x,v_y\) metre/s, \(\omega\) rad/s olduğundan koşul sayısının anlamlı karşılaştırması için karakteristik uzunlukla açısal bileşen ölçeklenir.
+
+İdeal kayıpsız kinematik dönüşümde tekerlek torku \(\tau_w\) ve gövde genelleştirilmiş wrench'i \(w_B=(F_x,F_y,M_z)^\trans\):
+\[
+P=\tau_w^\trans\dot\phi=\tau_w^\trans A\xi_B
+=(A^\trans\tau_w)^\trans\xi_B .
+\]
+Dolayısıyla \(w_B=A^\trans\tau_w\). Bu güç dualitesi, Bölüm 8 ve 20'deki Jacobian transpozu ile aynı matematiksel yapıdır. Standart diferansiyel tabanda yalnız izinli \(v,\omega\) koordinatları için güç eşitliği kurulur; yanal kısıt reaksiyonu ideal durumda iş yapmaz fakat sıfır kuvvet olmak zorunda değildir. Fazla tahrikli Mecanum sisteminde \(\ker A^\trans\) iç tork doğrultuları üretir; iç tork ideal gövde wrench'ini değiştirmez, gerçek donanımda yük, kayıp ve kaymayı değiştirebilir. Bu ilişki çekiş sınırını veya tekerlek ataletini içeren tam dinamik model değildir.
+
+\section{Odometri: gövde hızından sonlu poza}
+Diferansiyel sürüşte bir örnek aralığında sabit \(v,\omega\) kabul edelim. \(\Delta\theta=\omega h\), \(\Delta s=vh\). Tam grup güncellemesi
+\[
+x^+=x+\Delta s\,\operatorname{sinc}(\Delta\theta/2)
+\cos(\theta+\Delta\theta/2),
+\]
+\[
+y^+=y+\Delta s\,\operatorname{sinc}(\Delta\theta/2)
+\sin(\theta+\Delta\theta/2),\quad
+\theta^+=\theta+\Delta\theta,
+\]
+\(\operatorname{sinc}(u)=\sin u/u\), \(\operatorname{sinc}(0)=1\). Bu ifade sabit gövde twist'inin SE(2) üstel haritasıdır. Küçük \(u\) için \(1-u^2/6+u^4/120\) açılımı sıfıra bölme sorununu önler. \(\omega\ne0\) halinde aynı sonuç daire yayı integralinden elde edilir. Genel omni twist'inde gövde yer değiştirmesi
+\[
+\Delta p_B=h\,\operatorname{sinc}(a) R(a)(v_x,v_y)^\trans,
+\quad a=\omega h/2,
+\]
+dünya artışı \(R(\theta)\Delta p_B\). Hızlar aralık içinde değişirse yalnız toplam enkoder artışları zaman sırasını tam belirlemez: SE(2) dönüşümleri genel olarak değişmeli değildir. Sabit ortalama twist yaklaşımı yüksek frekanslı ölçümle iyileştirilebilir, ancak gerçek değişken hız için tam integrasyon iddiası yapılamaz.
+
+Enkoder çözünürlüğü \(N\) count/devir ve sayım farkı \(\Delta c_i\):
+\[
+\Delta\phi_i=2\pi\Delta c_i/N,\quad
+\Delta s=(r_L\Delta\phi_L+r_R\Delta\phi_R)/2,\quad
+\Delta\theta=(r_R\Delta\phi_R-r_L\Delta\phi_L)/B .
+\]
+\(N\) motor milinde mi tekerlekte mi tanımlıdır? Quadrature dört kenar sayımı ve dişli oranı dahil midir? Bu sorular veri sözleşmesinde cevaplanmalıdır. Kümülatif sayaç taşması modüler farkla ele alınır; paket kaybında zaman damgası ve sayaç bütünlüğü korunur. Her örnekte artımı ayrı yuvarlamak kümülatif sayım kuantalamasıyla aynı hata modeli değildir. Açısal durum iç integrasyonda sarılmamış tutulabilir, kullanıcı gösteriminde periyodik aralığa sarılır.
+
+\section{Odometri belirsizliği ve dış sensör birleştirme}
+Tekerlek yarıçapı nominalden farklıysa çevre hızı ölçek hatası taşır. Eşit tekerlek çevre hızının hedeflendiği düz sürüşte gerçek yarıçap farkı yaw biriktirebilir. İz genişliği hatası özellikle dönüşlerde yönelim ölçeğini değiştirir. Kayma, tekerlek dönme hızı ile zemin üzerindeki yer değiştirme ilişkisini bozar. Basit uzunlamasına modelde \(u_i=(1-\lambda_i)r_i\dot\phi_i\); \(\lambda_i\) bu bölümde seçilmiş etkin hız kaybı katsayısıdır, bütün lastik slip tanımlarıyla eşdeğer değildir. Yanal kayma olduğunda \(v_y=0\) da geçersiz olur. Skid-steer araçlarda dönüş sırasında yanal kayma yapısal olarak ortaya çıkabilir; sabit etkin iz genişliği ancak belirli zemin ve hız bölgelerinde yaklaşık çalışır.
+
+Birinci mertebe kovaryans yayılımı için \(z^+=F(z,\Delta\phi)\), \(F_z=\partial F/\partial z,\ F_\phi=\partial F/\partial\Delta\phi\):
+\[
+P^+=F_zPF_z^\trans+F_\phi Q_\phi F_\phi^\trans
+\]
+bağımsız sıfır ortalamalı ölçüm hatası ve yerel doğrusallaştırma varsayımlarıyla kullanılır. Ortak kalibrasyon hatası zaman boyunca korelasyonlu olduğundan her örnekte bağımsız süreç gürültüsü gibi ele alınması yanlıştır. Gerekirse yarıçap, iz genişliği, IMU bias veya kayma parametreleri durum vektörüne dahil edilir. EKF, faktör grafı veya başka kestirim yöntemlerinde dış konum/yönelim ölçümlerinin gözlenebilirliği değerlendirilir. IMU yaw hızı kayma teşhisine yardım edebilir; mutlak poz hatasını tek başına sıfırlamaz. GNSS, görsel odometri, LiDAR veya harita eşleme, ortam ve ölçüm kalitesine bağlı dış referans sağlar. Kestirimin koordinat sistemi, zaman damgası, kovaryans ve geçerlilik bayrakları kontrol katmanına açıkça iletilmelidir.
+
+\section{Geometrik parametre kalibrasyonu}
+Gürültüsüz ve kaymasız diferansiyel hareket parçalarında bağımsız dış ölçümden işaretli aks merkezi yay uzunluğu \(d_k\) ve sarılmamış yaw farkı \(\Delta\theta_k\) elde edilsin. Tekerlek açı artışları \(\Delta\phi_{L,k},\Delta\phi_{R,k}\).
+\[
+d_k=\tfrac12(r_L\Delta\phi_{L,k}+r_R\Delta\phi_{R,k}).
+\]
+Çok sayıda ölçümle iki sütunlu doğrusal regresyon kurulur. Sütunların bağımsız olması gerekir; yalnız eşit sol-sağ artımlı düz hareketler iki yarıçapı ayrı tanılayamaz. Sonra
+\[
+B\Delta\theta_k=r_R\Delta\phi_{R,k}-r_L\Delta\phi_{L,k}
+\]
+ile \(B\) tek değişkenli en küçük karelerden bulunur. Dönme uyarımı yoksa payda sıfır olur. Yay uzunluğu, iki uç dünya konumunun kiriş uzunluğu değildir; bağımsız gözlem sistemi bu büyüklüğü doğru belirlemeli veya hareket modeliyle ilişkilendirmelidir. Bu iki aşamalı yöntem gürültüsüz öğretim örneğidir. Gürültülü hem girdi hem çıktı verilerinde ağırlıklı, toplam en küçük kareler veya ortak doğrusal olmayan kestirim gerekebilir. Eğitim ve doğrulama yörüngeleri ayrılmalı, fiziksel pozitiflik ve parametre belirsizliği raporlanmalıdır.
+
+\section{Mobil robot takip kontrolü}
+İdeal unicycle referansı \((x_d,y_d,\theta_d)\) kinematik olarak tutarlı \(v_d,\omega_d\) ile ilerlesin. Dünya konum hatasını gövdeye taşıyalım:
+\[
+\begin{bmatrix}e_x\\e_y\end{bmatrix}
+=R(\theta)^\trans\begin{bmatrix}x_d-x\\y_d-y\end{bmatrix},
+\qquad e_\theta=\theta_d-\theta.
+\]
+Açı farkı yerel dalda veya sinüs/kosinüs ile değerlendirilir. Türevler
+\[
+\dot e_x=\omega e_y-v+v_d\cos e_\theta,\quad
+\dot e_y=-\omega e_x+v_d\sin e_\theta,\quad
+\dot e_\theta=\omega_d-\omega .
+\]
+Hareketli, ileri yönlü referans için bir takip yasası
+\[
+v=v_d\cos e_\theta+k_xe_x,\qquad
+\omega=\omega_d+v_d(k_ye_y+k_\theta\sin e_\theta).
+\]
+\(k_x>0,k_y>0,k_\theta>0\). Birimler \(k_x\) s$^{-1}$, \(k_y\) m$^{-2}$, \(k_\theta\) m$^{-1}$ (radyan boyutsuz yorumuyla). Lyapunov adayı
+\[
+V=\tfrac12(e_x^2+e_y^2)+(1-\cos e_\theta)/k_y .
+\]
+Yerine koyunca dönel çapraz terimler iptal olur:
+\[
+\dot V=-k_xe_x^2-\frac{v_dk_\theta}{k_y}\sin^2e_\theta .
+\]
+\(v_d>0\) halinde türev negatif yarı tanımlıdır. Sürekli ideal, sabit \(v_d,\omega_d\) ile yerel değişmezlik analizinde \(e_x=0,\sin e_\theta=0\) ve hata dalı \(|e_\theta|<\pi\) olduğunda \(e_\theta=0\). Değişmez kalmak için \(\dot e_\theta=-v_dk_y e_y=0\) gerekir; böylece \(e_y=0\). Daha genel değişken referanslar için ek uyarım/düzenlilik koşulları gerekir. \(e_\theta=\pi\) kritik durumu ve geri sürüşte \(v_d<0\) işareti nedeniyle bu ispat küresel değildir. \(v_d=0\) iken yanal hata düzeltmesi kaybolabilir; duruş stabilizasyonu ayrı bir kontrol modudur.
+
+Gerçek hız sınırları veya CBF filtresi komutu değiştirirse bu türev özdeşliği doğrudan geçerli değildir. Motor hız komutları ayrıca ivme, akım ve çekiş kapasitesine göre sınırlandırılmalıdır. Ackermann takipte doğrudan \(\omega\) komutu yerine uygulanabilir \(\delta=\arctan(L\omega/v)\) kullanılır; \(v=0\) halinde bu dönüşüm tekildir. Pure pursuit gibi geometrik yöntemlerde gövde bazında ön izleme noktası \((x_\ell,y_\ell)\) için \(\kappa=2y_\ell/(x_\ell^2+y_\ell^2)\) elde edilir. Bu, başlangıçta ileri teğetli dairenin geometrisidir; ön izleme mesafesi, hız, direksiyon limiti, geri sürüş ve yakın hedef koşulları ayrıca ele alınmalıdır.
+
+\section{Mobil tabanda güvenlik ve yazılım sözleşmesi}
+Bölüm 23'ün nokta robotu bariyeri, doğrudan iki bağımsız düzlemsel hız komutu alıyordu. Unicycle'da gövde yanal hızı sıfırdır; merkez konum bariyerinin ilk türevinde yaw komutu doğrudan bulunmayabilir. Gövdeye göre ileri ofsetli kontrol noktasının Jacobianı farklıdır, fakat tek noktanın korunması bütün gövde geometrisinin korunması değildir. Mobil robotta gövde footprint'i, tekerlek dış zarfı, yük ve manevra sırasında taranan hacim kontrol edilmelidir. Kinematik komutun gerçekleştirilebilirliği, frenleme ve kayma belirsizliğiyle birlikte değerlendirilir. Dinamik engeller karşısında yalnız durmak her zaman yeterli olmayabilir.
+
+Platform bağımsız bir yürütme katmanında gövde twist referansı, kullanılan çerçeve, zaman damgası, geçerlilik süresi ve sürüş tipi açık olmalıdır. Diferansiyel sürüş için \(v_y\ne0\) komutu sessizce atılmamalı; uygulanabilirlik durumu raporlanmalıdır. Sürüş adaptörü geometriyi kullanarak tekerlek veya direksiyon komutlarına çevirir. Sürücü ölçümleri gerçek uygulanmış tekerlek hızını verir; nominal komut odometri ölçümü yerine kullanılmaz. Kestirim, planlama, kontrol ve bağımsız güvenlik denetimi farklı zaman ölçeklerinde çalışabilir. Sağlıklı ve taze veri yoksa önceden tanımlanmış güvenli durum politikası yürütülür. Bölüm 27 bu sözleşmenin genel robot yazılım mimarisini işleyecektir.
+
+\section{Sayısal deneyler}
+Tüm geometriler eğitim amacıyla seçilmiştir: diferansiyel \(r=.08,B=.32\) m; Ackermann \(L=.45,W=.30\) m; üç omni \(r=.08,\rho=.22\) m; Mecanum \(r=.08,k=.35\) m (örneğin \(l_x=.20,l_y=.15\)). 6024 tohumlu 2000 rastgele set üzerinde ileri/ters eşdeğerlik, SE(2) sabit twist yarım adım bileşimi, Ackermann yanal kısıtları, omni/Mecanum ranklı tersler, güç dualitesi, Mecanum uyumsuz hızın normal denklem artığı ve takip Lyapunov özdeşliği sınanmıştır.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Maksimum sayısal artık\\\midrule
+Diferansiyel ileri/ters&$6.6613\times10^{-16}$\\
+Sabit twist adım bileşimi&$4.9651\times10^{-16}$\\
+Ackermann yanal hız&$1.1102\times10^{-16}$\\
+Omni ileri/ters&$6.6844\times10^{-16}$\\
+Mecanum ileri/ters&0\\
+Güç dualitesi&$1.4211\times10^{-14}$\\
+Mecanum en küçük kareler normal artığı&$6.3322\times10^{-14}$\\
+Takip Lyapunov türevi&$6.9389\times10^{-16}$\\\bottomrule
+\end{tabularx}
+\end{center}
+Sekiz metrik \(10^{-9}\) sayısal toleransını sağlamıştır. Karma SI büyüklüklerini içeren artıklar tek fiziksel birimli kabul sınırı değildir. Mecanum uyumsuzluk deneyi yalnız FL ölçümüne .4 rad/s ekleyerek regresyon durağanlığını sınar; gerçek kayma gözlemcisi değildir.
+
+\subsection{Odometri, kuantalama ve sistematik sapma}
+20 s, .01 s adım, \(v=.35+.1\sin(.4t)\) m/s, \(\omega=.35+.2\cos(.6t)\) rad/s. Nominal bitki ve ideal odometri aynı sabit twist modeliyle ilerler. Enkoder deneyinde kümülatif tekerlek açıları 2048 count/devir çözünürlüğüne yuvarlanır ve artımları kullanılır. Bu deney ideal modele göre kuantalama etkisini izole eder. Ayrı gerçek bitki senaryosunda sol yarıçap nominalin .99, sağ 1.02 katı; 8--12 s aralığında sağ çevre hızı ayrıca .85 ile çarpılır. Nominal odometri bu değişimleri bilmez. Yarıçap hatası ve kayma birleşik uygulanmıştır; ayrı etkileri bu deneyden tanılanmaz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Sonuç\\\midrule
+Nominal model / ideal odometri karma maksimum fark&$1.422\times10^{-15}$\\
+Enkoder kuantalaması maksimum konum farkı&.180 mm\\
+Yanlış parametre ve kayma maksimum konum farkı&.773218 m\\
+Yanlış parametre ve kayma son konum farkı&.770526 m\\
+Yanlış parametre ve kayma son yaw farkı&.024644 rad\\\bottomrule
+\end{tabularx}
+\end{center}
+Nominal son konum \((1.298872,1.156896)\) m, değiştirilmiş bitkinin son konumu \((.612717,.806323)\) m. Son yaw farkı küçük görünse de süreç boyunca biriken yönelim ve doğrusal hız hataları konumda büyük sapma oluşturmuştur. İdeal odometriyle ideal bitkinin eşleşmesi bağımsız fiziksel doğrulama değil, model ve ileri/ters sayısal tutarlılığıdır. Enkoder deneyi gerçek sensör performansını temsil etmez; zaman kaybı, boşluk, gürültü ve lastik deformasyonu yoktur.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch24-odometry}
+\caption{Nominal ve sistematik yarıçap/kayma hatalı bitkinin yolları; nominal enkoder odometrisi ideal yola çok yakındır.}
+\end{figure}
+
+Kalibrasyon deneyinde 200 sentetik bağımsız imzalı yay ve yaw ölçümü kullanılmış, gerçek parametreler \((.0792,.0816,.325)\) m iken tahmin \((.07920000000000002,.08159999999999998,.32499999999999984)\) m olmuştur. Bu yalnız gürültüsüz tam ranklı doğrusal regresyonun doğrulamasıdır; kaymalı odometri senaryosunun kalibrasyonla düzeltildiği iddia edilmez.
+
+\subsection{Dairesel referans takip deneyi}
+\(v_d=.35\) m/s, \(\omega_d=.35\) rad/s: ideal yarıçap 1 m. Başlangıç referansı \((0,0,0)\), robot \((-.15,.12,.25)\). Kazançlar \(k_x=1.5\), \(k_y=4\), \(k_\theta=2\) yukarıdaki birimlerle. 100 Hz kontrol, 12 s gözlem, her adımda sabit komutla tam SE(2) güncellemesi. İdeal konum/hız ölçümü kullanılır; tahrik doyumu ve fiziksel güvenlik sınırı uygulanmaz.
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule Metrik & Değer\\\midrule
+TCP yerine taban konumu RMS hatası&79.991 mm\\
+Tepe konum hatası&192.094 mm\\
+Son konum hatası&2.865 mm\\
+Son yaw hatası&.005195 rad\\
+Örneklenen tepe tekerlek hızı&6.48323 rad/s\\\bottomrule
+\end{tabular}
+\end{center}
+RMS başlangıç hatasını da içerir. Sonlu süreli yakınsama, genel küresel kararlılık ve gerçek donanım hassasiyeti anlamına gelmez. Takip deneyinde nominal bitki kullanılmıştır; kaymalı bitki üzerinde aynı kontrolör sınanmamıştır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch24-tracking}
+\caption{Dairesel referansta 12 saniyelik ideal kapalı çevrim konum takip hatası.}
+\end{figure}
+
+Odometri için 201, takip için 121 CSV zaman örneği korunmuştur. Deney V8 ortamında çalıştırılmıştır. Node.js dosya katmanı, LaTeX/PDF derlemesi, fiziksel lastik dinamiği, tam mobil çarpışma güvenliği, gerçek zamanlı donanım yürütmesi ve bağımsız teknik/görsel kabul doğrulanmamıştır.
+
+\section{Düşünme soruları ve mühendislik uygulamaları}
+\begin{enumerate}
+\item Sabit gövde twist'i için SE(2) üstel güncellemesini doğrudan integralden türetin. Euler güncellemesiyle hata mertebesini karşılaştırın.
+\item İleri ve geri dönme işaretleri dahil diferansiyel sürüşün ICC konumunu hesaplayın; sıfır yaw ve sıfır hız durumlarını ayırın.
+\item Tekerlek hız kutusunun \((v,\omega)\) uzayındaki uygulanabilir kümesini çizin. Ortak ölçekleme ile bağımsız kırpmanın eğrilik etkisini karşılaştırın.
+\item Nonholonomik Pfaff kısıtının dağılımını ve Lie bracket'ını hesaplayın. Anlık rank ile erişilebilirlik farkını açıklayın.
+\item Ackermann geometrisinde iç ve dış tekerlek açılarını çıkarın. Tekerlek direksiyon sınırlarından gerçek minimum dönüş yarıçapını hesaplayın.
+\item Üç omni tekerlek matrisinin rankını ve analitik tersini türetin. Bir tekerlek ölçümü kaybolduğunda gözlenebilirliği inceleyin.
+\item Mecanum matrisinin güç dualini ve ölçüm tutarsızlığı artığını hesaplayın. Tutarlı kaymanın neden bu artıkla tespit edilemeyebileceğini açıklayın.
+\item Odometri deneyinde yarıçap farkı ve sağ tekerlek kaymasını ayrı ayrı çalıştırarak hata etkilerini ayrıştırın.
+\item Kalibrasyon için yalnız düz hareketle neden rank kaybı oluştuğunu gösterin. Dönüş uyarımını ve bağımsız dış ölçümü içeren deney planlayın.
+\item Unicycle takip Lyapunov türevini çıkarın. Doygun tekerlek komutuyla hangi terimlerin kaldığını inceleyin.
+\item Diferansiyel ve omni tabanlar için ortak twist komut sözleşmesi ve sürüş adaptörü tasarlayın. Uygulanamaz komutları açık durum koduyla raporlayın.
+\item Mobil robotun tam gövde zarfı, frenleme, ölçüm yaşı, kayma ve engel belirsizliği için bağımsız güvenlik kabul planı oluşturun.
+\end{enumerate}
+\chapterbibliography
