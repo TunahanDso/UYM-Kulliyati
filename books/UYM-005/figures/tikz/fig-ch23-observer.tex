@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.8cm,minimum height=1.2cm}]
+\node[blk] (a) at (0,0) {Duran gerilim\\ve akım};
+\node[blk] (b) at (3.8,0) {Genişletilmiş\\EMK gözlemcisi};
+\node[blk] (c) at (7.6,0) {Faz ve genlik\\$\hat{\vect e}$};
+\node[blk] (d) at (7.6,-2) {Geçerlilik\\kapısı};
+\node[blk] (e) at (3.8,-2) {PLL\\$\hat\theta_e,\hat\omega_e$};
+\node[blk] (f) at (0,-2) {FOC arayüzü\\açı, hız, durum};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);\draw[->] (e)--(f);
+\end{tikzpicture}
