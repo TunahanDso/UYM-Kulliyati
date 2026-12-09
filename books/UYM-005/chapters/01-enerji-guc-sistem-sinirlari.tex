@@ -1,0 +1,316 @@
+\chapter{Enerji, Güç ve Elektromekanik Sistem Sınırları}
+\label{chap:energy-boundaries}
+
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu:
+\begin{itemize}
+\item elektriksel, manyetik, mekanik ve termal enerji akışlarını ayırabilecek;
+\item sistem sınırına göre işaretli güç ve enerji bilançosu kurabilecek;
+\item ideal ve kayıplı enerji dönüşümünü, dört bölgeli çalışma ve rejenerasyonu açıklayabilecek;
+\item basitleştirilmiş DC makinenin dinamik modelini enerji korunumu üzerinden doğrulayabilecek;
+\item görev çevriminde ortalama güç, tepe güç, RMS akım ve termal yükü birbirine karıştırmadan değerlendirebilecek;
+\item bir simülasyonun enerji artığını ve bir deneyin ölçüm belirsizliğini yorumlayabilecek.
+\end{itemize}
+\end{chaptergoalbox}
+
+\section{Hareket komutundan enerjiye: sistemin fiziksel okuması}
+Bir konum denetleyicisinin çıkışında yazan 2 Nm, fiziksel bir moment değildir. Bu sayı bir istektir. Güç elektroniği, elektrik makinesi ve mekanik iletim ancak kendi fiziksel sınırları içinde bu isteği gerçekleştirebilir. Bir motor sürücüsünde komut yolu referans üretimi, akım isteği ve anahtarlama sinyallerinden geçer; enerji yolu ise kaynaktan DC baraya, dönüştürücüye, sargılara, elektromanyetik alana ve mekanik yüke uzanır. Bu iki yol aynı değildir. Bir komutun başarıyla gönderilmesi, enerjinin gerçekten teslim edildiğini kanıtlamaz.
+
+Güç elektroniğinin esas problemi enerjinin uygun biçimde işlenmesi; elektrik makinelerinin esas problemi ise elektriksel ve mekanik portlar arasındaki dönüşümdür \cite{erickson2020,mit6622,kirtley2005}. Denetim, bu dönüşümün zamana göre hangi biçimde gerçekleşeceğini belirler. Bu ciltte her bileşen, enerji portları ve bilgi portları üzerinden ele alınacaktır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch01-system-ports}
+\caption{Enerji ve bilgi yolları. Oklar referans yönlerini gösterir; dönüştürücünün fiziksel topolojisi ters enerji akışına izin vermeyebilir.}
+\label{fig:ch01-ports}
+\end{figure}
+
+Bir mobil robot düşünelim. Batarya dolu olsa bile sürücünün akım sınırı, motor sargısı sıcaklığı veya tekerlek-yol tutunması yüzünden talep edilen ivme sağlanamayabilir. Tersine, robot yokuş aşağı giderken motor elektrik enerjisi üretebilir; fakat batarya şarj kabul etmiyorsa ortaya çıkan enerji otomatik olarak bataryaya aktarılamaz. Tasarımın doğruluğu, yalnız kararlı durum performansından değil, enerji akışının geçiş ve arıza durumlarında da yönetilmesinden anlaşılır.
+
+\section{Güç eşlenikleri ve işaret sözleşmesi}
+Enerji $E$ joule (J), güç $p$ watt (W), zaman $t$ saniye (s) cinsindendir. Bir enerji aktarımının anlık hızı $p=\dd E/\dd t$ ile gösterilir. Bir port için pozitif gücü, o porttan sisteme giren enerji olarak tanımlayacağız. Mekanik çıkış gibi dışarı yönlü seçilen portlarda bu yön ayrıca belirtilir.
+
+\begin{table}[H]
+\centering
+\caption{Enerji portlarında eşlenik büyüklükler ve SI birimleri.}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Alan & Çaba büyüklüğü & Akış büyüklüğü & Güç \\
+\midrule
+Elektrik & Gerilim $v$ (V) & Akım $i$ (A) & $vi$ \\
+Dönel mekanik & Moment $\tau$ (Nm) & Açısal hız $\omega$ (rad/s) & $\tau\omega$ \\
+Doğrusal mekanik & Kuvvet $F$ (N) & Hız $u$ (m/s) & $Fu$ \\
+Akışkan & Basınç farkı $\Delta p_f$ (Pa) & Hacimsel debi $Q$ (m$^3$/s) & $\Delta p_f Q$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Elektrik portunda pasif işaret sözleşmesi kullanılır: akım pozitif gerilim ucundan giriyorsa $vi>0$ tüketim yönüdür. Mekanik portta moment ve hızın referans yönleri birlikte belirlenir. Motorun mile uyguladığı moment pozitif seçildiyse $\tau\omega>0$ motorun mekanik sisteme güç verdiğini gösterir. Aynı milin motora uyguladığı moment bunun tersidir; iki gücü aynı sınırda iki kez toplamak enerji korunumu hatası doğurur.
+
+Termal alanda ısı aktarım hızı $\dot Q_h$ doğrudan W cinsindedir. Mutlak sıcaklık ile ısı akısını çarpmak güç vermez; tersinir termodinamik enerji aktarımında eşlenik akış entropi akışıdır. Bu ayrım, elektriksel eşdeğer termal devreler kullanılırken korunmalıdır.
+
+\begin{dimensionbox}{Watt biriminin iki alanda eşitliği}
+$1\,\mathrm{V}=1\,\mathrm{J/C}$ ve $1\,\mathrm{A}=1\,\mathrm{C/s}$ olduğundan
+\[
+[vi]=\frac{\mathrm{J}}{\mathrm{C}}\frac{\mathrm{C}}{\mathrm{s}}=\mathrm{W}.
+\]
+Dönel mekanikte radyan boyutsuz açının gösterimidir. $[\tau\omega]=\mathrm{Nm/s}=\mathrm{J/s}$. Sayısal olarak bir Nm moment ile bir J enerji aynı SI taban boyutlarına sahiptir; buna rağmen moment ve enerji farklı fiziksel niceliklerdir. Momentin yaptığı iş $\int\tau\,\dd\theta$ ile bulunur; $\theta$ açısal konumdur (rad).
+\end{dimensionbox}
+
+\section{Anlık, ortalama ve RMS büyüklüklerin ayrılması}
+Bir $T$ süreli gözlem penceresinde
+\[
+E_{[0,T]}=\int_0^T p(t)\,\dd t,\qquad
+\overline P=\frac{E_{[0,T]}}{T},\qquad
+I_{\mathrm{rms}}=\sqrt{\frac{1}{T}\int_0^T i^2(t)\,\dd t}.
+\]
+$T$ saniyedir, $I_{\mathrm{rms}}$ amperdir. Gerilim ve akımın ayrı ayrı ortalamalarının çarpımı, genel durumda ortalama güce eşit değildir. Örneğin bir periyodun yarısında $v=48$ V, $i=10$ A, diğer yarısında $v=i=0$ ise $\overline P=240$ W, $\bar v\bar i=120$ W olur. Anahtarlamalı dönüştürücüleri enerji açısından anlamak için eşzamanlı çarpımın ortalaması gerekir.
+
+Sabit dirençte Joule kaybı $P_{\mathrm{Cu}}=RI_{\mathrm{rms}}^2$ olup $R$ ohm cinsindedir. Ortalama akımın sıfır olması bakır kaybının sıfır olduğu anlamına gelmez. Eşit sürelerde $+10$ A ve $-10$ A geçen bir sargıda ortalama akım sıfır, RMS akım 10 A'dır. Direnç 0,4 ohm ise 40 W ısı oluşur.
+
+\begin{warningbox}{Güç etiketini enerji kapasitesi sanmak}
+500 W olarak belirtilen bir motorun bir saatte her koşulda 500 Wh tükettiğini söylemek yanlıştır. Güç bir hızdır; enerji bu hızın integrali. Ayrıca etiketteki değer mil çıkış gücü olabilir. Motorun elektrik girişi, sürücü girişi ve bataryadan çekilen enerji aynı ölçüm değildir.
+\end{warningbox}
+
+\section{Sistem sınırı, depolama ve kayıp modeli}
+Bir kontrol hacminde elektrik girişini $p_e$, dış yüke giden mekanik gücü $p_\ell$ ve içerideki toplam kayıp gücünü $p_{\mathrm{loss}}\geq0$ olarak alalım. Isıl enerji dinamik durum olarak modellenmiyorsa kayıpları elektriksel/mekanik alt sistemden çıkan güç kabul ederiz:
+\begin{equation}
+\label{eq:ch01-general-balance}
+p_e-p_\ell=\frac{\dd E_s}{\dd t}+p_{\mathrm{loss}}.
+\end{equation}
+$E_s$ bu sınır içindeki elektriksel, manyetik ve mekanik depolanmış enerjinin toplamıdır. Isıl depolama da modele eklendiğinde kayıp terimleri, elektriksel veya mekanik durumdan ısıl duruma iç aktarım haline gelir; dışarı yalnız çevreye yayılan ısı yazılır. Aynı $I^2R$ kaybını hem dışarı çıkan güç hem ısıl enerji artışı olarak saymak hatadır.
+
+\begin{table}[H]
+\centering
+\caption{Temel toplu parametreli enerji depoları. Sabit parametre ve doğrusal eleman varsayılmıştır.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Eleman & Depolanmış enerji & Parametre ve birimi \\
+\midrule
+Kapasitör & $Cv^2/2$ & $C$: farad \\
+Endüktör & $Li^2/2$ & $L$: henry \\
+Dönel atalet & $J\omega^2/2$ & $J$: kg m$^2$ \\
+Doğrusal kütle & $mu^2/2$ & $m$: kg \\
+Doğrusal yay & $kx^2/2$ & $k$: N/m; $x$: m \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kapasitör için $i=C\dot v$ ve $p=vi=Cv\dot v$ olduğu için sıfır gerilim referansından $E_C=Cv^2/2$ elde edilir. Endüktör için $v=L\dot i$ benzer biçimde $E_L=Li^2/2$ verir. Bu ifadeler doğrusal ve sabit parametreli bileşenlere aittir. Manyetik doygunlukta $L$ sabit değildir; enerji, akı bağlanımı ve akım ilişkisinden integral ile hesaplanmalıdır. Alan enerjisi ve eşenerji arasındaki ayrımı ilerleyen bölümlerde kuracağız \cite{mit6007,kirtley2005}.
+
+\section{Bir DC makinenin enerji tutarlı dinamik modeli}
+DC makine burada tüm makinelerin eşdeğeri değil, enerji dönüşümünün okunabilir en küçük modelidir. UYM-002'deki hareket denklemlerinin ve UYM-003'teki durum uzayının gerçek elektriksel portlarla nasıl bağlandığını gösterir.
+
+\begin{assumptionbox}
+Sabit manyetik akı; doğrusal endüktans; toplu parametreli sargı; sabit sıcaklıkta direnç; katı mil; viskoz sürtünme; ideal moment ve geri EMK bağıntıları. Fırça düşümü, demir kayıpları, Coulomb sürtünmesi, dişli boşluğu ve anahtarlama dalgalanması yoktur. Giriş $v$ motor terminallerindeki ortalama gerilimdir; DC bara gerilimi değildir.
+\end{assumptionbox}
+
+\begin{align}
+L\dot i &= v-Ri-k_e\omega,\label{eq:ch01-electric}\\
+J\dot\omega &= k_t i-B\omega-\tau_\ell.\label{eq:ch01-mech}
+\end{align}
+Burada $i$ sargı akımı (A), $L$ endüktans (H), $R$ direnç (ohm), $v$ terminal gerilimi (V), $k_e$ geri elektromotor kuvveti sabiti (V s/rad), $k_t$ moment sabiti (Nm/A), $J$ eşdeğer atalet (kg m$^2$), $B$ viskoz sürtünme katsayısı (Nm s/rad) ve $\tau_\ell$ yükün pozitif yöndeki harekete karşı koyan moment referansıdır (Nm).
+
+\begin{derivationbox}{İki diferansiyel denklemden enerji denklemine}
+Elektrik denklemini $i$ ile çarpalım:
+\[
+vi=Ri^2+Li\dot i+k_e i\omega.
+\]
+Mekanik denklemi $\omega$ ile çarpalım:
+\[
+k_t i\omega=J\omega\dot\omega+B\omega^2+\tau_\ell\omega.
+\]
+İdeal elektromanyetik dönüşüm portunun iki yüzü aynı gücü taşımalıdır:
+\[
+k_e i\omega=k_t i\omega.
+\]
+Bu modelde tutarlı SI birimleri kullanıldığında $k_e$ ve $k_t$ sayısal olarak eşittir. Böylece
+\begin{equation}
+vi=\frac{\dd}{\dd t}\left(\frac12Li^2+\frac12J\omega^2\right)
++Ri^2+B\omega^2+\tau_\ell\omega.
+\label{eq:ch01-dc-energy}
+\end{equation}
+Bu eşitlik motor terminalindeki enerji bilançosudur; sürücü ve batarya kayıpları dahil değildir.
+\end{derivationbox}
+
+\begin{validitybox}{Moment sabitlerinin karşılaştırılması}
+Katalogdaki rpm/V sabiti, faz-tepe veya hatlar-arası RMS gerilim sabiti, farklı akım tanımları ve redüktör çıkışından verilen moment değerleri doğrudan birbirine eşitlenemez. Eşitlik, aynı fiziksel port ve tutarlı birimler için geçerlidir. Ölçüm ve dönüşüm sözleşmesi kayıt altına alınmalıdır.
+\end{validitybox}
+
+Durum vektörü $\vect{x}=[i,\omega]^\trans$ ve giriş vektörü $\vect{u}=[v,\tau_\ell]^\trans$ için
+\[
+\dot{\vect{x}}=
+\begin{bmatrix}
+-R/L & -k_e/L\\
+k_t/J & -B/J
+\end{bmatrix}\vect{x}
++\begin{bmatrix}1/L&0\\0&-1/J\end{bmatrix}\vect{u}.
+\]
+Bu yazımda elektriksel ve mekanik durumların ölçekleri farklıdır; doğrudan Öklid normu bir enerji ölçüsü değildir. Enerji için ağırlık matrisi $\mathrm{diag}(L,J)$ seçildiğinde $E_s=\vect{x}^\trans\mathrm{diag}(L,J)\vect{x}/2$ olur. Girişler sıfır ve $R,B>0$ iken $\dot E_s=-Ri^2-B\omega^2<0$ (sıfır durum hariç); enerji sönümlenir. Bu, ideal model için bir Lyapunov yorumudur, güç sürücüsünün tüm çalışma kiplerinde kararlı olduğunu göstermez.
+
+\section{Çözümlü mühendislik örneği: bir servo tahrik noktasının bütçesi}
+\begin{workedexamplebox}{48 V kaynakla beslenen eğitim modeli}
+$R=0{,}4$ ohm, $L=2$ mH, $k_t=k_e=0{,}1$ (tutarlı SI birimlerinde), $J=0{,}02$ kg m$^2$, $B=0{,}002$ Nm s/rad olsun. Hedef $\omega=100$ rad/s ve dış yük momenti $\tau_\ell=1$ Nm olsun. Sürücünün bu çalışma noktasındaki verimi varsayımsal olarak $\eta_d=0{,}95$ alınacaktır.
+
+Kararlı durumda $\dot i=\dot\omega=0$:
+\[
+i=\frac{\tau_\ell+B\omega}{k_t}=\frac{1+0{,}2}{0{,}1}=12\ \mathrm{A}.
+\]
+\[
+v=Ri+k_e\omega=4{,}8+10=14{,}8\ \mathrm{V}.
+\]
+Motor terminal gücü 177,6 W, elektromanyetik dönüşüm gücü 120 W, sargı kaybı 57,6 W, viskoz kayıp 20 W, yük gücü 100 W olur:
+\[
+177{,}6=57{,}6+20+100\ \mathrm{W}.
+\]
+Motorun bu yük sınırına göre verimi $100/177{,}6=56{,}31\%$; sürücünün giriş gücü $177{,}6/0{,}95=186{,}95$ W, ideal 48 V bara üzerindeki ortalama giriş akımı yaklaşık 3,895 A'dır. Kaynak-porttan yük-porta toplam verim $100/186{,}95=53{,}49\%$ olur. Kaynak iç kaybı bu hesaba dahil değildir.
+
+12 A sargı akımı ile 3,895 A kaynak akımı arasındaki fark bir hata değildir: dönüştürücü daha düşük terminal geriliminde daha yüksek akım sağlar. Gerçek PWM dalgalanması, kayıplar ve akım sensörünün konumu ayrıca incelenmelidir.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=6.2cm,ymin=0,ymax=210,ylabel={Güç (W)},symbolic x coords={Bara,Motor,Sargı,Sürtünme,Yük},xtick=data,ybar,bar width=17pt,nodes near coords, nodes near coords style={font=\scriptsize},every axis plot/.append style={fill=UYMBlue!70,draw=UYMBlue}]
+\addplot coordinates {(Bara,186.95) (Motor,177.6) (Sargı,57.6) (Sürtünme,20) (Yük,100)};
+\end{axis}
+\end{tikzpicture}
+\caption{Örnek çalışma noktasında port güçleri ve kayıplar. Bara ve motor değerleri ardışık portlardır; tüm sütunlar birbirine eklenmez.}
+\end{figure}
+
+Bu örnekte motorun seçimini yalnız 100 W yük gücüne dayandırmak doğru değildir. Akım sınırı, sürekli sargı sıcaklığı, tepe momenti ve soğutma şekli ayrıca doğrulanmalıdır. Düşük hızda yüksek moment istenirken mekanik güç küçük olabilir ama bakır kaybı büyük kalabilir. Kilitli rotorda $\omega=0$ iken çıkış gücü sıfırdır; motor yine tehlikeli düzeyde ısınabilir.
+
+\section{Dört bölgeli çalışma ve rejeneratif enerji}
+Moment-hız düzleminde mekanik dönüşüm gücü $\tau_e\omega$ ile belirlenir; burada $\tau_e=k_ti$ elektromanyetik momenttir. Hız ve moment aynı işaretli olduğunda motor mekanik enerjiye güç verir, ters işaretli olduğunda mekanik porttan elektriksel tarafa dönüşüm mümkündür.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch01-quadrants}
+\caption{Dört bölgeli moment-hız çalışması. Mekanik güç negatif olsa da elektrik kaynağının enerji alması, net kayıplara ve sürücü topolojisine bağlıdır.}
+\end{figure}
+
+Önceki DC modeliyle $\omega=100$ rad/s ve $\tau_e=-1$ Nm seçelim. Akım $-10$ A, kararlı akım için terminal gerilimi $-4+10=6$ V olur. Terminal gücü $-60$ W, elektromanyetik dönüşüm gücü $-100$ W, sargı kaybı 40 W'tır. Motor terminallerinden 60 W geri çıkabilir. Bu noktanın sabit hızda sürmesi için dış mekanik etkileşim sürtünme de dahil 120 W sağlamalıdır; dış yük momenti referansı $-1{,}2$ Nm olur.
+
+Ters momentin her zaman enerji geri kazanımı anlamına gelmediğini de görelim. Aynı hızda $i=-30$ A ise $v=-12+10=-2$ V, $vi=60$ W olur. Elektromanyetik moment hızı frenlese de sargı kaybı 360 W, mekanikten çekilen dönüşüm gücü 300 W'tır; motor elektriksel porttan hâlâ 60 W çeker. Rejenerasyon için hem işaret hem net enerji bilançosu denetlenmelidir.
+
+\subsection{DC bara kapasitörünün enerji kabul sınırı}
+Kaynağın ters enerji akışını kabul etmediği bir sistemde, bara kondansatörünün taşıyabileceği ek enerji
+\[
+\Delta E_C=\frac12 C(V_{\max}^2-V_0^2)
+\]
+kadardır. $C=20$ mF, $V_0=48$ V, $V_{\max}=60$ V için yalnız 12,96 J ek enerji kapasitesi vardır. Önceki örneğin eşdeğer ataleti $J=0{,}02$ kg m$^2$ ve hızı 100 rad/s olduğunda başlangıç kinetik enerjisi 100 J'dür. Kayıpsız ve tüm kinetik enerjinin bu kondansatöre geçtiği kuramsal üst sınırda
+\[
+V_f=\sqrt{V_0^2+2E_k/C}\simeq110{,}92\ \mathrm{V}.
+\]
+Gerçek bir sistemde bakır, sürtünme ve sürücü kayıpları bu değeri düşürür; dışarıdan yapılan iş artırabilir. Bu hesap bir bileşen seçimi ya da izin verilen gerilim önerisi değildir. Bara gerilimi ölçümü, kaynak şarj kabulü, enerji boşaltma yolu ve donanım koruması ayrı gereksinimlerdir.
+
+\begin{fieldbox}{Güvenli duruş ve enerji}
+Yazılımın PWM'yi kesmesi hareketin anında duracağı veya tüm elektriksel enerjinin boşalacağı anlamına gelmez. Dönen kütle, yay, yerçekimi yükü ve DC bara enerji depolarıdır. Ürünün risk değerlendirmesinde güvenli duruş, kalan gerilim, yeniden başlatma ve mekanik yük tutma ayrı ayrı doğrulanmalıdır.
+\end{fieldbox}
+
+\section{Görev çevrimi ve termal tasarımın ilk hesabı}
+Bir tahrikin üç çalışma evresi olsun: 2 s boyunca 12 A, 5 s boyunca 4 A, 3 s boyunca sıfır akım. Toplam 10 s çevrimde ortalama akım 4,4 A iken
+\[
+I_{\mathrm{rms}}=\sqrt{\frac{2(12)^2+5(4)^2}{10}}
+=\sqrt{36{,}8}=6{,}07\ \mathrm{A}.
+\]
+Sabit 0,4 ohm dirençte ortalama bakır kaybı 14,72 W'tır. Ortalama akımı kareye alarak 7,744 W bulmak, kaybı yaklaşık yüzde 47,4 eksik hesaplamak demektir. Tepe 12 A ayrıca sürücü akım sınırlarını ve motor moment sınırını belirler.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=5.7cm,xlabel={Zaman (s)},ylabel={Akım (A)},xmin=0,xmax=10,ymin=0,ymax=14,grid=major,legend style={at={(0.98,0.97)},anchor=north east,font=\small}]
+\addplot[UYMBlue,thick,const plot] coordinates {(0,12)(2,4)(7,0)(10,0)};
+\addlegendentry{Görev akımı}
+\addplot[UYMRed,dashed,domain=0:10]{6.0663};
+\addlegendentry{RMS}
+\addplot[UYMGreen,dotted,domain=0:10]{4.4};
+\addlegendentry{Ortalama}
+\end{axis}
+\end{tikzpicture}
+\caption{Örnek görev çevriminde ortalama, RMS ve tepe akımların ayrımı.}
+\end{figure}
+
+Tek düğümlü bir ısıl modelde sargı sıcaklığı $T_w$ ve ortam sıcaklığı $T_a$ kelvin veya tutarlı sıcaklık farklarıyla santigrat derece, ısıl direnç $R_\theta$ K/W, ısıl kapasite $C_\theta$ J/K olmak üzere
+\[
+C_\theta\dot T_w=P_h-\frac{T_w-T_a}{R_\theta}
+\]
+yazılır. Sabit $P_h$ ısı üretiminde kararlı sıcaklık artışı $R_\theta P_h$ ve zaman sabiti $R_\theta C_\theta$ olur. Bu tek düğüm, sargı sıcak noktası, rotor, gövde ve soğutucu arasındaki farkları çözmez. Çevrim süresi ısıl zaman sabitinden çok kısa ise ortalama kayıpla yaklaşık hesap yapılabilir. Aksi halde geçici sıcaklık çözümü gerekir. Sargı direncinin sıcaklıkla artması da enerji kaybı ile sıcaklık arasında geri besleme oluşturur.
+
+\section{Sayısal doğrulama: enerji artığı ile model denetimi}
+Diferansiyel denklemleri çözen bir yazılımın yalnız hız grafiğinin düzgün görünmesi yeterli değildir. Birim veya işaret hatası çoğu zaman sayısal olarak düzgün bir eğri üretir. \cref{eq:ch01-dc-energy} üzerinden şu integral artığı tanımlanır:
+\[
+r_E(t)=\int_0^t vi\,\dd t-\int_0^t(Ri^2+B\omega^2+\tau_\ell\omega)\,\dd t
+-[E_s(t)-E_s(0)].
+\]
+İdeal modelde $r_E=0$ J olmalıdır. Sayısal çözümde sonlu zaman adımı, yuvarlama ve integrasyon hataları sıfırdan farklı artık yaratabilir. Artık, aktarılan enerjiye göre ölçeklenmelidir:
+\[
+\epsilon_E=\frac{|r_E|}{\max(E_{\rm floor},\int_0^t |vi|\,\dd t)}.
+\]
+$E_{\rm floor}$ enerji biriminde sıfıra bölmeyi engelleyen açıkça belirtilmiş bir eşiktir; bu örnekte 1 J.
+
+Kitabın beraberindeki \texttt{simulations/python/ch01-energy.py} betiği, 14,8 V adım girişini ve 0,25--0,35 s arasında 0'dan 1 Nm'ye çıkan yük rampasını kullanır. Elektrik akımı, mil hızı ve enerji integralleri dördüncü mertebeden Runge--Kutta (RK4) yöntemiyle birlikte çözülür. 2 s ve 0,5 ms nominal adım seçilmiştir; modelin $L/R=5$ ms elektriksel zaman ölçeğine göre bu adımın küçüklüğü yalnız ilk kontrol olup yakınsama testi ayrıca yapılır.
+
+Betiğin çıktısı her zaman noktasındaki port gücü, depolanmış enerji, ayrı kayıp integralleri ve enerji artığıdır. 0,5 ve 0,25 ms çözümleri karşılaştırılır; yanlış geri EMK işareti kontrol vakasında fiziksel enerji artığının artması beklenir. Bu test gerçek motorun doğrulandığı anlamına gelmez; yalnız verilen model, enerji kimliği ve sayısal çözümün iç tutarlılığı sınanır.
+
+\section{Gerçek sistemde ölçüm ve belirsizlik}
+Enerji bilançosu deneyde hesaplanacaksa akım ve gerilim aynı zaman tabanında ölçülmelidir. PWM sinyalindeki yüksek frekans içeriği için cihaz bant genişliği, örnekleme, anti-aliasing ve prob gecikmesi değerlendirilir. DC baradan ölçülen akım ile motor fazından ölçülen akımın farklı portları temsil ettiği kayıt altına alınır. Mekanik tarafta moment ve hız aynı ölçüm sınırına taşınmalıdır. Bir redüktörün giriş momentini çıkış hızıyla çarpmak yanlış güç değerine neden olur.
+
+Bir anlık $p=vi$ ölçümünde küçük ve bağımsız standart belirsizlikler için birinci mertebe yayılım
+\[
+u_p^2\simeq i^2u_v^2+v^2u_i^2
+\]
+şeklindedir. $u_p$ W, $u_v$ V ve $u_i$ A birimindedir. Korelasyon varsa $2vi\,\mathrm{cov}(v,i)$ terimi eklenir. Ölçüm hataları güç integralinde birbirini götürmek zorunda değildir. Ofset hataları, uzun ölçümlerde birikerek büyük enerji hatası oluşturabilir.
+
+Örneğin 14,8 V ve 12 A ölçümlerinde $u_v=0{,}10$ V, $u_i=0{,}20$ A bağımsız standart belirsizlikleri ile $u_p\simeq\sqrt{1{,}44+8{,}7616}=3{,}19$ W bulunur. Bu değer motorun iç kayıp tahmininde veya iki port gücünün farkında mutlaka hesaba katılır. Örnek bir gerçek deney sonucu değil, ölçüm belirsizliği hesabıdır.
+
+\section{Yanlış modeller ve mühendislik kontrol listesi}
+\begin{table}[H]
+\centering
+\caption{Enerji düzeyindeki yaygın modelleme hataları.}
+\begin{tabularx}{\linewidth}{XX}
+\toprule
+Yanlış kabul & Düzeltme \\
+\midrule
+Motor etiketi batarya giriş gücüdür. & Ölçüm sınırını, görev profilini ve kayıpları ayrı yaz. \\
+Her negatif moment şarj eder. & $\tau_e\omega$ ve terminal $vi$ işaretlerini ayrı kontrol et. \\
+Ortalama akım termal kaybı belirler. & Sargı RMS akımı ve sıcaklığa bağlı direnç kullan. \\
+Sıfır hız, sıfır enerji tüketimidir. & Kilitli rotor akımı ve bakır kaybını kontrol et. \\
+Enerji artığı küçükse gerçek sistem doğrulanmıştır. & Model tutarlılığı ile deneysel geçerliliği ayır. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+\item Sistem sınırını çizdim, port yönlerini ve ölçüm yerlerini tanımladım mı?
+\item Her depolama teriminin birimi ve başlangıç enerjisi belli mi?
+\item Tepe, ortalama ve RMS büyüklükleri ayrı hesapladım mı?
+\item Dönüştürücü ile makinenin kayıplarını iki kez sayıyor muyum?
+\item Motorlama ve frenleme için net kaynak gücünü hesapladım mı?
+\item Rejeneratif enerjinin kabul edilebilir bir yolu ve arıza senaryosu var mı?
+\item Sayısal yakınsama, model sınırı, ölçüm belirsizliği ve gerçek deney ayrı raporlandı mı?
+\end{itemize}
+
+\section{Bölüm özeti ve çalışmalar}
+Güç elektroniği ile elektrik makineleri, kontrollü enerji aktarımı yoluyla mekanik hareket oluşturur. Güç, işaretli port büyüklüklerinin çarpımı; enerji, bu gücün zaman integralidir. Sistem sınırı, kayıp ve depolama terimlerinin doğru sayılmasını sağlar. DC makine örneğinde elektriksel ve mekanik denklemlerin ortak enerji kimliği, dinamik modelin fiziksel denetimini mümkün kılar. Rejenerasyon ve ısıl yük yalnız mekanik moment ya da ortalama akımla belirlenemez.
+
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item Ters yönde hareket eden, ters moment üreten motor neden motorlama bölgesindedir?
+\item İdeal modelde enerji korunurken gerçek sürücünün aşırı gerilimle arızalanması nasıl mümkündür?
+\item Elektriksel zaman sabiti ile ısıl zaman sabiti arasındaki fark, kontrol ve veri kaydı hızını nasıl etkiler?
+\item Enerji artığının küçük olması, yanlış fakat kendi içinde enerji tutarlı bir modeli ayırt edebilir mi?
+\end{enumerate}
+
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 48 V baradan 8 A sabit akım 15 s çekiliyor. Giriş enerjisi nedir? \emph{Cevap:} 5760 J = 1,6 Wh.
+\item Önceki DC modelinde 50 rad/s ve 1 Nm dış yük için akım, terminal gerilimi ve motor giriş gücünü bulun. \emph{Cevap:} 11 A, 9,4 V, 103,4 W. Yük 50 W, viskoz kayıp 5 W, bakır kaybı 48,4 W.
+\item 20 mF bara 48 V'tan 55 V'a çıkarsa ne kadar enerji almıştır? \emph{Cevap:} 7,21 J.
+\item Eşit sürelerle 8 A ve 2 A geçen 0,5 ohm sargının RMS akımı ve ortalama kaybını bulun. \emph{Cevap:} $\sqrt{34}\simeq5{,}83$ A, 17 W.
+\end{enumerate}
+
+\subsection{Uygulama çalışması: iki modelin denetimi}
+Betiği nominal parametrelerle çalıştırın. Adım büyüklüğünü yarıya düşürün ve enerji artığını, nihai hızı ve nihai akımı karşılaştırın. Daha sonra geri EMK işareti hatalı kontrol vakasını inceleyin. Enerji artığının neden büyüdüğünü cebirsel olarak gösterin: yanlış işaret için artık türevi $-2k_ei\omega$ olur. Son olarak $R$ değerini yüzde 25 artırın; sabit terminal geriliminde son hız ve akımın nasıl değiştiğini, aynı moment-hız hedefini korumak için gereken gerilimden ayırın. Sonuçları parametre, birim, zaman adımı ve model varsayımlarıyla birlikte raporlayın. Donanım enerjilendirmek bu çalışmanın bir parçası değildir.
+
+\chapterbibliography
