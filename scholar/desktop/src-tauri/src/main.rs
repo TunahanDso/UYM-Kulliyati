@@ -47,7 +47,16 @@ async fn renew(app:&App, slot:&mut Option<Session>) -> Result<(),String> {
     Ok(())
 }
 #[derive(Serialize, Deserialize)]
-struct Book { book_id: String, title: String }
+struct Book { book_id: String, title: String, #[serde(default)] active_version:Option<String> }
+#[derive(Deserialize)]
+struct ActiveVersion {book_id:String,version:String}
+fn valid_version(v:&str)->bool{v.len()<=64&&v.split('.').count()==3&&v.split('.').all(|x|!x.is_empty()&&x.bytes().all(|b|b.is_ascii_digit()))}
+async fn active_versions(app:&App,s:&Session)->Result<Vec<ActiveVersion>,String>{
+ let mut r=send(app.http.get(format!("{AUTH}/rest/v1/scholar_releases?select=book_id,version&active=eq.true&order=book_id&limit=999")).header("apikey",&app.key).bearer_auth(&s.access)).await?;
+ let mut raw=Vec::new();while let Some(chunk)=r.chunk().await.map_err(|_|"Sürüm listesi okunamadı.")?{if chunk.len()>2_000_000usize.saturating_sub(raw.len()){return Err("Sürüm listesi fazla büyük.".into())}raw.extend_from_slice(&chunk);}
+ let rows:Vec<ActiveVersion>=serde_json::from_slice(&raw).map_err(|_|"Sürüm listesi geçersiz.")?;
+ if rows.len()>999||rows.iter().any(|x|!valid_book(&x.book_id)||!valid_version(&x.version))||rows.windows(2).any(|w|w[0].book_id>=w[1].book_id){return Err("Sürüm listesi geçersiz.".into())}Ok(rows)
+}
 #[derive(Deserialize)]
 struct Catalog { books: Vec<Book> }
 #[derive(Serialize, Deserialize, Clone)]
@@ -160,9 +169,10 @@ async fn body<T: serde::de::DeserializeOwned>(r: Response)->Result<T,String>{
     r.json().await.map_err(|_|"Sunucu yanıtı okunamadı.".to_string())
 }
 async fn library(app: &App, s: &Session)->Result<Library,String>{
-    let catalog: Catalog=body(send(app.http.get(format!("{API}/v1/books")).bearer_auth(&s.access)).await?).await?;
+    let mut catalog: Catalog=body(send(app.http.get(format!("{API}/v1/books")).bearer_auth(&s.access)).await?).await?;
     let member:bool=body(send(app.http.post(format!("{AUTH}/rest/v1/rpc/scholar_has_library_access"))
         .header("apikey",&app.key).bearer_auth(&s.access).json(&json!({}))).await?).await?;
+    if member {if let Ok(versions)=active_versions(app,s).await{for b in &mut catalog.books{b.active_version=versions.iter().find(|x|x.book_id==b.book_id).map(|x|x.version.clone());}}}
     let profile=profile(app,s).await?;
     let editorial_result=editorial_catalog(app,s).await;
     let news_result=news_feed(app,s).await;

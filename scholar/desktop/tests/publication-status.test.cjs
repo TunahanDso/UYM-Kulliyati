@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict");
+const {publicationStatus:s}=require("./publicationStatus.js");
+const base={available:false,included:0,total:41};
+assert.equal(s({...base,included:8}).kind,"writing");
+assert.equal(s({...base,included:9}).kind,"eligible");
+assert.equal(s({...base,available:true,activeVersion:"1.0.0",previewVersion:"0.1.1",included:41}).kind,"final");
+assert.equal(s({...base,available:true,activeVersion:"0.1.123",included:41}).kind,"preview");
+assert.equal(s({...base,available:true,serverTitle:"Kitap — Geliştirme baskısı"}).kind,"preview");
+assert.equal(s({...base,available:true}).kind,"final");
+console.log("Publication status regression passed");

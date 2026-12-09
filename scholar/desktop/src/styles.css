@@ -104,3 +104,5 @@ button,textarea,input,select{font:inherit}textarea:focus-visible,select:focus-vi
 .academic-filter-grid select{width:100%;min-width:0;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;text-overflow:ellipsis}
 .academic-tags{font-size:11px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:720px){.academic-filter-grid{grid-template-columns:minmax(0,1fr)}}
+
+.catalog-progress .pdf-progress{accent-color:#658fc5}.catalog-progress small{line-height:1.35;overflow-wrap:anywhere}

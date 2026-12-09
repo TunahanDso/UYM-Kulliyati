@@ -11,7 +11,7 @@ import type {LivePlan} from "./academicTaxonomy";
 import Catalog,{CatalogDetails,mergeCatalog,type CatalogBook,type EditorialBook} from "./CatalogView";
 import {useAppearance,AppearanceSettings} from "./Appearance";
 import Planner,{usePlanner,StudyAlerts,Dashboard,TimerPage} from "./Planner";
-type Book={book_id:string;title:string};
+type Book={book_id:string;title:string;active_version?:string|null};
 type Profile={username:string;display_name:string};
 type Library={email:string;books:Book[];member:boolean;profile:Profile|null;editorial:EditorialBook[];editorial_online:boolean;news:NewsItem[];news_online:boolean;planned:LivePlan[];planned_online:boolean};
 type AuthMode="login"|"signup"|"confirm"|"recover"|"reset";
