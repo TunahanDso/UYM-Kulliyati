@@ -1,0 +1,242 @@
+\chapter{Görev Uzayı ve Eklem Uzayı Kontrolü}
+\label{chap:joint-task-control}
+\begin{chaptergoalbox}
+Okuyucu referans üretimi ile geri beslemeyi ayıracak; eklem uzayı PD/PID kontrolünü ve yerçekimi dengelemesini kuracak; Lyapunov ve LaSalle yöntemleriyle ideal sabit hedef kararlılığını türetecek; Jacobian tabanlı çözülmüş hız ve transpoz kuvvet kontrolünü ayıracak; Kartezyen poz/yönelim hatalarını doğru çerçevelerde ifade edecek; örneklemeli kontrol, doygunluk ve integral taşmasını değerlendirecek; ortak 2R robotunda üç kontrolörün takip performansını tekrarlanabilir deneylerle karşılaştıracaktır.
+\end{chaptergoalbox}
+
+\section{Planlanan hareketten gerçekleşen harekete}
+Bölüm 17 ve 18 bir referans \(q_d(t),\dot q_d(t),\ddot q_d(t)\) üretir. Bu referans ideal model için fizibil olabilir; gerçek robot başlangıç hatası, dış kuvvet, parametre belirsizliği ve sürücü gecikmesi nedeniyle kendiliğinden bu hareketi izlemez. Kontrolör ölçülen durumdan hareketin gerekli düzeltmesini üretir. Planlayıcı hedefi, kontrolör takip eylemini, güvenlik katmanı yürütme iznini belirler. Kontrol başarısı yalnız son konuma ulaşmak değil, yol boyunca hata, hız, tork, enerji ve görev sınırlarını sağlamakla ölçülür \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Analitik kararlılık ispatları ideal rijit, sabit tabanlı, tam durum ölçümlü, bağımsız eklemli robot ve doğru yerçekimi modeli içindir. Doygunluk ve gecikme yoktur, hedef sabittir. Sayısal takip deneyleri ise zamanla değişen referans, 5 ms örneklemeli kontrol, sıfırıncı mertebe tutma ve tork kırpması kullanır. Ortak yüksüz 2R dinamiği korunur. Deneyde hız/konum güvenlik sınırlayıcıları, motor elektriksel dinamiği, çarpışma ve fiziksel sensör hataları uygulanmaz.
+\end{assumptionbox}
+
+\section{Kapalı çevrim mimarisi ve hata sözleşmesi}
+Bu bölümde takip hatası \(e=q_d-q\), hız hatası \(\dot e=\dot q_d-\dot q\) seçilir. Lyapunov ispatında \(q-q_d=-e\) kullanıldığında işaret açıkça gösterilecektir. Dönel koordinat için hata, fiziksel açı dalında hesaplanır. Mekanik limitli bir eklemde en kısa periyodik hata, geçersiz bir hareket yönü seçebilir. Sürekli dönel eklemde ise sarılmamış açı ile periyodik yönelim hatası farklı görevlerdir. Görev uzayı hatası, ölçülen ve istenen pozun aynı çerçevede ve aynı zaman referansında karşılaştırılmasıdır.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch19-loop}
+\caption{Referans, geri besleme, tork sınırı ve robot dinamiği ayrı katmanlardır.}
+\end{figure}
+İdeal dinamik
+\[
+M(q)\ddot q+b(q,\dot q)+G(q)=\tau+d
+\]
+ile \(d\) çevrenin robota uyguladığı eklem uzayı bozucusudur. Ölçüm gürültüsü durumun algılanmasına, bozucu fiziksel denkleme, model hatası ise hesaplanan kontrol eylemine girer. Bunların aynı hata türü olarak kabul edilmesi doğru değildir. İleri besleme referansa göre öngörülen eylemi, geri besleme gerçekleşen hataya göre düzeltmeyi üretir. Bölüm 20'de tam model tabanlı ileri besleme ayrıntılı incelenecektir.
+
+\section{Tek eklemli referans: ikinci mertebe hata dinamiği}
+Sabit ataletli ideal eklem \(I\ddot q=\tau+d\), sabit hedef için \(\tau=k_pe-k_d\dot q\) seçilsin. 
+\[
+I\ddot e+k_d\dot e+k_pe=-d.
+\]
+\(I,k_p,k_d>0\) için karakteristik polinom \(Is^2+k_ds+k_p\), doğal frekans ve sönüm
+\[
+\omega_n=\sqrt{k_p/I},\quad\zeta=k_d/(2\sqrt{Ik_p}).
+\]
+İstenen \(\omega_n,\zeta\) değerinden \(k_p=I\omega_n^2,\ k_d=2I\zeta\omega_n\). \(k_p\) Nm/rad, \(k_d\) Nm s/rad. Bu tasarım tek sabit ataletli sistem içindir; robotun konfigürasyona bağlı bağlı kütle matrisi her eklemde bağımsız aynı kutupları garanti etmez. Sürekli ideal modelde \(0<\zeta<1\) salınımlı, \(\zeta=1\) kritik, \(\zeta>1\) aşırı sönümlü davranış üretir.
+
+\begin{workedexamplebox}{Tek eklem kazançları}
+\(I=.024\) kg m$^2$, \(\omega_n=10\) rad/s, \(\zeta=.8\) için \(k_p=2.4\) Nm/rad, \(k_d=.384\) Nm s/rad. Sabit \(d=.12\) Nm bozucuda \(e_\infty=-d/k_p=-.05\) rad. Tork sınırı veya doğrusal olmayan sürtünme varsa bu değerlerin geçerliliği ayrıca denetlenir.
+\end{workedexamplebox}
+
+Hedef hareketliyse aynı PD yasasında \(I\ddot e+k_d\dot e+k_pe=I\ddot q_d-d\). Yani referans ivmesi hata denkleminde zorlayıcı terimdir. İdeal tek eklemde \(I\ddot q_d\) ileri besleme eklenirse bu terim yok olur. Çok eksenli robotta atalet ve hız bağlaşımı da hesaba katılmalıdır.
+
+\section{Eklem uzayı PD ve yerçekimi dengelemesi}
+Çok eksenli robotta \(K_p,K_d\) simetrik pozitif tanımlı kazançlar olsun:
+\[
+\tau=G(q)+K_pe+K_d\dot e.
+\]
+Sabit hedefte \(\dot e=-\dot q\). Bölüm 13'ün \(b=C\dot q\), \(\dot M-2C\) antisimetrik sözleşmesiyle
+\[
+M\ddot q+C\dot q+K_d\dot q+K_p(q-q_d)=0.
+\]
+Yerçekimi terimini ölçülen \(q\)'da hesaplamak ile yalnız hedef \(q_d\)'da hesaplamak farklıdır. İkinci seçim hedefte aynı dengeyi sağlar fakat geçişte artık \(G(q)-G(q_d)\) kalır. Yanlış kütle veya yük durumunda tam iptal sağlanmaz. Ölçülen konumda yerçekimi dengelemesi, motorun gerçek tork üretebildiği ve komutun doymadığı varsayımına dayanır.
+
+\subsection{Lyapunov fonksiyonu ve LaSalle ilkesi}
+Sabit hedef için
+\[
+V(q,\dot q)=\tfrac12\dot q^\trans M(q)\dot q+
+\tfrac12(q-q_d)^\trans K_p(q-q_d).
+\]
+Birinci terim gerçek kinetik enerji, ikinci terim kontrolörün sanal yay enerjisidir. \(M\succ0,K_p\succ0\) ile hedef çevresinde pozitif tanımlıdır. Türev:
+\[
+\dot V=\dot q^\trans(M\ddot q+K_p(q-q_d))
++\tfrac12\dot q^\trans\dot M\dot q
+=-\dot q^\trans K_d\dot q.
+\]
+Hız sıfır olduğunda \(\dot V=0\), ancak her sıfır hızlı durum denge değildir. LaSalle değişmezlik ilkesinde \(\dot q=0\) kümesinde kalabilmek için \(\ddot q=0\) gerekir; dinamik denklem \(K_p(q-q_d)=0\) verir. İzinli, değişmez ve kompakt alt seviye kümesinde tek denge hedef olduğundan asimptotik yakınsama elde edilir. Sarılmamış \(\R^n\) koordinatları, tüm uzayda düzgün pozitif tanımlı model ve uygun tam çözüm varsayımlarıyla sonuç genişletilebilir. Periyodik konfigürasyon manifoldu, mekanik durdurucular, temas veya doygunluk altında küresel sonuç otomatik değildir.
+
+Sabit bozucu \(d\) ile denge \(q-q_d=K_p^{-1}d\) olur. Zamanla değişen bozucuda \(\dot V=-\dot q^\trans K_d\dot q+\dot q^\trans d\). Bu ifade enerji girişini açıklar; tek başına her durumda belirli bir konum hata üst sınırı vermez. Giriş-durum kararlılığı veya daha güçlü Lyapunov analizi ayrıca yapılabilir. Hareketli hedefte de \(V\)'nin referans türevleri içeren ek terimleri vardır; sabit hedef ispatı doğrudan yörünge takip ispatı değildir.
+
+\section{PID, integral durum ve doygunluk}
+Sabit veya yavaş değişen bozuculara karşı integral geri besleme:
+\[
+\tau_{\rm raw}=G(q)+K_pe+K_d\dot e+K_iz,\qquad \dot z=e.
+\]
+Sabit ataletli, sabit hedefli ve doygunluksuz tek eklemde karakteristik polinom \(Is^3+k_ds^2+k_ps+k_i\). Routh--Hurwitz için pozitif katsayıların yanında \(k_dk_p>Ik_i\) gerekir. İntegral kazancını artırmak sınırsız iyileştirme değildir. Kararlı denge ve sabit bozucu varsayımında integral durum bozucuyu karşılar, konum hatası sıfırlanabilir. Çok eksenli robotun doğrusal olmayan global kararlılığı bu tek eklem koşulundan çıkmaz.
+
+Fiziksel sürücü tork sınırı \(\tau=\operatorname{clip}(\tau_{\rm raw},-\tau_{\max},\tau_{\max})\) ile modellenebilir. İntegral durum hata sürdükçe büyürse doygunluktan çıkıldığında gereksiz büyük komut oluşabilir (windup). Diyagonal pozitif \(K_i\) için geri hesaplamalı anti-windup:
+\[
+\dot z=e+K_i^{-1}(\tau-\tau_{\rm raw})/T_{\rm aw}.
+\]
+\(z\) rad s biriminde, düzeltme terimi rad birimindedir. Sıfır integral kazancında bu formül kullanılmaz. Koşullu integrasyon da bir alternatiftir; çok eksenli bağlı doygunlukta hangi doğrultunun gerçekten kısıtlandığı önemlidir. Anti-windup doygunluğu yok etmez ve kararlılık garantisi değildir. Bu bölümün simülasyonunda geri hesaplama uygulanmış, ancak verilen üç takip deneyinde tork doygunluğu tetiklenmemiştir. Bu nedenle anti-windup performansı deneysel olarak karşılaştırılmış değildir.
+
+Türev terimi ölçüm gürültüsünü büyütebilir. Ölçülen hız mevcutsa doğrudan hız hatası kullanılır. Konumdan türetimde filtreli türev, örneğin \(D(s)=k_ds/(1+sT_f)\), yüksek frekans kazancını sınırlar fakat faz gecikmesi ekler. Hedef konumda ani sıçrama türev eyleminde büyük darbe üretebilir; yalnız ölçüm üzerinde türev ile referans hızının açık ileri beslenmesi bu sorunu farklı biçimde ele alır.
+
+\section{Görev uzayı: kinematik geri besleme}
+Bölüm 8'de \(\dot p=J_p(q)\dot q\). İstenen TCP konumu \(p_d(t)\) için \(e_p=p_d-p\), komut
+\[
+v_c=\dot p_d+K_xe_p.
+\]
+Tam satır ranklı görevde \(\dot q_c=J_p^\dagger v_c\) ve kusursuz hız takibi varsa \(\dot e_p=-K_xe_p\). Bu bir kinematik hız kontrolü sonucudur. Gerçek eklemlerin ivme, tork ve hız sınırları, iç hız döngüsünün gecikmesi bu ideal varsayımları sınırlar. Artık serbestlikte
+\[
+\dot q_c=J^\dagger v_c+(I-J^\dagger J)z
+\]
+görev null uzayında ikincil hareket sağlar. Sınırlar ve optimizasyon Bölüm 22'de ayrıntılı ele alınacaktır.
+
+Tekilliğe yakın bölgede Bölüm 7--9'un sönümlü en küçük kareler çözümü
+\[
+\dot q_c=J^\trans(JJ^\trans+\lambda^2I)^{-1}v_c
+\]
+\(\|J\dot q-v_c\|^2+\lambda^2\|\dot q\|^2\) maliyetini minimize eder. Normal denklem \(J^\trans(J\dot q_c-v_c)+\lambda^2\dot q_c=0\). SVD yönünde gerçekleşen görev hızının çarpanı \(\sigma_i^2/(\sigma_i^2+\lambda^2)\); küçük tekil değerlerde komut azaltılır. DLS tekilliği ortadan kaldırmaz ve istenen görevi tam gerçekleştirme garantisi vermez. Karma açısal/doğrusal görevde karakteristik uzunluk ve birim ağırlıkları seçilmeden tek bir \(\lambda\) değerinin fiziksel anlamı belirsizdir.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch19-task}
+\caption{Görev uzayı hız komutu ile görev uzayı kuvvet komutu farklı dönüşümler kullanır.}
+\end{figure}
+
+\section{Jacobian transpozuyla görev uzayı tork kontrolü}
+Görev uzayı PD sanal kuvveti
+\[
+F_c=K_x(p_d-p)+D_x(\dot p_d-J_p\dot q),\quad
+\tau=G(q)+J_p^\trans F_c.
+\]
+\(K_x\) N/m, \(D_x\) N s/m. \(J^\trans\) kinematik ters değildir; sanal güçten \(\tau_c^\trans\dot q=F_c^\trans\dot p\) ile gelir. Kuvveti eklem torkuna dönüştürür. Bu yöntem açık görev uzayı atalet iptali yapmaz; farklı konfigürasyonlarda aynı kuvvet farklı ivme üretir. Hareketli referans için kuvvet PD ve çözülmüş hız kontrolü ayrı mekanizmalardır. Deneyde gerçek bir kuvvet sensörü veya dış temas kuvveti kontrolü yoktur; sanal kuvvet konum/hız hatasından üretilir.
+
+\subsection{Sabit hedef için görev uzayı enerji analizi}
+\(p_d\) sabit, \(K_x,D_x\succ0\). 
+\[
+V_x=\tfrac12\dot q^\trans M\dot q+
+\tfrac12(p-p_d)^\trans K_x(p-p_d),\qquad
+\dot V_x=-(J\dot q)^\trans D_x(J\dot q).
+\]
+Enerji türevi negatif yarı tanımlıdır. Tam ranklı kare Jacobian ve yerel terslenebilir kinematik harita çevresinde \(p=p_d\) tek konfigürasyon, \(J\dot q=0\) yalnız \(\dot q=0\) anlamına gelir. Hedefi içeren uygun kompakt yerel alt seviye kümesinde LaSalle ile asimptotik kararlılık elde edilir. Ancak tekillikte \(J^\trans K_x(p_d-p)=0\) iken \(p\ne p_d\) olabilir; artık robotta null hareketler sönümlenmeyebilir ve birden fazla IK dalı aynı hedefi verebilir. Bu yüzden görev uzayı PD'nin global hedef yakınsaması iddia edilmez. Eklem sönümü \(-D_q\dot q\) eklenirse \(\dot V_x\)'e ek negatif terim gelir, fakat yanlış denge noktaları kendiliğinden ortadan kalkmaz.
+
+\section{Üç boyutlu poz ve yönelim kontrolü}
+Konum için dünya hatası \(p_d-p\) ve dünya geometrik doğrusal Jacobianı kullanılır. Yönelim için Euler açılarını doğrudan çıkarmak dal ve tekillik sorunlarına açıktır. Sabit \(R_d\) ile
+\[
+\Psi(R)=\tfrac12\operatorname{tr}(I-R_d^\trans R),\quad
+e_R=\tfrac12(R_d^\trans R-R^\trans R_d)^\vee.
+\]
+Sağ pertürbasyon \(R\exp(\widehat{\delta\theta})\) altında \(\delta\Psi=e_R^\trans\delta\theta\), dolayısıyla gövde açısal hızında \(\dot\Psi=e_R^\trans\omega_b\). Sanal gövde momenti \(-k_Re_R-D_R\omega_b\) yönelim potansiyelini azaltır; \(k_R\) Nm ölçeğinde, \(D_R\) Nm s/rad. Hareketli hedefte karşılaştırılan açısal hızlar aynı bazda olmalıdır:
+\[
+e_\omega=\omega_b-R^\trans R_d\omega_{d,b}.
+\]
+İdeal izleme kontrolünde bu fark kullanılır; sabit hedef enerji ispatı hareketli hedef için yeniden türetilmelidir. \(180^\circ\) bağıl dönmede iz tabanlı hata sıfır olabilir; bu istenmeyen kritik noktadır. Sürekli düzgün tek bir yönelim geri beslemesinin tüm SO(3) üzerinde benzersiz global asimptotik denge garantisi yoktur.
+
+Bölüm 4'ün \(\xi=\log(T^{-1}T_d)^\vee\) gövde hatası başka bir seçimdir. Bu hata açısal ve doğrusal bileşenleri birlikte taşır; büyük hatada zaman türevi basit twist farkı değildir, logaritmanın Jacobianı gerekir. Ayrıca \(\xi\)'nin doğrusal bileşeni doğrudan dünya TCP konum hatası değildir. Küçük hata kontrolü, uygun çerçeve ve ağırlıklarla tasarlanabilir. Gövde twist'i ve gövde wrench'i birlikte kullanılırsa \(\tau=J_b^\trans F_b\) sanal güç eşleşmesini korur; dünya momentini gövde Jacobianına taşımadan vermek hatalıdır. Bu bölümde 3B kontrol teorisi açıklanır, sayısal kapalı çevrim deneyi düzlemsel konum göreviyle sınırlıdır.
+
+\section{Örneklemeli kontrol ve ayrık kararlılık}
+Kontrol çevrimi \(h_c\) periyoduyla ölçüm alıp komut üretir, tork bir sonraki çevrime kadar sabit tutulur (ZOH). Fizik simülasyonu daha küçük \(h_p\) adımı kullanabilir; kontrolörü her RK4 aşamasında yeniden hesaplamak gerçek ZOH modelini değiştirir. Ölçüm ve hesap gecikmeleri, zaman damgası uyuşmazlığı ve jitter ek dinamiklerdir.
+
+Sabit ataletle normalize edilmiş çift integratör \(\ddot x=u\), sabit sıfır hedef, \(u_k=-k_px_k-k_dv_k\). ZOH altında tam ayrık geçiş
+\[
+\begin{bmatrix}x_{k+1}\\v_{k+1}\end{bmatrix}
+=A_d\begin{bmatrix}x_k\\v_k\end{bmatrix},\quad
+A_d=\begin{bmatrix}
+1-h^2k_p/2&h-h^2k_d/2\\
+-hk_p&1-hk_d
+\end{bmatrix}.
+\]
+İz \(t=2-hk_d-h^2k_p/2\), determinant \(d=1-hk_d+h^2k_p/2\).
+İkinci derece karakteristik polinom \(z^2-tz+d\) için Schur koşulları \(1-t+d>0,\ 1+t+d>0,\ 1-d>0\). \(k_p,k_d,h>0\) ile
+\[
+0<h<\min(2/k_d,2k_d/k_p).
+\]
+Bu koşul gecikmesiz tam ZOH çift integratör içindir. Örnek \(k_p=16\) s$^{-2}$, \(k_d=6\) s$^{-1}$ için \(h<1/3\) s. \(h=.01\) s'de spektral yarıçap .969948, \(h=.4\) s'de 1.748625; ikinci durumda sürekli PD kararlı olsa da ayrık sistem kararsızdır. Üretim kontrolünde bu sınırın altında olmak performans yeterliliği veya robotun genel kararlılığı anlamına gelmez.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch19-discrete}
+\caption{Normalize çift integratörde örnekleme periyodu ve ZOH kapalı çevrim spektral yarıçapı.}
+\end{figure}
+
+\section{Ortak 2R üzerinde karşılaştırma deneyi}
+Bölüm 17'nin eğrisel yolu ve 2.39 s beşinci derece zaman yasası kullanılır; 5 s sonuna kadar bitiş pozunda beklenir. Başlangıç \(q=(-1.24,.47)\) rad, \(\dot q=0\); referans başlangıcı \((-1.2,.4)\). Bozucu senaryoda \(1.2\le t<2.2\) s aralığında \(d=(.25,-.12)\) Nm, diğer zamanlarda sıfırdır. Nominal senaryoda bozucu yoktur. Bütün kontrolörlerde tam \(G(q)\) kullanılmış, torklar \((8,2)\) Nm simetrik sınırlarda kırpılmıştır. Bunlar eğitim sınırlarıdır. Kontrol periyodu 5 ms, RK4 fizik adımı 1 ms, tork her kontrol aralığında sabittir; bozucu da fizik adımının başlangıcına göre parça sabit uygulanmıştır. Bozucu geçişleri seçilen adımlarla hizalıdır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule Denetleyici & Kazançlar & İntegral\\\midrule
+Eklem PD & $K_p=\operatorname{diag}(14,7)$, $K_d=\operatorname{diag}(3,1.2)$ & yok\\
+Eklem PID & PD ile aynı, $K_i=\operatorname{diag}(8,4)$ & $T_{\rm aw}=.15$ s\\
+Görev PD & $K_x=110I_2$, $D_x=24I_2$ & yok\\\bottomrule
+\end{tabularx}
+\end{center}
+Kazançlar farklı fiziksel birim taşır ve eşit bant genişliği, eşit enerji maliyeti veya optimize edilmiş ortak tasarım değildir. PID integral durumu sıfır başlatılır, kontrol güncellemesinde ileri Euler ile ilerletilir. Görev PD için \(p_d=f(q_d)\), \(\dot p_d=J(q_d)\dot q_d\) hesaplanır; kontrolör eklem referans hatasını kullanmaz. Başlangıç ve referans aynı IK dalı çevresinde seçilmiştir.
+
+Performans için \(E_q=\sqrt{T_f^{-1}\int_0^{T_f}\|q_d-q\|^2dt}\), \(E_p=\sqrt{T_f^{-1}\int_0^{T_f}\|p_d-p\|^2dt}\) kullanılır. Burada \(T_f=5\) s ve integraller fizik adımında sol uç Riemann toplamlarıdır. Bunlar vektör normu RMS'leridir, bileşen başına RMS değildir. Bitiş hatası, tepe hız/tork ve doygun kontrol güncelleme sayısı ayrı raporlanır.
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule &\multicolumn{2}{c}{Nominal}&\multicolumn{2}{c}{Bozuculu}\\
+& $E_q$ (rad)&$E_p$ (mm)&$E_q$ (rad)&$E_p$ (mm)\\\midrule
+Eklem PD&.016711&9.132&.021429&11.052\\
+Eklem PID&.017432&9.523&.022283&11.635\\
+Görev PD&.031659&3.600&.061935&8.416\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch19-joint-error}
+\caption{Bozuculu deneyde eklem uzayı takip hatasının normu.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch19-tcp-error}
+\caption{Bozuculu deneyde TCP konum hatası. Bozucu 1.2--2.2 s aralığındadır.}
+\end{figure}
+Görev PD'nin TCP RMS'i bu ayarlarda eklem PD'den küçük, eklem RMS'i büyüktür. Birincil görevin metriği hangi hatanın önemli olduğunu belirler. PID bu sonlu süreli deneyde iki PD'yi geçmemiştir; integral geçişi ve kazanç seçimi etkilidir. Sürekli bozucu bitişe kadar uygulanmadığından PID'nin sabit yük altında kalıcı hata giderme özelliği bu deneyden çıkarılmaz.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule Bozuculu deney & Eklem PD & PID & Görev PD\\\midrule
+J1 tepe hız (rad/s)&.883585&.887351&.953439\\
+J2 tepe hız (rad/s)&.639677&.648160&.480020\\
+J1 tepe tork (Nm)&6.284352&6.291724&6.338247\\
+J2 tepe tork (Nm)&1.306616&1.302125&1.300612\\
+Bitiş TCP hatası (mm)&.0000187&1.323018&.0000071\\
+Doygun kontrol güncellemesi&0&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+Bitişte PD hatalarının çok küçük olması ideal modelin 2.61 saniye beklemesi, tam ölçüm ve yerçekimi iptalinin sonucudur; gerçek robot konum hassasiyeti değildir. Örneklenen hızlar 1 rad/s sınırının altında kalmış olsa da sürekli tepe hız sertifikası veya gerçek güvenlik sınırlaması uygulanmamıştır. Tork kırpması programda aktiftir, fakat seçilen senaryoda tetiklenmemiştir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch19-torque}
+\caption{Bozuculu deneyde birinci eklem torkları ve pozitif tork sınırı.}
+\end{figure}
+
+\section{Yapısal regresyonlar ve sayısal kabul}
+1500 tohumlu rastgele poz/hız örneğinde iki sürekli, doygunluksuz sabit hedef enerji türevi, sanal güç eşitliği ve DLS normal denklem artığı sınanmıştır. Enerji türevleri analitik dinamik vektör alanı yönünde \(10^{-6}\) s merkezi farkla alınır. Maksimum mutlak artıklar:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Maksimum artık\\\midrule
+Eklem PD Lyapunov türevi (W)&$3.049\times10^{-8}$\\
+Görev PD enerji türevi (W)&$3.187\times10^{-8}$\\
+Jacobian sanal güç (W)&$8.882\times10^{-16}$\\
+DLS normal denklem artığı (sayısal)&$9.937\times10^{-15}$\\\bottomrule
+\end{tabularx}
+\end{center}
+Enerji farkı toleransı \(10^{-6}\), cebirsel artık toleransı \(10^{-10}\). DLS deneyinde iki doğrusal konum bileşeni, \(\lambda=.03\) m/rad ölçeğinde kullanılır; karma poz görevine doğrudan uygulanmaz. Üç kontrolör için bozuculu ve nominal toplam altı simülasyon, ayrıca bozuculu üç simülasyonda fizik adımı 0.5 ms'ye indirilerek son durum karşılaştırması yapılmıştır. Kontrol adımı değişmemiştir. Son durum karma SI norm farkları sırasıyla \(1.42\times10^{-15},8.38\times10^{-14},1.21\times10^{-15}\). Bu farklar yalnız 5 s sonundaki durumu karşılaştırır; bütün geçiş yörüngesinin aynı doğrulukta olduğu iddia edilmez. Bitiş referansında bekleme farkı azaltmış olabilir. 501 takip örneği ve 200 ayrık spektral yarıçap örneği CSV'ye kaydedilmiştir. Yapısal regresyonlar ve seçilmiş örnekleme kararsızlığı negatif kontrolü geçmiştir.
+
+\section{Yazılım ve fiziksel kabul sözleşmesi}
+Üretim denetleyicisi referans durumunu, ölçüm zamanını, açı dalını, çerçeveyi, model sürümünü ve kazançları açık taşımalıdır. Her çevrimde hesaplanan ham tork, uygulanması istenen sınırlı tork ve sürücünün gerçekten uyguladığı tork farklı olabilir. İntegral geri hesaplamada mümkünse gerçekleşen aktüatör komutu kullanılmalıdır. Ölçüm eskimişse kontrolör güvenli politika seçmeli, eski veriyi yeni durum gibi yorumlamamalıdır. Durum kestirimi, filtre, kontrol periyodu ve yürütme gecikmesi birlikte doğrulanır.
+
+Kabul sırası: matematiksel işaret/çerçeve ve birim denetimi; sabit hedef kararlılık varsayımları; SIL'de gürültü, doygunluk, gecikme, parametre sapması ve bozucu taraması; HIL'de sürücü/iletişim gecikmeleri; kontrollü donanım testinde bağımsız güvenlik limitleri. Bir konum hatası küçük diye kuvvet, temas veya motor sıcaklığı güvenli kabul edilemez. Bu bölümde tam model, ideal tork kaynağı, sınırlı senaryo kullanılmıştır. Node.js dosya katmanı, PDF, gerçek donanım, çarpışma ve bağımsız teknik/görsel kabul henüz doğrulanmamıştır.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Tek eklem PD hata dinamiğini hareketli hedef için çıkarın; ivme ileri beslemesinin rolünü açıklayın.
+\item Robotun PD ve yerçekimi dengelemesi için Lyapunov türevini Bölüm 13 antisimetri özdeşliğiyle ispatlayın.
+\item LaSalle ilkesinde sıfır enerji türevi kümesi ile en büyük değişmez kümeyi ayırın.
+\item Sabit bozucuda PD kalıcı hatasını hesaplayın; integral kazancı için Routh koşulunu türetin.
+\item Bir tork sınırını düşürerek integral taşmasını tetikleyen deney tasarlayın; anti-windup ile karşılaştırın.
+\item DLS normal denklemini maliyet fonksiyonundan türetin; küçük tekil değerde görev hızının neden azaldığını gösterin.
+\item Görev uzayı PD'nin yanlış dengede kalabileceği tekil 2R pozu kurun.
+\item SO(3) iz tabanlı potansiyelin sağ pertürbasyon türevini hesaplayın; 180 derece bağıl dönmeyi inceleyin.
+\item Çift integratörün ZOH matrisini ve Schur kararlılık sınırını türetin; bir örnek gecikme ekleyince sonucu yeniden inceleyin.
+\item 2R deneyinde kontrol periyodunu ve kazançları değiştirin. Takip RMS, tepe hata, tork doygunluğu ve örnekleme kararlılığını ayrı raporlayın.
+\item Aynı referansta sürekli bozucu, kütle modeli hatası ve ölçüm gürültüsü senaryoları kurun. Eğitim sonuçlarını gerçek fiziksel kabulden ayırın.
+\end{enumerate}
+\chapterbibliography
