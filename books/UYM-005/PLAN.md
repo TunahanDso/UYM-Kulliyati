@@ -39,7 +39,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 
 | Bölüm | Başlık | Durum |
 |---|---|---|
-| 19 | Clarke ve Park dönüşümleri ile dq modelleri | Planlandı |
+| 19 | Clarke ve Park dönüşümleri ile dq modelleri | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 20 | Akım kontrolü ve alan yönlendirmeli kontrol (FOC) | Planlandı |
 | 21 | Hız, konum ve moment çevrimleri | Planlandı |
 | 22 | Alan zayıflatma, MTPA ve gerilim sınırları | Planlandı |
