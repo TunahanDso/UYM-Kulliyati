@@ -171,7 +171,7 @@ Nominal koşulda tepe örneklenmiş takip hatası 2 mm altında, son hedef hatas
 
 \begin{figure}[htbp]
 \centering\input{figures/tikz/fig-ch29-errors}
-\caption{Nominal, gecikmeli ve model sapmalı bitkilerin TCP takip hataları.}
+\caption{Nominal, gecikmeli ve model sapmalı bitkilerin TCP takip hataları. Logaritmik gösterimde sıfır ve çok küçük değerler yalnız çizim için 0.00005 mm tabanına kırpılmıştır.}
 \end{figure}
 \begin{figure}[htbp]
 \centering\input{figures/tikz/fig-ch29-path}
@@ -262,7 +262,7 @@ Bu bölümün V8 deneyleri başarıyla çalıştırılmıştır. İlk yürütmed
 \item MIL, SIL, PIL, HIL ve fiziksel kabul için ayrı giriş, çıkış ve kanıt sınırları belirleyin.
 \item Ortak 2R referansının tepe hız ve ivmesini analitik olarak hesaplayın. Kontrol periyodunu değiştirirken fizik adımını sabit tutarak yeni bir deney tasarlayın.
 \item RK4 adım yakınsaması için \(h,h/2,h/4\) farklarını aynı zamanlarda hesaplayın. Ortak ince referansa göre fark ve ardışık fark oranını ayırın.
-\item TCP noktasal yükünün \(\Delta M=m_pJ^\trans J\) ifadesinden dört temel dinamik birleşime etkisini türetin.
+\item TCP noktasal yükünün \(\Delta M=m_pJ^\trans J\) ifadesinden temel dinamik birleşimlere ve bağlaşım katsayısına etkisini türetin.
 \item Model sapması deneyini yalnız yük ve yalnız sürtünme koşullarıyla genişletin. Hataların doğrusal olarak toplanıp toplanmadığını inceleyin.
 \item Gecikmeli kontrol için son hedef, tepe yol hatası ve toleransta kalma süresini ayrı değerlendirin. Ölçüm yaşına bağlı lease sınırı tasarlayın.
 \item Sensör kaybı sonrasındaki gerçek güvenli duruşu test etmek için bitki, sürücü, mekanik fren ve bağımsız ölçüm gereksinimlerini belirleyin.
