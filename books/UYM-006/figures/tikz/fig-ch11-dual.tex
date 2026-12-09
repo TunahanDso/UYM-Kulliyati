@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=22mm,minimum height=9mm}]
+\node[n](va)at(0,1){$V_A$};\node[n](vb)at(6,1){$V_B$};
+\node[n](fa)at(0,-1){$F_A$};\node[n](fb)at(6,-1){$F_B$};
+\draw[->,thick](vb)--(va)node[midway,above]{$\operatorname{Ad}_T$};
+\draw[->,thick,UYMAmber](fb)--(fa)node[midway,below]{$\operatorname{Ad}_T^{-\trans}$};
+\draw[dashed](va)--(fa);\draw[dashed](vb)--(fb);
+\node at(3,0){$F_A^\trans V_A=F_B^\trans V_B$};
+\end{tikzpicture}
