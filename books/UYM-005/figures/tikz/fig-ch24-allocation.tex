@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=7.8cm,ybar stacked,bar width=15pt,ymin=0,ymax=540,ylabel={Enerji (J)},symbolic x coords={Bat,Kiy,Pay,Mek,Yok},xtick=data,xticklabels={300 W+kıyıcı,Kıyıcı,Paylaşım,Mekanik,Alıcı yok},x tick label style={rotate=30,anchor=east,font=\scriptsize},legend style={at={(.5,-.32)},anchor=north,legend columns=2,font=\scriptsize},grid=major]
+\addplot[fill=UYMGreen!65,draw=UYMGreen] coordinates {(Bat,404.011250)(Kiy,0)(Pay,250)(Mek,0)(Yok,0)};\addlegendentry{Batarya terminali}
+\addplot[fill=UYMRed!60,draw=UYMRed] coordinates {(Bat,45.988750)(Kiy,445.977500)(Pay,0)(Mek,0)(Yok,0)};\addlegendentry{Direnç}
+\addplot[fill=UYMGray!55,draw=UYMGray] coordinates {(Bat,0)(Kiy,0)(Pay,222.222222)(Mek,500)(Yok,0)};\addlegendentry{Mekanik fren}
+\addplot[fill=UYMAmber!65,draw=UYMAmber] coordinates {(Bat,50)(Kiy,50)(Pay,27.777778)(Mek,0)(Yok,50)};\addlegendentry{Dönüşüm kaybı}
+\addplot[fill=UYMBlue!65,draw=UYMBlue] coordinates {(Bat,0)(Kiy,4.022500)(Pay,0)(Mek,0)(Yok,450)};\addlegendentry{Bara enerji artışı}
+\end{axis}
+\end{tikzpicture}
