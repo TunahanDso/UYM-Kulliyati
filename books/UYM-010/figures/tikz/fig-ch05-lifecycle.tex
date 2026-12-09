@@ -1,0 +1,24 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\small\sffamily,align=center},b/.style={draw,rounded corners,minimum width=39mm,minimum height=11mm}]
+\node[b,fill=UYMLightBlue] (c) {Konsept ve bağlam};
+\node[b,right=of c] (h) {Tehlike ve risk};
+\node[b,right=of h] (r) {Gereksinimler};
+\node[b,below=of r] (a) {Mimari ve tasarım};
+\node[b,left=of a] (i) {Gerçekleme};
+\node[b,left=of i,fill=green!8] (v) {Bütünleştirme\\ve V\&V};
+\node[b,below=of v] (o) {İşletim ve bakım};
+\node[b,right=of o] (d) {Değişiklik};
+\node[b,right=of d] (e) {Hizmet sonu};
+\draw[-{Latex},thick] (c)--(h);
+\draw[-{Latex},thick] (h)--(r);
+\draw[-{Latex},thick] (r)--(a);
+\draw[-{Latex},thick] (a)--(i);
+\draw[-{Latex},thick] (i)--(v);
+\draw[-{Latex},thick] (v)--(o);
+\draw[-{Latex},thick] (o)--(d);
+\draw[-{Latex},thick] (d)--(e);
+\draw[-{Latex},dashed,UYMRed] (d.north) -- (i.south);
+\end{tikzpicture}
+\caption{Öğretim amaçlı yaşam döngüsü görünümü. Değişiklikler önceki analiz ve gereksinimlere de geri beslenir; normatif aşama şeması değildir.}
+\end{figure}
