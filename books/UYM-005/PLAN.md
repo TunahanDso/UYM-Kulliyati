@@ -61,7 +61,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 | Bölüm | Başlık | Durum |
 |---|---|---|
 | 30 | Hassas endüstriyel servo ekseni: şartnameden kabul testine | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 31 | Mobil robot ve deniz tahrik sistemi: enerji, sürücü ve görev profili | Planlandı |
+| 31 | Mobil robot ve deniz tahrik sistemi: enerji, sürücü ve görev profili | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 32 | Bütünleşik tasarım dosyası ve mühendislik karar denetimi | Planlandı |
 
 ## Kabul ilkeleri

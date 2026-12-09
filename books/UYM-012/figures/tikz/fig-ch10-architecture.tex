@@ -1,0 +1,12 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=5mm,b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=70mm,minimum height=9mm,font=\small}]
+\node[b](a){Ürün işlevleri ve kontrol};
+\node[b,below=of a](b){Durum, zamanlama, haberleşme};
+\node[b,below=of b](c){HAL ve çevre birimi sürücüleri};
+\node[b,below=of c](d){MCU, sensör ve aktüatör arayüzü};
+\draw[<->](a)--(b);\draw[<->](b)--(c);\draw[<->](c)--(d);
+\node[b,text width=26mm,right=7mm of b](s){Servis ve güncelleme};
+\draw[<->](b)--(s);
+\end{tikzpicture}
+\caption{Örnek sorumluluk katmanları; bağımsız emniyet mimarisinin yerine geçmez.}
+\end{figure}

@@ -1,0 +1,10 @@
+id,scenario,expected,status
+FW-01,invalid signature,candidate never executes,OPEN
+FW-02,incompatible hardware,candidate never executes,OPEN
+FW-03,power cut during write,confirmed image remains recoverable,OPEN
+FW-04,trial health fails,authorized recovery path,OPEN
+FW-05,confirmed candidate reset,new image retained,OPEN
+FW-06,parameter migration failure,compatible image and data recovery,OPEN
+FW-07,security counter interrupted,consistent authorized recovery,OPEN
+FW-08,sensor stale or disconnected,validated physical fault behavior,OPEN
+FW-09,maximum concurrent task load,measured timing and deadline evidence,OPEN

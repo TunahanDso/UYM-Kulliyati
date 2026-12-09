@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.2cm},width=.85\linewidth,height=4.9cm,grid=major,xmin=0,xmax=.8,xtick={0,.4,.8}]
+\nextgroupplot[ylabel={Kimyasal enerji (Wh)},ymin=0,ymax=80,legend pos=north west,xticklabels={}]
+\addplot[UYMBlue,mark=*,thick] coordinates {(0,28.74817268)(.4,37.63229145)(.8,66.87144646)};\addlegendentry{Izgara minimumu}
+\addplot[UYMRed,dashed,mark=square*,thick] coordinates {(0,50.42734264)(.4,54.28780906)(.8,70.47299437)};\addlegendentry{1,5 m/s sabit}
+\nextgroupplot[ylabel={Suya göre hız (m/s)},xlabel={Akıntı büyüklüğü (m/s)},ymin=0,ymax=1.6]
+\addplot[UYMGreen,mark=*,thick] coordinates {(0,.73)(.4,.91)(.8,1.30)};
+\addplot[UYMGray,dashed] coordinates {(0,0)(.8,.8)};
+\end{groupplot}
+\end{tikzpicture}

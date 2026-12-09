@@ -1,0 +1,20 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[fill=UYMLightBlue,draw=UYMBlue,thick,rounded corners] (0,0) rectangle (3.2,3);
+\node at (1.6,2.65) {Gövde};
+\draw[->,thick] (1.6,1.5)--(1.6,3.5) node[above]{$x$};
+\draw[->,thick] (1.6,1.5)--(-.55,1.5) node[left]{$y$};
+\draw[->,UYMGreen,very thick] (.45,.45)--(.45,2) node[left]{$T_-$};
+\draw[->,UYMRed,very thick] (2.75,.45)--(2.75,2) node[right]{$T_+$};
+\draw[<->] (.45,-.3)--(2.75,-.3) node[midway,below]{$d$};
+\begin{scope}[shift={(6.5,1.5)},x=.035cm,y=.115cm]
+\fill[UYMGreen!15] (60,0)--(0,18)--(-60,0)--(0,-18)--cycle;
+\draw[UYMGreen,thick] (60,0)--(0,18)--(-60,0)--(0,-18)--cycle;
+\draw[->] (-70,0)--(73,0) node[right]{$F_x$};
+\draw[->] (0,-21)--(0,23) node[above]{$M_z$};
+\node[font=\scriptsize,below] at (60,0) {60 N};
+\node[font=\scriptsize,above left] at (0,18) {18 Nm};
+\fill[UYMRed] (50,12) circle[radius=1.7pt];
+\fill[UYMBlue] (33.333,8) circle[radius=1.7pt];
+\draw[->,UYMBlue] (50,12)--(33.333,8);
+\end{scope}
+\end{tikzpicture}

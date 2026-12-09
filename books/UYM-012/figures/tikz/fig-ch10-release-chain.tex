@@ -1,0 +1,12 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=6mm,b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=52mm,minimum height=10mm,font=\small}]
+\node[b](a){Kaynak ve bağımlılık kimliği};
+\node[b,right=of a](b){Derleme ve test};
+\node[b,below=of b](c){Yetkili imza ve manifest};
+\node[b,left=of c](d){Üretim ve seri numarası};
+\node[b,below=of d](e){Aşamalı saha dağıtımı};
+\node[b,right=of e](f){Sağlık ve geri besleme};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);\draw[->](e)--(f);
+\end{tikzpicture}
+\caption{Kaynak revizyonundan sahadaki cihaz kimliğine örnek sürüm zinciri.}
+\end{figure}

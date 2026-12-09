@@ -1,0 +1,227 @@
+\chapter{Mobil Robot ve Deniz Tahrik Sistemi: Enerji, Sürücü ve Görev Profili}
+\label{chap:mobile-marine-drive}
+\begin{chaptergoalbox}
+Okuyucu tekerlekli robot ve çift pervaneli deniz aracının hız, kuvvet, moment ve enerji portlarını ortak bir mimaride tanımlayabilecek; diferansiyel tahrik kinematiğini ve itki tahsisini türetebilecek; motor, redüktör, pervane, sürücü ve batarya çalışma zarflarını eşleştirebilecek; akıntı ile suya göre hızın farkını ve yardımcı tüketimin görev enerjisine etkisini hesaplayabilecek; dönüş rezervi ve anlık güç sınırını birlikte değerlendirebilecek; sentetik bir görev karşılaştırmasını yeniden üretebilecek ve saha kabulünde gereken ölçümleri belirleyebilecektir.
+\end{chaptergoalbox}
+
+\section{Hareket sistemi ile görev yönetimi arasındaki sözleşme}
+Bölüm 30'da sabit tesisteki hassas servo ekseni tasarlandı. Mobil sistemde kaynak araçla birlikte taşınır; görev süresi, ortam ve geri dönme olasılığı tasarımın parçasıdır. Motorun nominal momenti yeterli olsa bile batarya anlık akım sınırı, güç kablosu düşümü, tekerlek tutunması veya akıntı nedeniyle görev tamamlanamayabilir. Uçtan uca yapı; görev planlayıcı, kılavuzlama, hız/moment yönetimi, itki tahsisi, motor denetimi, enerji kaynağı ve fiziksel bitkiden oluşur. Her katmanın kendi birim ve zaman sözleşmesi vardır. Üst planlayıcının metre/saniye cinsinden hızı doğrudan PWM görev oranına dönüştürmesi fiziksel tahrik sınırlarını görünmez kılar.
+
+Bu bölüm iki örnek platformu karşılaştırır: diferansiyel sürüşlü 40 kg kara robotu ve iki sabit yönlü pervanesi olan küçük suüstü aracı. İkisi için 2 km gidiş-dönüş görev ve ortak sentetik batarya seçilmiştir. Deniz aracının kütlesi ve yaw ataleti, kararlı doğrusal görev hesabına girmediğinden sayısal olarak seçilmemiştir; dinamik manevra tasarımı için bunların ölçülmesi gerekir. Hesaplar gerçek HYDRONOM aracı, ticari motor veya batarya ölçümü değildir. Otonomi sistemi ile gömülü tahrik yazılımının ayrımı UYM-004'ün mimari ilkeleri ve Bölüm 26'nın deterministik zamanlamasıyla tutarlıdır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch31-architecture}
+\caption{Görev planı, enerji yöneticisi, itki tahsisi ve iki farklı fiziksel tahrik bitkisinin ortak portları.}
+\end{figure}
+
+\section{Diferansiyel sürüş: kinematik ve güç}
+Gövde ekseninde $x$ ileri, $y$ sol ve $z$ yukarı; pozitif yaw momenti sola dönüş yönündedir. Tekerlek yarıçapı $r$, tekerlekler arası mesafe $d$, sağ ve sol tekerlek açısal hızları $\omega_R,\omega_L$ olsun. Saf yuvarlanma ve düz zemin varsayımıyla \cite{wheels31}
+\[
+v=\frac r2(\omega_R+\omega_L),\qquad
+\dot\psi=\frac r d(\omega_R-\omega_L).
+\]
+Ters kinematik $\omega_R=(v+d\dot\psi/2)/r$, $\omega_L=(v-d\dot\psi/2)/r$. Dünya koordinatlarında $\dot X=v\cos\psi,\dot Y=v\sin\psi$. Bu model yana kaymayı yasaklar; patinaj, gevşek zemin, lastik deformasyonu ve dört tekerlekli skid-steer dönüş kaybı dahil değildir. Enkoderden hesaplanan yer değiştirme gerçek konum değildir; IMU ve dış konum ölçümüyle tutarlılık denetlenir.
+
+İleri tekerlek kuvvetleri $F_R,F_L$ için
+\[
+F_x=F_R+F_L,\qquad M_z=\frac d2(F_R-F_L).
+\]
+Her tekerleğin ideal çıkış momenti $T_{w,i}=rF_i$. Güç eşitliği $T_{w,R}\omega_R+T_{w,L}\omega_L=F_xv+M_z\dot\psi$; bu eşitlik kinematik dönüşümün enerji eşleniğidir. Redüksiyon $n$ ile motor hızı $n\omega_w$, ideal dişli giriş momenti $T_w/n$; ileri ve geri verim Bölüm 25'teki işaretli güç sözleşmesine göre ayrı uygulanır. Motor rotor ataleti ve tekerlek dönel ataleti ivme hesabına eklenir. Akım sınırlaması ve tutunma aynı şey değildir: basit Coulomb tutunma modelinde $|F_i|\le\mu_i N_i$. Viraj, yük aktarımı ve birleşik boyuna-yanal kuvvetler normal yükü ve tutunmayı değiştirir.
+
+\begin{workedexamplebox}{Tekerlek hızı ve moment ölçeği}
+$r=0,1$ m, $d=0,5$ m, $v=1,5$ m/s, $\dot\psi=0,8$ rad/s için sağ/sol tekerlek hızları 17 ve 13 rad/s. 10:1 oranla motor hızları 170 ve 130 rad/s. Düz sürüşte toplam 20 N çekiş eşit paylaşılırsa her tekerlekte 1 N m, ideal motor girişinde 0,1 N m; yüzde 90 ileri redüktör veriminde 0,111 N m. Rotor ivmesi ve diğer kayıplar bu kararlı örnekte yoktur.
+\end{workedexamplebox}
+
+\section{Kara aracı kuvvet bütçesi}
+Pozitif yol yönü ve yukarı eğim açısı $\gamma$ için düz doğrultuda
+\[
+F_{\rm req}=m_{\rm eq}\dot v+mg\sin\gamma+
+C_{\rm rr}mg\cos\gamma\,\operatorname{sgn}v+
+\tfrac12\rho_a C_D A_f(v-v_{\rm wind})|v-v_{\rm wind}|.
+\]
+$C_{\rm rr}$ yuvarlanma direnci katsayısı, $A_f$ önden alan. $m_{\rm eq}$ rijit aktarmada dönel ataletlerin hız oranlarıyla doğrusal koordinata yansıtılmasını içerir. Sıfır hızda işaret fonksiyonu kalkış direncini temsil etmez. Yuvarlanma direnci zemin, lastik ve sıcaklıkla değişebilir. Eğimli zeminde yanal stabilite, yük merkezi ve fren kapasitesi ayrıca gerekir. Negatif $F_{\rm req}v$ frenleme gereksinimidir; bataryaya geri enerji garantisi değildir. Bu bölümün kara deneyinde negatif çekiş gücü ideal mekanik frene atanır, rejenerasyon yoktur.
+
+Kararlı, pozitif çekişte toplam terminal güç için basit yaklaşım $P_b=P_{\rm aux}+F_{\rm req}v/\eta_d$. $\eta_d$ tekerleğe kadar toplam verim; gerçek harita akım, hız, sıcaklık ve güç yönüne bağlıdır. Aynı yol uzunluğu $\ell$ için yardımcı enerji $P_{\rm aux}\ell/v$ olduğundan yavaş ilerlemek her zaman enerji tasarrufu sağlamaz. Sabit eğim ve hızla değişmeyen yuvarlanma kuvveti $F_0$ ve aerodinamik katsayı $c_a$ altında birim yol enerjisi
+\[
+e_\ell(v)=P_{\rm aux}/v+(F_0+c_av^2)/\eta_d.
+\]
+İç optimum $v^*=(P_{\rm aux}\eta_d/(2c_a))^{1/3}$; ancak hız, tutunma, güç ve görev süresi sınırları uygulanmalıdır. Örneğin 25 W, $\eta_d=0,8$, $c_a=0,6$ için 2,554 m/s çıkar; örnek tarama 2 m/s ile sınırlandığından bulunan minimum sınır noktasındadır. Bu bağıntı yalnız pozitif çekiş ve sabit verim için geçerlidir.
+
+\section{Deniz aracında referans çerçeveleri ve direnç}
+Deniz aracında dünya konumu ile suya göre hareket farklıdır. Fossen'in deniz taşıtı modelinde akıntının etkisi göreli hızla ifade edilir \cite{fossen31,fossenmodel31}. Düzlemsel modelde gövde hızı $\vect\nu=[u,v,r_z]^\trans$, akıntı hızı gövde ekseninde $\vect\nu_c$, göreli hız $\vect\nu_r=\vect\nu-\vect\nu_c$. Bu bölümün çizimlerinde kara robotuyla ortak $x$ ileri, $y$ sol ve $z$ yukarı koordinatı kullanılır; Fossen kaynaklarındaki NED/gövde işaretleri doğrudan kopyalanmaz. Uygun çerçeve dönüşümü olmadan işaretler birleştirilmez.
+
+Genel yatay hareket için rijit cisim ataleti, ek kütle, Coriolis/merkezkaç ve hidrodinamik sönüm birlikte modellenir. Şematik ayrım
+\[
+M_{RB}\dot\nu+C_{RB}(\nu)\nu+
+M_A\dot\nu_r+C_A(\nu_r)\nu_r+D(\nu_r)\nu_r
+=\tau+\tau_{\rm env}.
+\]
+Çerçeveye bağlı akıntı türevi ve çevresel kuvvetler ilgili modelde tutarlı olmalıdır. Bu ifade tam altı serbestlik dereceli deniz modeli değildir. Yalnız ileri doğrultu, sabit akıntı, sıfır yaw ve sabit ek kütlede $m_{\rm eff}\dot u=T-D_1u_r-D_2|u_r|u_r$. $m_{\rm eff}=m+m_a$; $D_1$ N s/m, $D_2$ N s$^2$/m$^2$. Durgun su direnci pozitif hızda $D_1u+D_2u^2$ olur. Dalga yapma direnci, trim, sığ su, gövde etkileşimi ve rüzgar farklı hız aralıklarında bu basit bağıntıyı geçersiz kılabilir.
+
+Kararlı suya göre hız $U>0$ ve yalnız kuadratik direnç $D_2 U^2$ için çekiş gücü $P_{\rm useful}=D_2 U^3$. Karşı akıntıda dünya ilerleme hızı $U-c$, yardımcı enerji süresi buna göre büyür. $U\le c$ ise sabit doğrultuda dönüş ilerlemesi mümkün değildir; daha büyük batarya bu kinematik problemi tek başına çözmez.
+
+\section{Pervane karakteristiği ve motor eşleştirmesi}
+Pervane devri $n_p$ tur/s, çap $D_p$, su yoğunluğu $\rho_w$, pervaneye gelen eksenel akış $V_A$ için açık su katsayıları \cite{prop31}
+\[
+J_A=\frac{V_A}{n_pD_p},\quad
+T=\rho_w n_p^2D_p^4 K_T(J_A),\quad
+Q=\rho_w n_p^2D_p^5 K_Q(J_A).
+\]
+Burada $J_A$ ilerleme katsayısı, mekanik atalet $J$ değildir. Mil gücü $P_s=2\pi n_pQ$, açık su verimi $\eta_o=TV_A/P_s=J_AK_T/(2\pi K_Q)$ (pozitif ileri tahrik rejimi). Gövde izi nedeniyle $V_A$ araç suya göre hızından farklı olabilir. Pervane itki azalması, gövde etkileşimi, kavite, havalanma, Reynolds sayısı ve ters dönüş haritaları ayrıca gerekir. Sıfır devirde $J_A$ tekildir; fiziksel harita uygun koordinatla tanımlanır. Statik bollard itki haritası seyir hızındaki harita yerine kullanılamaz.
+
+Örnekte yalnız ileri kararlı çalışma için yerel etkin katsayı modeli $T=k_T n_p^2$, $Q=k_Q n_p^2$ seçilir. $k_T=0,02$ N/(tur/s)$^2$, $k_Q=0,0004$ N m/(tur/s)$^2$; $D_2=12$ N s$^2$/m$^2$. İki pervane eşit yükte $2k_Tn_p^2=D_2U^2$, dolayısıyla $n_p=\sqrt{D_2/(2k_T)}U$. Toplam mil gücü
+\[
+P_s=4\pi k_Q\left(\frac{D_2}{2k_T}\right)^{3/2}U^3.
+\]
+Bu özel denge boyunca $P_{\rm useful}/P_s$ yaklaşık 0,4594; modelin pasiflik kontrolü $P_s\ge P_{\rm useful}$. Katsayılar gerçek pervane verisi değildir; yalnız bu denge çizgisinde makul bir enerji modeli oluşturmak için seçilmiştir. Statik itki, ters itki, yaw ve sıfır hızda aynı verim kullanılamaz.
+
+\begin{workedexamplebox}{1,5 m/s suya göre hızda örnek deniz tahriki}
+$D_2U^2=27$ N toplam direnç; her pervane 13,5 N itki ve yaklaşık 25,981 tur/s (1558,85 rpm). Her mil momenti 0,27 N m, toplam mil gücü yaklaşık 88,15 W. Yüzde 80 elektrikten mile toplam verimle yaklaşık 110,19 W tahrik terminal gücü ve 25 W yardımcı yükle 135,19 W toplam. Motor moment/hız zarfı Bölüm 22 ile kontrol edilmelidir. Bu hesap belirli bir ESC veya motorun yeterli olduğunu göstermez.
+\end{workedexamplebox}
+
+Motor seçiminde pervane yük eğrisi ile motorun kullanılabilir moment-hız bölgesi kesiştirilir. Doğrudan tahrikte $Q$ motor miline; redüksiyonda verim ve rotor ataletiyle motor koordinatına çevrilir. Akım döngüsü ve ESC'nin yalnız görev oranı komutu sunması farklı kontrol arayüzleridir. Akım, moment veya hız kapalı çevriminin hangisinin gerçek olduğunu üretici ve deney belirler. Suya temas eden gövde, konnektör ve kabloların sızdırmazlığı, galvanik korozyon, izolasyon ve ısı yayılımı ayrı mekanik/elektriksel tasarım görevleridir.
+
+\section{Çift tahrik tahsisi ve kısıtlar}
+Ortak $y$ sol koordinatında sağ pervane $y=-d/2$, sol $y=+d/2$ ise $\vect r\times\vect F$ nedeniyle $M_z=d(T_R-T_L)/2$. Bu bölümün deney kodundaki \texttt{left} değişkeni pozitif yaw katkılı kanal (fiziksel sağ), \texttt{right} negatif yaw katkılı kanal (fiziksel sol) olarak yorumlanır; bunlar yazılım etiketidir, fiziksel port yönü açıkça eşlenir. İki kanal $T_+,T_-$:
+\[
+\begin{bmatrix}F_x\\M_z\end{bmatrix}=
+\begin{bmatrix}1&1\\d/2&-d/2\end{bmatrix}
+\begin{bmatrix}T_+\\T_-\end{bmatrix},\quad
+T_\pm=F_x/2\pm M_z/d .
+\]
+$d=0,6$ m, simetrik $|T_i|\le30$ N varsayımında uygulanabilir komut bölgesi $|F_x|/2+|M_z|/d\le30$. Gerçek pervanelerde ileri/geri kuvvet kapasitesi ve dinamik tepki farklı olabilir. Bağımsız kırpma komut oranını bozar. Ortak ölçek
+\[
+\lambda=\min(1,T_{\max}/\max(|T_+|,|T_-|))
+\]
+(sıfır komutta 1) toplam kuvvet/moment oranını korur fakat ikisini de azaltır. 50 N ve 12 N m komut için sınırsız kanallar 45 ve 5 N; ölçek $2/3$, gerçekleşen kanallar 30 ve 3,333 N; toplam 33,333 N ve 8 N m. Bu yöntem yaw önceliğini garanti etmez. Görev gereksinimine göre ağırlıklı tahsis
+$\min_{\vect T}\|W(B\vect T-\tau^*)\|^2$
+akım, itki, hız değişimi ve güç kısıtlarıyla çözülebilir; ağırlıklar fiziksel birimlere göre normalize edilir. Kısıtlı itkinin üst kontrol integratörüne geri bildirilmesi, erişilemeyen komutta integratör birikimini azaltabilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch31-allocation}
+\caption{Çift sabit yönlü itki geometrisi ve simetrik itki sınırında kuvvet-moment uygulanabilir bölgesi.}
+\end{figure}
+
+Bir motor arızasında iki girişten yalnız biri kalır; ileri kuvvet ve yaw momenti bağımsız seçilemez. Düzgün yol takibi ancak mevcut kontrol yetkisiyle mümkündür. Arızalı araç için duruş, yönlenme, sürüklenme ve yardım talebi stratejileri ortam ve risk analizine bağlıdır. Bu bölümde arıza sonrası deniz manevrası simüle edilmemiştir.
+
+\section{Batarya güç ve enerji sınırları}
+Nominal enerji yaklaşık $V_{\rm nom}Q_{\rm Ah}$ Wh; Ah yük miktarı, Wh enerji birimidir. 48 V, 20 Ah için 960 Wh; yüzde 20 rezervle ideal kullanılabilir kimyasal enerji 768 Wh. Sabit açık devre gerilimi bu yaklaşımın varsayımıdır. Gerçekte hücre dizilimi, SOC, SOH, sıcaklık, minimum hücre gerilimi ve BMS sınırı kullanılabilir enerjiyi değiştirir. Anlık güç kabulü ile toplam enerji kapasitesi ayrı denetlenir.
+
+Basit Rint modelinde deşarj akımı pozitif:
+\[
+V_t=V_{\rm oc}-R_bI,\quad P_t=V_tI,\quad
+P_{\rm chem}=V_{\rm oc}I,\quad P_{\rm loss}=R_b I^2.
+\]
+$R_b>0$, $P_t\ge0$ için düşük akımlı dal
+\[
+I=\frac{V_{\rm oc}-\sqrt{V_{\rm oc}^2-4R_bP_t}}{2R_b}
+=\frac{2P_t}{V_{\rm oc}+\sqrt{V_{\rm oc}^2-4R_bP_t}}.
+\]
+İkinci ifade küçük güçte çıkarma kaybını azaltır. Diskriminant negatifse bu ideal sabit güç yüküne matematiksel çözüm yoktur; diskriminant sıfıra yaklaşmadan önce gerçek BMS ve gerilim sınırı belirleyici olabilir. Yüksek akımlı kök normal dal olarak seçilmez. Sabit güçte negatif artımsal giriş empedansı Bölüm 27'de incelendi. Bu cebirsel model, dinamik gerilim kararlılığı veya BMS davranışı değildir \cite{batterymodel31}.
+
+\begin{workedexamplebox}{Batarya tepe akımı ve rezerv}
+$V_{\rm oc}=48$ V, $R_b=0,12$ ohm, örnek 6 A deşarj sınırında terminal 47,28 V, 283,68 W; kimyasal güç 288 W, iç kayıp 4,32 W. Bu sınır, 960 Wh nominal enerjinin varlığından bağımsızdır. 283,68 W üzeri talep, bu modelde 6 A sınırını aşar. Gerçek batarya hücre kimyası veya güvenli deşarj akımı hakkında çıkarım yapılmaz.
+\end{workedexamplebox}
+
+Güneş, yakıt hücresi veya ikinci batarya eklenirse port enerji akışları ayrı tanımlanır. Güneş üretimi hava ve yönlenmeye bağlıdır; varsayımsal günlük ortalama güç anlık dönüş rezervinin garantisi değildir. Motor rejenerasyonu Bölüm 24'ün kabul modeliyle ele alınır; bu bölümün örnek görevlerinde bataryaya şarj yoktur. Dönüş rezervi yalnız SOC eşiği değil, kalan rota, karşı akıntı, düşük gerilim, sensör/iletişim tüketimi ve emniyet marjıyla tahmin edilir. Gidiş için tüketilen enerji dönüş enerjisine eşit olmayabilir.
+
+\section{Deniz görevinde enerji optimumu}
+Yardımcı yük $P_a$, elektrikten mile verim $\eta_d$ sabit ve yukarıdaki pervane denge modeli için toplam terminal güç $P(U)=P_a+aU^3$; $a=4\pi k_Q(D_2/(2k_T))^{3/2}/\eta_d$. Tek yön mesafe $\ell$, doğrultuyla aynı sabit akıntı büyüklüğü $c\ge0$, iki bacakta aynı suya göre hız $U>c$:
+\[
+t_{\rm round}=\frac{\ell}{U+c}+\frac{\ell}{U-c}
+=\frac{2\ell U}{U^2-c^2},\quad
+E_t=(P_a+aU^3)t_{\rm round}.
+\]
+Bu simetrik gidiş-dönüş, dönüş manevrası ve beklemeyi ihmal eder. $c=0$ için $E_t/(2\ell)=P_a/U+aU^2$, türevden $U^*=(P_a/(2a))^{1/3}$. $c>0$ için iç optimum koşulu
+\[
+2aU^3(U^2-2c^2)=P_a(U^2+c^2).
+\]
+Pozitif yardımcı güç için iç optimum $U>\sqrt2c$ gerektirir. Anlık akım sınırı optimumun üzerinde değil altında kalıyorsa görev uygunluğu ayrıca araştırılır. Batarya iç kaybı terminal enerji optimumunu küçük miktarda kaydırabilir; bu bölüm kimyasal enerjiye göre sonlu tarama yapar. Bacaklara farklı hız atama, akıntı değişimi ve zaman kısıtı daha genel bir optimizasyon problemidir.
+
+\section{Sayısal görev laboratuvarı}
+\texttt{simulations/python/ch31-mission.py} standart Python ile beş çevre koşulunda 0,30--2,00 m/s arasında 0,01 m/s ızgarası tarar. Deniz akıntısı 0/0,4/0,8 m/s; kara eğim açısı 0/0,04 rad (her bacakta işaret ters). Her bacak 1000 m. Kara kütlesi 40 kg, $C_{\rm rr}=0,025$, aerodinamik katsayı 0,6 N s$^2$/m$^2$; deniz katsayıları önceki bölümdeki sentetik değerler. Her iki platform 25 W yardımcı yük, yüzde 80 sabit tahrik verimi, 48 V sabit açık devre, 0,12 ohm iç direnç, 20 Ah, yüzde 20 rezerv, 6 A deşarj sınırı kullanır. Deniz akıntısından küçük veya eşit su hızı taramadan çıkarılır. Güç ve enerji sınırlarını sağlayan adaylar arasında minimum kimyasal enerji seçilir. Kara inişinde negatif çekiş enerjisi mekanik frende harcanır; batarya şarjı yoktur. Hızlanma, dönüş, bekleme, dalga ve dinamik motor/ESC geçicileri dahil değildir.
+
+\begin{table}[H]
+\centering
+\caption{Sonlu ızgarada örnek görev enerji minimumları. Süre dakika, kimyasal enerji Wh.}
+\small
+\begin{tabularx}{\linewidth}{Xrrrr}
+\toprule
+Koşul & Hız (m/s)& Süre (dk)& Enerji (Wh)& Tepe A\\
+\midrule
+Deniz, $c=0$ &0,73&45,662&28,748&0,787\\
+Deniz, $c=0,4$ &0,91&45,402&37,632&1,036\\
+Deniz, $c=0,8$ &1,30&41,270&66,871&2,025\\
+Kara, düz &2,00&16,667&15,468&1,160\\
+Kara, $\gamma=0,04$ &2,00&16,667&16,700&1,983\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Hız, denizde suya göre, karada yer göreli büyüklüktür. Kara sonuçları tarama üst sınırındadır; gerçek optimum iddiası değildir. Deniz için $a=32,64839$ W/(m/s)$^3$, akıntısız analitik terminal optimum 0,72613 m/s; kimyasal enerji minimumu örnek ızgarada 0,73 m/s. Akıntılı durumda en düşük enerji seçimi daha yüksek hız gerektirir. 0,8 m/s koşulunda minimum kimyasal enerji akıntısız koşula göre yaklaşık 2,326 kat büyür. Bu değerler aynı rota ve örnek model için geçerlidir; daha yüksek hız genel olarak daha güvenli veya daha verimli değildir.
+
+\begin{table}[H]
+\centering
+\caption{Sabit 1,5 m/s adayında gidiş-dönüş görev bütçesi.}
+\small
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule
+Koşul & Süre (dk)& Kimyasal Wh& Tepe A\\
+\midrule
+Deniz, $c=0$ &22,222&50,427&2,837\\
+Deniz, $c=0,4$ &23,923&54,288&2,837\\
+Deniz, $c=0,8$ &31,056&70,473&2,837\\
+Kara, düz &22,222&17,050&0,959\\
+Kara, $\gamma=0,04$ &22,222&18,641&1,576\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Denizde aynı suya göre hızda kararlı güç aynıdır; akıntı yalnız bacak sürelerini bu modelde değiştirir. Aynı dünya hızı şartı konulsaydı suya göre hız ve güç değişirdi. Minimum enerji adayında 0,8 m/s akıntı ile dönüş bacağı 0,5 m/s yer hızıyla 2000 s sürer. Sabit 1,5 m/s seçimi daha hızlı dönüş sağlarken yaklaşık 3,602 Wh daha fazla kimyasal enerji tüketir. Bu, zaman ve enerji hedeflerinin ayrı olması gerektiğini gösterir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch31-energy}
+\caption{Yerel hesap sonuçlarından akıntıya bağlı minimum enerji ve sabit 1,5 m/s adayının karşılaştırılması.}
+\end{figure}
+
+Toplam 793 geçerli kinematik aday CSV satırı; güç/enerji sınırlarından geçen aday sayıları deniz için sırasıyla 170/159/118, kara için 171/171. Deniz taramasında 2 m/s güç sınırını aşar. Batarya her bacakta $V_t I=P_t$ ve $E_{\rm chem}-E_t-E_{\rm loss}=0$ sayısal toleransla kontrol edilir. İtki tahsisi için $F_x=-80$ ile 80 N arasında 4 N adım, $M_z=-30$ ile 30 N m arasında 2 N m adım: 1271 kombinasyon. Bütün kanal büyüklükleri 30 N sınırını ve gerçekleşen kuvvet/momentin ortak ölçekle tutarlılığını sağlar. Bu testler cebirsel enerji ve tahsis denetimleridir; dinamik rota takibi, deniz durumu veya akım denetimi simülasyonu değildir.
+
+\section{Enerji yönetimi ve operasyonel kabul}
+Görev yöneticisi rota bacaklarını, tahmini çevre ve yükü kullanarak kalan enerji ve süreyi hesaplar. Tahrik katmanı anlık gerilim, akım, termal kapasite ve kullanılabilir kuvvet/moment bilgisini üst katmana verir. Sadece nominal tork komutu değil, gerçekleşen ve sınırlandırılan komutlar zaman damgasıyla yayımlanır. Örnek bir gözetim kuralında devam kararı $E_{\rm remaining}\ge E_{\rm return,conservative}+E_{\rm reserve}$ ve anlık dönüş kuvveti kapasitesiyle birlikte aranır. Tahmin belirsizliği büyükse yeni görev bacağı başlatmak yerine güvenli alternatif değerlendirilir. Akıntı vektörü, seyir alanı, kıyıya erişim ve sürüklenme riski belirli araç ve ortamla ilgilidir; otomatik olarak her arızada motoru kesmek güvenli davranış değildir.
+
+\begin{table}[H]
+\centering
+\caption{Mobil sistem için örnek kabul matrisi.}
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Alan & Gerekli kanıt & Durum\\
+\midrule
+Enerji modeli & Batarya port muhasebesi, görev taraması & Sentetik hesap geçti\\
+Tahsis & Kanal sınırı, işaret ve komut ölçeği & Cebirsel test geçti\\
+Kara mekanik & Tutunma, eğim, fren, yük merkezi & Fiziksel deney bekliyor\\
+Deniz mekanik & İtki-hız-akım haritası, su sızdırmazlığı & Fiziksel deney bekliyor\\
+Kontrol & Akım/hız ve kısıtlı rota takibi, HIL & Bekliyor\\
+Enerji kaynağı & BMS, düşük SOC, sıcaklık, gerçek rezerv & Bekliyor\\
+Arıza & Tek aktüatör kaybı, sensör ve iletişim kaybı & Bekliyor\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Pervane laboratuvarında itki ve mil momenti, elektrik portu gerilim/akımı ve suya göre hız eşzamanlı ölçülür. Gövde direnç eğrisi bağımsız deneyden tanılanır. Karada farklı zemin ve eğimlerde çekiş/enerji kayıtları alınır. Ölçüm belirsizliği, rüzgar/akıntı tahmini ve sıcaklık kayıtları Bölüm 29'un kabul ilkeleriyle eşlenir. Fiziksel pervane ve hareket testleri uygun korumalı deney düzeneği ve uzman gözetimi gerektirir.
+
+\begin{wrongmodelbox}{Nominal batarya kapasitesini sabit güçle bölmek görev garantisi değildir}
+Güç tüketimi hız, ortam, itki dağılımı ve yardımcı yüklerle değişir. Akıntılı dönüş süresi uzayabilir veya ilerleme tamamen imkansızlaşabilir. Anlık akım ve gerilim sınırı, enerji rezervinden bağımsızdır. Doğru görev hesabı her bacağın fiziksel güç portunu ve süresini birlikte değerlendirmelidir.
+\end{wrongmodelbox}
+
+\section{Alıştırmalar ve proje genişletmesi}
+\begin{enumerate}
+\item 0,1 m tekerlek, 1 m/s düz hız: tekerlek açısal hızı? \emph{Cevap:} 10 rad/s.
+\item 20 ve 10 N sağ/sol itki, 0,6 m aralık: toplam kuvvet ve yaw momenti? \emph{Cevap:} 30 N, +3 N m.
+\item 0,8 m/s akıntıya karşı 1,3 m/s su hızıyla 1000 m dönüş süresi? \emph{Cevap:} 2000 s.
+\item 25 W yardımcı yük, 40 dakika çalışma: yardımcı enerji? \emph{Cevap:} 16,667 Wh.
+\item 48 V açık devre, 0,12 ohm, 5 A: terminal gerilimi ve iç kayıp? \emph{Cevap:} 47,4 V, 3 W.
+\item 20 Ah ve 48 V sabit gerilim, yüzde 30 rezerv: ideal kullanılabilir enerji? \emph{Cevap:} 672 Wh.
+\end{enumerate}
+Betiğe farklı gidiş/dönüş hızları ve toplam süre kısıtı ekleyin. Sabit SOC yerine $V_{\rm oc}(z,T)$, $R_b(z,T)$ ve akım/gerilim limitlerini kullanın; dönüş rezervini değişen akıntı altında tarayın. Pervane açık su katsayı haritası, asimetrik ters itki ve gerçek motor zarfı ekleyin. Dinamik üç serbestlik dereceli deniz modeli ve tekerlek tutunmalı kara modeliyle kısıtlı kontrolü sınayın. Kayıtların gerçek ölçüm mü, hesap mı, MIL/SIL/HIL mi olduğunu ayrı etiketleyin. Sonraki bölüm tüm bu mühendislik kararlarının izlenebilir tasarım dosyasına dönüşmesini ele alır.
+\chapterbibliography
