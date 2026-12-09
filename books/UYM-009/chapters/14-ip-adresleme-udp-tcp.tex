@@ -1,0 +1,242 @@
+\chapter{IP, adresleme, UDP ve TCP}
+\label{ch:uym009-ip-transport}
+\begin{chaptergoalbox}
+Okuyucu IPv4/IPv6 adresleme ve yönlendirme sözleşmesini kurabilecek, MTU ve parçalama bütçesini hesaplayabilecek, UDP pseudo-header ve checksum algoritmasını türetebilecek, TCP sıra numarası, akış kontrolü, congestion control ve yeniden gönderim zamanlamasını yorumlayabilecek, soket tabanlı bir kontrol sisteminin gecikme, veri tazeliği, oturum ve güvenlik politikalarını tasarlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Katmanlar ve uçtan uca sözleşme}
+Ethernet MAC, yerel bağlantı üzerinde bir çerçeveyi iletir. IP, farklı ağlar arasında datagram yönlendirilmesine olanak tanır. UDP ve TCP, IP üzerindeki uygulama uçları arasında ayrı taşıma sözleşmeleri sunar. Bir Ethernet çerçevesi bir IP paketi taşırken, IP paketi UDP datagramı veya TCP segmenti taşıyabilir. IP kullanılmadan çalışan EtherCAT gibi protokoller de vardır. Her katmanın uzunluğu, adresi, bütünlük denetimi ve hata davranışı farklıdır. TCP veya UDP'nin kullanılması fiziksel katmanın otomatik olarak güvenli, deterministik veya yedekli olduğu anlamına gelmez.
+
+Bir taşıma akışı kaynak/hedef IP, kaynak/hedef port ve taşıma protokolü ile ilişkilendirilebilir. TCP bağlantısının yaşam döngüsü buna ek olarak bağlantı durumunu içerir. Uygulamanın oturum kimliği, cihaz seri numarası ve kullanıcı yetkilendirmesi bu alanlardan bağımsız sözleşmelerdir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.85cm,y=.75cm]
+\foreach \y/\a/\b/\t in {3/4/10/{Uygulama kaydı},2/3/10/{UDP veya TCP + kayıt},1/2/10/{IP + taşıma},0/1/11/{Ethernet + IP + FCS}}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\a,\y) rectangle (\b,{\y+.7});
+\node[font=\small] at ({(\a+\b)/2},{\y+.35}) {\t};}
+\end{tikzpicture}
+\caption{Kapsülleme katmanları. Başlıkların çizim uzunlukları ölçekli değildir.}
+\end{figure}
+
+\section{IPv4 adresi, CIDR ve alt ağ hesabı}
+IPv4 adresi 32 bitlik işaretsiz sözcük olarak ele alınabilir. CIDR önek uzunluğu $p$, en anlamlı $p$ bitin ağ öneki olduğunu belirtir \cite{rfc4632}. 32 bit maske ve ağ adresi
+\[
+M_p=2^{32}-2^{32-p},\quad N=A\mathbin{\&}M_p
+\]
+biçiminde bulunur; $p=0$ için maske sıfırdır. Bloktaki adres sayısı $2^{32-p}$, son adres $N+2^{32-p}-1$ olur. Geleneksel yayın destekli alt ağlarda /30 ve daha geniş bloklarda ağ ve broadcast adresleri sıradan host adresi olarak kullanılmaz. /31 noktadan noktaya bağlantılar ve /32 tek host önekleri farklı semantiğe sahiptir \cite{rfc3021}.
+\begin{workedexamplebox}{192.168.10.77/26}
+Maske 255.255.255.192, blok adım boyu 64, ağ adresi 192.168.10.64 ve directed broadcast 192.168.10.127 olur. Geleneksel host aralığı .65--.126, 62 kullanılabilir adrestir. 192.168.10.130 aynı önekte değildir. 192.168.10.65'in gateway olması bir adres hesabı sonucu değil, ağ tasarım kararıdır.
+\end{workedexamplebox}
+Özel IPv4 adres blokları 10/8, 172.16/12 ve 192.168/16'dır \cite{rfc1918}. Özel adres kullanımı kendiliğinden ağ izolasyonu veya güvenlik sağlamaz. İki fabrikada aynı özel önek kullanılması VPN veya gateway bağlanınca çakışma yaratabilir. Adres planı cihaz rolü, VLAN, yönlendirme, bakım erişimi, DHCP rezervasyonları ve ağ dokümantasyonu ile ilişkilendirilir. Tek IP adresinin iki cihaza atanması aralıklı haberleşme hatasına neden olabilir.
+
+\section{IPv6 adresleme ve komşuluk}
+IPv6 adresleri 128 bit genişliğinde, hextet gruplarıyla gösterilir. 2001:db8::/32 dokümantasyon örnekleri için ayrılmıştır. Sıfır dizisi sıkıştırması bir adreste yalnız bir kez kullanılabilir. Unicast bir arayüze, multicast bir gruba, anycast ise uygun yönlendirmeyle bir grup içindeki arayüzlerden birine iletim anlamına gelir. IPv6'da broadcast yoktur. Link-local adresler ve scope bilgisi, özellikle birden fazla ağ arayüzü bulunan cihazlarda önemlidir. SLAAC veya DHCPv6 kullanılması adres ve yönlendirme politikası ihtiyacını kaldırmaz.
+IPv6'nın sabit temel başlığı 40 bayttır. Uzantı başlıkları ve üst taşıma protokolü Next Header zinciriyle tanımlanabilir. Hop Limit her yönlendiricide azalır; IPv6 temel başlığında IPv4 türü header checksum yoktur \cite{rfc8200}. Uzantı başlıkları mevcutken UDP/TCP başlığını sabit 40 bayt ofsetten okumak hatalıdır. Ayrıştırıcı uzunluk, zincir sınırı ve desteklenmeyen başlık politikasını doğrulamalıdır.
+
+\section{ARP, Neighbor Discovery ve yönlendirme}
+IPv4 Ethernet üzerinde bir sonraki atlamanın MAC adresini bulmak için ARP kullanır \cite{rfc826}. Aynı alt ağdaki hedef için doğrudan hedefin MAC'i, başka ağdaki hedef için next-hop yönlendiricinin MAC'i aranır. IPv6 Neighbor Discovery, ICMPv6 mesajları üzerinden adres çözümleme, komşu erişilebilirliği ve yönlendirici keşfi gibi işlevleri kapsar \cite{rfc4861}. ND, ARP'nin yalnız daha uzun adresli kopyası değildir.
+
+Yönlendirme tablosu hedef IP'yi eşleşen öneklerle karşılaştırır. Genellikle en uzun önek eşleşmesi seçilir. Aynı uzunluktaki birden fazla yol arasında metrik ve işletim sistemi politikaları devreye girebilir. Varsayılan önek /0 diğer daha özgül yollar yoksa adaydır. Örnek hedef 192.168.20.45 için 192.168.0.0/16, 192.168.20.0/24 ve 0.0.0.0/0 arasında /24 kazanır. Yönlendirici MAC başlığını her Ethernet atlamasında değiştirir; NAT veya tünel olmadığı varsayımında IP kaynak/hedefi aynı kalır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=10mm,b/.style={draw=UYMBlue,rounded corners,align=center,font=\small,minimum height=12mm}]
+\node[b] (a) {A\\192.168.10.77};
+\node[b,right=of a] (r) {Router\\iki arayüz};
+\node[b,right=of r] (b) {B\\192.168.20.45};
+\draw[<->,UYMBlue,thick] (a)--node[above,font=\scriptsize]{MAC A/R1}(r);
+\draw[<->,UYMGreen,thick] (r)--node[above,font=\scriptsize]{MAC R2/B}(b);
+\node[below=6mm of r,font=\small] {IP A/B korunur (NAT yok)};
+\end{tikzpicture}
+\caption{Yerel MAC adresleri ile uçtan uca IP adreslerinin farklı kapsamı.}
+\end{figure}
+Soğuk komşu önbelleği ilk kontrol paketinde ek gecikme yaratabilir. Komşu çözümleme, link kurulumu, DHCP ve yönlendirme hazır olmadan uygulama veri akışının hazır olduğu kabul edilmemelidir. ARP ve ND kendi başlarına kriptografik cihaz kimliği doğrulamaz.
+
+\section{IPv4 başlığı, TTL ve bütünlük}
+IPv4 minimum 20 bayt başlık içerir; IHL alanı 32 bit sözcük cinsinden başlık uzunluğunu belirtir. Total Length başlık ve yükün toplamıdır. Identification, flags ve Fragment Offset parçalama; TTL atlama sınırı; Protocol üst protokol (UDP=17, TCP=6) için kullanılır \cite{rfc791}. Başlık checksum yalnız IPv4 başlığını kapsar. Yönlendirici TTL'yi değiştirdiğinde checksum da güncellenir. IP best-effort aktarım sağlar: kayıp, tekrar ve sıra değişimi mümkündür. TTL zaman ölçeri gibi yorumlanmaz; güncel normal IP yönlendirmesinde atlama sayısına ilişkin sınır işlevi görür.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.31cm,y=.7cm]
+\foreach \x/\w/\y/\t in {0/4/4/V,4/4/4/IHL,8/8/4/DS,16/16/4/Total length,0/16/3/Identification,16/3/3/F,19/13/3/Fragment offset,0/8/2/TTL,8/8/2/Protocol,16/16/2/Header checksum,0/32/1/Source address,0/32/0/Destination address}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\x,\y) rectangle ({\x+\w},{\y+.9});
+\node[font=\scriptsize] at ({\x+\w/2},{\y+.45}) {\t};}
+\end{tikzpicture}
+\caption{Seçenek içermeyen 20 bayt IPv4 başlık yerleşimi. DS alanı DSCP ve ECN içerir.}
+\end{figure}
+Başlık doğrulaması sürüm, IHL, total length, checksum, fragment alanı ve gerçek alınan tampon boyunu birlikte denetlemelidir. Ağdan gelen uzunluk değerine doğrudan güvenerek bellek ayırmak veya indis hesaplamak hatalıdır.
+
+\section{MTU, parçalama ve kapsülleme bütçesi}
+Standart etiketsiz Ethernet üzerinde IP için yaygın MTU 1500 bayttır. MTU Ethernet FCS, preamble veya IFG'yi içermez. IPv4 seçeneksiz başlık ve UDP için en büyük parçalanmamış uygulama yükü $1500-20-8=1472$ bayt; IPv6 uzantısız UDP için $1500-40-8=1452$ bayttır. IPv6'nın 1280 bayt minimum link MTU'sunda karşılık 1232 bayt olur. Tünel başlıkları veya farklı link MTU'ları kullanılabilir yükü azaltır. 1472 bayt bütün uçtan uca yollar için garanti değildir.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Başlık varsayımı & IPv4 & IPv6\\
+\midrule
+Temel IP &20&40\\
+UDP &8&8\\
+UDP yükü, MTU 1500 &1472&1452\\
+Minimum TCP &20&20\\
+TCP yükü, MTU 1500 &1460&1440\\
+\bottomrule
+\end{tabular}
+\caption{Seçenek/uzantı içermeyen başlıklarda tek paket yük bütçesi (bayt). TCP MSS müzakeresi ve seçenekler ayrıca ele alınır.}
+\end{table}
+IPv4'te DF izin veriyorsa paket yolda parçalanabilir; parçalar hedefte birleştirilir. Sabit $H$ bayt başlık ve MTU $M$ altında son olmayan her parçanın veri boyu en çok
+\[
+F=8\left\lfloor\frac{M-H}{8}\right\rfloor
+\]
+olur. Offset 8 bayt birimindedir. 4000 bayt IP yükü, $M=1500$, $H=20$ için 1480, 1480 ve 1040 bayt parça yükleri, 0,185,370 offset değerleri oluşur. İlk iki parçada MF=1, son parçada MF=0 olur. Başlık seçenekleri ve değişen yol MTU'su bu öğretim modelinde yoktur.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.0024cm,y=.85cm]
+\draw[fill=UYMLightBlue,draw=UYMBlue] (0,2) rectangle (4000,2.8);
+\node at (2000,2.4) {4000 bayt IP yükü};
+\foreach \a/\b/\t in {0/1480/{0},1480/2960/{185},2960/4000/{370}}{
+\draw[fill=UYMGreen!18,draw=UYMGreen] (\a,0) rectangle (\b,.9);
+\node[font=\small] at ({(\a+\b)/2},.45) {Offset \t};
+\draw[->] ({(\a+\b)/2},2)--({(\a+\b)/2},.9);}
+\end{tikzpicture}
+\caption{Sabit başlıklı IPv4 örneğinde parça yükleri; her parçanın ayrı IP başlığı vardır.}
+\end{figure}
+IPv6 yönlendiricileri IP katmanında paket parçalamaz; gerekirse kaynak Fragment Header kullanır. IPv4 DF veya IPv6 yol MTU aşımında ICMP geri bildirimi, Path MTU Discovery ve uygun paket boyu seçimi önemlidir \cite{rfc8200,rfc8201,rfc8900}. PMTU bilgisi kaybolabilir veya eskiyebilir; uygulama testleri farklı yol ve tünelleri kapsamalıdır. IP parçalama güvenilirlik ve kaynak tüketimi açısından sakıncalıdır. Bağımsız parça kaybı $p$ ve $m$ parçalı datagram için tamamlanmama olasılığı $1-(1-p)^m$ olur. $p=0.01$, $m=3$ ile yüzde 2.9701. Bağımsızlık gerçek kayıplarda garanti değildir. Kontrol mesajlarını tasarım gereği PMTU altında tutmak genellikle daha kolay doğrulanabilir.
+
+\section{UDP datagramı ve port sözleşmesi}
+UDP başlığı dört 16 bit alandan oluşur: source port, destination port, length ve checksum. Length başlık dahil UDP boyudur, minimum 8 bayttır. UDP datagram sınırlarını korur fakat teslim, sıra, tekrar önleme ve deadline garantisi vermez \cite{rfc768,rfc8085}. Gönderme çağrısının başarılı olması uzak uygulamanın aldığı anlamına gelmez. Alıcı tamponu yetersizse datagram kesilebilir veya atılabilir; API'nin truncation davranışı kontrol edilmelidir.
+Bir UDP soketinin belirli uzak uçla connect edilmesi TCP el sıkışması veya güvenilir kanal oluşturmaz; çoğu API'de varsayılan hedef ve alıcı filtreleme davranışı değişir. UDP portu bir uygulamanın fiziksel güvenlik yetkisi değildir. Kimlik, kaynak yetkilendirmesi, anti-replay ve mesaj türü doğrulaması ayrı katmandır.
+
+\section{Internet checksum ve pseudo-header}
+Internet checksum, 16 bit sözcüklerin one's-complement toplamı üzerinden hesaplanır \cite{rfc1071}. Tek sayıda oktette hesap için sona sıfır eklenir; bu sıfır gerçek datagram yükü değildir. Taşan bitler alt 16 bite tekrar eklenir:
+\[
+s=\operatorname{fold}_{16}\!\left(\sum_k w_k\right),\qquad
+c=(\neg s)\mathbin{\&}65535.
+\]
+Örnek 0001h, F203h, F4F5h ve F6F7h sözcüklerinin toplamı 2DDF0h, end-around carry sonrası DDF2h, checksum 220Dh olur. Denetim alanı dahil aynı girdinin checksum sonucu sıfırdır. UDP checksum hesaplamasına IP adresleri, protokol numarası ve uzunluk içeren pseudo-header eklenir. IPv4 pseudo-header 12, IPv6 pseudo-header 40 bayttır. Bu ek başlıklar UDP datagramında fiziksel olarak tekrar gönderilmez.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,rounded corners,font=\small,align=center,minimum height=10mm}]
+\node[b] (a) {IP pseudo-header};
+\node[b,right=of a] (b) {UDP başlığı};
+\node[b,right=of b] (c) {Yük / pad};
+\node[b,below=of b,fill=UYMLightBlue] (s) {16 bit toplam\\ve tümleme};
+\draw[->] (a)--(s);\draw[->] (b)--(s);\draw[->] (c)--(s);
+\end{tikzpicture}
+\caption{UDP checksum girdileri. Pad yalnız hesap içindir, UDP başlığındaki checksum alanı hesap sırasında sıfırdır.}
+\end{figure}
+IPv4 UDP'de tel üzerindeki sıfır checksum, checksum kullanılmadığını bildirir; hesaplanan checksum sıfırsa FFFFh olarak kodlanır. IPv6 UDP'de checksum normalde zorunludur; özel tünel istisnaları genel uygulama izni değildir \cite{rfc8085,rfc8200}. Eğitim laboratuvarı her iki ailede sıfır checksum'u reddeden katı bir uygulama politikası kullanır. Bu algoritma kriptografik doğrulama değildir; aynı toplamı koruyan bazı çok bitli hataları kaçırabilir. Ethernet FCS ve UDP checksum farklı kapsamları denetler.
+
+\section{TCP bağlantısı, sıra ve kapanış}
+TCP iki yönlü güvenilir, sıralı bayt akışı sağlar \cite{rfc9293}. Uygulama kayıt sınırları taşıma tarafından korunmaz. Bir write çağrısı bir veya daha fazla segmente ayrılabilir; read çağrısı kısmi kayıt veya birden çok kayıt verebilir. Bölüm~\ref{ch:uym009-modbus} MBAP parser'ı bu sorunun bir çözüm örneğidir. Başka uygulamada uzunluk ön eki veya tanımlı sınırlayıcı ve sınırlı parser gerekir.
+TCP üç yönlü el sıkışmasında SYN, SYN+ACK, ACK ile ilk sıra numaraları ve seçenekler müzakere edilir. SYN ve FIN sıra uzayında bir konum tüketir. Örneğin A ISN=1000 ve B ISN=5000 seçerse B'nin SYN+ACK ACK alanı 1001, A'nın son ACK alanı 5001 olur. A daha sonra 100 bayt gönderirse veri sıra numarası 1001 ve sonraki kümülatif ACK 1101'dir. ACK, uzak TCP yığınının baytları aldığına ilişkin bilgidir, fiziksel komutun uygulandığına değil.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.8cm]
+\node at (0,5.5) {A};\node at (8,5.5) {B};
+\draw[gray] (0,5.1)--(0,0);\draw[gray] (8,5.1)--(8,0);
+\draw[->,UYMBlue] (0,4.9)--(8,4) node[midway,above,sloped,font=\small]{SYN seq=1000};
+\draw[->,UYMGreen] (8,3.9)--(0,3) node[midway,above,sloped,font=\small]{SYN seq=5000, ACK=1001};
+\draw[->,UYMBlue] (0,2.9)--(8,2) node[midway,above,sloped,font=\small]{ACK=5001};
+\draw[->,UYMBlue] (0,1.8)--(8,.9) node[midway,above,sloped,font=\small]{100 bayt, seq=1001};
+\draw[->,UYMGreen] (8,.8)--(0,0) node[midway,above,sloped,font=\small]{ACK=1101};
+\end{tikzpicture}
+\caption{İdeal TCP el sıkışması ve ilk veri gönderimi. Yeniden iletim ve seçenekler gösterilmemiştir.}
+\end{figure}
+TCP durumları LISTEN, SYN-SENT, SYN-RECEIVED, ESTABLISHED ve kapanış durumları içerir. FIN bir yönün düzenli kapanışını belirtir; diğer yönde veri akışı sürebilir. RST bağlantıyı keser. TIME-WAIT, önceki bağlantı segmentlerinin yeni bağlantıya karışmasını önlemeye yardım eder. Soket kapandığında uygulamanın bekleyen fiziksel komutları ve oturumu ayrıca yönetilmelidir. TCP sequence number 32 bit modüler uzaydır; sıradan tamsayı büyüklük karşılaştırması wrap sırasında yanlış sonuç verebilir.
+
+\section{Sliding window, BDP ve akış kontrolü}
+TCP alıcısının ilan ettiği pencere $rwnd$ alıcı kapasitesine, göndericinin congestion window'u $cwnd$ ağ tıkanıklık durumuna ilişkin sınırdır. Basit durumda gönderimdeki onaysız bayt miktarı $W\leq\min(rwnd,cwnd)$ ile sınırlıdır. RTT saniye ve $W$ bayt iken pencere sınırlı ideal goodput üst yaklaşımı
+\[
+G\leq\min(R,8W/RTT)
+\]
+olur. $R$ bit/s yol kapasitesi, $R\,RTT/8$ ise bandwidth-delay product'ın bayt karşılığıdır. 100 Mbit/s, 2 ms RTT için 25000 bayt gerekir. 8192 bayt pencere altında ideal üst hız 32.768 Mbit/s olur. Başlık, ACK, kayıp, uygulama ve segment masrafları gerçek goodput'u azaltır. Pencere ölçekleme seçeneği yüksek BDP bağlantılarda 16 bit ilan alanının ötesinde pencere kapasitesi sunabilir \cite{rfc7323}.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.6cm,xlabel={Pencere (kB, onluk)},ylabel={İdeal goodput (Mbit/s)},xmin=0,xmax=50,ymin=0,ymax=110,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick,domain=0:50] {min(100,4*x)};
+\addlegendentry{RTT 2 ms}
+\addplot[UYMGreen,thick,domain=0:50] {min(100,.8*x)};
+\addlegendentry{RTT 10 ms}
+\end{axis}
+\end{tikzpicture}
+\caption{100 Mbit/s ideal yolda pencere ve RTT'nin kapasite etkisi.}
+\end{figure}
+Akış kontrolü ile tıkanıklık kontrolü farklıdır. rwnd sıfır olduğunda alıcının uygulama tamponu dolu olabilir; ağ boş olsa bile gönderici bekler. cwnd küçükken alıcı tamponu büyük olsa da gönderici ağın kapasitesine ilişkin temkinli davranır. Pencere büyüklüğünü artırmak kontrol mesajlarının deadline'ını otomatik iyileştirmez; büyük tamponlar eski kayıtların birikmesine izin verebilir.
+
+\section{Tıkanıklık kontrolü ve yeniden iletim}
+Klasik TCP Reno ailesinde slow start, congestion avoidance, fast retransmit ve fast recovery kavramları bulunur \cite{rfc5681}. İdeal slow-start modelinde her RTT'de cwnd yaklaşık iki katına, congestion avoidance evresinde yaklaşık bir MSS kadar büyüyebilir. Gerçek algoritma ACK davranışı, pacing, kayıp bildirimi ve kullanılan congestion control seçimine bağlıdır; tüm güncel TCP yığınları Reno kullanmaz. UDP'nin yerleşik congestion control sağlamaması göndericinin sınırsız yük üretmesine izin verildiği anlamına gelmez. Paylaşılan ağda hız ve burst sınırı, geri bildirim veya uygun başka congestion control yaklaşımı gerekir \cite{rfc8085}.
+
+TCP RTO hesabının klasik RFC 6298 modeli, ölçülen RTT $r$, yumuşatılmış RTT $S$ ve sapma $V$ ile
+\[
+V'=(1-\beta)V+\beta|S-r|,\qquad
+S'=(1-\alpha)S+\alpha r
+\]
+\[
+RTO=S'+\max(G,4V')
+\]
+şeklindedir. $\alpha=1/8$, $\beta=1/4$, $G$ saat granülerliğidir. İlk örnekte $S=r$, $V=r/2$ alınır. RFC 6298'in başlangıç ve alt süre kuralları, belirsiz yeniden iletim örnekleri ve timeout sonrası üstel backoff ayrıca uygulanır \cite{rfc6298}. İlk RTT 2 ms, sonraki 3 ms ise $V'=1$ ms, $S'=2.125$ ms ve $G\leq4$ ms varsayımında ham hesap 6.125 ms olur. RFC'nin önerdiği 1 saniye alt yuvarlama öncesi değerdir; gerçek yığın ayarları ve daha gelişmiş kayıp algılama yöntemleri farklı olabilir. Bu hesap 1 ms servo deadline'ı için garanti edilen yeniden gönderim süresi değildir.
+TCP sıralı teslim nedeniyle kayıp bir segmentten sonraki veriler alıcıda mevcut olsa bile eksik baytlar tamamlanmadan uygulamaya teslim edilmeyebilir. Bu head-of-line beklemesi, Ethernet switch giriş FIFO'sundaki head-of-line engellemesinden farklı katmandadır. Nagle algoritması ve delayed ACK etkileşimi küçük mesajların zamanlamasını değiştirebilir. TCP_NODELAY bazı birleştirme gecikmelerini azaltabilir ama yeniden gönderim, tıkanıklık veya scheduler beklemesini ortadan kaldırmaz.
+
+\section{Veri tazeliği, sıra ve oturum doğrulaması}
+Gerçek zamanlı UDP kontrolü için sıra numarası tek başına yeterli değildir. 32 bit uygulama sıra numarası $a$ ve son kabul edilen $b$ için modüler fark
+\[
+d=(a-b)\bmod 2^{32}
+\]
+olsun. $0<d<2^{31}$ ise yeni kayıt olarak yorumlanabilir; $d=0$ tekrar, $d=2^{31}$ belirsizdir. Bu yarım uzay kuralı, aynı oturumda sıra uzaklığının yarım uzaydan küçük olması varsayımına dayanır. Yeniden başlatılan göndericinin sıfırdan başlayan sırası eski oturumla kıyaslanmaz; doğrulanmış yeni session/epoch gerekir. Uzak sıra numarası wrap ile yeniden başlatmayı tek başına ayıramaz.
+
+Ortak zaman referansında üretim zamanı $t_s$, alıcının karar zamanı $t_r$, toplam saat belirsizliği $\varepsilon$ ve izinli yaş $A$ ise muhafazakâr kabul koşulu
+\[
+-\varepsilon\le t_r-t_s,\qquad t_r-t_s+\varepsilon\le A
+\]
+olarak seçilebilir. Bu bir uygulama politikasıdır, UDP standardı değildir. Yerel monoton saatler doğrudan karşılaştırılamaz; saat eşleme ve hata sınırı Bölüm 20'de ele alınır. İmzalanmış veya kimliği doğrulanmış mesaj bile eskimiş olabilir. Son alınan paket değil, son kabul edilen geçerli üretim zamanı watchdog ve veri yaşı için kullanılır.
+
+\begin{workedexamplebox}{Kayıp sonrası kontrol kayıtları}
+1 ms periyotta K0, K1, K2, K3 kayıtları üretilsin. K1'in taşıma paketi kaybolsun ve yeniden iletim ancak 8 ms sonra tamamlanabilsin. Tek TCP akışında K2 ve K3 zamanında ağa ulaşsa bile eksik K1 baytları tamamlanana kadar uygulama teslimi gecikebilir. Ayrı UDP datagramlarında K2 zamanında ulaştığında kabul edilebilir, K1 daha sonra gelirse sıra/tazelik denetimiyle reddedilir. Bu örnek taşıma davranışını karşılaştırır; UDP'nin K2'yi garanti ettiğini veya TCP'nin her uygulamada 8 ms beklediğini söylemez.
+\end{workedexamplebox}
+
+\section{Dört eksenli hücre: Ethernet ve IP ek yükü}
+Dört eksen her 1 ms'de 32 bayt telemetri, kontrolcü her eksene 32 bayt komut göndersin. IPv4/UDP, seçenek yok varsayımıyla IP boyu 60 bayt, Ethernet MAC boyu 78 bayt, preamble ve IFG dahil işgal 98 bayt olur. 100 Mbit/s'de çerçeve başına 7.84 mikro saniye, kontrolcü portunda dört çerçeve için her yönde 31.36 mikro saniye hesaplanır. IPv6/UDP için IP boyu 80 bayt, işgal 118 bayt, 9.44 mikro saniye, dört çerçeve 37.76 mikro saniye olur. Özgün uygulama zaman damgası, sıra, kimlik ve doğrulama etiketi 32 bayta dahil değilse ayrıca eklenir. Bunlar yalnız port işgal hesaplarıdır.
+100 Mbit/s portta önceki bölümde hesaplanan 123.04 mikro saniyelik maksimum normal çerçeve engellemesi, UDP/IP başlığının küçük olmasından bağımsızdır. Trafik şekillendirme, doğru topoloji ve kuyruk üst sınırı, uç sistem zamanı ve fiziksel uygulama süresi birlikte gerekir. Ağlı kontrol tasarımında taşımayı seçme ölçütü sadece kayıp yüzdesi değil, deadline ihlali ve stale command etkisidir.
+
+\section{Soket programlama ve sahiplik mimarisi}
+UDP'de gönderici datagram boyunu ve hızını sınırlar, alıcı uzunluk, sürüm, oturum, sıra ve bütünlük sözleşmesini doğrular. TCP'de akış parser'ı kısmi header/body okumalarını korur; kayıt boyu önce denetlenir. Tek sokete birden fazla yazıcı uygulama kayıtlarının birbirine karışmaması için yazma sırasını koordine etmelidir. Asenkron I/O cancellation ile fiziksel ağ gönderiminin kesin olarak iptal edilmiş olduğu çıkarılamaz. Timeout sonrası yazma sonucu belirsiz olabilir.
+Rust ve C\# gibi dillerde ağ I/O, parser, domain modeli ve actuator adapter ayrılmalıdır. Network thread'i doğrudan motor komutu yazmamalı; doğrulanmış ve süre sınırı olan immutable kayıt kontrol döngüsüne aktarılmalıdır. Telemetri için bounded latest-value queue, işlem komutları için bounded transaction queue ve açık onay sözleşmesi farklıdır. Dolu kuyruğun davranışı mesaj türüne göre tanımlanır; kritik komut sessizce atılmamalıdır. Yerel kontrol ve watchdog ağ bağlantısının kaybında bağımsız çalışır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,rounded corners,minimum height=11mm,align=center,font=\small}]
+\node[b] (a) {Socket};
+\node[b,right=of a] (b) {Parser};
+\node[b,right=of b] (c) {Oturum /\\tazelik};
+\node[b,right=of c] (d) {Sınırlı\\kuyruk};
+\node[b,below=of d,fill=UYMLightBlue] (e) {Kontrol\\döngüsü};
+\node[b,left=of e] (f) {Yerel watchdog};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);\draw[->] (f)--(e);
+\end{tikzpicture}
+\caption{Haberleşme kodunun gerçek zamanlı kontrol ve yerel güvenlikten ayrılması.}
+\end{figure}
+
+\section{Güvenlik ve ölçüm sözleşmesi}
+TCP ve UDP checksum, IP ve MAC kaynak adresi erişim yetkisini ispatlamaz. TLS TCP üzerinde, DTLS datagram taşımasında veya uygun uygulama güvenlik protokolü kimlik doğrulama ve bütünlük sağlayabilir. Anahtar/sertifika yaşam döngüsü, yeniden bağlantı, anti-replay, yetki ve kaynak tüketimi sınırları tasarlanır. Kriptografik doğrulama, saat doğruluğu veya fonksiyonel güvenlik yerine geçmez. NAT veya firewall arkasında bulunmak tek başına güvenli sistem tasarımı değildir.
+Ölçümde uygulama send çağrısı, NIC TX zaman damgası, uzak NIC RX ve uygulama kabul anı farklı olaylar olarak kaydedilir. UDP kayıp ve sıra sayaçları, TCP retransmit, RTT, cwnd ve socket buffer davranışı, işletim sistemi scheduler ve NIC drop sayaçları birlikte değerlendirilir. Checksum offload nedeniyle yerel paket yakalamasında henüz tamamlanmamış checksum görülebilir. Paket yakalama aracı ve zaman damgası kapsamı raporlanmalıdır.
+Gerçek ağ deneyleri izole ve yetkili düzenekte yapılmalı; fiziksel aktüatörün güvenlik sınırları kontrol edilmelidir. Python laboratuvarı IPv4/IPv6 UDP checksum, sabit başlıklı IPv4 parçalama ve modüler sıra/tazelik modellerini test eder. Tam IP/TCP yığını, gerçek socket veya kriptografik uygulama değildir.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item IP önek, next-hop ve MAC çözümleme kapsamı açık mı?
+\item PMTU, başlık masrafı, padding ve IFG ayrı hesaplandı mı?
+\item UDP checksum ve kayıt uzunluğu, TCP akış parser'ı doğrulanıyor mu?
+\item TCP ACK ile uygulama kabulü birbirinden ayrıldı mı?
+\item Oturum, sıra, saat belirsizliği ve deadline reddi tanımlı mı?
+\item Kuyruk ve yeniden gönderim politikası eski komut birikmesini engelliyor mu?
+\item Ölçüm ve güvenlik sınırları taşıma türünden bağımsız doğrulanıyor mu?
+\end{itemize}
+\begin{enumerate}
+\item 192.168.40.173/27 için maske, ağ adresi, broadcast ve geleneksel host aralığını hesaplayın.
+\item 1280 bayt PMTU üzerinde IPv6, 16 bayt uzantı başlığı ve UDP için uygulama yükü üst sınırını bulun.
+\item 5000 bayt IPv4 yükünü MTU 1280 ve 20 bayt başlıkla parçalara ayırın; offset ve MF alanlarını hesaplayın.
+\item 0001h, F203h, F4F5h, F6F7h sözcüklerinin checksum hesabını elle doğrulayın.
+\item 1 Gbit/s ve 5 ms RTT için BDP'yi, 32 kB pencere altında ideal goodput'u hesaplayın.
+\item İlk RTT 4 ms ve ikinci RTT 6 ms için RFC 6298 ham SRTT, RTTVAR ve RTO hesabını yapın.
+\item 32 bit sıra 0xFFFFFFFE, 0xFFFFFFFF, 0, 1 dizisinde wrap ve gecikmiş kayıt reddini test edin.
+\item Dört eksenli hücrede TCP konfigürasyon kanalı ve UDP telemetri/komut kanalı tasarlayın; oturum, watchdog, işlem onayı ve tazelik sözleşmelerini ayrı belirtin.
+\end{enumerate}
+\chapterbibliography
