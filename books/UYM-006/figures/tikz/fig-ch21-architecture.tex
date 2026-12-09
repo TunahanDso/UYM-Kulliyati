@@ -1,0 +1,5 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum height=11mm}]
+\node[n](a)at(0,1){Konum/hız\\hatası};\node[n](b)at(3.4,1){Empedans\\kuvvet yasası};\node[n](c)at(7,1){Tork/kuvvet\\komutu};
+\node[n](d)at(0,-1){Ölçülen\\kuvvet hatası};\node[n](e)at(3.4,-1){Admitans\\sanal dinamik};\node[n](f)at(7,-1){Konum/hız\\referansı};
+\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);\draw[->,thick](d)--(e);\draw[->,thick](e)--(f);
+\end{tikzpicture}
