@@ -1,0 +1,20 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw,rounded corners,align=center,minimum height=9mm}]
+\node[b] (i) at (0,0){Talep};
+\node[b] (t) at (2.5,0){Duruş?};
+\node[b] (e) at (5,-1){Maruziyet?};
+\node[b] (m) at (7.5,-2){Azaltım?};
+\node[b,fill=green!10] (s0) at (10,1){S0};
+\node[b] (s1) at (10,0){S1};
+\node[b] (s2) at (10,-1){S2};
+\node[b,fill=red!10] (s3) at (10,-3){S3};
+\draw[->] (i)--(t);
+\draw[->] (t) |- node[pos=.25,above]{\(1-q\)} (s0);
+\draw[->] (t) |- node[pos=.75,above]{\(q\)} (e);
+\draw[->] (e) |- node[pos=.25,above]{\(1-e\)} (s1);
+\draw[->] (e) |- node[pos=.75,above]{\(e\)} (m);
+\draw[->] (m) |- node[pos=.25,above]{\(1-m\)} (s2);
+\draw[->] (m) |- node[pos=.75,below]{\(m\)} (s3);
+\end{tikzpicture}
+\caption{Koşullu olay ağacı; yalnızca gerekli dallarda sonraki bariyer değerlendirilir.}
+\end{figure}

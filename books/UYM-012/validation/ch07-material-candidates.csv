@@ -1,0 +1,4 @@
+id,E_GPa,rho_kg_m3,yield_MPa,alpha_micro_per_K,source
+S,210,7850,350,12,synthetic
+A,69,2700,240,23,synthetic
+T,114,4430,800,8.6,synthetic

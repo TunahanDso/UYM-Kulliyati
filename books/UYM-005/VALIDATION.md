@@ -449,3 +449,16 @@ Filtre: L=10 uH, C=10 uF, dirençli yük 10 ohm, seri R=0,05/1 ohm; 100 Hz–1 M
 | 1 | 0,15482130823068188 | -31,820354988734717 |
 
 PASS: step peak, energy, refinement, DC gain and damping; toplam 1405 CSV satırı. Analitik tepe ve inceltme farkı eşikleri 0,001 V; enerji artığı eşiği 1e-8 J. Sentetik toplu RLC ve dirençli yüklü filtre; dağıtılmış motor kablosu, gerçek PWM, ortak mod akımı, sabit güçlü yük kararlılığı, LISN, ışıma, bağışıklık veya donanım testi değildir. IEC 61800-3:2022 kapsam bilgisi resmi IEC sayfasından, TI SLVA959B ve ADI filtre açıklaması açık dokümantasyondan kontrol edildi; standardın tam metni ve limitleri incelenmedi. Tam PDF derlemesi, görsel kabul ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 28 — termal görev çevrimi ve soyut arıza gözetimi
+
+2026-12-09. ch28-protection.py yerel Python 3 ortamında çalıştırıldı; aynı kaynak çalışma dalına eklendi. İki düğüm: Ta=40 °C, Rj=0,5 K/W, Ra=2 K/W, Cj=2 J/K, Cs=20 J/K. 10 s çevrim, 2 s 30 W ve 8 s 4 W; 200 çevrim, RK4 20/10 ms, toplam 300000 entegrasyon adımı. Son çevrimde:
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Periyodik tepe yonga sıcaklığı (°C) | 71,37052181225124 |
+| Başlangıç-son düğüm sıcaklığı maksimum farkı (K) | 0 (sayısal çözünürlükte) |
+| Maksimum ısı bilançosu artığı (J) | 6,126560947450344e-8 |
+| Tepe sıcaklık adım inceltme farkı (K) | 4,8796806595419184e-9 |
+
+Kapanış ve enerji artığı eşiği 1e-7 (sırasıyla K/J), inceltme eşiği 1e-4 K. 100 sıcaklık CSV örneği. Üç durum ve yedi Boolean giriş için 384 geçiş; arıza halinde gate=false, FAULT'tan RUN'a doğrudan geçiş yok, sağlıklı + durmuş + reset + enable yok ile READY. Altı adımlık ek senaryoda trip, kalıcı enable, enable ile reset reddi, ayrı reset ve enable ile yeniden etkinleşme doğrulandı. İki CSV 484 satır. PASS. Soyut yazılım mantığı, fiziksel gate kesme, bağımsızlık, gerçek zamanlama, güvenli duruş veya sertifikasyon kanıtı değildir; yeni enable kenarı, güç çevrimi ve komut tazeliği ayrıca tasarlanmalıdır. IEC 61800-5-1:2022 ve 61800-5-2:2016+AMD1:2026 kapsam/sürüm bilgileri resmi IEC sayfasından kontrol edildi, normatif tam metin incelenmedi. Tam PDF derlemesi, donanım ve bağımsız akademik inceleme bekliyor.

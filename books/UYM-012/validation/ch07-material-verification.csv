@@ -1,0 +1,7 @@
+id,property,evidence,status
+MAT-01,alloy form and condition,supplier documentation and lot records,OPEN
+MAT-02,bracket stiffness,representative load-deflection test,OPEN
+MAT-03,fatigue,application-specific load spectrum and test,OPEN
+MAT-04,coating thickness and fit,before-after measurement,OPEN
+MAT-05,environmental compatibility,corrosion and interface review,OPEN
+MAT-06,production economics,supplier quotes and pilot yield,OPEN

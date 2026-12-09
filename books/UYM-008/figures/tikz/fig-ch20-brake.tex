@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6.5cm,xmin=0,xmax=3.2,ymin=0,ymax=5.5,xlabel={Yaklaşma hızı (m/s)},ylabel={Net ayrım (m)},grid=major]
+\addplot[draw=none,fill=UYMRed!20,domain=0:3.2,samples=100] {x^2/2}\closedcycle;
+\addplot[draw=none,fill=UYMGreen!16] coordinates {(0,0)(.4,.08)(.8,.32)(1.2,.72)(1.6,1.28)(2,2)(2.4,2.88)(2.8,3.92)(3.2,5.12)(3.2,5.5)(0,5.5)}\closedcycle;
+\addplot[UYMBlue,thick,domain=0:3.2,samples=100]{x^2/2};
+\node[UYMGreen] at (axis cs:.9,3.5) {Fren rezervi var};
+\node[UYMRed,font=\scriptsize] at (axis cs:2.6,.7) {Korunamaz};
+\addplot[only marks,mark=*,UYMGreen] coordinates {(2,2.5)};
+\node[anchor=west,font=\scriptsize] at (axis cs:2.02,2.65) {Örnek};
+\end{axis}
+\end{tikzpicture}

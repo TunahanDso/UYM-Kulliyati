@@ -1,0 +1,69 @@
+{
+  "purpose": "synthetic conditional event sequence; no safety acceptance",
+  "initiator": {
+    "id": "I16",
+    "name": "Koruyucu duruş talebi",
+    "frequency_per_year": 120
+  },
+  "fta": "ch15-fault-tree.json",
+  "hazards": [
+    "H2",
+    "H4"
+  ],
+  "conditional": {
+    "exposure_given_top": 0.12,
+    "mitigation_failure_given_top_and_exposure": 0.08
+  },
+  "environment": {
+    "weight_high": 0.02,
+    "top_given_high": 0.08,
+    "mitigation_failure_high": 0.25,
+    "mitigation_failure_normal": 0.03,
+    "exposure_constant": 0.12,
+    "normal_top_calibrated_to_fta": true
+  },
+  "barriers": [
+    {
+      "id": "P16",
+      "kind": "preventive",
+      "name": "Koruyucu duruş",
+      "actions": [
+        "A05",
+        "A06"
+      ],
+      "requirements": [
+        "SR-52",
+        "SR-53"
+      ],
+      "status": "open",
+      "evidence": null
+    },
+    {
+      "id": "M16",
+      "kind": "mitigative",
+      "name": "Bağımsız fiziksel enerji sınırlama adayı",
+      "actions": [],
+      "requirements": [],
+      "status": "open",
+      "evidence": null
+    }
+  ],
+  "end_states": [
+    {
+      "id": "S0",
+      "name": "Koruyucu duruş"
+    },
+    {
+      "id": "S1",
+      "name": "Duruş kaybı, maruziyet yok"
+    },
+    {
+      "id": "S2",
+      "name": "Maruziyet, azaltım başarılı"
+    },
+    {
+      "id": "S3",
+      "name": "Seçilmiş zarar sonucu"
+    }
+  ]
+}

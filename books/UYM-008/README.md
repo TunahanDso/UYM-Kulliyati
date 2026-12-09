@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.19.0; 19/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.20.0; 20/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -82,3 +82,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 19 — Takip kontrolü, eyleyici tahsisi ve doygunluk](chapters/19-takip-eyleyici-tahsisi.tex)
 - [Bölüm 19 laboratuvarı](simulations/python/ch19-allocation.py): `python3 books/UYM-008/simulations/python/ch19-allocation.py`
 - [Bölüm 19 doğrulama kaydı](validation/ch19.md)
+
+- [Bölüm 20 — Güvenli kümeler, ulaşılabilirlik ve güvenlik kalkanları](chapters/20-guvenli-kumeler.tex)
+- [Bölüm 20 laboratuvarı](simulations/python/ch20-safety.py): `python3 books/UYM-008/simulations/python/ch20-safety.py`
+- [Bölüm 20 doğrulama kaydı](validation/ch20.md)

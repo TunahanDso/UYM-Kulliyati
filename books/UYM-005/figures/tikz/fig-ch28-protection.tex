@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.7cm,minimum height=1.15cm}]
+\node[blk] (c) at (0,0) {Normal kontrol\\Referans ve PWM};
+\node[blk] (g) at (4,0) {Gate izin\\ve sürücü};
+\node[blk] (m) at (8,0) {Güç katı\\ve makine};
+\node[blk,draw=UYMRed] (h) at (4,2.1) {Hızlı donanım\\trip};
+\node[blk,draw=UYMRed] (e) at (8,-2.1) {Enerji kesme\\ve izolasyon};
+\draw[->] (c)--(g);\draw[->] (g)--(m);
+\draw[->,UYMRed,thick] (h)--(g);
+\draw[->,UYMRed,thick] (e)--(m);
+\node[align=center,font=\scriptsize] at (0,-2.1) {İşlevler ayrı;\\ortak hata analizi gerekli};
+\end{tikzpicture}

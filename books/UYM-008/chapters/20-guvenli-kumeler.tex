@@ -1,0 +1,197 @@
+\chapter{Güvenli kümeler, ulaşılabilirlik ve güvenlik kalkanları}
+\label{ch:008-safe-sets}
+\begin{chaptergoalbox}
+Okuyucu anlık güvenli durum, ileri değişmez küme ve yaşanabilirlik çekirdeği arasındaki farkı kurabilmeli; bozucu altında güvenlik niceliklerini doğru sıralayabilmeli; sonlu durumlu güvenlik oyununun sabit noktasını hesaplayabilmeli; Hamilton--Jacobi ulaşılabilirliğinin anlamını ve sınırlarını açıklayabilmeli; kontrol bariyer fonksiyonundan giriş eşitsizliği türetebilmeli; göreli derece, örnekler arası hareket ve çözücü başarısızlığının etkisini değerlendirebilmeli; güvenlik filtresinin izin, düzeltme ve kurtarılamazlık sonuçlarını birbirinden ayırabilmelidir.
+\end{chaptergoalbox}
+
+\section{Hareket yetkisi bir performans tercihi değildir}
+İlk üç kısımda görev, algı, planlama ve fiziksel kontrol zincirini kurduk. Dördüncü kısımda bu zincire başka bir soru yöneltiyoruz: bir komutun hedefe katkı sağlaması, onu uygulamaya izin vermek için yeterli midir? Bölüm \ref{ch:008-tracking}'de eyleyici tahsisi ve doygunluk, Bölüm \ref{ch:008-mpc}'de optimizasyonun terminal ve uygulanabilirlik şartları ele alındı. Burada güvenli davranışın matematiksel küme koşullarını oluşturacağız.
+
+Örneğin bir robotun önündeki duvara henüz çarpmamış olması, fiziksel olarak çarpışmadan durabilecek durumda olduğu anlamına gelmez. Hız, eyleyici gecikmesi ve mevcut fren kapasitesi bu ayrımı belirler. Bu nedenle güvenlik denetimi yalnız konum tabanlı bir yasak alan testinden ibaret değildir. Güvenli durum uzayı, tehlikenin önlenebilirliğini belirleyen bütün ilgili durumları içermelidir.
+
+\section{Durum uzayı ve değişmezlik}
+Sürekli dinamik sistem
+\[
+\dot x=f(x,u,w),\quad x\in\mathcal X,\ u\in\mathcal U,\ w\in\mathcal W
+\]
+olsun. $w$ modellenmiş bozucudur. Kabul edilebilir fiziksel durumlar $\mathcal S\subseteq\mathcal X$ ile gösterilsin. İleri değişmezlik (forward invariance), başlangıç $x_0\in\mathcal S$ olduğunda ilgili kapalı çevrim dinamiğinin bütün gelecek zamanlarda $\mathcal S$ içinde kalmasıdır. Bu özellik hangi kontrol politikası, bozucu kümesi ve çözüm varlığı şartları altında geçerli olduğuyla birlikte ifade edilmelidir.
+
+Kontrollü değişmezlik, her başlangıç için uygun izinli kontrol politikasının bulunmasını gerektirir. Sağlam kontrollü değişmezlikte bu politika izin verilen bütün bozuculara karşı şartı sağlamalıdır. Kontrolcünün bozucuyu seçmeden önce mi sonra mı gördüğü bilgi yapısını değiştirir. Bir adımlık sağlam seçimde $\exists u\,\forall w$ sırası, her olası bozucuya karşı aynı komutun geçerli olmasını gerektirir. $\forall w\,\exists u$ daha zayıf olup bozucu önceden biliniyormuş gibi davranabilir.
+
+Yaşanabilirlik çekirdeği (viability kernel), verilen kısıtlar ve dinamikler altında izinli küme içinde kalmayı sağlayan başlangıç durumlarının kümesidir \cite{aubin1991}. Klasik bozucusuz tanım ile sağlam oyun tabanlı çekirdek arasında bilgi ve nicelik farkı vardır. Bir kümenin tamamının güvenli olarak etiketlenmesi, tamamının kontrollü değişmez olduğunu göstermez.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch20-sets.tex}
+\caption{Anlık izinli durum kümesi ile dinamik olarak korunabilen alt kümenin ayrımı. Kümeler şematiktir.}
+\label{fig:008-safety-sets}
+\end{figure}
+
+\section{Sonlu sistemde güvenlik oyunu}
+Ayrık sonlu sistem $x^+=F(x,u,w)$, izinli durum kümesi $S$ olsun. Bir hedef küme $K$ için sağlam kontrollü öncül
+\[
+\operatorname{Pre}(K)=\{x:\exists u\in U(x),\ \forall w\in W(x,u),\ F(x,u,w)\in K\}
+\]
+olarak tanımlansın. Kontrol önce seçilir, bozucu sonra gerçekleşir. İzinli bozucu kümelerinin boş olmadığı varsayılır. Boş kontrol kümesi bulunan durumda normal bir güvenli seçim yoktur.
+
+\begin{derivationbox}{Azalan sabit nokta hesabı}
+$K_0=S$ ve $K_{j+1}=S\cap\operatorname{Pre}(K_j)$ seçelim. İlk adımda $K_1\subseteq K_0$ olur. Pre operatörü monoton olduğu için indüksiyonla $K_{j+1}\subseteq K_j$ sağlanır. Sonlu sistemde her kesin küçülme en az bir durumu çıkarır; en fazla $|S|$ kesin küçülmeden sonra sabit noktaya ulaşılır. $K_\infty=S\cap\operatorname{Pre}(K_\infty)$ olduğunda her durumdan bütün izinli bozucular altında yine $K_\infty$ içinde kalan bir eylem vardır. Ayrıca başka herhangi bir sağlam kontrollü değişmez $C\subseteq S$, indüksiyonla her $K_j$ içinde kalır. Böylece sabit nokta en büyük sağlam kontrollü değişmez alt kümedir. Sonuç sonlu tam durum bilgili ve belirtilen geçiş oyununa aittir.
+\end{derivationbox}
+
+\section{Çözümlü ayrık örnek: mesafe ve hız}
+$d\in\{0,\ldots,8\}$ m kalan mesafe, $v\in\{0,1,2,3\}$ m/s yaklaşma hızı olsun. Bir saniyelik eğitim adımında önce hız güncellensin:
+\[
+v^+=\operatorname{clip}_{[0,3]}(v+u+w),\quad d^+=d-v^+.
+\]
+$u\in\{-1,0,1\}$ ve $w\in\{0,1\}$ bir adımlık hız değişimleridir. Negatif mesafe yasaktır. Bu sıralama sürekli sabit ivmeli hareketin tam ayrıklaştırması değildir; sonlu oyun tanımıdır.
+
+En güçlü fren $u=-1$ ve en kötü bozucu $w=1$ altında hız değişmez. Dolayısıyla herhangi bir pozitif hızda en kötü bozucu tekrarlandığında sonlu mesafe tükenir. $v=0$ iken aynı fren sıfır hızı korur. Sağlam sonsuz ufuklu çekirdek yalnız $v=0$ olan dokuz durumdur. Bozucu kaldırılırsa $u=-1$ ile hız sırasıyla $v-1,v-2,\ldots,0$ olur ve gerekli ayrım $v(v-1)/2$ metredir. Nominal çekirdek 32 durum içerir: $v=0$ ve $1$ için dokuzar, $v=2$ için sekiz, $v=3$ için altı durum. Bu sonuç, aynı fiziksel görünümlü modelde bozucu ile mevcut kontrol kapasitesi arasındaki farkın güvenli kümeyi nasıl daralttığını gösterir.
+
+\section{Ulaşılabilirlik ve geriye doğru tehlike hesabı}
+İleri ulaşılabilir küme, başlangıç kümesinden izinli dinamikler altında belirli süre veya zaman aralığında ulaşılabilen durumları içerir. Geriye doğru ulaşılabilirlik, verilen hedef veya tehlike kümesine ulaşabilecek başlangıçları inceler. Bir çarpışma bölgesi $\mathcal D$ için yalnız ufuk sonundaki çarpışma ile ufuk içindeki herhangi bir anda çarpışma farklı olaylardır. Geriye doğru ulaşılabilir tüp, zaman aralığı içindeki tehlike temasını ele alır.
+
+Diferansiyel oyunlarda kontrolcünün kaçınmayı, bozucunun tehlikeyi hedeflediği bilgi yapısı belirtilmelidir. Bir işaret konvansiyonu olarak $\ell(x)\leq0$ tehlike kümesini temsil etsin. Kontrolcünün minimum tehlike fonksiyonunu büyütmeye ve bozucunun küçültmeye çalıştığı sonlu ufuklu değer problemi kavramsal olarak
+\[
+V(x,T)=\sup_{\pi}\inf_{w(\cdot)}
+\min_{0\leq t\leq T}\ell(x^{\pi,w}(t))
+\]
+ile ifade edilebilir. Burada $\pi$ izinli nedensel kontrol politikasıdır; tam strateji tanımı ve bozucunun bilgi modeli ayrıca verilmelidir. Pozitif değer, uygun varsayımlarda ufuk boyunca pozitif tehlike açıklığına karşılık gelir. Sıfır değer sınırdır; optimumun elde edilmesi ve kapanış varsayımları göz ardı edilmemelidir.
+
+Hamilton--Jacobi--Isaacs (HJI) yönteminde ilgili Hamiltonian örneğin
+\[
+\mathcal H(x,p)=\max_{u\in\mathcal U}\min_{w\in\mathcal W}p^\top f(x,u,w)
+\]
+şeklindedir. Zaman ve işaret konvansiyonu, terminal maliyet ve ufuk içi minimumun uygulanması PDE biçimini belirler. Yalnız terminal hedefi çözen bir denklem ile tehlike tüpünü çözen varyasyonel eşitsizlik karıştırılmamalıdır. İleri ve geri zaman gösterimlerinde işaretler farklı olabilir. Nondiferansiyellenebilir değer fonksiyonlarında viskozite çözümleri önemlidir \cite{mitchell2005}. Bu bölüm tam bir HJI çözücüsü sunmaz. Düzenli ızgarada her boyutta $n$ örnek varsa $d$ boyutta $n^d$ hücre oluşur; yüksek boyutta ayrıştırma, muhafazakâr yaklaşık kümeler veya çevrimdışı analiz gerekebilir. Yaklaşımın tehlike kümesini küçümsemesi güvenli kabul açısından kritik hatadır.
+
+\section{Frenleme ile sürekli güvenli küme}
+Sabit engel önündeki robot için $d$ temas sınırına kalan net mesafe (m), $v\geq0$ yaklaşma hızı (m/s) olsun:
+\[
+\dot d=-v,\qquad \dot v=u+w.
+\]
+Komut $u\in[-B,A]$ m/s$^2$, bozucu $w\in[-W,W]$ m/s$^2$ olsun. $B>W\geq0$ varsayımıyla en kötü etkin fren büyüklüğü $b=B-W>0$ olur. Duruşta yaklaşma hızının negatif olmayacak biçimde tutulabildiği, fren komutunun sıfır hızı koruyabildiği ve engelin sabit kaldığı varsayılır. Bu modelde
+\[
+h(d,v)=d-\frac{v^2}{2b}
+\]
+metre cinsinden bir güvenlik fonksiyonudur. $h\geq0$ koşulu, en kötü etkin frenle temas sınırını aşmadan durmanın mümkün olduğunu gösterir. Eşitlikte duruş tam sınırdadır; temasın yasak olduğu uygulamada $d$ tanımına doğrulanmış ek pozitif pay dahil edilmelidir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch20-brake.tex}
+\caption{$b=1$ m/s$^2$ için konum-hız güvenlik sınırı. Geometrik ayrım pozitif olsa bile frenleme bölgesi dışında kalınabilir.}
+\label{fig:008-safety-brake}
+\end{figure}
+
+Eğer $h<0$ ise bu tek eksenli modelde en güçlü fren bile belirtilen en kötü bozucu altında sınırı koruyamaz. Bu, bütün gerçek robot manevralarının imkansız olduğu anlamına gelmez; yanal kaçış, farklı eyleyici veya başka fiziksel model ayrıca incelenebilir. Ancak modelde sert güvenlik garantisi artık verilemez. Normal görev komutu ile en iyi çaba acil davranışı ayrı sonuç sınıfları olmalıdır.
+
+\section{Kontrol bariyer fonksiyonları}
+Kontrol-affine sistem
+\[
+\dot x=f(x)+g(x)u
+\]
+ve sürekli türevlenebilir $h$ için $\mathcal C=\{x:h(x)\geq0\}$ olsun. Lie türevleri $L_fh=\nabla h^\top f$, $L_gh=\nabla h^\top g$ olarak tanımlanır. Genişletilmiş sınıf-$\mathcal K$ fonksiyonu $\alpha$ ile
+\[
+L_fh(x)+L_gh(x)u+\alpha(h(x))\geq0
+\]
+koşulu bir kontrol bariyer fonksiyonu (CBF) eşitsizliğidir \cite{ames2017}. Uygun düzenlilik, çözüm varlığı, geçerli başlangıç, her noktada izinli kontrol bulunması ve eşitsizliğin sürekli sağlanması varsayımları altında ileri değişmezlik elde edilebilir.
+
+\begin{derivationbox}{Doğrusal bariyer geri beslemesinin karşılaştırma kanıtı}
+$\alpha(h)=\gamma h$, $\gamma>0$ s$^{-1}$ ve $\dot h\geq-\gamma h$ olsun. Çarpanla
+\[
+\frac{d}{dt}\left(e^{\gamma t}h(t)\right)
+=e^{\gamma t}(\dot h+\gamma h)\geq0
+\]
+elde edilir. Dolayısıyla $h(t)\geq e^{-\gamma t}h(0)$. Başlangıçta $h(0)\geq0$ ise $h$ negatif olamaz. Bu kanıtın ana koşulu eşitsizliğin yalnız kontrol hesaplama anlarında değil, ilgili tüm fiziksel zaman boyunca sağlanmasıdır. Başlangıç negatifse bu bağıntı anında güvenli kümeye dönüşü garanti etmez.
+\end{derivationbox}
+
+\section{Sağlam bariyer ve minimum müdahale QP}
+Bozuculu model $\dot x=f(x)+g(x)u+E(x)w$ için yeterli sağlam koşul
+\[
+L_fh+L_ghu+\min_{w\in\mathcal W}\nabla h^\top Ew+\alpha(h)\geq0
+\]
+olur. Minimum, izinli bozucu kümesine ve gerçek durum bilgisine bağlıdır. Durum kestiriminde yalnız ortalama kullanmak, tüm hata kümesinde bu eşitsizliğin geçerli olduğunu kanıtlamaz.
+
+Nominal kontrol $u_{\rm nom}$ için güvenlik filtresi
+\[
+\min_{u\in\mathcal U}\tfrac12(u-u_{\rm nom})^\top Q(u-u_{\rm nom})
+\]
+problemini bariyer eşitsizlikleri altında çözer. $Q\succ0$ ve kapalı dışbükey uygulanabilir küme varsa tek optimum bulunur. Kontrol Lyapunov fonksiyonu (CLF) performans ve kararlılık hedefi sağlayabilir; örneğin $\dot V\leq-cV+\delta$ ve $\delta\geq0$ gevşeklik ile hedefin güvenliğe göre esnetilmesi mümkündür. Sert CBF kısıtını gevşetmek ise güvenlik iddiasını değiştirir. Birden fazla CBF'nin her birinin tek başına uygulanabilir olması, kesişimlerinin boş olmayacağını göstermez.
+
+Fren modeli için $v>0$ ve $w=W$ en kötü durumda
+\[
+\dot h=-v-\frac vb(u+W).
+\]
+$\dot h+\gamma h\geq0$ şartından
+\[
+u\leq -B+\frac{\gamma b h}{v}
+\]
+elde edilir. Böylece skaler filtre, izinli üst sınırı $\min(A,-B+\gamma b h/v)$ olarak hesaplar; nominal komutu bu üst sınır ve $-B$ arasına kırpar. $v=0$ noktasında bölme yapılamaz, orijinal türev ve sıfır hız dinamiği değerlendirilir. $h\geq0$ iken en güçlü fren bariyer eşitsizliğini sağlar. $h<0$ ve $v>0$ iken eşitsizlik için fiziksel fren sınırından daha güçlü fren gerekir; kalkan uygulanamazlık raporlamalıdır.
+
+\begin{workedexamplebox}{İstenen hızlanmanın güvenlik kalkanıyla değiştirilmesi}
+$B=1.5$, $W=0.5$, $A=1$ m/s$^2$, $\gamma=1$ s$^{-1}$, $d=2.5$ m, $v=2$ m/s olsun. $b=1$ m/s$^2$, $h=0.5$ m ve izinli komut üst sınırı $-1.25$ m/s$^2$ olur. Nominal $0.6$ m/s$^2$ hızlanma talebi yerine filtre $-1.25$ m/s$^2$ seçer. En kötü bozucuda $\dot h=-0.5$ m/s olur ve $\dot h+\gamma h=0$ sağlanır. Bu komut sürekli güncellenen ideal CBF'nin o andaki sonucudur; bir sonraki örneğe kadar güvenli kaldığı ayrıca ispatlanmalıdır.
+\end{workedexamplebox}
+
+\section{Göreli derece ve yüksek mertebeli bariyer}
+Yalnız mesafeyi $h_0=d$ seçseydik $\dot h_0=-v$ olur ve ivme kontrolü ilk türevde görünmezdi. Bu, mesafe çıkışının ivmeye göre göreli derecesinin iki olmasından kaynaklanır. Yüksek mertebeli yaklaşımda örneğin
+\[
+\psi_1=\dot h_0+\alpha_1(h_0),\qquad
+\dot\psi_1+\alpha_2(\psi_1)\geq0
+\]
+kurulur. $\alpha_i$ uygun sınıf-$\mathcal K$ fonksiyonlarıdır. Başlangıçta $h_0\geq0$ ve $\psi_1\geq0$ dahil ara kümelerin koşulları gerekir. $\alpha_1(d)=k_1d$, $\alpha_2(\psi)=k_2\psi$ için
+\[
+u\leq k_1k_2d-(k_1+k_2)v-W
+\]
+sağlam eşitsizliği elde edilir. Ancak başlangıç $\psi_1=k_1d-v\geq0$ değilse, son eşitsizliği sağlayan kontrolün varlığı tek başına mesafe güvenliği vermez. Bu lineer seçimin oluşturduğu güvenli alt küme, tam frenleme çekirdeğiyle aynı olmak zorunda değildir. Bariyer tasarımı dinamik kapasiteyle uyumlu olmalıdır.
+
+\section{Örneklenmiş uygulama: kontrol tutma aralığı}
+Gerçek kontrolcü bir örnek boyunca sabit $u$ uygular. Sürekli CBF eşitsizliği örnekleme anında sağlansa bile örnekler arasında bozulabilir. Örneğin $\dot h+\gamma h$ fonksiyonunun bir sonraki $T$ saniyede azalma hızı doğrulanmış $L$ üst sınırına sahipse başlangıçta en az $LT$ pozitif marj istemek yeterli olabilir. Bu tür sınırın model ve durum kümesi boyunca doğrulanması gerekir.
+
+Tek eksenli fren modeli için daha doğrudan bir çözüm vardır. $T>0$ tutma süresi, $a=u+W$ en kötü ivme olsun. Hız sıfıra ulaşana kadar veya $T$ sonuna kadar geçen süre $t_s$ ile
+\[
+v_T=\max(0,v+aT),\qquad
+D_T=vt_s+\tfrac12at_s^2,\qquad
+t_s=\begin{cases}\min(T,v/(-a)),&a<0,\\T,&a\geq0.\end{cases}
+\]
+Sıfır hızda duruşu koruyan model varsayılır. Tutma sonunda güvenli fren rezervi için
+\[
+d\geq D_T+\frac{v_T^2}{2b}
+\]
+gereklidir. $v\geq0$ olduğundan tutma boyunca kat edilen yol monoton artar. Ayrıca en güçlü komut $u=-B$ en kötü ivme $-b$ altında her $h\geq0$ durumda bu şartı sağlar. $D_T+v_T^2/(2b)$ komuta göre monoton artandır. Bu nedenle en yüksek izinli komut ikili aramayla bulunabilir; nominal komut ondan küçükse değiştirilmez. Bu denetim yalnız tanımlanan model, geçerli başlangıç ve sonraki adımda fren yetkisi korunursa güvenlidir. Bozucunun zamanla değişmesi durumunda sabit üst bozucu $W$ karşılaştırma modeliyle en kötü yaklaşmayı sınırlar.
+
+Önceki örnekte $T=1$ s için anlık bariyer komutu $u=-1.25$ seçilirse $a=-0.75$, $v_T=1.25$, $D_T=1.625$ m ve son fren rezervi $0.78125$ m olur; toplam 2.40625 m mevcut 2.5 m içindedir. Bu örnekte sonlu tutma şartı daha az muhafazakâr olabilir. Fakat iki koşul genel olarak birbirinin yerine geçmez. Örneğin $v=1$, $d=1.5$, $B=1.5$, $W=0.5$, $A=1$, $\gamma=3$ ve $T=1$ için anlık CBF $u=1$ komutuna izin verir. Tutma boyunca en kötü ivme 1.5, yol 1.75 m ve son fren rezervi 3.125 m'dir. Toplam 4.875 m gerekir; robot ilk kontrol aralığında temas sınırını aşar. Anlık eşitsizlik bu örneklenmiş yürütme için yeterli değildir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch20-hold.tex}
+\caption{Anlık CBF eşitsizliğini sağlayan fakat uzun tutma aralığında tehlike oluşturan komut. Grafik, 1 saniyelik karşı örneğin sabit en kötü ivme modelidir.}
+\label{fig:008-safety-hold}
+\end{figure}
+
+\section{Kalkanın çıktı sözleşmesi ve sınırları}
+Güvenlik kalkanı (safety shield), nominal kararın fiziksel olarak izinli olup olmadığını bağımsız değerlendiren ve gerekirse izinli komutla değiştiren bir katmandır. Çıktı en azından PASS, MODIFIED, NO\_SAFE\_CONTROL ve UNKNOWN sınıflarını ayırmalıdır. UNKNOWN, doğrulanmış durum, model veya güncel bozucu sınırı bulunmadığında kullanılır. NO\_SAFE\_CONTROL ise tanımlı model ve izin kümesinde sert koşulun karşılanamadığını belirtir. İkisi de normal görev yetkisini otomatik olarak sürdürmemelidir.
+
+Kalkan, model dışında kalan arıza, yanlış sensör veya gecikmiş komut için kendiliğinden koruma sağlamaz. Tahsis katmanının üretebildiği gerçek kuvvetler Bölüm \ref{ch:008-tracking}'deki sınırlarla uyumlu olmalıdır. Kalkanın fren kapasitesi varsayımı arıza sonrası geçersizse güvenli küme yeniden hesaplanmalı ya da önceden doğrulanmış daha dar küme kullanılmalıdır. Önceki çevrimden kalan sertifika yeni yetki döneminde taşınmamalıdır.
+
+\section{Laboratuvar: sonlu oyun ve sürekli tutma denetimi}
+\texttt{simulations/python/ch20-safety.py} ayrık mesafe-hız oyununun en büyük sağlam kontrollü değişmez kümesini iteratif hesaplar. Bozuculu ve bozucusuz sonuçları analitik referanslarla karşılaştırır; her sabit nokta durumunda en az bir sağlam kontrol bulunduğunu denetler.
+
+Sürekli model için $v\in\{0,0.5,1,2,3\}$ m/s, $B\in\{1,2\}$, $W\in\{0,0.5\}$ m/s$^2$, $T\in\{0.1,0.5,1\}$ s, $h\in\{0,0.1,0.5,2\}$ m ve nominal komut $-2,0,1$ m/s$^2$ kullanılır. Toplam 720 örnekte ikili arama filtresi, bağımsız analitik tutma rezervi çözümüyle karşılaştırılır. Analitik çözümde tam duruş, hareketin devam ettiği bölge ve fiziksel üst sınır ayrı ele alınır. Ayrıca anlık bariyerin uzun tutma aralığındaki karşı örneği ve başlangıçta fren çekirdeğinin dışında olma durumu test edilir. Sonlu eğitim deneyi saha güvenliği veya sertifika değildir.
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Anlık güvenli durum ile gelecekte korunabilir durumu ayır.
+\item Kontrol ve bozucu niceliklerinin sırasını ve bilgi yapısını açık belirt.
+\item Güvenli kümenin fiziksel eyleyici kapasitesine ve gecikmeye bağımlılığını kaydet.
+\item CBF için başlangıç, düzenlilik ve sürekli zaman şartlarını doğrula.
+\item Örnekler arası hareketi ve sonraki güvenli eylemin varlığını denetle.
+\item Bilinmeyen durum ile ispatlanmış uygulanamazlığı ayır; sert kısıtı sessizce gevşetme.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item İki kontrol ve iki bozucu sonucu içeren bir geçiş tablosuyla $\forall w\exists u$ ile $\exists u\forall w$ farkına karşı örnek kurunuz.
+\item Ayrık oyunda fren komutunu $u=-2$ seçeneğiyle genişletip sağlam çekirdeği hesaplayınız.
+\item $v=2.4$ m/s, $B=2$, $W=0.4$ m/s$^2$ için en kötü fren mesafesini bulunuz.
+\item Yüksek mertebeli bariyer örneğinde $k_1=1$, $k_2=2$ s$^{-1}$ için ilk ve ikinci bariyer koşullarını çiziniz.
+\item Tutma aralığı örneğinde $T$ yarıya düşerse anlık CBF komutunun uygulanabilirliğini yeniden hesaplayınız.
+\item Bir suüstü robotunda sıfır itkinin akıntı nedeniyle güvenli duruş olmadığını varsayınız. Yeni durum uzayı, bozucu kümesi, güvenli davranış ve bağımsız yetki iptali şartlarını tasarlayınız.
+\end{enumerate}

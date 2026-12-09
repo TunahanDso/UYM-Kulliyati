@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw,rounded corners,align=center,minimum width=28mm,minimum height=11mm}]
+\node[b] (a) at (0,0){Performans\\sözleşmesi};
+\node[b] (b) at (4,0){Tasarım ve\\test};
+\node[b] (c) at (8,0){İşletim\\izleme};
+\node[b,fill=orange!10] (d) at (8,-2){Bozulma /\\değişiklik};
+\node[b] (e) at (4,-2){Yeniden\\analiz};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);\draw[->] (e)-|(a);
+\end{tikzpicture}\caption{Bariyer performansının yaşam döngüsü boyunca yeniden değerlendirilmesi.}
+\end{figure}

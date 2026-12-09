@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.1cm},width=.86\linewidth,height=4.8cm,xmin=0,xmax=10,grid=major]
+\nextgroupplot[ylabel={Kayıp (W)},ymin=0,ymax=35,xticklabels={}]
+\addplot[UYMGray,thick] coordinates {(0,30)(2,30)(2,4)(10,4)};
+\nextgroupplot[ylabel={Sıcaklık ($^\circ$C)},xlabel={Çevrim zamanı (s)},ymin=55,ymax=74,legend pos=north east]
+\addplot[UYMRed,thick] coordinates {(0,59.9036455)(0.5,64.9274039)(1,68.0290878)(1.5,70.0207876)(2,71.3705218)(2.5,67.2120181)(3,64.76034)(3.5,63.2928952)(4,62.3932608)(4.5,61.821453)(5,61.4391673)(5.5,61.1666943)(6,60.9580926)(6.5,60.7868803)(7,60.6377899)(7.5,60.5020164)(8,60.3744793)(8.5,60.2522446)(9,60.133615)(9.5,60.0176064)(10,59.9036455)};\addlegendentry{Yonga}
+\addplot[UYMBlue,thick] coordinates {(0,57.6775192)(0.5,57.7042657)(1,57.9215824)(1.5,58.2464444)(2,58.6310318)(2.5,58.9120045)(3,59.0199634)(3.5,59.0288264)(4,58.9811837)(4.5,58.9015728)(5,58.8041273)(5.5,58.6969854)(6,58.5848307)(6.5,58.4703556)(7,58.3551052)(7.5,58.2399638)(8,58.1254346)(8.5,58.0118014)(9,57.8992216)(9.5,57.7877799)(10,57.6775192)};\addlegendentry{Soğutucu}
+\addplot[UYMGray,dashed] coordinates {(0,63)(10,63)};\addlegendentry{Yonga ortalaması}
+\end{groupplot}
+\end{tikzpicture}
