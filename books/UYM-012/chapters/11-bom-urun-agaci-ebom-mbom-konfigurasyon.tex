@@ -1,0 +1,171 @@
+\chapter{BOM, Ürün Ağacı, EBOM/MBOM ve Konfigürasyon}
+\label{ch:bom}
+\begin{chaptergoalbox}
+Okuyucu ürün yapısını yönlü çevrimsiz grafik olarak modelleyebilecek; mühendislik ve üretim malzeme listelerini ayırabilecek; çok seviyeli parça ihtiyaçlarını hesaplayabilecek; varyant ve revizyon geçerliliğini denetleyebilecek; zaman fazlı malzeme planını kurabilecek; maliyetleri çift saymadan toplayabilecek ve seri numarası bazında gerçekleşen ürün konfigürasyonunu izleyebilecektir.
+\end{chaptergoalbox}
+
+\section{Malzeme listesi bir bilgi mimarisidir}
+İlk iki kısımda servo ekseninin işlevlerini, tasarım sınırlarını, mekanik parçalarını, elektronik kartını, muhafazasını ve gömülü yazılımını inceledik. Üretim için bu nesnelerin kimliği, miktarı, revizyonu ve birbirleriyle ilişkisi kontrollü bir yapıya aktarılır. Malzeme listesi (bill of materials, BOM) bir ürünün veya montajın hangi alt öğeleri hangi miktarlarda gerektirdiğini tanımlar. Bir düz metin alışveriş listesi değildir. Ürün kimliği, kullanım ilişkisi, ölçü birimi, geçerlilik koşulu ve değişiklik yönetimiyle birlikte anlam kazanır.
+
+Bir parça iki farklı alt montajda kullanılabilir. Örneğin aynı vida gövde ve elektronik muhafazada bulunabilir. Tek parça ana kaydı vardır ancak iki ayrı kullanım ilişkisi vardır. Bunları yalnız benzersiz parça sayısı üzerinden toplamak üretim miktarını eksik hesaplar. Parça kimliği ile kullanım satırı kimliği ayrılmalıdır.
+
+\begin{definitionbox}{Parça, revizyon, kullanım ve seri numarası}
+Parça numarası tasarım nesnesinin kontrollü kimliğidir. Revizyon belirli bir tanım durumudur. Kullanım satırı ebeveyn montaj ile alt parça arasındaki miktar, konum ve geçerlilik ilişkisidir. Seri numarası ise üretilmiş fiziksel örneğin kimliğidir. Bir revizyona ait çok sayıda seri numarası bulunabilir.
+\end{definitionbox}
+
+\section{EBOM, MBOM ve proses yapısı}
+Mühendislik malzeme listesi (engineering BOM, EBOM) tasarımın fiziksel ve işlevsel ayrıştırmasını temsil eder. Üretim malzeme listesi (manufacturing BOM, MBOM) üretim yerinin montaj ve malzeme tüketim yapısına göre düzenlenir. Proses listesi (bill of process, BOP) operasyon sırasını, iş istasyonunu, kullanılan kaynakları ve talimatları tanımlar. Bu yapılar ilişkilidir fakat aynı bilgi nesnesi değildir \cite{siemensmbomch11,siemensbopch11}.
+
+\input{figures/tikz/fig-ch11-bom-views}
+
+Örneğin elektronik kontrol modülü EBOM'da kart, muhafaza ve bağlantılardan oluşabilir. Fabrikada kart önceden test edilen bir alt montaj olarak satın alınabilir; kablo demeti ayrı istasyonda hazırlanabilir; muhafaza contası son montajda eklenebilir. MBOM bu üretim akışına uygun düzenlenir. Kaynak makinesi, tork anahtarı ve test fikstürü ise ürün başına tüketilen malzeme değildir; üretim kaynağı olarak tanımlanır. Temizlik maddesi, yapıştırıcı, ambalaj ve proses sarfları kullanım ve tüketim politikasına göre MBOM veya proses kayıtlarında yer alabilir.
+
+\begin{table}[htbp]\centering\small
+\caption{Ürün yaşam döngüsündeki farklı yapı görünümleri}
+\begin{tabularx}{\textwidth}{p{.20\textwidth}XX}
+\toprule
+Görünüm & Temel soru & Örnek içerik\\
+\midrule
+EBOM & Ürün nasıl tasarlanmıştır? & Alt montaj, parça, çizim revizyonu\\
+MBOM & Nasıl üretilecektir? & Üretim grubu, sarf, tüketim miktarı\\
+BOP & Hangi işlemler yapılacaktır? & Operasyon, kaynak, kontrol planı\\
+As-built & Gerçekte ne üretilmiştir? & Seri, lot, kullanılan revizyon\\
+As-maintained & Şu anda hangi durumdadır? & Değiştirilen parça, güncel yazılım\\
+Servis BOM & Hangi parçalar servis edilir? & Yedek parça, servis kiti\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Aynı parça numarasını farklı sistemlerde yeniden üretmek yerine kontrollü kimlik bağlantıları kurulur. EBOM ile MBOM arasındaki dönüşüm değişiklik etkisiyle izlenebilir olmalıdır. Örneğin motor braketi revizyonu değişirse ilgili montaj talimatı, fikstür, kontrol planı ve mevcut stok uygunluğu değerlendirilir.
+
+\section{Ürün ağacı ve yönlü grafik}
+Ürün yapısı ekranda ağaç olarak gösterilebilir. Fakat aynı parça farklı dallarda kullanıldığında temel veri modeli yönlü çevrimsiz çoklu grafik olabilir. Düğümler parça veya montaj kimliklerini, kenarlar ebeveyn-alt öğe kullanımını temsil eder. Kenarda miktar, birim, revizyon ve geçerlilik bilgisi bulunur. Bir montajın doğrudan veya dolaylı olarak kendisini içermesi fiziksel ürün yapısında geçersiz çevrim oluşturur. Çevrim kontrolü veri yayınlamadan önce yapılmalıdır.
+
+\input{figures/tikz/fig-ch11-product-tree}
+
+Örnek A300-S-H-N-CAN servo varyantı için (dördüncü bölümdeki L300-S-H-N-CAN koduna karşılık gelen yerel AX300 kimliği) aşağıdaki öğretim yapısını kullanalım. Bir eksen bir mekanik grup M, bir kontrol modülü C ve bir kablo grubu H içerir. M iki ray, bir vida mili, bir motor ve sekiz F bağlantı elemanı; C bir PCBA, bir muhafaza ve üç F; H iki konnektör ve üç metre kablo içerir. Bu sadeleştirilmiş ürün ağacı eksiksiz gerçek satın alma BOM'u değildir. Alt bileşenleri birimlerine göre ayrı takip ederiz.
+
+Bir eksende F miktarı $8+3=11$ adettir. 100 eksende 1100 F, 200 ray, 100 mil, 100 motor, 100 PCBA, 100 muhafaza, 200 konnektör ve 300 m kablo gerekir. Bunlar net ideal ürün içeriğidir; hurda, stok, lot, montaj verimi ve zaman planı henüz dahil değildir.
+
+\section{Çok seviyeli BOM açılımının matematiksel modeli}
+$n$ öğe için $A_{ij}$ ebeveyn $j$ başına tüketilen alt öğe $i$ miktarı olsun. Satır alt öğeyi, sütun ebeveyni gösterir. Birim, alt öğenin ölçü birimi bölü ebeveyn birimidir. $d_i$ bağımsız dış talep miktarı, $x_i$ toplam brüt ihtiyaç olsun:
+\[
+ x_i=d_i+\sum_j A_{ij}x_j,\qquad
+ \boldsymbol{x}=\boldsymbol{d}+A\boldsymbol{x}.
+\]
+Çevrimsiz, sonlu grafikte uygun topolojik sıralama altında $A$ kesin üçgensel biçime getirilebilir. En uzun yol $\ell$ kenar ise $A^{\ell+1}=0$. Böylece:
+\[
+ \boldsymbol{x}=(I-A)^{-1}\boldsymbol{d}
+ =\sum_{k=0}^{\ell}A^k\boldsymbol{d}.
+\]
+Buradaki birim uyumu her matris çarpımında ebeveyn miktarının sadeleşmesinden gelir. Farklı fiziksel birimlerdeki öğeleri tek bir toplam sayı olarak yorumlamak doğru değildir. Birim dönüşümü, örneğin mm cinsinden çizim uzunluğu ile m cinsinden stok tüketimi arasında, BOM satırında veya kontrollü dönüşüm kaydında gerçekleştirilir.
+
+Pratikte ters matris hesaplamak gerekmez. Ebeveynlerden çocuklara topolojik yayılım yapılır. Aynı çocuğa gelen farklı yolların katkıları toplanır. Bağımsız talep hem üst ürün hem yedek parça için verilirse her iki kaynak aynı brüt ihtiyaçta birleşebilir. Ancak zaman fazı, geçerlilik ve stok netleştirmesi sonraki aşamadır.
+
+\begin{wrongmodelbox}{Ziyaret edilen parçayı bir daha saymamak}
+Bir grafik algoritmasında visited kümesi çevrim kontrolü için yararlı olabilir. Fakat aynı bağlantı elemanı iki montajda kullanılıyorsa ilk dalda görüldükten sonra ikinci dalı atlamak yanlış miktar üretir. Çevrim kontrolü ile miktar yayılımı ayrı işlemlerdir.
+\end{wrongmodelbox}
+
+\section{Miktar, verim ve hurda ilişkisi}
+Net ürün içeriği ile satın alınacak miktar aynı değildir. $G$ iyi ürün hedefi, $y_p$ nihai ürün verimi ve $a_i$ her başlatılan ürün için ihtiyaç duyulan öğe miktarı olsun. Tüm öğelerin başlatılan her üründe tüketildiği, geri kazanım olmadığı ve verimin sabit olduğu basit plan:
+\[
+ N_{\mathrm{start}}=\lceil G/y_p\rceil,\qquad
+ Q_i=a_iN_{\mathrm{start}}.
+\]
+$G=100$, $y_p=0{,}96$ için 105 başlatılan ürün planlanır. F miktarı 1155 adet, kablo 315 m olur. Bu sayı beklenen verimle planlama yaklaşımıdır, kesin 100 iyi ürün garantisi değildir. Bağımsız Bernoulli varsayımı altında 105 ürünün en az 100 iyi sonuç verme olasılığı binom dağılımıyla hesaplanabilir:
+\[
+ P(X\geq G)=\sum_{k=G}^{N}{N\choose k}y_p^k(1-y_p)^{N-k}.
+\]
+Gerçek üretimde parti etkisi ve ortak kusur nedenleri bu varsayımı bozabilir. Yüzde 95 hizmet olasılığı istenirse uygun $N$ ayrıca aranır.
+
+Kablo hazırlama operasyonunda kullanılabilir uzunluk verimi $y_h=0{,}95$ varsayılırsa ham kablo ihtiyacı $315/0{,}95=331{,}579$ m olur. Bu verim, ürün seviyesinde daha önce dahil edilmemiş kesim kaybını temsil eder. 50 m makara ile alım zorunluysa mevcut kullanılabilir stok ve açık siparişler hariç 350 m alım önerilir. Sabit hurda, değişken hurda ve minimum sipariş miktarı farklı modellerdir. Örneğin her kurulumda 2 m kablo kaybı varsa bu sabit kurulum kaybı ayrıca eklenir. Aynı hurda iki düzeyde tekrar uygulanmamalıdır.
+
+\section{Zaman fazlı malzeme ihtiyaç planlaması}
+Malzeme ihtiyaç planlaması (material requirements planning, MRP) brüt ihtiyaçları zaman aralıklarına yerleştirir, kullanılabilir stok ve beklenen teslimatları değerlendirir, net ihtiyaç ve sipariş önerileri üretir \cite{oraclemrpch11}. Temel modelde dönem $t$ için brüt ihtiyaç $G_t$, kesinleşmiş planlı olmayan açık teslimat $S_t$, önceki dönem kullanılabilir stok $I_{t-1}$, emniyet stok hedefi $SS_t$ olsun. Net ihtiyaç:
+\[
+ N_t=\max(0,G_t+SS_t-I_{t-1}-S_t).
+\]
+Planlanan teslimat $P_t$ seçilen lot kuralına göre $N_t$'den küçük olmayacak biçimde belirlenir:
+\[
+ I_t=I_{t-1}+S_t+P_t-G_t.
+\]
+Lot-for-lot yaklaşımında $P_t=N_t$; sabit paket büyüklüğü $q$ için $P_t=q\lceil N_t/q\rceil$. Teslim süresi $L$ dönem ise planlı teslimat $t$ döneminde gerekli olduğunda siparişin $t-L$ döneminde başlatılması önerilir. Geçmiş döneme düşen öneri bir gecikme istisnasıdır; siparişi sessizce bugün başlatmak ihtiyacın zamanında karşılanacağını kanıtlamaz.
+
+\begin{workedexamplebox}{Ortak bağlantı elemanının dört haftalık MRP kaydı}
+F için brüt ihtiyaç $(220,330,440,220)$ adet, başlangıç stoku 250 adet, ikinci hafta kesinleşmiş açık teslimat 200 adet, emniyet stok hedefi 50 adet, sipariş katı 100 adet ve tedarik süresi bir hafta olsun. Birinci hafta net ihtiyaç 20, planlanan teslimat 100, dönem sonu stok 130. İkinci hafta net ihtiyaç 50, planlanan teslimat 100, dönem sonu stok 100. Üçüncü hafta net ihtiyaç 390, planlanan teslimat 400, dönem sonu stok 60. Dördüncü hafta net ihtiyaç 210, planlanan teslimat 300, dönem sonu stok 140. Sipariş başlatma dönemleri sırasıyla 0, 1, 2, 3'tür. Dönem 0 planlama ufku öncesiyse istisna üretilir.
+\end{workedexamplebox}
+
+\input{figures/tikz/fig-ch11-mrp}
+
+Çok seviyeli MRP'de alt bileşenin brüt ihtiyacı çoğu durumda ebeveynin planlanan üretim başlatma miktarı ve operasyon tüketim zamanına bağlıdır; nihai teslimat tarihine doğrudan bağlanmaz. Önceden hazır 20 kontrol modülü varsa bunları üretmek için gerekli kartları ikinci kez istemek hatalıdır. Önce ebeveyn stok ve lot politikası netleştirilir, ardından gerçekten yeni üretilecek miktar alt seviyelere açılır. Bu bölümün betiği tek öğeli zaman fazı örneğini ve ayrı bir brüt BOM açılımını uygular; tam ölçekli ERP/MRP yazılımı değildir.
+
+\section{Varyant BOM ve geçerlilik kuralları}
+Dördüncü bölümde üç hareket mesafesi, iki motor sınıfı, iki montaj yönü, fren ve haberleşme seçenekleri tanımlanmıştı. Mantıksal kısıtlardan sonra 30 geçerli aday kalmıştı. Aile yapısında tüm aday parçaları barındıran genel BOM kimi uygulamalarda yüzde 150 BOM olarak adlandırılır. Bu bir miktar oranı değildir. Konfigürasyon seçimiyle yalnız geçerli kullanım ilişkileri alınır ve belirli siparişe özgü BOM oluşturulur.
+
+Örneğin 450 mm uzunluk seçildiğinde H sınıfı motor gerekir; dikey montajda fren seçimi zorunludur. Ürün ağacına tüm motorları aynı anda eklemek yerine doğru koşula sahip tek motor satırı etkinleştirilir. Seçim kuralları, BOM revizyonu ve ürün kimliği birlikte kaydedilmelidir. Konfigürasyon çözümleyici geçersiz, eksik ve çelişkili seçimleri reddetmeli; sıfır veya birden fazla zorunlu seçenek etkin olduğunda hata üretmelidir. Geçerli mantıksal seçim fiziksel doğrulama değildir.
+
+Geçerlilik (effectivity), bir kullanım satırının hangi tarih, seri numarası, tesis, model veya sipariş koşulunda geçerli olduğunu belirtir. Örneğin F parçasının A revizyonu seri 1--499, B revizyonu 500 ve sonrasında kullanılacaksa seri 499 ile 500 arasındaki sınır açıkça kontrol edilir. Tarih ve seri koşulları birlikte kullanılıyorsa bağlama kuralı belirlenir. Üretimin daha önceki bir revizyonla başlamış olması otomatik olarak yeni revizyonu geçerli kılmaz; yürürlük planı iş emri ve stok durumuyla ilişkilendirilir.
+
+\section{Revizyon, değişiklik ve alternatif parça}
+Konfigürasyon yönetimi belirlenmiş referans durumun tanımlanması, değişikliklerin kontrollü değerlendirilmesi, durum kayıtları ve doğrulama ile ürün bütünlüğünü korur \cite{nasacmch11}. Bir revizyon değişikliği yalnız dosya adının değiştirilmesi değildir. Etkilenen işlev, uyumluluk, çizim, firmware, üretim fikstürü, stok, tedarikçi, servis ve mevcut cihazlar incelenir.
+
+Mühendislik değişiklik talebi (ECR) önerilen değişiklik ve nedenini; mühendislik değişiklik emri (ECO) onaylı uygulama ve geçiş koşullarını kayıt altına alabilir. Kuruluşların terimleri ve süreçleri farklı olabilir. Örnek akış: talep, etki analizi, karar, uygulama, doğrulama ve kapanış. Onaysız tasarım dosyası üretim için otomatik yayınlanmaz.
+
+Bir alternatif bileşen, belirli kullanım için onaylanmış ikame olabilir. Aynı teknik katalog değerleri, her koşulda karşılıklı değiştirilebilirliği kanıtlamaz. Örneğin konnektör değişikliği pin uyumu, krimp kalıbı, mekanik kilit, sıcaklık, ekranlama ve IP hedeflerini etkileyebilir. Muadil onayı bağlama ve revizyona özgü olmalıdır. Tek yönlü ikame ile çift yönlü değiştirilebilirlik ayrılır.
+
+\section{EBOM--MBOM mutabakatı}
+İki yapı arasında karşılaştırma yalnız satır isimleri ile yapılmaz. Her mühendislik kullanımının üretimde nerede gerçekleştiği bir eşleme kaydında tutulur. Satın alınan alt montaj için alt bileşenler tasarım görünümünde bulunabilir ancak fabrikanın tüketim BOM'unda doğrudan sipariş kalemi olmayabilir. Phantom montaj fiziksel stoklanan ayrı bir nesne olmadan alt öğeleri planlamaya açan mantıksal gruplama olabilir. Bunun anlamı kullanılan planlama sistemine göre tanımlanır.
+
+Örnek servo yapısında tasarım görünümündeki 11 F'nin sekizi mekanik montajda, üçü muhafaza istasyonunda tüketilir. Üretim görünümündeki ilave ambalaj ve temizlik sarfı, tasarım parçasıyla yanlış eşlenmemelidir. Eşleme denetimi aynı konfigürasyon ve sınırda ürün içeriğini karşılaştırır; üretim sarfları ayrı sınıfta tutulur. Kritik farklar: eksik öğe, fazla öğe, miktar değişikliği, yanlış birim, yanlış revizyon ve geçerlilik çakışmasıdır.
+
+\section{Maliyet ağacı ve çift sayımın önlenmesi}
+Her satın alınan yaprak öğe için birim maliyet $c_i$ (PB/öğe birimi) ve toplam miktar $x_i$ olsun. Malzeme maliyeti:
+\[
+ C_{\mathrm{mat}}=\sum_{i\in\mathcal{L}}c_ix_i.
+\]
+$\mathcal{L}$ seçilen make-or-buy sınırındaki satın alınan öğeler kümesidir. İç üretim montajları için operasyon maliyetleri ayrıca eklenir. Alt montajın tam satın alma fiyatı kullanılırsa onun içerisindeki yaprak parçaların fiyatını tekrar eklemek çift sayımdır.
+
+Örnek birim fiyatlar: ray 180 PB, mil 420 PB, motor 650 PB, F 3 PB, PCBA 500 PB, muhafaza 160 PB, konnektör 35 PB, kablo 12 PB/m. Bir eksen için ideal malzeme maliyeti $2(180)+420+650+11(3)+500+160+2(35)+3(12)=2229$ PB olur. Mekanik, kontrol, kablo ve son montaj için sırasıyla 90, 70, 40, 110 PB operasyon maliyeti eklenirse 2539 PB eder. Bu sentetik standart maliyet, hurda, genel gider, garanti ve satış fiyatı dahil tam ekonomik maliyet değildir. Birinci bölümdeki maliyet modeli farklı kapsam ve girdilere sahip olduğundan sayılar doğrudan kıyaslanamaz.
+
+\input{figures/tikz/fig-ch11-cost}
+
+\section{Ürün soy kütüğü ve gerçekleşen konfigürasyon}
+Tasarlanan BOM ile planlanan BOM, gerçekten monte edilen cihazı tek başına göstermez. As-built kayıtları seri numarası, bileşen lotu, kritik parça seri numarası, kullanılan alternatif, donanım revizyonu, firmware özeti, kalibrasyon, operasyon ve test kimliğini birbirine bağlar. Serviste değişen parçalar as-maintained kaydında zaman sırasıyla tutulur. Önceki üretim kaydının üzerine yazmak izlenebilirliği kaybettirir.
+
+Bir tedarikçi lotunda uygunsuzluk tespit edilirse lotun hangi ürünlerde kullanıldığını, hangi stoklarda kaldığını ve hangi servis işlemlerinde kullanıldığını sorgulamak gerekir. Ters kullanım (where-used) sorgusu tasarım yapısında olası etkilenen ürünleri bulur; as-built lot sorgusu gerçekten kullanılan örnekleri bulur. Örneğin L-17 konnektör lotu SN001 ve SN003 cihazlarında kullanılmış, SN002 farklı lotla üretilmişse yalnız ürün modeline bakarak üç cihazın tamamının aynı lotu taşıdığı varsayılmaz.
+
+\input{figures/tikz/fig-ch11-traceability}
+
+\section{Veri modeli ve otomatik bütünlük kontrolleri}
+Örnek ilişkisel modelde item tablosu kalıcı parça kimliğini ve temel birimi; item revision tablosu revizyon ve yayın durumunu; bom usage tablosu ebeveyn revizyonu, alt öğe kimliği/revizyon kuralı, miktar ve geçerliliği; work order tablosu planlanan konfigürasyonu; consumption tablosu gerçek malzeme hareketini; serial configuration tablosu cihazın üretim ve servis geçmişini tanımlar. Anahtarlar ve benzersizlik kısıtları verinin tutarlılığını destekler. Bir revizyonun yürürlüğe girmesi, çocuğun revizyon seçimini belirsiz bir biçimde değiştirmemelidir.
+
+Otomatik yayın denetiminde çevrim, eksik kimlik, negatif veya sıfır kullanım miktarı, yanlış birim, eksik revizyon, örtüşen geçerlilik ve yayınlanmamış parça kontrol edilir. Bazı süreçlerde geri dönüş veya yan ürün için negatif tüketim ayrı işlem türü olabilir; bunlar sıradan ürün kullanım satırıyla karıştırılmaz. Yetkili onay ve değişiklik kaydı korunur. Eşzamanlı işlemlerde BOM yayınlama ve stok tüketim hareketlerinin atomikliği önemlidir. Bu bölümün CSV ve Python örneği veritabanı işlem güvenliği uygulaması değildir.
+
+\section{Bütünleşik servo ürünü doğrulama planı}
+Örnek yapıda mühendislik ve üretim görünümlerinin seçilen varyant için mutabakatı, brüt açılım, verim ve lot hesapları, zaman fazı planı, maliyet yuvarlama ve seri numarası sorguları test edilir. Açılımda ortak F'nin iki daldan toplandığı; çevrimli yapının reddedildiği; eksik öğe ve geçersiz miktarın hata verdiği; seri sınırında doğru revizyon seçildiği; MRP dönem stoklarının negatif olmadığı ve satın alma önerilerinin lot katlarına uyduğu kontrol edilir.
+
+Gerçek üretim serbest bırakmasından önce tamamlanmış çizimler, satın alma şartnameleri, tesis özelinde MBOM/BOP, yetkili revizyon ve stok doğruluğu gerekir. Örnek CSV dosyaları öğretim veri setidir; gerçek ERP kaydı veya üretim siparişi değildir.
+
+\section{Yeniden üretilebilir uygulama ve kontrol listesi}
+Python betiği CSV ürün ağacını okuyarak brüt ihtiyaçları hesaplar, çevrim ve veri hatalarını reddeder, binom hizmet olasılığını, lot yuvarlamasını, MRP tablosunu, maliyet ve seri sorgusunu üretir. Örnek veri seti ayrıca EBOM--MBOM eşlemesini ve as-built kayıtlarını içerir.
+\begin{itemize}
+\item Parça numarası, revizyon, kullanım ve seri numarası ayrı mı?
+\item Çok seviyeli yapı çevrimsiz ve miktar/birim açısından tutarlı mı?
+\item Varyant ve revizyon geçerliliği açık ve tek anlamlı mı?
+\item EBOM ile MBOM aynı ürün sınırında mutabık mı?
+\item Brüt ihtiyaç, stok netleştirmesi, verim ve lot kuralları ayrıldı mı?
+\item Planlanan başlatma tarihleri gerçek teslim sürelerine bağlı mı?
+\item Maliyetler make-or-buy sınırında çift sayılmıyor mu?
+\item Gerçek üretim lotları ve güncel servis konfigürasyonu izlenebilir mi?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item 250 eksen için ideal F ve kablo ihtiyacını hesaplayınız.
+\item 100 iyi ürün için ürün verimi 0,90 ise beklenen verime dayalı başlatma miktarı nedir? Bu değer kesin teslimat garantisi midir?
+\item MRP örneğinde ikinci hafta kesinleşmiş teslimat 200 yerine 100 olursa ikinci hafta net ihtiyaç, planlanan teslimat ve dönem sonu stoku nedir?
+\item Bir montajda satın alınan kontrol modülünün fiyatı 700 PB ise 500 PB PCBA ve 160 PB muhafazanın da ayrıca satın alma maliyetine eklenmesi hangi hatayı oluşturur?
+\item Seri 499 ve 500 için F revizyonlarını bulunuz.
+\item Kendi ürününüz için iki seviyeli EBOM, üretim istasyonlarına göre MBOM, bir geçerlilik kuralı, dört dönemli MRP ve üç seri numaralı as-built kayıtları oluşturunuz. Çevrim ve çift sayım hataları için test ekleyiniz.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 1. 2750 adet ve 750 m; 2. 112 başlatılan ürün, garanti değildir; 3. 150, 200 ve 100 adet; 4. çift sayım; 5. A ve B.
+\chapterbibliography
