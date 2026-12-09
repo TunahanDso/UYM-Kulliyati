@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.6cm,minimum height=1.1cm}]
+\node[blk] (a) at (0,0) {Faz akımı\\Şönt / sensör};
+\node[blk] (b) at (3.7,0) {Analog ön uç\\Kazanç ve filtre};
+\node[blk] (c) at (7.4,0) {ADC ve DMA\\Örnek zamanı};
+\node[blk] (d) at (7.4,-2.3) {Kalibrasyon\\Geçerlilik};
+\node[blk] (e) at (3.7,-2.3) {Clarke/Park\\FOC};
+\node[blk] (f) at (0,-2.3) {PWM gölge\\kayıtları};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);\draw[->] (e)--(f);
+\node[blk,draw=UYMRed] (g) at (3.7,1.9) {Bağımsız\\hızlı koruma};
+\draw[->,UYMRed] (a.north)|-(g.west);
+\draw[->,UYMRed] (g.east)--++(.45,0)|- (7.4,1.15);
+\node[font=\scriptsize,anchor=west] at (7.4,1.15) {Trip};
+\end{tikzpicture}
