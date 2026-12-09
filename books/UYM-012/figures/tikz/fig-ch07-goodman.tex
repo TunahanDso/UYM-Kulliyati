@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\textwidth,height=6cm,xlabel={Ortalama gerilme (MPa)},ylabel={Gerilme genliği (MPa)},xmin=0,xmax=500,ymin=0,ymax=180,grid=major,legend pos=north east]
+\addplot[UYMBlue,thick] coordinates {(0,160)(500,0)};\addlegendentry{$n_f=1$}
+\addplot[UYMGreen,thick] coordinates {(0,80)(250,0)};\addlegendentry{$n_f=2$}
+\addplot[UYMRed,only marks,mark=*] coordinates {(50,80)};\addlegendentry{Örnek yük}
+\end{axis}
+\end{tikzpicture}
+\caption{Örnek Goodman doğruları ve iki emniyet katsayısına göre yük durumu.}
+\end{figure}
