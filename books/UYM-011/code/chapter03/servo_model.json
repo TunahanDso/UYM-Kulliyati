@@ -1,0 +1,37 @@
+{
+  "components": [
+    {
+      "id": "encoder",
+      "type": "sensor"
+    },
+    {
+      "id": "controller",
+      "type": "controller"
+    }
+  ],
+  "ports": [
+    {
+      "id": "encoder.speed",
+      "owner": "encoder",
+      "direction": "out",
+      "quantity": "angular_speed",
+      "unit": "rpm",
+      "frame": "motor_shaft"
+    },
+    {
+      "id": "controller.speed",
+      "owner": "controller",
+      "direction": "in",
+      "quantity": "angular_speed",
+      "unit": "rad/s",
+      "frame": "motor_shaft"
+    }
+  ],
+  "connections": [
+    {
+      "source": "encoder.speed",
+      "target": "controller.speed",
+      "conversion": "rpm_to_rad_s"
+    }
+  ]
+}

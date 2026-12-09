@@ -1,5 +1,5 @@
 book: UYM-011
-version: '0.2'
+version: '0.3'
 chapters:
   - number: '01'
     title: "Sistem düşüncesi ve model merkezli mühendislik"
@@ -14,7 +14,8 @@ chapters:
   - number: '03'
     title: "Model semantiği, soyutlama ve metamodelleme"
     part: 1
-    status: planned
+    status: draft
+    file: chapters/03-model-semantigi.tex
   - number: '04'
     title: "Yaşam döngüsü, konfigürasyon ve dijital iz"
     part: 1

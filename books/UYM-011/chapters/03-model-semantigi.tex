@@ -1,0 +1,195 @@
+\chapter{Model Semantiği, Soyutlama ve Metamodelleme}
+\label{ch:semantics}
+\begin{chaptergoalbox}
+Modelin sözdizimi, semantiği ve kullanım bağlamını ayırmak; metamodel ile model örneğinin ilişkisini kurmak; boyut, büyüklük türü, koordinat ve zaman sözleşmelerini denetlemek; soyutlama hatasını nicel olarak değerlendirmek; model dönüşümlerini izlenebilir kılmak.
+\end{chaptergoalbox}
+
+\section{Temsil ile gerçeklik arasındaki ilişki}
+Model, bir varlığın bütün özelliklerini kopyalamak zorunda değildir. Bir robotun üç boyutlu yüzey ağı çarpışma geometrisini, dinamik denklemleri hareketini, durum makinesi ise işletim modlarını temsil edebilir. Bir modelin değeri, belirli bir soru için hangi gözlemleri ve çıkarımları desteklediğiyle değerlendirilir. Modelin kaynağı, varsayımları, geçerlilik alanı ve sürümü bu nedenle modelin ayrılmaz parçalarıdır.
+
+\begin{definitionbox}{Sözdizimi, semantik ve pragmatik}
+Sözdizimi bir ifadenin nasıl kurulacağını; semantik ifadenin ne anlama geldiğini; pragmatik ise ifadenin hangi amaç ve koşul altında kullanılacağını belirler. Sözdizimsel olarak geçerli bir model, fiziksel olarak geçersiz olabilir.
+\end{definitionbox}
+
+Örneğin hız alanı sayısal olarak 120 değerini taşıyabilir. Bunun mil hızı mı, araç hızı mı, rpm mi, rad/s mi, anlık mı, ortalama mı olduğu sözdiziminden belirlenemez. İki model arasındaki bağlantının güvenilirliği sadece veri tiplerinin uyuşmasına değil, büyüklük anlamına, referans sistemine, zaman damgasına ve geçerlilik koşuluna bağlıdır.
+
+\section{Metamodel ve model örnekleri}
+Metamodel, bir modelleme dilinin öğe türleri, ilişkileri ve iyi biçimlilik kurallarını tanımlar. OMG Meta Object Facility (MOF), metamodel temelli metadata yönetimine yönelik bir yaklaşım sunar \cite{mof251}. Aşağıdaki dört düzey, öğretici bir ayrımdır; fiziksel varlığın M0 olarak adlandırılması her modelleme dilinde zorunlu bir yorum değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=91mm,align=center,minimum height=12mm}]
+\node[b] (m3) {M3 --- Meta-metamodel: tür ve ilişki kuralları};
+\node[b,below=of m3] (m2) {M2 --- Metamodel: bileşen, port, bağlantı};
+\node[b,below=of m2] (m1) {M1 --- Model: motor, sürücü, enkoder};
+\node[b,below=of m1] (m0) {M0 --- Temsil edilen fiziksel eksen};
+\draw[->] (m2)--node[right,font=\small]{uygunluk}(m3);
+\draw[->] (m1)--node[right,font=\small]{uygunluk}(m2);
+\draw[->,dashed] (m1)--node[right,font=\small]{temsil}(m0);
+\end{tikzpicture}
+\caption{Modelleme düzeyleri; uygunluk ilişkisi ile gerçek varlığı temsil etme ilişkisi aynı değildir.}
+\end{figure}
+
+Bir model $m$ için metamodel $M$ altında yapısal uygunluk $m\models M$ biçiminde gösterilebilir. Bu bağıntı, modelin izin verilen öğe türleri ve ilişkilerle kurulduğunu ifade eder; gerçek sistem hakkındaki iddiaların geçerli olduğunu göstermez. Örneğin motorun ataletinin pozitif olması yapısal bir kısıtken, seçilen ataletin fiziksel motorunkine yeterince yakın olması bağımsız bir geçerleme sorusudur.
+
+\subsection{Küçük bir alan metamodeli}
+Servo eksenini tanımlayan öğretici metamodelde bileşenlerin kimliği, portların sahibi, portların akış yönü, fiziksel büyüklük türü, birim ve referans çerçevesi bulunur. Bağlantı bir kaynak portunu hedef portuna bağlar. Gereksinim ve testler de kalıcı kimlikle model öğelerine ilişkilendirilebilir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{28mm}XX}
+\toprule
+Tür & Temel alanlar & Örnek kısıt\\
+\midrule
+Bileşen & Kimlik, tür & Kimlik tekil olmalıdır\\
+Port & Sahip, yön, büyüklük, birim, çerçeve & Sahip mevcut olmalıdır\\
+Bağlantı & Kaynak, hedef & Yön ve anlam uyumlu olmalıdır\\
+Parametre & Değer, birim, geçerlilik alanı & Fiziksel kısıtlar sağlanmalıdır\\
+Gereksinim & Kimlik, ifade, sürüm & Tahsis izlenebilir olmalıdır\\
+Test & Hedef, prosedür, kanıt & Hedef öğe mevcut olmalıdır\\
+\bottomrule
+\end{tabularx}
+\caption{Basitleştirilmiş alan metamodeli; tam SysML veya FMI uygulaması değildir.}
+\end{table}
+
+Model bir yönlü etiketli grafik olarak gösterilebilir: $G=(V,E,\ell_V,\ell_E)$. Düğüm etiketleri türü, kenar etiketleri ilişkinin anlamını gösterir. Bir bağlantının uçlarının varlığı, izin verilen ilişki türü ve port yönleri gibi kurallar grafik üzerinde denetlenebilir. Örneğin her bağlantı $e=(u,v)$ için $u,v\in V$ olmalı ve kaynak çıkış, hedef giriş türünde olmalıdır. Bununla birlikte fiziksel enerji portları çoğu zaman iki yönlü etkileşim tanımladığı için bu tek yönlü veri portu kuralı onlara genellenemez.
+
+\section{Soyut sözdizimi, somut sözdizimi ve görünüm}
+Soyut sözdizimi model öğelerinin ve ilişkilerinin yapısını, somut sözdizimi bu yapının kullanıcıya veya yazılıma nasıl ifade edildiğini belirler. Aynı model grafik, metinsel dil veya JSON gösterimiyle sunulabilir. Görünüm belirli bir paydaşın sorusuna göre seçilen bilgidir. Görünümün modelin tüm içeriğini taşıması gerekmez.
+
+\begin{principlebox}{Görünümün kaynağı}
+Bir görünümden silinen öğe, yalnızca görünüm filtresinden çıkarılmış olabilir. Modelin kendisinden silinmesi farklı bir işlemdir. Araçların bu iki işlemi karıştırması, görünüm düzenlemesi sırasında gereksinim ve arayüz bilgilerinin kaybına yol açabilir.
+\end{principlebox}
+
+Aynı motoru gösteren farklı diyagram kutularının aynı kalıcı kimliğe başvurması, adları aynı fakat bağımsız iki nesne yaratmaktan farklıdır. İsim değişebilir; model referansı kimliğe bağlanmalıdır. Kimlik değişikliği gerekiyorsa eşleme ve göç kaydı tutulur.
+
+\section{Boyut, birim ve büyüklük türü}
+SI temel boyutları kütle, uzunluk, zaman, elektrik akımı, termodinamik sıcaklık, madde miktarı ve ışık şiddeti olarak ele alınabilir \cite{bipmsi}. Bir büyüklüğün boyut vektörünü
+\[
+d(q)=(a_M,a_L,a_T,a_I,a_\Theta,a_N,a_J)
+\]
+ile gösterelim. Buradaki son $J$ alt simgesi ışık şiddeti boyutunu temsil eder; servo atalet sembolüyle karıştırılmamalıdır.
+\[
+d(qr)=d(q)+d(r),\qquad d(q/r)=d(q)-d(r).
+\]
+Toplama ve çıkarma boyut eşitliği gerektirir. Ancak boyut eşitliği tek başına fiziksel anlam eşitliği değildir. Enerji ve tork aynı SI temel boyutlarına sahiptir:
+\[
+d(E)=d(\tau)=(1,2,-2,0,0,0,0).
+\]
+Enerji skaler iş veya depolanan enerji; tork ise dönme etkisi olarak yorumlanır. Bu yüzden bir tork portunun enerji portuna yalnızca boyut eşitliği üzerinden bağlanması hatalıdır. Benzer şekilde açı ve birimsiz oran SI boyutları bakımından aynı görünse de büyüklük türleri farklıdır.
+
+\begin{dimensionbox}{Büyüklük türü ve dönüştürme}
+Bir ölçüm sözleşmesi sayısal tür, fiziksel büyüklük türü, birim, referans çerçevesi ve zaman anlamını ayrı alanlarda taşımalıdır. rpm ile rad/s arasında ölçek dönüşümü mümkündür. Tork ile enerji arasında yalnızca birim dönüşümü yapılamaz; örneğin sabit torkun yaptığı iş için açısal yer değiştirme gerekir.
+\end{dimensionbox}
+
+Birim dönüşümü genel olarak $q_B=a q_A+c$ biçiminde olabilir. Mutlak sıcaklık için $T_K=T_C+273.15$ iken sıcaklık farkında ofset yoktur: $\Delta T_K=\Delta T_C$. Bu ayrım olmadan sıcaklık farkına yanlışlıkla 273.15 eklenebilir. Çarpım ve oran işlemlerinde ofsetli birimler önce fiziksel olarak uygun temsile dönüştürülmelidir.
+
+\section{Koordinat ve referans çerçevesi}
+Bir vektörün bileşenleri seçilen koordinat çerçevesine bağlıdır. Bir nokta için A çerçevesinden B çerçevesine dönüşüm
+\[
+\vect p_B=R_{BA}\vect p_A+\vect t_{BA},
+\qquad R_{BA}^{\trans}R_{BA}=I,\quad \det R_{BA}=1
+\]
+olarak yazılabilir. Serbest vektör için öteleme eklenmez: $\vect v_B=R_{BA}\vect v_A$. Bu formül anlık geometrik dönüşümdür; hareketli koordinat çerçevelerinde zaman türevleri ek terimler içerebilir.
+
+\begin{workedexamplebox}{Doksan derecelik dönüşüm}
+$R_{BA}=\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$, $\vect p_A=[1,0,0]^\trans$ m ve $\vect t_{BA}=[2,0,0]^\trans$ m için $\vect p_B=[2,1,0]^\trans$ m bulunur. Aynı bileşenler bir hız vektörü ise sabit çerçevelerde sonuç $[0,1,0]^\trans$ m/s olur; konum ötelemesi eklenmez.
+\end{workedexamplebox}
+
+Servo motor ve yük milinde dişli oranı da anlam dönüşümüdür. İdeal kayıpsız, işaret yönleri uyumlu ve $n=\omega_m/\omega_l>0$ için $\omega_l=\omega_m/n$, $\tau_l=n\tau_m$. Güç korunumu $\tau_m\omega_m=\tau_l\omega_l$ ile denetlenir. Motor mili hızını yük mili hızına birim dönüştürerek aktarmak yeterli değildir; oran ve yön de gerekir.
+
+\section{Zaman, nedensellik ve değişkenlik}
+Bir telemetri kaydı ölçüm zamanı, alınma zamanı ve işlenme zamanı arasında ayrım yapmalıdır. Aynı birim ve aynı çerçeveye sahip iki örnek farklı zamanlarda alınmışsa eşzamanlı gözlem sayılmaz. Geçmiş örnek kullanılıyorsa veri yaşı, enterpolasyon veya kestirim yöntemi açıkça belirtilir.
+
+Model değişkenleri girdi, çıktı, parametre ve iç durum olarak farklı nedensellik rollerine sahiptir. FMI 3.0 model değişkenlerinde nedensellik, değişkenlik ve birim bilgisine yönelik tanımlar sunar \cite{fmi30}. Buradaki basitleştirilmiş veri portu kuralları FMI uyumluluğunu tek başına kanıtlamaz.
+
+\section{Soyutlama ve gözlemlenebilir davranış}
+Ayrıntılı modelin durum uzayı $\mathcal X_f$, azaltılmış modelin durum uzayı $\mathcal X_r$ olsun. Soyutlama $\pi:\mathcal X_f\to\mathcal X_r$ ile tanımlanabilir. Ayrıntılı ve azaltılmış modelin geçişleri $\Phi_f$ ve $\Phi_r$ ise bir adım için aranan yaklaşık ilişki
+\[
+\pi(\Phi_f(x,u,h))\approx\Phi_r(\pi(x),u,h)
+\]
+biçimindedir. Bu eşitliğin anlamı, girdilerin eşlenmesine, geçiş süresine ve seçilen hata ölçüsüne bağlıdır. Başlangıç koşulları ve çıktı karşılaştırması da uyumlu olmalıdır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=20mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,minimum width=35mm,minimum height=11mm}]
+\node[b] (f0) {Ayrıntılı durum\\$x_f(t)$};
+\node[b,right=of f0] (f1) {Ayrıntılı durum\\$x_f(t+h)$};
+\node[b,below=of f0] (r0) {Azaltılmış durum\\$\pi(x_f(t))$};
+\node[b,right=of r0] (r1) {Azaltılmış durum\\$x_r(t+h)$};
+\draw[->] (f0)--node[above]{$\Phi_f$}(f1);
+\draw[->] (r0)--node[below]{$\Phi_r$}(r1);
+\draw[->] (f0)--node[left]{$\pi$}(r0);
+\draw[->,dashed] (f1)--node[right]{$\pi$}(r1);
+\end{tikzpicture}
+\caption{Yaklaşık değişmeli diyagram: soyutlama ve dinamik ilerletmenin uyuşması sınanır.}
+\end{figure}
+
+\subsection{Servo örneği: elektriksel durumun elenmesi}
+Bölüm 1'de akım denetleyicisi ideal kabul edilmişti. Bu kez gerilimle beslenen doğru akım motorunun basitleştirilmiş modeli
+\[
+L\dot i=v-Ri-k_e\omega,\qquad
+J\dot\omega=k_t i-b\omega-\tau_L
+\]
+olsun. Elektriksel dinamik mekanikten çok hızlıysa ve ilgili kullanım amacı geçici akımı kapsamıyorsa $\dot i\approx0$ yaklaşımı düşünülebilir:
+\[
+i\approx \frac{v-k_e\omega}{R}.
+\]
+Böylece
+\[
+J\dot\omega=\frac{k_t}{R}v-
+\left(b+\frac{k_tk_e}{R}\right)\omega-\tau_L.
+\]
+İndirgeme yalnızca akım durumunu kaldırmaz; mekanik modelin etkin sönüm katsayısını da değiştirir. Dolayısıyla önceki ideal tork girdili modelle aynı girdi sözleşmesini kullanmaz.
+
+\begin{assumptionbox}
+Eğitim değerleri $L=0.02$ H, $R=2$ ohm, $k_t=k_e=0.08$ (uygun SI birimleriyle), $J=0.02$ kg\,m$^2$, $b=0.04$ Nm\,s/rad, $v=4$ V, $\tau_L=0$ olarak seçilir. Başlangıç akımı ve hız sıfırdır. Doyum ve sıcaklık ihmal edilir.
+\end{assumptionbox}
+
+Elektriksel zaman sabiti $L/R=0.01$ s, azaltılmış mekanik zaman sabiti $J/(b+k_tk_e/R)=0.46296$ s olur. Oran yaklaşık $0.0216$'dır. Küçük oran indirgeme için gerekçe sağlar, fakat hata garantisi değildir. Gerilim sıçramasında ayrıntılı model akımı sıfırdan yükseltirken azaltılmış model akımı anında 2 A kabul eder. Bu nedenle akım tepe davranışı veya koruma analizi için azaltılmış model uygun olmayabilir.
+
+Ayrıntılı sistemin durum matrisi
+\[
+A_f=\begin{bmatrix}
+-R/L&-k_e/L\\
+k_t/J&-b/J
+\end{bmatrix}
+=\begin{bmatrix}-100&-4\\4&-2\end{bmatrix}
+\]
+olup özdeğerler yaklaşık $-99.83646$ ve $-2.16354$ s$^{-1}$'dir. Azaltılmış model kutbu $-2.16$ s$^{-1}$'dir. Yavaş dinamikler yakın olsa bile başlangıç davranışları aynı değildir.
+
+\subsection{Hata için kabul protokolü}
+Karşılaştırmada aynı gerilim, başlangıç hızı ve yük uygulanır. Hız çıktıları için
+\[
+e_\infty=\max_{0\leq t\leq T}|\omega_f(t)-\omega_r(t)|,
+\quad e_{\rm rms}=\sqrt{\frac1T\int_0^T(\omega_f-\omega_r)^2\dd t}
+\]
+tanımlanabilir. Sonlu örneklemde hesaplanan maksimum sürekli zaman maksimumunun garantisi değildir. Ek betikte RK4 ile iki model çözülür, örneklenmiş maksimum ve RMS hata hesaplanır. Sonuçlar bir fiziksel motor ölçümü değil, iki sentetik model arasındaki karşılaştırmadır.
+
+\section{Model dönüşümü ve bilgi kaybı}
+Bir model dönüşümü $F:M_A\to M_B$ biçiminde düşünülebilir. Kaynak ve hedef metamodel uygunluğu ayrı ayrı denetlenmelidir. Dönüşümün anlam koruması, hangi gözlemin korunmasının istendiğine bağlıdır. Örneğin ideal dişli oranı uygulanırken hız ve tork dönüşümleri birlikte güç korunumunu sağlamalıdır. Bir gereksinimin kimliğinin silinmesi fiziksel denklemi değiştirmese bile kabul kanıtı izini koparır.
+
+Bir dışa aktarım ve yeniden içe aktarım için $G(F(m))=m$ eşitliği ancak kayıpsız ve terslenebilir dönüşümde beklenir. Model indirgeme gibi bilinçli bilgi kaybı içeren dönüşümlerde hedef gözlemin korunması daha uygun ölçüttür. Kimlik eşleme, birim dönüşümü, varsayım, hedef sürüm ve kayıp bilgisi dönüşüm kayıtlarında tutulur.
+
+\begin{warningbox}{Şema geçerliliği fiziksel geçerlilik değildir}
+Bir JSON belgesinin şemaya uygun olması bağlantıların fiziksel olarak anlamlı olduğunu göstermez. Yapısal doğrulama, semantik denetim, sayısal model doğrulaması ve amaçlanan kullanıma göre geçerleme ayrı aşamalardır.
+\end{warningbox}
+
+\section{Uygulama: hafif semantik denetleyici}
+Kitapla birlikte verilen Python örneği bileşen ve port kimliklerini, sahiplik ilişkilerini, bağlantı yönünü, büyüklük türünü, birimi ve koordinat çerçevesini denetler. Farklı hız birimleri için açık dönüşüm alanı ister. Tork ile enerji arasındaki bağlantıyı aynı boyuta rağmen reddeder. Örnek, fiziksel eşlenik portları, tüm SI birimlerini, zaman serisi veya tam modelleme dili semantiğini kapsamaz. Bu sınırlar ilerleyen bölümlerde genişletilecektir.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Bir motor modelinde $120$ rpm'yi rad/s cinsine dönüştürün. Hız yanlışlıkla 120 rad/s kabul edilirse oran kaçtır?
+\item Enerji ile torkun boyut vektörlerini türetin. Neden aynı boyut eşit büyüklük anlamına gelmez?
+\item Motor hızı 120 rad/s ve dişli oranı $n=6$ ise yük hızı ve ideal motor torku 0.2 Nm iken yük torku nedir?
+\item Yukarıdaki modelde $L$ on kat artırılırsa elektriksel zaman sabiti ve zaman ölçeği oranı ne olur? İndirgeme kararını tartışın.
+\item Bir veri portunun referans çerçevesi, kaynak zamanı ve birimi bilinmiyorsa üç farklı hata senaryosu oluşturun.
+\item Bir dışa aktarımda gereksinim kimlikleri kayboluyorsa model dönüşümünü teknik kabul açısından değerlendirin.
+\end{enumerate}
+\subsection*{Seçili çözümler}
+Birinci soruda $120(2\pi/60)=4\pi\simeq12.5664$ rad/s ve yanlış değerin doğru değere oranı $30/\pi\simeq9.5493$ bulunur. Üçüncü soruda yük hızı 20 rad/s ve yük torku 1.2 Nm'dir; iki tarafta ideal güç 24 W olur. Dördüncü soruda zaman sabiti 0.1 s, oran 0.216 olur; zaman ölçeği ayrımı zayıflar ve hata yeniden ölçülmelidir.
+
+\section{Sonuç}
+Model semantiği, mühendislik araçları arasındaki bağlantıyı anlamlı kılan katmandır. Modelin biçimi kadar büyüklük türü, fiziksel referans, nedensellik, zaman ve geçerlilik alanı da korunmalıdır. Sonraki bölümde bu anlamın yaşam döngüsü boyunca nasıl sürdürüleceği, konfigürasyon yönetimi ve dijital iz ile ele alınacaktır.
+\chapterbibliography
