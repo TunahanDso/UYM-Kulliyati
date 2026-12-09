@@ -1,0 +1,6 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=45mm,minimum height=10mm}]
+\foreach \i/\lab/\desc in {0/MIL/Matematik ve model,1/SIL/Kontrol yazılımı,2/PIL/Hedef işlemci,3/HIL/I-O ve zamanlama,4/Fiziksel kabul/Mekanik ve çevre}{
+\node[n](n\i)at(0,{-1.25*\i}){\lab};
+\node[right,font=\small]at(2.5,{-1.25*\i}){\desc};}
+\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[->,thick](n\i)--(n\j);}
+\end{tikzpicture}
