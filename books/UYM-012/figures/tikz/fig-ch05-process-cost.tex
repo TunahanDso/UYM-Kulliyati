@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\textwidth,height=6cm,xlabel={İyi ürün miktarı (adet)},ylabel={Toplam maliyet (bin PB)},xmin=0,xmax=5000,grid=major,scaled x ticks=false,legend pos=north west]
+\addplot[UYMBlue,thick,domain=0:5000]{40+180*x/.98/1000};\addlegendentry{CNC}
+\addplot[UYMGreen,thick,domain=0:5000]{280+75*x/.92/1000};\addlegendentry{Döküm ve son işleme}
+\addplot[only marks,UYMRed,mark=*] coordinates {(2349.446254,471.530945)};\addlegendentry{Başabaş}
+\end{axis}
+\end{tikzpicture}
+\caption{Varsayımsal verim ve maliyetlerle iki üretim prosesinin karşılaştırılması.}
+\end{figure}
