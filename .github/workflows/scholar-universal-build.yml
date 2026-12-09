@@ -86,7 +86,10 @@ jobs:
           plan=json.loads(source.read_text())
           items=plan["include"]
           print("Selected",len(items),"books; skipped",len(plan.get("skipped",[])))
-          batches=[json.dumps({"include":items[i:i+20]},separators=(",",":")) for i in range(0,len(items),20)]
+          # One independent build/verify/publish chain per book for the current scale.
+          # For a larger catalogue preserve the GitHub 256-job matrix bound.
+          stride=max(1,(len(items)+199)//200)
+          batches=[json.dumps({"include":items[i:i+stride]},separators=(",",":")) for i in range(0,len(items),stride)]
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
               f.write("batches="+json.dumps(batches,separators=(",",":"))+"\n")
               f.write("has_books="+str(bool(items)).lower()+"\n")
@@ -97,7 +100,7 @@ jobs:
     if: needs.discover.outputs.has_books == 'true'
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
         batch: ${{ fromJSON(needs.discover.outputs.batches) }}
     uses: ./.github/workflows/scholar-universal-build-batch.yml
