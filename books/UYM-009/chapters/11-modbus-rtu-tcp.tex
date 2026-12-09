@@ -1,0 +1,228 @@
+\chapter{Modbus RTU ve Modbus TCP}
+\label{ch:uym009-modbus}
+\begin{chaptergoalbox}
+Okuyucu Modbus veri modelini ve sıfır tabanlı adreslemeyi yorumlayabilecek, PDU ve ADU ayrımını kurabilecek, seri RTU çerçevesinin CRC ve sessizlik zamanlamasını hesaplayabilecek, TCP akışında MBAP ile güvenli sınırlandırma yapabilecek, istek ve cevapları bağlamıyla doğrulayabilecek, PLC/gateway tarama sürelerini ve veri tazeliğini bütçelendirebilecek ve belirsiz yazma sonuçları için uygulama politikası tasarlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Uygulama protokolü ve taşıma ortamı}
+Modbus istemci/sunucu temelli bir uygulama protokolüdür. İstemci bir işlev kodu ve o işleve özgü parametreler ile işlem başlatır; sunucu işlevi uygulayıp normal cevap veya exception üretir. RTU seri hatta istemci çoğunlukla tek bekleyen işlemle çalışır. TCP bir akış bağlantısı üzerinde farklı transaction identifier değerleriyle birden fazla bekleyen işlemi taşıyabilir; cihazın uygulama ve eşzamanlılık sınırları ayrıca tanımlanır. Modbus, CAN'ın bit arbitrajı veya EtherCAT'in çevrimsel dağıtık saati gibi bir deterministik ortam erişim mekanizması değildir.
+
+Protocol Data Unit (PDU) işlev kodu ve işlev verisinden oluşur. Application Data Unit (ADU) ise taşıma biçimine göre adresleme ve denetim alanlarını ekler. Uygulama protokolünün PDU üst sınırı 253 bayt; RTU ADU üst sınırı 256, TCP ADU üst sınırı 260 bayttır \cite{modbus_app,modbus_serial,modbus_tcp}. Aynı PDU'nun iki taşımada kullanılması, fiziksel zamanlama veya güvenlik özelliklerinin aynı olduğu anlamına gelmez.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum height=10mm,align=center,font=\small}]
+\node[b,fill=UYMLightBlue] (p) at (0,2.6) {PDU: işlev + veri};
+\node[b] (a) at (-3,1.2) {RTU: adres + PDU + CRC};
+\node[b] (t) at (3,1.2) {TCP: MBAP + PDU};
+\node[b] (s) at (-3,0) {UART / RS-485};
+\node[b] (e) at (3,0) {TCP / IP / Ethernet};
+\draw[->] (p)--(a);\draw[->] (p)--(t);\draw[->] (a)--(s);\draw[->] (t)--(e);
+\end{tikzpicture}
+\caption{Uygulama PDU'sunun iki farklı taşıma biçiminde kapsüllenmesi.}
+\end{figure}
+
+\section{Dört veri tablosu ve adresleme}
+Modbus veri modeli bit ve 16 bit sözcük tablolarını ayırır. Coils okunabilir/yazılabilir bitleri; discrete inputs okunabilir bitleri; input registers okunabilir 16 bit değerleri; holding registers okunabilir/yazılabilir 16 bit değerleri temsil eder. Bunlar mantıksal erişim sınıflarıdır; fiziksel PLC belleğinin birebir düzeni olmak zorunda değildir. Aynı sayısal adres farklı tablolarda farklı nesneye işaret edebilir.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule
+Tablo & Genişlik & Okuma FC & Geleneksel referans örneği\\
+\midrule
+Coil & 1 bit & 01 & 00001\\
+Discrete input & 1 bit & 02 & 10001\\
+Input register & 16 bit & 04 & 30001\\
+Holding register & 16 bit & 03 & 40001\\
+\bottomrule
+\end{tabularx}
+\caption{Mantıksal tablolar ve yaygın insan-okur referansları. Üretici haritası esas alınır.}
+\end{table}
+PDU içinde başlangıç adresi 16 bit ve sıfır tabanlıdır. Geleneksel 40001 referansı kullanılıyorsa holding register ofseti 0, 40010 referansı ofset 9'dur. Ancak cihaz kılavuzu doğrudan sıfır tabanlı veya başka referans biçimi kullanabilir. Bir kütüphanenin 40001, 1 veya 0 beklediği belgelenmeden sayıya mekanik dönüşüm yapılmamalıdır. Geçerli $a$ başlangıç adresi ve $q$ eleman sayısı için $0\leq a\leq65535$, $q\geq1$, $a+q\leq65536$ koşulları geniş tamsayı aritmetiğiyle kontrol edilir; cihazın gerçekten eşlediği adres aralığı daha dar olabilir. 16 bit toplamada sarmaya izin vermek hatalı erişime neden olur.
+
+\section{İşlev kodları ve PDU uzunluk hesabı}
+Yaygın işlemler aşağıdadır. Sayılar onluk, parantez içi onaltılık gösterimdir. Bir sunucu bütün işlevleri desteklemek zorunda değildir.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+FC & İşlem & Bir işlemde miktar\\
+\midrule
+01 / 02 & Bit okuma & 1--2000 bit\\
+03 / 04 & Register okuma & 1--125 register\\
+05 & Tek coil yazma & Bir bit, FF00h veya 0000h\\
+06 & Tek register yazma & Bir 16 bit değer\\
+15 (0Fh) & Çoklu coil yazma & 1--1968 bit\\
+16 (10h) & Çoklu register yazma & 1--123 register\\
+22 (16h) & Mask write register & Bir register\\
+23 (17h) & Birleşik yazma/okuma & En çok 121 yazma, 125 okuma\\
+\bottomrule
+\end{tabularx}
+\caption{Uygulama protokolünde yaygın işlevler ve belirtilen miktar sınırları \cite{modbus_app}.}
+\end{table}
+FC03 isteği 1 bayt işlev, 2 bayt başlangıç ve 2 bayt miktar içerir. Normal cevap PDU'su 1 bayt işlev, 1 bayt byte count ve $2q$ veri baytıdır. $2+2q\leq253$ koşulundan $q\leq125$ bulunur. FC16 isteği $6+2q$ bayt olduğundan $q\leq123$ elde edilir. FC23 isteği $10+2q_w$ bayt, cevabı $2+2q_r$ bayttır; sonuçta yazma için 121, okuma için 125 üst sınırı çıkar. FC01 ve FC02 verisinde ilk istenen coil/input cevabın ilk baytının en düşük anlamlı bitine yerleşir. Son bayttaki kullanılmayan üst bitler sıfır doldurulur. Belirli fonksiyonun normatif miktar sınırları, yalnız PDU kapasitesinden tahmin edilmek yerine ayrıca doğrulanmalıdır.
+
+FC22'de eski değer $R$, AND maskesi $A$, OR maskesi $O$ ise yeni değer
+\[
+R'=(R\mathbin{\&}A)\;|\;(O\mathbin{\&}\neg A)
+\]
+olarak hesaplanır; tüm işlemler 16 bittir. Bu sunucunun yerel maskeleme işlemi, istemcide ayrı okuma ve yazma yapılmasından farklıdır. Yine de başka sistemlerin eşzamanlı fiziksel durum değişimi veya cihazın tutarlılık garantileri ayrıca ele alınır.
+
+\section{Veri kodlama, ölçek ve snapshot tutarlılığı}
+16 bit register'ın üst baytı önce taşınır: 1234h için 12 34. Fakat iki veya dört register'a yayılan 32/64 bit veri için register sırası ve tip üretici sözleşmesine bağlıdır. Örneğin IEEE 754 binary32 1.0 değeri 0x3F800000, iki register halinde 3F80h ve 0000h veya ters sözcük sırasıyla taşınabilir. Bir 16 bit register içindeki bayt sırasını tüm 32 bit sözcük sırası ile karıştırmamak gerekir.
+
+İşaretli 16 bit iki tümleyen ham $u$ için $x=u$ ($u<32768$), aksi halde $x=u-65536$ olur. Ölçekli değer $y=kx+b$ ile fiziksel birime çevrilir. Örneğin FF9Ch ham kodu -100, $k=0.01$ bar/bit ve $b=0$ için -1 bar ölçümüne karşılık gelir. Bunun gerçek bir cihazın basınç aralığına uygunluğu ayrıca kontrol edilir. Üreticinin kullanılamaz/arıza kodları önce ayrılmalıdır.
+
+Bir 32 bit sayaç iki register'dan ayrı ayrı okunursa güncelleme araya girip yırtılmış okuma (torn read) oluşturabilir. Tek FC03 ile iki register istemek her cihazda atomik snapshot garantisi vermez. Cihaz tarafından sağlanan latch, snapshot, sürüm alanı veya kontrollü tutarlılık yöntemi gerekir. Birden çok fiziksel değerin eşzamanlılığı ayrı ölçüm zaman damgası ile tanımlanmalıdır.
+
+\section{RTU çerçevesi ve CRC-16/MODBUS}
+RTU ADU bir bayt birim adresi, PDU ve iki bayt CRC taşır. Seri hat unicast adresleri 1--247; adres 0 yayın yazmaları içindir ve sunucu normal cevap göndermez. 248--255 seri hat için ayrılmıştır. Broadcast okuması birden fazla eşzamanlı cevaba yol açacağından kullanılmaz. Yayın işleminin cevapsız olması eylemin gerçekleştiğini kanıtlamaz.
+
+CRC parametreleri genişlik 16, normal polinom 8005h, init FFFFh, RefIn/RefOut true ve XorOut 0000h'dir. Sağa kaydırmalı bit algoritmasında yansıtılmış polinom A001h kullanılır. CRC adres ve PDU baytları üzerinden hesaplanır; UART start, parity ve stop bitleri hesap alanına girmez. CRC'nin düşük baytı önce gönderilir; register sayılarının big-endian kodlanmasıyla bu sırayı karıştırmayın.
+\begin{workedexamplebox}{İki holding register okuma}
+Birim 1, başlangıç ofseti 0, miktar 2 olsun. PDU \texttt{03 00 00 00 02}; CRC öncesi ADU \texttt{01 03 00 00 00 02}. CRC sayısal değeri 0BC4h, tel sırası C4 0B olduğundan tam istek \texttt{01 03 00 00 00 02 C4 0B} olur. Örnek normal cevap PDU'su \texttt{03 04 12 34 FF FE} iki register değeri 1234h ve FFFEh taşır. İkinci değer işaretli olarak yorumlanırsa -2'dir; veri tipi sözleşmesi belirleyicidir.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=1cm]
+\foreach \x/\t in {0/01,1/03,2/00,3/00,4/00,5/02,6/C4,7/0B}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\x,0) rectangle ++(1,.8);
+\node at (\x+.5,.4) {\texttt{\t}};}
+\draw[<->] (1,-.35)--(6,-.35) node[midway,below] {PDU};
+\draw[<->,UYMGreen] (0,1)--(6,1) node[midway,above] {CRC girdisi};
+\node[below,font=\small] at (7,-.35) {CRC L / H};
+\end{tikzpicture}
+\caption{FC03 örnek RTU istek çerçevesi.}
+\end{figure}
+
+\section{RTU zaman sınırları ve durum makinesi}
+Seri kılavuzun normal RTU karakteri 11 bit sürelidir: 8E1 veya parity yoksa 8N2. Bazı cihazlarda 8N1 seçeneği bulunabilir; bu, cihaz özelinde uyumluluk kararıdır ve standart 11 bit bütçesiyle karıştırılmamalıdır. Baud $B$ için $T_c=11/B$ saniye olur. 19200 baud ve altında $t_{1.5}=1.5T_c$, $t_{3.5}=3.5T_c$ kullanılır. 19200 üzeri hızlarda kılavuz sabit 750 $\mu$s ve 1750 $\mu$s süreleri önerir \cite{modbus_serial}. Çerçeveler en az $t_{3.5}$ sessizlikle ayrılır; devam eden çerçeve içinde $t_{1.5}$'i aşan sessizlik bozuk çerçeve olarak değerlendirilir. Sessizlik önceki karakterin stop bitinin sonu ile sonraki start biti arasındaki boşluktur; iki baytın bitiş zamanları farkı doğrudan sessizlik değildir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[->] (0,0)--(11,0) node[right] {$t$};
+\foreach \a/\b/\t in {0.4/2.5/{İstek},4/7/{Cevap},8.5/10.5/{Yeni istek}}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\a,.2) rectangle (\b,.9);
+\node at ({(\a+\b)/2},.55) {\t};}
+\draw[<->,UYMGreen] (2.5,1.2)--(4,1.2) node[midway,above,font=\small] {$\geq t_{3.5}$};
+\draw[<->,UYMGreen] (7,1.2)--(8.5,1.2) node[midway,above,font=\small] {$\geq t_{3.5}$};
+\end{tikzpicture}
+\caption{RTU istek ve cevap arasında fiziksel sessizlik. İşleme süresi daha uzun boşluk gerektirebilir.}
+\end{figure}
+Alıcı başlangıçta sessiz hat doğrulaması bekler; karakterler geldikçe en çok 256 bayt toplar. UART framing/parity/overrun, çerçeve içi fazla boşluk veya taşma oluşursa aday geçersiz kılınır ve yeni geçerli sessizlik sınırına kadar veri atılır. Tam çerçeve $t_{3.5}$ sonunda doğrulanır. Zamanlayıcı çözünürlüğü, ISR gecikmesi, DMA bloklaşması ve alıcı olay sırası özellikle yüksek hızda önemlidir. USB-seri sürücüsünün kullanıcı alanına teslim ettiği bayt zamanları her zaman fiziksel tel zamanını temsil etmez. Bu nedenle Python laboratuvarındaki RTU çözümleyici tamamlanmış ADU denetler, tel zamanlı RTU durum makinesinin gerçek sürücüsü değildir.
+
+RS-485 DE yönetiminde Bölüm~\ref{ch:uym009-serial} son stop biti kuralı korunur. Sunucu cevabı başlamadan istemci sürücüsü yüksek empedans durumuna geçmelidir. Yanlış yön yönetimi CRC hatası, eksik cevap veya bus çakışması oluşturabilir.
+
+\section{Modbus TCP ve MBAP başlığı}
+MBAP 7 bayttır: Transaction Identifier (2), Protocol Identifier (2), Length (2) ve Unit Identifier (1). Modbus için Protocol Identifier sıfırdır. Length kendisinden sonra gelen Unit Identifier ve PDU'nun toplamıdır; minimum 2, maksimum 254. Böylece ADU uzunluğu $6+L$ olur. Unit Identifier özellikle TCP/RTU gateway'de seri hattaki birimi seçer. Doğrudan TCP cihazlarının birim kimliği kullanımını ürün kılavuzu belirler. Seri adres 0 semantiği tüm TCP cihazlarına otomatik olarak uygulanmaz.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.78cm,y=1cm]
+\foreach \x/\w/\t in {0/2/TID,2/2/PID,4/2/LEN,6/1/UID,7/5/PDU}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\x,0) rectangle ++(\w,.9);
+\node at ({\x+\w/2},.45) {\t};}
+\draw[<->] (0,1.15)--(7,1.15) node[midway,above] {MBAP (7 bayt)};
+\draw[<->,UYMGreen] (6,-.35)--(12,-.35) node[midway,below] {Length ile sayılan alan};
+\end{tikzpicture}
+\caption{MBAP sınırları. PDU uzunluğu örnek olarak beş bayttır.}
+\end{figure}
+Önceki RTU isteğinin transaction 1 ve unit 1 ile TCP karşılığı \texttt{00 01 00 00 00 06 01 03 00 00 00 02} olur. PID 0, Length 6'dır. TCP Modbus ADU sonuna RTU CRC eklenmez. TCP güvenilir sıralı bayt akışı sağlar; mesaj sınırlarını korumaz, uygulama işlevinin gerçekleştiğini de garanti etmez. TCP/IP denetimleri, ağdaki yetkisiz değişikliklere karşı kriptografik kimlik doğrulama yerine kullanılamaz \cite{modbus_tcp,rfc9293}.
+
+\section{Akış ayrıştırıcısı ve işlem bağlamı}
+TCP okuması bir başlığın yarısını, tek ADU'yu veya art arda birçok ADU'yu döndürebilir. Önce altı bayt başlık tamamlanır, PID ve Length denetlenir, daha sonra tam $6+L$ bayt beklenir. Uzunluk sınırı doğrulanmadan dinamik bellek ayırmak doğru değildir. Geçersiz MBAP sonrası bu protokolde güvenilir sabit bir yeniden eşzamanlama ayracı bulunmadığından bu eğitim ayrıştırıcısı bağlantıyı geçersiz ilan eder. Sonraki TCP bağlantısında temiz durumla başlanır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm,b/.style={draw=UYMBlue,rounded corners,minimum height=11mm,align=center,font=\small}]
+\node[b] (h) {6 bayt\\başlık};
+\node[b,right=of h] (v) {PID / LEN\\doğrula};
+\node[b,right=of v] (p) {Kalan $L$\\baytı al};
+\node[b,right=of p] (d) {PDU\\teslimi};
+\node[b,below=of v,fill=UYMRed!10] (x) {Bağlantıyı\\kapat};
+\draw[->] (h)--(v);\draw[->] (v)--(p);\draw[->] (p)--(d);
+\draw[->,UYMRed] (v)--(x);\draw[->] (d.south) --++(0,-.6)-|(h.south);
+\end{tikzpicture}
+\caption{Sınırlı bellekli MBAP ayrıştırma. Timeout ve socket kapanması ayrıca işlenir.}
+\end{figure}
+İstemci bekleyen işlem tablosunda bağlantı kimliği, TID, Unit ID, beklenen işlev, miktar ve deadline tutar. TID 16 bittir; sarmada hâlâ bekleyen bir TID tekrar tahsis edilmez. Cevabın TID eşleşmesi tek başına yeterli değildir; birim, işlev, byte count ve işleme özgü alanlar denetlenir. Timeout sonrası çok gecikmiş cevap yeni işlemle karışabilir; TID kullanım penceresi ve gerekiyorsa bağlantı yenileme politikası buna göre tasarlanır. TCP bağlantısı yeniden kurulunca önceki bağlantının bekleyen işlemleri yeni bağlantıya taşınmaz. Parser tamponu sınırlı olsa da çağrı başına üretilen cevap listesi ve uygulama kuyruğu ayrıca sınırlandırılmalıdır.
+
+\section{Exception ve belirsiz yazma sonucu}
+Geçerli bir isteğin normal biçimde yürütülememesi halinde exception PDU, işlev kodunun yüksek biti bir yapılmış biçimini ve bir exception kodunu taşır. Örnek FC03 için \texttt{83 02} geçersiz veri adresi sınıfını ifade eder. 01 illegal function, 02 illegal data address, 03 illegal data value, 04 server device failure; gateway örneklerinde 0A path unavailable ve 0B target failed to respond kodları görülebilir. CRC hatalı seri çerçevenin cevapsız atılması, exception cevabından farklıdır. Sunucunun işlevi desteklememesi ile timeout birbirinin yerine raporlanmamalıdır.
+
+Bir yazma isteği sunucuda uygulanıp cevabı kaybolabilir. İstemci için timeout, yazmanın gerçekleşmediğinin kanıtı değildir. Aynı isteği tekrar etmek, tetikleme register'ı gibi yan etkili işlemlerde ikinci fiziksel eylem doğurabilir. Modbus TID, yeniden başlatmalardan sonra geçerli bir exactly-once işlem kimliği değildir. Kritik komut için uygulama seviyesinde işlem kimliği, durum geri okuması, tekrar önleme ve açık sonuç durumları tasarlanmalıdır. Bir register'a aynı değeri yazmanın her zaman idempotent olduğu varsayılmaz.
+
+\section{RTU tarama süresi ve sorgu gruplandırması}
+$q$ register FC03 için RTU istek uzunluğu 8, cevap uzunluğu $5+2q$ bayttır. Tek seri bus üzerinde ardışık işlemlerde istek-cevap ve cevap-yeni istek aralarında iki $t_{3.5}$ boşluğu hesaba katılır. Ek süre $T_e$ (sessizlikle örtüşmeyen işlem/yön değiştirme ve diğer bütçeler) olmak üzere
+\[
+T_{\rm poll}\geq (13+2q)11/B+2t_{3.5}+T_e.
+\]
+İşleme ve yön değiştirme zaten sessizlik sırasında tamamlanıyorsa bir kez sayılmalıdır. Yayılım gecikmesi, zaman aşımı ve hata tekrarı bu ideal alt süreye dahil edilmemiştir. $q=4$, 19200 baud için 21 karakterin süresi 12.03125 ms, iki sessizlik 4.01042 ms; toplam 16.04167 ms olur. 115200 baud ve sabit sessizlikle toplam 5.50521 ms bulunur. Dört cihaz sıralı taranırsa en az 22.02083 ms gerekir. 1 ms servo koordinasyonu için bu mimari uygun değildir. Daha yavaş proses gözetimi ve konfigürasyon işlemleri için değerlendirilebilir.
+
+Aynı cihazda bitişik register'ları tek sorguda okumak başlık, CRC ve boşluk masrafını azaltır. Örneğin 16 register tek sorgu yerine 4 register'lık dört sorguyla okunursa toplam karakter sayısı 45 yerine 84, sessizlik sayısı iki yerine sekiz olur. Ancak cihazın arada eşlenmemiş adresleri, tutarlı snapshot gereksinimi ve farklı yenileme periyotları gruplandırmayı sınırlandırabilir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.8cm,xlabel={Register miktarı},ylabel={İdeal sorgu çevrimi (ms)},xmin=1,xmax=125,ymin=0,grid=major,legend pos=north west]
+\addplot[UYMBlue,thick,domain=1:125] {(13+2*x)*11/19200*1000+77/19200*1000};
+\addlegendentry{19200 baud}
+\addplot[UYMGreen,thick,domain=1:125] {(13+2*x)*11/115200*1000+3.5};
+\addlegendentry{115200 baud}
+\end{axis}
+\end{tikzpicture}
+\caption{FC03 için ideal sürekli tarama bütçesi; ek işlem ve tekrar süreleri yoktur.}
+\end{figure}
+
+\section{Gateway ve kuyruk yönetimi}
+Bir TCP/RTU gateway birden fazla TCP bağlantısından iş alabilir fakat tek yarı çift yönlü seri hat üzerinde eşzamanlı çoklu işlem yürütemez. Her iş, özgün bağlantı/TID/Unit ve deadline bilgisiyle kuyruğa alınır. Seri cevap geldiğinde doğru TCP işlemine bağlanır. Seri tarafta TID olmadığı için geç gelen veya önceki istekten kalan cevapları ayırt etmek zor olabilir; istemci timeout, sessizlik, yeniden eşzamanlama ve yanıt doğrulama politikası birlikte tasarlanır.
+
+Örnek dört register taramasında 115200 baud ideal hizmet süresi 5.505 ms ve kapasite yaklaşık 181.65 sorgu/s'dir. 160 sorgu/s ortalama giriş, ideal kullanım oranı yaklaşık 0.881 olur; gerçek hizmetin değişkenliği, hata zaman aşımı ve burst'ler gecikmeyi büyütebilir. Bölüm~\ref{ch:uym009-timing} Lindley bağıntısı ve trafik/hizmet zarflarıyla kuyruk değerlendirilir. Bir başarısız cihazın 100 ms timeout'u, sağlıklı cihazların sorgularını da geciktirebilir. Gateway için kuyruk kapasitesi, adil erişim veya öncelik, istek deadline'ı, per-device timeout ve retry bütçesi açık olmalıdır. İşlem süresi dolmuş komutun seri hatta sonradan uygulanması engellenmelidir.
+
+Cache kullanılırsa döndürülen register değerinin üretim/edinim zamanı korunmalıdır. Geleneksel Modbus okuma cevabında standart ortak timestamp alanı yoktur; cihaz veya gateway veri sözleşmesinde yaş ve kalite ayrı nesnelerle temsil edilebilir. HMI veya SCADA'da son geçerli değer ile güncel geçerli değer birbirinden ayrılmalıdır.
+
+\section{PLC ve dört eksenli hücrede görev bölüşümü}
+Örnek hücrede hızlı akım ve hız döngüsü sürücü içinde, koordinasyon deterministik ağ üzerinde çalışsın. Modbus, sıcaklık, enerji, bakım sayaçları ve güvenli biçimde izin verilmiş yapılandırma işlemleri için yavaş gözetim kanalı olabilir. Register haritası; adres, işlev, erişim, tip, birim, ölçek, limit, yenileme periyodu, oturum ve arıza davranışını belgelemelidir. Aşağıdaki adresler özgün eğitim örneğidir, herhangi bir ticari sürücüye ait değildir.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{llllX}
+\toprule
+Tablo & Ofset & Tip & Ölçek & Anlam\\
+\midrule
+Input & 0 & int16 & 0.1 & Sıcaklık ($^\circ$C)\\
+Input & 1--2 & uint32 & 1 & Üretim zamanı (ms, örnek yerel sayaç)\\
+Input & 3 & uint16 & -- & Kalite bitleri\\
+Holding & 0 & uint16 & 0.1 & Örnek izinli hız sınırı (rpm)\\
+Holding & 1 & uint16 & -- & Konfigürasyon sürümü\\
+\bottomrule
+\end{tabularx}
+\caption{Eğitim amaçlı register haritası. Uygulama yazma izni ayrı doğrulanır.}
+\end{table}
+PLC çevrimi sırasında ağ verisi asenkron güncellenebilir. Kontrol mantığı çevrim başında tutarlı snapshot almalı, iletişim durumunu veri değerinden ayrı taşımalı ve eskimiş veriyle izinli olmayan komut üretmemelidir. Kritik güvenlik işlevi sıradan Modbus register yazmasına veya ağ üzerinden stop komutunun ulaşmasına bağımlı kılınmaz.
+
+\section{Yazılım çekirdekleri, güvenlik ve tanılama}
+Python referansı FC03 PDU üretimi, RTU CRC, tamamlanmış RTU ADU doğrulaması, sınırlı MBAP akış ayrıştırma ve cevap miktarı kontrolü içerir. Rust örneği CRC ve FC03 PDU kurucusu; C\# örneği MBAP uzunluk doğrulayıcısıdır. Bunlar tam istemci/sunucu, socket yönetimi veya seri fiziksel sürücü değildir. Uygulama timeout, erişim kontrolü, işlem bağlamı ve tanı sayaçları ayrıca eklenir.
+
+Geleneksel Modbus TCP port 502 üzerinde uygulama seviyesinde kriptografik kimlik doğrulama sağlamaz. Modbus Security, TLS ve sertifika tabanlı korumayı port 802 üzerinden tanımlar \cite{modbus_security}. Desteklenmeyen eski cihazlarda ağ bölgeleme, izin listeli erişim ve kontrollü gateway gerekir; TLS desteği veya ağ izolasyonu fiziksel fonksiyonel güvenlik anlamına gelmez. Üretim cihazlarına yetkisiz veya kontrolsüz yazma testi yapılmaz. Simülasyon, izole test ağı ve bağımsız aktüatör güvenliği kullanılır.
+
+Tanı sırası: fiziksel seviyeler ve UART formatı, RTU sessizlik/CRC veya TCP MBAP, birim ve işlev, exception/timeout, register eşleme ve fiziksel değer sözleşmesi. Hata sayaçları ayrı tutulur. Sonraki bölümde PROFIBUS ve AS-Interface ile saha haberleşmesi tamamlanacaktır.
+
+\section{Sayısal laboratuvar ve kabul}
+Laboratuvar ASCII CRC kontrol vektörünü ve iki register örneğini doğrular; 1--125 register için tüm TCP iki parçaya bölme konumlarını ve RTU round-trip işlemlerini sınar. Örnek isteğin bütün 64 tek bit bozulması reddedilir. Bozuk PID, aşırı veya eksik MBAP uzunluğu, yanlış adres aralığı, yanlış işlev ve cevap uzunluğu ayrı test edilir. Tam Modbus Organization uygunluk paketi, gerçek UART timer ve TCP socket testi değildir.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item Register referansı ve sıfır tabanlı PDU adresi ayrıldı mı?
+\item Tip, işaret, byte/word order, ölçek ve snapshot sözleşmesi belgeli mi?
+\item RTU CRC sırası, 11 bit karakter ve sessizlik bütçesi doğrulandı mı?
+\item TCP MBAP uzunluğu, TID yaşam döngüsü ve parçalı akış sınandı mı?
+\item Timeout sonrası belirsiz yazma ve tekrar politikası tanımlı mı?
+\item Gateway kuyruğu ve tazelik/kalite bilgisi sınırlı mı?
+\end{itemize}
+\begin{enumerate}
+\item 40001 tabanlı bir haritada 40017 referansını FC03 PDU ofsetine çevirin; dört register okuyacak PDU'yu yazın.
+\item FC16 için 123 register sınırını PDU hesabıyla türetin.
+\item 0xFFFF ham register'ı unsigned ve signed olarak çözün; hata kodu olabileceği koşulu açıklayın.
+\item 9600 baud, 8E1 ve 16 register için sorgu süre alt sınırını hesaplayın.
+\item TCP akışında 12 baytlık bir ADU'yu 1, 5 ve 6 bayt parçalarıyla vererek parser'ı deneyin.
+\item FC06 cevabı kaybolan yan etkili bir register yazımı için tekrar önleme sözleşmesi hazırlayın.
+\item Dört cihazın 100 ms hata timeout'u altında sağlıklı cihaz tarama gecikmesini FIFO modeliyle inceleyin.
+\item Örnek PLC haritasına veri yaşı ve konfigürasyon oturumu ekleyin; eski ölçümün reddini test edin.
+\end{enumerate}
+\chapterbibliography
