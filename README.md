@@ -1,6 +1,6 @@
 # UYM — Ultra Yüksek Mekatronikçi Külliyatı
 
-**UYM**, mekatronik mühendisliğini sistem düşüncesi altında birleştiren 50 kitaplık teknik külliyattır.
+**UYM**, mühendislik disiplinlerini sistem düşüncesi altında birleştiren, 200 kitaplık planı olan bağımsız teknik külliyattır. Özgün 50 ciltlik mekatronik serisi korunur. Mühendislik dışındaki akademik bölümler kapsam dışıdır.
 
 > **Sistem düşün. Tasarla. Doğrula. Geliştir.**
 
@@ -9,7 +9,8 @@
 - **UYM-001** — tamamlandı
 - **UYM-002** — tamamlandı; modüler kaynak aktarımı planlandı
 - **UYM-003** — tamamlandı; birinci eğitim baskısı (322 sayfa)
-- **UYM-004–050** — planlandı
+- **UYM-004–050** — özgün seri (aktif yazım dalları ve planlanan ciltler)
+- **UYM-051–200** — mühendislik genişleme planı, yazım başlamadı
 
 Tam katalog için [`CATALOG.md`](CATALOG.md), yayın ilkeleri için [`docs/EDITORIAL_STANDARD.md`](docs/EDITORIAL_STANDARD.md), görsel sistem için [`docs/VISUAL_SYSTEM.md`](docs/VISUAL_SYSTEM.md) dosyasına bakın.
 

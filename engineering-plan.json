@@ -1,0 +1,1059 @@
+{
+  "schema_version": 1,
+  "scope": "engineering-only",
+  "original_books": 50,
+  "total_books": 200,
+  "source": "https://yildiz.edu.tr/egitim/akademik-birimler/fakulteler",
+  "books": [
+    {
+      "book_id": "UYM-051",
+      "title": "Statik ve Mühendislik Mekaniği",
+      "department": "mechanical-eng",
+      "category": "mechanics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-052",
+      "title": "Mukavemet ve Elastisite Teorisi",
+      "department": "mechanical-eng",
+      "category": "mechanics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-053",
+      "title": "İleri Makine Dinamiği ve Rotor Sistemleri",
+      "department": "mechanical-eng",
+      "category": "mechanics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-054",
+      "title": "Isıl Sistemler ve Enerji Dönüşüm Makineleri",
+      "department": "mechanical-eng",
+      "category": "mechanics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-055",
+      "title": "Hesaplamalı Akışkanlar Dinamiği",
+      "department": "mechanical-eng",
+      "category": "mechanics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-056",
+      "title": "Triboloji, Yağlama ve Yüzey Mühendisliği",
+      "department": "mechanical-eng",
+      "category": "mechanics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-057",
+      "title": "İleri İmalat, CNC ve Eklemeli Üretim",
+      "department": "mechanical-eng",
+      "category": "mechanics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-058",
+      "title": "Makine Tasarımında Yorulma ve Kırılma",
+      "department": "mechanical-eng",
+      "category": "mechanics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-059",
+      "title": "Yöneylem Araştırması ve Doğrusal Programlama",
+      "department": "industrial-eng",
+      "category": "management",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-060",
+      "title": "Tamsayılı ve Kombinatoryal Optimizasyon",
+      "department": "industrial-eng",
+      "category": "management",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-061",
+      "title": "Üretim Planlama ve Çizelgeleme",
+      "department": "industrial-eng",
+      "category": "management",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-062",
+      "title": "Tedarik Zinciri ve Lojistik Mühendisliği",
+      "department": "industrial-eng",
+      "category": "management",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-063",
+      "title": "Kalite Mühendisliği ve İstatistiksel Süreç Kontrolü",
+      "department": "industrial-eng",
+      "category": "management",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-064",
+      "title": "İş Etüdü, Ergonomi ve İnsan Faktörleri",
+      "department": "industrial-eng",
+      "category": "management",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-065",
+      "title": "Mühendislik Ekonomisi ve Yatırım Analizi",
+      "department": "industrial-eng",
+      "category": "management",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-066",
+      "title": "Kesikli Olay Benzetimi ve Endüstriyel Karar Sistemleri",
+      "department": "industrial-eng",
+      "category": "management",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-067",
+      "title": "Algoritmalar ve Veri Yapıları",
+      "department": "computer",
+      "category": "software",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-068",
+      "title": "Bilgisayar Organizasyonu ve İşlemci Mimarisi",
+      "department": "computer",
+      "category": "software",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-069",
+      "title": "İşletim Sistemleri ve Eşzamanlı Programlama",
+      "department": "computer",
+      "category": "software",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-070",
+      "title": "Programlama Dilleri ve Derleyici Tasarımı",
+      "department": "computer",
+      "category": "software",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-071",
+      "title": "Veritabanı Sistemleri ve İşlem Yönetimi",
+      "department": "computer",
+      "category": "software",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-072",
+      "title": "Dağıtık Sistemler ve Bulut Mimarileri",
+      "department": "computer",
+      "category": "software",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-073",
+      "title": "Yazılım Mühendisliği ve Mimari Tasarım",
+      "department": "computer",
+      "category": "software",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-074",
+      "title": "Bilgisayar Grafikleri ve Geometrik Hesaplama",
+      "department": "computer",
+      "category": "software",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-075",
+      "title": "Makine Öğrenmesinin Matematiksel Temelleri",
+      "department": "ai-data",
+      "category": "ai",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-076",
+      "title": "Derin Öğrenme ve Sinir Ağı Mimarileri",
+      "department": "ai-data",
+      "category": "ai",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-077",
+      "title": "Veri Mühendisliği ve Büyük Veri Sistemleri",
+      "department": "ai-data",
+      "category": "ai",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-078",
+      "title": "Doğal Dil İşleme ve Dil Modelleri",
+      "department": "ai-data",
+      "category": "ai",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-079",
+      "title": "Üretken Modeller ve Olasılıksal Öğrenme",
+      "department": "ai-data",
+      "category": "ai",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-080",
+      "title": "Pekiştirmeli Öğrenme ve Karar Süreçleri",
+      "department": "ai-data",
+      "category": "ai",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-081",
+      "title": "Zaman Serileri ve Öngörücü Analitik",
+      "department": "ai-data",
+      "category": "ai",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-082",
+      "title": "Güvenilir Yapay Zekâ, MLOps ve Model Değerlendirme",
+      "department": "ai-data",
+      "category": "ai",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-083",
+      "title": "Gerçel Analiz ve Ölçü Teorisi",
+      "department": "math-eng",
+      "category": "math",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-084",
+      "title": "Soyut Cebir ve Ayrık Matematik",
+      "department": "math-eng",
+      "category": "math",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-085",
+      "title": "İleri Lineer Cebir ve Sayısal Matris Hesapları",
+      "department": "math-eng",
+      "category": "math",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-086",
+      "title": "Kısmi Diferansiyel Denklemler",
+      "department": "math-eng",
+      "category": "math",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-087",
+      "title": "Fonksiyonel Analiz ve Operatörler",
+      "department": "math-eng",
+      "category": "math",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-088",
+      "title": "Konveks ve Doğrusal Olmayan Optimizasyon",
+      "department": "math-eng",
+      "category": "math",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-089",
+      "title": "Stokastik Süreçler ve Uygulamalı Olasılık",
+      "department": "math-eng",
+      "category": "math",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-090",
+      "title": "Sayısal Geometri ve Matematiksel Modelleme",
+      "department": "math-eng",
+      "category": "math",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-091",
+      "title": "Kriptografi ve Kriptografik Protokoller",
+      "department": "cyber",
+      "category": "security",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-092",
+      "title": "Güvenli Yazılım Tasarımı ve Kod Analizi",
+      "department": "cyber",
+      "category": "security",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-093",
+      "title": "Ağ Güvenliği ve Güvenli Sistem Mimarileri",
+      "department": "cyber",
+      "category": "security",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-094",
+      "title": "İşletim Sistemi Güvenliği ve İzolasyon",
+      "department": "cyber",
+      "category": "security",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-095",
+      "title": "Kimlik, Yetkilendirme ve Güven Modelleri",
+      "department": "cyber",
+      "category": "security",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-096",
+      "title": "Dijital Adli Bilişim ve Olay Müdahalesi",
+      "department": "cyber",
+      "category": "security",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-097",
+      "title": "Bulut ve Konteyner Güvenliği",
+      "department": "cyber",
+      "category": "security",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-098",
+      "title": "Tehdit Modellemesi, Güvenlik Testleri ve Risk Yönetimi",
+      "department": "cyber",
+      "category": "security",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-099",
+      "title": "Biyomedikal Sinyaller ve Fizyolojik Ölçüm",
+      "department": "biomedical",
+      "category": "biomed",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-100",
+      "title": "Tıbbi Görüntüleme Fiziği ve Rekonstrüksiyon",
+      "department": "biomedical",
+      "category": "biomed",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-101",
+      "title": "Biyomekanik ve Kas-İskelet Modellemesi",
+      "department": "biomedical",
+      "category": "biomed",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-102",
+      "title": "Biyomalzemeler ve İmplant Tasarımı",
+      "department": "biomedical",
+      "category": "biomed",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-103",
+      "title": "Biyomedikal Enstrümantasyon ve Elektriksel Güvenlik",
+      "department": "biomedical",
+      "category": "biomed",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-104",
+      "title": "Rehabilitasyon Teknolojileri ve Protez Sistemleri",
+      "department": "biomedical",
+      "category": "biomed",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-105",
+      "title": "Klinik Mühendislik ve Tıbbi Cihaz Yaşam Döngüsü",
+      "department": "biomedical",
+      "category": "biomed",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-106",
+      "title": "Biyomedikal Veri Analizi ve Klinik Doğrulama",
+      "department": "biomedical",
+      "category": "biomed",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-107",
+      "title": "Elektrik Devreleri ve Şebeke Analizi",
+      "department": "electrical-eng",
+      "category": "power",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-108",
+      "title": "Elektrik Enerjisi Üretimi ve İletimi",
+      "department": "electrical-eng",
+      "category": "power",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-109",
+      "title": "Güç Sistemleri Analizi ve Yük Akışı",
+      "department": "electrical-eng",
+      "category": "power",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-110",
+      "title": "Elektrik Dağıtımı ve Akıllı Şebekeler",
+      "department": "electrical-eng",
+      "category": "power",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-111",
+      "title": "Yüksek Gerilim Tekniği ve Yalıtım",
+      "department": "electrical-eng",
+      "category": "power",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-112",
+      "title": "Elektrik Tesisleri ve Koruma Sistemleri",
+      "department": "electrical-eng",
+      "category": "power",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-113",
+      "title": "Yenilenebilir Enerji Dönüşümü ve Şebeke Entegrasyonu",
+      "department": "electrical-eng",
+      "category": "power",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-114",
+      "title": "Elektrik Güç Sistemlerinde Kararlılık ve Güç Kalitesi",
+      "department": "electrical-eng",
+      "category": "power",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-115",
+      "title": "Yarıiletken Fiziği ve Elektronik Aygıtlar",
+      "department": "electronics-comms",
+      "category": "electronics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-116",
+      "title": "Analog Entegre Devreler ve Mikroelektronik",
+      "department": "electronics-comms",
+      "category": "electronics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-117",
+      "title": "Dijital Tümdevreler ve VLSI Tasarımı",
+      "department": "electronics-comms",
+      "category": "electronics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-118",
+      "title": "RF ve Mikrodalga Mühendisliği",
+      "department": "electronics-comms",
+      "category": "electronics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-119",
+      "title": "Antenler ve Elektromanyetik Dalga Yayılımı",
+      "department": "electronics-comms",
+      "category": "electronics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-120",
+      "title": "Sayısal Haberleşme ve Bilgi Teorisi",
+      "department": "electronics-comms",
+      "category": "electronics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-121",
+      "title": "Optik Haberleşme ve Kablosuz Ağ Sistemleri",
+      "department": "electronics-comms",
+      "category": "electronics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-122",
+      "title": "Endüstriyel Proses Dinamiği ve Denetim Tasarımı",
+      "department": "control-eng",
+      "category": "control",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-123",
+      "title": "Optimal Kontrol ve Varyasyonlar Hesabı",
+      "department": "control-eng",
+      "category": "control",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-124",
+      "title": "Stokastik Kontrol ve İleri Kestirim",
+      "department": "control-eng",
+      "category": "control",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-125",
+      "title": "Sistem Kararlılığı ve Lyapunov Yöntemleri",
+      "department": "control-eng",
+      "category": "control",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-126",
+      "title": "Hibrit Sistemler ve Olay Tabanlı Denetim",
+      "department": "control-eng",
+      "category": "control",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-127",
+      "title": "Dağıtık Parametreli Sistemlerin Kontrolü",
+      "department": "control-eng",
+      "category": "control",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-128",
+      "title": "Endüstriyel Enstrümantasyon ve Güvenli Proses Otomasyonu",
+      "department": "control-eng",
+      "category": "control",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-129",
+      "title": "Gemi Geometrisi ve Hidrostatik",
+      "department": "naval-architecture",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-130",
+      "title": "Gemi Stabilitesi ve Hasarlı Durum Analizi",
+      "department": "naval-architecture",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-131",
+      "title": "Gemi Hidrodinamiği ve Direnç",
+      "department": "naval-architecture",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-132",
+      "title": "Pervaneler ve Deniz Sevk Sistemleri",
+      "department": "naval-architecture",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-133",
+      "title": "Gemi Yapıları ve Mukavemet",
+      "department": "naval-architecture",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-134",
+      "title": "Gemi Tasarımı ve Yerleşim Optimizasyonu",
+      "department": "naval-architecture",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-135",
+      "title": "Gemi İnşaatı, Kaynak ve Tersane Üretimi",
+      "department": "naval-architecture",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-136",
+      "title": "Denizde Hareket, Manevra ve Denizcilik Simülasyonu",
+      "department": "naval-architecture",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-137",
+      "title": "Deniz Dizel Makineleri ve Yanma",
+      "department": "marine-operation",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-138",
+      "title": "Gemi Yardımcı Makineleri ve Akışkan Devreleri",
+      "department": "marine-operation",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-139",
+      "title": "Deniz Buhar ve Isıl Güç Tesisleri",
+      "department": "marine-operation",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-140",
+      "title": "Gemi Elektrik Tesisleri ve Güç Yönetimi",
+      "department": "marine-operation",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-141",
+      "title": "Makine Dairesi Otomasyonu ve İzleme",
+      "department": "marine-operation",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-142",
+      "title": "Denizcilikte Bakım, Arıza Tanılama ve İşletme",
+      "department": "marine-operation",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-143",
+      "title": "Gemi Emisyonları ve Yakıt Teknolojileri",
+      "department": "marine-operation",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-144",
+      "title": "Deniz İşletme Emniyeti ve Acil Durum Mühendisliği",
+      "department": "marine-operation",
+      "category": "marine",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-145",
+      "title": "Yapı Statiği ve Matris Yöntemleri",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-146",
+      "title": "Betonarme Yapıların Analizi ve Tasarımı",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-147",
+      "title": "Çelik Yapılar ve Birleşim Tasarımı",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-148",
+      "title": "Geoteknik ve Zemin Mekaniği",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-149",
+      "title": "Temel Mühendisliği ve Zemin-Yapı Etkileşimi",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-150",
+      "title": "Deprem Mühendisliği ve Yapı Dinamiği",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-151",
+      "title": "Ulaştırma Mühendisliği ve Yol Tasarımı",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-152",
+      "title": "Hidrolik Yapılar ve Su Kaynakları Mühendisliği",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-153",
+      "title": "Jeodezi ve Referans Sistemleri",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-154",
+      "title": "Ölçme Bilgisi ve Arazi Ölçmeleri",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-155",
+      "title": "Fotogrametri ve Üç Boyutlu Rekonstrüksiyon",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-156",
+      "title": "Uzaktan Algılama ve Uydu Görüntü Analizi",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-157",
+      "title": "Coğrafi Bilgi Sistemleri ve Mekânsal Veritabanları",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-158",
+      "title": "GNSS Ölçmeleri ve Konum Kestirimi",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-159",
+      "title": "Dengeleme Hesabı ve Jeodezik Belirsizlik",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-160",
+      "title": "Kartografya ve Mekânsal Veri Modelleme",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-161",
+      "title": "Çevre Kimyası ve Kirletici Taşınımı",
+      "department": "environment",
+      "category": "environment",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-162",
+      "title": "İçme Suyu Arıtma Mühendisliği",
+      "department": "environment",
+      "category": "environment",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-163",
+      "title": "Atıksu Arıtma ve Biyolojik Prosesler",
+      "department": "environment",
+      "category": "environment",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-164",
+      "title": "Hava Kirliliği Kontrol Teknolojileri",
+      "department": "environment",
+      "category": "environment",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-165",
+      "title": "Katı ve Tehlikeli Atık Yönetimi",
+      "department": "environment",
+      "category": "environment",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-166",
+      "title": "Çevresel Modelleme ve Etki Değerlendirmesi",
+      "department": "environment",
+      "category": "environment",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-167",
+      "title": "Yaşam Döngüsü Analizi ve Endüstriyel Ekoloji",
+      "department": "environment",
+      "category": "environment",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-168",
+      "title": "İklim, Karbon Yönetimi ve Çevresel Altyapı",
+      "department": "environment",
+      "category": "environment",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-169",
+      "title": "Kimya Mühendisliği Termodinamiği",
+      "department": "chemical-eng",
+      "category": "chemistry",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-170",
+      "title": "Kütle ve Enerji Denklikleri",
+      "department": "chemical-eng",
+      "category": "chemistry",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-171",
+      "title": "Taşınım Olayları ve Momentum Transferi",
+      "department": "chemical-eng",
+      "category": "chemistry",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-172",
+      "title": "Isı ve Kütle Transferi Operasyonları",
+      "department": "chemical-eng",
+      "category": "chemistry",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-173",
+      "title": "Kimyasal Reaksiyon Mühendisliği",
+      "department": "chemical-eng",
+      "category": "chemistry",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-174",
+      "title": "Ayırma Prosesleri ve Proses Tasarımı",
+      "department": "chemical-eng",
+      "category": "chemistry",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-175",
+      "title": "Proses Dinamiği, Simülasyon ve Optimizasyon",
+      "department": "chemical-eng",
+      "category": "chemistry",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-176",
+      "title": "Kimyasal Tesis Tasarımı ve Proses Emniyeti",
+      "department": "chemical-eng",
+      "category": "chemistry",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-177",
+      "title": "Kristal Yapılar ve Malzeme Termodinamiği",
+      "department": "materials-eng",
+      "category": "materials",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-178",
+      "title": "Faz Diyagramları ve Dönüşüm Kinetiği",
+      "department": "materials-eng",
+      "category": "materials",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-179",
+      "title": "Fiziksel Metalurji ve Isıl İşlemler",
+      "department": "materials-eng",
+      "category": "materials",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-180",
+      "title": "Ekstraktif Metalurji ve Metal Üretimi",
+      "department": "materials-eng",
+      "category": "materials",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-181",
+      "title": "Seramik, Polimer ve Kompozit Malzemeler",
+      "department": "materials-eng",
+      "category": "materials",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-182",
+      "title": "Malzeme Karakterizasyonu ve Mikroyapı Analizi",
+      "department": "materials-eng",
+      "category": "materials",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-183",
+      "title": "Korozyon ve Yüzey Koruma Teknolojileri",
+      "department": "materials-eng",
+      "category": "materials",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-184",
+      "title": "İleri Malzemeler, Nanoyapılar ve Malzeme Seçimi",
+      "department": "materials-eng",
+      "category": "materials",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-185",
+      "title": "Hücre ve Moleküler Biyomühendislik",
+      "department": "bioengineering",
+      "category": "biology",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-186",
+      "title": "Biyokimya ve Biyomoleküler Sistemler",
+      "department": "bioengineering",
+      "category": "biology",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-187",
+      "title": "Biyoreaktör Tasarımı ve Biyoproses Kinetiği",
+      "department": "bioengineering",
+      "category": "biology",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-188",
+      "title": "Genetik Mühendisliği ve Sentetik Biyoloji",
+      "department": "bioengineering",
+      "category": "biology",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-189",
+      "title": "Biyoproses Ayırma ve Saflaştırma Teknolojileri",
+      "department": "bioengineering",
+      "category": "biology",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-190",
+      "title": "Doku Mühendisliği ve Rejeneratif Teknolojiler",
+      "department": "bioengineering",
+      "category": "biology",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-191",
+      "title": "Biyoinformatik ve Hesaplamalı Biyoloji",
+      "department": "bioengineering",
+      "category": "biology",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-192",
+      "title": "Biyoteknolojik Üretim ve Biyogüvenlik",
+      "department": "bioengineering",
+      "category": "biology",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-193",
+      "title": "Gıda Kimyası ve Moleküler Özellikler",
+      "department": "food",
+      "category": "food",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-194",
+      "title": "Gıda Mikrobiyolojisi ve Güvenliği",
+      "department": "food",
+      "category": "food",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-195",
+      "title": "Gıda Proseslerinde Isı ve Kütle Transferi",
+      "department": "food",
+      "category": "food",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-196",
+      "title": "Gıda Koruma ve Muhafaza Teknolojileri",
+      "department": "food",
+      "category": "food",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-197",
+      "title": "Gıda İşleme ve Üretim Hatları",
+      "department": "food",
+      "category": "food",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-198",
+      "title": "Gıda Ambalajlama ve Raf Ömrü Mühendisliği",
+      "department": "food",
+      "category": "food",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-199",
+      "title": "Gıda Kalite Analizi ve Proses İzleme",
+      "department": "food",
+      "category": "food",
+      "status": "planned"
+    },
+    {
+      "book_id": "UYM-200",
+      "title": "Gıda Tesis Tasarımı ve Sürdürülebilir Üretim",
+      "department": "food",
+      "category": "food",
+      "status": "planned"
+    }
+  ]
+}
