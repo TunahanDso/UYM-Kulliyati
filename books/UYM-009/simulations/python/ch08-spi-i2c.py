@@ -9,17 +9,16 @@ def spi_exchange(mode, tx, rx, width=8):
     cpol,cpha=divmod(mode,2)
     txbits=[(tx>>i)&1 for i in reversed(range(width))]
     rxbits=[(rx>>i)&1 for i in reversed(range(width))]
-    mosi=miso=0
+    mosi,miso=(txbits[0],rxbits[0]) if cpha==0 else (0,0)
     received_master=received_target=0
     events=[]
     for i in range(width):
-        if cpha==0:
-            mosi,miso=txbits[i],rxbits[i]
         for leading in (True,False):
             level=1-cpol if leading else cpol
             capture=leading==(cpha==0)
-            if not capture and cpha==1:
-                mosi,miso=txbits[i],rxbits[i]
+            if not capture:
+                j=i if cpha else i+1
+                if j<width: mosi,miso=txbits[j],rxbits[j]
             if capture:
                 received_master=(received_master<<1)|miso
                 received_target=(received_target<<1)|mosi
