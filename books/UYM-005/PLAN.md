@@ -54,7 +54,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 | 26 | Akım/gerilim ölçümü, örnekleme ve gerçek zamanlı yazılım | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 27 | DC bara, kablolama, EMC ve topraklama | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 28 | Termal tasarım, koruma ve güvenli arıza davranışı | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 29 | Parametre tanılama, SIL/HIL ve deneysel kabul | Planlandı |
+| 29 | Parametre tanılama, SIL/HIL ve deneysel kabul | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 
 ## VI — Uçtan uca uygulamalar
 
