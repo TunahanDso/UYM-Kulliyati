@@ -9,6 +9,10 @@ on:
       publisher_ref:
         required: true
         type: string
+      target_book:
+        required: false
+        type: string
+        default: ''
       incremental:
         required: false
         type: boolean
@@ -28,8 +32,8 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: scholar-universal-preview-build
-  cancel-in-progress: false
+  group: scholar-universal-preview-${{ inputs.publish && 'production' || 'validation' }}
+  cancel-in-progress: ${{ !inputs.publish }}
 jobs:
   discover:
     runs-on: ubuntu-latest
@@ -46,7 +50,18 @@ jobs:
       - name: Discover all sources
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scholar/publishing/discover_books.py > discovery.json
+          TARGET_BOOK: ${{ inputs.target_book }}
+        run: |
+          python scholar/publishing/discover_books.py > discovery.json
+          python - <<'PY'
+          import os,json,re
+          target=os.environ.get('TARGET_BOOK','')
+          if target:
+              if not re.fullmatch(r'UYM-(00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})',target):raise SystemExit('Invalid target book')
+              data=json.load(open('discovery.json'));data['include']=[x for x in data['include'] if x['book']==target]
+              if not data['include']:raise SystemExit('Target book not discovered')
+              with open('discovery.json','w') as f:json.dump(data,f)
+          PY
       - name: Install planner dependencies
         if: inputs.incremental == true
         run: python -m pip install -r scholar/publishing/requirements.txt
@@ -65,7 +80,7 @@ jobs:
           plan=json.loads(source.read_text())
           items=plan["include"]
           print("Selected",len(items),"books; skipped",len(plan.get("skipped",[])))
-          batches=[json.dumps({"include":items[i:i+200]},separators=(",",":")) for i in range(0,len(items),200)]
+          batches=[json.dumps({"include":items[i:i+20]},separators=(",",":")) for i in range(0,len(items),20)]
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
               f.write("batches="+json.dumps(batches,separators=(",",":"))+"\n")
               f.write("has_books="+str(bool(items)).lower()+"\n")
