@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={$q_2$ [derece]},ylabel={Boyutsuz ölçüt},xmin=0,xmax=180,ymin=0,ymax=1.05,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick] table[x=q2_deg,y=normalized_w,col sep=comma]{simulations/data/ch09_metrics.csv};
+\addplot[UYMAmber,thick] table[x=q2_deg,y=inverse_condition,col sep=comma]{simulations/data/ch09_metrics.csv};
+\legend{$w/(ab)$,$1/\kappa$}
+\end{axis}
+\end{tikzpicture}
