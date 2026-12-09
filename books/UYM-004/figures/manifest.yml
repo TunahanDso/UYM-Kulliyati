@@ -188,3 +188,15 @@ figures:
     chapter: 19
     source: chapters/ch19/04-laboratuvar.tex
     status: draft
+  - id: fig:ch20-layers
+    chapter: 20
+    source: chapters/ch20/01-kanal.tex
+    status: draft
+  - id: fig:ch20-frame
+    chapter: 20
+    source: chapters/ch20/02-cerceve.tex
+    status: draft
+  - id: fig:ch20-load
+    chapter: 20
+    source: chapters/ch20/03-zaman.tex
+    status: draft

@@ -80,7 +80,7 @@ chapters:
   - number: 20
     title: "Haberleşme, Mesajlar ve Veri Sözleşmeleri"
     part: 4
-    status: planned
+    status: draft
   - number: 21
     title: "MCU–Linux Ayrımı ve Hibrit Sistemler"
     part: 4

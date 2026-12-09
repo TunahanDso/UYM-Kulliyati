@@ -1,0 +1,47 @@
+\section{Uygulama mesajının ikili sözleşmesi}
+Ortak servo için Linux tarafı 100 Hz hedef, MCU 1 kHz dış ve 20 kHz iç döngü yürütür. Bu bölüm, iç döngüyü ağ üzerinden kapatmaz. Öğretim amaçlı bir akım hedefi mesajı seçelim. Gerçek sistemde üst seviye komut konum/hız referansı olabilir ve yerel dış denetleyici akım hedefini üretir; bu örnek bir taşıma ve veri sözleşmesi laboratuvarıdır. Hareket yetkisi, kalibrasyon, güvenlik sınırlayıcıları ve fiziksel inhibit ayrıca korunur.
+
+Sürüm 1, tip 1 için çerçeve 24 bayttır. Çok baytlı sayılar little-endian; signed akım hedefi ikiye tümleyen signed 16 bit, mA birimindedir. Ayrıştırıcı bellek yerleşimine, alignment'a veya derleyicinin struct padding kararına bağımlı değildir.
+
+\begin{center}\small
+\begin{tabular}{rrll}\toprule
+Ofset & Bayt & Alan & Sözleşme\\\midrule
+0 &2& Magic & A5 5A\\
+2 &1& Sürüm &1\\
+3 &1& Tip &1 (akım hedefi)\\
+4 &2& Payload uzunluğu &2\\
+6 &2& Reserved &0\\
+8 &4& Oturum &Yetkili oturumla eşleşir\\
+12&4& Sıra &Beklenen sonraki değer\\
+16&4& Üretim zamanı &Eşlenmiş mikro-saniye\\
+20&2& Akım hedefi & -6000..6000 mA\\
+22&2& CRC & CRC-16/IBM-3740\\\bottomrule
+\end{tabular}
+\end{center}
+
+CRC-16/IBM-3740 (CCITT-FALSE olarak da bilinir) için polinom 0x1021, başlangıç 0xFFFF, bit yansıtma yok, son XOR 0; CRC ilk 22 bayt üzerinde hesaplanır. ASCII 123456789 kontrol değeri 0x29B1'dir. CRC'nin endian aktarımı da açıkça little-endian olarak seçilmiştir. CRC rastlantısal aktarım bozulmasını saptamaya yardımcı olur, kimlik doğrulama veya yetkilendirme sağlamaz. Saldırgan CRC'yi yeniden hesaplayabilir; oturum numarası sır değildir. Güvenli taşıma, MAC ve anahtar yaşam döngüsü Bölüm 25'in konusudur. Örnek, güvenilmeyen ağa tek başına bağlanacak ürün protokolü değildir.
+
+\subsection{Ayrıştırma sırası ve durum değişikliği}
+Önce toplam uzunluk, magic, sürüm, tip, payload uzunluğu ve reserved alanı kontrol edilir. Ardından CRC, oturum, beklenen sıra, veri yaşı ve fiziksel hedef aralığı denetlenir. Geçersiz mesaj hiçbir kontrol durumunu değiştirmez. Başarılı ayrıştırma yalnız aday mesaj üretir; hareket yetkisi verilmez. Beklenen sıra ve son kabul zamanı, tek sahipli kontrol durumunda adayın kabulüyle atomik olarak ilerletilmelidir. CRC hatasında, kayıpta veya yanlış sırada ayrıştırıcı otomatik olarak beklenen sırayı atlatmaz.
+
+Signed 16 bit kodu unsigned 16 bit olarak okuyup \(u\ge32768\) ise \(u-65536\) hesaplamak, C11'de aralık dışı unsigned-to-signed dönüştürmeye bağımlılığı önler. Çerçeve boyu sabit olduğu için dinamik bellek ayrılmaz. Gelecek sürümde farklı uzunlukları kabul etmek ayrı sürüm geçişi gerektirir; bilinmeyen sürümün eski sürüm gibi okunması yasaktır.
+
+\subsection{Bayt akışı üzerinde çerçeveleme}
+Bir sabit uzunluklu datagram tam 24 baytla doğrulanabilir. UART veya TCP bayt akışında ise sınır yeniden bulunmalıdır. Magic taraması ve sabit uzunlukla doğrulama kullanılabilir ama magic payload içinde de bulunabilir. Bu deney UART için COBS (consistent overhead byte stuffing) ile sıfır olmayan kodlu baytlar ve 0x00 ayırıcı seçer \cite{cobs20}. 24 baytlık mesajın COBS kodlu hali 25, ayırıcıyla birlikte 26 bayttır. COBS bütünlük sağlamaz; CRC ayrı kalır.
+
+Ayrıştırıcı en çok 25 kodlu bayt saklar. 26. sıfır olmayan baytta discard kipine girer, bir sonraki ayırıcıya kadar veriyi atar. Ayırıcı geldiğinde geçerli uzunluk ve COBS blokları kontrol edilir. Eksik blok, sıfır içeren kodlu veri ve 24 bayt olmayan çıktı reddedilir. Bu sınır bir hatalı veri akışının belleği sınırsız büyütmesini engeller. Sessiz kalan hat için timeout, alıcıyı tekrar boş duruma getirebilir; hareket yetkisi bağımsız komut watchdog'una bağlıdır. Bir bit hatası ayırıcı üretebilir veya ayırıcıyı yok edebilir; sonraki doğru ayırıcı yeniden eşleme fırsatı sağlar, her zaman bir sonraki paketin kurtulacağı garantisi değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=.42cm,y=.85cm]
+\draw[fill=UYMLightBlue,draw=UYMBlue](0,2) rectangle(22,2.7);
+\draw[fill=UYMAmber!35,draw=UYMAmber](22,2) rectangle(24,2.7);
+\node at (11,2.35){Başlık ve payload};
+\node[above] at (23,2.7){CRC};
+\draw[->](12,1.9)--(12,1.2) node[midway,right]{COBS};
+\draw[fill=UYMLightBlue,draw=UYMBlue](0,.3) rectangle(25,1);
+\draw[fill=UYMAmber!35,draw=UYMAmber](25,.3) rectangle(26,1);
+\node at (12.5,.65){25 kodlu bayt};
+\node[below] at (25.5,.3){00};
+\end{tikzpicture}
+\caption{24 baytlık ikili çerçeveden sınırlandırılmış 26 baytlık UART kaydına dönüşüm.}\label{fig:ch20-frame}
+\end{figure}

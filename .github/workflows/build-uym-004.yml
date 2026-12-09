@@ -76,6 +76,12 @@ jobs:
           /tmp/uym004-ch19-c
           rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch19_q15.rs -o /tmp/uym004-ch19-rust
           /tmp/uym004-ch19-rust
+      - name: Verify wire protocol in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch20_wire.c -o /tmp/uym004-ch20-c
+          /tmp/uym004-ch20-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch20_wire.rs -o /tmp/uym004-ch20-rust
+          /tmp/uym004-ch20-rust
       - name: Generate budget data
         run: |
           python3 books/UYM-004/simulations/python/ch02_budget.py
@@ -90,7 +96,8 @@ jobs:
           python3 books/UYM-004/simulations/python/ch17_calibration.py
           python3 books/UYM-004/simulations/python/ch18_antiwindup.py
           python3 books/UYM-004/simulations/python/ch19_estimation.py
-          git diff --exit-code -- books/UYM-004/data/ch19_filter.csv books/UYM-004/data/ch19_estimator.csv books/UYM-004/data/ch18_antiwindup.csv books/UYM-004/data/ch17_calibration.csv books/UYM-004/data/ch14_block_sweep.csv books/UYM-004/data/ch15_inversion.csv books/UYM-004/data/ch16_budget.csv books/UYM-004/data/ch16_control.csv
+          python3 books/UYM-004/simulations/python/ch20_protocol.py
+          git diff --exit-code -- books/UYM-004/data/ch20_bandwidth.csv books/UYM-004/data/ch20_golden.hex books/UYM-004/data/ch19_filter.csv books/UYM-004/data/ch19_estimator.csv books/UYM-004/data/ch18_antiwindup.csv books/UYM-004/data/ch17_calibration.csv books/UYM-004/data/ch14_block_sweep.csv books/UYM-004/data/ch15_inversion.csv books/UYM-004/data/ch16_budget.csv books/UYM-004/data/ch16_control.csv
       - name: Cross compile Cortex-M4 and verify ELF
         run: |
           if ! command -v clang || ! command -v ld.lld; then

@@ -44,3 +44,5 @@ Ch17: EMB-004/006 için kalibrasyon sürümü, akım/sıcaklık aralığı, 2 µ
 Ch18: EMB-004/006/008 için signed duty, PI doygunluğu, 360015 durum/dil ve 240 örnekli ideal akım modeli [host deneyleri](../validation/ch18.md). Gerçek gate, motor, ısıl ve fiziksel koruma kabulü açık.
 
 Ch19: EMB-004/005/006 için Q15/IIR aritmetik sınırları ve 201 örnekli konum-hız kestirim modeli [host deneyleri](../validation/ch19.md). Gerçek sensör/bitki, kestirim kalibrasyonu, hedef WCET ve RAM kabulü açık.
+
+Ch20: EMB-002/004/006 için 24 bayt mesaj, CRC, sıra/oturum/yaş, COBS ve bant genişliği [host deneyleri](../validation/ch20.md). Kimlik doğrulama, gerçek hat, watchdog ve fiziksel kabul açık.
