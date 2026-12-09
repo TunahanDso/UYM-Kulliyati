@@ -331,3 +331,20 @@ PASS: thermal fixed point, map bounds, energy, convergence, instability guard. T
 | Ortak CSV örneklerinde maksimum inceltme farkı (A) | 1,617171507817261e-9 | 1,6812894410023205e-9 | 1,4061305453338946e-9 |
 
 AW örnek tabanlı iki eksen 0,15 A bandına son kalıcı giriş: yaklaşık 32,2 ms (kayıt süresi içinde). Diğer koşullarda kayıt sonuna kadar ortak bant korunmadı. PASS: voltage bound, tracking, anti-windup comparison, decoupling and refinement. Gerilim sınırı gerçek akım sınırı değildir; stres senaryosunda büyük akımlar ve negatif iq oluşabilir. Dinamik mekanik hız, PWM, uygulama gecikmesi, bara enerjisi, akım/termal koruma, doyum, gerçek sensör, RFOC zaman alanı deneyi kapsam dışıdır. Kaynaklar imperix ve MathWorks açık web dokümantasyonu üzerinden incelendi. Tam PDF derlemesi, görsel kabul ve bağımsız akademik inceleme yapılmadı.
+
+## Bölüm 21 — kaskat PMSM servo ve yörünge takibi
+
+2026-12-09. ch21-servo.py yerel Python 3 ortamında çalıştırıldı; kaynak çalışma dalına eklendi. Bölüm 16 IPMSM parametreleri, J=0,008, B=0,002; 100 mikro saniye akım çevrimi, 1 ms hız/konum çevrimi, wc=1000 rad/s, hız doğal frekans hedefi 40 rad/s ve sönüm 0,9, Kpos=12 1/s. 8 A q referansı, 80 rad/s hız komutu, 48/sqrt(3) V gerilim normu sınırı. Akım ve hız PI'da geri hesaplama. 6 rad beşinci derece referans, 0,6 s normal ve 0,12 s stres. Dış yük +0,25 Nm 0,3–0,5 s. 1,4 s, 2/4 RK4 alt adım, 3 konfigürasyon × 2 çözünürlük = 252000 RK4 adımı; 3 CSV toplam 420 satır.
+
+| Ölçüt | Geri besleme | İleri besleme | Hızlı stres |
+|---|---:|---:|---:|
+| Tepe konum hatası (rad) | 1,3860716766553152 | 0,011389879257751367 | 4,506929328330969 |
+| Hata mutlak integrali (rad s) | 0,4999931910550861 | 0,002840978271535561 | 0,5917547680433736 |
+| Son konum (gerçek eksi hedef, rad) | -7,236137713295676e-5 | 1,621258341799603e-6 | -6,82651016603586e-7 |
+| Son hız (rad/s) | 0,0007694221594284168 | -1,7238921454946427e-5 | 7,25866262707226e-6 |
+| Moment doyum örneği (1 ms) | 0 | 0 | 254 |
+| Gerilim doyum örneği | 0 | 0 | 0 |
+| Tepe örneklenmiş akım normu (A) | 2,4897324996179098 | 2,9092244221355625 | 8,002151248596991 |
+| Maksimum ortak örnek inceltme farkı (kendi birimleri) | 8,028244735669432e-12 | 1,0169642905566434e-11 | 5,514396717032355e-10 |
+
+İki kütleli açık bitki analitik antirezonans 63,245553203367585 rad/s (10,065842420897408 Hz), rezonans 103,27955589886444 rad/s (16,437451841639994 Hz); aktarımın sıfır ve kutup denetimi geçti. PASS: tracking, limits, feedforward, refinement, two-mass frequencies. Son konum ve hız kabulü kayıt sonuna ait; hızlı stres profili zamansal takipte başarısızdır. Gerçek akım referans sınırını hafif aşabilir. Rijit yük, ideal açı/ölçüm ve örnekte sabit dq gerilimi; esnek kapalı çevrim/notch deneyi, gerçek PWM, hesaplama gecikmesi, gözlemci dinamiği, DC bara ve donanım koruması dahil değil. Tam PDF derlemesi ve bağımsız akademik inceleme yapılmadı.
