@@ -1,0 +1,46 @@
+\section{Yeniden üretilebilir anti-windup laboratuvarı}
+C11 ve Rust uygulamaları aynı giriş aralıklarını, integral doyumunu, koşullu güncellemeyi, signed duty yuvarlamasını ve compare büyüklüğünü sınar. Sayısal işlev fiziksel gate sürücü değildir. 24001 hata değeri ve beş başlangıç integral durumu için toplam 120005 durum, üç duty tavanı ile 360015 kombinasyon her dilde denetlenir. Geçersiz akım, integral ve limit girişleri ayrı sınanır. C sonuç kaydını yalnız başarıda değiştirir; Rust geçerli değer veya hata döndürür.
+
+Python laboratuvarında aynı tamsayı PI, koşullu integrasyonlu ve koşulsuz (integrali yine \(\pm90000\) ile sınırlı) olarak karşılaştırılır. İdeal ortalama bitki \(E=0\), 1 ohm, 1 mH, 48 V; Euler sonucu en yakın mA'ya yuvarlanır. İlk 120 adımda hedef 6000 mA ve derating limiti 80 binde bir, ardından hedef sıfır ve limit 900 olur. Bu bilerek seçilmiş ani referans değişimi, gerçek bir hareket planı değildir. Modelde PWM ve ADC faz gecikmesi, akım ripple'ı, dead-time, termal dinamik ve bağımsız koruma yoktur. Amaç yalnız integrator birikmesinin etkisini görünür kılmaktır.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\textwidth,height=6cm,xlabel={Zaman (ms)},ylabel={Akım (mA)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=time_ms,y=aw_ma,col sep=comma]{data/ch18_antiwindup.csv};
+\addlegendentry{Koşullu integral}
+\addplot[UYMAmber,thick] table[x=time_ms,y=plain_ma,col sep=comma]{data/ch18_antiwindup.csv};
+\addlegendentry{Koşulsuz integral}
+\end{axis}
+\end{tikzpicture}
+\caption{Sentetik akım modeli. İlk 6 ms derating altında; ardından sıfır hedef. İki denetleyici arasındaki fark ölçülmüş motor davranışı değildir.}\label{fig:ch18-aw}
+\end{figure}
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch18_pi.c \
+  -o /tmp/ch18-c
+/tmp/ch18-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch18_pi.rs -o /tmp/ch18-rust
+/tmp/ch18-rust
+python3 simulations/python/ch18_antiwindup.py
+\end{lstlisting}
+Kaynak CSV, \texttt{data/ch18\_antiwindup.csv} dosyasıdır. CI yeniden üretim ile sürümdeki eğrinin aynı olduğunu denetler.
+
+\subsection{Çözümlü mühendislik problemleri}
+\begin{workedexamplebox}{Doyuma doğru integral artımı}
+\(e=6000\) mA, \(z=0\), \(m_{\max}=80\) olsun. Aday integral 6000, aday toplam 126000, izinli sınır 8000 iç birimdir. Pozitif hata pozitif doyumu büyüteceğinden integral sıfırda kalır. Çıkış 80 binde bir, ideal gerilim 3.84 V ve compare 336 olur.
+\end{workedexamplebox}
+\paragraph{1. Doyumdan geri dönüş.} \(z=90000\), \(e=-1000\), limit 80 ise aday toplam \(89000-20000=69000\) olur. Hata pozitif doyuma ters yönde olduğundan integral 89000'e düşebilir. Çıkış hâlâ 80'dir; integral çözülmesi tek adımda doyumdan çıkmayı garanti etmez.
+
+\paragraph{2. PWM çözünürlüğü.} 375 binde bir duty için compare \(4200\cdot0.375=1575\), ideal bara ortalaması 18 V'tur. Akımın 18 A olduğu sonucu çıkarılamaz; direnç, endüktans ve ters EMK gerekir.
+
+\paragraph{3. Çevrim kaçırma.} Preload 47 mikrosaniyede bitse, fakat komut 100 mikrosaniyede etkinleşse yazılım bitiş sınırı sağlanmış ama fiziksel uygulama sözleşmesi ihlal edilmiştir. Bekleyen komut sessizce bir sonraki çevrime taşınmamalıdır.
+
+\paragraph{4. Enerji.} 1 mH endüktans ve 6 A için depolanan enerji \(Li^2/2=18\) mJ'dir. Sıfır duty bu enerjiyi anında yok etmez. Mekanik enerji ve bara enerjisi ayrıca hesaplanır.
+
+\subsection{Kart kabul planı}
+Önce seçilmiş güç katının veri sayfaları, akım yolu, polarite, timer modu, dead-time, izinli bara koşulları ve donanımsal fault girişleri incelenir. Yüksek enerjili donanımda güvenli laboratuvar prosedürü, uygun koruma ve yetkili gözetim gereklidir. Düşük enerjili doğrulama ile gate sinyalleri, update fazı ve interlock; ardından kontrollü yük altında akım ripple'ı, aşırı akım tepkisi, bara davranışı ve termal sınırlar ayrı ölçülür. Hata enjeksiyonunda gerçek çıkış engelleme zamanı ölçülür. Akım kontrolü kazançları gerçek bitkiyle doğrulanır, kaynak ve zaman bütçeleri yeniden değerlendirilir. Host testleri fonksiyonel güvenlik sertifikası veya motor kabulü değildir.
+
+\section{Bölüm özeti}
+Aktüatör sürücüsü kontrol komutunu sınırlandırılmış fiziksel enerji akışına dönüştürür. Doygunluk, uygulama zamanı, ölçüm tazeliği ve bağımsız koruma birlikte tasarlanmalıdır. Sabit noktalı PI örneği aritmetik sözleşmesini görünür kılar. Sonraki bölümde sayısal temsil, hata yayılımı, filtre ve durum kestiriminin gömülü yürütme bütçeleriyle ilişkisini inceleyeceğiz.

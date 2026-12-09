@@ -40,3 +40,5 @@ Ch15: EMB-004/006 için SPSC sahiplik, FIFO/doluluk ve öncelik terslenmesi [hos
 Ch16: EMB-004/006 için 78608 modüler zaman izi kombinasyonu, 256 bütçe senaryosu ve ayrık kontrol gecikmesi [host deneyleri](../validation/ch16.md). Ölçüm tabanlı kart kabulü, gerçek WCET ve fiziksel etkinleşme açık.
 
 Ch17: EMB-004/006 için kalibrasyon sürümü, akım/sıcaklık aralığı, 2 µs varsayımsal zaman hata payı ve C/Rust/Python [host deneyleri](../validation/ch17.md). Fiziksel kalibrasyon ve sensör saat eşleme kabulü açık.
+
+Ch18: EMB-004/006/008 için signed duty, PI doygunluğu, 360015 durum/dil ve 240 örnekli ideal akım modeli [host deneyleri](../validation/ch18.md). Gerçek gate, motor, ısıl ve fiziksel koruma kabulü açık.

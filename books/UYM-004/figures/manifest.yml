@@ -164,3 +164,15 @@ figures:
     chapter: 17
     source: chapters/ch17/03-zaman.tex
     status: draft
+  - id: fig:ch18-bridge
+    chapter: 18
+    source: chapters/ch18/01-enerji.tex
+    status: draft
+  - id: fig:ch18-loop
+    chapter: 18
+    source: chapters/ch18/02-akim.tex
+    status: draft
+  - id: fig:ch18-aw
+    chapter: 18
+    source: chapters/ch18/04-laboratuvar.tex
+    status: draft

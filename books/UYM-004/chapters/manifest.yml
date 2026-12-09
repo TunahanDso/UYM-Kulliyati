@@ -72,7 +72,7 @@ chapters:
   - number: 18
     title: "Aktüatör Sürücüleri ve Kontrol Döngüsü"
     part: 4
-    status: planned
+    status: draft
   - number: 19
     title: "Gömülü Sayısal Hesap ve Durum Kestirimi"
     part: 4

@@ -1,0 +1,57 @@
+\begin{chaptergoalbox}
+Sayısal kontrol çıktısını elektriksel ve mekanik enerji akışına bağlamak; PWM, H-köprüsü ve donanımsal koruma sorumluluklarını ayırmak; sınırlı PI ve anti-windup tasarlamak; uygulanmış komut kimliğini fiziksel zamanla doğrulamak.
+\end{chaptergoalbox}
+
+\section{Kontrol çıktısı fiziksel enerjiye dönüşür}
+Önceki bölümde ham sensör kodunu doğrulanmış miliamper ölçümüne dönüştürdük. Bir aktüatör sürücüsü ters yönlü dönüşümü yapar: algoritmanın istediği komut, güç elektroniğinin uygulayabileceği gerilim ve akıma dönüşür. Sayısal bir komutun yazılması, motorun istenen torku ürettiğini göstermez. Elektriksel enerji, hareket, sıcaklık ve depolanmış enerji ayrı durum değişkenleridir.
+
+Öğretim örneğinde çift yönlü fırçalı DC motor ve ideal 48 V bara seçelim; ortak vakanın gerçek motoru veya köprüsü henüz seçilmiş değildir. Bu örnek, PMSM ya da BLDC sistemindeki faz akımları ve Clarke/Park dönüşümlerinin yerine geçmez. Motorun elektriksel ve mekanik denklemleri:
+\[
+ L\dot i=v-Ri-K_e\omega,\qquad
+ J\dot\omega=K_ti-b\omega-\tau_L .
+\]
+\(R\) ohm, \(L\) henry, \(i\) amper, \(v\) volt, \(K_e\) volt-saniye/radyan, \(K_t\) newton-metre/amper, \(J\) kilogram-metre kare, \(b\) viskoz sürtünme katsayısı ve \(\tau_L\) yük torkudur. İdeal SI birimlerinde tutarlı motor tanımında \(K_t=K_e\) sayısal eşitliği elde edilebilir. Dişli ve vida verimleri, motor şaftı ile doğrusal eksen arasındaki tork-kuvvet dönüşümünü ayrıca değiştirir.
+
+Elektriksel enerji dengesi \(vi=Ri^2+\frac{d}{dt}(Li^2/2)+K_e\omega i\) olur. Son terim ideal elektromekanik enerji dönüşümüdür. Komut sıfıra inse bile endüktif akım, dönmekte olan kütle ve yerçekimi altında yük bir anda yok olmaz. Rejeneratif frenlemede enerji baraya dönebilir; bara kaynağının bu enerjiyi alabilmesi, frenleme ve aşırı gerilim koruması güç tasarımının parçasıdır.
+
+\subsection{H-köprüsünün işlevsel topolojisi}
+Dört anahtar iki yarım köprü oluşturur. Motor iki orta nokta arasına bağlanır. Her yarım köprüde üst ve alt anahtarın eşzamanlı iletime girmesi bara kısa devresi oluşturabilir. Sürücü mimarisi izinli anahtarlama durumlarını, serbest dolaşım yolunu ve donanımsal engellemeyi tanımlamalıdır. Aşağıdaki çizim işlevsel topolojidir; gerçek gate sürme bağlantı şeması değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth]
+\draw[thick] (0,3.5)--(7,3.5) node[right]{\(V_{\rm dc}\)};
+\draw[thick] (0,0)--(7,0) node[right]{0 V};
+\foreach \x/\a/\b in {1.2/A_H/A_L,5.8/B_H/B_L}{
+\draw[thick](\x,3.5)--(\x,3);
+\draw[fill=UYMLightBlue,draw=UYMBlue](\x-.55,2.25) rectangle(\x+.55,3);
+\node at (\x,2.625){\(\a\)};
+\draw[thick](\x,2.25)--(\x,1.25);
+\draw[fill=UYMLightBlue,draw=UYMBlue](\x-.55,.5) rectangle(\x+.55,1.25);
+\node at (\x,.875){\(\b\)};
+\draw[thick](\x,.5)--(\x,0);
+\fill (\x,1.75) circle(2pt);
+}
+\draw[thick](1.2,1.75)--(2.9,1.75);
+\draw[thick](5.8,1.75)--(4.1,1.75);
+\draw[fill=UYMLightBlue,draw=UYMBlue](3.5,1.75) circle(.6);
+\node at (3.5,1.75){M};
+\draw[->](2,2.05)--(2.7,2.05) node[midway,above]{\(i\)};
+\end{tikzpicture}
+\caption{İşlevsel H-köprü topolojisi. Serbest dolaşım ve gate sürücü elemanları çizime dahil değildir.}\label{fig:ch18-bridge}
+\end{figure}
+
+İdeal köprüde iki kutuplu PWM için \(v_{\rm avg}=(2D-1)V_{\rm dc}\). İşaret-büyüklük ortalama modelinde \(v_{\rm avg}=dV_{\rm dc}\), \(d\in[-1,1]\). Bu iki modülasyon aynı compare komutunu kullanmaz. Bu bölümün sayısal deneyi ikinci modeli kullanır. Donanıma aktarımda işaret, anahtarlama modu, serbest dolaşım ve sıfır çıkış anlamı açıkça seçilir. Koşulsuz yön pinini değiştirmek uygun değildir.
+
+\subsection{Dead-time ve fiziksel koruma}
+Bir yarım köprünün tamamlayıcı çıkışları arasında ölü zaman, kapatılan anahtarın gerçekten kesime girmesi için ayrılır. Gerekli süre sürücü gecikmeleri, yarı iletken karakteristikleri, sıcaklık ve toleranslara bağlıdır. 500 ns yalnız örnek bir ölü zaman ise 50 mikrosaniyelik periyodun yüzde biridir. İki kenarda toplam 1 mikrosaniyelik kayıp varsayımı yüzde iki mertebesinde bir pencere etkisi verir; gerçek ortalama gerilim hatasının işareti ve büyüklüğü akım yönü ve topolojiye bağlıdır. Bu oranı doğrudan duty düzeltmesi olarak kullanamayız.
+
+Aşırı akım karşılaştırıcısı, gate driver fault, UVLO ve donanımsal break/inhibit yolu MCU görevinin zamanında çalışmasına bağımlı olmamalıdır. Fiziksel duruş, frenleme, yük tutma ve enerji boşaltma koşulları sistemin risk değerlendirmesine bağlıdır. Yazılımın sıfır duty üretmesi ile güvenli tork kesilmesi veya güvenli mekanik duruş birbirinden farklıdır.
+
+\subsection{PWM çözünürlüğü ve sınırlayıcılar}
+Bölüm 9 ile uyumlu 84 MHz timer ve kenar hizalı 20 kHz PWM'de \(M=4200\) sayaç adımı vardır. Signed komut büyüklüğü binde bir birimindeyse \(m\in[-900,900]\), örnek compare büyüklüğü
+\[
+ c=\operatorname{round}(4200|m|/1000)
+\]
+olur. En büyük compare 3780, 48 V ideal ortalama gerilim büyüklüğü 43.2 V'tur. Timer çözünürlüğü 11.43 mV iken binde bir komut arayüzü 48 mV nominal basamağa sahiptir. Dolayısıyla arayüzün çözünürlüğü timer'ın tüm çözünürlüğünü kullanmayabilir. Gerçek register sınırları ve preload aktarımı üretici kılavuzuyla doğrulanır.
+
+Akım, tork, hız, güç, sıcaklık ve bara gerilimi farklı sınırlayıcılardır. Örneğin sıcaklık derating'i izinli duty büyüklüğünü düşürebilir. Bu düşüş yalnız son register değerini kırpmakla kalmamalı, denetleyicinin doyum bilgisine de yansımalıdır.

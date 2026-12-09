@@ -64,6 +64,12 @@ jobs:
           /tmp/uym004-ch17-c
           rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch17_sensor.rs -o /tmp/uym004-ch17-rust
           /tmp/uym004-ch17-rust
+      - name: Verify actuator PI in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch18_pi.c -o /tmp/uym004-ch18-c
+          /tmp/uym004-ch18-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch18_pi.rs -o /tmp/uym004-ch18-rust
+          /tmp/uym004-ch18-rust
       - name: Generate budget data
         run: |
           python3 books/UYM-004/simulations/python/ch02_budget.py
@@ -76,7 +82,8 @@ jobs:
           python3 books/UYM-004/simulations/python/ch15_inversion.py
           python3 books/UYM-004/simulations/python/ch16_timing.py
           python3 books/UYM-004/simulations/python/ch17_calibration.py
-          git diff --exit-code -- books/UYM-004/data/ch17_calibration.csv books/UYM-004/data/ch14_block_sweep.csv books/UYM-004/data/ch15_inversion.csv books/UYM-004/data/ch16_budget.csv books/UYM-004/data/ch16_control.csv
+          python3 books/UYM-004/simulations/python/ch18_antiwindup.py
+          git diff --exit-code -- books/UYM-004/data/ch18_antiwindup.csv books/UYM-004/data/ch17_calibration.csv books/UYM-004/data/ch14_block_sweep.csv books/UYM-004/data/ch15_inversion.csv books/UYM-004/data/ch16_budget.csv books/UYM-004/data/ch16_control.csv
       - name: Cross compile Cortex-M4 and verify ELF
         run: |
           if ! command -v clang || ! command -v ld.lld; then
