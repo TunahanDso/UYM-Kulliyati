@@ -1,0 +1,278 @@
+\chapter{Kuvvet, Empedans ve Admitans Kontrolü}
+\label{chap:interaction-control}
+\begin{chaptergoalbox}
+Okuyucu temas kuvveti ile hareket referansını ayrı fiziksel büyüklükler olarak ele alacak; kuvvet geri beslemesi, empedans ve admitans kontrolü arasındaki nedensellik farkını anlayacak; enerji ve pasiflik eşitsizliklerini türetecek; operasyonel uzayda atalet şekillendirme ve hibrit konum--kuvvet kontrolü kuracak; çevre rijitliği, örnekleme ve kuvvet ölçüm gecikmesinin etkisini tekrarlanabilir deneylerle değerlendirecektir.
+\end{chaptergoalbox}
+
+\section{Konum takibinden fiziksel etkileşime}
+Önceki iki bölümde robotun hareketli referansa yaklaşması temel hedefti. Bir yüzeye temas edildiğinde ise geometrik hedefin küçük bir hatayla izlenmesi, kuvvetin kabul edilebilir olduğunu göstermez. Örneğin rijit bir yüzeye doğru konum hatasını sıfırlamaya çalışan yüksek kazançlı bir kontrolör, yüzeyin hareketi kısıtlaması nedeniyle büyük kuvvet üretebilir. Montaj, yüzey işleme, hassas kavrama, rehabilitasyon ve ortak çalışma gibi uygulamalarda konum ile etkileşim kuvveti birlikte değerlendirilmelidir. Bölüm 16 temasın fiziksel modelini, Bölüm 20 görev uzayındaki atalet ve kuvvet dönüşümünü kurmuştu; burada bu temeller üzerine etkileşim kontrolü inşa edilir \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Teorik operasyonel uzay ifadeleri ideal tam aktüasyonlu robot, tam satır ranklı görev Jacobianı, doğru dinamik model ve aynı çerçevede ölçülen dış kuvvet içindir. Pasiflik türetimlerinde referans sabit, sanal atalet ve rijitlik sabittir. Zaman deneyleri tek doğrultulu ideal kütle veya kusursuz admitans iç döngüsü kullanır. Çevre tek taraflı sönümsüz yaydır. Kuvvet, hız ve ivme güvenlik sınırlayıcıları uygulanmamıştır. Ortak 2R modelinde yalnız cebirsel operasyonel uzay özdeşlikleri sınanır; bütünleşik 2R temas kontrolü gerçekleştirilmemiştir.
+\end{assumptionbox}
+
+\section{Kuvvet yönü, güç ve temas geometrisi}
+Bölüm 16'da işaretli boşluk \(\phi\ge0\) izinli ayrılma yönündeydi. Bu bölümün skaler deneyinde yerel koordinat \(x=-\phi\), pozitif yön yüzeyin içine doğrudur. Yüzey \(x=0\), penetrasyon \(\delta=\max(0,x)\). Sönümsüz çevre yayının kuvvet büyüklüğü
+\[
+F_e=k_e\delta,\qquad F_{\rm ext}=-F_e,\qquad
+U_e=\tfrac12k_e\delta^2.
+\]
+\(F_e\) pozitif normal temas kuvveti büyüklüğü; \(F_{\rm ext}\) çevrenin robota uyguladığı işaretli kuvvettir. Robotun çevreye yaptığı kuvvet bunun ters işaretlisidir. Temas dışındayken \(F_e=0\). \(\dot U_e=F_e\dot x\) olduğundan ideal kütlenin çevre kuvvetiyle kaybettiği mekanik güç yayda depolanır. Kuvvet kontrolünde hedef \(F_d>0\) pozitif basma kuvveti olarak tanımlanır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch21-contact}
+\caption{Pozitif penetrasyon koordinatı, robot komutu ve çevrenin ters işaretli reaksiyonu.}
+\end{figure}
+
+Vektörel durumda \(F_{\rm ext}\) robota uygulanan wrench, \(V\) aynı referans noktasında ve aynı bazda ifade edilen twist olmak üzere güç \(F_{\rm ext}^\trans V\). Bölüm 11'in açısal-ilk sözleşmesinde wrench \((m,f)\), twist \((\omega,v)\) sırasındadır. Jacobian \(V=J\dot q\) ise \(\tau_{\rm ext}=J^\trans F_{\rm ext}\). Sensörün ölçüm noktasından TCP'ye moment taşırken \(m_P=m_O-r_{OP}\times f\) bağıntısı kullanılır. Yalnız kuvvet bileşenini döndürüp momenti taşımamak yanlış güç hesabına neden olabilir.
+
+\section{Doğrudan kuvvet kontrolü}
+Tek eksenli ideal fizik \(m\ddot x=u-F_e\) ile tanımlansın. Temas kuvveti hedefi \(F_d\), ölçüm \(F_m\). Basit oransal kuvvet geri beslemesi ve hız sönümü:
+\[
+u=F_d+k_f(F_d-F_m)-d_v\dot x .
+\]
+İlk terim nominal kuvvet ileri beslemesi, ikinci hata düzeltmesi, üçüncü hareket sönümüdür. \(k_f\) boyutsuz, \(d_v\) N s/m. Bu yasa doğrudan kuvvet veya tork komutuna erişebilen ideal aktüatörü varsayar. Temas halinde \(F_m=F_e=k_ex\):
+\[
+m\ddot x+d_v\dot x+(1+k_f)k_ex=(1+k_f)F_d.
+\]
+\(k_f>-1\) ve \(d_v>0\) ise bu doğrusal temas modunda kararlı denge \(x_*=F_d/k_e\), \(F_{e,*}=F_d\). Doğal frekans \(\omega_n=\sqrt{(1+k_f)k_e/m}\), sönüm oranı \(d_v/[2\sqrt{m(1+k_f)k_e}]\). Sabit sönüm kazancında çevre rijitliği veya kuvvet kazancı artınca sönüm oranı azalabilir. Temas dışındaki sabit pozitif kuvvet komutu robotu yüzeye doğru hızlandırır; bu yasa tek başına güvenli yaklaşma sağlamaz.
+
+Ölçülen kuvvette sabit \(b_f\) ofseti varsa \(F_m=F_e+b_f\), dengede \(F_e=F_d-k_fb_f/(1+k_f)\). İntegral kuvvet geri beslemesi ölçülen kuvvet hatasını giderebilir, ancak sensör ofsetini gerçek kuvvetten ayıramaz. Temas yokken integral birikmesi, temas geçişinde büyük komut üretebilir. Bu nedenle kuvvet integralinin izinli çalışma modu, doyma geri beslemesi ve reset koşulları açık tanımlanmalıdır.
+
+\section{Mekanik empedans ve admitans}
+Doğrusal tek portta mekanik empedans, hızdan kuvvete olan dinamik bağıntıdır. Sabit referans çevresinde Laplace değişkeni \(s\) ve sıfır başlangıç koşulu ile
+\[
+Z(s)=Ms+D+K/s,\qquad Y(s)=Z(s)^{-1}.
+\]
+Empedansın birimi N s/m, admitansın birimi m/(N s). \(M,D,K\) fiziksel veya sanal atalet, sönüm ve rijitliktir. Çok boyutlu sistemlerde bunlar matris olabilir; ters işlem sırası korunmalıdır. \(K=0\) veya sıfır frekansta limit gibi durumlar ayrı değerlendirilir. Empedans kontrolü bir kuvvet izleme eşanlamlısı değildir: hareket ile dış kuvvet arasındaki istenen dinamik ilişkiyi düzenler.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch21-architecture}
+\caption{Empedans ve admitans kontrolünde ölçüm, dinamik ilişki ve komut yönleri.}
+\end{figure}
+
+\subsection{Empedans: kuvvet üreten hareket geri beslemesi}
+Sabit referans \(x_d\), \(e_x=x-x_d\). İstenen etkileşim
+\[
+M_d\ddot e_x+D_d\dot e_x+K_de_x=F_{\rm ext}.
+\]
+Pozitif \(M_d,D_d,K_d\) için robot dış kuvvet karşısında sınırlı yer değiştirme yapar. Statik durumda \(K_de_x=F_{\rm ext}\). Basit kütle modelinde \(M_d=m\), komut \(u=-D_d\dot x-K_d(x-x_d)\) ile bu ilişki elde edilir. Farklı sanal atalet isteniyorsa gerçek ataletin ve dış kuvvetin etkisinin kontrol yoluyla şekillendirilmesi gerekir.
+
+Sabit \(x_d>0\) ve çevre yayına temas halinde
+\[
+m\ddot x+D_d\dot x+(K_d+k_e)x=K_dx_d,
+\]
+\[
+x_*=\frac{K_d}{K_d+k_e}x_d,\qquad
+F_*=\frac{K_dk_e}{K_d+k_e}x_d.
+\]
+İki yay seri bağlanmış gibi etkin rijitlik \(K_dk_e/(K_d+k_e)\) ortaya çıkar. \(k_e\to\infty\) halinde \(F_*\to K_dx_d\); \(k_e\to0\) halinde \(F_*\to0\). Bu statik limitler, geçişte tepe kuvvetin de aynı sınırda kaldığını göstermez.
+
+\begin{workedexamplebox}{Çevre rijitliği bilinmiyorsa}
+\(K_d=300\) N/m ve \(x_d=.03\) m. \(k_e=300,1500,6000\) N/m için statik kuvvetler sırasıyla \(4.5,7.5,8.5714\) N olur. Hedef 6 N ise üç çevrede de aynı sabit konum referansı doğru kuvveti üretmez. Rijitlik bilgisiyle \(x_d=F_d(1/K_d+1/k_e)\) seçilebilir, fakat bu değer yine geçiş kuvvetini garanti etmez.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch21-static}
+\caption{Sanal rijitlik sabitken çevre rijitliğinin statik empedans kuvvetine etkisi.}
+\end{figure}
+
+\subsection{Admitans: hareket üreten kuvvet geri beslemesi}
+Admitans denetleyicisi ölçülen kuvvetten sanal hareket durumu üretir:
+\[
+M_a\ddot x_c+D_a\dot x_c+K_a(x_c-x_0)=F_d-F_m .
+\]
+Bu işaret, \(x\)'in yüzeye doğru pozitif olduğu deney sözleşmesine özgüdür. Üretilen \(x_c,\dot x_c,\ddot x_c\) bir alt seviye hareket kontrolörüne iletilir. Sanal kütlenin gerçek mekanik kütleyle aynı olması gerekmez. \(K_a=0\), \(D_a>0\) halinde sabit kuvvet hatası sabit hız üretir; temas yokken hedef kuvvet pozitifse referans ilerlemeye devam eder. Uygun yaklaşma ve hareket sınırları şarttır.
+
+İç döngü ideal \(x=x_c\), \(F_m=k_ex_c\) ve temas sürekli ise
+\[
+M_a\ddot x_c+D_a\dot x_c+k_ex_c=F_d
+\]
+elde edilir. Denge \(F_e=F_d\). \(K_a>0\) ise
+\[
+x_*=(F_d+K_ax_0)/(k_e+K_a)
+\]
+ve genel olarak \(F_e\ne F_d\). Sanal konum yayının görevi ile kuvvet hedefinin görevi arasında denge oluşur. Gerçek iç döngü gecikmesi ve sonlu bant genişliği bu ikinci mertebe modeli değiştirir. Ölçüm filtresi, hareket sınırlaması ve aktüatör doygunluğu ayrı dinamiklerdir.
+
+\section{Pasiflik ve enerji portu}
+Sabit referanslı ideal empedans için depolama fonksiyonu
+\[
+S=\tfrac12\dot e^\trans M_d\dot e+
+\tfrac12e^\trans K_de.
+\]
+Sabit simetrik \(M_d\succ0,K_d\succeq0,D_d\succeq0\) ile
+\[
+\dot S=\dot e^\trans F_{\rm ext}-\dot e^\trans D_d\dot e.
+\]
+Referans sabitse \(\dot e=V\) (Öklid görev koordinatında). İntegral alındığında
+\[
+S(t)-S(0)\le\int_0^t F_{\rm ext}^\trans V\,dt.
+\]
+Bu, sistemin dış porta başlangıçta depoladığından ve aldığı enerjiden daha fazlasını veremeyeceğini ifade eder. \(K_d=0\) iken depolama fonksiyonu mutlak pozitif tanımlı konum enerjisi değildir; pasiflik ile tüm durumların asimptotik kararlılığı aynı iddia değildir. Pasif robot ve pasif çevrenin güç koruyan bağlantısı toplam enerji eşitsizliği verir; yakınsama için ek sönüm, gözlenebilirlik ve sınırlılık gerekebilir.
+
+Skaler deneyin ideal sürekli empedansında fiziksel kütle, sanal yay ve çevre yayının toplamı
+\[
+E=\tfrac12m\dot x^2+\tfrac12K_d(x-x_d)^2+
+\tfrac12k_e\max(0,x)^2,\qquad \dot E=-D_d\dot x^2.
+\]
+Bu eşitlik hem temas dışında hem içinde geçerlidir. Pozitif temas kuvvetini \(+F_e\) olarak mekanik denkleme eklemek bu bilanço işaretini bozar.
+
+Hareketli referans varsa \(\dot e=V-\dot x_d\); dış port gücü ile depolama türevinde bulunan kuvvet çarpımı aynı değildir. Zamanla değişen atalet ve rijitlik için ilave
+\[
+\tfrac12\dot e^\trans\dot M_d\dot e+
+\tfrac12e^\trans\dot K_de
+\]
+terimleri oluşur. Değişken empedansın kazançlarını pozitif tutmak pasifliğini tek başına garanti etmez. Özellikle sabit deformasyon altında rijitliği artırmak sisteme enerji ekler. Enerji tankı yaklaşımında izinli sanal enerji bütçesi tutulabilir; kazanç değişimleri veya aktif komutlar mevcut bütçeyi aşmayacak şekilde sınırlandırılır. Tank dolumu, alt enerji sınırı, güç ölçümü ve ayrık enerji bilançosu tasarlanmalıdır.
+
+\begin{warningbox}{Pasiflik bir temas güvenlik sertifikası değildir}
+Pasif bir sistem başlangıçta büyük enerji depolamış olabilir. Pasif çevre çok rijit olduğunda küçük penetrasyonda yüksek kuvvet oluşabilir. Dolayısıyla pasiflik, enerji üretimi açısından yararlı bir özellik olsa da tepe kuvvet, basınç, hız veya yaralanma riskine ilişkin tek başına bir garanti vermez.
+\end{warningbox}
+
+\section{Operasyonel uzayda empedans şekillendirme}
+Bölüm 20'deki tam satır ranklı görev dinamiği, dış kuvvet eklenerek
+\[
+\Lambda(q)\ddot x+\mu(q,\dot q)+p(q)=F_c+F_{\rm ext}
+\]
+yazılır. Dış kuvvet yalnız modellenen görev portunda uygulanmış, null tork dinamik olarak tutarlı seçilmiş olsun. İstenen sabit atalet \(M_d\) ve referans \(x_d\):
+\[
+a_*=\ddot x_d+M_d^{-1}(F_{\rm ext}-D_d\dot e-K_de).
+\]
+Komut
+\[
+F_c=\Lambda a_*+\mu+p-F_{\rm ext},\qquad
+\tau=J^\trans F_c+N^\trans\tau_0 .
+\]
+İdeal tam model ve ölçüm altında \(\ddot x=a_*\). Dış kuvvet teriminin hem hedef ivmede hem fiziksel denklemdeki yeri önemlidir. Açarsak dış kuvvet geri besleme katsayısı \(\Lambda M_d^{-1}-I\) olur. Matrisler genel olarak yer değiştiremez. \(M_d=\Lambda(q)\) anlık seçiminde kuvvet şekillendirme terimi sıfırlanır; ancak değişken \(\Lambda\) ile sabit ataletli pasiflik ispatı doğrudan kullanılamaz. Uygun Coriolis ve bağlantı terimleri korunmalıdır.
+
+Görev Jacobianı tekilliğe yaklaşınca \(\Lambda\) ve gerekli tork büyüyebilir. Model iptali kuvvet sensöründeki gürültüyü de torka taşıyabilir. Doygunluk altında istenen empedans gerçekleşmez; fiziksel ataletin güvenilir tahmini, ölçüm filtresi ve uygulanabilir komut çözümü gerekir. 2R doğrulaması yalnız sabit anlık pozda, \(\mu+p\) ve \(\dot J\dot q\) bias etkileri ayrılmışken, görev ivmesi özdeşliğini sınar. Bu deney tam operasyonel uzay kapalı çevrim takip simülasyonu değildir.
+
+\section{Hibrit konum--kuvvet kontrolü}
+Düzlemsel sabit yüzeyde birim normal \(n\), birim teğet \(t\) ve \(n^\trans t=0\). Normal kuvveti, teğetsel hareketi düzenlemek çoğu yüzey görevinde doğaldır. Ortogonal seçim projektörleri
+\[
+P_f=nn^\trans,\quad P_x=I-P_f=tt^\trans,\quad
+P_fP_x=0,\quad P_f+P_x=I .
+\]
+Her vektör iki ortogonal bileşene ayrılır. Normal-teğet bazına \(Q=[n\ t]\) ile geçişte \(F'=Q^\trans F,\ V'=Q^\trans V\), güç \(F'^\trans V'=F^\trans V\) korunur. Üç boyutta normal bir boyut, teğet düzlem iki boyuttur; uzaysal wrench/twist bileşenlerinin karma birimleri için ölçek ve dual dönüşümler ayrıca gerekir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch21-hybrid}
+\caption{Düzlemsel yüzeyde normal kuvvet ve teğetsel hareket görevlerinin ayrılması.}
+\end{figure}
+
+Basit birleşik komut \(F_c=P_xF_{\rm motion}+P_fF_{\rm force}\) olarak yazılabilir. Geometrik ortogonallik, dinamik ayrışma anlamına gelmez: \(\ddot x=\Lambda^{-1}F+\cdots\) içinde \(P_x\Lambda^{-1}P_f\) sıfır olmayabilir. Kalıcı rijit temas için Bölüm 16'nın kısıt denklemleri, serbest teğet dinamiği ve normal reaksiyon birlikte çözülmelidir. Kısıt altında normal ivme serbest komut değişkeni değildir; normal reaksiyon kuvveti, dinamik denklemler ve kısıt koşulu ile belirlenir. Sürtünme konisi teğetsel kuvveti normal kuvvete bağlar, bu yüzden iki görev fiziksel olarak tamamen bağımsız da değildir.
+
+Eğri yüzeyde \(n(q)\) değişirse projektör türevleri hız ve ivme dönüşümüne girer. Temas kaybolduğunda normal kuvvet kontrolü hedefe ulaşamaz; yaklaşma moduna geçmek veya güvenli durmak gerekir. Aynı doğrultuda bağımsız katı konum ve kuvvet komutlarını zorlamak, çevre uyumluluğu bilinmediğinde tutarsız hedefler yaratabilir. Görev öncelikleri veya yumuşak kısıtlar kullanılabilir.
+
+\section{Kuvvet sensörü ve kestirim}
+Altı eksenli kuvvet/tork sensörü, sensör koordinatında ölçülen wrench'i sağlar. Kalibrasyon matrisi, sıfır ofseti, çapraz eksen duyarlılığı, sıcaklık, sensör yük kapasitesi ve örnekleme zamanı kaydedilmelidir. Ölçümde takım ağırlığı, takım ivmesinden doğan eylemsizlik ve gerçek çevre kuvveti birlikte bulunabilir. Sensörün mekanik yerleşimi ve işaret sözleşmesine göre bu katkılar çıkarılır. Sadece sabit bir ofset çıkarmak hareketli takımda yeterli değildir.
+
+Eklem torkundan dış wrench kestirimi için \(\tau_{\rm ext}=\tau_{\rm measured}-\tau_{\rm model}\) türü artıklar kullanılabilir; ölçülen torkun hangi fiziksel portta olduğu açık olmalıdır. \(J^\trans F=\tau_{\rm ext}\) denkleminde rank ve gözlenebilirlik koşulları vardır. Null uzaydaki dış yükler, eklem sürtünmesi ve yanlış atalet modeli tek bir TCP kuvvetiyle açıklanamayabilir. Ölçüm gürültüsünü azaltan filtre gecikme ekler; kontrolörün bant genişliği ve çevrenin rijitliğiyle beraber tasarlanmalıdır.
+
+\section{Örnekleme ve gecikmenin etkisi}
+Sürekli temas bölgesinde doğrudan kuvvet kontrolünün gecikmeli ölçümle karakteristik denklemi
+\[
+ms^2+d_vs+k_e+k_fk_e e^{-sT_d}=0.
+\]
+Admitans için \(K_a=0\) ve ideal iç döngüyle
+\[
+M_as^2+D_as+k_ee^{-sT_d}=0.
+\]
+Gecikme yokken ikinci mertebe polinom, gecikmede sonsuz boyutlu karakteristik denklem ortaya çıkar. Gecikme faz kaybı yaratır; kazanç ve çevre rijitliği arttıkça kararlılık payı azalabilir. \(e^{-sT_d}\simeq1-sT_d\) düşük frekans yaklaşımında admitansın etkin sönümü \(D_a-k_eT_d\) olur. Örnek \(D_a=50\) N s/m, \(k_e=1500\) N/m ve \(T_d=.04\) s için yaklaşım \(-10\) N s/m verir. Bu bir uyarı göstergesidir; tam gecikmeli ve tek taraflı örneklemeli sistemin kararlılık ispatı değildir.
+
+Ayrık pasiflik de sürekli pasiflikle aynı değildir. Örneğin sönümsüz sanal yay, \(u_k=-Kx_k\) komutu bir adım boyunca sabit tutulsun. \(\Delta x=x_{k+1}-x_k\) için kontrolörün robota yaptığı iş \(-Kx_k\Delta x\), yay enerjisi artışı \(Kx_k\Delta x+\tfrac12K(\Delta x)^2\). Toplam \(\tfrac12K(\Delta x)^2\) pozitif sayısal enerji üretimidir. Sönüm veya pasiflik denetimi bu etkiyi karşılayabilir, ancak yalnız örnekleme hızını yüksek seçmek tam pasiflik kanıtı değildir. Ölçülen kuvvet ve hız eşzamanlı değilse ayrık güç hesabı da hatalı olabilir.
+
+\section{Temas geçişleri ve kontrol yazılımı}
+Bir etkileşim görevinin durum makinesi serbest yaklaşma, ilk temas, kuvvet yükseltme, kalıcı etkileşim, ayrılma ve hata durumları içerebilir. Geçişlerde temas sensörü, işaretli mesafe, kuvvet eşiği, hız ve zaman tutarlılığı birlikte değerlendirilir. Histerezis, ölçüm gürültüsü nedeniyle hızla mod değiştirmeyi azaltır. Kuvvet hedefi bir anda sıçratılmamalı, uygun hız ve ivme sınırlarıyla yükseltilmelidir. Admitans integratörünün konumu ve hızı gerçek referansla uyumlu başlatılmalıdır; kontrol modu değişiminde süreksiz komut üretilmemelidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch21-modes}
+\caption{Etkileşim kontrolü için kavramsal durum makinesi; güvenlik geçişleri ayrı katmandadır.}
+\end{figure}
+
+Bağımsız güvenlik katmanı kuvvet, hız, konum, tork, enerji ve sensör geçerliliğini izlemelidir. Kuvvet ölçümünün kaybında eski veriyi süresiz kullanmak doğru değildir. Mekanik uyumluluk ve acil duruş, yazılımsal empedansın yerine geçmez; birlikte risk analizine dahil edilir. Bu bölüm bir insanla temas veya endüstriyel robot güvenlik standardı doğrulaması sunmaz.
+
+\section{Sayısal deney tasarımı}
+Tek eksenli deney başlangıcı \(x=-.01\) m, \(v=0\); yüzey sıfır konumundadır. İlk iki kontrolör fiziksel \(m=.8\) kg kütleye kuvvet uygular. Admitans modelinde \(M_a=.8\) kg sanal atalet ve ideal iç döngü varsayılır; aynı fiziksel bitki üzerinde gerçek bir konum kontrolörü simüle edilmemiştir. Sonuçlar farklı nedensel mimarilerin eğitim karşılaştırmasıdır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule Kontrolör & Parametreler\\\midrule
+Empedans & $K_d=300$ N/m, $D_d=35$ N s/m, $x_d=.03$ m\\
+Doğrudan kuvvet & $F_d=6$ N, $k_f=.6$, $d_v=35$ N s/m\\
+Admitans & $F_d=6$ N, $M_a=.8$ kg, $D_a=50$ N s/m, $K_a=0$\\\bottomrule
+\end{tabularx}
+\end{center}
+Tüm senaryolarda kontrol periyodu 5 ms, fizik RK4 adımı .5 ms, süre 3 s. Kontrol komutu aralık boyunca sabit tutulur. Admitansta tutulan komut sanal ivmedir; diğer iki modelde kuvvettir. Çevre reaksiyonu fizik RK4 aşamalarında yeniden hesaplanır. Gecikme senaryosunda yalnız kuvvet ölçümü 8 kontrol örneği (40 ms) eskidir; konum ve hız günceldir. Empedans yasası kuvvet ölçümü kullanmadığından bu gecikmeden etkilenmez. Gerçek sürücü ve iç döngü gecikmeleri bu deneyde yoktur.
+
+Dört senaryo: \(k_e=300,1500,6000\) N/m gecikmesiz ve \(1500\) N/m 40 ms gecikmeli. Her senaryoda üç kontrol mimarisi çalıştırılır. Kuvvet RMS'i \(\sqrt{(1/T)\int_0^T(F_e-6)^2dt}\) ile ölçülür; temas öncesi hata da dahil edilir. Empedans için 6 N yalnız karşılaştırma hedefidir, kontrol yasası doğrudan 6 N izlemez. Bu yüzden RMS farkı tek başına empedansın kendi tasarım hedefindeki başarısızlığı olarak yorumlanmaz. Tepe kuvvet fizik adımlarındaki maksimumdur; sürekli gerçek tepe sertifikası değildir.
+
+\section{Kuvvet sonuçları ve olumsuz deneyler}
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule Tepe kuvvet (N)&Empedans&Kuvvet&Admitans\\\midrule
+300 N/m&4.566&6.002&6.000\\
+1500 N/m&10.148&8.874&6.314\\
+6000 N/m&19.396&16.278&10.589\\
+1500 N/m, 40 ms&10.148&11.689&12.618\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule Kuvvet RMS (N)&Empedans&Kuvvet&Admitans\\\midrule
+300 N/m&1.765&1.013&1.441\\
+1500 N/m&1.740&.902&1.145\\
+6000 N/m&2.864&1.213&1.159\\
+1500 N/m, 40 ms&1.740&1.223&3.898\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch21-medium}
+\caption{1500 N/m çevrede gecikmesiz üç modelin temas kuvveti.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch21-stiff}
+\caption{6000 N/m çevrede artan tepe temas kuvvetleri.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch21-delayed}
+\caption{40 ms kuvvet ölçüm gecikmesi: admitansta sonlu gözlem boyunca belirgin kuvvet salınımı.}
+\end{figure}
+
+Orta rijitlikte doğrudan kuvvet kontrolünün RMS'i daha küçük, admitansın tepe kuvveti daha düşüktür. Bunun nedeni aynı performans ölçütünün optimize edilmemiş olması, yaklaşma hızları ve farklı kontrol mimarileridir. İlk temas zamanları sırasıyla yaklaşık .050, .056 ve .097 s. Sert çevrede 6 N hedefe rağmen kuvvet kontrolü 16.278 N, admitans 10.589 N tepe üretmiştir. Bu ideal modellerde bile kuvvet hedefi bir tepe kuvvet sınırı değildir.
+
+Gecikmeli admitansın 3 s sonundaki kuvveti 3.369 N, son .5 s ortalaması 5.553 N ve tepe değeri 12.618 N olmuştur. Gecikmesiz karşılaştırmada RMS 1.145 N iken gecikmeli durumda 3.898 N'dir. Sonlu süreli bu deneyden asimptotik kararsızlık ispatı çıkarılmaz; belirgin takip ve salınım problemi gözlenmiştir. Gecikmeli doğrudan kuvvet kontrolü bu ayarlarda 3 s sonunda 6 N civarına dönmüştür. Empedansın üç çevrede son kuvvetleri analitik 4.5, 7.5 ve 8.5714 N ile uyumludur.
+
+İdeal sürekli empedansın toplam enerjisi monoton azalmasına rağmen örneklemeli deneyde ardışık fizik örneklerinde küçük pozitif enerji farkları gözlenmiştir. Orta çevrede maksimum pozitif fark \(1.814\times10^{-6}\) J, sert çevrede \(5.046\times10^{-6}\) J. Bu olgu sıfırıncı mertebe tutma ve ayrık uygulamanın sürekli ispatla aynı olmadığını gösterir; tek adım farkının küçük olması bütün zaman aralığında pasiflik sertifikası değildir.
+
+\section{Yapısal doğrulama ve yeniden üretim}
+6021 tohumuyla 1500 rastgele 2R poz/hız, görev kuvveti ve normal doğrultusu seçilmiştir. Tam iki boyutlu görev atalet şekillendirme deneyi \(|\sin q_2|>.15\) koşulunda 1366 örnekte uygulanmıştır. Depolama fonksiyonu türevi, güç dualitesi, ortogonal baz ve çevre yay potansiyeli ayrı sınanmıştır.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Maksimum sayısal artık\\\midrule
+Jacobian güç dualitesi (W)&$8.882\times10^{-16}$\\
+Normal-teğet ortogonalliği&0\\
+Baz dönüşümünde güç (W)&$8.882\times10^{-16}$\\
+Atalet şekillendirme ivmesi (m/s$^2$)&$4.163\times10^{-13}$\\
+İdeal depolama gücü (W)&$7.106\times10^{-15}$\\
+Çevre yay potansiyeli gradyanı (N)&$4.061\times10^{-9}$\\\bottomrule
+\end{tabularx}
+\end{center}
+Altı metrik \(10^{-7}\) sayısal toleransından geçmiştir. Ortak tolerans farklı birimli niceliklerin fiziksel kabul sınırı değildir. Orta çevrenin gecikmesiz üç deneyinde fizik adımı .25 ms'ye indirilmiş, 3 s son durum karma norm farkları \(3.28\times10^{-16},1.13\times10^{-15},1.07\times10^{-16}\) olmuştur. Bitiş dengesi farkı azaltmış olabilir; geçişteki tepe kuvvetlerin yakınsaması bu ölçüyle kanıtlanmaz. Toplam 12 temel ve 6 ek karşılaştırma çalıştırması (üç temel senaryo tekrar çalıştırması ve üç yarım adım) yapılmıştır. Dört CSV dosyasında 1204 zaman örneği saklanmıştır.
+
+Kodun komut büyüklüğü 30 eşiği yalnız tanı sayacıdır: doğrudan kuvvet ve empedansta N, admitansta m/s$^2$. Fiziksel limit uygulanmaz. Bütün deneyler sonlu sayısal sonuç vermiştir, ancak yüksek tepe kuvvetler ve gecikmeli salınım olumsuz performans sonuçları olarak saklanmıştır. Deneyler V8 ortamında çalıştırılmıştır; Node.js dosya kabuğu, PDF derlemesi, gerçek sensör ve aktüatör, tam robot temas simülasyonu ve bağımsız teknik kabul henüz doğrulanmamıştır.
+
+\section{Mühendislik uygulama soruları}
+\begin{enumerate}
+\item Boşluk \(\phi\) ve penetrasyon \(x\) koordinatları arasındaki işaret dönüşümünü yapın. Çevre potansiyelinin gradyanından reaksiyon kuvvetini türetin.
+\item Doğrudan kuvvet kontrolünün temas içi ikinci mertebe modelini çıkarın. Üç çevre rijitliği için doğal frekans ve sönüm oranlarını hesaplayın.
+\item Sabit empedans referansı için statik kuvvet formülünü türetin. Üç rijitlikte 6 N için gereken \(x_d\)'yi bulun.
+\item Admitans modeline \(K_a=100\) N/m, \(x_0=0\) ekleyin. Statik kuvvet hatasını hesaplayın.
+\item Hareketli referans ve değişken rijitlik altında depolama fonksiyonunun ek güç terimlerini çıkarın. Enerji tankı için bir bütçe kuralı önerin.
+\item Operasyonel uzayda \(M_d\ne\Lambda\) iken dış kuvvet geri beslemesinin katsayısını türetin.
+\item Normal ve teğet projektörleri oluşturun. Çapraz elemanlı \(\Lambda^{-1}\) örneğinde geometrik ortogonalliğin neden dinamik ayrışma sağlamadığını gösterin.
+\item Admitans gecikme denkleminin düşük frekans yaklaşımını elde edin; bu yaklaşımın sınırlarını tartışın.
+\item Aynı senaryoları yaklaşma hızları eşit olacak biçimde yeniden tasarlayın; RMS ve tepe kuvveti ayrı ölçün. Fizik adımı yakınsamasını tüm zaman profili üzerinden sınayın.
+\item Sensör ofseti, kuvvet ölçüm kaybı, aktüatör sınırı ve temas kaybı için bağımsız güvenlik geçişleri içeren bir SIL/HIL kabul planı oluşturun.
+\end{enumerate}
+\chapterbibliography
