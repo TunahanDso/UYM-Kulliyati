@@ -1,0 +1,29 @@
+\documentclass[11pt,openany,oneside]{book}
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={UYM-011 — Model Tabanlı Sistem Mühendisliği ve Dijital İkizler},pdfauthor={Tunahan Delisalihoğlu}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large\color{UYMBlue}\sffamily UYM --- Evrensel Mühendislik Külliyatı\par}
+\vspace{1cm}
+{\Huge\bfseries Model Tabanlı Sistem Mühendisliği ve Dijital İkizler\par}
+\vspace{0.8cm}
+{\Large Gereksinimden modele, modelden yaşayan mühendislik sistemine\par}
+\vfill
+{\Large Tunahan Delisalihoğlu\par}
+{\large UYM-011 | Geliştirme nüshası | 2026\par}
+\end{titlepage}
+\frontmatter
+\input{frontmatter/preface}
+\tableofcontents
+\mainmatter
+\part{Sistem Mühendisliği ve Modelleme Temelleri}
+\input{chapters/01-sistem-dusuncesi}
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\end{document}

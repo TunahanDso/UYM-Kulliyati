@@ -1,7 +1,11 @@
 # UYM-011 — Model Tabanlı Sistem Mühendisliği ve Dijital İkizler
 
-**Durum:** Planlandı
+**Durum:** Yazım başladı. 32 bölüm, 8 kısım planlandı; Bölüm 1 ilk taslağı eklendi. Derleme ve fiziksel geçerleme henüz yapılmadı.
 
-Bu dizin, kitabın LaTeX kaynakları, bölüm dosyaları, şekilleri, simülasyonları, kod ekleri ve doğrulama kayıtları için ayrılmıştır.
+- main.tex: derleme girişi
+- book-plan.md: plan
+- chapters/manifest.yml: durumlar
+- simulations/python/servo_response.py: sentetik örnek
+- validation/initial-review.md: kontrol kaydı
 
-Aktif geliştirmeye alındığında yapı `templates/book-template/` standardına göre genişletilir.
+Yerel derleme: latexmk -pdf main.tex (TeX Live, Biber ve ortak UYM stili gerekir).

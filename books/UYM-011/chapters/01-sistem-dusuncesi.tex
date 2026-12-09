@@ -1,0 +1,256 @@
+\chapter{Sistem Düşüncesi ve Model Merkezli Mühendislik}
+\label{ch:systems-thinking}
+\begin{chaptergoalbox}
+Okur bu bölüm sonunda sistem sınırını kullanım amacıyla ilişkilendirebilecek, belge ile model arasındaki farkı açıklayabilecek, bir gereksinimi ölçülebilir kabul koşuluna dönüştürebilecek, fiziksel bir modeli türetebilecek ve modelin neden tek başına dijital ikiz olmadığını değerlendirebilecektir.
+\end{chaptergoalbox}
+
+\section{Sistem düşüncesi ve sınır seçimi}
+Bir servo motorun katalog torku, kontrol kartının işlemci hızı ve mekanik kızak toleransı ayrı ayrı bilinse bile eksenin hedefe ne kadar sürede erişeceği veya sıcaklık arttığında güvenli çalışıp çalışmayacağı doğrudan bilinemez. Bir bütünün davranışını belirleyen yalnızca elemanları değil, elemanlar arasındaki enerji, madde, bilgi ve nedensellik ilişkileridir. Sistem mühendisliği bu ilişkileri, kullanım amacını ve kabul edilebilir sınırları ortak bir çerçevede ele alır \cite{nasa2016}.
+
+\begin{definitionbox}{İncelenen sistem}
+İncelenen sistem, belirli bir mühendislik sorusunu yanıtlamak için sınırı çizilen, çevresiyle arayüzleri tanımlanan ve davranışı bir amaç açısından değerlendirilen bütündür.
+\end{definitionbox}
+
+Motor üreticisi için sınır motor gövdesinde bitebilir; robot üreticisi için sürücü, dişli, enkoder ve yük de bu sınırın içinde olabilir. Tesis işletmecisi açısından aynı eksen bakım, enerji, operatör ve üretim planı ile ilişkili bir alt sistemdir. Fiziksel sınır, işlevsel sınır ve sorumluluk sınırı her zaman çakışmaz. Sınır seçimi, neyin model içi değişken ve neyin çevresel girdi sayılacağını belirler.
+
+Bir sistemi ilk yaklaşımda
+\[
+\mathcal S=(\mathcal C,\mathcal I,\mathcal X,\mathcal U,\mathcal Y,\mathcal K)
+\]
+ile gösterelim. Burada $\mathcal C$ bileşenler, $\mathcal I$ arayüzler, $\mathcal X$ durum uzayı, $\mathcal U$ girdiler, $\mathcal Y$ çıktılar, $\mathcal K$ ise kullanım koşulları ve kısıtlardır. Bu gösterim bir standart değil, öğretici bir soyutlamadır.
+
+Arayüz kümesi yalnızca iki bileşenin bağlı olduğunu söylememelidir. Güç arayüzünde gerilim, akım ve referans yönü; mekanik arayüzde kuvvet, hız ve koordinat sistemi; sayısal arayüzde mesaj biçimi, birim, zaman damgası ve hata koşulları gerekir. Aynı sayı bir arayüzde rpm, diğerinde rad/s anlamına geliyorsa, iki bileşen kendi başına doğru olsa bile bütün sistem yanlış davranabilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=8mm,b/.style={draw=UYMBlue,rounded corners,align=center,minimum width=26mm,minimum height=12mm,fill=UYMLightBlue}]
+\node[b] (cmd) {Görev\\komutu};
+\node[b,right=of cmd] (ctl) {Denetleyici\\ve sürücü};
+\node[b,right=of ctl] (plant) {Motor\\ve yük};
+\node[b,below=of plant] (sens) {Enkoder\\ve sensör};
+\node[b,above=of plant] (env) {Çevre\\ve bozucular};
+\draw[->] (cmd)--(ctl);
+\draw[->] (ctl)--(plant);
+\draw[->] (env)--(plant);
+\draw[->] (plant)--(sens);
+\draw[->] (sens.west)-|(ctl.south);
+\node[draw=UYMBlue,dashed,inner sep=4mm,fit=(ctl)(plant)(sens),label=below:{İncelenen sistem}] {};
+\end{tikzpicture}
+\caption{Servo ekseninin örnek sistem sınırı.}
+\end{figure}
+
+\section{Belge merkezli mühendislikten MBSE'ye}
+Geleneksel bir projede gereksinimler metin dosyalarında, mekanik tasarım CAD ortamında, yazılım kaynak kodunda ve test sonuçları ayrı tablolarda tutulabilir. Belgelerin varlığı bir sorun değildir. Sorun, bir değişiklik olduğunda hangi ilişkinin bozulduğunun bilinmemesidir. Motor değiştirilince akım sınırı, güç kaynağı, ısıl model, kontrol kazancı ve kabul testi değişebilir. Bağımlılıkların yalnızca kişilerin hafızasında tutulması ölçeklenebilir değildir.
+
+Model tabanlı sistem mühendisliği (MBSE), gereksinim, tasarım, analiz ve doğrulama/geçerleme faaliyetlerinin yaşam döngüsü boyunca tutarlı modellerle desteklenmesidir \cite{cmu2022}. Model bir araçtan daha geniş bir kavramdır: kavramların, ilişkilerin ve davranışın üzerinde anlaşılmış bir temsilidir.
+
+\begin{principlebox}{Tekil otorite, çoklu görünüm}
+Bir özelliğin yetkili kaynağı ve değişiklik sorumlusu belirlenir. Aynı özellik farklı görünümlerde kullanılabilir. Bütün araçların tek dosyaya zorlanması gerekmez; sürüm, kimlik ve dönüşüm kurallarının denetlenebilir olması gerekir.
+\end{principlebox}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{28mm}XX}
+\toprule
+Boyut & Belge ağırlıklı & Model merkezli\\
+\midrule
+Gereksinim & Metin ve manuel bağlantı & Kimlikli öğe, tahsis ve test ilişkisi\\
+Mimari & Bağımsız çizimler & Ortak öğelerden türetilen görünümler\\
+Değişiklik & Elle karşılaştırma & Sürüm ve bağımlılık analizi\\
+Doğrulama & Sonuç dosyası & Koşul, prosedür, sonuç ve kanıt bağlantısı\\
+Risk & Tutarsız kopyalar & Yanlış semantik ve aşırı modelleme\\
+\bottomrule
+\end{tabularx}
+\caption{İdealize edilmiş yaklaşım karşılaştırması; karma yöntemler mümkündür.}
+\end{table}
+
+Model merkezli yaklaşım hatayı kendiliğinden ortadan kaldırmaz. Yanlış bir birimi bütün görünümlere tutarlı biçimde yaymak mümkündür. Bir modelin tutarlı olması, gerçek sistemi doğru temsil ettiğini göstermez. Bu ayrım doğrulama ile geçerleme için önemlidir.
+
+\section{Model semantiği ve model seçimi}
+Metamodel, modelin hangi tür öğelerden oluşabileceğini ve öğeler arasındaki geçerli ilişkileri tanımlar. Görünüm, belirli bir paydaşın sorusuna yanıt veren model kesitidir. Simülasyon ise uygun bir modelin belirli başlangıç koşulları ve girdiler altında işletilmesidir.
+
+Elektrik şeması statik bağlantıları, durum makinesi çalışma modlarını, diferansiyel denklemler dinamiği, gereksinim modeli kabul koşullarını gösterebilir. Bunlardan hiçbiri bütün sistemin tek başına yeterli temsili değildir. İlgili modeller arasında milin açısal hızı aynı işaret ve birim sözleşmesiyle kullanılmalıdır.
+
+Bir fiziksel sistemin tam temsili genellikle mümkün veya gerekli değildir. Model seçimi şu karar problemine benzetilebilir:
+\[
+m^\star=\arg\min_{m\in\mathcal M}
+\bigl(L_{\rm task}(m)+\lambda C_{\rm compute}(m)+
+\mu C_{\rm maintain}(m)\bigr).
+\]
+Terimler ortak ölçeğe getirilmiş görev kaybı, hesaplama maliyeti ve bakım maliyetidir. $\lambda,\mu\geq0$ tasarım tercihlerini temsil eder. Bu ifade evrensel bir optimizasyon reçetesi değil, doğruluk ve maliyet dengesini gösteren kavramsal bir formülasyondur.
+
+\begin{warningbox}{En ayrıntılı model her zaman en iyi model değildir}
+Mil titreşimleri için esnek gövde modeli gerekebilirken, saniyelik enerji tüketimi kestirimi için daha basit bir model yeterli olabilir. Model ayrıntısı ile amaçlanan kullanım arasında bağ kurulmalıdır.
+\end{warningbox}
+
+\section{Gereksinimden kabul kanıtına}
+Bir paydaş ihtiyacı olan hızlı ve güvenli hareket doğrudan test edilebilir değildir. Hızlı sözcüğü ölçüm protokolü, yük koşulu, hedef ve tolerans belirtilmeden belirsizdir. Güvenli sözcüğü ise tehlike analizi ve sınır koşulları gerektirir.
+
+Örnek gereksinim R-01: Eğitim modelindeki eksen, durgun başlangıçta ve $0.1$ Nm sabit net tork altında ilk $0.5$ s içinde $2$ rad/s hızına erişebilmelidir. Bu gereksinim gerçek bir ürünün güvenlik onayı değil, tanımlı model için sınanabilir bir performans hedefidir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=6mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=29mm,minimum height=10mm,font=\small}]
+\node[b] (need) {İhtiyaç\\N-01};
+\node[b,right=of need] (req) {Gereksinim\\R-01};
+\node[b,right=of req] (model) {Model\\M-01};
+\node[b,below=of model] (test) {Test\\T-01};
+\node[b,left=of test] (evidence) {Kanıt\\E-01};
+\draw[->] (need)--(req);
+\draw[->] (req)--(model);
+\draw[->] (model)--(test);
+\draw[->] (test)--(evidence);
+\draw[->,dashed] (evidence)--(req);
+\end{tikzpicture}
+\caption{Örnek izlenebilirlik zinciri; kanıt gereksinimle ilişkilendirilir.}
+\end{figure}
+
+$R$ gereksinimler kümesi, $T$ testler kümesi olsun. $A_{ij}=1$ ancak $T_j$ testinin $R_i$ için tanımlı geçerli bir kanıt üretebilmesi halinde atansın. Planlanan test kapsamı
+\[
+c_R=\frac{|\{i:\sum_j A_{ij}>0\}|}{|R|},\qquad |R|>0
+\]
+olarak tanımlanabilir. $c_R=1$ tüm gereksinimlerin sağlandığı anlamına gelmez. Testlerin yürütülmesi, sonuçların kabulü ve kanıtın doğru sürüme ait olması ayrıca kontrol edilir.
+
+\section{Elektromekanik eksenin fiziksel modeli}
+\begin{assumptionbox}
+Mil ve yük tek eşdeğer rijit atalet oluşturur. Viskoz sürtünme doğrusal ve sabittir. Girdi net torktur; varsa sabit dış yük torku çıkarılmıştır. Akım denetleyicisi ideal kabul edilmiştir. Esneklik, Coulomb sürtünmesi ve elektriksel geçici rejimler ihmal edilir. Parametreler sentetiktir.
+\end{assumptionbox}
+Açısal momentum dengesi
+\[
+J\dot\omega=\tau-b\omega,\qquad \dot\theta=\omega
+\]
+biçimindedir. $J$ eşdeğer atalet, $b$ viskoz sürtünme, $\omega$ açısal hız, $\theta$ açısal konum ve $\tau$ net torktur.
+
+\begin{dimensionbox}{Moment dengesi}
+$J$ birimi kg\,m$^2$, $\dot\omega$ birimi rad/s$^2$ ve $b$ birimi Nm\,s/rad'dır. Radyan boyutsuz kabul edildiğinde üç terim de Nm boyutundadır. rpm cinsinden hızın modele doğrudan verilmesi birim hatasıdır; $\omega=2\pi n/60$ dönüşümü gerekir.
+\end{dimensionbox}
+
+Durum vektörü $\vect{x}=[\theta,\omega]^\trans$ ile
+\[
+\dot{\vect{x}}=
+\begin{bmatrix}0&1\\0&-b/J\end{bmatrix}\vect{x}
++\begin{bmatrix}0\\1/J\end{bmatrix}\tau,\qquad
+y=\begin{bmatrix}0&1\end{bmatrix}\vect{x}.
+\]
+Bu model hız gözlemini çıktı kabul eder. $C=[0\;\;1]$ ve $CA=[0\;\;-b/J]$ olduğundan gözlenebilirlik matrisinin rütbesi birdir. Sadece hız ölçümünden mutlak başlangıç konumu gözlenemez; dijital ikizin elindeki veriler hangi durumları kestirebileceğini sınırlar.
+
+\begin{derivationbox}{Sabit tork cevabı}
+$J>0$, $b>0$, sabit $\tau$ ve başlangıç hızı $\omega_0$ için
+\[
+\frac{\dd\omega}{\dd t}+\frac bJ\omega=\frac\tau J.
+\]
+İntegrasyon çarpanı $\exp(bt/J)$ ile
+\[
+\frac{\dd}{\dd t}\big(e^{bt/J}\omega(t)\big)
+=\frac\tau J e^{bt/J}.
+\]
+Sıfır ile $t$ arasında integrasyon sonucunda
+\[
+\omega(t)=\frac\tau b+
+\left(\omega_0-\frac\tau b\right)e^{-bt/J}.
+\]
+Başlangıç hızı sıfır ve $0<\omega_r<\tau/b$ ise hedefe erişme zamanı
+\[
+t_r=-\frac Jb\ln\left(1-\frac{b\omega_r}{\tau}\right).
+\]
+Hedef kararlı durum hızına eşitse sonlu zamanda tam eşitlik sağlanmaz; daha büyükse sabit tork altında erişilemez.
+\end{derivationbox}
+
+\begin{workedexamplebox}{R-01 gereksiniminin analitik sınanması}
+$J=0.02$ kg\,m$^2$, $b=0.04$ Nm\,s/rad, $\tau=0.1$ Nm olsun. Zaman sabiti $J/b=0.5$ s, kararlı durum hızı $2.5$ rad/s'dir.
+\[
+\omega(0.5)=2.5(1-e^{-1})\simeq1.5803\ {\rm rad/s}.
+\]
+$2$ rad/s hızına erişme zamanı
+\[
+t_r=-0.5\ln(1-2/2.5)\simeq0.8047\ {\rm s}.
+\]
+R-01 bu varsayımlarda sağlanmaz. Gereksinimi sessizce değiştirmek yerine tork kapasitesi, sürtünme, atalet ve paydaş ihtiyacı yeniden incelenmelidir.
+Sadece tork değiştirildiğinde gereken minimum ideal net tork
+\[
+\tau_{\min}=\frac{b\omega_r}{1-e^{-bt/J}}
+=\frac{0.08}{1-e^{-1}}\simeq0.12656\ {\rm Nm}.
+\]
+Motor seçimi için ayrıca akım, termal sınır, sürücü kayıpları, değişken yük ve güvenlik payı değerlendirilmelidir.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=6cm,xlabel={Zaman (s)},ylabel={Açısal hız (rad/s)},xmin=0,xmax=1.5,ymin=0,ymax=3,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick,domain=0:1.5,samples=100]{2.5*(1-exp(-2*x))};
+\addlegendentry{Analitik model}
+\addplot[UYMRed,dashed,domain=0:1.5]{2};
+\addlegendentry{Hedef hız}
+\addplot[UYMGreen,dotted,thick] coordinates {(0.5,0) (0.5,3)};
+\addlegendentry{Kabul zamanı}
+\end{axis}
+\end{tikzpicture}
+\caption{Sentetik hız cevabı; hedefe kabul zamanından sonra erişilir.}
+\end{figure}
+
+\subsection{Enerji ile bağımsız tutarlılık kontrolü}
+Kinetik enerji $E=J\omega^2/2$ olduğundan
+\[
+\frac{\dd E}{\dd t}=\tau\omega-b\omega^2.
+\]
+Burada $\tau\omega$ mildeki net mekanik güç, $b\omega^2$ modellenen sürtünme kaybıdır. Tork sıfırlandığında pozitif $b$ ile enerji artmamalıdır. Enerji artışı işaret, entegrasyon adımı veya birim hatasına işaret edebilir. Ancak enerji dengesi doğru olsa bile yanlış atalet kullanan bir model gerçek ürünü temsil etmeyebilir.
+
+Açık Euler yöntemi ile $\omega_{k+1}=(1-hb/J)\omega_k+h\tau/J$ elde edilir. Homojen hız dinamiğinin ayrık kararlılığı $|1-hb/J|<1$ şartına bağlıdır. Bu örnekte $0<h<1$ s kararlılık için yeterlidir; doğru geçici rejim için daha küçük adım seçilir. Ek Python betiği $h=0.001$ s kullanarak analitik çözümle karşılaştırır. Bu karşılaştırma model uygulamasını sınar, gerçek servo eksenini değil.
+
+\section{Dijital modelden dijital ikize}
+Bir simülasyonun çalışması onu kendiliğinden dijital ikiz yapmaz. Digital Twin Consortium tanımı, gerçek varlık veya süreçlerin veri güdümlü sanal temsili ile belirli senkronizasyon sıklığı ve sadakati arasında bağ kurar \cite{dtc}. Bu kitapta model, gölge ve ikiz ayrımı öğretici sınıflandırma olarak kullanılacaktır; terminoloji disiplinler arasında değişebilir.
+
+Servo ikizi fiziksel eksenin benzersiz kimliğini, sensör ölçüm ve zaman özelliklerini, dinamik model sürümünü, çalışma koşullarını, durum kestirimini, doğrulama sınırlarını ve kararların yetki seviyesini ilişkilendirir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=9mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,minimum width=33mm,minimum height=13mm}]
+\node[b] (phys) {Fiziksel eksen};
+\node[b,right=of phys] (data) {Zamanlı\\telemetri};
+\node[b,below=of data] (state) {Durum\\kestirimi};
+\node[b,left=of state] (twin) {Model ve\\ikiz durumu};
+\node[b,below=of twin] (decision) {Karar desteği};
+\draw[->] (phys)--(data);
+\draw[->] (data)--(state);
+\draw[->] (state)--(twin);
+\draw[->] (twin)--(decision);
+\draw[->,dashed] (decision.west)--++(-5mm,0)|-(phys.west);
+\end{tikzpicture}
+\caption{Kavramsal veri çevrimi. Kesikli yol, ayrı yetkilendirme ve emniyet koşullarına bağlı fiziksel etkidir.}
+\end{figure}
+
+Bir hız ölçümünün kaynak zamanı $t_s$, karar anı $t_d$ olsun. Ortak zaman tabanı ve $t_d\geq t_s$ varsayımıyla verinin yaşı $\Delta t=t_d-t_s$'dir. Hız türevinin büyüklüğü $a_{\max}$ ile sınırlıysa
+\[
+|\omega(t_d)-\omega(t_s)|\leq a_{\max}\Delta t.
+\]
+$a_{\max}=10$ rad/s$^2$ ve $\Delta t=0.04$ s için sınır $0.4$ rad/s'dir. Sensör gürültüsü ve zaman damgası belirsizliği henüz hesaba katılmamıştır. Bir aylık bakım eğilimi ile hızlı mil koruma işlevinin zaman bütçeleri farklıdır. Fiziksel güvenlik işlevleri yalnızca bulut bağlantısına veya tahmini model durumuna bağımlı bırakılmamalıdır.
+
+\section{Model güveni ve kanıtın sınırları}
+Doğrulama tanımlı şartlara uygunluğu; geçerleme ise amaçlanan kullanım açısından yeterliliği inceler \cite{nasa2016}. Servo denkleminin analitik çözümle eşleşmesi yazılım doğrulamasına katkı sağlar; gerçek motorun aynı parametrelerle davranmasını kanıtlamaz.
+
+Ölçülen hızlar $y_i$, tahminler $\hat y_i$ ve $N>0$ için
+\[
+{\rm RMSE}=\sqrt{\frac1N\sum_{i=1}^N(y_i-\hat y_i)^2}.
+\]
+RMSE'nin birimi ölçümün birimidir. Tek ortalama değer geçici rejimdeki tepe hatasını gizleyebilir. Maksimum mutlak hata, zaman hizası, işletim koşulları ve kalibrasyon dışında bırakılmış veri de incelenmelidir. Kalibrasyon deneyi ile bağımsız geçerleme deneyi aynı veri kümesi olmamalıdır.
+
+\begin{validitybox}{Servo modeli}
+Sürücü akım doyumu, yük değişimi, sıcaklık, boşluk ve haberleşme hataları temsil edilmez. Sonuçlar yalnızca öğretici model bağlamında geçerlidir.
+\end{validitybox}
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Servo sınırını güç kaynağı da içerilecek şekilde genişletin. Yeni enerji ve hata arayüzlerini belirleyin.
+\item $J$ iki katına çıkarsa R-01 için hedefe erişme süresini hesaplayın. Sürtünme sabittir.
+\item Tork $0.12$ Nm ise $0.5$ s anındaki hızı hesaplayın.
+\item Konum ölçümü de eklenince gözlenebilirlik matrisinin rütbesi ne olur?
+\item $50$ ms gecikmeli, $\pm0.03$ rad/s ölçüm hatalı sensör için $a_{\max}=8$ rad/s$^2$ koşulunda toplam hata sınırını kurun.
+\item Kimlik, model sürümü, telemetri zamanı ve kalibrasyon kaydı eksikse oluşabilecek dört farklı yanlış bakım kararını açıklayın.
+\end{enumerate}
+\subsection*{Seçili yanıtlar}
+İkinci soruda $t_r\simeq1.6094$ s. Üçüncü soruda $\omega(0.5)=3(1-e^{-1})\simeq1.8964$ rad/s; hedef sağlanmaz. Dördüncü soruda iki durum doğrudan ölçüldüğü için rütbe ikidir. Beşinci soruda toplam sınır $0.43$ rad/s'dir.
+
+\section{Sonuç}
+Sistem mühendisliği, gereksinim, arayüz, model, fiziksel davranış ve kabul kanıtı arasındaki ilişkiyi kurar. Dijital ikiz bu ilişkileri belirli bir gerçek varlıkla ve zamanla ilişkilendirerek işletir. Sonraki bölüm paydaş ihtiyaçlarını, operasyonel kavramı ve gereksinimlerin sistematik türetilmesini ayrıntılandıracaktır.
+\chapterbibliography

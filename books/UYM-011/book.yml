@@ -1,7 +1,12 @@
 id: UYM-011
 title: "Model Tabanlı Sistem Mühendisliği ve Dijital İkizler"
+subtitle: "Gereksinimden modele, modelden yaşayan mühendislik sistemine"
 series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
-status: planned
+status: writing
 source_format: latex
+edition: "0.1-dev"
+current_part: 1
+current_chapter: 1
+publication_scope: educational

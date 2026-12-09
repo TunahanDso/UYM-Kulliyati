@@ -1,0 +1,132 @@
+book: UYM-011
+version: '0.1'
+chapters:
+  - number: '01'
+    title: "Sistem düşüncesi ve model merkezli mühendislik"
+    part: 1
+    status: draft
+    file: chapters/01-sistem-dusuncesi.tex
+  - number: '02'
+    title: "Paydaşlar, operasyonel kavram ve gereksinimler"
+    part: 1
+    status: planned
+  - number: '03'
+    title: "Model semantiği, soyutlama ve metamodelleme"
+    part: 1
+    status: planned
+  - number: '04'
+    title: "Yaşam döngüsü, konfigürasyon ve dijital iz"
+    part: 1
+    status: planned
+  - number: '05'
+    title: "İşlevsel ayrıştırma ve mantıksal mimari"
+    part: 2
+    status: planned
+  - number: '06'
+    title: "Fiziksel mimari, arayüzler ve sözleşmeler"
+    part: 2
+    status: planned
+  - number: '07'
+    title: "SysML v1 ve v2: yapı, davranış ve gereksinimler"
+    part: 2
+    status: planned
+  - number: '08'
+    title: "Parametrik modeller, tahsis ve mimari kararlar"
+    part: 2
+    status: planned
+  - number: '09'
+    title: "Durum uzayı, DAE ve hibrit dinamikler"
+    part: 3
+    status: planned
+  - number: '10'
+    title: "Enerji tabanlı modelleme ve bond graph"
+    part: 3
+    status: planned
+  - number: '11'
+    title: "Çok fizikli modelleme, Modelica ve bileşenler"
+    part: 3
+    status: planned
+  - number: '12'
+    title: "Model indirgeme, duyarlılık ve tanımlanabilirlik"
+    part: 3
+    status: planned
+  - number: '13'
+    title: "Sayısal integrasyon ve olay yönetimi"
+    part: 4
+    status: planned
+  - number: '14'
+    title: "FMI, FMU ve eş simülasyon"
+    part: 4
+    status: planned
+  - number: '15'
+    title: "MIL, SIL, HIL ve gerçek zaman"
+    part: 4
+    status: planned
+  - number: '16'
+    title: "Deney tasarımı, optimizasyon ve belirsizlik yayılımı"
+    part: 4
+    status: planned
+  - number: '17'
+    title: "Dijital model, gölge, ikiz ve dijital iz"
+    part: 5
+    status: planned
+  - number: '18'
+    title: "Varlık kimliği, veri şemaları ve ontolojiler"
+    part: 5
+    status: planned
+  - number: '19'
+    title: "Telemetri, zaman eşleme ve veri kalitesi"
+    part: 5
+    status: planned
+  - number: '20'
+    title: "Durum kestirimi, kalibrasyon ve çevrim içi uyarlama"
+    part: 5
+    status: planned
+  - number: '21'
+    title: "Anomali tespiti ve arıza teşhisi"
+    part: 6
+    status: planned
+  - number: '22'
+    title: "Sağlık yönetimi, ömür kestirimi ve bakım"
+    part: 6
+    status: planned
+  - number: '23'
+    title: "Tahmine dayalı karar, kontrol ve yetki sınırları"
+    part: 6
+    status: planned
+  - number: '24'
+    title: "Siber güvenlik, erişim, dayanıklılık ve güvenli geri dönüş"
+    part: 6
+    status: planned
+  - number: '25'
+    title: "Model doğrulama, geçerleme ve belirsizlik"
+    part: 7
+    status: planned
+  - number: '26'
+    title: "Gereksinim izlenebilirliği ve kanıt yönetimi"
+    part: 7
+    status: planned
+  - number: '27'
+    title: "Model sürümleme, CI ve veri kökeni"
+    part: 7
+    status: planned
+  - number: '28'
+    title: "Maliyet, yönetişim ve ikiz portföyü"
+    part: 7
+    status: planned
+  - number: '29'
+    title: "Servo ekseni dijital ikizi"
+    part: 8
+    status: planned
+  - number: '30'
+    title: "Endüstriyel üretim hattı ve sanal devreye alma"
+    part: 8
+    status: planned
+  - number: '31'
+    title: "Otonom deniz aracı sistem modeli ve görev ikizi"
+    part: 8
+    status: planned
+  - number: '32'
+    title: "Uçtan uca mimari inceleme ve kabul dosyası"
+    part: 8
+    status: planned
