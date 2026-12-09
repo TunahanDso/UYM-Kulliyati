@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,font=\small,node distance=8mm,blk/.style={draw=UYMBlue,fill=UYMLightBlue,align=center,rounded corners,text width=3cm,minimum height=10mm}]
+\node[blk] (sense) {Akım / DESAT\\besleme denetimi};
+\node[blk,right=of sense] (trip) {Donanım\\trip ve kilit};
+\node[blk,right=of trip] (off) {Kapı sürüşünü\\engelle};
+\node[blk,below=of trip] (log) {MCU arıza kaydı\\ve durum denetimi};
+\node[blk,below=of off] (reset) {Yetkili sıfırlama\\ve koşul kontrolü};
+\draw[->,UYMRed,thick] (sense)--(trip);
+\draw[->,UYMRed,thick] (trip)--(off);
+\draw[->] (trip)--(log);
+\draw[->] (log)--(reset);
+\draw[->,dashed] (reset.east)--++(.5,0)|-(trip.north);
+\end{tikzpicture}
