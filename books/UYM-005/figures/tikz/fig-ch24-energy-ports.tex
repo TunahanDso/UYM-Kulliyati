@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.6cm,minimum height=1.1cm}]
+\node[blk] (m) at (0,0) {Kinetik ve\\potansiyel enerji};
+\node[blk] (e) at (3.7,0) {Makine ve\\evirici};
+\node[blk] (c) at (7.4,0) {DC bara\\$E_C=CV^2/2$};
+\node[blk] (f) at (0,-2.4) {Mekanik fren\\ısı};
+\node[blk] (l) at (3.7,-2.4) {Dönüşüm\\kayıpları};
+\node[blk] (b) at (7.4,2.3) {Depo / şebeke\\enerji kabulü};
+\node[blk] (d) at (7.4,-2.4) {Fren kıyıcısı\\direnç ısısı};
+\draw[->,thick] (m)--(e);
+\draw[->,UYMGreen,thick] (e)--(c);
+\draw[->,UYMGreen,thick] (c)--(b);
+\draw[->,UYMRed] (m)--(f);
+\draw[->,UYMRed] (e)--(l);
+\draw[->,UYMRed] (c)--(d);
+\end{tikzpicture}
