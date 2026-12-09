@@ -1,0 +1,23 @@
+{
+  "scope": "synthetic example; common clock assumed; no authentication or sequence tracking implemented",
+  "contract": {
+    "id": "IF-SPEED-01",
+    "asset": "AX-017",
+    "schema": 1,
+    "unit": "rad/s",
+    "frame": "motor_shaft",
+    "max_age_ms": 20,
+    "min_value": -100,
+    "max_value": 100
+  },
+  "example": {
+    "asset": "AX-017",
+    "schema": 1,
+    "unit": "rad/s",
+    "frame": "motor_shaft",
+    "value": 2.1,
+    "source_ms": 990,
+    "sequence": 42,
+    "quality": "valid"
+  }
+}

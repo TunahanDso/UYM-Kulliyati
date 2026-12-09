@@ -1,0 +1,210 @@
+\chapter{Fiziksel Mimari, Arayüzler ve Sözleşmeler}
+\label{ch:physical-architecture}
+\begin{chaptergoalbox}
+Mantıksal sorumlulukları fiziksel öğelere tahsis etmek; elektriksel, mekanik, termal ve sayısal arayüzleri tanımlamak; varsayım ve garanti sözleşmelerini birleştirmek; güç, gecikme ve haberleşme bütçelerini hesaplamak; arayüz kontrol belgeleri, entegrasyon ve kabul planı hazırlamak.
+\end{chaptergoalbox}
+
+\section{Mantıksal mimariden fiziksel gerçekleştirmeye}
+Bölüm~\ref{ch:functional-architecture} işlevler ile mantıksal sorumlulukları ayırdı. Fiziksel mimari, bu sorumlulukların gerçekleştirileceği donanım, yazılım yürütme ortamı, mekanik yapı ve bağlantıları belirler. NASA arayüz yönetimi yaklaşımı, iç ve dış arayüzlerin sorumluluklarını ve kontrollü değişikliklerini sistem geliştirme boyunca ele alır \cite{nasaInterface}. SEBoK fiziksel mimari yaklaşımı, sistem öğeleri ve fiziksel arayüzleri birlikte ele alır \cite{sebokPhysical}. Burada geliştirilen örnek bu yaklaşımlarla uyumlu öğretici bir tasarımdır, resmî uygunluk iddiası değildir.
+
+Fiziksel gerçekleştirme bir seçim problemidir. Aynı denetim işlevi mikrodenetleyicide veya gerçek zamanlı endüstriyel bilgisayarda yürütülebilir. Seçenekler gecikme, güç, güvenilirlik, maliyet, ortam, tedarik ve bakım açısından karşılaştırılır. Tek bir bileşene daha fazla işlev tahsis etmek kablo ve bağlantı sayısını azaltabilir; ortak arıza nedenlerini ve kaynak yarışmasını artırabilir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{26mm}XX}
+\toprule
+Mantıksal öğe & Aday fiziksel gerçekleştirme & Kritik tasarım konusu\\
+\midrule
+L-CMD & Yerel işlemci ve komut arayüzü & Yetki, tazelik ve geçerlilik\\
+L-EST & Enkoder, ölçüm birimi, işlemci & Ölçüm hatası, zaman\\
+L-CTRL & Gerçek zamanlı yürütme ortamı & Süre sınırı ve kaynak paylaşımı\\
+L-PERM & Yerel izin mekanizması & Risk analizine bağlı bağımsızlık\\
+L-ACT & Güç sürücüsü, motor, aktarım & Akım, gerilim, tork, ısı\\
+L-TWIN & Ağ geçidi ve ikiz sunucusu & Kimlik, veri yaşı, sürüm\\
+\bottomrule
+\end{tabularx}
+\caption{Servo ekseni için aday gerçekleştirme tahsisi; donanım ürün seçimi yapılmamıştır.}
+\end{table}
+
+\section{Arayüzün türü, sınırı ve sorumlusu}
+\begin{definitionbox}{Arayüz}
+İki sistem öğesinin birbirini etkilediği sınır ve bu sınırdaki fiziksel veya bilgisel etkileşimin tanımıdır. Arayüz yalnızca konnektör, pin veya ağ adresi değildir; anlam, çalışma zarfı, hata davranışı ve sorumluluk da içerir.
+\end{definitionbox}
+
+Arayüzler dış veya iç, işlevsel veya fiziksel, sürekli veya ayrık olabilir. Mekanik bir mil kuvvet ve hareket, elektriksel bağlantı gerilim ve akım, termal arayüz sıcaklık ve ısı akısı, sayısal arayüz mesaj ve zaman bilgisi taşır. Bir enerji portunun etkileşimi iki yönlü olabilirken sayısal bir veri portunun yönü önceden belirlenebilir. Her iki türü yalnızca giriş ve çıkış oku üzerinden aynı kurallarla değerlendirmek hatalıdır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=30mm,minimum height=12mm,font=\small}]
+\node[b] (cpu) {Yerel işlemci};
+\node[b,right=of cpu] (drive) {Sürücü};
+\node[b,right=of drive] (motor) {Motor};
+\node[b,below=of motor] (load) {Yük};
+\node[b,below=of drive] (enc) {Enkoder};
+\node[b,above=of drive] (ps) {Güç kaynağı};
+\node[b,below=of cpu] (twin) {İkiz geçidi};
+\draw[->] (cpu)--(drive);
+\draw[UYMAmber,<->,thick] (drive)--(motor);
+\draw[UYMAmber,<->,thick] (motor)--(load);
+\draw[UYMAmber,<->,thick] (ps)--(drive);
+\draw[->] (motor.south west)--(enc.north east);
+\draw[->] (enc.west)--++(-4mm,0)|-(cpu.south);
+\draw[->,dashed] (cpu)--(twin);
+\end{tikzpicture}
+\caption{Aday fiziksel mimari: turuncu yollar enerji etkileşimi, ince oklar veri akışı, kesikli yol ikiz telemetrisidir. Yerel emniyet düzeni ayrı risk çalışmasına bağlıdır.}
+\end{figure}
+
+\section{Arayüz kontrol belgesi ve sözleşme}
+Arayüz kontrol belgesi (ICD), arayüzün iki tarafınca kabul edilen tanımı ve değişiklik denetimini sağlar. Kimlik, uçlar, sahiplik, protokol, fiziksel sınırlar, veri anlamı, zaman bütçesi, hata tepkisi ve doğrulama yöntemi kayıt altına alınır. Ürün tipi veya bağlantı şeması değiştiğinde yalnızca bir tarafın kaydını güncellemek yeterli değildir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{30mm}X}
+\toprule
+Alan & Örnek: IF-SPEED-01\\
+\midrule
+Kaynak ve hedef & Ölçüm birimi, yerel kestirim\\
+Büyüklük ve birim & Motor mili açısal hızı, rad/s\\
+Referans & Motor mili pozitif yönü\\
+Zaman & Kaynak zaman damgası, örnek sırası\\
+Kalite & Geçerli, eksik, eski veya hatalı\\
+Sınır & Örnekleme ve veri yaşı bütçesi\\
+Hata davranışı & Geçersiz veri işaretlenir, uygun tepki yerel politika ile seçilir\\
+Kanıt & Birim, sıra, yaş, sınır ve hata testleri\\
+\bottomrule
+\end{tabularx}
+\caption{Araçtan bağımsız örnek ICD kaydı.}
+\end{table}
+
+Bölüm 5'in varsayım-garanti sözleşmesini genişletelim. Bir sağlayıcı $G_P$, tüketicinin gerektirdiği $A_C$ ile uyumlu olmalıdır. Çalışma zarfı $\mathcal U$ için
+\[
+\forall u\in\mathcal U:\quad G_P(u)\Rightarrow A_C(u)
+\]
+yerel uyumluluk koşuludur. Örneğin sağlayıcının garanti ettiği en büyük veri yaşı tüketicinin izin verdiğinden küçük veya eşit olmalıdır. Bir garanti yalnızca kendi varsayımları altında geçerlidir; çevrenin bu varsayımları sağladığı da gösterilmelidir. İki bileşenin bireysel sözleşmeleri, geri beslemeli bütünün kararlılığını veya emniyetini tek başına ispatlamaz.
+
+\section{Elektriksel arayüzler: sınırların birleştirilmesi}
+Bir sürücü besleme aralığı $[V_{D,\min},V_{D,\max}]$, kaynağın yük altında garanti ettiği aralık $[V_{S,\min},V_{S,\max}]$ olsun. Kablo düşümü en fazla $\Delta V_{\max}$ ve geçici yükselme en fazla $V_{\rm tr}$ ise basitleştirilmiş uyumluluk koşulları
+\[
+V_{S,\min}-\Delta V_{\max}\ge V_{D,\min},
+\qquad V_{S,\max}+V_{\rm tr}\le V_{D,\max}
+\]
+olabilir. Bu koşullar topraklama, elektromanyetik uyum, dalgalanma ve kaynak dinamiklerini kapsamaz. Garanti aralıklarının aynı yük ve sıcaklık koşuluna ait olması gerekir.
+
+Düz bir iletken çiftinin toplam direnci $R_c$ ve akımı $I$ için
+\[
+\Delta V=IR_c,\qquad P_{\rm cable}=I^2R_c.
+\]
+$R_c=0.12$ ohm ve $I=3$ A için düşüm 0.36 V, kayıp 1.08 W olur. Nominal gerilim değeri tek başına kabul için yeterli değildir. Konnektör, iletken, izolasyon ve koruma seçimi ortam ve yük koşullarına göre ayrıca değerlendirilir.
+
+\section{Mekanik arayüz ve aktarım}
+Mil bağlantısı nominal çapa indirgenemez. Tolerans, eşmerkezlilik, yüzey, montaj, yük yönleri, tork ve hız sınırları ile yataklama ve yorulma gereksinimleri birlikte tanımlanmalıdır. Bölüm 3'teki ideal dişli oranı $n=\omega_m/\omega_l>0$ olsun. Kayıpsız aktarım ve rijit bağlantı için yük ataletinin motor miline yansıtılması enerji eşitliğinden türetilir:
+\[
+\frac12 J_l\omega_l^2=\frac12\frac{J_l}{n^2}\omega_m^2,\qquad
+J_{\rm eq}=J_m+\frac{J_l}{n^2}.
+\]
+Yükteki viskoz sürtünme de ideal koşullarda $b_l/n^2$ biçiminde yansır. Dişli kendi ataleti, boşluk, esneklik ve verim bu basit modelin dışında kalır.
+
+\begin{workedexamplebox}{Dişli oranı ve atalet}
+$J_m=0.005$ kg\,m$^2$, $J_l=0.060$ kg\,m$^2$ ve $n=3$ için $J_{\rm eq}=0.011667$ kg\,m$^2$ bulunur. $n=5$ için $J_{\rm eq}=0.0074$ kg\,m$^2$ olur. Daha yüksek oran motorun hissettiği yük ataletini azaltır, ancak aynı yük hızına erişmek için daha yüksek motor hızı gerektirir. Örneğin yük 20 rad/s ise oranlar için motor hızı sırasıyla 60 ve 100 rad/s'dir. Motor gerilim, hız, dişli kapasitesi ve dinamik davranışı doğrulanmadan oran seçilmez.
+\end{workedexamplebox}
+
+\section{Enerji, güç ve termal bütçe}
+Bölüm 3'ün motor modelinde elektrik gücü $vi$, mekanik güç $\tau\omega$ ile temsil edilir. İdeal enerji dönüşümü $k_t=k_e$ (uygun SI birimleriyle) varsayımıyla
+\[
+vi=Ri^2+\frac{\dd}{\dd t}\left(\frac12Li^2\right)+k_ti\omega .
+\]
+Mekanik dengeyle birleştirildiğinde
+\[
+vi=Ri^2+b\omega^2+\tau_L\omega+
+\frac{\dd}{\dd t}\left(\frac12Li^2+\frac12J\omega^2\right).
+\]
+Bu denklem sürücü ve kablo kayıplarını kapsamaz. Bir güç kaynağı bütçesinde bunlar ayrıca yer alır. Regeneratif çalışmada enerji akışının yönü değişebilir; kaynağın enerjiyi geri kabul edebilmesi varsayılmamalıdır.
+
+\subsection{Sentetik kaynak boyutlandırması}
+Bir aday sistemde DC bara 24 V, motor sürücü giriş gücü 48 W, işlemci ve geçit gücü 8 W, yardımcı sistemler 6 W olsun. Toplam 62 W, ideal bara akımı 2.583 A'dir. Yüzde 25 güç marjı kullanıldığında 77.5 W ve nominal 24 V'ta 3.229 A elde edilir. Bu öğretici sürekli güç bütçesidir; başlangıç akımı, kısa süreli tepe, gerilim düşümü ve rejenerasyon ayrı değerlendirilir. Akım değeri motorun faz veya sargı akımı ile aynı değildir.
+
+Birinci dereceden termal modelde
+\[
+C_{\rm th}\dot T=P_{\rm loss}-(T-T_a)/R_{\rm th}.
+\]
+Sabit kayıp ve ortamda
+\[
+T(t)=T_a+P_{\rm loss}R_{\rm th}
++(T_0-T_a-P_{\rm loss}R_{\rm th})e^{-t/(R_{\rm th}C_{\rm th})}.
+\]
+$T_a=T_0=25$ derece C, $P_{\rm loss}=8$ W, $R_{\rm th}=4$ K/W ve $C_{\rm th}=20$ J/K için kararlı sıcaklık 57 derece C, zaman sabiti 80 s olur. 80 saniyede sıcaklık yaklaşık 45.23 derece C'dir. Tek düğüm modeli sıcak nokta dağılımını veya soğutma arızasını doğrudan temsil etmez.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Zaman (s)},ylabel={Sıcaklık (C)},xmin=0,xmax=320,ymin=20,ymax=65,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick,domain=0:320,samples=80]{25+32*(1-exp(-x/80))};
+\addlegendentry{8 W kayıp}
+\addplot[UYMRed,dashed,domain=0:320,samples=80]{25+40*(1-exp(-x/80))};
+\addlegendentry{10 W kayıp}
+\end{axis}
+\end{tikzpicture}
+\caption{Tek düğümlü termal modelin iki sentetik kayıp senaryosu.}
+\end{figure}
+
+\section{Sayısal arayüz ve bant genişliği}
+Bir mesajın yararlı yükü $P$, mesaj başına ek yük $H$ bayt ve iletim sıklığı $f$ ise birinci yaklaşım veri hızı
+\[
+B=8(P+H)f
+\]
+bit/s olur. Farklı akışların hızları toplanır; fiziksel hat kodlama, çerçeve boşluğu, yeniden iletim ve diğer kullanıcılar ek yük yaratabilir.
+
+Örneğin 64 bayt telemetri yükü, 36 bayt modellenmiş çerçeve ek yükü ve 200 Hz sıklık için $B=160000$ bit/s olur. 20 Hz ikiz durum mesajı 128 bayt yük ve 36 bayt ek yük taşıyorsa 26240 bit/s eklenir. Toplam 186240 bit/s, 1 Mbit/s ideal kapasitenin yüzde 18.624'üdür. Bu değer herhangi bir özel ağ protokolünün tam hat yükü değildir; ek yük öğretici olarak seçilmiştir. Kullanım oranı tek başına en kötü gecikmeyi garanti etmez.
+
+\subsection{Serileştirme ve kuyruk}
+$L$ bitlik bir mesajın $C$ bit/s kapasitedeki asgari serileştirme süresi $L/C$'dir. 100 bayt için 1 Mbit/s bağlantıda 0.8 ms olur. Kuyrukta önceki 500 baytlık bir mesajın tamamı varsa ve kesme yoksa ek bekleme 4 ms olabilir. Anahtarlar, protokol, öncelik, yeniden iletim ve ağ geçidi gecikmeleri bu hesaba dahil değildir. Bölüm 2'nin veri yaşı bütçesi bu fiziksel parametrelerle yeniden değerlendirilmelidir.
+
+\section{Ölçüm arayüzü ve çözünürlük}
+Bir turda $N$ etkin ve eşit açısal konum sağlayan ideal ölçüm için
+\[
+q_\theta=\frac{2\pi}{N}.
+\]
+En yakın seviyeye yuvarlamada ideal konum hatası en çok $q_\theta/2$ olur. İki konum örneğinden $T_s$ aralığıyla hız hesaplanırsa yalnızca kuantalama katkısının katı üst sınırı $q_\theta/T_s$ olur. 4096 konum/tur ve 5 ms örnek aralığı için $q_\theta=0.001534$ rad ve hız hatası sınırı yaklaşık 0.3068 rad/s'dir. Düşük hızlarda daha uzun ölçüm penceresi, zaman aralığı ölçümü veya kestirim kullanılabilir. Bu yöntemler gecikme ve model hatası doğurabilir. Darbe sayısı ile etkin sayım çözünürlüğü ve sarma işlemi açıkça tanımlanmalıdır.
+
+\section{Mesaj sözleşmesi, geçerlilik ve sürüm}
+Sayısal arayüz kaydı varlık kimliği, şema sürümü, sıra numarası, kaynak zamanı, ölçüm değeri, birim ve kalite durumunu içerebilir. Bilinmeyen sürümde sessizce varsayılan birim seçmek yerine uyumsuzluk bildirilir. Sonsuz, NaN veya tanımlı aralık dışı değerler geçerli bir fiziksel ölçüm olarak kabul edilmez. Sıra numarası kayıp ve tekrar tespitine yardımcı olur; yeniden başlatma, taşma ve birden çok kaynak için ayrı oturum sözleşmesi gerekir. Kimlik doğrulama ve erişim denetimi sonraki kısımlarda ayrıntılandırılacaktır.
+
+Bir mesajın veri yaşı için ortak saat tabanı varsayımı zorunludur. Örneğin 20 ms yaş sınırında 21 ms yaşındaki ölçüm geçersiz sayılabilir. Saat belirsizliği 3 ms ise gerçek yaş üst sınırı ayrıca değerlendirilir. Gelen veri doğrulaması, fiziksel emniyet işlevinin yerine geçmez.
+
+\section{Entegrasyon, ortak arızalar ve kanıt}
+Entegrasyon önce arayüzlerin statik uygunluğu, sonra kontrollü işlevsel etkileşim ve en son temsilî işletim koşullarındaki bütün sistem davranışını ele alır. Elektriksel bağlantılar kurulmadan önce fiziksel uyum, toprak ve enerji sınırları uygun yöntemle kontrol edilir. Modeldeki iki bağımsız öğe aynı kaynak, ağ veya işletim sistemi üzerinde çalışıyorsa ortak arızalara maruz kalabilir. Kritik emniyet koşulları uygulamaya özel risk analizi gerektirir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{30mm}XX}
+\toprule
+Arayüz & Test adayı & Kanıt sınırı\\
+\midrule
+Besleme & Yük altında gerilim ve akım & Tepe, geçici rejim ayrıca\\
+Mekanik aktarım & Oran, yön ve yük doğrulaması & Yorulma ve boşluk ayrıca\\
+Enkoder & Bilinen açı ve zaman & Kuantalama ve kalibrasyon\\
+Telemetri & Yaş, kayıp, sıra, sürüm & Ağ ve saat koşulları\\
+İzin mekanizması & Tanımlı bozulmuş senaryo & Risk temelli ayrı emniyet kabulü\\
+\bottomrule
+\end{tabularx}
+\caption{Örnek arayüz doğrulama planı. Fiziksel testler gerçekleştirilmemiştir.}
+\end{table}
+
+\section{Uygulama}
+Ek Python laboratuvarı güç ve veri bütçelerini, ideal enkoder sınırını, termal modeli ve sınırlı bir mesaj sözleşmesini denetler. JSON örneği birim, varlık, sürüm, yaş ve kabul sınırlarını kaydeder. Laboratuvar gerçek cihaz seçimi, ağ zaman garantisi veya fiziksel güvenlik sertifikasyonu için yeterli değildir.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item 0.2 ohm toplam kablo direncinde 4 A akım için gerilim düşümü ve gücü hesaplayın.
+\item $J_l=0.06$, $J_m=0.005$ ve $n=4$ için eşdeğer ataleti bulun.
+\item 80 bayt toplam mesaj uzunluğu ve 500 Hz için ideal veri hızını bulun.
+\item 8192 konum/tur ve 10 ms ölçüm aralığı için ideal hız kuantalama sınırını bulun.
+\item Termal örnekte kayıp 10 W olursa kararlı sıcaklık nedir?
+\item Bir telemetri arayüzünde kaynak saatinin geriye gitmesi ve sıra numarasının sıfırlanması için oturum değişikliği politikası önerin.
+\end{enumerate}
+\subsection*{Seçili çözümler}
+Birinci soruda 0.8 V ve 3.2 W; ikinci soruda 0.00875 kg\,m$^2$; üçüncü soruda 320 kbit/s; dördüncü soruda yaklaşık 0.07670 rad/s; beşinci soruda 65 derece C bulunur.
+
+\section{Sonuç}
+Fiziksel mimari, mantıksal sorumlulukların gerçek taşıyıcılarını seçer ve arayüz sözleşmeleriyle bütünleştirir. Elektrik, mekanik, termal, zaman ve bilgi bütçeleri birlikte değerlendirilmeden arayüz kabulü tamamlanmaz. Sonraki bölüm bu ilişkilerin SysML yapı, davranış ve gereksinim modelleriyle ifade edilmesine ayrılacaktır.
+\chapterbibliography

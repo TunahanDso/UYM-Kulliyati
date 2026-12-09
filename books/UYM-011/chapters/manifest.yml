@@ -1,5 +1,5 @@
 book: UYM-011
-version: '0.5'
+version: '0.6'
 chapters:
   - number: '01'
     title: "Sistem düşüncesi ve model merkezli mühendislik"
@@ -29,7 +29,8 @@ chapters:
   - number: '06'
     title: "Fiziksel mimari, arayüzler ve sözleşmeler"
     part: 2
-    status: planned
+    status: draft
+    file: chapters/06-fiziksel-mimari.tex
   - number: '07'
     title: "SysML v1 ve v2: yapı, davranış ve gereksinimler"
     part: 2
