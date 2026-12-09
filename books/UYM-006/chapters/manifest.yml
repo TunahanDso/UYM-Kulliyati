@@ -96,7 +96,7 @@ chapters:
   - number: 24
     title: "Tekerlekli Robotlar ve Nonholonomik Kinematik"
     part: 5
-    status: planned
+    status: draft
   - number: 25
     title: "Bacaklı Robotların Kinematik ve Dinamik Temelleri"
     part: 5
