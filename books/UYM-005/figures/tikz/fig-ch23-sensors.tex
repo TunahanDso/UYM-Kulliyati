@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=3cm,minimum height=1.1cm}]
+\node[blk] (a) at (0,2) {Enkoder\\$n,N_c$};
+\node[blk] (b) at (0,0) {Resolver\\$\sin\theta,\cos\theta$};
+\node[blk] (c) at (0,-2) {Hall\\Sektör ve kenar};
+\node[blk] (d) at (4.2,0) {Yön, ofset,\\kutup çifti};
+\node[blk] (e) at (8.4,0) {Elektriksel açı\\ve hız};
+\draw[->] (a.east)--(d.north west);\draw[->] (b)--(d);\draw[->] (c.east)--(d.south west);\draw[->] (d)--(e);
+\node[align=center] (f) at (4.2,-2.2) {Zaman damgası\\ve geçerlilik};
+\draw[->,UYMGreen] (f)--(d);
+\end{tikzpicture}
