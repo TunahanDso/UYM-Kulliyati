@@ -39,3 +39,7 @@ python books/UYM-006/validation/release_preflight.py --out uym006-review
 Denetim geçici kopyada çalışır; depodaki CSV kaynaklarını değiştirmez. Çıktı dizini yeni/boş olmalıdır. CSV karşılaştırması sayısal hücreler için rel_tol=1e-9 ve abs_tol=1e-10 kullanır. Başarısız test veya derleme OPEN sonucuna yol açar. Makine PASS editoryal kabul değildir; PDF adı review olarak kalır. Bu betik henüz bütün depo üzerinde yürütülmedi: yerel ortamda TeX ve Node mevcut olsa da GitHub DNS/ağ erişimi yok ve bağlayıcı toplu kaynak arşivini yerel dosya sistemi olarak vermiyor.
 
 Fiziksel robot, gerçek ürün SIL/PIL/HIL, termal/mekanik güvenlik ve gerçek duruş bu eğitim kitabı için yapılmış gibi gösterilmemelidir. Bölüm 29 model sapması/gecikme, Bölüm 30 kapasite rezervi ve Bölüm 31 ikinci/üçüncü eksen sertifika açıkları aynen korunur.
+
+## İlk teknik düzeltme — Bölüm 07
+
+6R eksen üstü erişim sınıflandırması düzeltildi. Erişilebilir .4 m ve iki erişilemez .8/.05 m hedefi test edildi. Bütün mevcut ch07 assert'leri tekrar geçti; yakınsama CSV'si uç boşluklar dışında birebir eşleşti. Bölüm metni ve review güncellendi. İlk envanter sayımı sonrasında ch07 kaynağı 16851'den 17191 karaktere çıktı; güncel toplam 696906 karakter. Şekil ve display bracket sayıları değişmedi. Genel aile çözücüsü hâlâ kapsam dışında.
