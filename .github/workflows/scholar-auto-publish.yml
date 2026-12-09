@@ -1,5 +1,5 @@
 name: Scholar autonomous publication
-# Scoped OIDC publication; initial single-book canary. Existing releases stay intact.
+# Scoped OIDC publication; UYM-008 canary 48342268890 passed verified activation. Existing final releases stay intact.
 on:
   push:
     branches: [main]
@@ -44,7 +44,7 @@ jobs:
     uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-universal-build.yml@7aff108467fa18485443db23d2a93658755c02ee
     with:
       publisher_ref: 7aff108467fa18485443db23d2a93658755c02ee
-      target_book: UYM-008
+      target_book: ''
       incremental: true
       publish: true
     secrets:
