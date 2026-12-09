@@ -20,7 +20,7 @@ chapters:
   - number: 05
     title: "Seri Robotlarda İleri Kinematik"
     part: 2
-    status: planned
+    status: draft
   - number: 06
     title: "Denavit–Hartenberg ve Üstel Çarpım Yöntemleri"
     part: 2
