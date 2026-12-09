@@ -67,6 +67,8 @@ def publish(book,source,version,folder,verified_pages=None):
     if os.environ.get("SCHOLAR_R2_BUCKET")!=BUCKET or os.environ.get("SCHOLAR_R2_ENDPOINT")!=ENDPOINT: raise RuntimeError("Unexpected R2 destination")
     d,manifest,pages=validate_candidate(book,source,version,folder,verified_pages)
     title=d["title"];chapters=d["chapters"];a=manifest["artifact"];pdf=folder/"book.pdf"
+    if d["included_chapters"]*5<d["total_chapters"]:
+        print(json.dumps({"book":book,"state":"below_preview_threshold"}));return
     c,active=snapshot(book)
     if active and not active["version"].startswith("0."):
         print(json.dumps({"book":book,"state":"final_preserved"}));return
