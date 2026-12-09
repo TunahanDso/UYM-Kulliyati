@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.85\linewidth,height=6cm,xlabel={Zaman [s]},ylabel={Mutlak enerji sapması [J]},grid=major,legend pos=north west]
+\addplot[UYMRed,thick] table[x=t,y=euler,col sep=comma]{simulations/data/ch13_energy.csv};
+\addplot[UYMAmber,thick] table[x=t,y=velocity_first,col sep=comma]{simulations/data/ch13_energy.csv};
+\addplot[UYMBlue,thick] table[x=t,y=rk4,col sep=comma]{simulations/data/ch13_energy.csv};
+\legend{Açık Euler,Hız-önce Euler,RK4}
+\end{semilogyaxis}
+\end{tikzpicture}
