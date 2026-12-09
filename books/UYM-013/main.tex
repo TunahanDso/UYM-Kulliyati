@@ -1,0 +1,33 @@
+\documentclass[11pt,openany,oneside]{book}
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={UYM-013 -- Mekatronikçiler İçin İleri Mühendislik Matematiği},pdfauthor={Tunahan Delisalihoğlu}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Large\sffamily\color{UYMBlue} ULTRA YÜKSEK MEKATRONİKÇİ KÜLLİYATI\par}
+\vspace{1.5cm}
+{\Huge\bfseries\sffamily Mekatronikçiler İçin İleri Mühendislik Matematiği\par}
+\vspace{1cm}
+{\Large UYM-013 -- XIII. Cilt\par}
+\vfill
+{\Large Tunahan Delisalihoğlu\par}
+\vspace{1cm}
+{\large Çalışma baskısı\par}
+\end{titlepage}
+\clearpage
+\hypersetup{pageanchor=true}
+\frontmatter
+\input{frontmatter/preface}
+\tableofcontents
+\mainmatter
+\part{Matematiksel Modelin Dili}
+\input{chapters/01-model-boyut-olcek-ve-kanit}
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\end{document}

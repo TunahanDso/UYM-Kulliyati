@@ -3,5 +3,10 @@ title: "Mekatronikçiler İçin İleri Mühendislik Matematiği"
 series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
-status: planned
+status: in_progress
+edition: "0.1.0"
 source_format: latex
+current_part: 1
+current_chapter: 1
+planned_chapters: 36
+draft_chapters: 1

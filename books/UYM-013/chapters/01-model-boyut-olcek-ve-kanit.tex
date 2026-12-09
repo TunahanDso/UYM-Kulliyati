@@ -1,0 +1,220 @@
+\chapter{Matematiksel Model, Boyut, Ölçek ve Mühendislik Kanıtı}
+\label{ch:model-boyut}
+
+\begin{chaptergoalbox}
+Bu bölüm sonunda okur fiziksel sistem ile matematiksel temsil arasındaki farkı açıklayabilecek; denklem, çözüm ve deneysel kanıt kavramlarını ayırabilecek; boyut analiziyle bağımsız ölçekleri belirleyebilecek; ikinci mertebe bir servo modelini boyutsuzlaştırabilecek; Taylor yaklaşımı ve artık üzerinden hata değerlendirebilecektir.
+\end{chaptergoalbox}
+
+\section{Model kurmak, denklem yazmaktan fazlasıdır}
+Bir servo ekseni düşünelim. Motorun akımı, dişli boşluğu, milin esnekliği, sürücü gecikmesi, yük ataletindeki değişim, sıcaklık ve ölçüm gürültüsü aynı fiziksel sistemde birlikte bulunur. Bunların tümünü tek seferde temsil etmek çoğu mühendislik sorusu için gerekli değildir. Fakat hangilerinin ihmal edilebileceği sorunun kendisine bağlıdır: konum takibi, enerji tüketimi, ömür ve arıza tespiti aynı model doğruluğunu gerektirmez.
+
+Bir fiziksel sistemi $\mathcal S$, seçilen modeli $\mathcal M$ ve deneysel ölçümü $y_{\mathrm m}$ ile gösterelim. Model, fiziksel gerçeğin kendisi değil, belirli bir kullanım amacı için kurulmuş bir temsildir. Bilimsel hesaplamanın önemli bir bölümü, bu temsilin geçerlilik alanını belirlemektir \cite{kreyszig2011,higham2002}.
+
+\begin{definitionbox}{Model sözleşmesi}
+Bir dinamik modelin sözleşmesi; durum uzayı, giriş uzayı, parametreler, başlangıç koşulları, evrim yasası, çıktı haritası, geçerlilik alanı ve kabul ölçütlerinden oluşur. Bu bilgiler verilmediğinde aynı sembollerden oluşan bir denklem farklı fiziksel anlamlara gelebilir.
+\end{definitionbox}
+
+Genel bir sürekli zaman modeli
+\begin{align}
+\dot{x}(t)&=f(t,x(t),u(t),p), \qquad x(t_0)=x_0,\\
+y(t)&=h(t,x(t),u(t),p)
+\end{align}
+biçiminde yazılabilir. Burada $x\in\R^n$ durum vektörü, $u\in\R^m$ giriş ve $p\in\R^q$ parametre vektörüdür. Durum, giriş ve parametre ayrımı fiziksel rolü gösterir; aynı tip sayısal diziler olmaları aynı anlama geldiklerini göstermez.
+
+Ölçüm için ayrıca
+\begin{equation}
+y_{\mathrm m}(t)=y_{\mathrm{phys}}(t)+b(t)+\nu(t)
+\end{equation}
+ifadesi kullanılabilir. $b$ sistematik sapma, $\nu$ ise rastgele ölçüm bileşenidir. Bu toplamsal biçim her sensör için geçerli değildir; örneğin doyum, kuantalama ve eksen dönüşümü ayrıca modellenebilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm and 11mm, every node/.style={font=\small}, block/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum height=10mm,text width=32mm}, >=Stealth]
+\node[block] (q) {Mühendislik\\sorusu};
+\node[block,right=of q] (m) {Model ve\\varsayımlar};
+\node[block,right=of m] (s) {Matematiksel\\çözüm};
+\node[block,below=of s] (v) {Sayısal\\doğrulama};
+\node[block,left=of v] (e) {Deney ve\\ölçüm};
+\node[block,left=of e] (k) {Karar ve\\geçerlilik alanı};
+\draw[->] (q)--(m); \draw[->] (m)--(s); \draw[->] (s)--(v);
+\draw[->] (v)--(e); \draw[->] (e)--(k); \draw[->] (k)--(q);
+\end{tikzpicture}
+\caption{Mühendislik modelinin kurulması, sınanması ve güncellenmesi.}
+\end{figure}
+
+\section{Matematiksel doğruluk ve fiziksel geçerlilik}
+Üç ayrı soru sorulmalıdır. Birincisi, yazılan problem matematiksel olarak anlamlı mıdır? İkincisi, hesaplanan çözüm gerçekten yazılan denklemi yeterli doğrulukla sağlar mı? Üçüncüsü, denklem fiziksel sistemi amaçlanan çalışma koşullarında temsil eder mi? İlk iki soru olumlu yanıtlandığında üçüncüsü otomatik olarak olumlu olmaz.
+
+Örneğin $\dot x=-ax$ denkleminin $x(0)=x_0$ için çözümü $x=x_0e^{-at}$ olur. $a>0$ ise çözüm sıfıra yaklaşır. Bunun bir sıcaklık farkını modellemesi için $a$ sabit kabul edilmeli, ortam sıcaklığı uygun biçimde tanımlanmalı ve ısı geçişinin seçilen çalışma bölgesinde doğrusal yaklaşımla temsil edilebilmesi gerekir. Isıl radyasyon baskın olduğunda bu koşul bozulabilir.
+
+\begin{principlebox}{Doğrulama ve geçerleme}
+Doğrulama, çözümün model denklemlerine uygunluğunu; geçerleme, modelin amaçlanan fiziksel kullanıma uygunluğunu araştırır. Sensör belirsizliği, parametre belirsizliği ve model yapısı hatası birbirinden ayrılmalıdır.
+\end{principlebox}
+
+\section{Boyut, birim ve homojenlik}
+Fiziksel bir büyüklük sayısal değer ve birimin çarpımıyla ifade edilir. SI sisteminde metre ile milimetre aynı uzunluk boyutunun farklı birimleridir. Boyut ise fiziksel büyüklüğün temel nicelikler cinsinden yapısıdır. Mekanikte kütle $M$, uzunluk $L$ ve zaman $T$ temel boyutları sık kullanılır. Elektriksel modelde akım boyutu da eklenir.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Nicelik & SI birimi & Boyut\\
+\midrule
+Kuvvet & N & $MLT^{-2}$\\
+Tork & N m & $ML^2T^{-2}$\\
+Atalet momenti & kg m$^2$ & $ML^2$\\
+Açısal hız & rad/s & $T^{-1}$\\
+Viskoz dönme katsayısı & N m s/rad & $ML^2T^{-1}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Radyan SI'da boyut birdir; buna rağmen açı ile fiziksel olarak farklı boyutsuz oranların ayrımı için birim etiketi korunabilir. Boyut eşitliği fiziksel eşdeğerlik için gerekli, fakat tek başına yeterli değildir: enerji ve tork aynı boyuttadır, fakat enerji skaler, tork ise üç boyutta eksenel vektördür.
+
+Bir toplamın her terimi aynı boyuta sahip olmalıdır. Üstel fonksiyon, logaritma ve trigonometrik fonksiyonların argümanları boyutsuz olmalıdır. Örneğin $e^{-t}$ ifadesinde $t$ saniye cinsinden fiziksel zaman ise gizli bir zaman ölçeği bulunmaktadır; doğru yazım $e^{-t/T_0}$ veya $e^{-at}$ biçimidir.
+
+\section{Buckingham Pi ve ölçeklerin seçimi}
+$n$ fiziksel nicelik için boyut üslerinden kurulan $D\in\R^{r\times n}$ matrisinin rankı $k$ olsun. Bir çarpım
+\begin{equation}
+\Pi=\prod_{i=1}^{n}q_i^{\alpha_i}
+\end{equation}
+boyutsuz olmak için $D\alpha=0$ koşulunu sağlamalıdır. Rank--nullity teoreminden çekirdek boyutu $n-k$ bulunur. Pozitif nicelikler üzerinde bu çekirdeğin bağımsız bazları bağımsız boyutsuz çarpımlar verir. Boyutsal homojen ve uygun biçimde düzenlenebilen bir fiziksel ilişki bu gruplarla ifade edilebilir \cite{buckingham1914}.
+
+\begin{workedexamplebox}{Akışkan kuvveti için boyutsuz gruplar}
+Sürükleme kuvveti $F$, yoğunluk $\rho$, hız $v$, karakteristik uzunluk $\ell$ ve dinamik viskozite $\mu$ ile tanımlanan; geometri ve diğer etkileri sabit tutulan bir problem ele alalım. Boyut matrisi
+\[
+D=\begin{bmatrix}
+1&1&0&0&1\\
+1&-3&1&1&-1\\
+-2&0&-1&0&-1
+\end{bmatrix}
+\]
+olur. Sütun sırası $(F,\rho,v,\ell,\mu)$, satır sırası $(M,L,T)$'dir. Üç bağımsız satır vardır; çekirdek boyutu ikidir. Örneğin
+\[
+\Pi_1=\frac{F}{\rho v^2\ell^2},\qquad
+\Pi_2=\frac{\rho v\ell}{\mu}
+\]
+seçilebilir. İkinci grup Reynolds sayısıdır. Bu analiz $F$ için doğrudan bir katsayı vermez; yalnızca uygun varsayımlar altında $\Pi_1=\Phi(\Pi_2)$ biçiminde bir ilişkinin kurulabileceğini gösterir. $\Phi$ deney, akış çözümü veya ilave fiziksel bilgi gerektirir.
+\end{workedexamplebox}
+
+\section{Elektromekanik eksenin boyutsuzlaştırılması}
+Doğrudan tork kontrollü, elastik olarak merkeze dönen bir dönel eksenin modeli
+\begin{equation}
+J\ddot{\theta}+b\dot{\theta}+k\theta=\tau(t)
+\label{eq:rot-axis}
+\end{equation}
+olsun. $J>0$, $k>0$, $b\geq 0$ kabul edilsin. Doğal frekans $\omega_n=\sqrt{k/J}$ ve sönüm oranı $\zeta=b/(2\sqrt{Jk})$ tanımlansın.
+
+\begin{derivationbox}{Boyutsuz zaman ve açı}
+$\theta=\theta_0q$, $s=\omega_nt$ ve $\tau=k\theta_0w(s)$ yazalım; $\theta_0>0$ seçilen açı ölçeğidir. Zincir kuralı
+\[
+\dot{\theta}=\theta_0\omega_n q',\quad
+\ddot{\theta}=\theta_0\omega_n^2q''
+\]
+sonucunu verir. Denklem \eqref{eq:rot-axis}, $k\theta_0$ ile bölününce
+\begin{equation}
+q''+2\zeta q'+q=w(s)
+\end{equation}
+elde edilir. Üs işareti burada boyutsuz zamana göre türevi belirtir. Başlangıç koşulları $q(0)=\theta(0)/\theta_0$, $q'(0)=\dot{\theta}(0)/(\theta_0\omega_n)$ biçiminde dönüştürülmelidir.
+\end{derivationbox}
+
+İki farklı eksenin $\zeta$ değerleri eşitse, boyutsuz girişleri ve başlangıç koşulları da aynı olduğunda bu ideal modelin boyutsuz yanıtları aynıdır. Fiziksel zaman ve genlik ölçekleri farklı olabilir. Benzerlik, farklı tasarımların sonuçlarını ortak bir grafik üzerinden karşılaştırmayı sağlar.
+
+\begin{workedexamplebox}{Servo ekseni: tam çözüm ve enerji}
+$J=0.02$ kg m$^2$, $b=0.08$ N m s/rad, $k=2$ N m/rad, $\tau=0.4$ N m ve başlangıçta hareketsiz eksen seçilsin. $\omega_n=10$ rad/s, $\zeta=0.2$, $\theta_0=\tau/k=0.2$ rad olur. $w=1$ ve $0<\zeta<1$ için $\beta=\sqrt{1-\zeta^2}$ ile
+\[
+q(s)=1-e^{-\zeta s}\left(\cos\beta s+
+\frac{\zeta}{\beta}\sin\beta s\right).
+\]
+İlk tepe zamanı $t_p=\pi/(\omega_n\beta)\simeq 0.321$ s, aşım oranı $e^{-\pi\zeta/\beta}\simeq 0.527$ ve ilk tepe açısı yaklaşık $0.305$ rad'dır. Son değer $0.2$ rad'dır. Bu değerler doymayan, doğrusal, sabit parametreli modelin sonuçlarıdır.
+
+Enerji
+\[
+E=\frac{J}{2}\dot{\theta}^2+\frac{k}{2}\theta^2
+\]
+için $\dot E=\tau\dot{\theta}-b\dot{\theta}^2$ bulunur. Bu eşitlik birim olarak watt cinsindedir ve sayısal çözümü denetlemek için kullanılabilir. Sabit giriş altında dengeye göre kaydırılmış enerji
+\[
+E_*=\frac{J}{2}\dot{\theta}^2+\frac{k}{2}(\theta-\tau/k)^2
+\]
+için $\dot E_*=-b\dot{\theta}^2\leq0$ olur. Bu sonuç tepe aşımının sıfır olmasını gerektirmez: enerji kinetik ve potansiyel bileşenler arasında değişebilir.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.91\linewidth,height=7cm,xlabel={Boyutsuz zaman $s$},ylabel={$q(s)$},xmin=0,xmax=20,ymin=0,ymax=1.8,grid=major,legend style={at={(.98,.98)},anchor=north east,font=\small}]
+\addplot[UYMBlue,thick,domain=0:20,samples=201]{1-exp(-0.2*x)*(cos(deg(sqrt(0.96)*x))+0.2/sqrt(0.96)*sin(deg(sqrt(0.96)*x)))};
+\addlegendentry{$\zeta=0.2$}
+\addplot[UYMGreen,thick,domain=0:20,samples=201]{1-exp(-0.7*x)*(cos(deg(sqrt(0.51)*x))+0.7/sqrt(0.51)*sin(deg(sqrt(0.51)*x)))};
+\addlegendentry{$\zeta=0.7$}
+\addplot[UYMDark,dashed,domain=0:20]{1};
+\addlegendentry{Denge}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı boyutsuz modelde iki farklı sönüm oranı. Eğriler analitik çözümden çizilmiştir; deney verisi değildir.}
+\end{figure}
+
+\section{Yaklaşım, artık ve çözüm hatası}
+Bir modelin çözümünü $x$, yaklaşık çözümünü $\hat x$ ile gösterelim. Hata $e=\hat x-x$ iken diferansiyel denklem artığı
+\[
+r(t)=\dot{\hat x}(t)-f(t,\hat x(t),u(t),p)
+\]
+olarak tanımlanabilir. Artık hesaplanan fonksiyonun denklemi ne derece sağladığını gösterir; çözüm hatası ise referans çözümden farkıdır. Bunlar aynı nicelik değildir.
+
+$f$ durum değişkeninde $L$ Lipschitz sabitine sahip olsun ve iki çözüm ilgili zaman aralığında aynı geçerlilik bölgesinde kalsın. Hata dinamiğinden
+\[
+\|e(t)\|\leq\|e(0)\|+
+\int_0^t (L\|e(\sigma)\|+\|r(\sigma)\|)\dd\sigma
+\]
+elde edilir. Grönwall eşitsizliği uygulanırsa
+\[
+\|e(t)\|\leq e^{Lt}\|e(0)\|+
+\int_0^t e^{L(t-\sigma)}\|r(\sigma)\|\dd\sigma.
+\]
+Bu üst sınır, başlangıç hatası ve artığın çözüm hatasına nasıl taşınabileceğini gösterir. Büyük $L$ veya uzun zaman aralığı için sınır oldukça kötümser olabilir. Küçük artık tek başına her zaman küçük çözüm hatası anlamına gelmez.
+
+\begin{workedexamplebox}{Küçük açı yaklaşımının nicel geçerliliği}
+Bir sarkaç modelinde $\sin\theta\simeq\theta$ yaklaşımı kullanılsın. Taylor teoremi, radyan cinsinden $\theta$ için
+\[
+|\sin\theta-\theta|\leq |\theta|^3/6
+\]
+üst sınırını verir. $|\theta|\leq0.2$ rad ise mutlak hata en fazla $0.001334$; $\theta\neq0$ için $\theta$ ölçeğine göre bağıl hata en fazla $0.2^2/6=0.006667$ olur. Bu, kuvvet teriminin yaklaşık yüzde 0.667 hata sınırıdır; sarkacın tüm yörüngesinin aynı bağıl hata içinde kalacağının kanıtı değildir.
+\end{workedexamplebox}
+
+\section{Ölçekleme ve bilgisayar aritmetiği}
+Farklı büyüklüklerdeki durum değişkenlerini tek bir hata normunda birleştirmek dikkat gerektirir. Bir robot ekseninde konum metre, hız m/s, akım amper ve sıcaklık kelvin ile ölçülebilir. Ham Öklid normu birim seçimine duyarlı olacaktır.
+
+Her değişken için pozitif fiziksel ölçek $s_i$ seçilsin. $S=\operatorname{diag}(s_1,\ldots,s_n)$ ile $\tilde x=S^{-1}x$ tanımlanabilir. Hata değerlendirmesi $\|S^{-1}e\|_2$ ile yapılır. Ölçekler izin verilen sapma veya nominal çalışma büyüklüğüne göre belirlenmelidir. Böylece metrenin milimetre olarak yazılması, ölçek de dönüştürülürse, hata kararını değiştirmez.
+
+Lineer model $\dot x=Ax+Bu$ için dönüşüm $\dot{\tilde x}=S^{-1}AS\tilde x+S^{-1}Bu$ olur. Benzerlik dönüşümü özdeğerleri korur; ancak matris elemanlarının büyüklükleri ve sayısal koşulluluk değişebilir. Ölçekleme her algoritmayı otomatik olarak iyi koşullu yapmaz \cite{higham2002,trefethen1997}.
+
+\section{Mühendislik laboratuvarı ve kabul ölçütleri}
+Kitapla birlikte verilen \texttt{simulations/ch01\_servo.py} betiği, ideal eksenin analitik yanıtını ve klasik dördüncü mertebe Runge--Kutta çözümünü karşılaştırır. Zaman adımı yarıya indirilerek maksimum düğüm hatası ölçülür; düzgün problemde asimptotik olarak yaklaşık 16 kat hata azalması beklenir. Çok küçük adımlarda kayan nokta hatası baskın olabilir.
+
+Enerji dengesini sınamak için sayısal integrasyondan
+\[
+R_E(t)=E_*(t)-E_*(0)+\int_0^t b\dot{\theta}(\sigma)^2\dd\sigma
+\]
+hesaplanır. İdeal sürekli modelde $R_E=0$'dır. Trapez kuralıyla elde edilen ayrık enerji artığı ikinci mertebe integral hatası da içerdiğinden, RK4 çözüm hatası ile aynı mertebede azalması beklenmemelidir.
+
+\begin{validitybox}{Deneysel sınır}
+Betiğin doğruladığı şey ideal matematiksel modelin sayısal çözümüdür. Gerçek eksenin kabulü için yük değişimleri, akım sınırı, sürtünme, gecikme, ölçüm belirsizliği ve örnekleme etkileri ayrıca değerlendirilmelidir.
+\end{validitybox}
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Bir doğru akım motorunun $L\dot i+Ri+k_e\omega=v$ denkleminin her teriminin boyutunu kontrol ediniz. Elektriksel zaman sabitini çıkarınız.
+\item $m\ddot x+c\dot x+kx=F_0\sin(\Omega t)$ modelini boyutsuzlaştırınız. Sönüm oranı ve frekans oranının rollerini açıklayınız.
+\item Servo örneğinde $b$ iki katına çıkarılırsa $\zeta$, ilk tepe zamanı ve aşım nasıl değişir?
+\item $D$ boyut matrisinden Buckingham Pi örneğinin çekirdeğini Gauss elemesiyle bulunuz. Her grubun boyutsuzluğunu ayrı ayrı kontrol ediniz.
+\item $\dot x=-ax$ için $\hat x(t)=x_0(1-at)$ yaklaşımının artığını bulunuz. Tam çözümle farkını karşılaştırınız.
+\item $|\theta|\leq0.4$ rad için küçük açı yaklaşımının mutlak ve ölçeklenmiş hata sınırını hesaplayınız.
+\item Konum, hız ve akımdan oluşan durum vektörü için fiziksel toleranslar tanımlayınız; ham norm ile ölçeklenmiş normun farklı kararlar verebileceği bir örnek kurunuz.
+\item Laboratuvar betiğindeki adım boyutlarını değiştiriniz. Çözüm hatası ve enerji artığının yakınsama hızlarının neden farklı olduğunu tartışınız.
+\end{enumerate}
+
+\section{Seçilmiş çözüm ipuçları}
+İkinci soruda $s=t\sqrt{k/m}$, $x=(F_0/k)q$ dönüşümü kullanıldığında $q''+2\zeta q'+q=\sin(rs)$ ve $r=\Omega/\sqrt{k/m}$ elde edilir ($F_0\neq0$). Üçüncü soruda $\zeta=0.4$, $\beta=\sqrt{0.84}$, $t_p\simeq0.343$ s, aşım yaklaşık yüzde 25.4 olur. Beşinci soruda $r=-a^2x_0t$ bulunur; çözüm farkı $x_0(1-at-e^{-at})$'dir. Altıncı soruda mutlak sınır $0.4^3/6\simeq0.01067$, açı ölçeğine göre bağıl sınır ise $0.4^2/6\simeq0.02667$'dir.
+
+\section{Bölüm özeti}
+Model sözleşmesi fiziksel problemle matematiksel temsili bağlar. Boyut kontrolü gerekli bir tutarlılık sınamasıdır. Boyutsuzlaştırma, fiziksel ölçekleri ve bağımsız tasarım parametrelerini görünür kılar. Artık ve çözüm hatası arasındaki ilişki kararlılık özelliklerine bağlıdır. Enerji dengesinin sayısal kontrolü, tek bir çıktı grafiğinden daha güçlü bir doğrulama yaklaşımı sağlar. Bir sonraki bölümde durum vektörlerinin matematiksel yapısı vektör uzayları ve bazlar üzerinden kurulacaktır.
+\chapterbibliography
