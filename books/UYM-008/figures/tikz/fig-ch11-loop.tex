@@ -1,0 +1,15 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=28mm,minimum height=13mm,align=center}]
+\node[b] (run) at (0,2) {RUN\\Normal yürütme};
+\node[b,fill=orange!15] (hold) at (4,2) {HOLD\\Yetki kaldırma};
+\node[b] (plan) at (8,2) {PLAN\\Sınırlı arama};
+\node[b] (v) at (8,0) {VALIDATE\\Güncel kanıt};
+\node[b,fill=green!10] (ret) at (4,0) {RETURN\\Uygunsa dönüş};
+\node[b,fill=red!10] (f) at (0,0) {FAULT\\Arıza yönetimi};
+\draw[-{Latex}] (run)--node[above,font=\scriptsize]{Geçerlilik kaybı}(hold);
+\draw[-{Latex}] (hold)--node[above,font=\scriptsize]{Devir onayı}(plan);
+\draw[-{Latex}] (plan)--(v);
+\draw[-{Latex}] (v.south)--++(0,-.65)-|node[pos=.2,below,font=\scriptsize]{Yeni yetki}(run.south west);
+\draw[-{Latex}] (hold)--(ret);
+\draw[-{Latex}] (ret)--(f);
+\draw[-{Latex},dashed] (v)--node[above,font=\scriptsize]{Bütçe yok}(ret);
+\end{tikzpicture}
