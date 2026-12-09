@@ -59,13 +59,14 @@ struct EditorialBook {
     book_id:String,title:String,source_commit:String,chapters:Vec<EditorialChapter>,observed_at:String,
     preview_version:Option<String>,preview_source_commit:Option<String>,preview_pages:Option<u32>,preview_chapters:Option<u32>
 }
+fn valid_commit(s:&str)->bool{s.len()==40&&s.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
 fn valid_editorial(b:&EditorialBook)->bool{
-    valid_book(&b.book_id)&&valid_release(&b.source_commit)&&!b.title.trim().is_empty()&&b.title.chars().count()<=300&&
+    valid_book(&b.book_id)&&valid_commit(&b.source_commit)&&!b.title.trim().is_empty()&&b.title.chars().count()<=300&&
     !b.chapters.is_empty()&&b.chapters.len()<=100&&b.chapters.iter().enumerate().all(|(i,c)|c.number==i as u32+1&&!c.title.trim().is_empty()&&c.title.chars().count()<=300&&matches!(c.status.as_str(),"draft"|"planned")&&(!c.included||c.status=="draft"))&&
     b.chapters.iter().skip_while(|c|c.included).all(|c|!c.included)&&
     match (&b.preview_version,&b.preview_source_commit,b.preview_pages,b.preview_chapters){
       (None,None,None,None)=>true,
-      (Some(v),Some(s),Some(p),Some(n))=>v.len()<=32&&v.starts_with("0.")&&v.split('.').count()==3&&v.split('.').all(|x|!x.is_empty()&&x.bytes().all(|b|b.is_ascii_digit()))&&valid_release(s)&&(1..=100000).contains(&p)&&(1..=100).contains(&n),
+      (Some(v),Some(s),Some(p),Some(n))=>v.len()<=32&&v.starts_with("0.")&&v.split('.').count()==3&&v.split('.').all(|x|!x.is_empty()&&x.bytes().all(|b|b.is_ascii_digit()))&&valid_commit(s)&&(1..=100000).contains(&p)&&(1..=100).contains(&n),
       _=>false
     }
 }
