@@ -1,0 +1,200 @@
+\chapter{CAN fiziksel katmanı ve arbitraj}
+\label{ch:uym009-can}
+\begin{chaptergoalbox}
+Okuyucu klasik CAN'ın fiziksel sinyallerini, bit zamanını ve çerçeve biçimini açıklayabilecek; dominant bit arbitrajını cebirsel olarak modelleyebilecek; bit doldurma ve CRC-15 hesaplarını gerçekleştirebilecek; hata sınırlama mekanizmasını yorumlayabilecek; mesaj önceliği ve bus yükünden zaman bütçesi çıkarabilecek ve kontrol uygulamasında donanım ile yazılım sorumluluklarını ayırabilecektir.
+\end{chaptergoalbox}
+
+\section{CAN'ın mimari konumu}
+CAN, birden fazla düğümün ortak ortamda mesaj yayınladığı, kimliğe dayalı önceliklendirme ve hata denetimi bulunan seri haberleşme ailesidir. Klasik CAN (CAN CC), CAN FD ve CAN XL aynı ailede farklı çerçeve ve aktarım özelliklerine sahiptir. Bu bölüm klasik CAN'ın 11 bit temel çerçeve biçimini esas alır; 29 bit genişletilmiş biçime ilişkin farklar ayrıca açıklanır. ISO 11898 ailesi alt katmanları tanımlar; CANopen ve J1939 ise üst katman sözleşmeleri oluşturur \cite{cia_cancc,cia_can_knowledge}.
+
+CAN kontrolcüsü çerçeveleme, arbitraj, CRC ve hata durumlarını; transceiver ise lojik TXD/RXD ile fiziksel bus arasındaki dönüşümü gerçekleştirir. Bir mikrodenetleyicinin UART portuna yalnız CAN transceiver bağlanarak CAN protokolü elde edilmez. CAN kimliği genel olarak mesaj içeriğinin sınıfını ve önceliğini belirtir, doğrudan hedef adres değildir. Düğüm filtreleri hangi kimliklerin uygulamaya teslim edileceğini belirler. Aynı mesaj birden çok düğümce alınabilir. Kimliğin anlamı üst protokol veya sistem veri sözleşmesiyle tanımlanır.
+
+\section{Yüksek hızlı diferansiyel fiziksel katman}
+Tipik yüksek hızlı CAN transceiver için dominant mantıksal 0 sırasında CANH yükselir, CANL düşer; recessive mantıksal 1 sırasında diferansiyel gerilim yaklaşık sıfırdır. Örnek nominal seviyeler recessive durumda iki hat 2.5 V, dominant durumda CANH 3.5 V ve CANL 1.5 V'tur. Bunlar kavramsal örnektir; garanti edilen çıkış ve alıcı eşikleri, ortak mod aralığı ve pin mutlak sınırları transceiver veri sayfasına aittir.
+\[
+v_d=v_H-v_L,\qquad v_c=(v_H+v_L)/2.
+\]
+Bölüm~\ref{ch:uym009-emc} modal analizi burada doğrudan geçerlidir. Tipik yüksek hızlı iki telli doğrusal hatta iki uçtaki nominal 120 ohm sonlandırma, DC olarak 60 ohm yük oluşturur. 2 V ideal dominant fark için akım 33.3 mA, toplam direnç gücü 66.7 mW olur. Bu yalnız sonlandırma yüküdür; transceiver güç tüketimi değildir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.85cm,y=.7cm]
+\draw[UYMBlue,thick] (0,2.5)--(1,2.5)--(1,3.5)--(3,3.5)--(3,2.5)--(5,2.5)--(5,3.5)--(6,3.5)--(6,2.5)--(8,2.5);
+\draw[UYMGreen,thick] (0,2.5)--(1,2.5)--(1,1.5)--(3,1.5)--(3,2.5)--(5,2.5)--(5,1.5)--(6,1.5)--(6,2.5)--(8,2.5);
+\draw[UYMRed,thick] (0,0)--(1,0)--(1,1)--(3,1)--(3,0)--(5,0)--(5,1)--(6,1)--(6,0)--(8,0);
+\node[right,UYMBlue] at (8,3.5) {CANH};
+\node[right,UYMGreen] at (8,1.5) {CANL};
+\node[right,UYMRed] at (8,0) {$v_d$ (ölçekli)};
+\foreach \x/\b in {.5/1,1.5/0,2.5/0,3.5/1,4.5/1,5.5/0,6.5/1,7.5/1}{\node[above] at (\x,4) {\b};}
+\end{tikzpicture}
+\caption{Örnek dominant ve recessive seviyeler; alt iz diferansiyel gerilimi farklı düşey ölçekle gösterir.}
+\end{figure}
+Dal bağlantılarının gidiş-dönüş gecikmesi ve ana hattaki yansımalar Bölüm~\ref{ch:uym009-transmission-lines} ile hesaplanır. Ekran, PE ve sinyal referansı ayrı işlevlerdir. İzole transceiver kullanılacaksa güç izolasyonu ve bariyer kapasitansı da incelenir. Yıldız topolojisinin çoklu süreksizlikleri basit iki uç sonlandırma yaklaşımıyla otomatik olarak çözülemez. Düşük hızlı hata toleranslı CAN gibi başka fiziksel katman türlerine bu örneğin sonlandırması doğrudan uygulanmaz.
+
+\section{Dominant mantık ve bit seviyesinde arbitraj}
+Bir bit anında aktif göndericilerin mantıksal çıkışları $b_i\in\{0,1\}$ olsun. İdeal bus modeli
+\[
+b_{\rm bus}=\bigwedge_{i=1}^m b_i
+\]
+olur. En az bir dominant sıfır varsa bus sıfırdır. Arbitraj alanında recessive gönderen ancak dominant okuyan düğüm yarışı kaybeder ve gönderimden çekilir. Bu olay sıradan bit hatası değildir. Kazanan çerçeve arbitraj sırasında bozulmadan devam edebilir.
+
+Temel formatta farklı 11 bit kimliklere sahip veri çerçeveleri MSB-first yarıştığında küçük sayısal kimlik kazanır. Kanıt: ilk farklı bit iki sözcüğün sayısal sırasını belirler; küçük kimliğin biti sıfırdır ve bus üzerinde baskın kalır. Örneğin 0x080 ve 0x100 karşılaştırmasında 0x100'ün ilk ayrıştığı yüksek anlamlı bit recessive'dir. İlk farklı bitten önce iki düğüm aynı bitleri üretir; bit doldurma dizileri de ortak önek boyunca aynıdır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.75cm,y=.72cm]
+\foreach \i/\a/\b in {0/0/0,1/0/0,2/0/1,3/1/0,4/0/0,5/0/0,6/0/0,7/0/0,8/0/0,9/0/0,10/0/0}{
+\draw[gray!35] (\i,0) rectangle ++(1,3);
+\node at (\i+.5,2.5) {\a};
+\ifnum\i<3 \node at (\i+.5,1.5) {\b};\else\node[gray] at (\i+.5,1.5) {--};\fi
+\node at (\i+.5,.5) {\a};}
+\draw[UYMRed,very thick] (2,1) rectangle (3,2);
+\node[left] at (0,2.5) {0x080};
+\node[left] at (0,1.5) {0x100};
+\node[left] at (0,.5) {Bus};
+\node[below,font=\small] at (5.5,-.25) {Kimlik bitleri, MSB solda};
+\end{tikzpicture}
+\caption{Farklı 11 bit kimliklerin arbitrajı; kırmızı hücrede ikinci düğüm çekilir. Doldurma bitleri çizimde gösterilmemiştir.}
+\end{figure}
+Aynı kimliği kullanan iki temel çerçevenin biri data, diğeri remote ise dominant RTR taşıyan data frame kazanır. Aynı ilk 11 bitli temel ve genişletilmiş biçimler arasındaki SRR/IDE kuralları nedeniyle temel çerçeve önceliklidir. Aynı kimlik ve aynı arbitraj alanıyla iki gönderici kalırsa sonraki farklı veri biti arbitraj değildir, hata doğurabilir. Aynı bit dizisini gönderen düğümler bit seviyesinde ayrışmayabilir; bu, sistem tasarımında güvenli çoklu yazarlık garantisi değildir. Her mesaj kimliği için üretici sözleşmesi ve çakışma önleme tanımlanmalıdır.
+
+\section{Bit zamanı, segmentler ve örnekleme noktası}
+CAN bit zamanı zaman kuantalarından (time quantum, TQ) oluşur. Nominal periferal saat $f_{\rm clk}$ Hz, gerçek prescaler $P$ ve bit başına kuanta sayısı $N$ için
+\[
+t_q=P/f_{\rm clk},\quad
+N=1+N_{\rm prop}+N_{\rm ph1}+N_{\rm ph2},\quad
+B=1/(Nt_q).
+\]
+Örnekleme noktası
+\[
+s_p=(1+N_{\rm prop}+N_{\rm ph1})/N.
+\]
+SYNC segmenti bir TQ'dur. Bazı kontrolcüler PROP ve PHASE1'i birleşik TSEG1 olarak programlar. Register alanları çoğu kez gerçek değer eksi bir şeklinde kodlanır, ancak bu cihaz özelliğidir. SJW (synchronization jump width) yeniden eşzamanlama sırasında faz segmentinin ne kadar ayarlanabileceğini sınırlar. İzin verilen SJW/segment aralıkları kontrolcü ve standarda göre denetlenmelidir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.55cm,y=1cm]
+\foreach \a/\b/\c/\t in {0/1/UYMRed/S,1/7/UYMBlue/PROP,7/13/UYMGreen/PH1,13/16/UYMBlue/PH2}{
+\draw[fill=\c!18,draw=\c] (\a,0) rectangle (\b,.9);
+\node[font=\small] at ({(\a+\b)/2},.45) {\t};}
+\foreach \x in {0,...,16}{\draw[gray] (\x,-.1)--(\x,0);}
+\draw[UYMRed,very thick,-{Latex}] (13,1.65)--(13,.94);
+\node[above,font=\small] at (13,1.65) {Örnekleme};
+\draw[<->] (0,-.4)--(16,-.4) node[midway,below] {16 TQ};
+\end{tikzpicture}
+\caption{Örnek 16 TQ bit: SYNC=1, PROP=6, PH1=6, PH2=3; örnekleme yüzde 81.25.}
+\end{figure}
+Sert eşzamanlama SOF kenarında gerçekleştirilir. Sonraki uygun kenarlar, osilatör farkı ve yayılım kaynaklı faz kaymasını sınırlı miktarda düzeltir. En kötü saat toleransı yalnız bit sayısından çıkarılamaz; yeniden eşzamanlanma aralıkları, SJW, örnekleme noktası ve cihazın zamanlama kuralları birlikte değerlendirilir. İki saatin toplam bağıl sapması $\epsilon$ ve düzeltmesiz $m$ bit için yaklaşık faz sürüklenmesi $mT_b|\epsilon|$ olur. Bu tarama hesabı standardın tam osilatör tolerans analizi değildir.
+
+\begin{workedexamplebox}{40 m CAN hattında bit zamanlaması}
+16 MHz nominal CAN saati, prescaler 2, 16 TQ ve 1+6+6+3 segment dağılımı seçilirse $t_q=125$ ns ve bit hızı 500 kbit/s, örnekleme noktası yüzde 81.25 olur. 40 m hat ve $v_p=2\cdot10^8$ m/s için gidiş-dönüş yayılımı 400 ns'dir. İki uçtaki transceiver ve varsa izolatörlerin toplam çevrim katkısı için varsayımsal 250 ns, diğer belirsizlikler için 50 ns eklenirse 700 ns gerekir. PROP=750 ns ile bu basit tarama pozitif 50 ns marj verir. Gerçek transceiver asimetri ve sıcaklık sınırları, saat toleransı ve kontrolcü kuralları ayrıca doğrulanmadan bu konfigürasyon onaylanmaz \cite{ti_can_timing,mc_can_mechanisms}.
+\end{workedexamplebox}
+
+\section{Klasik CAN çerçevesi}
+11 bit kimlikli temel data frame için SOF 1 bit, arbitraj alanı 12 bit (ID+RTR), kontrol alanı 6 bit (IDE, ayrılmış bit, DLC), veri alanı 0--64 bit, CRC sequence 15 bit, CRC delimiter 1 bit, ACK slot ve delimiter 2 bit, EOF 7 bittir. Üç bit intermission eklenince doldurma hariç toplam $47+8n$ bit olur; $n$ veri baytı, $0\leq n\leq8$. Intermission çerçevenin kendisinden ayrı bus zamanı olarak sayılmıştır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.105cm,y=.8cm]
+\foreach \x/\w/\t in {0/1/S,1/12/ARB,13/6/CTL,19/64/DATA,83/15/CRC,98/1/D,99/2/A,101/7/EOF,108/3/IFS}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\x,0) rectangle ({\x+\w},1);
+\ifnum\w>3 \node[font=\scriptsize] at ({\x+\w/2},.5) {\t};\fi}
+\draw[<->,UYMGreen,thick] (0,-.25)--(98,-.25) node[midway,below,font=\small] {Bit doldurma bölgesi};
+\node[above,font=\scriptsize] at (0,1) {SOF};
+\node[above,font=\scriptsize] at (100,1) {ACK};
+\end{tikzpicture}
+\caption{8 baytlı temel data frame'in doldurma öncesi bit alanları ve intermission.}
+\end{figure}
+Genişletilmiş kimlik 29 bittir; arbitraj alanında temel kimlik kısmı, SRR, IDE, ek kimlik bitleri ve RTR bulunur. 8 bayt data frame için 29 bit biçimin doldurmasız bus işgali intermission dahil 131 bittir. Remote frame, veri isteği semantiğine sahiptir ve veri alanı taşımaz; CAN FD remote frame sağlamaz. Ürün ve protokol tasarımında ayrılmış bitler ve DLC davranışı ilgili çerçeve biçimiyle doğrulanmalıdır.
+
+\section{Bit stuffing ve üst uzunluk sınırı}
+SOF'tan CRC sequence sonuna kadar klasik CAN dinamik bit doldurma uygular. Beş ardışık aynı bitin ardından tamamlayıcı bit eklenir; alıcı bu biti doğrulayıp çıkarır. Eklenen bit sonraki ardışık dizi hesabına katılır. CRC delimiter, ACK ve EOF gibi sabit biçimli alanlara aynı dinamik doldurma uygulanmaz \cite{cia_cancc,cia_can_crc}. Örneğin ham 000001111 verisi 00000111110 biçimine genişler. Alıcı altıncı aynı biti doldurma bölgesinde görürse stuff error algılar.
+
+Temel data frame'de doldurulan ham bölge $m=34+8n$ bittir. İlk doldurma en erken beş ham bitten sonra, sonraki doldurmalar en erken dört yeni ham bitten sonra oluşabilir. Muhafazakâr üst sınır
+\[
+s_{\max}=\left\lfloor(m-1)/4\right\rfloor
+=\left\lfloor(33+8n)/4\right\rfloor.
+\]
+Böylece normal başarılı çerçeve ve üç intermission biti için
+\[
+C_{\rm bits}\leq47+8n+\left\lfloor(33+8n)/4\right\rfloor.
+\]
+8 baytta üst sınır 135 bit, 500 kbit/s'de 270 $\mu$s, 1 Mbit/s'de 135 $\mu$s olur. Bu üst sınır gerçek CRC ve alan kısıtları nedeniyle her kimlik/yükte gerçekleşmeyebilir. Error frame, overload, tekrar ve error-passive ek beklemeleri dışarıda bırakılmıştır.
+\section{CAN CRC-15 ve ACK semantiği}
+Klasik CAN CRC üreteci
+\[
+g(x)=x^{15}+x^{14}+x^{10}+x^8+x^7+x^4+x^3+1
+\]
+olup en yüksek terim dışındaki onaltılık gösterimi 0x4599'dur. CRC, doldurma öncesi SOF, arbitraj, kontrol ve varsa veri bitlerinden hesaplanır. Gönderici CRC sequence ekler; alıcı doldurmayı çözüp denetler. Bölüm~\ref{ch:uym009-framing} polinom bölmesi burada doğrudan uygulanır. Bit başına MSB-first algoritmada geri besleme, yazmacın en yüksek biti XOR gelen bittir. Yazmaç sola kaydırılır ve geri besleme birse 0x4599 ile XOR'lanır; 15 bit maske korunur. ASCII 123456789 dizisinin sıfır init ve sıfır xorout ile check değeri 0x059E'dir. Bu algoritma kontrol vektörü tek başına tüm CAN kontrolcüsünün doğru olduğunu kanıtlamaz.
+
+ACK slotunda gönderici recessive gönderir; çerçeveyi uygun biçimde almış etkin alıcı dominant üretebilir. ACK, en az bir etkin alıcının bağlantı katmanı düzeyinde kabulünü gösterir; hedef uygulamanın komutu işlediğini veya doğru fiziksel eylemi tamamladığını göstermez. Kabul filtreleri ile ACK davranışı ayrıdır. Sessiz dinleme modundaki alıcı ACK üretmeyebilir. Tek düğümlü normal bus'ta ACK yokluğu tekrar ve hata durumları doğurabilir.
+
+\section{Hata türleri ve fault confinement}
+CAN'ın bağlantı katmanı bit izleme, stuffing, CRC, biçim ve ACK hatalarını tespit eder. Error-active düğüm hata işaretinde dominant bit dizisi üreterek diğer düğümlerin de bozuk çerçeveyi bırakmasını sağlayabilir. Error-passive düğümün hata işareti recessive'dir; etkisi diğer bus etkinliğine bağlıdır. Error delimiter ve sonraki yeniden erişim kuralları kontrolcü tarafından uygulanır \cite{cia_cancc}.
+
+TEC (transmit error counter) ve REC (receive error counter) düğümün hata davranışını sınırlar. Tipik geçiş eşikleri: TEC ve REC 128 altında ise error-active; en az biri 128 veya üzerinde ise, bus-off olmamış düğüm error-passive; TEC 256 veya üzerinde ise bus-off. Başarılı iletim ve alım sayaçları düşürebilir. Hata türüne, düğüm durumuna ve diğer koşullara göre artış/azalış istisnaları bulunur. Her gönderim hatasına koşulsuz +8, her alım hatasına +1 uygulamak standardın tam durum makinesi değildir. Özellikle ACK hataları için istisnalar vardır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=10mm,b/.style={draw=UYMBlue,rounded corners,minimum width=34mm,minimum height=12mm,align=center,font=\small}]
+\node[b,fill=UYMGreen!12] (a) {Error active};
+\node[b,fill=UYMLightBlue,right=of a] (p) {Error passive};
+\node[b,fill=UYMRed!10,right=of p] (o) {Bus off};
+\draw[-{Latex},bend left=22] (a) to node[above,font=\scriptsize] {$TEC/REC\geq128$} (p);
+\draw[-{Latex},bend left=22] (p) to node[below,font=\scriptsize] {İkisi de $<128$} (a);
+\draw[-{Latex}] (p)--node[above,font=\scriptsize] {$TEC\geq256$}(o);
+\draw[-{Latex},dashed] (o.south) to[out=-90,in=-90,looseness=1.1] node[below,font=\scriptsize] {Kontrollü kurtarma} (a.south);
+\end{tikzpicture}
+\caption{Hata sınırlama durumlarının kavramsal gösterimi. Sayaç güncelleme kuralları ve kurtarma donanıma bağlı ayrıntılar içerir.}
+\end{figure}
+Klasik CAN bus-off kurtarmasında 11 ardışık recessive bitin 128 kez gözlenmesi protokol koşullarından biridir. 500 kbit/s'de bu bitlerin kesintisiz toplam süresi 2.816 ms'dir; bu yalnız teorik alt zaman ölçeğidir, otomatik kurtarma garantisi değildir. Kontrolcü başlatma komutu, bus trafiği, yeniden senkronizasyon ve uygulamanın güvenlik politikası süreyi değiştirebilir. Bus-off olan motor kontrolcüsü son komutu sonsuza kadar uygulamamalı; yerel watchdog ve risk analizine göre güvenli davranış seçmelidir.
+
+\section{Bus yükü ve kesintisiz öncelik zamanlaması}
+Mesaj $i$ için periyot $T_i$ ve muhafazakâr bus işgal süresi $C_i$ ise hata ve ek trafik hariç
+\[
+U=\sum_i C_i/T_i
+\]
+boyutsuz kullanım oranıdır. $U\leq1$ gerekli bir kapasite koşuludur; deadline uygunluğu için yeterli değildir. Bir çerçeve başladıktan sonra daha öncelikli bir mesaj onu ortasından kesemez. Bu nedenle yüksek öncelikli mesaj bile düşük öncelikli başlamış bir çerçeve yüzünden engellenebilir. Öncelik kuyrukları ile donanım TX mailbox seçim davranışı tutarlı olmalıdır.
+
+Basitleştirilmiş, hatasız, tek bus, benzersiz kimlik, sabit öncelik, her mesaj için tek bekleyen iş ve kısıtlı deadline varsayımlarında muhafazakâr kuyruk bekleme iterasyonu örneği:
+\[
+w_i^{(k+1)}=B_i+\sum_{j\in hp(i)}
+ \left\lceil\frac{w_i^{(k)}+J_j+\tau_b}{T_j}\right\rceil C_j,\quad
+B_i=\max_{k\in lp(i)} C_k.
+\]
+Boş düşük öncelik kümesinde $B_i=0$; $hp,lp$ yüksek/düşük öncelik kümeleri, $J_j$ yayın jitter'ı, $\tau_b$ bit süresidir. $R_i=J_i+w_i+C_i$ aday üst tepki süresidir. Yineleme yakınsamaz veya deadline aşılırsa bu basit analiz geçiş garantisi vermez. $R_i\leq T_i$ ve tek bekleyen iş koşulu ayrıca denetlenmelidir; genel CAN analizi busy-period içindeki birden fazla örneği, kuyruk ve release davranışını ele alır. Davis ve arkadaşlarının düzeltilmiş analizi, ilk nesil CAN zamanlanabilirlik yöntemlerinin her durum için güvenli olmadığını göstermiştir \cite{davis2007can}. Buradaki kısıtlı örnek tam normatif veya genel zamanlanabilirlik aracı değildir.
+
+\begin{workedexamplebox}{Üç mesajlı 1 Mbit/s bus}
+Her biri 8 bayt olan 0x080 (2 ms), 0x100 (1 ms) ve 0x300 (5 ms) mesajları için $C_i=135\,\mu$s ve $J_i=0$ seçilsin. $U=0.2295$ olur. En yüksek öncelik için $B=135\,\mu$s ve $R=270\,\mu$s; orta öncelikte bir yüksek öncelik girişimi ile $R=405\,\mu$s; düşük öncelikte iki yüksek öncelik girişimiyle $R=405\,\mu$s elde edilir. Örnek tüm periyot ve deadline'ların birbirine eşit olduğu, hatasız ve doğru öncelik sıralı modelde uygun görünür. EMC olayları ve tekrarlar dahil edilmemiştir; gerçek sistemde ek sınır gerekir.
+\end{workedexamplebox}
+\section{Dört eksenli servo hücresine uygulama}
+Dört eksen için her 1 ms'de bir 8 bayt ölçüm ve bir 8 bayt komut çerçevesi gönderildiğini varsayalım. 1 Mbit/s klasik CAN için sekiz çerçeve üst bütçesi $8\cdot135=1080\,\mu$s'dir; hata olmadan bile 1 ms çevrim için muhafazakâr kapasite sınırı aşılır. Gerçek çerçeve uzunluklarının bazıları daha kısa olabilir, ancak bu gözlem garantili tasarım yerine geçmez. 500 kbit/s'de aynı bütçe 2160 $\mu$s olur. Toplu mesaj ve bit alanı tasarımı, daha yavaş koordinasyon, yerel hızlı kontrol, CAN FD veya farklı ağ değerlendirilebilir. Mesajların fiziksel önem ve deadline'larına göre kimlik ataması yapılmalı; alarm kimliğinin düşük olması tek başına fonksiyonel güvenlik sağlamaz.
+
+\section{Kontrolcü, transceiver ve yazılım entegrasyonu}
+CAN çevre birimli MCU için TX/RX pinleri uygun transceiver'a bağlanır. CAN kontrolcüsü olmayan PIC16F887 gibi bir cihaz için SPI üzerinden harici CAN kontrolcüsü ve uyumlu transceiver kullanılabilir; SPI ve CAN zaman bütçeleri ayrı hesaplanır. STM32 bxCAN ve FDCAN ailelerinde mailbox/FIFO, filtre, bit zamanlama ve hata kayıtları farklıdır. Belirli MCU modeli seçilmeden register konfigürasyonu kopyalanmamalıdır.
+
+Yazılımda mesaj nesnesi kimlik, biçim, veri boyu, yük, üretim zamanı ve geçerlilik bilgisi taşır. Donanım kuyruğu doluysa kontrolcü eski komutu biriktirmemeli; mesaj türüne özgü kayıp ve tazelik politikası uygulanmalıdır. RX FIFO taşması, bus-off ve yeniden başlatma olayları sayaçlanır. Linux SocketCAN gibi işletim sistemi arayüzleri uygulama testi sağlar, ancak sanal CAN (vcan) fiziksel transceiver, arbitraj gecikmesi veya EMC testinin eşdeğeri değildir. CAN CRC ve ACK kimlik doğrulama sağlamaz; üst protokol güvenlik gereksinimleri ayrı tasarlanır.
+
+\section{Ölçüm ve hata tanılama planı}
+İlk aşamada güç kesilerek uygun prosedürle iki uç sonlandırma ve kablo sürekliliği kontrol edilir; yaklaşık 60 ohm yalnız belirtilen ideal paralel yük için beklenir. Canlı bus'ta uygun diferansiyel probla CANH/CANL, dominant/recessive seviye ve ortak mod gözlenir. TXD ve RXD zaman farkı, bit örnekleme noktası ve transceiver gecikmesi ölçülür. Analizörün baud, örnekleme ve sessiz mod ayarları kaydedilir. Arbitraj kaybı normal olay, ACK yokluğu ve error frame ise ayrı tanılama durumlarıdır.
+
+Laboratuvar senaryoları: farklı öncelikli eşzamanlı mesajlar, uzun sabit bit dizileri, maksimum DLC, dolu TX/RX kuyruğu, kontrollü bağlantı kopması, bus-off sonrası komut geçersizleştirme ve yeniden katılım. Güç aktüatörü bağlıyken hata enjeksiyonu bağımsız fiziksel güvenlik önlemleri olmadan yapılmamalıdır.
+
+\section{Sayısal laboratuvar ve kapsam sınırı}
+Python laboratuvarı 11 bit kimlik karşılaştırmasını, dinamik stuffing ve tersini, CRC-15 algoritmasını ve başarılı temel çerçeve uzunluğunu test eder. Zaman simülasyonu hatasız, tek bus, kesintisiz sabit öncelikli ve hazır işlerin global kimlik sırasıyla seçildiği soyut bir modeldir. Intermission işgal süresine dahildir; bit seviyesinde zamanlama, analog hat, error frame ve yeniden gönderim simüle edilmez. Örnek iş listesi 20 ms mertebesinde üç periyodik akışın 34 işini yürütür. Gözlenen maksimum süre genel en kötü durum kanıtı değildir.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item Fiziksel katman türü, kablo empedansı, sonlandırma ve ortak mod sınırı seçildi mi?
+\item Bit zamanlama segmentleri, SJW, toplam çevrim gecikmesi ve saat toleransı doğrulandı mı?
+\item Mesaj kimlikleri benzersiz üretici ve deadline sözleşmelerine bağlı mı?
+\item Doldurma, intermission, hata tekrarları ve kesintisiz engelleme bütçelendi mi?
+\item ACK ile uygulama kabulü ve fiziksel eylem ayrıldı mı?
+\item Bus-off, yeniden katılım ve eski komut reddi risk analizine uygun mu?
+\end{itemize}
+\begin{enumerate}
+\item 0x125 ve 0x128 kimliklerini 11 bit olarak yazıp ilk ayrışmayı bulun.
+\item 32 MHz saat ile 500 kbit/s ve 16 TQ için prescaler hesaplayın; yüzde 87.5 örnekleme için TSEG1 ve TSEG2 bulun.
+\item 4 bayt temel data frame için doldurmasız ve muhafazakâr üst uzunluğu hesaplayın.
+\item Ham 111110000011111 dizisine stuffing uygulayın ve geri çözün.
+\item 500 kbit/s'de 100 Hz üç adet 8 bayt mesajın üst kullanım oranını bulun.
+\item 0x080, 0x100, 0x300 örneğinde en düşük öncelik periyodunu 300 $\mu$s yaparsanız hangi varsayımların bozulduğunu tartışın.
+\item Aynı kimlikte farklı yük gönderen iki düğümün neden arbitrajla çözülemeyeceğini açıklayın.
+\item Sanal zaman laboratuvarına sınırlı hata tekrar bütçesi ekleyip deadline ve tazelik sonuçlarını ayrı raporlayın.
+\end{enumerate}
+\chapterbibliography
