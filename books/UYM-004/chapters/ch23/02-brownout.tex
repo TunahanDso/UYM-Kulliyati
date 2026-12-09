@@ -1,0 +1,49 @@
+\section{Gerilim gözetimi ve enerji tutma}
+POR (power-on reset) başlangıçta işlemciyi geçerli besleme koşullarına kadar reset altında tutabilir. BOR (brownout reset) besleme güvenilir çalışma bölgesinin dışına düştüğünde reset oluşturabilir. PVD veya harici supervisor daha erken uyarı sağlayabilir; eşikler ve davranış hedef parçaya özgüdür \cite{stpower23,tisup23}. PVD kesmesi donanımsal reset veya fiziksel inhibit yerine geçmez. Eşik altındaki CPU'nun kesmeyi işleyeceği garanti edilemez. Harici supervisor, reset hattı, gate enable ve regülatör power-good sinyalleri farklı işlevlerdir.
+
+Düşen ve yükselen eşikler arasındaki histerezis küçük gürültünün sürekli reset oluşturmasını azaltır. Yükselişten sonra reset bırakma gecikmesi kararlılık için ek süre sağlar. Örnek 3.3 V hattında erken uyarı 3.1 V, reset eşiği 2.9 V ve yükselme eşiği 3.0 V olarak çizilmiştir; bunlar gerçek MCU güvenli çalışma eşikleri değildir. İzin verilen clock, flash yazım gerilimi, supervisor toleransı ve besleme yükselme hızına göre gerçek eşikler seçilir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=.9cm,y=1.4cm]
+\draw[->](0,0)--(10,0) node[right]{\(t\)};
+\draw[->](0,0)--(0,2.3) node[above]{V};
+\draw[UYMAmber,dashed](0,1.55)--(9.5,1.55) node[right]{3.1};
+\draw[UYMBlue,dashed](0,1.35)--(9.5,1.35) node[right]{2.9};
+\draw[densely dotted](0,1.45)--(9.5,1.45);
+\draw[thick,UYMBlue](0,.2)--(1,1.75)--(3,1.75)--(4.7,.9)--(6,.9)--(7.2,1.75)--(9.4,1.75);
+\draw[UYMAmber,thick](0,-.65)--(1.8,-.65)--(1.8,-.35)--(4.1,-.35)--(4.1,-.65)--(8.1,-.65)--(8.1,-.35)--(9.4,-.35);
+\node[anchor=east] at (0,-.5){İzin};
+\node[above] at (5.5,.9){Brownout};
+\node[above] at (8.4,1.75){Kararlı};
+\end{tikzpicture}
+\caption{Şematik besleme ve inhibit bırakma koşulu. Zaman ve gerilim çizimi ölçülmüş dalga biçimi değildir; yazılımın hareket izni ayrıca gerekir.}\label{fig:ch23-brownout}
+\end{figure}
+
+\subsection{Sabit akımla hold-up hesabı}
+Enerji kaybı uyarısı ile regülatörün artık güvenilir çalışamadığı an arasında bir kondansatör yükü besleyebilir. İdeal sabit akım ve izolasyon varsayımıyla
+\[
+ t_h=\frac{C(V_1-V_2)}{I}.
+\]
+5 V mantık hattı, 4.5 V kabul edilen alt sınır, 470 mikrofarad ve 100 mA örneğinde \(t_h=2.35\) ms olur. 4.5 V alt sınırı seçilmiş bir DC/DC veya MCU parçasının gereksinimi değildir. Yük değişimi, kaçak, başka hatlara geri akış ve regülatör dropout'u sonucu etkiler. Kondansatör gerilimi çıkış pin gerilimiyle aynı olmayabilir.
+
+Sabit güç çeken ideal yükte enerji farkı
+\[
+ \Delta E=\tfrac12 C(V_1^2-V_2^2),\qquad
+ t_h=\frac{C(V_1^2-V_2^2)}{2P}.
+\]
+Aynı kapasite ve 0.5 W varsayımıyla 2.2325 ms bulunur. Sabit akım ve sabit güç modelleri farklıdır; DC/DC giriş yükü regülatör sınırları içinde yaklaşık sabit güç gibi davranabilir. 470 mikrofaradın etkin kapasitesi nominalin yüzde 80'i, ESR 0.1 ohm ve akım 100 mA ise ilk düşüm 10 mV, kalan gerilim aralığı 0.49 V ve sabit akım süresi yaklaşık 1.8424 ms olur. Bu hesap toleranslı tek bir örnektir; tasarım garantisi için yükün üst sınırı, supervisor en geç algılama eşiği ve tüm toleranslar gerekir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.91\textwidth,height=6cm,xlabel={Etkin kapasite (mikrofarad)},ylabel={Tutma süresi (ms)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=cap_uf,y=current_ms,col sep=comma]{data/ch23_holdup.csv};
+\addlegendentry{100 mA sabit akım}
+\addplot[UYMAmber,dashed,thick] table[x=cap_uf,y=power_ms,col sep=comma]{data/ch23_holdup.csv};
+\addlegendentry{0.5 W sabit güç}
+\end{axis}
+\end{tikzpicture}
+\caption{İdeal 5 V--4.5 V tutma süresi; ESR ve dönüşüm kayıpları hariç.}\label{fig:ch23-holdup}
+\end{figure}
+
+\subsection{Güç kaybında yapılmaması gerekenler}
+Erken uyarı ile uzun flash erase, dosya senkronizasyonu veya ağ üzerinden kapanış süreci başlatmak kalan enerjiye sığmayabilir. Hareket iznini iptal etmek, yeni yazım başlatmamak ve gerekli küçük hata kaydını ancak doğrulanmış bütçe varsa yazmak daha belirgin bir sözleşmedir. Brownout sırasında son anda bütün RAM'i flash'a yazma yaklaşımı atomik değildir. Kalıcı kayıt için önceki geçerli kopyayı koruyan commit protokolü tasarlanır; Bölüm 24 ve 26 bunun ayrıntılarını ele alacaktır. Linux dosya sistemi journal mekanizması da uygulama verisinin tümünün kalıcı olduğunu kendiliğinden kanıtlamaz.

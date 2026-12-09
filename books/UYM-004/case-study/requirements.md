@@ -50,3 +50,5 @@ Ch20: EMB-002/004/006 için 24 bayt mesaj, CRC, sıra/oturum/yaş, COBS ve bant 
 Ch21: EMB-001/002/003/004/006 için [ADR-003](adr-003-hybrid-authority.md), 20010 durum/dil ve 1000 gözetim fazı [host deneyleri](../validation/ch21.md). Fiziksel inhibit, duruş, güvenilir oturum tahsisi ve gerçek IPC kabulü açık.
 
 Ch22: EMB-001/003/004/008 için [ADR-004](adr-004-watchdog-ownership.md), 25704 durum/dil ve 61 ideal duruş mesafesi [host deneyleri](../validation/ch22.md). Fiziksel fren, gerçek watchdog ve risk kabulü açık.
+
+Ch23: EMB-001/003/007/008 için [ADR-005](adr-005-power-authority.md), 96016 durum/dil ve 19 hold-up noktası [host deneyleri](../validation/ch23.md). Hedef güç, reset, flash ve fiziksel inhibit kabulü açık.

@@ -1,0 +1,30 @@
+\section{Reset alanları ve yeniden başlatma sözleşmesi}
+POR, BOR, watchdog, harici reset pini, yazılım reseti ve debug reseti farklı reset alanları oluşturabilir. Bazı çevrebirim, backup domain veya retained RAM durumları korunabilir. Reset bayrakları başlangıçta okunup kaydedilir; temizlenme semantiği üreticiye özgüdür. Birden fazla bayrak aynı anda set olabilir. Bu yüzden reset nedeni tek bir kesin kök neden olarak yorumlanmaz.
+
+Bölüm 5'te başlangıçta hareketin kapalı tutulması tanımlanmıştı. Bölüm 21'in oturum politikasıyla birlikte brownout veya reset sonrası eski komutlar, eski DMA tamamlanmaları ve önceki heartbeat geçersizleşir. Güç geri gelmesi bir hareket izni değildir. Yerel ADC referansının, saatlerin, sürücü fault durumunun, sensörlerin ve kalibrasyon sürümünün doğrulanması gerekir. Firmware, fiziksel gate enable'ın reset sırasında güvenli kutupta olduğunu kendi koduyla garanti edemez. Harici pull, inhibit ve reset ağacı hedef donanımda doğrulanır.
+
+\subsection{Kararlı besleme ve açık yetki}
+Host modelinde dört durum seçilir: OFF, QUALIFY, READY, ARMED. OFF'ta çıkış izni yoktur. İlk iyi power-good gözleminde QUALIFY başlar. Örnek uygulama kararlılık aralığı 5000 mikrosaniyedir. Gücün kesintisiz iyi kalması, yerel self-test ve yeni oturum onayıyla READY'ye geçilir. READY'de açık yetki ile ARMED olunur; bu yalnız güç katmanı iznidir, Bölüm 21'in taze komut ve heartbeat şartları ayrıca uygulanır. Her güç kaybı veya reset olayı bütün geçici yetkileri iptal eder ve OFF'a döndürür. Yerel self-test başarısızlığı veya oturum geçersizliği de READY/ARMED izinlerini iptal eder.
+
+Sabit 5 ms bekleme gerçek regülatör zamanlamasının yerine geçmez. Model power-good sinyalinin eşikler ve filtreleme dahil güvenilir olduğunu, her düşüşün kaydedildiğini ve çağrıların kronolojik tek sahipli olduğunu varsayar. Yazılım örneklemesi arasında gerçekleşen kısa düşük darbe algılanmazsa süreklilik iddiası geçersizdir. Asenkron donanım latch veya supervisor reset bu riski azaltmak için değerlendirilir. Güç kaybında CPU çalışmayabilir; fiziksel inhibit hattının bağımsız davranışı gereklidir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=23mm,minimum height=9mm}]
+\node[st](o) at (0,0){OFF};
+\node[st](q) at (3.1,0){QUALIFY};
+\node[st](r) at (6.2,0){READY};
+\node[st](a) at (6.2,-2){ARMED};
+\draw[->](o)--node[above]{PG}(q);
+\draw[->](q)--node[above]{5 ms + test}(r);
+\draw[->](r)--node[right]{yetki}(a);
+\draw[->,UYMAmber](a) to[bend left=25] node[below,sloped]{güç/reset hatası}(o);
+\draw[->,UYMAmber](q) to[bend right=35] (o);
+\draw[->,UYMAmber](r) to[bend right=40] (o);
+\end{tikzpicture}
+\caption{Güç katmanı izin modeli. ARMED hareket komutunun kabulü veya fiziksel çıkış garantisi değildir.}\label{fig:ch23-state}
+\end{figure}
+
+\subsection{Düşük güç kipleri ve zaman tabanı}
+Dinamik CMOS güç modeli yaklaşık \(P_{\rm dyn}=\alpha C_{\rm eff}V^2 f\)'dir. Burada \(\alpha\) anahtarlama etkinliği, \(C_{\rm eff}\) etkin kapasite, \(V\) besleme ve \(f\) frekanstır; sızıntı ve çevrebirim gücü dahil değildir. Saat frekansını azaltmak dinamik gücü azaltabilir ama işi tamamlamak için daha uzun süre gerektirir. Gerilim azaltılması flash wait-state ve güvenli frekans sınırları ile birlikte yapılmalıdır.
+
+Uyku kipinde hangi clock, timer, SRAM ve çevrebirimlerin çalıştığı belirlenir. 20 kHz akım döngüsü 50 mikrosaniyelik periyot içindeyken uyanma gecikmesi ve yeniden başlatılan clock fazı kabul edilmeden derin uyku kullanılamaz. Örnek 10 mA aktif, 0.1 mA uyku ve saniyede 100 ms aktif süre ile ideal ortalama akım \(1.09\) mA olur. Uyanma enerjisi, regülatör quiescent akımı ve harici sensörler dahil değildir. Düşük güç sırasında monoton zaman tabanı duruyorsa yeniden eşleme yapılmalı veya komut oturumu iptal edilmelidir; eski timestamp yeniymiş gibi yorumlanamaz.

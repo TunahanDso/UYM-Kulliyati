@@ -92,7 +92,7 @@ chapters:
   - number: 23
     title: "Güç Yönetimi, Reset ve Brownout"
     part: 5
-    status: planned
+    status: draft
   - number: 24
     title: "Bootloader, Güncelleme ve Geri Dönüş"
     part: 5

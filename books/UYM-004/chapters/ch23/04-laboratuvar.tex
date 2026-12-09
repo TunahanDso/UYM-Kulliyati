@@ -1,0 +1,41 @@
+\section{Güç izin modeli ve enerji laboratuvarı}
+C11 ve Rust aynı durum makinesini uygular. 0--6000 mikrosaniye kararlılık süresi, dört başlangıç zamanı, iki self-test ve iki yeni oturum onayı değeri için her dilde \(6001\cdot4\cdot2\cdot2=96016\) kombinasyon oluşturulur. Başlangıç zamanlarından biri 32 bit sayaç devrini kapsar. READY yalnız 5000 ve üzeri süre, geçerli test ve oturum ile oluşur. Açık yetki olmadan ARMED oluşmaz; brownout ve reset, ARMED durumunu iptal eder. Kısa düşüşten sonra 5 ms sürenin tekrar başlaması ek testtir. Modelde oturumun gerçekten yeni olduğunu güvenilir üst katman kanıtlar; bir boolean kriptografik yetki değildir.
+
+Python deneyinde 100--1000 mikrofarad arasında 50 mikrofarad adımla ideal tutma süresi hesaplanır. Tam nanosaniye tamsayı modelinde sabit akım için \(5000C_{\mu F}\), sabit güç için \(4750C_{\mu F}\) elde edilir. 470 mikrofarad özel senaryosu, ESR/tolerans hesabı ve sabit güç/akım farkı bağımsız kesirli referansla sınanır. CSV kaynak verisi altı basamaklı tamsayı tabanlı biçimle üretilir.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch23_power.c \
+  -o /tmp/ch23-c
+/tmp/ch23-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch23_power.rs -o /tmp/ch23-rust
+/tmp/ch23-rust
+python3 simulations/python/ch23_holdup.py
+\end{lstlisting}
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Enerji tutma süresi}
+470 mikrofarad, 5 V'tan 4.5 V'a düşüş ve sabit 100 mA akımda \(C\Delta V/I=2.35\) ms bulunur. Aynı gerilim aralığında sabit 0.5 W yük için \(C(25-20.25)/(2P)=2.2325\) ms elde edilir. Bu değerlerin hiçbiri ölçülmüş flash yazım bütçesi değildir.
+\end{workedexamplebox}
+\paragraph{1. Regülatör yük adımı.} 22 mikrofarad etkin kapasite, 150 mA yük adımı ve 20 mikrosaniye tepki için kapasitif gerilim düşümü yaklaşık 136.4 mV'dur. 50 miliohm ESR ile toplam ilk yaklaşım 143.9 mV olur.
+\paragraph{2. Reset sonrası yetki.} İlk power-good gözleminden 4999 mikrosaniye sonra self-test başarılı olsa da READY yoktur. 5000'de şartlar geçerse READY oluşabilir; açık yetki verilmeden ARMED olmaz.
+\paragraph{3. Enerji açığı.} Bir kalıcı yazımın en kötü süresi 4 ms, doğrulanmış minimum enerji tutma süresi 1.8 ms ise bu yazı güç kesilmesi uyarısından sonra başlatılamaz. Önceden hazırlanmış atomik kayıt protokolü gerekir.
+\paragraph{4. Düşük güç.} Aktif akım 10 mA, uyku 0.1 mA, aktif oran yüzde 10 ise ideal ortalama 1.09 mA'dır. Bu hesabın tüm kartın batarya ömrünü belirlediği sonucu çıkarılamaz.
+
+\section{Hedef güç ve reset kabul matrisi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Senaryo & Beklenen mantık & Fiziksel kanıt\\\midrule
+Yavaş besleme yükselişi & OFF/QUALIFY & Reset ve gate zaman izi\\
+Kısa brownout darbesi & Yetki iptali & Supervisor/inhibit tepki süresi\\
+Linux güç döngüsü & Eski oturum geçersiz & I/O geri besleme ve reset alanı\\
+MCU watchdog reseti & Çıkış kapalı & Gate pin reset davranışı\\
+Flash yazarken güç kaybı & Önceki geçerli kayıt & Hedef erase/program fault testi\\
+Derin uykudan uyanış & Yeni zaman sözleşmesi & Clock, deadline ve çevrebirim durumu\\\bottomrule
+\end{tabularx}
+\end{center}
+Önce güç kaynağı, supervisor eşikleri ve yük profilleri hedef bileşen dokümanından belirlenir. Kontrollü besleme düşüş ve yükseliş rampalarında gerilim, reset, power-good ve fiziksel inhibit aynı zaman tabanında ölçülür. Gerçek brownout eşiği, sıcaklık ve yük koşulları değişirken doğrulanır. Flash yazımına ilişkin minimum gerilim, süre ve atomiklik ayrı ölçülür. Testler motor çıkışı güvenli bir şekilde sınırlandırılmış ortamda başlatılır. Host kodu, güvenli güç tasarımı veya ürün kabulü yerine geçmez.
+
+\section{Bölüm özeti}
+Güç ağacı enerji, zaman, reset ve hata alanlarının ortak mimarisidir. Erken uyarı sınırlı enerji sağlar; reset güvenli fiziksel çıkış veya veri atomikliği garantisi değildir. Açık yetki ve yeni oturum, besleme geri geldiğinde yeniden kurulmalıdır. Sonraki bölümde bootloader, firmware güncellemesi ve güç kesintisi sonrası geri dönüş protokolü tasarlanacaktır.

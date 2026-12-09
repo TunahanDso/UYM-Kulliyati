@@ -228,3 +228,19 @@ figures:
     chapter: 22
     source: chapters/ch22/03-durus.tex
     status: draft
+  - id: fig:ch23-tree
+    chapter: 23
+    source: chapters/ch23/01-guc.tex
+    status: draft
+  - id: fig:ch23-brownout
+    chapter: 23
+    source: chapters/ch23/02-brownout.tex
+    status: draft
+  - id: fig:ch23-holdup
+    chapter: 23
+    source: chapters/ch23/02-brownout.tex
+    status: draft
+  - id: fig:ch23-state
+    chapter: 23
+    source: chapters/ch23/03-reset.tex
+    status: draft
