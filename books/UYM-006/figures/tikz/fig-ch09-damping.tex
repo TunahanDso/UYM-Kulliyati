@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.85\linewidth,height=6cm,xlabel={$q_2$ [derece]},ylabel={Eklem hız normu [rad/s]},grid=major,legend pos=north east]
+\addplot[UYMRed,thick] table[x=q2_deg,y=inverse_norm,col sep=comma]{simulations/data/ch09_damping.csv};
+\addplot[UYMBlue,thick] table[x=q2_deg,y=dls_norm,col sep=comma]{simulations/data/ch09_damping.csv};
+\addplot[UYMGreen,thick,dashed] table[x=q2_deg,y=scaled_norm,col sep=comma]{simulations/data/ch09_damping.csv};
+\legend{Ters,DLS,Ortak ölçek}
+\end{semilogyaxis}
+\end{tikzpicture}
