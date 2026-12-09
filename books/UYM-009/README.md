@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.14.0; 14/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.15.0; 15/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -71,3 +71,7 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Bölüm 14 — IP, adresleme, UDP ve TCP](chapters/14-ip-adresleme-udp-tcp.tex)
 - [Bölüm 14 Python laboratuvarı](simulations/python/ch14-ip-transport.py): `python3 books/UYM-009/simulations/python/ch14-ip-transport.py`
 - [Bölüm 14 doğrulama kaydı](validation/ch14.md)
+
+- [Bölüm 15 — VLAN, QoS, multicast ve ağ topolojileri](chapters/15-vlan-qos-multicast.tex)
+- [Bölüm 15 Python laboratuvarı](simulations/python/ch15-qos.py): `python3 books/UYM-009/simulations/python/ch15-qos.py`
+- [Bölüm 15 doğrulama kaydı](validation/ch15.md)
