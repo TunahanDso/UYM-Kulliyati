@@ -12,7 +12,6 @@ Sistemin en riskli anlarından biri işlemcilerin farklı sırada açılmasıdı
 \draw[->](b)--node[above]{uyum + test}(r);
 \draw[->](r)--node[above]{açık yetki}(a);
 \draw[->](a)--node[right,sloped,above]{hata / timeout}(f);
-\draw[->](r)--(f);
 \draw[->](f)--node[left,sloped,above]{ayrı reset}(b);
 \end{tikzpicture}
 \caption{Öğretim durum makinesi. ACTIVE tek başına çıkış yetkisi değildir; iki taze kayıt ve yerel fiziksel önkoşullar gerekir.}\label{fig:ch21-state}
@@ -26,7 +25,7 @@ Bölüm 20'de 100 mikrosaniye toplam saat hata payı ve 19900 mikrosaniye nomina
 \]
 biçimindedir. \(L\) yerel fiziksel önkoşulların geçerli olmasını gösterir. İlk kaydın yokluğu için ACTIVE giriş damgası başlangıç referansıdır. Süresi aşılmış kayıt yeni heartbeat veya yeni komutla sessizce iyileşmez: bütün ACTIVE olayları önce süre denetimine girer. Modelde yanlış oturum, yanlış beklenen komut/heartbeat sırası, fiziksel aralık ve üretim yaşı ihlali FAULT oluşturur. Bu, Bölüm 20'nin aday ayrıştırması ile Bölüm 4'ün kilitli hata politikasını birleştirir.
 
-32 bit fark hesabı aynı oturumda yakın olaylar ve bir tam devirden eski kaydın bulunmadığı varsayımına dayanır. Host modelinde çağrılar tek sahipli, kronolojik ve seri yapılır; gerçek IPC eşzamanlılığı, ISR ve resetler ayrıca doğrulanır. Sıra artışı modülerdir, fakat oturum içinde tam sıra devri ve eski mesaj tekrarının kabul edilmeyeceği dış politika gerekir. Heartbeat dizisi komut dizisinden ayrıdır.
+32 bit fark hesabı aynı oturumda yakın olaylar ve bir tam devirden eski kaydın bulunmadığı varsayımına dayanır. Host modelinde hata gözetimi ACTIVE durumunda değerlendirilir; READY sırasında yerel önkoşul kaybı yetkilendirmeyi engeller. Gerçek üründe diğer kiplerdeki donanımsal hata kaydı ayrıca tasarlanır. Host modelinde çağrılar tek sahipli, kronolojik ve seri yapılır; gerçek IPC eşzamanlılığı, ISR ve resetler ayrıca doğrulanır. Sıra artışı modülerdir, fakat oturum içinde tam sıra devri ve eski mesaj tekrarının kabul edilmeyeceği dış politika gerekir. Heartbeat dizisi komut dizisinden ayrıdır.
 
 \subsection{Zaman bütçesi: bağlantı kaybından inhibit talebine}
 Nominal en son komut üretim damgası \(t_c\), 1 ms gözetim periyodu \(T_w\) olsun. İlk ihlal \(t-t_c>19900\) mikrosaniyedir. Tamsayı mikro-saniye zamanında ilk olası ihlal 19901'de, sabit fazlı tick'te algılama en geç 20900'dedir:

@@ -22,8 +22,8 @@ yazılabilir. Bu model tek bekleyen örnek, sabit öncelik, bilinen en kötü ç
 \subsection{Bant genişliği yeterli olsa bile deadline kaçabilir}
 Bir komutun uçtan uca süresi
 \[
- L=L_{\rm üretim}+L_{\rm kuyruk}+L_{\rm hat}
- +L_{\rm ayrıştırma}+L_{\rm görev}+L_{\rm uygulama}
+ L=L_{\text{üretim}}+L_{\text{kuyruk}}+L_{\text{hat}}
+ +L_{\text{ayrıştırma}}+L_{\text{görev}}+L_{\text{uygulama}}
 \]
 şeklinde ayrılır. Üretim öncesi sensör yaşı ayrı olabilir. 20 ms komut ömründe 2.257 ms hat süresi, 4 ms kuyruk, 0.3 ms ayrıştırma ve 1 ms yerel tick bekleme toplam yaklaşık 7.557 ms eder; diğer maliyetler ve saat belirsizliği hariçtir. Ortalama süre deadline garantisi değildir. Kuyruk uzunluğu sınırlandırılır ve eski komutların tekrar iletilmesi hareket kontrolünde yeniden değerlendirilir.
 
