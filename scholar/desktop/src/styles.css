@@ -88,3 +88,12 @@ button,textarea,input,select{font:inherit}textarea:focus-visible,select:focus-vi
 /* Reader Pro: bounded page preview groups */
 .thumbnail-panel{display:grid;gap:10px;min-width:0}.thumbnail-heading,.thumbnail-pager{display:flex;align-items:center;justify-content:space-between;gap:6px}.thumbnail-pager{font-size:12px;color:var(--muted)}.thumbnail-heading h3{font-size:14px}.thumbnail-heading button{font-size:10px;padding:5px 7px}.thumbnail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.thumbnail-card{padding:5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;display:grid;gap:6px;min-width:0}.thumbnail-card:hover{border-color:var(--accent)}.thumbnail-card.selected{border:2px solid var(--accent);padding:4px}.thumbnail-sheet{position:relative;display:grid;place-items:center;aspect-ratio:130/180;overflow:hidden;background:var(--desk);border-radius:3px}.thumbnail-sheet canvas{display:block;max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 2px 6px #0002}.thumbnail-sheet span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:10px;padding:3px}.thumbnail-caption{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}.thumbnail-card.selected .thumbnail-caption{color:var(--accent);font-weight:650}.reader-scroll .notice .primary{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
 :root[data-motion=on] .thumbnail-card{transition:border-color .16s ease,background-color .16s ease}
+
+/* Academic catalogue */
+.academic-filters{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:grid;gap:12px;margin-bottom:12px}
+.academic-filter-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.academic-filter-head p,.academic-filters>p{margin:5px 0 0}
+.academic-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.academic-filter-grid label{display:grid;gap:5px;font-size:12px;font-weight:600;min-width:0;color:var(--muted)}
+.academic-filter-grid select{width:100%;min-width:0;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;text-overflow:ellipsis}
+.academic-tags{font-size:11px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:720px){.academic-filter-grid{grid-template-columns:minmax(0,1fr)}}
