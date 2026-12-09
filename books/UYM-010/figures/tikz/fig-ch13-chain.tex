@@ -1,0 +1,12 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=29mm,minimum height=13mm}]
+\node[b] (a){Neden\\eski veri};
+\node[b,right=of a,fill=red!7] (h){Tehlike\\geçersiz hareket};
+\node[b,right=of h] (e){Olay\\çarpışma};
+\node[b,right=of e,fill=red!7] (l){Kayıp\\yaralanma};
+\foreach \x/\y in {a/h,h/e,e/l}{\draw[-{Latex},thick] (\x)--(\y);}
+\node[b,below=of h,fill=green!7] (s){Aday koruma};
+\draw[-{Latex},dashed,UYMGreen] (s)--(h);
+\end{tikzpicture}
+\caption{Neden, tehlike, olay ve kayıp farklı kayıt nesneleridir.}
+\end{figure}

@@ -1,6 +1,6 @@
 # UYM-010 — İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama
 
-**Durum:** 0.12.0 geliştirme baskısı; 12/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
+**Durum:** 0.13.0 geliştirme baskısı; 13/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Güvenlik problemini kurmak](chapters/01-guvenlik-problemi.tex)
@@ -58,3 +58,8 @@ Tüm sayısal örnekler eğitim amaçlıdır; gerçek ürünün uygunluk veya se
 - [Bölüm 12 laboratuvarı](simulations/python/ch12-dependence.py)
 - [Bölüm 12 doğrulama kaydı](validation/ch12.md)
 - [Kısım II teknik kontrol kaydı](validation/part-02.md)
+
+- [Bölüm 13 — PHA ve HAZOP](chapters/13-pha-hazop.tex)
+- [Bölüm 13 analiz kayıtları](validation/ch13-hazard-register.json)
+- [Bölüm 13 laboratuvarı](simulations/python/ch13-hazop.py)
+- [Bölüm 13 doğrulama kaydı](validation/ch13.md)

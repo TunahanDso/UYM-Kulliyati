@@ -1,0 +1,154 @@
+\chapter{Ön tehlike analizi (PHA) ve HAZOP}
+\label{ch:pha-hazop}
+\begin{chaptergoalbox}
+Okuyucu PHA ile erken tasarım tehlikelerini belirleyebilecek; tehlike, neden, olay, kayıp ve korumayı ayrı kaydedecek; HAZOP düğümlerini tasarım niyeti üzerinden tanımlayacak; kılavuz kelime ve parametre çiftlerinden anlamlı sapmalar üretecek; neden-sonuç zincirini çalışma kipiyle ilişkilendirecek; birleşik sapmaları matematiksel olarak sınayacak; açık aksiyonları gereksinim ve doğrulama kanıtına bağlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Analiz yöntemleri neden çoğuldur?}
+Güvenilirlik, bir işlevin ne olasılıkla korunacağını inceler. Tehlike analizi ise hangi işlevin, hangi bağlamda, hangi kaybı doğurabileceğini sorgular. Bir motor hiç arızalanmadan yanlış anda harekete geçebilir. Bu durumda yüksek güvenilirlik güvenli davranışı garanti etmez. Bölüm 2'nin bağlamı, Bölüm 3'ün risk belirsizliği ve Bölüm 5'in gereksinim zinciri bu kısmın girdileridir.
+
+PHA (Preliminary Hazard Analysis) tasarımın erken evresinde tehlikelerin, nedenlerin ve aday önlemlerin ortaya çıkarılmasına yardım eder. NASA'nın yazılım ve sistem güvenliği yaklaşımında erken tehlike çalışmaları daha sonraki güvenlik gereksinimlerine girdi oluşturur \cite{nasa-hazard-analysis,nasa-safety-phases}. HAZOP (Hazard and Operability Study) ise tanımlı tasarım niyetinden sapmaları kılavuz kelimelerle inceleyen yapılandırılmış yöntemdir. IEC 61882:2016'nın kamuya açık tanımı sistemlere bu yöntemin uygulanmasını kapsar \cite{iec61882-public}. Aşağıdaki örnek özgün öğretim çalışmasıdır; standardın tam metni üzerinden uygunluk değerlendirmesi yapılmamıştır.
+
+\section{PHA: tehlike odaklı erken çalışma}
+PHA için önce sistem sınırı, kullanım kipi, enerji kaynakları, insan erişimi, çevre, dış arayüzler ve beklenen kayıplar belirlenir. Konsept aşamasında henüz seçilmemiş bileşenler olabilir. Bu yüzden yalnızca mevcut parça listesine dayalı bir inceleme yeterli değildir. Öngörülen kullanım, makul öngörülebilir yanlış kullanım ve hizmet sonu dahil farklı bağlamlar ayrı ele alınır.
+
+\begin{definitionbox}{Tehlike kaydı}
+Bir tehlike kaydı; kimlik, tehlikeli sistem durumu, ilgili kayıp, bağlam, olası nedenler, aday önlemler, gereksinim ve kanıt bağlantıları, sorumlu rol, varsayımlar ve açık durum bilgisi içeren izlenebilir kayıttır. Nedenin bilinmemesi, tehlikenin kayda alınmasını engellemez.
+\end{definitionbox}
+Tehlike ile neden aynı değildir. Örneğin eski bir sensör paketi neden, geçersiz konumla hareket tehlike, erişim bölgesinde çarpışma olay ve yaralanma kayıp olabilir. Bu zincirde birden fazla neden aynı tehlikeyi, aynı tehlike farklı kayıpları üretebilir. Bir güvenlik önlemi nedenin oluşmasını azaltabilir veya tehlikeli durumun kayba dönüşmesini engelleyebilir. İki işlev birbirine karıştırılmamalıdır.
+\input{figures/tikz/fig-ch13-chain}
+
+\section{Referans taşıma ekseninin PHA kaydı}
+Bölüm 2'nin hayalî yatay ekseni devam ettirilir. \(v\leq1.2\,\mathrm{m/s}\), frenleme büyüklüğü \(a\geq2\,\mathrm{m/s^2}\), gecikme \(\tau\leq0.08\,\mathrm s\), sabit ayrım \(D=0.70\,\mathrm m\), model payı \(m=0.10\,\mathrm m\) öğretim varsayımlarıdır. İnsan yaklaşımı, gerçek koruyucu düzen ve değişken frenleme henüz modellenmemiştir.
+
+\begin{table}[htbp]\centering
+\caption{İlk PHA kaydı: Bölüm 2'nin H1--H4 kimlikleri korunmuştur.}
+\begin{tabularx}{\linewidth}{p{12mm}XX}\toprule
+Kimlik&Tehlike ve kayıp&Örnek aday önlem\\\midrule
+H1&Erişim sırasında hareket; yaralanma&Fiziksel koruma ve erişim sözleşmesi\\
+H2&Hareket sınırı ihlali; yaralanma/hasar&Hız, ayrım ve frenleme sınırları\\
+H3&Bakım veya enerji dönüşünde beklenmedik hareket/enerji&İzolasyon ve ayrı yeniden başlatma\\
+H4&Geçersiz konum veya hız bilgisiyle hareket; yaralanma/hasar&Geçerlilik kontrolü ve tanımlı tepki\\\bottomrule
+\end{tabularx}
+\end{table}
+Önlemler adaydır; hiçbirinin varlığı veya fiziksel başarısı kanıtlanmış değildir. Bölüm 5'teki SR-51--SR-55 bağlantıları korunur; H1 için ayrı üst gereksinim halen açıktır. H3 bakım bağlamındaki fiziksel izolasyonun doğrulanması, SR-54'ün güç dönüşü davranışıyla aynı iddia değildir.
+
+\section{Risk sınıflandırması ve belirsizlik}
+PHA sırasında şiddet ve olasılık için proje tanımlı kategoriler seçilebilir. Bölüm 3'te gösterildiği gibi sıralı kategorileri çarpmak, oran ölçeğinde beklenen kayıp hesabı değildir. Veri yokken kesin olasılık uydurulmamalıdır. Bu örnekte insan yaralanması olasılığı bulunan senaryolar öncelikli araştırma olarak işaretlenir; sayısal risk kabul kategorisi atanmaz. Olasılığın bilinmemesi, düşük risk kanıtı değildir.
+
+İlk risk, mevcut önlemler ve kalan risk ayrı kaydedilir. Planlanan bir önlem uygulanmış kabul edilmez. Uygulanmış önlem de kapsam ve güvenilirliği bilinmeden kesin risk azaltma kredisi alamaz. Birden fazla korumanın bağımsızlığı Bölüm 12'deki ortak nedenlerle sınanır.
+
+\section{HAZOP hazırlığı: düğüm ve tasarım niyeti}
+Düğüm (node), anlamlı tasarım niyetine sahip inceleme parçasıdır. Çok büyük düğümler önemli sapmaları gizleyebilir; aşırı küçük düğümler arayüz ve sistem etkileşimlerini dağıtabilir. Fiziksel boru veya bileşen sınırı zorunlu değildir. Bir kontrol işlevi, veri sözleşmesi veya işletim adımı da uygun düğüm olabilir.
+
+\begin{table}[htbp]\centering
+\caption{Öğretim sistemi için işlevsel HAZOP düğümleri.}
+\begin{tabularx}{\linewidth}{p{12mm}XX}\toprule
+Düğüm&Tasarım niyeti&Parametreler\\\midrule
+N1&İzinli hız ve doğru yönde hareket&Hız, yön\\
+N2&Geçerli ve güncel hareket ölçümü&Ölçüm, veri yaşı\\
+N3&Koruma talebinde zamanında yeterli frenleme&Gecikme, ivme büyüklüğü\\
+N4&Enerji dönüşünde eski iznin silinmesi ve erişim engeli&İzin, erişim\\\bottomrule
+\end{tabularx}
+\end{table}
+\input{figures/tikz/fig-ch13-nodes}
+Her niyet ilgili kip, birim, sınır, varsayım ve arayüzle tanımlanır. Örneğin sıfır hız bir duruş kipinde beklenen, üretimde ise operasyonel sapma olabilir. Sapmanın anlamı bağlamdan bağımsız değildir.
+
+\section{Kılavuz kelimeler ve sapma üretimi}
+Kılavuz kelime parametrenin amaçlanan değer veya davranışından sistematik sapmayı araştırmaya yarar. Aşağıdaki tablo bu kitabın seçilmiş öğretim sözlüğüdür; standardın normatif tablosunun birebir aktarımı değildir.
+\begin{table}[htbp]\centering
+\caption{Örnek HAZOP kılavuz kelimeleri ve işlevsel yorum.}
+\begin{tabularx}{\linewidth}{p{29mm}XX}\toprule
+Kılavuz&Yorum&Örnek\\\midrule
+NO / NONE&İşlev veya veri yok&Ölçüm kaybı\\
+MORE / LESS&Nicelik büyük/küçük&Aşırı hız, yetersiz fren\\
+REVERSE&Ters davranış&Ters hareket yönü\\
+EARLY / LATE&Zamanlama sapması&Erken izin, geç frenleme\\
+AS WELL AS&İstenmeyen ek davranış&Erişim ve hareket izni birlikte\\
+OTHER THAN&Farklı işlev veya içerik&Makul görünen yanlış ölçüm\\
+PART OF&İşlevin eksik bir bölümü&Kısmi tanılama\\\bottomrule
+\end{tabularx}
+\end{table}
+Biçimsel aday üretimi için düğüm \(n\), parametre \(p\), kılavuz \(g\), kip \(c\) ile \(D=\{(n,p,g,c):\operatorname{applicable}(n,p,g,c)\}\) tanımlanabilir. Uygulanabilirlik bir mühendislik kararıdır. Her çapraz çarpım anlamlı sapma değildir. Uygulanamaz olarak elenen kombinasyonların gerekçesi de saklanmalıdır. Bu bölümün laboratuvarı seçilmiş sapmaları kontrol eder; tüm aday uzayının kapsandığını iddia etmez.
+
+\section{Oturum yönetimi ve neden-sonuç değerlendirmesi}
+Hazırlıkta incelenecek konfigürasyon ve dokümanlar sabitlenir. Kolaylaştırıcı yöntem ve kapsamı yönetir; kayıt sorumlusu kararları ve açık konuları tutar; tasarım, kontrol, mekanik, işletim, bakım ve güvenlik uzmanları farklı bilgi sağlar. İşletim deneyimi olmayan bir tasarım ekibi önemli bakım senaryolarını kaçırabilir. Yalnız otomatik üretilen tablo disiplinler arası HAZOP oturumunun yerine geçmez.
+
+Her satırda tasarım niyeti, sapma, olası neden, yerel etki, sistem sonucu, bağlantılı tehlike, mevcut veya aday önlem ve aksiyon ayrı alanlarda tutulur. Nedensel hipotez ile doğrulanmış bulgu ayrılır. Bir sapma birden fazla senaryoya ayrılabilir; örneğin ölçüm kaybı ve yanlış fakat makul ölçüm farklı tanılama özellikleri gerektirir.
+
+\section{Örnek HAZOP çalışma sayfası}
+\begin{longtable}{p{12mm}p{13mm}p{30mm}p{42mm}p{45mm}}
+\caption{Seçilmiş sapmalar ve açık aksiyonlar; ayrıntılar JSON kaydındadır.}\\
+\toprule ID&Düğüm&Sapma&Neden / sonuç&Aksiyon\\\midrule\endfirsthead
+\toprule ID&Düğüm&Sapma&Neden / sonuç&Aksiyon\\\midrule\endhead
+D01&N1&Aşırı hız&Yanlış ölçek; ayrım ihlali& A01: hız ve duruş testi\\
+D02&N1&Ters yön&İşaret/konfigürasyon; yanlış sınır&A02: yön gereksinimi\\
+D03&N2&Ölçüm yok&Veri kaybı; geçersiz hareket&A03: kayıp algılama\\
+D04&N2&Eski veri&Kuyruk/donma; yanlış durum&A04: yaş sözleşmesi\\
+D05&N3&Geç fren&Zamanlama; ayrım ihlali&A05: uçtan uca ölçüm\\
+D06&N3&Az frenleme&Yük/sürtünme; ayrım ihlali&A06: fren zarfı\\
+D07&N4&Erken izin&Eski durum; beklenmedik hareket&A07: yeniden başlatma testi\\
+D08&N4&Erişim ve hareket&Kip tutarsızlığı; insan maruziyeti&A08: erişim gereksinimi\\
+D09&N3&Birleşik sapma&Hız ve zamanlama; ayrım ihlali&A09: birleşik deney\\
+D10&N2&Yanlış ölçüm&Kalibrasyon; tanılama kaçırması&A10: makul yanlış veri testi\\
+\bottomrule
+\end{longtable}
+D02 ve D08 için mevcut SR-51--SR-55 kümesinde yeterli tahsis yoktur. Yeni gereksinim türetilmesi gerekir. D03, D04 ve D10 aynı üst gereksinim SR-55 ile ilişkilidir fakat tek testin üçünü kapsadığı kabul edilemez.
+
+\section{Sapmanın fiziksel modele aktarılması}
+Bölüm 1'deki sabit hız gecikmesi ve sabit frenleme modeli
+\[
+d(v,\tau,a)=v\tau+\frac{v^2}{2a}+m,\qquad b=D-d
+\]
+ile yorumlanır. \(b\geq0\) yalnız bu modelin ayrım sınırının karşılandığını, \(b<0\) model sınırının aşıldığını gösterir. Gerçek insan güvenliği iddiası değildir.
+
+\begin{table}[htbp]\centering
+\caption{Tekil ve birleşik sapmalar için model sonuçları (m).}
+\begin{tabular}{lrrrrr}\toprule
+Durum&\(v\)&\(\tau\)&\(a\)&\(d\)&\(b\)\\\midrule
+Nominal&1.2&.08&2&.556&.144\\
+Aşırı hız&1.5&.08&2&.7825&-.0825\\
+Geç fren&1.2&.22&2&.724&-.024\\
+Az fren&1.2&.08&1.2&.796&-.096\\
+Birleşik&1.3&.12&1.6&.784125&-.084125\\
+Hafif hız&1.3&.08&2&.6265&.0735\\
+Hafif gecikme&1.2&.14&2&.628&.072\\
+İkisi birlikte&1.3&.14&2&.7045&-.0045\\\bottomrule
+\end{tabular}
+\end{table}
+\input{figures/tikz/fig-ch13-margin}
+
+\begin{derivationbox}{Birleşik sapmada çapraz terim}
+Frenleme sabitken \(v\to v+\Delta v,\tau\to\tau+\Delta\tau\) değişimleri için
+\[
+\Delta d=(\tau+v/a)\Delta v+v\Delta\tau+
+\Delta v\Delta\tau+\frac{(\Delta v)^2}{2a}.
+\]
+Tekil değişimlerin mesafe etkilerini toplamak, \(\Delta v\Delta\tau\) çapraz terimini kaçırır. Örnek nominalden \(\Delta v=.1,\Delta\tau=.06\) için çapraz katkı .006 m'dir. Tekil sonuçlar sınır içinde iken birleşik sonuç .7045 m ile sınırı aşar. Bu durum iki ayrı HAZOP satırının kapatılmasının birleşik senaryo kanıtı olmadığını gösterir.
+\end{derivationbox}
+
+\section{Aksiyonların yönetimi ve yeniden inceleme}
+Aksiyonun bir kimliği, sorumlu rolü, beklenen teslimatı, gereksinim bağlantısı, kabul yöntemi, konfigürasyonu ve durumu olmalıdır. Bu eğitim dosyasında on aksiyonun tamamı açıktır. Sorumlu roller kişi ataması değildir. Kapanış için önerilen değişiklik, etkilediği tehlikeler, yeni oluşturabileceği tehlikeler, doğrulama ve yetkili inceleme gerekir.
+
+\input{figures/tikz/fig-ch13-flow}
+Bir kontrol yazılımı değiştiğinde yalnızca değişen düğüm değil, komşu düğümlerin varsayımları ve zaman bütçeleri de yeniden ele alınmalıdır. HAZOP oturumunun tamamlanması ile riskin kabul edilmesi farklı kararlardır. HAZOP özellikle niyetten sapmaya odaklanır; doğru çalışan bileşenlerin güvensiz etkileşimleri için Bölüm 17'de STPA ile tamamlayıcı analiz yapılacaktır.
+
+\section{Sayısal laboratuvar ve kapsama sınırı}
+Makinece okunabilir JSON örneğinde dört tehlike, dört düğüm, on sapma, on açık aksiyon ve sekiz fiziksel senaryo bulunur. Python betiği kimliklerin tekilliğini, düğüm-parametre uyumunu, kılavuz sözlüğünü, tehlike ve aksiyon bağlantılarını, gereksinim referanslarını ve kanıtsız kapanışı denetler. Sonra fiziksel mesafe sonuçlarını üretir. Bir kayıt sisteminin yapısal olarak tutarlı bulunması, tehlike listesinin eksiksiz veya önlemlerin etkili olduğunu kanıtlamaz. Bu ayrım Bölüm 5'in izlenebilirlik yaklaşımını korur.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Bir motorlu eksende enerji kaynağı, tehlike, neden ve kayıp için dört ayrı örnek yazın.
+\item H1--H4 için bakım, başlatma ve üretim kiplerinde farklı neden zincirleri çıkarın.
+\item Bir düğümün tasarım niyetini birim, sınır ve zaman kısıtıyla ifade edin.
+\item MORE, LESS, NO ve REVERSE kılavuzları için anlamlı ve uygulanamaz kombinasyonlar belirleyin.
+\item D03 ve D10 için neden aynı doğrulama deneyinin yeterli olmayabileceğini açıklayın.
+\item Aşırı hız senaryosunda \(v=1.5\) için teorik gecikme üst sınırını hesaplayın.
+\item Birleşik hafif sapma örneğinde çapraz terimi yeniden türetin.
+\item H1 için insan yaklaşımı ve fiziksel erişimi kapsayan açık gereksinim taslağı yazın.
+\item İki koruma aynı sensörü kullanıyorsa ortak neden iddiasını nasıl inceleyeceğinizi açıklayın.
+\item JSON kaydına yanlış tehlike kimliği ekleyip denetimin reddettiğini gösterin.
+\item Kanıtsız kapanış ile kayıt bütünlüğünün neden farklı olduğunu açıklayın.
+\item HAZOP, PHA ve gelecek bölümdeki bileşen odaklı FMEA'nın aynı tehlikeyi hangi yönlerden inceleyeceğini tartışın.
+\end{enumerate}
+\chapterbibliography

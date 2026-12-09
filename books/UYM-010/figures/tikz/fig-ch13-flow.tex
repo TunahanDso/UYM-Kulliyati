@@ -1,0 +1,13 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=35mm,minimum height=12mm}]
+\node[b,fill=UYMLightBlue] (h){PHA kaydı};
+\node[b,right=of h] (d){HAZOP sapması};
+\node[b,right=of d] (a){Açık aksiyon};
+\node[b,below=of a] (r){Gereksinim};
+\node[b,left=of r] (v){Doğrulama};
+\node[b,left=of v,fill=green!8] (c){Yetkili inceleme};
+\draw[-{Latex}] (h)--(d);\draw[-{Latex}] (d)--(a);\draw[-{Latex}] (a)--(r);\draw[-{Latex}] (r)--(v);\draw[-{Latex}] (v)--(c);
+\draw[-{Latex},dashed] (c)--(h);
+\end{tikzpicture}
+\caption{Aksiyonların kanıta bağlanması ve yeniden analiz döngüsü.}
+\end{figure}
