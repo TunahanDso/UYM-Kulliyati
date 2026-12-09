@@ -1,0 +1,32 @@
+\section{Mekanik kabul ve metroloji}
+300 mm strok, 35 kg hareketli kütle, 0.6 m/s hız, 5 m/s kare ivme, 120 ms yerleşme ve artı/eksi 5 mikrometre tekrarlanabilirlik ortak vaka hedefleridir. Bunların bir kısmı kabul ölçütü olarak henüz eksik tanımlıdır. Örneğin yerleşme bandı, referansın bitiş olayı, bekleme süresi, yük ve sıcaklık koşulu belirlenmeden tek 120 ms sayısı yeterli değildir. ISO 230-2:2014 ve 2016 değişikliği numerik kontrollü takım tezgahı eksenlerinin konum doğruluğu ve tekrarlanabilirliği için yöntemler tanımlar \cite{iso23029,iso230amd29}. Buradaki servo öğretim deneyi standardın normatif uygulaması veya uygunluk beyanı değildir.
+
+\subsection{Hareket süresi ve yerleşme zamanı}
+İdeal simetrik trapezoid hız profili için hızlanma süresi \(v/a=0.12\) s, bir hızlanma mesafesi \(v^2/(2a)=0.036\) m'dir. 300 mm hareket için toplam hızlanma/fren mesafesi 72 mm, sabit hızlı bölüm 228 mm ve 0.38 s sürer. İdeal toplam hareket süresi 0.62 s'dir. Jerk, sürücü sınırları ve yük etkileri dahil değildir. 120 ms hedefini tüm 300 mm hareket süresi olarak yorumlamak bu sınırlarla çelişir. Öğretim kabul planında yerleşme zamanı, planlanan hareketin sonundan itibaren ayrı ölçülür; nihai tolerans bandı ve gözlem penceresi tasarım sahibi tarafından onaylanmalıdır.
+
+35 kg ve 5 m/s kare ideal doğrusal ivme için net kuvvet 175 N'dur. 0.6 m/s hızdaki doğrusal kinetik enerji 6.3 J'dür. Bunlar vida, sürtünme, dönen kütle, düşey yük veya güç katı verimi dahil olmayan mekanik alt modeldir. Bölüm 22'deki 48.72 mm varsayımsal duruş mesafesi yalnız belirtilen fren ve tepki gecikmesi altında geçerlidir. Strok uçlarında hız sınırı, fiziksel duruş ve mekanik koruma gerçek yükle doğrulanır.
+
+\subsection{Çözünürlük, doğruluk ve tekrarlanabilirlik}
+5 mm vida adımı ve 4096 sayım/devir örneğinde ideal çözünürlük \(5000/4096\simeq1.2207\) mikrometredir. Bu değer mutlak konum doğruluğu değildir. Vida hatası, backlash, compliance, sıcaklık ve sensör referansı ayrıca etkiler. 300 mm çelik referans için örnek doğrusal genleşme katsayısı \(11.5\cdot10^{-6}/K\) seçilirse 1 K değişim 3.45 mikrometre boy farkı oluşturur. Katsayı ve sıcaklık dağılımı gerçek malzeme ve düzenekten alınmalıdır.
+
+Her hedef noktada iki yaklaşım yönü, belirli tekrar sayısı ve tanımlı yük/sıcaklık altında bağımsız konum referansı kullanılır. Ölçüm sistemi tekrarlanabilirliği ve yeniden üretilebilirliği NIST/SEMATECH ölçüm süreci yaklaşımında olduğu gibi ayrı incelenir \cite{nistgauge29}. Aynı düzenekte tekrarlar ile operatör, gün ve fixture değişimi farklı varyasyon kaynaklarıdır.
+
+Öğretim amaçlı 150 mm hedefte ileri yön hata dizisi \((1,2,0,1,1)\), geri yön \((-3,-2,-4,-3,-3)\) mikrometre olsun. İleri ortalama 1, geri ortalama -3, her yön için örnek standart sapma \(\sqrt{2/4}=0.7071\) mikrometredir. Yön ortalamaları farkı 4 mikrometre; her yön içi maksimum ortalamadan sapma 1 mikrometredir. Tüm örneklerin hedefe en büyük mutlak sapması 4 mikrometredir. Bu ölçütler eşdeğer değildir. Tüm ölçümler 20 mikrometre ofsetli fakat aynı değerde olsaydı tekrarlanabilirlik çok iyi, mutlak konum doğruluğu kötü olurdu.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\textwidth,height=5.7cm,xlabel={Tekrar numarası},ylabel={Hedefe göre hata (mikrometre)},grid=major,legend style={font=\scriptsize},xtick={1,2,3,4,5}]
+\addplot[UYMBlue,mark=*] coordinates{(1,1)(2,2)(3,0)(4,1)(5,1)};
+\addlegendentry{İleri}
+\addplot[UYMAmber,mark=square*] coordinates{(1,-3)(2,-2)(3,-4)(4,-3)(5,-3)};
+\addlegendentry{Geri}
+\addplot[dashed] coordinates{(1,0)(5,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Sentetik iki yönlü konum ölçümü; yön içi saçılım ve yönler arası ofset ayrıdır.}\label{fig:ch29-repeat}
+\end{figure}
+
+\subsection{Belirsizlik ve guard band}
+Öğretim laboratuvarında ek bir örnek konum doğruluğu kapısı olarak \(|x_{\rm real}-x_{\rm target}|\le5000\) nm seçiyoruz. Bu, ortak vakanın tekrarlanabilirlik hedefini sessizce değiştirmez; iki ayrı gereksinim olarak görülmelidir. Ölçülen işaretli hata \(m\), deterministik mutlak hata sınırı \(u\ge0\) olsun. Gerçek hatanın \([m-u,m+u]\) içinde olduğu varsayılır. Üst mutlak değer \(|m|+u\), alt mutlak değer \(\max(0,|m|-u)\)'dur. Üst sınır 5000 nm ve alt sınır 5000 nm'yi aşmıyorsa sırasıyla PASS ve kararsızlık ayrılır; alt sınır 5000 nm'den büyükse FAIL. Tam eşitlik kabul sınırına dahildir. Belirsizlik bilinmiyorsa INVALID. Örnek 4000 nm ve 1000 nm hata payı PASS; 4500 ve 1000 nm INCONCLUSIVE; 6500 ve 1000 nm FAIL'dir. Gerçek ölçümün deterministik sınırı, genişletilmiş istatistiksel belirsizlik ile karıştırılmaz.
+
+Tek tek ölçümlerin kabulü bütün eksenin tekrar, yön, konum ve sıcaklık kabulü değildir. Örnek bir test matrisi 25, 150 ve 275 mm noktalarında iki yön, 10 tekrar, iki yük ve iki sıcaklık koşulu ile 240 kayıt üretir. Bunlar önerilen başlangıç örnek sayılarıdır; gerçek standart, risk ve istatistiksel yeterlilik ayrıca değerlendirilir. Ham kayıtlar, referans kalibrasyonu, yaklaşım yönü, yük, sıcaklık, yerleşme tanımı ve zaman damgası korunur.

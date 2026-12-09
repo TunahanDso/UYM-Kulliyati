@@ -312,3 +312,19 @@ figures:
     chapter: 28
     source: chapters/ch28/03-laboratuvar.tex
     status: draft
+  - id: fig:ch29-stages
+    chapter: 29
+    source: chapters/ch29/01-bringup.tex
+    status: draft
+  - id: fig:ch29-repeat
+    chapter: 29
+    source: chapters/ch29/02-metrology.tex
+    status: draft
+  - id: fig:ch29-production
+    chapter: 29
+    source: chapters/ch29/03-production.tex
+    status: draft
+  - id: fig:ch29-guard
+    chapter: 29
+    source: chapters/ch29/04-lab.tex
+    status: draft

@@ -62,3 +62,5 @@ Ch26: EMB-001/005/007/008 için [ADR-008](adr-008-config-lifecycle.md), 1200 sem
 Ch27: EMB-004/006 için [ölçüm planı](measurement-plan.md), 2772 iz/dil ve belirsizlikli dört zaman kapısı [host deneyleri](../validation/ch27.md). Hedef zaman kalibrasyonu, mutlak faz, gerçek WCET ve fiziksel ölçüm açık.
 
 Ch28: [gereksinim-doğrulama matrisi](verification-matrix.md), 576 tek adım/dil, 486 host kapalı çevrim satırı/dil ve bağımsız Python oracle [deneyi](../validation/ch28.md). Hedef PIL, HIL ve fiziksel kabul açık.
+
+Ch29: [kademeli entegrasyon ve kabul planı](acceptance-plan.md), 1269 belirsizlikli karar/dil, 1568 aşama kanıtı/dil ve metroloji [host deneyleri](../validation/ch29.md). Tüm fiziksel kabul açık.

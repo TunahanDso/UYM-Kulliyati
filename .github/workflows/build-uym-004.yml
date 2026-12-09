@@ -133,6 +133,12 @@ jobs:
           python3 books/UYM-004/simulations/python/ch28_loop.py
           diff -u books/UYM-004/data/ch28_closed_loop.csv /tmp/uym004-ch28-c.csv
           diff -u books/UYM-004/data/ch28_closed_loop.csv /tmp/uym004-ch28-rust.csv
+      - name: Verify integration evidence gates in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch29_accept.c -o /tmp/uym004-ch29-c
+          /tmp/uym004-ch29-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch29_accept.rs -o /tmp/uym004-ch29-rust
+          /tmp/uym004-ch29-rust
       - name: Generate budget data
         run: |
           python3 books/UYM-004/simulations/python/ch02_budget.py
@@ -155,7 +161,8 @@ jobs:
           python3 books/UYM-004/simulations/python/ch25_auth.py
           python3 books/UYM-004/simulations/python/ch26_config.py
           python3 books/UYM-004/simulations/python/ch27_measure.py
-          git diff --exit-code -- books/UYM-004/data/ch28_closed_loop.csv books/UYM-004/data/ch27_trace.csv books/UYM-004/data/ch26_endurance.csv books/UYM-004/data/ch25_bandwidth.csv books/UYM-004/data/ch24_powercut.csv books/UYM-004/data/ch23_holdup.csv books/UYM-004/data/ch22_stopping.csv books/UYM-004/data/ch21_watchdog.csv books/UYM-004/data/ch20_bandwidth.csv books/UYM-004/data/ch20_golden.hex books/UYM-004/data/ch19_filter.csv books/UYM-004/data/ch19_estimator.csv books/UYM-004/data/ch18_antiwindup.csv books/UYM-004/data/ch17_calibration.csv books/UYM-004/data/ch14_block_sweep.csv books/UYM-004/data/ch15_inversion.csv books/UYM-004/data/ch16_budget.csv books/UYM-004/data/ch16_control.csv
+          python3 books/UYM-004/simulations/python/ch29_accept.py
+          git diff --exit-code -- books/UYM-004/data/ch29_acceptance.csv books/UYM-004/data/ch28_closed_loop.csv books/UYM-004/data/ch27_trace.csv books/UYM-004/data/ch26_endurance.csv books/UYM-004/data/ch25_bandwidth.csv books/UYM-004/data/ch24_powercut.csv books/UYM-004/data/ch23_holdup.csv books/UYM-004/data/ch22_stopping.csv books/UYM-004/data/ch21_watchdog.csv books/UYM-004/data/ch20_bandwidth.csv books/UYM-004/data/ch20_golden.hex books/UYM-004/data/ch19_filter.csv books/UYM-004/data/ch19_estimator.csv books/UYM-004/data/ch18_antiwindup.csv books/UYM-004/data/ch17_calibration.csv books/UYM-004/data/ch14_block_sweep.csv books/UYM-004/data/ch15_inversion.csv books/UYM-004/data/ch16_budget.csv books/UYM-004/data/ch16_control.csv
       - name: Cross compile Cortex-M4 and verify ELF
         run: |
           if ! command -v clang || ! command -v ld.lld; then
