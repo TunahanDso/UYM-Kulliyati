@@ -62,10 +62,14 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 |---|---|---|
 | 30 | Hassas endüstriyel servo ekseni: şartnameden kabul testine | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 31 | Mobil robot ve deniz tahrik sistemi: enerji, sürücü ve görev profili | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 32 | Bütünleşik tasarım dosyası ve mühendislik karar denetimi | Planlandı |
+| 32 | Bütünleşik tasarım dosyası ve mühendislik karar denetimi | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 
 ## Kabul ilkeleri
 
 Her bölüm: fiziksel sezgi, varsayımlar, türetim, sembol/birim denetimi, kaynaklı kavramlar, teknik şekiller, sayısal örnek, yanlış model, saha bağlantısı, yeniden üretilebilir doğrulama, özet ve alıştırma. Gerçek ölçüm olmayan veriler simülasyon olarak etiketlenir. Mains/ yüksek gerilim uygulamaları eğitim amaçlı tasarım analiziyle sınırlandırılır; gerçek donanım kabulü uzman gözetimi gerektirir.
 
 UYM-002 mekanik dinamiklerini, UYM-003 kontrol teorisini, UYM-004 zamanlama ve gömülü mimariyi burada güç ve hareket sistemlerine bağla; sonraki UYM-032/034 ciltlerindeki depolama ve ileri servo ayrıntılarıyla sınırı koru.
+
+## Yazım kapanışı
+
+32/32 bölüm taslağı ana derleme girişine dahil. Yayın kabulü ayrı: tüm betiklerin kaynak sürümleriyle yeniden çalıştırılması, sonuç ve kaynakça denetimi, PDF derlemesi, sayfa/şekil incelemesi, editoryal kontrol ve onay bekliyor.
