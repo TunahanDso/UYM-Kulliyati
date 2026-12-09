@@ -1,5 +1,5 @@
 import {createRemoteJWKSet,jwtVerify} from "npm:jose@5.10.0";
-const REPO="TunahanDso/UYM-Kulliyati",PIN="5ae47b232821965507a776fd6cb39e1c44288132",ISSUER="https://token.actions.githubusercontent.com",AUD="urn:uym-scholar:preview-ci:v2";
+const REPO="TunahanDso/UYM-Kulliyati",PIN="bc841ad4389bed828da005d883c4299fca3fc9a6",ISSUER="https://token.actions.githubusercontent.com",AUD="urn:uym-scholar:preview-ci:v2";
 const remote=createRemoteJWKSet(new URL(ISSUER+"/.well-known/jwks"),{timeoutDuration:5000,cooldownDuration:30000});
 const reply=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});
 const BOOK=/^UYM-(?!000)[0-9]{3}$/,SHA=/^[a-f0-9]{40}$/,HASH=/^[a-f0-9]{64}$/,RUN=/^[1-9][0-9]{0,19}$/;
@@ -37,13 +37,14 @@ Deno.serve(async req=>{
  if(d.action==="activate"){
   if(id.job!=="scholar-universal-build-batch.yml")return reply(403,{error:"wrong_job"});
   let p;try{
-   exact(d,["action","preview"]);p=object(d.preview);exact(p,["p_book","p_title","p_source","p_version","p_sha","p_bytes","p_pages","p_chapters"]);
+   exact(d,["action","preview"]);p=object(d.preview);exact(p,["p_book","p_title","p_source","p_version","p_sha","p_bytes","p_pages","p_chapters","p_expected_source","p_expected_version"]);
    if(typeof p.p_book!=="string"||!BOOK.test(p.p_book)||typeof p.p_title!=="string"||!p.p_title.trim()||p.p_title.length>270||typeof p.p_source!=="string"||!SHA.test(p.p_source)||p.p_version!=="0.1."+id.run||typeof p.p_sha!=="string"||!HASH.test(p.p_sha)||!integer(p.p_bytes,1,33554432)||!integer(p.p_pages,1,100000)||!Array.isArray(p.p_chapters)||p.p_chapters.length<1||p.p_chapters.length>100)throw Error("identity");
+   if(typeof p.p_expected_source!=="string"||!SHA.test(p.p_expected_source)||p.p_expected_version!==null&&(typeof p.p_expected_version!=="string"||!/^0[.][0-9]+[.][0-9]+$/.test(p.p_expected_version)))throw Error("expected state");
    let included=0,closed=false;
    for(const [i,item] of p.p_chapters.entries()){const ch=object(item);exact(ch,["number","title","status","included"]);if(ch.number!==i+1||typeof ch.title!=="string"||!ch.title.trim()||ch.title.length>300||!["draft","planned"].includes(String(ch.status))||typeof ch.included!=="boolean"||ch.included&&(closed||ch.status!=="draft"))throw Error("chapter");if(ch.included)included++;else closed=true}
    if(included*5<p.p_chapters.length||Number(p.p_pages)<included)throw Error("threshold");
   }catch{return reply(400,{error:"invalid_preview"})}
-  try{const result=await api("rpc/scholar_ci_preview_current",p);if(!["active_preview","unchanged","final_preserved","source_advanced"].includes(result.state))throw Error("receipt");return reply(200,result)}catch{return reply(409,{error:"activation_rejected"})}
+  try{const result=await api("rpc/scholar_ci_preview_snapshot",p);if(!["active_preview","unchanged","final_preserved","source_advanced","active_changed"].includes(result.state))throw Error("receipt");return reply(200,result)}catch{return reply(409,{error:"activation_rejected"})}
  }
  return reply(400,{error:"unknown_action"});
 });
