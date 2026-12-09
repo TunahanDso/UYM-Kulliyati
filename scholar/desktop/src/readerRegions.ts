@@ -1,5 +1,6 @@
 import type {PDFPageProxy} from "pdfjs-dist";
-export type BoxRegion={x:number;y:number;w:number;h:number;kind?:"box"|"formula"|"graph"|"figure";label?:string;description?:string};
+import type {LivingElement,LivingAsset} from "./livingPackage";
+export type BoxRegion={x:number;y:number;w:number;h:number;kind?:"box"|"formula"|"graph"|"figure";label?:string;description?:string;element?:LivingElement;asset?:LivingAsset;bookId?:string;release?:string};
 export type PixelPage={width:number;height:number;data:Uint8ClampedArray};
 /** Conservative detection of full-width coloured editorial header + tinted body. Normalized coordinates. */
 export function detectEditorialBoxes({width:w,height:h,data}:PixelPage):BoxRegion[]{
