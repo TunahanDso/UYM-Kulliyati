@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex]
+\draw[fill=UYMLightBlue,draw=UYMBlue,rounded corners](-1.7,-1.1)rectangle(1.7,1.1);
+\foreach \x/\y/\dx/\dy/\i/\j in {1.7/1.1/.7/-.7/1/5,1.7/-1.1/.7/.7/2/6,-1.7/1.1/.7/.7/3/7,-1.7/-1.1/.7/-.7/4/8}{
+\draw[->,thick,UYMBlue](\x,\y)--++(\dx,\dy)node[right]{$f_\i$};
+\draw[UYMGreen,thick,fill=white](\x,\y)circle(.15);\fill[UYMGreen](\x,\y)circle(.045);
+\node[font=\small]at({\x*.77},{\y*1.35}){$f_\j$};}
+\draw[->,thick](0,0)--(.95,0)node[above]{$x_B$};
+\draw[->,thick](0,0)--(0,.8)node[right]{$y_B$};
+\node[font=\small]at(0,-2.1){Mavi: yatay; yeşil nokta: $+z_B$};
+\end{tikzpicture}
