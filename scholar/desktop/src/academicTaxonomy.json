@@ -1,0 +1,1061 @@
+{
+  "schema_version": 1,
+  "source": {
+    "url": "https://yildiz.edu.tr/egitim/akademik-birimler/fakulteler",
+    "checked": "2026-12-09",
+    "note": "Resmî akademik birimler sayfasındaki bölüm/program etiketleri. Rektörlüğe bağlı bölümler ayrı grup; kategori eşleştirmeleri UYM editoryal önerisidir."
+  },
+  "faculties": [
+    {
+      "id": "computing",
+      "title": "Bilgisayar ve Bilişim Bilimleri Fakültesi",
+      "departments": [
+        {
+          "id": "computer",
+          "title": "Bilgisayar Mühendisliği",
+          "categories": [
+            "software",
+            "embedded",
+            "ai",
+            "networks",
+            "security",
+            "math"
+          ]
+        },
+        {
+          "id": "ai-data",
+          "title": "Yapay Zekâ ve Veri Mühendisliği",
+          "categories": [
+            "ai",
+            "math",
+            "perception",
+            "software"
+          ]
+        },
+        {
+          "id": "math-eng",
+          "title": "Matematik Mühendisliği",
+          "categories": [
+            "math",
+            "control",
+            "simulation",
+            "ai"
+          ]
+        },
+        {
+          "id": "cyber",
+          "title": "Siber Güvenlik Mühendisliği",
+          "categories": [
+            "security",
+            "networks",
+            "software",
+            "embedded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Eğitim Fakültesi",
+      "departments": [
+        {
+          "id": "education-technology",
+          "title": "Bilgisayar ve Öğretim Tek. Öğretmenliği",
+          "categories": [
+            "education",
+            "software"
+          ]
+        },
+        {
+          "id": "education-sciences",
+          "title": "Eğitim Bilimleri",
+          "categories": [
+            "education",
+            "social"
+          ]
+        },
+        {
+          "id": "science-teaching",
+          "title": "Fen Bilgisi Öğretmenliği",
+          "categories": [
+            "education",
+            "physics",
+            "chemistry",
+            "biology"
+          ]
+        },
+        {
+          "id": "math-teaching",
+          "title": "İlköğretim Matematik Öğretmenliği",
+          "categories": [
+            "education",
+            "math"
+          ]
+        },
+        {
+          "id": "preschool",
+          "title": "Okul Öncesi Öğretmenliği",
+          "categories": [
+            "education"
+          ]
+        },
+        {
+          "id": "primary",
+          "title": "Sınıf Öğretmenliği",
+          "categories": [
+            "education"
+          ]
+        },
+        {
+          "id": "social-teaching",
+          "title": "Sosyal Bilgiler Öğretmenliği",
+          "categories": [
+            "education",
+            "social"
+          ]
+        },
+        {
+          "id": "turkish-teaching",
+          "title": "Türkçe Öğretmenliği",
+          "categories": [
+            "education",
+            "languages"
+          ]
+        },
+        {
+          "id": "english-teaching",
+          "title": "İngilizce Öğretmenliği",
+          "categories": [
+            "education",
+            "languages"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electrical",
+      "title": "Elektrik-Elektronik Fakültesi",
+      "departments": [
+        {
+          "id": "biomedical",
+          "title": "Biyomedikal Mühendisliği",
+          "categories": [
+            "biomed",
+            "electronics",
+            "perception",
+            "control"
+          ]
+        },
+        {
+          "id": "electrical-eng",
+          "title": "Elektrik Mühendisliği",
+          "categories": [
+            "power",
+            "electronics",
+            "energy",
+            "control"
+          ]
+        },
+        {
+          "id": "electronics-comms",
+          "title": "Elektronik ve Haberleşme Mühendisliği",
+          "categories": [
+            "electronics",
+            "embedded",
+            "networks",
+            "perception"
+          ]
+        },
+        {
+          "id": "control-eng",
+          "title": "Kontrol ve Otomasyon Mühendisliği",
+          "categories": [
+            "control",
+            "robotics",
+            "automation",
+            "simulation",
+            "networks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "science",
+      "title": "Fen-Edebiyat Fakültesi",
+      "departments": [
+        {
+          "id": "western-languages",
+          "title": "Batı Dilleri ve Edebiyatları",
+          "categories": [
+            "languages"
+          ]
+        },
+        {
+          "id": "molecular-biology",
+          "title": "Moleküler Biyoloji ve Genetik",
+          "categories": [
+            "biology"
+          ]
+        },
+        {
+          "id": "physics",
+          "title": "Fizik",
+          "categories": [
+            "physics",
+            "math",
+            "simulation"
+          ]
+        },
+        {
+          "id": "statistics",
+          "title": "İstatistik",
+          "categories": [
+            "math",
+            "ai",
+            "research"
+          ]
+        },
+        {
+          "id": "chemistry",
+          "title": "Kimya",
+          "categories": [
+            "chemistry",
+            "materials"
+          ]
+        },
+        {
+          "id": "mathematics",
+          "title": "Matematik",
+          "categories": [
+            "math"
+          ]
+        },
+        {
+          "id": "turkish-literature",
+          "title": "Türk Dili ve Edebiyatı",
+          "categories": [
+            "languages"
+          ]
+        },
+        {
+          "id": "human-society",
+          "title": "İnsan ve Toplum Bilimleri",
+          "categories": [
+            "social",
+            "research"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maritime",
+      "title": "Gemi İnşaatı ve Denizcilik Fakültesi",
+      "departments": [
+        {
+          "id": "naval-architecture",
+          "title": "Gemi İnşaatı ve Gemi Makineleri Mühendisliği",
+          "categories": [
+            "marine",
+            "mechanics",
+            "thermal",
+            "materials"
+          ]
+        },
+        {
+          "id": "marine-operation",
+          "title": "Gemi Makineleri İşletme Mühendisliği",
+          "categories": [
+            "marine",
+            "thermal",
+            "energy",
+            "safety"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "title": "İktisadi ve İdari Bilimler Fakültesi",
+      "departments": [
+        {
+          "id": "economics",
+          "title": "İktisat",
+          "categories": [
+            "economics",
+            "math"
+          ]
+        },
+        {
+          "id": "business",
+          "title": "İşletme",
+          "categories": [
+            "management",
+            "economics"
+          ]
+        },
+        {
+          "id": "politics",
+          "title": "Siyaset Bilimi ve Uluslararası İlişkiler",
+          "categories": [
+            "social",
+            "politics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "civil",
+      "title": "İnşaat Fakültesi",
+      "departments": [
+        {
+          "id": "civil-eng",
+          "title": "İnşaat Mühendisliği",
+          "categories": [
+            "civil",
+            "mechanics",
+            "materials",
+            "simulation"
+          ]
+        },
+        {
+          "id": "geomatics",
+          "title": "Harita Mühendisliği",
+          "categories": [
+            "geomatics",
+            "perception",
+            "math"
+          ]
+        },
+        {
+          "id": "environment",
+          "title": "Çevre Mühendisliği",
+          "categories": [
+            "environment",
+            "chemistry",
+            "energy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chem-met",
+      "title": "Kimya-Metalürji Fakültesi",
+      "departments": [
+        {
+          "id": "chemical-eng",
+          "title": "Kimya Mühendisliği",
+          "categories": [
+            "chemistry",
+            "thermal",
+            "automation"
+          ]
+        },
+        {
+          "id": "materials-eng",
+          "title": "Metalürji ve Malzeme Mühendisliği",
+          "categories": [
+            "materials",
+            "manufacturing",
+            "chemistry"
+          ]
+        },
+        {
+          "id": "bioengineering",
+          "title": "Biyomühendislik",
+          "categories": [
+            "biology",
+            "biomed",
+            "chemistry"
+          ]
+        },
+        {
+          "id": "food",
+          "title": "Gıda Mühendisliği",
+          "categories": [
+            "food",
+            "chemistry",
+            "biology",
+            "thermal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mechanical",
+      "title": "Makine Fakültesi",
+      "departments": [
+        {
+          "id": "mechanical-eng",
+          "title": "Makine Mühendisliği",
+          "categories": [
+            "mechanics",
+            "thermal",
+            "manufacturing",
+            "materials",
+            "control",
+            "robotics"
+          ]
+        },
+        {
+          "id": "industrial-eng",
+          "title": "Endüstri Mühendisliği",
+          "categories": [
+            "management",
+            "manufacturing",
+            "math",
+            "automation",
+            "safety"
+          ]
+        },
+        {
+          "id": "mechatronics",
+          "title": "Mekatronik Mühendisliği",
+          "categories": [
+            "systems",
+            "mechanics",
+            "electronics",
+            "embedded",
+            "control",
+            "robotics",
+            "automation",
+            "power",
+            "perception",
+            "ai",
+            "networks",
+            "safety",
+            "simulation",
+            "materials",
+            "thermal",
+            "math",
+            "manufacturing",
+            "energy",
+            "marine",
+            "mobility"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Mimarlık Fakültesi",
+      "departments": [
+        {
+          "id": "architecture",
+          "title": "Mimarlık",
+          "categories": [
+            "architecture",
+            "materials",
+            "civil"
+          ]
+        },
+        {
+          "id": "urban-planning",
+          "title": "Şehir ve Bölge Planlama",
+          "categories": [
+            "architecture",
+            "geomatics",
+            "environment",
+            "social"
+          ]
+        },
+        {
+          "id": "conservation",
+          "title": "Kültür Varlıklarını Koruma ve Onarım",
+          "categories": [
+            "architecture",
+            "materials",
+            "art"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "art",
+      "title": "Sanat ve Tasarım Fakültesi",
+      "departments": [
+        {
+          "id": "art",
+          "title": "Sanat",
+          "categories": [
+            "art",
+            "design"
+          ]
+        },
+        {
+          "id": "communication-design",
+          "title": "İletişim Tasarımı",
+          "categories": [
+            "design",
+            "art",
+            "software"
+          ]
+        },
+        {
+          "id": "music",
+          "title": "Müzik ve Sahne Sanatları",
+          "categories": [
+            "music",
+            "art"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rectorate",
+      "title": "Rektörlüğe Bağlı Bölümler",
+      "departments": [
+        {
+          "id": "revolution-history",
+          "title": "Atatürk İlkeleri ve İnkılap Tarihi",
+          "categories": [
+            "history",
+            "social"
+          ]
+        },
+        {
+          "id": "turkish-language",
+          "title": "Türk Dili",
+          "categories": [
+            "languages"
+          ]
+        },
+        {
+          "id": "informatics",
+          "title": "Enformatik",
+          "categories": [
+            "software",
+            "ai"
+          ]
+        },
+        {
+          "id": "physical-education",
+          "title": "Beden Eğitimi",
+          "categories": [
+            "sports",
+            "biomed"
+          ]
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "systems",
+      "title": "Sistem mühendisliği"
+    },
+    {
+      "id": "mechanics",
+      "title": "Mekanik ve makine tasarımı"
+    },
+    {
+      "id": "electronics",
+      "title": "Elektronik ve elektromanyetizma"
+    },
+    {
+      "id": "embedded",
+      "title": "Gömülü sistemler"
+    },
+    {
+      "id": "control",
+      "title": "Kontrol ve kestirim"
+    },
+    {
+      "id": "robotics",
+      "title": "Robotik ve otonomi"
+    },
+    {
+      "id": "automation",
+      "title": "Endüstriyel otomasyon"
+    },
+    {
+      "id": "power",
+      "title": "Elektrik makineleri ve güç elektroniği"
+    },
+    {
+      "id": "perception",
+      "title": "Algılama ve ölçüm"
+    },
+    {
+      "id": "ai",
+      "title": "Yapay zekâ ve veri bilimi"
+    },
+    {
+      "id": "networks",
+      "title": "Haberleşme ve ağlar"
+    },
+    {
+      "id": "safety",
+      "title": "Güvenilirlik ve doğrulama"
+    },
+    {
+      "id": "simulation",
+      "title": "Modelleme ve simülasyon"
+    },
+    {
+      "id": "materials",
+      "title": "Malzeme ve metalürji"
+    },
+    {
+      "id": "thermal",
+      "title": "Termodinamik ve akışkanlar"
+    },
+    {
+      "id": "math",
+      "title": "Matematik ve istatistik"
+    },
+    {
+      "id": "manufacturing",
+      "title": "Üretim ve metroloji"
+    },
+    {
+      "id": "energy",
+      "title": "Enerji sistemleri"
+    },
+    {
+      "id": "marine",
+      "title": "Denizcilik"
+    },
+    {
+      "id": "mobility",
+      "title": "Araçlar, havacılık ve uzay"
+    },
+    {
+      "id": "software",
+      "title": "Bilgisayar ve yazılım"
+    },
+    {
+      "id": "security",
+      "title": "Siber güvenlik"
+    },
+    {
+      "id": "biomed",
+      "title": "Biyomedikal teknolojiler"
+    },
+    {
+      "id": "physics",
+      "title": "Fizik"
+    },
+    {
+      "id": "chemistry",
+      "title": "Kimya ve proses"
+    },
+    {
+      "id": "biology",
+      "title": "Biyoloji ve biyoteknoloji"
+    },
+    {
+      "id": "food",
+      "title": "Gıda bilimleri"
+    },
+    {
+      "id": "management",
+      "title": "Yönetim ve endüstri"
+    },
+    {
+      "id": "economics",
+      "title": "Ekonomi ve finans"
+    },
+    {
+      "id": "research",
+      "title": "Bilimsel araştırma"
+    },
+    {
+      "id": "education",
+      "title": "Eğitim bilimleri"
+    },
+    {
+      "id": "social",
+      "title": "Sosyal bilimler"
+    },
+    {
+      "id": "politics",
+      "title": "Siyaset ve uluslararası ilişkiler"
+    },
+    {
+      "id": "languages",
+      "title": "Dil ve edebiyat"
+    },
+    {
+      "id": "civil",
+      "title": "İnşaat ve yapı"
+    },
+    {
+      "id": "geomatics",
+      "title": "Harita ve coğrafi bilgi sistemleri"
+    },
+    {
+      "id": "environment",
+      "title": "Çevre ve sürdürülebilirlik"
+    },
+    {
+      "id": "architecture",
+      "title": "Mimarlık ve şehircilik"
+    },
+    {
+      "id": "art",
+      "title": "Sanat"
+    },
+    {
+      "id": "design",
+      "title": "Tasarım ve iletişim"
+    },
+    {
+      "id": "music",
+      "title": "Müzik ve sahne sanatları"
+    },
+    {
+      "id": "history",
+      "title": "Tarih"
+    },
+    {
+      "id": "sports",
+      "title": "Spor bilimleri"
+    }
+  ],
+  "book_tags": {
+    "UYM-001": [
+      "systems",
+      "mechanics",
+      "electronics",
+      "embedded",
+      "control",
+      "networks",
+      "safety",
+      "simulation"
+    ],
+    "UYM-002": [
+      "mechanics",
+      "math",
+      "simulation",
+      "control",
+      "physics"
+    ],
+    "UYM-003": [
+      "control",
+      "math",
+      "simulation",
+      "perception"
+    ],
+    "UYM-004": [
+      "embedded",
+      "electronics",
+      "software",
+      "safety",
+      "networks"
+    ],
+    "UYM-005": [
+      "power",
+      "electronics",
+      "energy",
+      "control",
+      "thermal"
+    ],
+    "UYM-006": [
+      "robotics",
+      "mechanics",
+      "control",
+      "math"
+    ],
+    "UYM-007": [
+      "perception",
+      "ai",
+      "math",
+      "electronics"
+    ],
+    "UYM-008": [
+      "robotics",
+      "control",
+      "ai",
+      "software",
+      "systems"
+    ],
+    "UYM-009": [
+      "networks",
+      "control",
+      "automation",
+      "embedded"
+    ],
+    "UYM-010": [
+      "safety",
+      "systems",
+      "research"
+    ],
+    "UYM-011": [
+      "systems",
+      "simulation",
+      "software"
+    ],
+    "UYM-012": [
+      "systems",
+      "manufacturing",
+      "management"
+    ],
+    "UYM-013": [
+      "math"
+    ],
+    "UYM-014": [
+      "math",
+      "electronics",
+      "control",
+      "networks"
+    ],
+    "UYM-015": [
+      "math",
+      "simulation",
+      "software"
+    ],
+    "UYM-016": [
+      "control",
+      "simulation",
+      "research"
+    ],
+    "UYM-017": [
+      "math",
+      "research"
+    ],
+    "UYM-018": [
+      "mechanics",
+      "manufacturing"
+    ],
+    "UYM-019": [
+      "mechanics",
+      "robotics"
+    ],
+    "UYM-020": [
+      "mechanics",
+      "physics",
+      "simulation"
+    ],
+    "UYM-021": [
+      "materials",
+      "mechanics"
+    ],
+    "UYM-022": [
+      "manufacturing",
+      "mechanics"
+    ],
+    "UYM-023": [
+      "mechanics",
+      "simulation",
+      "math"
+    ],
+    "UYM-024": [
+      "thermal",
+      "energy",
+      "physics"
+    ],
+    "UYM-025": [
+      "thermal",
+      "mechanics",
+      "control"
+    ],
+    "UYM-026": [
+      "electronics",
+      "embedded"
+    ],
+    "UYM-027": [
+      "perception",
+      "electronics",
+      "manufacturing"
+    ],
+    "UYM-028": [
+      "electronics",
+      "embedded",
+      "networks"
+    ],
+    "UYM-029": [
+      "electronics",
+      "physics"
+    ],
+    "UYM-030": [
+      "embedded",
+      "electronics",
+      "software"
+    ],
+    "UYM-031": [
+      "embedded",
+      "software",
+      "networks"
+    ],
+    "UYM-032": [
+      "energy",
+      "power",
+      "materials"
+    ],
+    "UYM-033": [
+      "control",
+      "math"
+    ],
+    "UYM-034": [
+      "control",
+      "power",
+      "mechanics"
+    ],
+    "UYM-035": [
+      "control",
+      "math",
+      "physics"
+    ],
+    "UYM-036": [
+      "robotics",
+      "perception",
+      "geomatics",
+      "ai"
+    ],
+    "UYM-037": [
+      "robotics",
+      "control",
+      "math"
+    ],
+    "UYM-038": [
+      "robotics",
+      "ai",
+      "networks"
+    ],
+    "UYM-039": [
+      "ai",
+      "software",
+      "robotics"
+    ],
+    "UYM-040": [
+      "automation",
+      "control",
+      "networks"
+    ],
+    "UYM-041": [
+      "security",
+      "networks",
+      "embedded"
+    ],
+    "UYM-042": [
+      "safety",
+      "systems",
+      "simulation"
+    ],
+    "UYM-043": [
+      "mobility",
+      "robotics",
+      "mechanics"
+    ],
+    "UYM-044": [
+      "mobility",
+      "robotics",
+      "control"
+    ],
+    "UYM-045": [
+      "marine",
+      "robotics",
+      "mechanics"
+    ],
+    "UYM-046": [
+      "robotics",
+      "mobility"
+    ],
+    "UYM-047": [
+      "biomed",
+      "robotics"
+    ],
+    "UYM-048": [
+      "manufacturing",
+      "robotics",
+      "automation"
+    ],
+    "UYM-049": [
+      "materials",
+      "electronics",
+      "mechanics"
+    ],
+    "UYM-050": [
+      "mobility",
+      "systems",
+      "control"
+    ]
+  },
+  "collections": [
+    {
+      "id": "original",
+      "title": "Mekatronik · özgün 50 cilt planı",
+      "description": "İlk UYM planının tamamı; yayımlanmış ve planlanan ciltler ayrı gösterilir.",
+      "books": [
+        "UYM-001",
+        "UYM-002",
+        "UYM-003",
+        "UYM-004",
+        "UYM-005",
+        "UYM-006",
+        "UYM-007",
+        "UYM-008",
+        "UYM-009",
+        "UYM-010",
+        "UYM-011",
+        "UYM-012",
+        "UYM-013",
+        "UYM-014",
+        "UYM-015",
+        "UYM-016",
+        "UYM-017",
+        "UYM-018",
+        "UYM-019",
+        "UYM-020",
+        "UYM-021",
+        "UYM-022",
+        "UYM-023",
+        "UYM-024",
+        "UYM-025",
+        "UYM-026",
+        "UYM-027",
+        "UYM-028",
+        "UYM-029",
+        "UYM-030",
+        "UYM-031",
+        "UYM-032",
+        "UYM-033",
+        "UYM-034",
+        "UYM-035",
+        "UYM-036",
+        "UYM-037",
+        "UYM-038",
+        "UYM-039",
+        "UYM-040",
+        "UYM-041",
+        "UYM-042",
+        "UYM-043",
+        "UYM-044",
+        "UYM-045",
+        "UYM-046",
+        "UYM-047",
+        "UYM-048",
+        "UYM-049",
+        "UYM-050"
+      ]
+    },
+    {
+      "id": "robotics",
+      "title": "Robotik ve otonom sistemler",
+      "description": "Kinematikten otonom görev yürütmeye.",
+      "categories": [
+        "robotics",
+        "perception",
+        "control"
+      ]
+    },
+    {
+      "id": "embedded",
+      "title": "Gömülü sistemler ve elektronik",
+      "description": "Donanım, firmware, gerçek zamanlı sistemler.",
+      "categories": [
+        "embedded",
+        "electronics"
+      ]
+    },
+    {
+      "id": "math-model",
+      "title": "Matematik ve modelleme",
+      "description": "Ortak mühendislik temelleri.",
+      "categories": [
+        "math",
+        "simulation"
+      ]
+    }
+  ]
+}
