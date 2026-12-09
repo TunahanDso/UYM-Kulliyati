@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.89\linewidth,height=6.5cm,xmin=-.25,xmax=.25,xlabel={Faz kayması (periyot kesri)},ylabel={Aktarılan güç (W)},grid=major,legend pos=north west,domain=-.25:.25,samples=101]
+\addplot[UYMBlue,thick]{921.6*x*(1-2*abs(x))};\addlegendentry{$V'_2/V_1=0{,}8$}
+\addplot[UYMGreen,thick,dashed]{1152*x*(1-2*abs(x))};\addlegendentry{$V'_2/V_1=1$}
+\addplot[UYMRed,thick,dotted]{1382.4*x*(1-2*abs(x))};\addlegendentry{$V'_2/V_1=1{,}2$}
+\end{axis}
+\end{tikzpicture}
