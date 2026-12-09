@@ -112,7 +112,7 @@ chapters:
   - number: 28
     title: "Kalibrasyon, Parametre Tanılama ve Hata Bütçesi"
     part: 5
-    status: planned
+    status: draft
   - number: 29
     title: "Simülasyon, SIL, HIL ve Fiziksel Doğrulama"
     part: 5

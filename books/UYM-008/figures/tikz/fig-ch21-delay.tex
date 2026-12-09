@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6.3cm,xmin=0,xmax=.5,ymin=1.9,ymax=3.8,xlabel={Devralma gecikmesi (s)},ylabel={Gerekli net mesafe (m)},grid=major,legend pos=north west]
+\addplot[UYMBlue,very thick,domain=0:.5,samples=100]{2+3*x+.375*x^2};
+\addlegendentry{Frenleme ve gecikme}
+\addplot[UYMRed,dashed] coordinates {(0,2.5)(.5,2.5)};
+\addlegendentry{Mevcut ayrım}
+\addplot[only marks,mark=*,UYMAmber] coordinates {(.2,2.615)};
+\addplot[gray,dotted] coordinates {(.2,1.9)(.2,2.615)};
+\end{axis}
+\end{tikzpicture}

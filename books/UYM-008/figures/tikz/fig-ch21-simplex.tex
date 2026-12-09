@@ -1,0 +1,14 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=28mm,minimum height=13mm,align=center}]
+\node[b] (ac) at (0,2) {Gelişmiş\\kontrolcü};
+\node[b,fill=UYMGreen!12] (bc) at (4,0) {Geri dönüş\\kontrolcüsü};
+\node[b,fill=UYMAmber!15] (dm) at (4,2) {Karar modülü};
+\node[b,fill=UYMAmber!15] (gate) at (8,1) {Tek yetkili\\çıkış kapısı};
+\node[b] (plant) at (12,1) {Fiziksel\\sistem};
+\draw[dashed,UYMGray,rounded corners] (2.2,-1.05) rectangle (9.8,3.05);
+\draw[-{Latex}] (ac)--(dm);
+\draw[-{Latex}] (dm)--(gate);
+\draw[-{Latex}] (bc)--(gate);
+\draw[-{Latex}] (gate)--(plant);
+\draw[-{Latex},dashed] (plant.south)--++(0,-2.1)-|(bc.south);
+\draw[-{Latex},dashed] (plant.north)--++(0,2.2)-|(dm.north);
+\end{tikzpicture}

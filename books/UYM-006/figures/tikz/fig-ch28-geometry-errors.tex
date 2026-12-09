@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.88\linewidth,height=6cm,xlabel={Doğrulama örneği},ylabel={Konum hatası [mm]},grid=major,legend pos=north east]
+\addplot[UYMGray,thick] table[x=sample,y=nominal_mm,col sep=comma]{simulations/data/ch28_geometry.csv};
+\addplot[UYMAmber] table[x=sample,y=ols_mm,col sep=comma]{simulations/data/ch28_geometry.csv};
+\addplot[UYMGreen] table[x=sample,y=clean_mm,col sep=comma]{simulations/data/ch28_geometry.csv};
+\addplot[UYMBlue,thick] table[x=sample,y=robust_mm,col sep=comma]{simulations/data/ch28_geometry.csv};
+\legend{Nominal,Aykırı OLS,Temiz OLS,Huber}
+\end{semilogyaxis}
+\end{tikzpicture}

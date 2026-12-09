@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={Doğrulama örneği},ylabel={Tork artığı [Nm]},grid=major,legend pos=north east]
+\addplot[UYMBlue] table[x=sample,y expr=\thisrow{tau1_fit}-\thisrow{tau1_true},col sep=comma]{simulations/data/ch28_torque.csv};
+\addplot[UYMAmber] table[x=sample,y expr=\thisrow{tau2_fit}-\thisrow{tau2_true},col sep=comma]{simulations/data/ch28_torque.csv};
+\legend{Eklem 1,Eklem 2}
+\end{axis}
+\end{tikzpicture}

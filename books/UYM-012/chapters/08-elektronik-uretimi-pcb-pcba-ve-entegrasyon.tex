@@ -1,0 +1,206 @@
+\chapter{Elektronik Üretimi, PCB/PCBA ve Elektromekanik Entegrasyon}
+\label{ch:pcba}
+\begin{chaptergoalbox}
+Okuyucu elektronik ürünün tasarımdan seri üretime uzanan zincirini kurabilecek; PCB katman mimarisini elektriksel ve üretimsel gerekçelerle seçebilecek; güç dağıtımı, sinyal bütünlüğü, ısı ve bağlantı hesaplarını gerçekleştirebilecek; SMT/THT proseslerini, kart testlerini ve elektronik üretim verimini değerlendirebilecek; kart ile mekanik sistem arasındaki arayüzleri izlenebilir biçimde doğrulayabilecektir.
+\end{chaptergoalbox}
+
+\section{Elektronik devreden üretilebilir elektronik ürüne}
+Bir şematik tasarım elektronik işlevlerin bağlantılarını tanımlar; fiziksel kart bu işlevlerin elektromanyetik, termal, mekanik ve üretimsel gerçekleştirimidir. Baskılı devre kartı (printed circuit board, PCB) ile bileşenleri monte edilmiş kart (printed circuit board assembly, PCBA) farklı teslim nesneleridir. Çıplak kartta iletken yollar, dielektrik, delikler, yüzey işlemleri ve lehim maskesi bulunur; PCBA bunlara bileşenler, lehim bağlantıları ve gerektiğinde montaj sonrası işlemler ekler.
+
+Servo ekseni örneğimiz için 48 V nominal girişli bir kontrol ve algılama modülü ele alacağız. Bu modül motorun güç katından ayrılmıştır; mikrodenetleyici, konum algılama arayüzü, haberleşme, düşük gerilim beslemeleri ve tanılama içerir. Aşağıdaki değerler öğretim amaçlı varsayımlardır; gerçek bir 48 V sistemin korunması, izolasyonu veya ürün güvenliği tasarımı tamamlanmamıştır.
+
+Elektronik tasarımın üretime aktarılmasında üç ayrı soru sorulur: çıplak kart üretilebilir mi, bileşen montajı tekrar edilebilir mi, bitmiş kartın işlevleri ölçülebilir mi? Bunlar sırasıyla elektronik DFM, DFA ve DFT (design for test) çalışmalarını oluşturur. Her biri tasarımın ilk aşamasında ele alınır; üretim dosyaları teslim edildikten sonra düzeltilmesi genellikle daha maliyetlidir.
+
+\input{figures/tikz/fig-ch08-production-flow}
+
+\section{PCB üretim mimarisi ve katman seçimi}
+Çok katmanlı PCB'de bakır katmanlar dielektrik malzemelerle ayrılır. Laminasyon, delme, delik metalizasyonu, görüntüleme, aşındırma, lehim maskesi ve yüzey işlemi gibi adımlar kullanılan üretim teknolojisine göre sıralanır. Delik ve katman bağlantıları, hat genişliği ve aralığı, halka payı, bakır kalınlığı, panel sınırları ve kart kenarı gereksinimleri üreticinin onaylanmış kabiliyetleriyle belirlenir.
+
+Dört katmanlı öğretim örneğinde L1 bileşenler ve sinyaller, L2 sürekli referans düzlemi, L3 güç dağıtımı ve L4 düşük riskli sinyaller için kullanılabilir. L4 sinyallerinin referans dönüş yolu ayrıca düşünülmelidir; parçalanmış güç düzleminin altında hızlı sinyal geçirmek uygun olmayabilir. Katman sayısı tek başına iyi sinyal bütünlüğü sağlamaz. Dielektrik kalınlığı, bakır geometrisi, dönüş akımı, empedans ve üretim toleransları birlikte belirlenir.
+
+\input{figures/tikz/fig-ch08-stackup}
+
+\begin{table}[htbp]\centering\small
+\caption{PCB üretime hazırlık verileri}
+\begin{tabularx}{\textwidth}{p{.23\textwidth}XX}
+\toprule
+Veri & İşlev & Kontrol\\
+\midrule
+Katman dizilimi & Fiziksel ve elektriksel yapı & Üretici onayı, empedans hedefleri\\
+Gerber veya eşdeğeri & Bakır, maske ve diğer katmanlar & Görsel CAM kontrolü\\
+Delik dosyası & Delik boyutu ve tipi & Kaplamalı/kaplamasız ayrımı\\
+Netlist & Beklenen bağlantılar & Çıplak kart elektriksel testi\\
+BOM & Bileşen kimliği ve seçenekleri & Revizyon, üretici parça numarası\\
+Yerleştirme dosyası & Konum, açı ve yüz & Koordinat, polarite, orijin\\
+Montaj ve test talimatı & Proses ve kabul davranışı & Onaylı konfigürasyon ve fikstür\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Gerber dosyaları tek başına ürün tanımı değildir. Kart konturu, katman yapısı, tolerans, özel delik bilgisi, kontrollü empedans, yüzey işlemi ve kabul şartları eksikse tedarikçi varsayımlarla hareket edebilir. Üretim paketi şematik, PCB tasarımı, BOM, yerleştirme verisi, yazılım ve test sürümlerine bağlanır. Her değişiklik yeni bir kontrollü üretim kaydı oluşturur.
+
+\section{Güç dağıtım ağının direnç modeli}
+Bakır yolun uzunluğu $l$ (m), genişliği $w$ (m), kalınlığı $t$ (m), elektriksel özdirenci $\rho_e$ ($\Omega$m) olsun. Homojen kesit, sabit sıcaklık ve düzgün DC akım için:
+\[
+R=\rho_e\frac{l}{wt},\qquad \Delta V=IR,\qquad P=I^2R.
+\]
+$I$ amper, $\Delta V$ volt, $P$ watt. Örnek 35 mikrometre bakır, 50 mm yol, 1 mm genişlik, $\rho_e=1{,}72\times10^{-8}\ \Omega$m ve 2 A akım için $R\approx0{,}02457\ \Omega$, gerilim düşümü 49,14 mV, kayıp 98,29 mW olur. Genişliği 2 mm yaparsak aynı modelde üç değer yarıya iner.
+
+Bu model DC direnç hesabıdır; akım taşıma kapasitesi veya izin verilen sıcaklık artışını tek başına belirlemez. Gerçek bakır kalınlığı, boyun daralmaları, via geçişleri, çevre katmanlar, hava akımı, termal bağlantılar ve sıcaklık bağımlı özdirenç hesaba katılmalıdır. Örneğin bakır için temsilî $\alpha_R=0{,}0039$ K$^{-1}$ ile $R(T)=R_0[1+\alpha_R(T-T_0)]$ kullanılırsa 50 K sıcaklık artışında direnç yüzde 19,5 yükselir.
+
+\subsection{Via geçişleri ve akım paylaşımı}
+İdeal kaplamalı silindirik deliğin iç çapı $d$, bakır kaplama kalınlığı $t_v$, uzunluğu $l_v$ (m) ise ince cidar yaklaşımında iletken kesit $\pi d t_v$ olur:
+\[
+R_v\approx\frac{\rho_e l_v}{\pi d t_v}.
+\]
+Örneğin $d=0{,}30$ mm, $t_v=25$ mikrometre, $l_v=1{,}6$ mm için direnç yaklaşık 1,168 m$\Omega$. Dört özdeş ve ideal eş akım paylaşan via paralel ise 0,292 m$\Omega$ elde edilir. Gerçek geometrik akım paylaşımı, bakır bağlantı boyunları, kaplama boşlukları ve termal döngü dayanımı ayrı incelenir. Bu değerlerden güvenli amper sınırı türetilemez.
+
+\input{figures/tikz/fig-ch08-copper-loss}
+
+\section{Güç bütünlüğü ve geçici yükler}
+Besleme ağının (power distribution network, PDN) görevi yalnız nominal gerilimi sağlamak değildir. Dijital bir bileşen kısa süreli akım artışı istediğinde regülatör ve uzak kapasitörler bağlantı endüktansı nedeniyle anında cevap veremeyebilir. Yerel bypass kapasitörünün etkin kapasitesi $C$ (F), akım adımı $\Delta I$ (A), cevap süresi $\Delta t$ (s) ise ideal yük dengesi:
+\[
+\Delta V_C=\frac{\Delta I\Delta t}{C}.
+\]
+ESR (eşdeğer seri direnç) ve ESL (eşdeğer seri endüktans) ile kaba gerilim sapması bütçesi:
+\[
+\Delta V\approx\frac{\Delta I\Delta t}{C}+\Delta I R_{\mathrm{ESR}}+
+L_{\mathrm{loop}}\frac{\mathrm dI}{\mathrm dt}.
+\]
+Bu terimler aynı anda en kötü yönde oluşmayabilir; toplam tarama amaçlı üst yaklaşım olup tam zaman çözümü değildir.
+
+Örnek $\Delta I=0{,}40$ A, $\Delta t=2$ mikrosaniye, $C=22$ mikrofarad etkin kapasite, ESR 15 m$\Omega$, döngü endüktansı 1 nH ve 20 ns yükselme süresi olsun. Kapasitif katkı 36,36 mV, ESR katkısı 6 mV, endüktif katkı 20 mV; toplam 62,36 mV'dir. 50 mV örnek bütçesi karşılanmaz. Aynı ESR ve ESL varsayımında kapasiteye ayrılan 24 mV ile gerekli etkin kapasite $0{,}4\cdot2\times10^{-6}/0{,}024\approx33{,}33$ mikrofarad olur. Nominal kapasitenin DC bias, sıcaklık, tolerans ve frekansla azalabileceği unutulmamalıdır.
+
+Hedef PDN empedansı yaklaşımında $Z_{\mathrm{target}}=\Delta V_{\mathrm{allow}}/\Delta I$; örnekte 0,125 $\Omega$. Bu sabit hedef frekans alanında bir tasarım rehberidir; rezonans, regülatör kararlılığı ve çalışma koşulları ayrıca doğrulanır. Yerel kapasitörün konumu, akım dönüşü ve bağlantı endüktansı önemlidir \cite{adi-mixedsignal,ti-return-current}.
+
+\section{Sinyal bütünlüğü ve dönüş akımı}
+Bir sinyal yolu sadece çizilmiş bakır hat değildir; elektromanyetik alan ve dönüş yolu birlikte iletim sistemini oluşturur. Hızlı dijital kenarlar, saat frekansından daha yüksek frekans bileşenleri taşır. Bu nedenle düşük mesaj hızı hızlı elektriksel kenarların etkisini ortadan kaldırmaz.
+
+Etkin bağıl dielektrik katsayısı $\epsilon_{\mathrm{eff}}$ için kaba yayılma hızı $v_p=c_0/\sqrt{\epsilon_{\mathrm{eff}}}$, $c_0$ boşluktaki ışık hızıdır. Hat gecikmesi $t_d=l/v_p$. 100 mm hat, $\epsilon_{\mathrm{eff}}=3$ için yaklaşık 0,578 ns tek yön gecikme elde edilir. 1 ns yükselme süresi ile aynı mertebededir; hattın dağıtılmış davranışı göz ardı edilmemelidir. Kesin eşik sürücü, yük ve kabul edilen hata seviyesine göre değişir.
+
+İdeal kayıpsız hatta yük empedansı $Z_L$, karakteristik empedans $Z_0$ ise gerilim yansıma katsayısı:
+\[
+\Gamma_L=\frac{Z_L-Z_0}{Z_L+Z_0}.
+\]
+$Z_0=50\ \Omega$, $Z_L=100\ \Omega$ için $\Gamma_L=1/3$. Uygun sonlandırma ile $Z_L=Z_0$ olduğunda ideal yük yansıması sıfırdır. Sürücü empedansı, çoklu dallar ve kapasitif yükler gerçek dalga biçimini etkiler. Bu örnek CAN, EtherCAT veya başka protokolün sonlandırma şartnamesi olarak yorumlanmamalıdır.
+
+Analog ölçüm devresinde yüksek akım dönüş yolu ile hassas ADC referansının ortak empedansı gerilim hatası oluşturabilir. 10 m$\Omega$ ortak dirençten 2 A akarsa 20 mV potansiyel fark oluşur. 3,3 V tam ölçekli ideal 12 bit ADC'de bir LSB $3{,}3/4096\approx0{,}806$ mV olduğundan bu fark yaklaşık 24,8 LSB'dir; ölçüm devresine gerçekten bu farkın tamamının yansıdığı varsayılmıştır. Referans yerleşimi, Kelvin bağlantı, dönüş yolu ve uygun filtre ile hata azaltılabilir. Analog ve dijital alanları ayırmak, referans düzlemlerini düşünmeden kesmek anlamına gelmez.
+
+\input{figures/tikz/fig-ch08-return-path}
+
+\section{Güç dönüşümü ve termal tasarım}
+48 V nominal girişten 5 V düşük gerilim rayına güç sağlayan idealize bir anahtarlamalı dönüştürücü, 5 V ve 2 A yükte 10 W çıkış sağlar. Verim $\eta=P_{\mathrm{out}}/P_{\mathrm{in}}=0{,}90$ ise:
+\[
+P_{\mathrm{loss}}=P_{\mathrm{out}}(1/\eta-1)=1{,}111\ \mathrm W.
+\]
+Bu kayıp anahtarlama elemanları, indüktör, kontrol ve diğer elemanlara dağılır. Tüm kaybı tek yarıiletken jonksiyonunda oluşuyor varsaymak genellikle doğru değildir. Örnek tek bileşen kaybı 0,65 W, efektif termal direnç 45 K/W ve yerel ortam 55 derece C ise durağan jonksiyon tahmini $T_j=55+0{,}65\cdot45=84{,}25$ derece C olur. Termal direnç paket, kart, bakır alan, hava ve montaj koşuluna bağlıdır; veri sayfasındaki tek bir $\theta_{JA}$ değeri her ürüne aktarılamaz.
+
+Birinci mertebe yığılmış termal modelde termal kapasite $C_\theta$ (J/K) ve direnç $R_\theta$ (K/W):
+\[
+ C_\theta\frac{\mathrm d\Delta T}{\mathrm dt}=P-\frac{\Delta T}{R_\theta},\qquad
+ \Delta T(t)=PR_\theta[1-\exp(-t/(R_\theta C_\theta))].
+\]
+Sabit güç ve başlangıçta ortam sıcaklığı varsayılmıştır. $R_\theta=45$ K/W, $C_\theta=0{,}8$ J/K ile zaman sabiti 36 s; 60 s sonunda 0,65 W kayıp için sıcaklık artışı yaklaşık 23,73 K. Çok düğümlü kart, kapalı muhafaza ve değişken yük için daha ayrıntılı model veya deney gerekir.
+
+\input{figures/tikz/fig-ch08-thermal}
+
+\section{Elektronik bileşen seçimi ve tedarik}
+Bileşen seçimi yalnız nominal değer ve fiyat üzerinden yapılmaz. Gerilim, akım, sıcaklık, tolerans, güç kaybı, ömür, paket, nem hassasiyeti, tedarik durumu, montaj kabiliyeti ve test gereksinimi birlikte ele alınır. Örneğin bir kondansatörün nominal kapasitesi yüksek görünse de gerçek DC gerilim altında etkin kapasitesi düşük olabilir. Bir konnektörün katalog akımı bütün pinler aynı anda yüklüyken veya kapalı sıcak muhafazada değişebilir.
+
+Onaylı üretici parça numarası ve alternatif bileşen listesi (AVL) işlevsel eşdeğerlikle ilişkilendirilmelidir. Aynı footprint ve nominal değer otomatik muadil anlamına gelmez. MOSFET kapı yükü, regülatörün kararlılık gereksinimi, ADC giriş davranışı veya konnektör mekanik kilidi farklı olabilir. Alternatif bileşen için değişiklik etkisi ve gerekli tekrar testleri kaydedilir. Ürün yaşam döngüsünde üretimi durdurulan parçalar, sahte bileşen riski ve lot izlenebilirliği ayrıca yönetilir.
+
+\section{SMT, THT ve montaj prosesleri}
+Yüzeye montaj teknolojisinde (SMT) tipik akış lehim pastası baskısı, pasta kontrolü, bileşen yerleştirme, reflow lehimleme ve son kontroldür. Delik içi montaj (THT) yüksek mekanik yük taşıyan belirli bağlantılar veya paketler için kullanılabilir; dalga, seçici veya uygun manuel lehimleme prosesleri uygulanabilir. İki yöntemin birlikte kullanıldığı kartta proses sırası, ısı geçmişi ve fiziksel erişim planlanır.
+
+IPC J-STD-001 lehimli elektriksel ve elektronik montajlara ilişkin malzeme, yöntem ve kabul gereksinimlerini; IPC-A-610 ise elektronik montajların kabul edilebilirliğini ele alır \cite{ipc-j001,ipc-a610}. Ürün için sözleşmede belirlenen revizyon, sınıf ve ek şartlar doğrulanmalıdır. Bu bölüm açık kapsam açıklamalarına dayanır; normatif kabul sınırları veya lehim profilleri yeniden üretilmemektedir.
+
+\subsection{Stencil, lehim pastası ve alan oranı}
+Dikdörtgen stencil açıklığının boyutları $a,b$ ve stencil kalınlığı $h$ (mm) olsun. Açıklık alanı $ab$, yan duvar alanı $2h(a+b)$ ve geometrik alan oranı:
+\[
+ AR=\frac{ab}{2h(a+b)}.
+\]
+$a=0{,}30$, $b=0{,}60$, $h=0{,}12$ mm için $AR=0{,}8333$. 0,15 mm stencil ile 0,6667'ye düşer. Bu oran pasta bırakma davranışının geometrik göstergelerinden biridir; evrensel kabul sınırı değildir. Pasta türü, stencil duvar kalitesi, yüzey, baskı ayarı ve proses ölçümleri gerekir. Geometrik boşluk hacmi $V=abh=0{,}0216$ mm$^3$ olur; gerçek transfer verimi farklıdır.
+
+\subsection{Lehimleme penceresi ve kusur mekanizmaları}
+Reflow profili pasta alaşımı, bileşen sıcaklık sınırları, kartın termal kütlesi ve proses yeterliliğine göre geliştirilir. Kart üzerinde farklı konumlar aynı sıcaklık geçmişini yaşamayabilir. Büyük bakır düzlemine bağlı pad daha geç ısınabilir. Küçük pasif bileşenin iki ucundaki ıslanma dengesizliği tombstoning, fazla pasta köprü, yetersiz pasta açık bağlantı veya zayıf birleşim oluşturabilir. BGA ve QFN gibi paketlerde gizli bağlantılar yalnız yüzeysel gözlemle tam incelenemez.
+
+PCB tasarımında pad geometrisi, termal denge, bileşen aralıkları, polarite işaretleri, fiducial ve panel taşıma bölgeleri üreticiyle gözden geçirilir. Evrensel lehim sıcaklığı veya geometrik kabul değeri vermek yerine üretici ve bileşen limitlerine dayalı doğrulanmış proses penceresi tanımlanır. ESD ve nem hassasiyetine ilişkin depolama, taşıma ve işleme koşulları da üretim talimatına bağlanır.
+
+\section{Test için tasarım ve kabul zinciri}
+Çıplak kart elektriksel testi, lehim pastası denetimi (SPI), otomatik optik denetim (AOI), X-ray incelemesi, devre içi test (ICT), flying probe, boundary scan ve fonksiyonel test farklı hata mekanizmalarına yöneliktir. Bir yöntem diğerinin bütün işlevlerini kapsamaz.
+
+\begin{table}[htbp]\centering\small
+\caption{Elektronik üretim kontrol zincirinde örnek yöntemler}
+\begin{tabularx}{\textwidth}{p{.19\textwidth}XX}
+\toprule
+Yöntem & Örnek hedef & Sınırlama\\
+\midrule
+SPI & Pasta hacmi ve konumu & Son lehim bağlantısını kanıtlamaz\\
+AOI & Yerleştirme, polarite, görünür birleşim & Gizli bağlantı ve elektriksel davranış\\
+X-ray & Gizli birleşim ve iç yapı & Tek başına işlev ve tüm kusurlar\\
+ICT & Erişilebilir ağ ve bileşenler & Test erişimi ve fikstür kapsamı\\
+Fonksiyonel test & Besleme, haberleşme, algılama & Gizli kusur ve uzun dönem ömrü\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+DFT tasarımında test noktası yalnız şematikte bir net adı değildir. Prob erişimi, pad ölçüsü, mekanik tolerans, komşu bileşen yüksekliği, toprak dönüşü, izinli gerilim ve testin ürünü zorlamaması değerlendirilir. Programlama, seri numarası kaydı, kalibrasyon ve ürün kimliği aynı kontrollü test sürecinde ilişkilendirilebilir. Test firmware'i ile müşteriye teslim edilen firmware ayrılır; son yazılım kimliği doğrulanır.
+
+\subsection{Test kapsaması ve Bayes modeli}
+Bir kusur sınıfının ön olasılığı $p$, testin kusurlu ürünü reddetme olasılığı $s$ (duyarlılık), kusursuz ürünü kabul etme olasılığı $c$ (özgüllük) olsun. Kabul edilen kartta kusur olasılığı:
+\[
+P(D\mid A)=\frac{p(1-s)}{p(1-s)+(1-p)c}.
+\]
+$p=0{,}02$, $s=0{,}95$, $c=0{,}99$ varsayıldığında kabul edilen kartta kusur olasılığı yaklaşık yüzde 0,103. 10000 kart için beklenen kaçan kusur 10, yanlış ret 98'dir. Bu sentetik tek kusur sınıfı örneğidir; testin gerçek duyarlılığı ve özgüllüğü kontrollü örnekler ve hata enjeksiyonuyla değerlendirilmelidir. İki testin kaçırma olasılıklarını doğrudan çarpmak ancak koşullu bağımsızlık gibi uygun varsayımlarla gerekçelendirilebilir.
+
+\section{Elektronik üretim verimi ve kusur fırsatları}
+Bir kartın bağımsız ve eş kusur olasılıklı $N$ bağlantı fırsatı olduğunu varsayalım. Her fırsatta kusur olasılığı $q$ ise ilk geçişte kusursuz kart olasılığı:
+\[
+Y=(1-q)^N\approx e^{-Nq}.
+\]
+$N=800$, $q=50\times10^{-6}$ (milyonda 50 fırsat) için $Y\approx0{,}96079$. $q$ 10 ppm olduğunda $Y\approx0{,}99203$. Bu model tüm kusurları yakalayan test, bağımsızlık ve eş olasılık varsayar. Gerçek üretimde pasta baskısı veya bileşen yerleştirme hataları aynı kartta kümelenebilir. DPMO, kart kusur oranı ve ilk geçiş verimi birbirinin yerine kullanılmamalıdır.
+
+\input{figures/tikz/fig-ch08-yield}
+
+Örneğin 1000 kartta 940 ilk geçiş, 50 yeniden işleme, 10 doğrudan hurda ve yeniden işlemeden 45 başarılı kart olsun. FPY yüzde 94, nihai verim yüzde 98,5. Yeniden işleme maliyeti ve riskleri ayrıca kaydedilir. Başlatılan kart maliyeti 420 PB, yeniden işleme 60 PB ve sabit parti gideri 20000 PB ise iyi kart başına:
+\[
+c_g=(1000\cdot420+50\cdot60+20000)/985\approx449{,}75\ \mathrm{PB}.
+\]
+Hurda geri kazanımı ve garanti etkileri burada hariçtir. Verimin artması yalnız maliyeti değil kapasiteyi ve teslim süresini de etkiler.
+
+\section{Elektromekanik entegrasyon}
+Kart muhafazaya yerleştirildiğinde elektriksel ve mekanik tasarımın sınırları birleşir. Montaj delikleri, spacer boyları, bileşen yükseklikleri, konnektör erişimi, kablo kuvvetleri, soğutucu temas yüzeyi, şase ve ekran bağlantıları ortak üç boyutlu modelde kontrol edilir. Kart kenarı veya ağır bileşen bölgesindeki mekanik gerinim lehim ve via bağlantılarını etkileyebilir. Konnektöre uygulanan montaj kuvveti uygun mekanik destekle taşınmalıdır; PCB lehim noktaları her durumda yapısal destek değildir.
+
+Örnek tolerans zincirinde muhafaza iç yüksekliği $H=24{,}0\pm0{,}30$ mm, kart altındaki spacer $s=6{,}0\pm0{,}15$ mm, PCB kalınlığı $b=1{,}60\pm0{,}10$ mm, en yüksek bileşen $h=15{,}0\pm0{,}40$ mm olsun. Nominal boşluk $g=H-s-b-h=1{,}40$ mm; en kötü durum yarı aralığı 0,95 mm ve minimum 0,45 mm. Üretim ve kablo montajı için en az 0,80 mm boşluk hedeflenirse tasarım yetersizdir. Sıcaklık, titreşim ve deformasyon henüz dahil edilmemiştir. Ürün tasarımında kart ve muhafaza bağımsız olarak onaylanamaz.
+
+\subsection{Isıl genleşme ve lehim bağlantısı}
+PCB ve bileşen paketinin farklı termal genleşmesi çevrimsel yer değiştirme oluşturabilir. Basit serbest diferansiyel modelde $\Delta x=(\alpha_1-\alpha_2)L\Delta T$. Örneğin katsayı farkı 8 ppm/K, merkezden bağlantıya mesafe 10 mm, çevrim 80 K ise 6,4 mikrometre göreli hareket bulunur. Bağlantının gerçek gerinimi, paket ve kart esnekliği, lehim geometrisi, sürünme ve çevrim süresine bağlıdır. Bu değer doğrudan lehim ömrü veya yorulma sınırı vermez. Termal çevrim, titreşim ve kullanım koşulu doğrulaması ayrı planlanır.
+
+\section{Bütünleşik servo kontrol kartı doğrulama planı}
+Önce çıplak PCB üretim çizimi, netlist ve katman yapısı kontrol edilir. Sonra SMT prosesinin pilot verileri, kritik bileşenlerin revizyon ve lot kimliği ve kart görsel/elektriksel kontrolleri incelenir. Kart ilk enerjilendirmesi uygun akım sınırı, koruma ve ölçüm altyapısı bulunan kontrollü istasyonda yapılır. Besleme rayları, nominal ve temsil edici yükte regülasyon, geçici yük cevabı, haberleşme ve sensör doğrulaması izlenebilir şekilde kaydedilir.
+
+Sonraki entegrasyonda kart muhafaza içinde çalıştırılır; gerçek kablo demeti ve motor sürücüsüyle termal, elektromanyetik ve işlevsel davranış araştırılır. Eksenin daha önceki 1,80 s görev süresi ve 0,10 mm konum hatası hedefleri yalnız kart fonksiyon testiyle kapanmaz. Kart revizyonu, firmware, parametre, kalibrasyon, test fikstürü ve sonuç kaydı aynı ürün kimliğine bağlanır. Gerekli güvenlik, uygunluk ve EMC kriterleri ürün bağlamına göre ayrı doğrulama programında tanımlanır.
+
+\section{Yeniden üretilebilir uygulama ve mühendislik kontrol listesi}
+Python betiği bakır ve via direncini, PDN geçici bütçesini, iletim hattı yansımasını, termal tepkiyi, stencil alan oranını, kusur kaçışını, kart verimini ve montaj toleransını hesaplar. CSV kayıtları üretim ve test planının örnek alanlarını içerir. Bütün modeller sentetiktir; gerçek PCB üretimi veya ürün onayı gerçekleştirilmemiştir.
+\begin{itemize}
+\item Katman dizilimi, netlist ve üretici proses sınırları onaylı mı?
+\item Güç, dönüş akımı, geçici gerilim ve termal bütçeler doğrulanacak mı?
+\item Bileşenlerin etkin değerleri ve muadil kararları kayıtlı mı?
+\item Stencil, montaj yönü, panel ve test erişimi gözden geçirildi mi?
+\item Test yöntemleri kusur sınıflarına göre eşlendi mi?
+\item İlk geçiş ve nihai verim birbirinden ayrılıyor mu?
+\item Kart-muhafaza toleransı, kablo ve termal arayüz incelendi mi?
+\item PCB, firmware, kalibrasyon ve seri numarası izlenebilir mi?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Bakır yol genişliği aynı kalırken uzunluk iki katına çıkarsa direnç, gerilim düşümü ve güç kaybı nasıl değişir?
+\item 22 mikrofarad etkin kapasite yerine 47 mikrofarad kullanıldığında diğer PDN terimleri aynı kalırsa toplam gerilim sapması nedir?
+\item 50 ohm ideal hattın yükü 25 ohm ise yansıma katsayısını bulunuz.
+\item 800 kusur fırsatında hedef kart verimi yüzde 99,5 için bağımsız eş fırsat modelinde azami $q$ nedir?
+\item Muhafaza iç yüksekliği nominali 0,50 mm artırılırsa diğer toleranslar aynı iken minimum boşluk nedir?
+\item Kendi kart tasarımınız için BOM, PCB katman dizilimi, üretim paketi, test erişimi ve elektromekanik entegrasyon inceleme planı hazırlayınız. Gerçek limitleri tedarikçi ve ilgili standartlarla doğrulayınız.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 1. sabit akımda üçü de iki kat; 2. yaklaşık 43,02 mV; 3. $-1/3$; 4. yaklaşık 6,27 ppm; 5. 0,95 mm.
+\chapterbibliography
