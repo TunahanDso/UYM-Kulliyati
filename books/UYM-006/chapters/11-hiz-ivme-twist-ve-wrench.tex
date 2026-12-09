@@ -1,0 +1,244 @@
+\chapter{Hız, İvme, Twist ve Wrench}
+\label{chap:rigid-body-motion-forces}
+\begin{chaptergoalbox}
+Okuyucu hareketli referans çerçevesinde türev alacak; rijit cisim üzerindeki noktaların hız ve ivmelerini taşıyacak; mutlak, bağıl ve taşınma hareketlerini ayıracak; twist, wrench ve bunların dual dönüşümlerini aynı güç sözleşmesinde kuracak; hareket ve kuvvet çapraz operatörlerini türetecek; seri zincirde hız ve ivme özyinelemesini hazırlayacak; ölçüm referans noktası, zaman eşlemesi ve fiziksel işaret hatalarını sayısal deneylerle tanıyacaktır.
+\end{chaptergoalbox}
+
+\section{Kinematikten dinamiğe geçiş}
+İlk iki kısımda robotun geometrisi, poz eşlemeleri ve kısıtları incelendi. Dinamik model ise hareketin nedenlerini, kütle dağılımını ve kuvvetlerin oluşturduğu ivmeyi araştırır. Bu geçiş için bir eklemin hızını bilmek yeterli değildir: her rijit cismin kütle merkezinin ivmesi, açısal hızı ve üzerine etkiyen kuvvetlerin referans noktası gerekir. Bölüm 4'te Lie gruplarının, Bölüm 8'de Jacobianların temellerini kurduk. Bu bölüm onları fiziksel taşıma ve güç ilişkileri bakımından birleştirir. Temel kaynaklar \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Bağlantılar rijit, çerçeveler sağ elli, zaman ortak, koordinatlar SI birimindedir. Dünya çerçevesi W eylemsiz kabul edilir. Aksi belirtilmedikçe hızlar ve ivmeler eylemsiz dünyaya göre mutlak niceliklerdir. Twist açısal-önce, wrench moment-önce sıralanır. Bir vektörün ifade edildiği baz, türevin alındığı gözlemci ve referans noktası ayrı bilgilerdir.
+\end{assumptionbox}
+
+\section{Hareketli bir bazda türev: taşıma teoremi}
+\(R={}^WT_B\)'nin dönme bloğu, yani \({}^WR_B\), gövde bileşenini dünyaya taşır. Fiziksel vektör \(x\) için \(x_W=Rx_B\). \(\widehat{\omega}_W=\dot R R^\trans\) olmak üzere
+\[
+\dot x_W=R\dot x_B+\omega_W\times x_W.
+\]
+Burada \(\dot x_B\), dönen bazda yazılı bileşenlerin sıradan zaman türevidir. Fiziksel vektörün eylemsiz türevinin gövde bileşenleri ise \(\dot x_B+\omega_B\times x_B\), \(\omega_B=R^\trans\omega_W\). Sabit gövde bileşenleri, dünya vektörünün sabit olduğu anlamına gelmez.
+
+Açısal hız kendi ekseniyle çapraz çarpıldığında sıfır olduğundan \(\alpha_W=\dot\omega_W=R\dot\omega_B\). Doğrusal hız için aynı sadeleşme genel olarak yoktur. Örneğin \(v_B=R^\trans\dot p\) ise
+\[
+a_W=R(\dot v_B+\omega_B\times v_B).
+\]
+Yalnız \(R\dot v_B\) kullanmak dönen referansın taşıma terimini kaybeder. Bu ayrım özyinelemeli rijit cisim dinamiğinde özellikle önemlidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch11-transport}
+\caption{Dönen bazda sabit bileşenli bir vektörün eylemsiz türevi.}
+\end{figure}
+
+\section{Rijit cisim üzerinde iki nokta}
+Gövdenin O referans noktası ve gövdeye sabit P noktası için \(r=p_P-p_O=Rr_B\). \(r_B\) sabit olduğundan
+\[
+v_P=v_O+\omega\times r,\qquad
+a_P=a_O+\alpha\times r+\omega\times(\omega\times r).
+\]
+İlk ivme katkısı referans noktasının ivmesi, ikincisi teğetsel, üçüncüsü merkezcil katkıdır. Üçüncü terim
+\(\omega(\omega^\trans r)-\|\omega\|^2r\) olarak da yazılabilir; dönme eksenine dik bileşeni eksene doğru yönelir. Sabit açısal hız sıfır açısal ivme demektir, tüm noktaların sıfır ivmesi demek değildir.
+
+\begin{workedexamplebox}{TCP ile flanş arasındaki ivme farkı}
+\(r=(0.05,0,0)\) m, \(\omega=(0,0,4)\) rad/s, \(\alpha=(0,0,3)\) rad/s$^2$, \(v_O=a_O=0\) olsun. \(v_P=(0,0.20,0)\) m/s ve \(a_P=(-0.80,0.15,0)\) m/s$^2$ bulunur. Merkezcil ivme teğetsel katkıdan daha büyüktür. 50 mm ofsetin ihmal edilmesi hem hız hem ivme kestirimini bozar.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch11-point}
+\caption{Sabit gövde noktasında teğetsel hız, teğetsel ivme ve merkezcil ivme.}
+\end{figure}
+
+\section{Bağıl hareket: Coriolis teriminin türetimi}
+P noktası artık gövdeye sabit olmasın. \(p_P=p_O+Rr_B(t)\), \(v_{\rm rel}=R\dot r_B\), \(a_{\rm rel}=R\ddot r_B\). Birinci türev:
+\[
+v_P=v_O+\omega\times r+v_{\rm rel}.
+\]
+İkinci türevde hem \(\omega\times r\)'nin türevinde hem \(R\dot r_B\)'nin türevinde birer \(\omega\times v_{\rm rel}\) gelir:
+\[
+a_P=a_O+\alpha\times r+\omega\times(\omega\times r)
++2\omega\times v_{\rm rel}+a_{\rm rel}.
+\]
+Coriolis terimindeki iki katsayısı iki farklı taşıma katkısının toplamıdır. Gövde üzerinde kızak hareketi, dönen taşıyıcıdaki prizmatik eklem ve hareketli sensör rayı bu duruma örnektir. Bu terim bir eylemsizlik kuvveti olarak değil, burada eylemsiz mutlak ivme bağıntısı olarak türetilmiştir.
+
+\begin{workedexamplebox}{Dönen taşıyıcı üzerinde doğrusal kızak}
+Anlık \(R=I\), \(r_B=(0.20,0,0)\) m, \(\dot r_B=(0.10,0,0)\) m/s, \(\ddot r_B=0\), \(\omega=(0,0,3)\) rad/s, \(\alpha=0\) ve sabit O için \(v_P=(0.10,0.60,0)\) m/s;
+\(a_P=(-1.80,0.60,0)\) m/s$^2$. Coriolis katkısı pozitif y yönünde 0.60 m/s$^2$'dir. İvme vektörü yalnız kızak ivmesine veya yalnız dönme ivmesine indirgenemez.
+\end{workedexamplebox}
+
+\section{Altı bileşenli hareket alanı: twist}
+\(T={}^WT_B=(R,p)\) olsun. Bölüm 4 sözleşmesinde
+\[
+\widehat V_s=\dot T T^{-1},\quad
+\widehat V_b=T^{-1}\dot T,\quad
+V_s=\begin{bmatrix}\omega\\v_s\end{bmatrix},\
+V_b=\begin{bmatrix}R^\trans\omega\\R^\trans\dot p\end{bmatrix},
+\quad v_s=\dot p-\omega\times p.
+\]
+Uzay twist'i aynı gövdeye ait hız alanını dünya orijini referansında verir. Herhangi bir gövde noktasının dünya koordinatı \(x\) ise \(v(x)=v_s+\omega\times x\). Dünya orijininin gövde üzerinde fiziksel bir malzeme noktası olması gerekmez; bu bir afin hız alanının referansıdır. Geometrik hız \(g_P=(\omega,v_P)\) ise belirli fiziksel noktada değerlendirilir.
+
+\[
+V_s=\operatorname{Ad}_T V_b,\qquad
+\operatorname{Ad}_T=\begin{bmatrix}R&0\\\widehat p R&R\end{bmatrix}.
+\]
+Sabit sağ takım dönüşümü \(H\) altında \(T_E=T_BH\); \(\dot T_E T_E^{-1}=\dot T_B T_B^{-1}\) olduğundan uzay twist'i aynıdır. Gövde twist'i \(\operatorname{Ad}_{H^{-1}}V_b\) olur; TCP fiziksel hızı ofsetle değişir. Bu üç sonuç birbiriyle çelişmez.
+
+\begin{dimensionbox}{Altı bileşenli vektörlerin birimleri}
+Twist'in üst bloğu rad/s, alt bloğu m/s; wrench'in üst bloğu Nm, alt bloğu N. Adjoint'in öteleme bloğu metre ölçeği taşır. Altı bileşenin Öklid normunu doğrudan fiziksel hız veya kuvvet olarak yorumlamak yerine uygun ölçeklendirme yapılır. Dual çarpım \(F^\trans V\) watt birimindedir.
+\end{dimensionbox}
+
+\section{Twist türevi fiziksel ivme midir?}
+Uzay twist'inin bileşen türevi
+\[
+\dot V_s=(\alpha,\ \ddot p-\alpha\times p-\omega\times\dot p)
+\]
+olarak yazılır. Belirli bir gövde noktasının ivmesi
+\[
+a(x)=\dot v_s+\alpha\times x+\omega\times(v_s+\omega\times x).
+\]
+Bu eşitlik hız alanının hareket eden malzeme noktası boyunca toplam türevidir. Gövde twist'inin alt bileşeni \(v_b=R^\trans\dot p\) olduğundan \(R^\trans\ddot p=\dot v_b+\omega_b\times v_b\). Dolayısıyla altı bileşenli sıradan twist türevinin alt bloğunu, her temsil için doğrudan fiziksel ivme kabul etmek doğru değildir.
+
+Adjoint türevi için \(A(t)=\operatorname{Ad}_{T(t)}\) ile
+\[
+\dot A=\operatorname{ad}_{V_s}A=A\operatorname{ad}_{V_b},\qquad
+\operatorname{ad}_{V}=\begin{bmatrix}\widehat\omega&0\\\widehat v&\widehat\omega\end{bmatrix}.
+\]
+Bu eşitlik herhangi bir sabit cebir elemanı \(X\) için \(TXT^{-1}\)'in türevi ve komütatörden gelir. Kendi twist'inde \(\operatorname{ad}_{V_b}V_b=0\) olduğundan \(\dot V_s=A\dot V_b\). Ancak başka hareket vektörünün dönüşümünü türetirken taşıma terimi genel olarak sıfır değildir.
+
+\section{Anlık vida ekseni}
+\(\omega\ne0\) olan uzay twist'i için eksene en yakın nokta
+\[
+r_0=\frac{\omega\times v_s}{\|\omega\|^2},\qquad
+h=\frac{\omega^\trans v_s}{\|\omega\|^2}.
+\]
+\(r_0^\trans\omega=0\); üçlü çarpım ile \(v_s+\omega\times r_0=h\omega\). Eksen üzerindeki \(r_0+\lambda\omega\) noktalarında aynı eksenel hız vardır. \(h\), radyan başına metre olarak vida adımıdır. \(\omega=0\) iken saf öteleme; her noktanın hızı \(v_s\) ve sonlu dönme ekseni yoktur. Açısal hız çok küçükse bu formül eksen konumunu kötü koşullu yapabilir; sayısal eşik fiziksel ölçeğe göre tanımlanmalıdır.
+
+\section{Wrench: kuvvet ve momentin tek fiziksel sözleşmesi}
+Kuvvetler \(f_i\), uygulama noktaları \(p_i\), serbest momentler \(m_i\) olsun. Referans O için toplam wrench
+\[
+f=\sum_i f_i,\qquad m_O=\sum_i\big(m_i+(p_i-p_O)\times f_i\big),
+\qquad F_O=(m_O,f).
+\]
+P noktası \(r=p_P-p_O\) kadar ötede ise
+\[
+m_P=m_O-r\times f,\quad f_P=f.
+\]
+Momentin değişmesi yeni kuvvet üretildiği anlamına gelmez. Serbest çift momentinde \(f=0\) olduğundan moment referans noktasından bağımsızdır. Kuvvetin doğrultusu üzerindeki bir noktaya kaymak da momenti değiştirmez.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch11-wrench}
+\caption{Aynı kuvvet sisteminin O ve P noktalarına göre momentleri.}
+\end{figure}
+
+\begin{workedexamplebox}{Kuvvet sensörü ve takım merkezi}
+Flanşta \(f=(0,20,0)\) N, \(m_O=(0,0,1)\) Nm ölçülsün. TCP flanşın x doğrultusunda 0.05 m ötesindeyse \(r\times f=(0,0,1)\) Nm ve \(m_P=0\). Bu örnekte ölçülen moment, referans noktasının kuvvet doğrultusundan uzaklığıyla tam açıklanır. Gerçek sensörde sıfır ofseti, ağırlık, sıcaklık ve montaj dönüşümü ayrıca kontrol edilir.
+\end{workedexamplebox}
+
+\section{Dual adjoint ve güç değişmezliği}
+\(V_A=\operatorname{Ad}_T V_B\) için dual wrench dönüşümü güç eşitliğinden zorunlu olarak
+\[
+F_A=\operatorname{Ad}_T^{-\trans}F_B
+=\begin{bmatrix}R&\widehat p R\\0&R\end{bmatrix}F_B
+\]
+olur. Burada A ve B wrench'leri ilgili çerçeve orijinlerine göre moment taşır. Açık bileşenler \(f_A=Rf_B,\ m_A=Rm_B+p\times Rf_B\). Referans noktası kaydırması ile baz dönüşümü aynı anda gerçekleşir. Eşitlik
+\[
+F_A^\trans V_A=F_B^\trans V_B
+\]
+her twist için geçerlidir. Geometrik hızla aynı bazda ve aynı fiziksel noktada verilen wrench kullanılmalıdır. Dünya orijinindeki uzay twist'i ile TCP momentini doğrudan eşleştirmek genelde yanlış güç verir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch11-dual}
+\caption{Hareket ve kuvvetin dual dönüşümleri: referans değişse bile anlık güç değişmez.}
+\end{figure}
+
+\section{Hareket ve kuvvet çapraz operatörleri}
+İki twist \(V=(\omega,v)\) ve \(U=(\eta,u)\) için cebir parantezi
+\[
+\operatorname{ad}_V U=(\omega\times\eta,\ v\times\eta+\omega\times u).
+\]
+Kuvvet çapraz operatörü \(\operatorname{ad}_V^*=-\operatorname{ad}_V^\trans\) olarak tanımlanır:
+\[
+\operatorname{ad}_V^*F=(\omega\times m+v\times f,\ \omega\times f).
+\]
+İşaret tanımı açık olmalıdır: bazı metinlerde dual cebir operatörü farklı işaretle adlandırılır. Bu kitapta yıldız yukarıdaki negatif transpozdur. 
+\[
+(\operatorname{ad}_V^*F)^\trans U+F^\trans\operatorname{ad}_V U=0.
+\]
+Bu ilişki sonraki bölümlerde momentumun hareketli çerçevede türevinde kullanılacaktır.
+
+Eğer \(F_A=A^{-\trans}F_B\), \(A=\operatorname{Ad}_T\) ise türev
+\[
+\dot F_A=A^{-\trans}(\dot F_B+\operatorname{ad}_{V_b}^*F_B)
+\]
+olur. Bu bağıntı fiziksel wrench'in herhangi bir zaman değişimini taşıyan cebirsel formüldür. Özel olarak momentum gibi dual bir büyüklük için de geçerlidir; henüz atalet veya dinamik denge yasası varsayılmamıştır.
+
+\section{Wrench'in vida yorumu ve sınırları}
+\(f\ne0\) için \(r_*=(f\times m_O)/\|f\|^2\) ve \(h_f=f^\trans m_O/\|f\|^2\). Bu referans noktasına kaydırılan moment \(m_*=h_f f\) olur. Kuvvet doğrultusu boyunca başka noktalar aynı paralel momenti verir. \(h_f\) metre birimindedir. \(f=0\) saf çift momenti olup bu formül uygulanmaz. Kuvvet doğrultusu ve serbest momentin ayrıştırılması, yükün gerçek temas noktalarının tek başına wrench'ten çıkarılmasını sağlamaz: aynı toplam wrench birçok temas dağılımıyla oluşabilir.
+
+\section{Hareket bileşimi ve seri zincir özyinelemesi}
+\(T_{AC}=T_{AB}T_{BC}\) olsun. \(T_{AB}\) ve \(T_{BC}\) zamanla değişebilsin. Bağıl uzay twist'i \(V_{BC}^B=(\dot T_{BC}T_{BC}^{-1})^\vee\), ilk twist \(V_{AB}^A=(\dot T_{AB}T_{AB}^{-1})^\vee\). Ürün kuralından
+\[
+V_{AC}^A=V_{AB}^A+\operatorname{Ad}_{T_{AB}}V_{BC}^B .
+\]
+Türev:
+\[
+\dot V_{AC}^A=\dot V_{AB}^A+
+\operatorname{Ad}_{T_{AB}}\dot V_{BC}^B+
+\operatorname{ad}_{V_{AB}^A}\operatorname{Ad}_{T_{AB}}V_{BC}^B.
+\]
+Son terim hareketli ebeveynin taşıma etkisidir. Bağıl hareketler aynı baz ve orijine dönüştürülmeden toplanamaz.
+
+Gövde özyinelemesinde \(A_i={}^{L_{i-1}}T_{L_i}\), \(S_i^b\) çocuk çerçevesindeki sabit eklem vidası (ideal tek serbestlikli eklem ve sabit montaj için), \(X_i=\operatorname{Ad}_{A_i^{-1}}\) olsun. Ebeveyn ve çocuk gövde twist'leri
+\[
+V_i=X_iV_{i-1}+S_i^b\dot q_i.
+\]
+\(\dot X_i=-\operatorname{ad}_{S_i^b\dot q_i}X_i\) olduğundan
+\[
+\dot V_i=X_i\dot V_{i-1}+S_i^b\ddot q_i+
+\operatorname{ad}_{V_i}S_i^b\dot q_i .
+\]
+Bu formülde \(\dot V_i\), gövde bileşen türevidir. Çocuk eklem vidasının zamana bağlı olduğu daha genel mekanizmada ek \(\dot S_i^b\dot q_i\) gerekir. Sabit tabanda başlangıç twist ve türevi sıfırdır. Yerçekimi bu kinematik eşitliklerde bir hız veya ivme verisi olarak eklenmez; Bölüm 14'teki dinamik yerçekimi başlatması ayrı bir hesap tekniğidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch11-recursion}
+\caption{Seri zincirde ebeveyn hareketinden çocuk twist ve bileşen türevine ileri özyineleme.}
+\end{figure}
+
+\section{Ortak 2R modelde bağlantı ve TCP ivmesi}
+\(L_1=0.4,L_2=0.3\) m; \(\theta_i=\sum_{k\le i}q_k\). Her bağlantı için dünya açısal hızı \(\dot\theta_i e_z\), açısal ivme \(\ddot\theta_i e_z\). 
+\[
+a_{\rm TCP}=\sum_{i=1}^2 L_i\big(\ddot\theta_i e_\perp(\theta_i)-\dot\theta_i^2e(\theta_i)\big),
+\quad e(t)=(\cos t,\sin t).
+\]
+Kütle merkezleri bağlantı orijininden sabit ofsetle bulunur; tüm kütleyi TCP'ye yerleştirmek genel dinamik model değildir. Örneğin \(q=(0,\pi/2)\), \(\dot q=(0.5,-0.2)\), \(\ddot q=(0.1,0.3)\) için ilk bağlantı katkısı \((-0.10,0.04)\), ikinci bağlantı katkısı \((-0.12,-0.027)\) m/s$^2$. TCP ivmesi \((-0.22,0.013)\) m/s$^2$. Bölüm 8'in \(J\ddot q+\dot J\dot q\) bağıntısı aynı sonucu verir.
+
+\section{Ölçüm ve veri sözleşmesi}
+Bir IMU'nun jiroskopu sensör bazında açısal hız ölçer. İvmeölçer ideal durumda özgül kuvveti \(R^\trans(a-g)\) ölçer; eylemsiz dünya ivmesini doğrudan vermez. Sensör gövde kütle merkezinden uzaktaysa teğetsel ve merkezcil katkılar eklenir. Yerçekimi vektörünün işareti, sensör eksenleri ve kalibrasyon ayrı saklanır. Kuvvet/tork sensöründe de momentin hangi orijine ait olduğu belirlenmelidir. Hız, ivme ve wrench örneklerinin farklı zamanlarda alınması güç hesabında fiziksel olmayan artıklar üretebilir.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{p{34mm}XX}
+\toprule Alan & Sözleşme & Kabul denetimi\\\midrule
+Twist & Açısal-önce, baz, orijin & Adjoint ve fiziksel nokta hızı\\
+İvme & Mutlak/bağıl, türev türü & Taşıma ve merkezcil terimler\\
+Wrench & Moment-önce, uygulama işareti & Dual dönüşüm ve güç\\
+Sensör & Montaj, zaman, kalibrasyon & Özgül kuvvet ve moment referansı\\
+Eklem & Tür, işaret, birim & Hız/ivme ölçeği ve sınırları\\
+\bottomrule
+\end{tabularx}
+\caption{Dinamik hesaplara girdi olacak hareket ve kuvvet veri sözleşmeleri.}
+\end{table}
+
+\section{Deney planı ve mühendislik kabulü}
+Sayısal deneyde sabit ve bağıl hareketli noktaların hız/ivmesi bağımsız konum farklarıyla sınanır. Adjoint, wrench dualitesi, vida ekseni, wrench merkezi ekseni ve hareket/kuvvet çapraz operatörleri rastgele dönüşümlerle doğrulanır. R/P seri zincirde gövde twist ve türev özyinelemesi, bağımsız ileri kinematik zaman örnekleriyle karşılaştırılır. IMU örneği yalnız ideal özgül kuvvet modelidir. Bu bölümün deneyleri kinematik ve cebirsel doğrulamalardır; kütle, atalet, yük altında rijitlik veya fiziksel sensör kabulü değildir.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Taşıma teoremini \(x_W=Rx_B\) eşitliğinden türetin. Gövde bazında sabit bir vektörün dünya türevini açıklayın.
+\item Dönen kızak örneğinde Coriolis teriminin iki katkısını ayrı gösterin.
+\item TCP ve flanşın uzay twist'inin neden aynı, fiziksel doğrusal hızlarının neden farklı olduğunu ispatlayın.
+\item Bir wrench'i farklı iki referans noktasına taşıyın ve güç değişmezliğini hesaplayın.
+\item Saf kuvvet, saf moment ve helisel wrench için merkezi eksen formülünün geçerliliğini tartışın.
+\item \(\operatorname{ad}_V^*=-\operatorname{ad}_V^\trans\) eşitliğini çapraz çarpım bloklarıyla açın.
+\item İki eklemli R/P zincirin gövde hız ve ivme özyinelemesini elle çıkarın.
+\item Dönen bağlantının merkezinden 80 mm uzaktaki bir IMU için özgül kuvvet modelini kurun; yerçekimi ile merkezcil ivmeyi ayırın.
+\end{enumerate}
+\chapterbibliography
