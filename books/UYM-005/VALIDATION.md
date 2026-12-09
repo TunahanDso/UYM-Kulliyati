@@ -239,3 +239,21 @@ Ayrı klasik tek makine-sonsuz bara örneğinde H=3 s, f=50 Hz, Pm=0,8 pu, Pmax=
 | En büyük açı inceltme farkı (rad) | 7,266663715199684e-8 |
 
 İki çözünürlükte erken koşul ileri bariyeri aşmadı, geç koşul aştı. PASS: dq/phasor power, unity-PF minimum, equal-area classification, energy and refinement. Enerji fonksiyonu normalize güç-açı ölçeğinde, joule değil. Sönümsüz erken koşul asimptotik yerleşme göstermiyor. Geç koşulun büyük açı/hız sapmasında klasik yaklaşımın fiziksel geçerliliği kaybolur. Gerçek şebeke arızası, koruma açma ayarı, AVR dinamiği, alt geçici akım, fiziksel donanım, tam PDF derlemesi ve bağımsız akademik inceleme bu testin kapsamında değil.
+
+## Bölüm 16 — PMSM dinamiği ve ideal BLDC moment dalgalanması
+
+2026-12-09. ch16-pm.py yerel Python 3 ortamında çalıştırıldı, aynı kaynak çalışma dalına eklendi. Sentetik IPMSM: p=4, Rs=0,3 ohm, Ld=1,2 mH, Lq=2 mH, psi=0,045 Wb-sarım, J=0,008 kg m², B=0,001 N m s/rad. Sabit rotor dq gerilimi, başlangıç id=-3 A, iq=5 A, hız 60 rad/s, başlangıç yükü 1,362 Nm; 100 ms'de 0,35 Nm yük artışı. 0,6 s, 50 ve 25 mikro s adımlar; toplam 36000 RK4 adımı. Elektrik, bakır, viskoz ve mil enerjileri durumla birlikte entegre edildi.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Başlangıç momenti (Nm) | 1,422 |
+| Son id (A) | -1,6256277349687958 |
+| Son iq (A) | 6,352124250493329 |
+| Son hız (rad/s) | 55,34444992784772 |
+| Son moment (Nm) | 1,7646392565495337 |
+| Maksimum enerji artığı (J) | 1,049826892085548e-12 |
+| Maksimum hız inceltme farkı (rad/s) | 1,0871303857129533e-12 |
+
+Dalga biçimi deneyi: 3600 orta nokta açısı, 5 A tepe faz akımı. Ppm/Epk trapez-altı adım için 10 A, sinüs-sinüs için 7,5 A sabit. Sinüs-altı adım minimum 7,503775892407742, maksimum 8,6602507402643, ortalama 8,269934480979384 A; tepe-tepe/ortalama 0,13984087183718533. Analitik uç değerlerin tam örneklenmemesi nedeniyle örneklenmiş dalgalanma ideal sürekli açı oranından biraz düşüktür. Eşit tepe akım karşılaştırması eşit RMS akım/kayıp değildir. İki CSV toplam 4201 veri satırı.
+
+PASS: dq equilibrium, load response, energy, refinement and ideal commutation. Model sabit dq gerilimli bitki, gerçek FOC kapalı çevrimi değil. BLDC akım referansları ideal ve süreksiz; komütasyon geçici akımı, gerçek Hall kodu, inverter, doyum, termal demanyetizasyon ve fiziksel donanım testi yok. Tam PDF derlemesi, görsel kabul ve bağımsız akademik inceleme bekliyor.
