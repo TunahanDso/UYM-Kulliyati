@@ -1,0 +1,6 @@
+id,change,affected_property,verification,status
+DFMA-01,integrated supports,card mechanical mounting,dimensional and vibration test,OPEN
+DFMA-02,fewer cover fasteners,sealing and retention,load and ingress testing as applicable,OPEN
+DFMA-03,new cover interface,EMC and thermal behavior,configuration-specific tests,OPEN
+DFMA-04,new assembly method,time and defect rate,balanced operator trials,OPEN
+DFMA-05,new process option,good unit cost and yield,supplier qualification and pilot data,OPEN
