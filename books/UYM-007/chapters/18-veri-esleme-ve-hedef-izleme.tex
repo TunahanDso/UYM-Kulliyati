@@ -1,0 +1,160 @@
+\chapter{Veri eşleme, kapılama ve çoklu hedef izleme}
+\label{ch:007-association}
+\begin{chaptergoalbox}
+Okuyucu bir ölçümün hangi fiziksel hedefe ait olduğunu bir kestirim problemi olarak tanımlayabilmeli; Mahalanobis kapısını ve küresel atama maliyetini kurabilmeli; GNN, PDA, JPDA ve MHT yöntemlerini karşılaştırabilmeli; hedef varlığı, yaşam döngüsü, örtülme ve iz kimliği belirsizliğini değerlendirebilmelidir.
+\end{chaptergoalbox}
+
+\section{Ölçüm var; fakat kime ait?}
+Tek hedefli Kalman filtresinde ölçümün hedefe ait olduğu önceden bilinir. Gerçek radar, LiDAR veya kamera sistemi ise bir karede çok sayıda tespit üretebilir. Bir tespit önceki bir hedefe, yeni bir hedefe, yansıma veya clutter'a ait olabilir. Bazı hedefler hiç tespit edilmeyebilir. Bu nedenle fiziksel durum kestirimi ile ölçüm-hedef eşlemesi ayrı fakat birbirine bağlı problemlerdir. Yanlış eşleme, doğru bir Kalman filtresinin bile yanlış bir fiziksel yörünge üretmesine neden olabilir.
+
+$k$ zamanında $n$ mevcut iz, $m$ tespit olsun. İz $i$ için öngörü $\widehat x_i^-,P_i^-$ ve tespit $j$ için ölçüm $z_j$ kullanılır. Her eşleme hipotezi, gözlemin beklenen ölçüm uzayındaki yerini ve belirsizliğini değerlendirmelidir. Metre ile piksel, açı ile menzil hızı doğrudan Öklid normunda birleştirilmez; Bölüm \ref{ch:007-ls}'deki beyazlatma ilkesi burada da geçerlidir.
+
+\section{Yenilik ve Mahalanobis kapısı}
+İz $i$ için $\widehat z_i=h_i(\widehat x_i^-)$, $S_{ij}=H_iP_i^-H_i^\trans+R_j$ tanımlansın. Doğrusal model veya yerel EKF yaklaşımı altında $\nu_{ij}=z_j-\widehat z_i$ ve
+\[
+d_{ij}^2=\nu_{ij}^\trans S_{ij}^{-1}\nu_{ij}
+\]
+boyutsuz uzaklığı elde edilir. Açı bileşenleri sarılmalıdır; $S_{ij}$ pozitif tanımlı olmalı ve ölçüm ile iz hatasının bağımsızlığı varsayımı açıkça belirtilmelidir. Gerçek eşleme ve doğru Gauss modeli altında $d^2$ ölçüm boyutu $q$ serbestlik dereceli ki-kare dağılımına sahiptir. Kapı $d^2\le\gamma$ seçilirse nominal kapı olasılığı $P_G=F_{\chi_q^2}(\gamma)$ olur.
+
+\begin{workedexamplebox}{İki boyutlu kapı}
+$\widehat z=[10;4]^\trans$ m, $S=\operatorname{diag}(4,1)$ metre kare olsun. $\nu=[3;1]^\trans$ m için $d^2=3,25$, $\nu=[0;4]^\trans$ m için $d^2=16$ olur. Yüzde 99 nominal kapıda $\gamma=9,21034$ olduğundan ilk tespit kapı içi, ikincisi kapı dışıdır. Bu karar tespitin hedefe kesin ait olduğunu göstermez. Kapı yalnız olası adayların sayısını azaltır.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6.2cm,axis equal image,xmin=2,xmax=18,ymin=-.5,ymax=8.5,xlabel={$z_x$ (m)},ylabel={$z_y$ (m)},legend pos=north west]
+\addplot[UYMBlue,thick,domain=0:360,samples=120] ({10+2*sqrt(9.21034)*cos(x)},{4+sqrt(9.21034)*sin(x)});
+\addlegendentry{Yüzde 99 kapı}
+\addplot[only marks,mark=*,UYMGreen] coordinates {(13,5)(10,4)};
+\addlegendentry{Kapı içi}
+\addplot[only marks,mark=x,mark size=4pt,UYMRed,thick] coordinates {(10,8)};
+\addlegendentry{Kapı dışı}
+\end{axis}
+\end{tikzpicture}
+\caption{Kovaryansa bağlı eliptik kapı; aynı Öklid uzaklığı farklı normalize hata üretebilir.}
+\end{figure}
+
+$q$ boyutlu elipsoid hacmi $V_G=\pi^{q/2}\gamma^{q/2}\sqrt{\det S}/\Gamma(q/2+1)$ olur. Buradaki ölçüm uzayının birimleri, hacim ve clutter yoğunluğunun birimleriyle tutarlı olmalıdır. Kapıyı büyütmek doğru eşlemeyi dışlama olasılığını azaltabilir, ancak ortalama clutter aday sayısını artırır. Gerçek model altında kapı içindeki doğru tespit oranı $P_D P_G$ ile ilişkilidir; $P_D$ sensör tespit olasılığıdır. İkisi aynı parametre değildir.
+
+\section{Olabilirlik tabanlı atama maliyeti}
+Gauss yenilik modeli için negatif log olabilirlik
+\[
+c_{ij}=\tfrac12d_{ij}^2+\tfrac12\ln\det S_{ij}+\tfrac q2\ln(2\pi)
+\]
+olur. Farklı izlerin kovaryansları farklıysa yalnız $d^2$ kullanmak geniş kovaryanslı izleri gereğinden fazla tercih edebilir. Fiziksel olarak normalize bir atama modeli, hedef tespit olasılığı ve ölçüm uzayındaki clutter yoğunluğu $\lambda_c(z)$ ile boyutsuz olabilirlik oranı
+\[
+L_{ij}=\frac{P_{D,i}\,p(z_j\mid i)}{\lambda_c(z_j)}
+\]
+kurabilir. Negatif log oranı atama maliyetine dönüştürülür. Kapı dışı ölçümler atama grafiğinden çıkarılabilir; kaçırılan tespit hipotezinin olasılığı kapı kullanılıyorsa $1-P_D P_G$ ile ilişkilidir. Clutter Poisson ve bağımsız hedef tespiti gibi ek varsayımlar maliyet ayrıştırmasını belirler. Bir sınıflandırıcı güven puanı, kalibre edilmeden doğrudan olabilirlik değildir.
+
+\section{Yerel ve küresel en yakın komşu}
+Nearest-neighbor yönteminde her iz en düşük maliyetli adayı seçebilir. Aynı tespit iki iz tarafından seçilirse fiziksel çelişki oluşur. Global nearest-neighbor (GNN) bire bir kısıtı altında
+\[
+\min_{a_{ij}\in\{0,1\}}\sum_{ij}c_{ij}a_{ij},\quad
+\sum_j a_{ij}\le1,\quad\sum_i a_{ij}\le1
+\]
+problemini kurar. Bu çıplak eşitsizlikli biçim, tüm pozitif maliyetlerde boş atamayı tercih eder. Bu nedenle kaçırılan tespit, yeni hedef ve clutter maliyetleri açıkça modele eklenmelidir. Bir uygulama, her iz için özel dummy sütun ve kullanılmayan tespitlerin clutter olmasına göre maliyet tanımlamaktır. Dikdörtgen atama problemi Hungarian veya Jonker--Volgenant türü algoritmalarla çözülebilir \cite{kuhn1955}. Klasik yoğun kare atamada yaygın uygulamalar kübik zaman ölçeğindedir; kapılama ve seyrek bileşen ayrımı maliyeti düşürebilir.
+
+\begin{workedexamplebox}{Açgözlü seçim neden yanlış olabilir?}
+İki iz ve iki tespit için sentetik maliyet matrisi
+\[
+C=\begin{bmatrix}1&2\\1,1&100\end{bmatrix}
+\]
+olsun. İz 1 ilk tespiti seçerse iz 2'nin ikinci tespiti seçmesi çok pahalıdır. İkinci satırdaki 100 kapı dışı olsun; kaçırma maliyeti her iz için 5 seçilsin. Küresel çözüm iz 1'i tespit 2'ye, iz 2'yi tespit 1'e atar; toplam maliyet 3,1 olur. Açgözlü ilk seçim ve iz 2'nin kaçırılması 6 maliyet üretir. Sayılar örnek maliyettir, belirli bir sensörün kalibrasyonu değildir.
+\end{workedexamplebox}
+
+\section{Tek hedefli olasılıksal veri eşleme (PDA)}
+Bir hedef ve kapı içindeki $m$ aday tespit için hipotezler $j=0$ (kaçırma) ve $j=1,\ldots,m$ (ilgili tespit) olarak tanımlansın. Normalize edilmiş hipotez olasılıkları $\beta_j$ toplamı birdir. Ortak ölçüm modeli ve ortak kazanç $K$ altında koşullu ortalamalar $\mu_0=\widehat x^-$, $\mu_j=\widehat x^-+K\nu_j$ olur. Karışım ortalaması
+\[
+\bar\nu=\sum_{j=1}^{m}\beta_j\nu_j,\quad
+\mu^+=\widehat x^-+K\bar\nu
+\]
+olarak bulunur. Karışım kovaryansı toplam kovaryans yasasıyla
+\[
+P^+=\sum_{j=0}^{m}\beta_j[P_j+(\mu_j-\mu^+)(\mu_j-\mu^+)^\trans]
+\]
+olur. Kaçırma hipotezinde $P_0=P^-$, diğerlerinde ortak $P_c$ kullanılırsa
+\[
+P^+=\beta_0P^-+(1-\beta_0)P_c+
+K\left[\sum_{j=1}^{m}\beta_j\nu_j\nu_j^\trans-\bar\nu\bar\nu^\trans\right]K^\trans.
+\]
+Son terim eşleme belirsizliğidir. Onu kaldırmak farklı tespitlerin aynı ölçüm olduğu izlenimini verir. Hipotezler farklı kazanç veya ölçüm kovaryansı taşıyorsa genel karışım formülü kullanılmalıdır.
+
+\section{JPDA: birden fazla iz için ortak hipotez}
+Joint probabilistic data association (JPDA), tespitlerin birden fazla hedef tarafından aynı anda sahiplenilmesini yasaklayan ortak olaylar oluşturur. Her ortak olay $\theta$ için uygun olasılık ağırlığı $w_\theta$ hesaplanır; marjinal eşleme olasılığı
+\[
+\beta_{ij}=\sum_{\theta:\theta(i)=j}p(\theta\mid Z)
+\]
+ile bulunur. $j=0$ kaçırma durumudur; $\sum_{j=0}^{m}\beta_{ij}=1$ ve $\sum_i\beta_{ij}\le1$ ($j>0$) olmalıdır \cite{barshalom2001}. Bu son koşul, bağımsız PDA'nın her izi ayrı değerlendirmesinden kaynaklanan çakışmaları engeller. JPDA'nın tek Gauss moment eşleme aşaması, birbirine yakın izlerde birleşme (track coalescence) ve kimlik belirsizliği oluşturabilir.
+
+\begin{table}[htbp]
+\centering
+\caption{İki iz, iki tespit ve kaçırma hipotezlerinde yedi geçerli ortak olay}
+\begin{tabular}{ccr}
+\toprule
+İz 1 & İz 2 & Örnek ağırlık\\
+\midrule
+0&0&0,04\\
+0&1&0,40\\
+0&2&0,60\\
+1&0&0,80\\
+1&2&12,00\\
+2&0&0,20\\
+2&1&2,00\\
+\bottomrule
+\end{tabular}
+\end{table}
+Tablo, boyutsuz eşleme oranları $L=\left[\begin{smallmatrix}4&1\\2&3\end{smallmatrix}\right]$ ve kaçırma ağırlığı 0,2 seçilerek oluşturuldu. Kullanılmayan tespitler ortak clutter referansına göre hesaba katılmış kabul edilir. Ağırlıklar toplamı 16,04'tür. İz 1'in kaçırma, tespit 1 ve tespit 2 marjinalleri sırasıyla yaklaşık 0,06484; 0,79800; 0,13716'dır. İz 2 için 0,06484; 0,14963; 0,78554 bulunur. Bu küçük deney tam olay sayımıdır; büyük sahnelerde kombinatoryal büyüme nedeniyle kümelendirme veya yaklaşık yöntemler gerekebilir.
+
+\section{MHT ve çoklu zamanlı kimlik hipotezleri}
+Multiple hypothesis tracking (MHT), tek karede en olası eşlemeyi kesinleştirmek yerine farklı eşleme geçmişlerini hipotez dalları olarak taşır \cite{reid1979}. Yeni ölçümler geldikçe dalların posterior olasılıkları değişir. Birbirine yaklaşan ve ayrılan iki hedefin kimliği, daha sonraki gözlemlerle çözülme fırsatı bulabilir. Hipotez sayısı hızla büyüdüğünden düşük olasılıklı dal budama, en iyi K aday, N-scan pruning ve ortak alt yapı paylaşımı kullanılır. Bu yaklaşık seçimler gerçek hipotezi silebilir; yalnız hesap yükü değil kimlik performansı da ölçülmelidir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\node[draw,rounded corners,fill=UYMLightBlue] (a) at (0,0) {Geçmiş izler};
+\node[draw] (b) at (-3,-1.7) {Hipotez A};
+\node[draw] (c) at (3,-1.7) {Hipotez B};
+\draw[->] (a)--(b);\draw[->] (a)--(c);
+\foreach \x/\n in {-4.5/1,-1.5/2,1.5/3,4.5/4}{
+\node[draw,rounded corners] (h\n) at (\x,-3.5) {Dal \n};}
+\draw[->] (b)--(h1);\draw[->] (b)--(h2);
+\draw[->] (c)--(h3);\draw[->,dashed,UYMRed] (c)--(h4);
+\node[below,UYMRed] at (h4.south) {Budama adayı};
+\end{tikzpicture}
+\caption{Çoklu zamanlı eşleme hipotezlerinin dallanması; budama hesap maliyetini azaltırken hipotez kaybı yaratabilir.}
+\end{figure}
+
+\section{Hedef yaşam döngüsü ve varlık olasılığı}
+Yeni bir tespit derhal kalıcı hedef sayılmamalıdır. Basit M/N mantığında son N fırsattan M tanesi eşleşirse geçici iz doğrulanır. Bir iz tespit kaybında coast durumunda süreç modeliyle ilerletilir; artan belirsizlik kapıyı genişletebilir. Silme kuralı, örtülme süresi, sensör görüş alanı, hedef hareketi ve tespit olasılığıyla uyumlu olmalıdır. Bir sensörün görüş alanından çıkan hedefe ölçüm yokluğundan dolayı aynı ceza uygulanmamalıdır.
+
+Varlık olasılığı $r^-$ ve tespit yokluğu için, clutter yok ve tespit modeli sabit kabul edilirse
+\[
+r^+=\frac{r^-(1-P_D)}{1-r^-P_D}
+\]
+olur. Hedefin var olmadığı hipotezi ölçüm yokluğunu bir olasılıkla üretir; var olduğu hipotez $1-P_D$ ile üretir. Örtülmede $P_D$ küçükse ölçüm yokluğu zayıf negatif kanıttır. Örneğin $r^-=0,9$ ve $P_D=0,8$ için $r^+\simeq0,64286$ iken $P_D=0,1$ için $r^+\simeq0,89011$ olur. Bu basit Bernoulli hesabı clutter, doğum ve sağkalım modellerinin tamamını içermez. Random finite set temelli izleyiciler hedef sayısı ve durumlarını birlikte modelleyen daha genel bir yaklaşımdır.
+
+\section{Hareket modelleri ve çoklu sensör}
+Sabit hız modeli, dönüşlü veya ivmeli hedefte uzun öngörü ufkunda yanlı kalabilir. Interacting multiple model (IMM) izleyici, ayrık hareket modu Markov geçişleriyle birden çok modelin koşullu durumunu karıştırır. Mod olasılıkları yenilik olabilirliği ile güncellenir; karışım kovaryansı mod ortalamaları arasındaki farkı içerir. IMM tek başına yanlış kimliği düzeltmez; veri eşleme ayrı sürdürülür.
+
+Radar menzil-hız, kamera kutu veya görüntü koordinatı, LiDAR üç boyutlu küme üretebilir. Aynı hedefe ait gözlemler ortak bir durum modeline projekte edilir. Kamera kutu merkezi ile radarın saçılma merkezi fiziksel olarak aynı nokta olmayabilir. Zaman, ego hareketi ve ekstrinsik kalibrasyon hatası yanlış eşlemeye neden olur. İz kaynağı, zaman damgası, sınıf dağılımı, kovaryans ve kullanılan ölçüm kimlikleri saklanmalıdır.
+
+\section{Performans ve kabul}
+Tek hedefin RMSE'si çoklu izleyiciyi değerlendirmeye yetmez. Yanlış pozitif ve kaçan tespit, kimlik değişimi, iz bölünmesi, örtülme sonrası yeniden edinim ve gecikme ölçülmelidir. MOTA, IDF1 ve HOTA gibi ölçütler farklı hata bileşenlerini vurgular; eşleme eşiği, zaman senkronizasyonu ve referans etiket protokolü raporlanmalıdır. Hiç iz üretmeyen bir sistemin bazı yanlış pozitif ölçütlerinde iyi görünmesi mümkündür; birden fazla ölçüt gerekir. Saha kabulünde kesişen yollar, geçici örtülme, yeni hedef doğumu, yanlış tespit, zaman hatası ve yoğun clutter ayrı senaryolardır.
+
+\section{Kontrol listesi}
+\begin{itemize}
+\item Ölçüm boyutu ve ki-kare kapısının nominal olasılığı doğru mu?
+\item Atama bire bir kısıtını ve kaçırma/clutter seçeneklerini içeriyor mu?
+\item Eşleme belirsizliği durum kovaryansına aktarılıyor mu?
+\item Görüş alanı, örtülme ve hedef varlığı ayrı modelleniyor mu?
+\item Kimlik, pozisyon ve yanlış alarm ölçütleri bağımsız değerlendiriliyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item $q=2$ için yüzde 95 ve yüzde 99 kapılarını karşılaştırın; sabit clutter yoğunluğunda aday sayısı nasıl değişir?
+\item Örnek maliyet matrisinde kaçırma maliyetini 1 seçin ve küresel çözümü yeniden hesaplayın.
+\item JPDA tablosunun tüm marjinal olasılıklarını elle bulun ve sütun toplamlarını kontrol edin.
+\item Kesişen iki sentetik yörünge üretin; GNN ve tam küçük JPDA'nın kimlik ve konum hatalarını farklı gürültü seviyelerinde karşılaştırın. Eşlik eden tracking\_smoothing\_lab.py, atama, olay sayımı ve nominal kapı deneylerinin çekirdeğini sağlar.
+\end{enumerate}

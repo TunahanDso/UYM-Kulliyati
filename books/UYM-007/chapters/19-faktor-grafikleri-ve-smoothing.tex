@@ -1,0 +1,137 @@
+\chapter{Faktör grafikleri, smoothing ve artımlı optimizasyon}
+\label{ch:007-smoothing}
+\begin{chaptergoalbox}
+Okuyucu filtreleme ile smoothing farkını açıklayabilmeli; hareket ve ölçüm modellerinden faktör grafiği kurabilmeli; seyrek bilgi matrisi, Schur complement ve marjinalizasyonu türetebilmeli; RTS smoother ile toplu Gauss çözümü eşdeğerliğini gösterebilmeli; sabit gecikmeli ve artımlı optimizasyonun mühendislik sınırlarını değerlendirebilmelidir.
+\end{chaptergoalbox}
+
+\section{Zaman boyunca bilgi biriktirmek}
+Filtreleme $p(x_k\mid z_{1:k})$ dağılımını, smoothing ise geçmiş bir durum için $p(x_i\mid z_{1:k})$, $i\le k$ dağılımını kestirir. Sonradan gelen ölçüm önceki pozları da bilgilendirebilir. Örneğin bir mobil robot bir koridoru geçtikten sonra tanıdığı bir işaret noktasını yeniden görürse geçmiş odometri hataları düzeltilebilir. Bu, geçmiş durumun fiziksel olarak değişmesi değil geçmişe ilişkin bilgimizin değişmesidir. Gerçek zamanlı kontrol çıkışı ile sonradan iyileştirilen yörünge farklı zaman ve geçerlilik semantiği taşımalıdır.
+
+\section{Ortak posteriorun faktörleşmesi}
+Markov hareket modeli, başlangıç önseli ve koşullu bağımsız gözlemler altında
+\[
+p(x_{0:N}\mid z_{0:N},u_{1:N})\propto
+p(x_0)\prod_{k=1}^{N}p(x_k\mid x_{k-1},u_k)
+\prod_{k=0}^{N}p(z_k\mid x_k).
+\]
+Bir ölçüm birden çok duruma veya kalibrasyon parametresine bağlıysa ilgili faktör bu değişkenlerin hepsini içerir. Faktör grafiği değişken düğümleri ile faktör düğümlerinden oluşan iki parçalı grafiktir. Kenar, bir faktörün hangi değişkenlere bağlı olduğunu belirtir. Olasılık dağılımı, faktör fonksiyonlarının çarpımına orantılıdır \cite{dellaert2017}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\foreach \i in {0,1,2,3}{
+\node[draw=UYMBlue,circle,minimum size=10mm,fill=UYMLightBlue] (x\i) at (3*\i,0) {$x_{\i}$};
+\node[draw=UYMGreen,fill=UYMGreen!18,minimum size=5mm] (z\i) at (3*\i,-1.35) {};
+\draw (z\i)--(x\i);
+\node[below] at (z\i.south) {$z_{\i}$};}
+\foreach \i/\j in {0/1,1/2,2/3}{
+\node[draw,fill=gray!20,minimum size=5mm] (f\i) at ({3*\i+1.5},0) {};
+\draw (x\i)--(f\i)--(x\j);}
+\node[draw,fill=gray!30,minimum size=5mm] (p) at (-1.2,0) {};
+\draw (p)--(x0);\node[above] at (p.north){Önsel};
+\node[draw=UYMRed,fill=UYMRed!15,minimum size=5mm] (loop) at (4.5,1.4) {};
+\draw[UYMRed] (x0)--(loop)--(x3);
+\node[above,UYMRed] at (loop.north){Döngü kapanışı};
+\end{tikzpicture}
+\caption{Zincir hareket faktörleri, tek durumlu gözlemler, önsel ve uzak zamanları bağlayan döngü kapanışı.}
+\end{figure}
+
+\section{Negatif log posterior ve MAP}
+Gauss faktörlerinin artıkları $r_i(X)$ ve kovaryansları $\Sigma_i$ sabit kabul edilsin. Ortak MAP
+\[
+X^*=\arg\min_X\frac12\sum_i r_i(X)^\trans\Sigma_i^{-1}r_i(X)
+\]
+şeklinde bir en küçük kareler problemidir. $X$ bütün değişkenlerin yığınıdır. Ortak bias taşıyan ölçümleri bağımsız faktörlere ayırmak yanlış olabilir; ortak bias değişkeni veya korelasyonlu blok faktörü gerekir. Robust faktör kullanımı da olasılık modelini değiştirir; negatif log normalizasyonu durumla değişen kovaryanslarda unutulmamalıdır.
+
+SE(3) pozları için $T_i$ dünya-gövde dönüşümü ve ölçülen göreli dönüşüm $Z_{ij}$ olsun. Seçilen artık
+\[
+r_{ij}=\operatorname{Log}(Z_{ij}^{-1}T_i^{-1}T_j)^\vee
+\]
+altı bileşenli Lie cebiri koordinatıdır. Kovaryans aynı artık konvansiyonunda, öteleme-önce sıralamasıyla tanımlanmalıdır. Açı ve metre bileşenlerini ham biçimde aynı ağırlıkla toplamak birim sorununa neden olur. Manifold güncellemesi $T_i\leftarrow T_i\exp(\delta\xi_i^\wedge)$ ile yapılır. Bölüm \ref{ch:007-frames}'teki çerçeve ve pertürbasyon kuralları geçerlidir.
+
+\section{Doğrusal zincir: toplu çözümün türetilmesi}
+Bir boyutlu rassal yürüyüş $x_{k+1}=x_k+w_k$, $z_k=x_k+v_k$ olsun; $w_k\sim\mathcal N(0,Q)$, $v_k\sim\mathcal N(0,R)$ ve $x_0\sim\mathcal N(0,P_0)$ bağımsızdır. $X=[x_0,\ldots,x_{N-1}]^\trans$ ve fark matrisi $D$ her satırda komşu iki durum için $[-1,1]$ içersin. Maliyet
+\[
+J(X)=\frac{x_0^2}{2P_0}+\frac{\|DX\|^2}{2Q}+\frac{\|Z-X\|^2}{2R}.
+\]
+Bundan bilgi matrisi ve vektörü
+\[
+\Lambda=\frac{e_0e_0^\trans}{P_0}+\frac{D^\trans D}{Q}+\frac{I}{R},\quad
+\eta=Z/R
+\]
+elde edilir. $\Lambda\widehat X=\eta$ ve $P_X=\Lambda^{-1}$ olur. $\Lambda$ üç köşegenli, $P_X$ genel olarak yoğundur. Seyrek bilgi yapısı, durumların posterior olarak bağımsız olduğu anlamına gelmez. İlk ve son durumun bile süreç zinciri üzerinden çapraz kovaryansı olabilir.
+
+\begin{workedexamplebox}{İki durumun geçmişe dönük düzeltilmesi}
+$P_0=1$, $Q=1$, $R=1$ metre kare ve $z_0=0$, $z_1=3$ m olsun. Bilgi matrisi $\left[\begin{smallmatrix}3&-1\\-1&2\end{smallmatrix}\right]$, bilgi vektörü $[0;3]^\trans$ olur. Ters matris $\frac15\left[\begin{smallmatrix}2&1\\1&3\end{smallmatrix}\right]$ ve sonsal ortalama $[0,6;1,8]^\trans$ m bulunur. İlk ölçümden sonra filtre kestirimi 0 m iken ikinci ölçüm geçmiş ilk durum hakkında bilgi taşımıştır. İkinci durumun smoothing ve filtreleme sonucu aynı, ilk durumun smoothing varyansı 0,4 metre kare, filtreleme varyansı 0,5 metre karedir.
+\end{workedexamplebox}
+
+\section{RTS smoother: geri geçiş}
+Doğrusal Gauss filtrelemede ileri geçişten $\widehat x_{k|k},P_{k|k}$ ve $\widehat x_{k+1|k},P_{k+1|k}$ saklansın. $F_{k+1}$ durum geçişi ile ortak dağılımın çapraz kovaryansı $P_{k|k}F_{k+1}^\trans$ olur. Gauss koşullandırma kazancı
+\[
+G_k=P_{k|k}F_{k+1}^\trans P_{k+1|k}^{-1}
+\]
+şeklindedir. $x_{k+1}$ sonsal dağılımı üzerinden koşullu ortalama ve kovaryansı ortalayınca
+\begin{align}
+\widehat x_{k|N}&=\widehat x_{k|k}+G_k(\widehat x_{k+1|N}-\widehat x_{k+1|k}),\\
+P_{k|N}&=P_{k|k}+G_k(P_{k+1|N}-P_{k+1|k})G_k^\trans
+\end{align}
+elde edilir. Son durumda filtreleme ile smoothing eşittir; geri geçiş sondan başa yapılır \cite{rauch1965}. Doğru doğrusal Gauss modelinde RTS ve toplu MAP/ortalama aynı sonucu verir. Doğrusal olmayan sistemde ileri ve geri lineerleştirmelerle yaklaşık sonuç oluşur; tekrar lineerleştirme ve manifold koordinatları ayrıca düşünülür.
+
+\section{Seyrek Jacobian ve bilgi matrisi}
+Faktör $i$ yalnız küçük bir değişken alt kümesine bağlıysa Jacobian satır bloğunun çoğu sıfırdır. Beyazlatılmış sistem $A\delta\simeq b$ ve normal denklem $A^\trans A\delta=A^\trans b$ oluşturulur. Seyrek QR veya Cholesky, matrisin grafik yapısından yararlanır. Ancak eliminasyon yeni sıfır olmayan elemanlar (fill-in) oluşturabilir. Değişken sıralaması zaman ve bellek maliyetinde belirleyicidir. Zincir grafiğinde doğal zaman sıralaması verimli olabilir; çok sayıda uzak döngü kapanışı bu yapıyı değiştirebilir.
+
+\section{Schur complement ve marjinalizasyon}
+Lineerleştirilmiş Gaussian bilgi sisteminde değişkenleri atılacak $a$ ve korunacak $b$ bloklarına ayıralım:
+\[
+\begin{bmatrix}\Lambda_{aa}&\Lambda_{ab}\\
+\Lambda_{ba}&\Lambda_{bb}\end{bmatrix}
+\begin{bmatrix}a\\b\end{bmatrix}=
+\begin{bmatrix}\eta_a\\\eta_b\end{bmatrix}.
+\]
+$\Lambda_{aa}$ terslenebilir ise ilk satırdan $a=\Lambda_{aa}^{-1}(\eta_a-\Lambda_{ab}b)$ bulunur. İkinciye yerleştirilince
+\begin{equation}
+\Lambda_m=\Lambda_{bb}-\Lambda_{ba}\Lambda_{aa}^{-1}\Lambda_{ab},\quad
+\eta_m=\eta_b-\Lambda_{ba}\Lambda_{aa}^{-1}\eta_a.
+\end{equation}
+Bu Schur complement'tir. Gaussian dağılımda $a$ üzerinden integral alma sonucunda aynı marjinal bilgi matrisi ve vektörü elde edilir; normalizasyon sabiti de değişir. Doğrusal olmayan modelde bu marjinalizasyon mevcut lineerleştirme çevresine bağlı bir yaklaşımdır. Bir değişkeni ve ona bağlı faktörleri sadece silmek, taşınması gereken geçmiş bilgiyi yok eder.
+
+\begin{workedexamplebox}{İki durumlu sistemin marjinali}
+Önceki örnekte $x_0$ elensin. $\Lambda_m=2-(-1)(1/3)(-1)=5/3$, $\eta_m=3-(-1)(1/3)(0)=3$ olur. Korunan $x_1$ ortalaması $3/(5/3)=1,8$ m, varyansı $3/5$ metre karedir. Bu sonuç ortak kovaryansın $x_1$ köşegeni ile aynıdır. Yalnız üst sol bloğu silip $\Lambda_{bb}=2$ bırakmak varyansı yanlışlıkla 0,5 metre kareye küçültür.
+\end{workedexamplebox}
+
+\section{Bundle adjustment ve blok eliminasyonu}
+Kamera pozları $c$ ve üç boyutlu işaret noktaları $l$ reprojection faktörleriyle bağlandığında bir ölçüm çoğunlukla bir kamera ve bir işaret noktası içerir. Aynı işaret noktasının gözlemleri kamera pozları arasında bilgi taşır. İşaret noktaları arası doğrudan faktör yoksa $\Lambda_{ll}$ blok köşegen olabilir. Önce işaret noktaları Schur complement ile elenerek kamera sistemi çözülür, ardından nokta güncellemeleri geri elde edilir. Bu, seyrek bundle adjustment'ın temel yapı taşlarından biridir. Görü geometrisi kısmında reprojection Jacobianı ve kalibrasyon değişkenleri ayrıntılandırılacaktır. Blok tersleri açıkça oluşturulmadan küçük lineer sistemler çözülebilir.
+
+\section{Gauge freedom ve gözlenebilirlik}
+Yalnız göreli poz farkları olan bir zincirde tüm pozlara ortak öteleme eklemek artıkları değiştirmez. Bir boyutlu $D^\trans D$ matrisi $N-1$ rütbelidir ve sabit vektör nullspace'tedir. SE(3) göreli poz grafiğinde genel olarak ortak dünya dönüşümü gauge freedom oluşturur. Uygun önsel veya gauge sabitlemesiyle koordinat seçimi yapılabilir. Yapay güçlü önsel, fiziksel olarak mutlak konum ölçümü yapılmış gibi raporlanmamalıdır. Göreli kovaryans, mutlak koordinat kovaryansı ve gauge sabitleme etkisi ayrılır. Monoküler görsel sistemlerde ayrıca ölçek belirsizliği oluşabilir; IMU veya bilinen ölçekle çözülmesi hareket ve model koşullarına bağlıdır.
+
+\section{Sabit gecikmeli smoothing}
+Tüm geçmişin saklanması bellek ve hesap maliyetini artırır. Fixed-lag smoother son $L$ zaman adımını aktif tutar, eski değişkenleri marjinal faktöre dönüştürür. Pencere boyutu ölçüm gecikmesi, hareket dinamiği, işlemci bütçesi ve gerekli yeniden lineerleştirmeye göre belirlenir. Pencere dışına gelen geç ölçüm için yeni hipotez, daha geniş tampon, ayrı geçmiş optimizasyonu veya açık reddetme politikası gerekir. Geçmiş durumu mevcut zamanın ölçümü gibi işlemek yanlılık doğurur.
+
+Doğrusal olmayan marjinal faktör eski lineerleştirme noktasında dondurulabilir. Korunan durumlar önemli ölçüde değişirse bu yaklaşım tutarsız bilgi taşıyabilir. First-estimate Jacobian, uygun manifold hata koordinatı ve tutarlılık denetimleri kullanılan mimariye göre değerlendirilir. Marjinal faktörün yoğunlaşması pencere küçük olsa bile işlem maliyetini artırabilir.
+
+\section{Artımlı optimizasyon ve Bayes ağacı}
+Her yeni ölçümde bütün grafiği sıfırdan çözmek zorunlu değildir. Seyrek eliminasyonla faktör grafiğinin eşdeğer koşullu ayrışımı (Bayes ağı) oluşturulabilir; clique grupları Bayes ağacında düzenlenir. iSAM2 yeni faktör ve değişkenlerin etkilediği kısımları güncelleyerek, uygun yeniden sıralama ve seçici yeniden lineerleştirme kullanır \cite{kaess2012}. Etkilenen bölgenin küçük kalması hesap avantajı sağlar; büyük döngü kapanışında geniş alt ağaç yeniden işlenebilir. Artımlı olmak sabit işlem süresi garantisi değildir. Toleranslar, yeniden lineerleştirme eşikleri, bellek ve en kötü gözlenen süre kaydedilmelidir.
+
+\section{Yanlış döngü kapanışı ve sağlamlık}
+Birbirine benzeyen iki koridorun yanlış eşlenmesi uzak pozları yanlış biçimde bağlayabilir. Tek güçlü hatalı loop closure tüm yörüngeyi bozabilir. Geometrik doğrulama, ortak görüş, robust kayıplar, hipotez yönetimi ve uygun belirsizlik modeli gerekir. Switchable constraints gibi modeller bir faktörün etkisini optimize edebilir; bu da yeni durum ve önsel seçimi gerektirir. Düşük toplam artık yanlış dünya modelinin doğru olduğunu göstermez. Döngü kapanışı kabulü sonrası bağımsız kontrol noktaları ve yörünge tutarlılığı sınanmalıdır.
+
+\section{Sayısal laboratuvar ve sistem kabulü}
+Eşlik eden laboratuvarda 40 zaman adımlı skaler rassal yürüyüş, $Q=0,2$, $R=0,7$ ve $P_0=1,5$ metre kare ile 2000 bağımsız sentetik koşuda üretilir. İleri Kalman ve geri RTS ile toplu bilgi sistemi ayrı çözülür. Her iki yöntem ortalamalarının en büyük mutlak farkı yaklaşık $5,33\cdot10^{-15}$ m, kovaryans köşegenlerinin farkı yaklaşık $8,33\cdot10^{-17}$ metre karedir. Filtreleme RMSE'si 0,54274 m, smoothing RMSE'si 0,43168 m bulunur. Bu senaryo smoothing'in gelecek ölçümlerden yararlanmasını gösterir; gerçek zamanlı filtreye gelecekteki bilgiyi sağlamaz. Ayrıca ilk 12 durumun Schur eliminasyonuyla kalan 28 durumun marjinal ortalama ve kovaryansı korunur. Bu deney doğrusal Gauss zinciridir; seyrek doğrusal olmayan çözücü, gerçek SLAM ve artımlı Bayes ağacı performansı ayrı doğrulama gerektirir.
+
+\section{Kontrol listesi}
+\begin{itemize}
+\item Faktörler fiziksel zaman, koordinat ve kovaryansla tanımlandı mı?
+\item Ortak hata kaynakları bağımsız faktörler olarak çift sayılıyor mu?
+\item Gauge freedom, sayısal koşulluluk ve seyrek sıralama incelendi mi?
+\item Marjinalizasyon bilgi vektörünü ve çapraz bilgiyi koruyor mu?
+\item Eski lineerleştirme, geç ölçüm ve döngü kapanışı ayrı sınandı mı?
+\item Filtreleme ve smoothing performansı eşit bilgi ufkuyla mı karşılaştırılıyor?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item İki durum örneğinde ölçüm varyansını 4 yapıp toplu çözümü ve marjinali yeniden hesaplayın.
+\item 5 durumlu göreli fark grafiğinin bilgi matrisini yazın ve nullspace'i bulun.
+\item RTS ve toplu çözümü farklı $Q/R$ oranlarıyla karşılaştırın. Son durumdaki eşdeğerliği ve geçmiş durumdaki farkı gözleyin.
+\item Bir zincire yanlış uzak bağlantı ekleyin; karesel ve robust maliyet altında yörünge deformasyonunu karşılaştırın. Ardından sabit gecikmeli marjinalizasyon uygulayın ve bilgi kaybı ölçütü tanımlayın.
+\end{enumerate}
