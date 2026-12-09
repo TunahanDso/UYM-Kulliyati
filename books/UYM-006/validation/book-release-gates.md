@@ -43,3 +43,11 @@ Fiziksel robot, gerçek ürün SIL/PIL/HIL, termal/mekanik güvenlik ve gerçek 
 ## İlk teknik düzeltme — Bölüm 07
 
 6R eksen üstü erişim sınıflandırması düzeltildi. Erişilebilir .4 m ve iki erişilemez .8/.05 m hedefi test edildi. Bütün mevcut ch07 assert'leri tekrar geçti; yakınsama CSV'si uç boşluklar dışında birebir eşleşti. Bölüm metni ve review güncellendi. İlk envanter sayımı sonrasında ch07 kaynağı 16851'den 17191 karaktere çıktı; güncel toplam 696906 karakter. Şekil ve display bracket sayıları değişmedi. Genel aile çözücüsü hâlâ kapsam dışında.
+
+## İkinci yayın öncesi denetim
+
+- Bölüm 27 ve 28'in çağırdığı 15 TikZ dosyası doğrudan daldan okunarak varlığı doğrulandı. 29–31 için toplu bağımlılık taraması araç çağrı sınırı nedeniyle tamamlanmadı.
+- 27–31 doğrulama raporlarının ana sayısal değerleri metindeki sonuçlarla karşılaştırıldı. 27–30'un 14 CSV'si ve 31'in 1 CSV'si V8'de depo kodundan yeniden üretildi; kayıtlı içerikle eşleşti (satır sonu ve son boşluk normalizasyonu). Gerçek Node dosya sistemi henüz doğrulanmadı.
+- 7 seçilmiş TikZ kaynağı (27 rates/rta, 28 rank/geometry, 31 capacity/dynamics/chain) yerel pdfLaTeX ile ayrı 3 sayfalık article testinde derlendi, 3 sayfa görüntülendi. Ortak stilin tamamı yerine benzer paketler/renkler kullanıldı; bu tam kitap derlemesi değildir. Rank kontur taşması, kapasite lejant sembolleri ve konumu, 6R zincir etiketleri düzeltildi. Değişiklikler ayrı testte yeniden derlendi; üç sayfa üretildi, Overfull/Underfull/Warning satırı görülmedi. 31. bölümün revize görseli de görüntülendi. Önsöz taslak tamamlanma durumuna göre güncellendi.
+- Ch31 JSON artık tek parametre kaynağıdır, özel analitik geometri ve yol kısıtları açıkça denetlenir. Altı metrik değişmedi, 351 CSV satırı eşleşti, beş geçersiz model reddedildi. Genel model sağlayıcı veya fiziksel kabul değildir.
+- Yerel ortamda node, latexmk, pdflatex ve biber bulundu; git ls-remote GitHub DNS hatası verdi. Tam kitap PDF'si, tam bağımlılık denetimi, bütün CSV yeniden üretimi ve 31 bölüm nihai kabulü hâlâ açık. GitHub Actions ücretli çalıştırma talep edilmedi.

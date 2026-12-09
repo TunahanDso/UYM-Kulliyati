@@ -283,3 +283,7 @@ V8 üzerinde 500 tohumlu yapısal set, altı metrik; 7001 referans çevrim durum
   "rows": 351
 }
 ```
+
+## Yayın öncesi model sözleşmesi düzeltmesi
+
+Kod artık `case-study/six-axis-design.json` dosyasını okur. Model kimliği, SI, eksen/geometri ve özel referans yolunun sertifika kapsamı, sonlu pozitif kütle/rotor/kapasite ve merkezî atalet üçgen koşulları denetlenir. Atalet normu için diyagonalin maksimumu kullanılır. V8 tekrarında 500 set ve 7001 durum, altı metrik aynı kaldı; 351 CSV satırı kayıtla eşleşti (uç boşluklar hariç). Beş negatif giriş (yanlış kimlik, eksen, süre, negatif kütle, geçersiz atalet) reddedildi. Gerçek Node dosya sistemi ve fiziksel doğrulama açık.

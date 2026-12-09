@@ -1,6 +1,6 @@
 # UYM-005 — Güç Elektroniği, Elektrik Makineleri ve Hareket Sistemleri
 
-**Durum:** Geliştirme taslağı; 32 planlanan bölümden 32 yazılmış taslak (100%). Henüz yayın veya editoryal kabul yok.
+**Durum:** Geliştirme taslağı; 32 planlanan bölümden 32 yazılmış taslak (100%). 32/32 sayısal deney betiği 2026-12-09 tarihinde temel sürümle birebir eşleşerek regresyonu geçti. Henüz yayın veya editoryal kabul yok.
 
 ## Derleme ve deney
 
@@ -48,3 +48,15 @@ Bu dal kitap 4 ve Scholar yayın hattına dokunmaz. PDF derlemesi, görsel incel
 ## Bütünleşik tasarım dosyası
 
 `design-dossier/` örnek gereksinim, arayüz, karar ve kanıt kayıtları sunar. Bunlar öğretim amaçlıdır; fiziksel kabul yerine geçmez. Yazım tamamlandı; son yayın denetimi tamamlanmadı.
+
+## Toplu regresyon
+
+```sh
+python tools/run-regression.py --baseline 186553b741de7612f7748e991f8586d19c6c414d --output regression-results.json
+```
+
+Bkz. [2026-12-09 regresyon kaydı](audits/2026-12-09-regression.md). Bu koşu PDF derlemesi veya akademik kabul değildir.
+
+## Kaynak ön denetimi
+
+`python tools/check-source.py` sabit LaTeX dosya ağacını ve kaynakça/etiket tutarlılığını denetler. [Ön denetim kaydı](audits/2026-12-09-source-preflight.md) tamamlanan ve bekleyen kontrolleri ayırır. Tam PDF derlemesi ve akademik yayın onayı bekliyor.
