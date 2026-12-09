@@ -1,0 +1,339 @@
+\chapter{Altı Eksenli Manipülatöre Ölçekleme ve Mühendislik Kabulü}
+\label{chap:integrated-6r}
+\begin{chaptergoalbox}
+Okuyucu iki eklemli tasarımda kurulan sözleşmeleri üç boyutlu seri manipülatöre taşıyacak; altı eksenli geometrinin konum ve yönelim görevlerini ayıracak; kinematik tekillikleri ve yörünge sınırlarını analiz edecek; dünya koordinatında Newton--Euler ters dinamiğini bağımsız enerji hesabıyla sınayacak; yük, rotor ataleti, sürekli tork üst sınırı ve kapasite rezerviyle aktüatör ön boyutlandırması yapacak; kalibrasyon, yazılım ve fiziksel kabulün kapsamını izlenebilir bir mühendislik dosyasında birleştirecektir.
+\end{chaptergoalbox}
+
+\section{İki eksenden altı eksene: aynı ilkeler, yeni sistem problemleri}
+Bölüm 30'da bir TCP konumunu iki eklemle üreten ideal düzlemsel robotun ön boyutlandırmasını yaptık. Altı eksenli seri manipülatörde istenen görev artık yalnız bir noktanın konumu değildir: takımın yönelimi, yaklaşma doğrultusu, iş parçası çerçevesi ve süreç kuvvetleri de görev tanımında yer alabilir. Altı bağımsız dönel eklem yerel olarak altı bağımsız görev doğrultusuna izin verebilir; ancak bütün çalışma uzayında her konum ve yönelim çifti erişilebilir değildir. Tekillikler, eklem sınırları, öz çarpışma, çevre, kablo güzergâhı ve yük altında aktüatör yetkisi erişilebilirliği sınırlar.
+
+Ölçekleme yalnız 2R matrisini büyütmek değildir. Taban ve takım dönüşümleri, uzaysal atalet, hareketli motor kütleleri, kütle merkezleri, bilek yerleşimi, yönelim hata metriği ve çok eksenli kısıtlar sistem tasarımına birlikte girer. Bölüm 4--9'un SE(3), Jacobian ve IK sözleşmeleri, Bölüm 12--14'ün uzaysal dinamiği, Bölüm 17--23'ün hareket ve kontrol yöntemleri, Bölüm 27--29'un zaman, kalibrasyon ve kabul ilkeleri korunmalıdır \cite{lynch2017,siciliano2009,featherstone2008,spong2006}. Bu son vaka, bunları bir bütün olarak nasıl kullanacağımızı gösterir.
+
+\begin{assumptionbox}
+\texttt{UYM-006-6R-design-v1} ayrı eğitim modelidir. Bölüm 5--9'un z--y--y--x--y--x geometrisini ve Bölüm 14'ün bağlantı kütle/ataletlerini korur, .15 kg noktasal TCP yükü ve altı diyagonal yansıtılmış rotor ataleti ekler. Önceki bölümlerle karşılaştırma için yerçekimi dünya \(-y\) yönündedir; gerçek endüstriyel kurulumda taban dikey ekseniyle yerçekimi farklı olabilir. Parametreler ölçülmüş değildir. Ters dinamik çevrim tam referans hareketini varsayar. Gerçek ürün, mekanik CAD, sürtünme, motor ve redüktör kayıpları, kapalı çevrim bitki, çarpışma ve fiziksel güvenlik doğrulanmaz.
+\end{assumptionbox}
+
+\section{Gereksinim ayrıştırması ve görev tanımı}
+Yeni vaka, iki tam takım pozunu birleştiren gidiş-dönüş eklem hareketidir. Pozlar başlangıç ve hedef eklem vektörlerinin ileri kinematiğinden üretilir; genel altı eksenli IK çözücüsünün yeniden kabulü değildir. İki hareket üçer saniye, iki bekleme yarımşar saniye, toplam yedi saniye. Eksen başına 1 rad/s hız sınırı ve \(\pm\pi\) eğitim konum sınırı benimsenir. Aday eklem eşdeğer tork kapasiteleri \((20,8,5,2,2,1)\) Nm. Bunlar ürün veri sayfasından seçilmemiş eğitim değerleridir. Bölüm 30'un yüzde 20 kullanılmayan kapasite hedefi burada da korunur.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule Kimlik & Gereksinim\\\midrule
+D31-GEO & Altı dönel eklem, tanımlı baz ve takım çerçeveleri\\
+D31-POSE & İki tam poz arasında sürekli eklem dalı\\
+D31-SING & Seçilen nominal yolda Jacobian rankının korunması\\
+D31-MOT & 7 s çevrim, referans konum ve hız sınırları\\
+D31-TOR & İdeal yük modelinde sürekli tork kapasitesi\\
+D31-RES & Yüzde 20 kullanılmayan kapasite hedefi\\
+D31-TRK & Fiziksel görevden önce yeni modelin kapalı çevrim kabulü\\
+D31-SAFE & Geometrik çarpışma, duruş, yük tutma ve fiziksel risk kabulü\\
+D31-VV & Sürümlü model, bağımsız sayısal ve fiziksel kanıt\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Bir gerçek iş hücresinde gereksinim yalnız iki poz içermez. Parça ve takım kütlesi, izinli iş parçası kuvveti, yerleştirme doğruluğu, tekrar edilebilirlik, çevrim süresi, çalışma bölgesi, çevre koşulları, operatör erişimi ve güvenli duruş senaryoları açıkça belirlenir. Bir görevde 2 mm konum hedefi kullanılmış olması yönelim toleransının veya fiziksel güvenlik sınırının aynı şekilde belirlendiği anlamına gelmez. Konum ve yönelim toleransları ayrı birimler ve referans noktalarıyla tanımlanır.
+
+\section{Altı eksenli geometrinin kurulması}
+\(Z_h=\operatorname{Trans}_z(h)\), \(X_a=\operatorname{Trans}_x(a)\), \(X_b=\operatorname{Trans}_x(b)\), \(X_c=\operatorname{Trans}_x(c)\); \(h=.25,a=.4,b=.3,c=.1\) m. Önceki geometrinin çarpım sırası:
+\[
+T_{WT}=Z_hR_z(q_1)R_y(q_2)X_aR_y(q_3)X_b
+ R_x(q_4)R_y(q_5)R_x(q_6)X_c.
+\]
+Burada dönme matrisleri homojen biçimde kullanılır. Sağdan sola vektör etkisi ile soldan sağa mekanik zincir oluşturulması karıştırılmamalıdır. \(R=R_z(q_1)R_y(q_2+q_3)R_x(q_4)R_y(q_5)R_x(q_6)\).
+\[
+r=a\cos q_2+b\cos(q_2+q_3),\quad
+p_w=(r\cos q_1,r\sin q_1,h-a\sin q_2-b\sin(q_2+q_3))^\trans ,
+\quad p_T=p_w+R(c,0,0)^\trans .
+\]
+Bileğin üç ekseni \(p_w\)'de kesişir. Takım ofseti \(c\) nedeniyle \(p_T\) yönelimle değişebilir. Bu yüzden bilek merkezi ile TCP aynı nokta değildir. Home pozunda \(p_T=(.8,0,.25)\) m, \(R=I\). Home aynı zamanda dirsek ve bilek tekillikleri içerir; her mekanik sıfır pozunun iyi kontrol başlangıcı olması gerekmez.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch31-chain}
+\caption{Z--Y--Y--X--Y--X seri zincirinin nominal home geometrisi; eksen çizimleri şematiktir.}
+\end{figure}
+
+Gerçek mekanik tasarımda bu ideal eksen kesişimleri imalat toleransına bağlıdır. Eksenler arasında küçük kaçıklıklar analitik IK ayrışmasını tam geçersiz kılabilir veya model düzeltmesi gerektirebilir. Kalibre edilmiş genel dönüşüm zinciri ve sayısal IK, nominal analitik çözümü başlangıç adayı olarak kullanabilir. Kalibrasyon modelinin göreli dönüşümleri Bölüm 28'deki gözlenebilirlik ve gauge özgürlüğü açısından incelenir.
+
+\section{Çerçeveler, takım ve iş parçası}
+İş parçası çerçevesi \(A\), takım flanşı \(F\), TCP \(T\) ve dünya \(W\) için
+\[
+T_{WT}=T_{WF}T_{FT},\qquad
+T_{WT,d}=T_{WA}T_{AT,d}.
+\]
+Takım değişiminde \(T_{FT}\) ve yük modeli birlikte sürümlenir; iş parçasının yeri değiştiğinde \(T_{WA}\) yeniden doğrulanır. İstenen flanş pozu \(T_{WF,d}=T_{WT,d}T_{FT}^{-1}\). Takım kuvveti başka orijinde uygulanıyorsa moment taşıması zorunludur. Örneğin flanşa göre \(r\) ofsetli TCP'de kuvvet \(f\), flanşta \(r\times f\) ek moment üretir. Bu ofseti yalnız FK'de tutup dinamik ve kuvvet kontrolünde unutmak hatalıdır.
+
+Robot tabanının dünya pozu değişirse yerçekimi robot modeline uygun bazda çevrilmelidir. Buradaki \(-y\) yerçekimi, önceki eğitim modelinin devamıdır. Bir sanayi kolunun \(z\)-dikey tabanında dünya \(-z\) yerçekimi ile hesaplanan eklem torklarının burada verilen sayılarla eşit olması beklenmez. Kütle ve merkez koordinatları dönüştürülmeden yerçekimi işaretini elle değiştirmek fiziksel model değişikliğidir; yeni model kimliği ve yeniden doğrulama gerektirir.
+
+\section{Jacobian, görev koordinatları ve tekillik}
+Dünya ekseni \(z_i\) (isim burada genel ekseni ifade eder; her mafsal yerel z olmak zorunda değildir), dünya mafsal konumu \(p_i\), TCP \(p_T\) ile açısal-ilk geometrik Jacobian sütunu
+\[
+J_i=\begin{bmatrix}z_i\\z_i\times(p_T-p_i)\end{bmatrix},\quad
+(\omega_W,\dot p_T)=J(q)\dot q .
+\]
+Bu geometrik twist'in doğrusal kısmı TCP hızıdır. Bölüm 4'ün uzaysal twist'inde doğrusal bileşen \(\dot p_T-\omega_W\times p_T\) olduğundan iki temsil ayrılmalıdır. Wrench de aynı TCP ve dünya bazında ifade edilirse \(\tau=J^\trans F_T\) sanal iş ilişkisi geçerlidir. İleri kinematik ve Jacobianın aynı çerçeve sözleşmesinden geldiği merkezi farkla sınanır.
+
+Önceki Bölüm 9'daki analitik determinant büyüklüğü
+\[
+|\det J|=|r\,ab\sin q_3\sin q_5|
+\]
+bilek merkezi ofsetiyle değişmez; TCP kaydırması birim determinantlı blok üçgensel hız dönüşümüdür. Taban tekilliği \(r=0\), kol tekilliği \(\sin q_3=0\), bilek tekilliği \(\sin q_5=0\) ile ortaya çıkar. Örneğin \(q_5=0\) iken dördüncü ve altıncı dünya eksenleri çakışır; \(J(0,0,0,1,0,-1)^\trans=0\). Bu yönelimde dördüncü ve altıncı açının ayrı değerleri değil birleşik dönüşleri gözlenir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch31-wrist}
+\caption{Bileğin düzenli ve tekil durumları; \(q_5=0\) iken 4 ve 6 eksenleri çakışır.}
+\end{figure}
+
+Determinant, hız veya kuvvet yetkisinin yönlere göre ne kadar eşit olduğunu tek başına göstermez. Açısal ve doğrusal satırları ortak karakteristik uzunlukla normalize ederek \(J_s=\operatorname{diag}(\ell I_3,I_3)J\) seçilebilir. \(\ell>0\) görev ölçeği; \(J_s\)'nin tekil değerleri aynı boyutlu hız koordinatlarına göre analiz edilir. \(\sigma_{\min}\) küçükse DLS
+\[
+\dot q=J_s^\trans(J_sJ_s^\trans+\lambda^2I)^{-1}v_s
+\]
+ile hız artışı sınırlandırılabilir; bunun bedeli görev artığıdır. Sönümleme rankı geri getirmez. Bir görevde izinli TCP hatası küçükken sönüm parametresi yalnız hız büyüklüğüne göre seçilemez. DLS sonrası gerçek eklem hız, ivme ve tork sınırları ayrı kontrol edilir.
+
+\section{Poz hedefi, IK dalları ve hareket seçimi}
+Tam poz hedefi \(T_d=(R_d,p_d)\) verildiğinde bilek merkezi \(p_{w,d}=p_d-R_d(c,0,0)^\trans\). Bölüm 7'nin taban yönü, dirsek dalı ve XYX bilek ayrışımı kullanılabilir. Geometrik olarak düzenli pozlarda birden çok çözüm vardır; dal sayısı hedefe, limitlere ve tekillik durumuna bağlıdır. Analitik adayların her biri ileri kinematikle geri doğrulanır. Bir adayın yalnız sayısal IK yakınsaması nedeniyle kabul edilmesi yanlış olur: poz artığı, eklem limitleri, tekillik, çarpışma ve tork yetkisi ayrı kontrol edilir.
+
+Dönme hatası için \(R_d^\trans R\)'nin logaritması veya uygun SO(3) hata fonksiyonu kullanılır. Örneğin \(\theta=\arccos((\operatorname{tr}(R_d^\trans R)-1)/2)\) yalnız gerçek dönme matrisi ve uygun kayan nokta kırpmasıyla anlamlıdır. Pozisyon metre, yönelim radyan; iki artığı boyutsuzlaştırmadan toplamak fiziksel bir hata metriği değildir. Bir takım ucu yarıçapı veya iş süreci toleransı karakteristik uzunluğu seçmek için bilgi sağlar. Quaternion işaret eşdeğerliği ve \(\pi\) çevresindeki logaritma dalı Bölüm 3--4'e göre yönetilir.
+
+Bu vaka iki eklem vektörünü doğrudan tanımlar:
+\[
+q_A=(.2,-.4,.7,.3,.8,-.2),\qquad
+q_B=(.6,-.8,1.1,-.2,.45,.5)
+\]
+(rad). TCP başlangıcı \((.683140,.160110,.231051)\) m; hedef \((.532028,.353510,.380951)\) m. İki poz arasındaki dünya TCP yolu düz çizgi değildir ve takım yönelimi sabit değildir. Eğer iş süreci doğrusal kaynak yolu, sabit takım açısı veya yüzeye normal yaklaşma gerektiriyorsa görev uzayı yolu, IK dal devamlılığı ve zaman ölçeklemesi yeniden çözülmelidir.
+
+\section{Yedi saniyelik hareket ve sürekli tekillik alt sınırı}
+\(q(s)=q_A+(q_B-q_A)s,\ 0\le s\le1\). Her hareket için \(T_m=3\) s, \(s=10u^3-15u^4+6u^5\). Gidiş 0--3 s, bekleme 3--3.5 s, dönüş 3.5--6.5 s, son bekleme 6.5--7 s. Dönüşte \(u=(6.5-t)/3\). Beklemelerde \(\dot s=\ddot s=0\). Sürekli hız ve ivme sınırları
+\[
+\bar v=1.875|\Delta q|/T_m,\qquad
+\bar a=10|\Delta q|/(\sqrt3T_m^2).
+\]
+En büyük referans eklem hızı .4375 rad/s, en büyük ivme .449050 rad/s$^2$. Eklem uçları \([-\pi,\pi]\) içinde olduğundan monoton \(s\) altında aradaki bütün konumlar da içindedir. Bu, nominal referans için konum ve hız kanıtıdır, gerçek izleme hata sınırı değildir.
+
+Bu yol için \(q_2+q_3=.3\) sabittir; \(q_2\in[-.8,-.4]\), \(q_3\in[.7,1.1]\), \(q_5\in[.45,.8]\). Dolayısıyla
+\[
+r\ge .4\cos(.8)+.3\cos(.3)>0,\quad
+\sin q_3\ge\sin(.7)>0,\quad \sin q_5\ge\sin(.45)>0.
+\]
+\[
+|\det J|\ge(.4\cos .8+.3\cos .3)(.4)(.3)\sin .7\sin .45
+\simeq .019007944\ {\rm m^3}.
+\]
+Bu alt sınır bütün nominal yolu kapsar ve örnekler arasında rank kaybı olmadığını belirtilen geometri altında kanıtlar. 1 ms örneklerde gözlenen minimum .026295490 m$^3$ olmuştur. Alt sınır belirli bir normalize \(\sigma_{\min}\) hedefinin sağlandığı veya bütün altı boyutlu görev hızlarının aktüatör limitleri içinde olduğu anlamına gelmez. İzleme hatası ve kalibrasyon belirsizliği bu yol sertifikasının kapsamına alınmamıştır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch31-det}
+\caption{Nominal çevrim determinant büyüklüğü ve analitik sürekli alt sınır.}
+\end{figure}
+
+\section{Uzaysal kütle modeli ve yük sözleşmesi}
+Bölüm 14'ün altı bağlantı kütlesi, mafsal orijinine göre yerel merkez ve merkezî ataletleri korunur:
+\begin{center}\small
+\begin{tabular}{crl}
+\toprule Bağlantı & Kütle (kg)&Yerel CoM (m)\\\midrule
+1&1.4&$(0,0,.10)$\\
+2&1.2&$(.20,0,0)$\\
+3&.8&$(.15,0,0)$\\
+4&.3&$(.02,0,0)$\\
+5&.25&$(0,.01,0)$\\
+6&.2&$(.05,0,0)$\\\bottomrule
+\end{tabular}
+\end{center}
+\(I_{C_i}=\operatorname{diag}(.004,.005,.006)/i\) kg m$^2$. TCP noktasal yük \(m_p=.15\) kg. Toplam bağlantı kütlesi 4.15 kg, noktasal yükle 4.30 kg. Noktasal yükün kendi merkezî ataleti sıfırdır; gerçek takım ve yükün dönme ataleti sıfır kabul edilemez. Gerçek yükün CoM'si TCP'den farklıysa yeni \(p_C\) ve \(I_C\) belirlenir.
+
+Diyagonal yansıtılmış rotor ataleti \(J_r=(.008,.008,.005,.002,.002,.001)\) kg m$^2$. Bu basit eklem ataleti modeli gerçek motor rotorlarının hareketli stator ve şaft bağlaşımını kapsamaz. Yeni veri dosyasında eksen, ön ofset, kütle, merkez, merkezî ataletin diyagonali, yerçekimi, takım ofseti ve rotor eşdeğeri açıkça tutulur. Deney kodu aynı parametreleri içerir; JSON bu örnekte bağımsız olarak çalışma anında okunmadığından kod-veri tutarlılığı otomatik sözleşme testi değildir. Üretim model sağlayıcısında tek doğrulanmış kaynak ve içerik özeti kullanılmalıdır.
+
+Kütle matrisi, her bağlantının dünya COM geometrik Jacobianından
+\[
+M(q)=\sum_{i=1}^6
+\left(J_{\omega,i}^\trans R_i I_{C_i}R_i^\trans J_{\omega,i}
++m_i J_{v,i}^\trans J_{v,i}\right)
++m_pJ_{v,T}^\trans J_{v,T}+\operatorname{diag}(J_r).
+\]
+Tüm terimler pozitif yarı tanımlı ve bu modelde \(J_{r,i}>0\) olduğundan \(M\succ0\). Geometrik Jacobian tekil olsa bile bu ideal hareket ataleti tekil olmak zorunda değildir. Ters kinematik tekilliği ile ileri dinamik çözümünün pozitif tanımlılığı farklı problemlerdir.
+
+\section{Dünya bazında Newton--Euler ters dinamiği}
+Bölüm 14'ün gövde bazlı uzaysal RNEA'sına alternatif, bağımsız dünya bazlı klasik rekürsiyon kullanalım. \(p_i\) mafsal orijini, \(r_i=p_i-p_{i-1}\) dünya ofseti, \(z_i\) dünya mafsal ekseni. Taban sabit; \(\omega_0=\alpha_0=a_0=0\). 
+\[
+\begin{split}
+a_i&=a_{i-1}+\alpha_{i-1}\times r_i+
+\omega_{i-1}\times(\omega_{i-1}\times r_i),\\
+\omega_i&=\omega_{i-1}+z_i\dot q_i,\\
+\alpha_i&=\alpha_{i-1}+z_i\ddot q_i+
+\omega_{i-1}\times(z_i\dot q_i).
+\end{split}
+\]
+İlk satırda mafsal orijini ebeveyn gövdeye sabit olduğundan yeni mafsal dönmesi kendi orijin ivmesine doğrudan girmez. Eksen türevi \(\dot z_i=\omega_{i-1}\times z_i\), üçüncü satırın son terimini verir. Dünya COM ofseti \(c_i^W=R_i c_i\) ile
+\[
+a_{C_i}=a_i+\alpha_i\times c_i^W+
+\omega_i\times(\omega_i\times c_i^W).
+\]
+Newton--Euler gerekli net kuvvet ve moment:
+\[
+f_i=m_i(a_{C_i}-g_W),\quad
+n_i=I_i^W\alpha_i+\omega_i\times I_i^W\omega_i+c_i^W\times f_i.
+\]
+\(I_i^W=R_i I_{C_i}R_i^\trans\). Yerçekimi burada COM kuvvetinden çıkarılır; Bölüm 14'ün taban ivmesine yerçekimi enjeksiyonu ile aynı anda uygulanmamalıdır. TCP noktasal yük için \(f_p=m_p(a_T-g_W)\), son mafsal orijinine göre \(n_p=(p_T-p_6)\times f_p\).
+
+Geri geçişte distal bileşik kuvvet ve moment, çocuk orijininden mevcut orijine taşınır:
+\[
+F_i=f_i+F_{i+1},\quad
+N_i=n_i+N_{i+1}+(p_{i+1}-p_i)\times F_{i+1},
+\quad \tau_i=z_i^\trans N_i+J_{r,i}\ddot q_i.
+\]
+Son mafsalda çocuk yerine noktasal yük kullanılır. Dış süreç wrench'i varsa gerekli tork hesabında doğru işaretle çıkarılır. Kuvvetin aynı orijinde toplanması, moment kolunun iki kez eklenmemesi önemlidir. Eşdeğer rotor torku bu sade modelde yalnız ilgili mafsala eklenir. Bu yöntem seri sabit taban için dünya vektörlerini kullanır; dallı ve prizmatik ağaçların tam genellemesi Bölüm 14'te verilmiştir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch31-dynamics}
+\caption{Dünya Newton--Euler ileri ivme ve geri kuvvet/moment geçişi.}
+\end{figure}
+
+\subsection{Bağımsız enerji ve kütle kontrolü}
+\[
+K=\tfrac12\dot q^\trans M(q)\dot q,\qquad
+U=-\sum_i m_i g_W^\trans p_{C_i}-m_pg_W^\trans p_T .
+\]
+Sürtünme ve dış süreç kuvveti bulunmadığından ideal ters dinamik güç özdeşliği
+\[
+\tau^\trans\dot q=\dot K+\dot U .
+\]
+Deneyde enerji, dünya COM Jacobianları ve yerel merkezî ataletlerle bağımsız hesaplanır. Yerçekimi torku \(G=\nabla_q U\) merkezi farkla, RNEA'nın ivme katkısı \(\tau(q,v,a)-\tau(q,v,0)=Ma\) ile sınanır. Enerji yönlü merkezi farkında hem konum \(q\pm hv\) hem hız \(v\pm ha\) değiştirilir. Bu, durum uzayında \(dE/dt\)'nin merkezi fark yaklaşımıdır; uzun süreli integrasyon testi değildir. İki yöntemin ortak FK kullanması nedeniyle tamamen bağımsız fiziksel oracle olmadığı açık tutulur.
+
+\section{Sürekli tork için muhafazakâr rekürsif üst sınır}
+Bölüm 30'da 2R için trigonometrik katsayı sınırları kullandık. Altı eksenli genel seri zincirde daha kolay fakat daha gevşek bir norm rekürsiyonu kurulabilir. \(W_i\ge\|\omega_i\|\), \(A_i\ge\|\alpha_i\|\), \(L_i\ge\|a_i\|\), sabit ofset normu \(d_i=\|r_i\|\). Başlangıç sıfır:
+\[
+\begin{split}
+L_i&=L_{i-1}+d_i(A_{i-1}+W_{i-1}^2),\\
+A_i&=A_{i-1}+\bar a_i+W_{i-1}\bar v_i,\\
+W_i&=W_{i-1}+\bar v_i .
+\end{split}
+\]
+Üçgen eşitsizliği ve \(\|u\times v\|\le\|u\|\|v\|\) kullanılmıştır. COM uzaklığı \(c_i^\ast=\|c_i\|\), atalet spektral normu \(I_i^\ast=\|I_{C_i}\|_2\):
+\[
+\bar f_i=m_i[L_i+c_i^\ast(A_i+W_i^2)+\|g_W\|],
+\quad
+\bar n_i=I_i^\ast(A_i+W_i^2)+c_i^\ast\bar f_i .
+\]
+TCP noktasal yükü için aynı doğrusal ivme sınırı son mafsal ve takım uzaklığıyla oluşturulur, \(\bar n_p=\|p_T-p_6\|\bar f_p\). Geri geçişte 
+\[
+\bar F_i=\bar f_i+\bar F_{i+1},\quad
+\bar N_i=\bar n_i+\bar N_{i+1}+d_{i+1}\bar F_{i+1},
+\quad \bar\tau_i=\bar N_i+J_{r,i}\bar a_i .
+\]
+Son mafsalda \(d_{i+1}\) takım ofseti olarak kullanılır. Vektör normu skaler projeksiyonun üst sınırıdır. Bu işlem bütün nominal referans çevrimi için bir yeter koşul üretir; hesaplanan üst sınırın fiziksel kapasitenin altında olması gerekir. Gevşeklik, moment vektörünün eksene projeksiyonu ve ters yönlü katkıların iptalinin dikkate alınmamasından gelir. Örneğin bileğin son ekseni boyunca takım noktasal yükü doğrudan moment üretmeyebilir, fakat bu kaba sınır onu diğer momentlerle birlikte sayar. Sınırın kapasiteyi aşması gerçek torkun kapasiteyi aştığı anlamına gelmez.
+
+Daha sıkı sertifika, konfigürasyon aralıklarını bölerek trigonometrik interval sınırları, otomatik türevle Lipschitz tork sınırı veya doğrulanmış optimizasyon kullanabilir. Sadece örnek sıklığını artırmak, örnek arası tepe torku ispatlamaz. Üst sınırın gevşekliği nedeniyle önce yöntemin sıkılaştırılması veya tasarım kapasitesi artışı karşılaştırılmalıdır. Gerçek fiziksel model için yük belirsizliği, sürtünme, kablo kuvvetleri ve hata düzeltme torkları da sınırlandırılmadıkça nominal sertifika fiziksel garanti değildir.
+
+\section{Sayısal doğrulama ve altı eksen tork sonuçları}
+6031 tohumuyla 500 bağımsız rastgele \(q\in[-2.5,2.5]^6\) rad, \(v\in[-1,1]^6\) rad/s, \(a\in[-2,2]^6\) rad/s$^2$ seti. Merkezi fark adımı \(10^{-6}\). Her sette ayrıca \(q_5=0\) bilek null doğrultusu sınanır. Altı metrik için \(10^{-7}\) sayısal tolerans uygulanmıştır. Bu tolerans tüm metriklerin ortak fiziksel kabul eşiği değildir.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik&Maksimum sayısal artık\\\midrule
+TCP doğrusal Jacobian merkezi farkı (m/s)&$1.8211\times10^{-10}$\\
+Analitik determinant farkı (m$^3$)&$7.6328\times10^{-17}$\\
+RNEA ivme katkısı / COM kütle matrisi (Nm)&$6.8863\times10^{-15}$\\
+Yerçekimi / potansiyel gradyanı (Nm)&$3.3098\times10^{-9}$\\
+Enerji yönlü türev / tork gücü (W)&$3.3908\times10^{-9}$\\
+Tekil bilek null doğrultusu (karma)&$1.9233\times10^{-16}$\\\bottomrule
+\end{tabularx}
+\end{center}
+Altı metrik geçmiştir. Jacobian testinde doğrusal TCP hızı merkezi farkla karşılaştırılır; açısal blok için bağımsız sonlu fark bu bölümde yapılmamıştır. Determinant ve bilek null testi tam Jacobianı kullanır. 7 s çevrimde 7001 referans durumu, RMS hesabında 7000 sol uç örneği, CSV'de 20 ms aralıkla 351 veri satırı.
+
+\begin{center}\small
+\begin{tabular}{crrrrr}
+\toprule Eksen&Tepe tork&RMS&Üst sınır&Aday&Rezerv için\\
+&Nm&Nm&Nm&Nm&Nm\\\midrule
+1&11.99153&10.34290&15.52175&20&19.40219\\
+2&2.96551&1.90665&14.14197&8&17.67746\\
+3&.74410&.53988&4.54293&5&5.67866\\
+4&.16306&.13294&.38212&2&.47765\\
+5&.12987&.08282&.31407&2&.39259\\
+6&.00045&.00029&.28315&1&.35394\\\bottomrule
+\end{tabular}
+\end{center}
+Son sütun \(\bar\tau_i/.8\), örnek yüzde 20 rezerv hedefinin muhafazakâr kapasite alt sınırıdır. Aday kapasitelerinin tamamı örneklenmiş tepe torklardan büyüktür. Ancak ikinci eksen sürekli üst sınırını karşılamaz; üçüncü eksen üst sınırı karşılamakla birlikte yüzde 20 rezervi karşılamaz. Bu nedenle D31-TOR için ikinci eksen açık, D31-RES için ikinci ve üçüncü eksen bu sertifika yöntemiyle kabul edilmez. Gerçek hareket fizibil olmayabilir veya yalnız sınır gevşek olabilir; bu veri tek başına ayrım yapmaz.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch31-capacity}
+\caption{Örnek tork, sürekli muhafazakâr üst sınır ve yüzde 20 rezerv hedefinin aday kapasiteye oranları.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch31-torque}
+\caption{İdeal 7 s çevrimde altı eklem torku; eksenler kendi örnek kapasitelerine göre normalize edilmiştir.}
+\end{figure}
+
+\section{Aktüatör ve mekanik mimarinin ölçeklenmesi}
+Altı eksende yük, distal eksenlerden proksimal eksenlere taşınır. İkinci motorun stator kütlesi birinci eksen torkunu, bilek motorlarının ve takım kablolarının kütlesi omuz ve dirsek torklarını değiştirebilir. Motor seçimi tek yönlü bir hesap değildir: aday motor ve redüktör kütlesi mekanik modele geri girer, atalet ve tork yeniden hesaplanır. Taşınacak yük yalnız parça kütlesi değil, takım ve tutucu yüküdür. Hızlı bilekte dönme ataleti ve takım CoM ofseti önemli olabilir.
+
+Bölüm 30'un motor oranı \(\omega_m=N_i\dot q_i\), tork ekranı \(|\tau_m|\simeq|\tau_i|/(N_i\eta_i)\) ve yansıtılmış atalet \(N_i^2J_{m,i}\) bağıntıları her eksene uygulanabilir. Ancak altı eksenli vaka için redüktör oranı, verim, motor sabiti veya sürücü gerilimi seçilmemiştir. Verilen rotor eşdeğerlerinden tekil bir motor/redüktör kombinasyonu çıkarılamaz. Öncelikle üretici tork-hız eğrileri, termal çalışma çevrimi, çıkış rulman yükü, ömür, boşluk, ters sürülebilirlik ve fren kapasitesi gerekir. RMS tork yalnız ısıl ön taramadır; motor sargısı, redüktör, sürücü ve ortak DC bara enerji hesabı ayrı modellenir.
+
+Yapısal tasarımda seri bağlantı rijitliği tek kiriş sehimiyle sınırlı değildir. Eksen şaftları, rulman, redüktör torsiyon esnekliği, profil burulması ve bağlantı yüzeyleri TCP'de yönelim ve konum hatası oluşturur. Küçük deformasyonda eklem uyumluluğu
+\[
+C_T=JK_q^{-1}J^\trans
+\]
+ile geometrik twist/wrench eşlenik koordinatlarında yaklaşık hesaplanabilir. Esnek bağlantı ve çerçeve uyumlulukları ayrıca taşınır. Tekillik yakınında bu matrisin rankı ve yorumlanması dikkat ister. Statik uyumluluk, titreşim veya kapalı çevrim temas kararlılığı garantisi değildir. Bölüm 15 ve 21'deki dinamik esneklik ve etkileşim modellerine ihtiyaç vardır.
+
+\section{Çarpışma, iş hücresi ve durdurma}
+Altı eksenli manipülatörde nominal TCP yolu engelsiz olsa bile dirsek, bilek, takım veya taşınan parça engelle temas edebilir. Öz çarpışma için uygun bağlantı çiftleri, komşu çiftlerde izinli temaslar, kablo ve takım süpürme hacmi modellenir. Kapsül, konveks gövde, BVH veya mesh temelli mesafe sorguları farklı hız ve doğruluk dengesi sunar. Bölüm 23'ün nokta-parça ve Lipschitz sertifikası, tüm bağlantı geometrisine uygun sınırlarla genişletilmelidir. Bu vaka yalnız determinant alt sınırını ispatlar; çarpışma mesafesi hesabı yapılmamıştır.
+
+Duruş sırasında izlenen yol nominal yörüngeyle aynı olmak zorunda değildir. Eksenlerin birlikte frenlenmesi, yerçekimi, tork doyumu, enerji kesilmesi ve mekanik fren devreye girme süreleri durma hacmini belirler. Bir güvenlik filtresinin komut reddi fiziksel frenleme kapasitesini kanıtlamaz. Gerçek iş hücresinde insan erişimi, koruyucu düzen, bağımsız acil durdurma ve uygun güvenlik fonksiyonları yetkili risk değerlendirmesiyle belirlenir. Eğitim modelleri belirli bir güvenlik standardına uygunluk veya makine kullanım izni sağlamaz.
+
+\section{Kontrol ve yazılım mimarisi}
+Bölüm 20'nin eklem uzayında model tabanlı kontrolü
+\[
+a_c=\ddot q_d+K_d(\dot q_d-\dot q)+K_p(q_d-q),
+\qquad \tau_d=\hat M a_c+\hat b+\hat G
+\]
+altı eksende de geçerlidir. Ancak ideal doğrusal hata denklemi doğru model, gecikmesiz ölçüm ve doyumsuz uygulama varsayımlarına bağlıdır. Gerçek eksenlerin bant genişliği, sürücü iç akım döngüsü, sürtünme, elastik modlar ve ölçüm yaşı farklı olabilir. Altı eksene aynı kazancı kopyalamak kapalı çevrim performansını garanti etmez. Görev uzayı kontrolünde \(\Lambda=(JM^{-1}J^\trans)^{-1}\) düzenli tam satır rankında tanımlıdır; tekillikte sönümlü veya kısıtlı optimizasyon gerekir. Bölüm 22'deki hız, ivme, tork, temas ve çarpışma kısıtları ayrı önceliklerle tasarlanır.
+
+Yazılımda FK/Jacobian, ters dinamik, ileri dinamik, planlayıcı, dağıtım, model sağlayıcı ve sürücü adaptörü aynı fiziksel sözleşmeleri kullanır. Altı eklem vektörünün uzunluğu doğru olsa bile eksen sırasının yanlış olması tehlikeli sonuç doğurabilir. Birim, çerçeve, model kimliği, kaynak zaman damgası, geçerlilik ve gerçekten uygulanmış komut Bölüm 27'deki gibi taşınır. Kestirim ve kontrol modülleri arasında değişmez durum görünümü; komut ve ölçüm arasında nedensellik; aktüatör tarafında bağımsız geçerlilik kontrolü bulunmalıdır. Bu bölümde yeni altı eksenli kontrol çekirdeği veya gerçek zaman benchmark'ı uygulanmamıştır.
+
+\section{Kalibrasyon ve kabul kanıtlarının bütünleşmesi}
+Geometrik kalibrasyonda eksen yönleri, mafsal sıfırları, bağlantı ofsetleri, taban dönüşümü ve TCP dönüşümü belirlenir. Baz ve ilk eklem sıfırının bazı doğrultuları birlikte tanılanamayabilir; Bölüm 28'in rank ve gauge analizi uygulanır. Ölçüm pozları tüm hedef çalışma bölgesini ve farklı yönelimleri kapsamalıdır. Dinamik tanılamada temel atalet parametreleri, sürtünme, motor ve yük etkileri ayrıştırılır. Uyarım yolu hız, ivme, tork, sıcaklık ve mekanik risk sınırları altında oluşturulur. Aynı veride eğitim ve kabul yapılmaz.
+
+Bir robotun doğruluğu ile tekrar edilebilirliği farklıdır. Tekrarlanan ölçümlerin birbirine yakın olması sistematik ofsetin küçük olduğunu göstermez. Kalibrasyon sonrası bağımsız görevlerde konum ve yönelim hataları, yük ve sıcaklık etkileri, ölçüm belirsizliği ve zaman hizalaması raporlanır. Bir iş süreci için yeterli doğruluğun başka bir iş süreci için de yeterli olduğu varsayılmaz.
+
+\section{Tasarım kapıları ve kabul matrisi}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch31-gates}
+\caption{Ön tasarım, sayısal doğrulama, ürün SIL/PIL/HIL ve fiziksel kabul arasındaki geçişler.}
+\end{figure}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule Kimlik & Kanıt & Durum\\\midrule
+D31-GEO & FK, Jacobian ve model kaydı & Sayısal\\
+D31-POSE & İki pozun FK ile tanımı & Nominal\\
+D31-SING & .019007944 m$^3$ determinant alt sınırı & Koşullu geçer\\
+D31-MOT & Sürekli referans konum/hız sınırları & Koşullu geçer\\
+D31-TOR & 500 set, 7001 durum, sürekli tork sınırı & 2. eksen açık\\
+D31-RES & Aday kapasiteye göre analitik rezerv & 2. ve 3. eksen açık\\
+D31-TRK & Yeni model kapalı çevrim yok & Açık\\
+D31-SAFE & Tam çarpışma/duruş/fiziksel risk yok & Açık\\
+D31-VV & Referans V8 testleri var, fiziksel ölçüm yok & Kısmi\\\bottomrule
+\end{tabularx}
+\end{center}
+Kabul için kanıtın türü ve kapsamı belirtilir. Sayısal regresyonun geçmesi aday ürünün kabul edildiği anlamına gelmez. Bir yeter koşulun sağlanamaması da tek başına fizibil olmama ispatı değildir. İkinci eksen için daha sıkı yol tork sertifikası veya kapasite artışı incelenir; üçüncü eksenin tasarım rezervi yeniden değerlendirilir. Sonra gerçek mekanik ve motor parametreleriyle model yeniden kurulur. Kapalı çevrim SIL, hedef işlemci PIL, gerçek donanım HIL ve fiziksel kabul Bölüm 29'a göre ayrı kanıt paketlerine bağlanır. Güvenlik açısından açık maddeler yalnız simülasyonun güzel görünmesiyle kapatılamaz.
+
+\section{Külliyatın robotik cildinden çıkan ortak yöntem}
+Bu kitapta altı kısım boyunca aynı mühendislik yöntemi adım adım kurulmuştur. İlk olarak problemin serbestlik dereceleri, koordinatları ve kısıtları belirlenir. Sonra kinematik modelden diferansiyel hareket ve kuvvet dualitesi türetilir. Atalet, enerji, dış yükler ve temasla dinamik model kurulur. Yol ile zaman yasası ayrılır; kontrol ve fiziksel yetki sınırları birleştirilir. Farklı robot ailelerinde fizik modelleri değişse de çerçeve, enerji, zaman ve arayüz sözleşmeleri korunur. Son aşamada model ölçümle tanılanır, simülasyon ve bağımsız fiziksel kabul birbirinden ayrılır.
+
+Bir robot sisteminde her sayının kaynağı, her matrisin birimi ve referans çerçevesi, her kontrol komutunun yetki zamanı, her tasarım kararının geçerlilik aralığı ve her testin desteklediği iddia bulunmalıdır. Bu ilke, küçük bir eğitim manipülatöründen karmaşık çok platformlu otonom sistemlere kadar değişmez. Bir denklemin çözümü mühendislik sürecinin başlangıcıdır; bitişi, sistemin amaçlanan kullanım şartlarında ölçülebilir ve izlenebilir kabulüdür.
+
+Bu son bölümün sayısal kaynakları 500 rastgele set, altı regresyon, 7001 çevrim durumu ve 351 CSV satırını içerir. Dünya Newton--Euler ile bağımsız COM enerji/kütle hesabı karşılaştırılmıştır. JSON parametre dosyası çalışma anında otomatik okunmamaktadır. Gerçek aktüatör, yeni kapalı çevrim, fiziksel çarpışma, gerçek zaman, Node.js dosya katmanı, PDF derlemesi ve bağımsız teknik/görsel kabul henüz doğrulanmamıştır. Kitabın 31 bölümünün içerik taslağının tamamlanması nihai yayın kabulü değildir.
+
+\section{Bütünleşik mühendislik uygulamaları}
+\begin{enumerate}
+\item 6R zincirinin her mafsal eksenini dünya bazında türetin. Aynı modeli DH ve PoE ile karşılaştırın.
+\item Verilen iki eklem vektörünün TCP poz ve yönelimini hesaplayın; takım ofseti değişince sonuçları yeniden bulun.
+\item Bilek determinant çarpanını çıkarın. \(q_5=0\) null doğrultusunu ve \(q_5=\pi\) durumundaki farklı işaret ilişkisini gösterin.
+\item Verilen yolda determinantın sürekli alt sınırını ispatlayın. Normalize edilmiş tekil değer için ek bir kabul kriteri oluşturun.
+\item Dünya Newton--Euler ivme geçişinde eksen türevi teriminin neden gerekli olduğunu açıklayın. Yerçekimini dünya \(-z\) yönüne değiştirip yeni torkları hesaplayın.
+\item COM Jacobianlarından kütle matrisi çıkarın. Noktasal yük ve rotor katkısının pozitif tanımlılıkla ilişkisini gösterin.
+\item Rekürsif tork üst sınırındaki gevşekliği ikinci ve altıncı eksen için inceleyin. Daha sıkı, sürekli geçerli bir sertifika önerin.
+\item Her eksene aday motor/redüktör verisi ekleyin; gerçek atalet ve kütlelerle tasarım iterasyonunu yeniden çalıştırın.
+\item TCP doğrusal hareketi ve sabit takım yönelimi isteyen bir görev için IK dal devamlılığı, zaman ölçeklemesi ve çarpışma denetimi tasarlayın.
+\item Bilek tekilliğine yaklaşan görevde DLS ve kısıtlı QP'nin görev artıklarını ve eklem hızlarını karşılaştırın.
+\item Takım değiştirme, model sürümü uyuşmazlığı, sensör kaybı ve aktüatör arızası için Bölüm 27 sözleşmelerine uygun hata senaryoları tanımlayın.
+\item Kalibrasyon, SIL, PIL, HIL, fiziksel doğrulama ve güvenlik kabulü için eksik kanıtları içeren uçtan uca proje teslim dosyası oluşturun.
+\end{enumerate}
+\chapterbibliography
