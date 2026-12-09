@@ -1,7 +1,16 @@
 // UYM-006 ch31: 6R world-frame inverse dynamics and conservative design bounds.
-function experiment(){
+function experiment(model){
 const {sin,cos,abs,sqrt,hypot,max,min,PI}=Math,add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),sc=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mv=(A,x)=>A.map(r=>dot(r,x)),tr=A=>A[0].map((_,j)=>A.map(r=>r[j])),mm=(A,B)=>A.map(r=>tr(B).map(s=>dot(r,s))),norm=a=>hypot(...a),zero=()=>[0,0,0],eye=[[1,0,0],[0,1,0],[0,0,1]],assert=(x,m)=>{if(!x)throw Error(m)};
-const offsets=[[0,0,.25],[0,0,0],[.4,0,0],[.3,0,0],[0,0,0],[0,0,0]],axes=[[0,0,1],[0,1,0],[0,1,0],[1,0,0],[0,1,0],[1,0,0]],mass=[1.4,1.2,.8,.3,.25,.2],com=[[0,0,.1],[.2,0,0],[.15,0,0],[.02,0,0],[0,.01,0],[.05,0,0]],ic=mass.map((_,i)=>[.004,.005,.006].map(x=>x/(i+1))),g=[0,-9.81,0],tool=[.1,0,0],payload=.15,rotor=[.008,.008,.005,.002,.002,.001],cap=[20,8,5,2,2,1],qa=[.2,-.4,.7,.3,.8,-.2],qb=[.6,-.8,1.1,-.2,.45,.5],dq=sub(qb,qa),T=3;
+// The determinant certificate and timing are specific to this versioned geometry/path.
+const {offsets,axes,mass,com,ic,g,tool,payload,rotor,cap,qa,qb,T}=model;
+assert(model.model==="UYM-006-6R-design-v1"&&model.units==="SI","model identity");
+const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+assert(same(offsets,[[0,0,.25],[0,0,0],[.4,0,0],[.3,0,0],[0,0,0],[0,0,0]])&&same(axes,[[0,0,1],[0,1,0],[0,1,0],[1,0,0],[0,1,0],[1,0,0]])&&same(tool,[.1,0,0]),"geometry outside analytic certificate");
+assert(same(qa,[.2,-.4,.7,.3,.8,-.2])&&same(qb,[.6,-.8,1.1,-.2,.45,.5])&&T===3,"path outside analytic certificate");
+const finite=(x,n)=>Array.isArray(x)&&x.length===n&&x.every(Number.isFinite);
+assert(finite(mass,6)&&mass.every(x=>x>0)&&finite(rotor,6)&&rotor.every(x=>x>0)&&finite(cap,6)&&cap.every(x=>x>0)&&finite(g,3)&&Number.isFinite(payload)&&payload>=0,"invalid scalar model parameter");
+assert(Array.isArray(com)&&com.length===6&&com.every(x=>finite(x,3))&&Array.isArray(ic)&&ic.length===6&&ic.every(x=>finite(x,3)&&x.every(a=>a>0)&&2*max(...x)<=x.reduce((a,b)=>a+b,0)+1e-15),"invalid COM/inertia");
+const dq=sub(qb,qa);
 function rot(a,q){let [x,y,z]=a,c=cos(q),s=sin(q),k=1-c;return [[c+x*x*k,x*y*k-z*s,x*z*k+y*s],[y*x*k+z*s,c+y*y*k,y*z*k-x*s],[z*x*k-y*s,z*y*k+x*s,c+z*z*k]]}
 function geom(q){let R=eye,p=zero(),arr=[];for(let i=0;i<6;i++){p=add(p,mv(R,offsets[i]));let axis=mv(R,axes[i]);R=mm(R,rot(axes[i],q[i]));arr.push({p,R,axis,c:add(p,mv(R,com[i]))})}return {arr,tcp:add(p,mv(R,tool)),R}}
 function jac(G,p,n=6){return tr(G.arr.map((x,i)=>i<n?[...x.axis,...cross(x.axis,sub(p,x.p))]:[0,0,0,0,0,0]))}
@@ -19,10 +28,10 @@ let peak=Array(6).fill(0),rms=peak.slice(),minDet=Infinity,maxV=peak.slice(),row
 for(let k=0;k<=7000;k++){let t=k*h,u,dir;if(t<3){u=t/T;dir=1}else if(t<3.5){u=1;dir=0}else if(t<6.5){u=(6.5-t)/T;dir=-1}else{u=0;dir=0}let s=10*u**3-15*u**4+6*u**5,sd=dir*(30*u*u-60*u**3+30*u**4)/T,sdd=dir*dir*(60*u-180*u*u+120*u**3)/T**2,q=add(qa,sc(dq,s)),v=sc(dq,sd),a=sc(dq,sdd),tau=rnea(q,v,a),G=geom(q),d=abs(det(jac(G,G.tcp)));minDet=min(minDet,d);peak=peak.map((x,i)=>max(x,abs(tau[i])));maxV=maxV.map((x,i)=>max(x,abs(v[i])));if(k<7000)rms=rms.map((x,i)=>x+h*tau[i]**2);if(k%20===0)rows.push([t,...G.tcp,d,...q,...tau].join(","))}
 rms=rms.map(x=>sqrt(x/7));
 // Orientation-independent conservative torque bound: bound each link CoM acceleration via recursive triangle inequalities.
-let W=0,Alpha=0,originA=0,forces=[],moments=[],jointOmega=[],jointAlpha=[];for(let i=0;i<6;i++){let r=norm(offsets[i]);originA+=r*(Alpha+W*W);Alpha+=amax[i]+W*vmax[i];W+=vmax[i];jointOmega.push(W);jointAlpha.push(Alpha);let c=norm(com[i]);forces.push(mass[i]*(originA+c*(Alpha+W*W)+norm(g)));moments.push(ic[i][2]*(Alpha+W*W)+c*forces[i])}
+let W=0,Alpha=0,originA=0,forces=[],moments=[],jointOmega=[],jointAlpha=[];for(let i=0;i<6;i++){let r=norm(offsets[i]);originA+=r*(Alpha+W*W);Alpha+=amax[i]+W*vmax[i];W+=vmax[i];jointOmega.push(W);jointAlpha.push(Alpha);let c=norm(com[i]);forces.push(mass[i]*(originA+c*(Alpha+W*W)+norm(g)));moments.push(max(...ic[i])*(Alpha+W*W)+c*forces[i])}
 let F=payload*(originA+norm(tool)*(Alpha+W*W)+norm(g)),moment=norm(tool)*F,bound=Array(6);for(let i=5;i>=0;i--){F+=forces[i];moment+=moments[i];bound[i]=moment+rotor[i]*amax[i];if(i>0)moment+=norm(offsets[i])*F}
 assert(peak.every((x,i)=>x<=bound[i]+1e-10),"bound");
 let rmin=.4*cos(.8)+.3*cos(.3),detLower=rmin*.4*.3*sin(.7)*sin(.45);assert(minDet>=detLower-1e-12,"det bound");
 return {report:{status:"PASS",sets:500,metrics,model:{offsets,axes,mass,com,ic,g,tool,payload,rotor,cap,qa,qb,T},startTCP:geom(qa).tcp,endTCP:geom(qb).tcp,vmax,amax,peak,rms,maxV,bound,reserveCapacity:bound.map(x=>x/.8),sampleCapacityPass:peak.map((x,i)=>x<=cap[i]),certificateCapacityPass:bound.map((x,i)=>x<=cap[i]),detLower,minDet,rows:351},csv:rows.join("\n")+"\n"}
 }
-const fs=require('node:fs'),path=require('node:path');const r=experiment();console.log(JSON.stringify(r.report,null,2));const dest=path.join(__dirname,'../data');fs.mkdirSync(dest,{recursive:true});fs.writeFileSync(path.join(dest,'ch31_cycle.csv'),r.csv);
+const fs=require('node:fs'),path=require('node:path');const model=JSON.parse(fs.readFileSync(path.join(__dirname,'../../case-study/six-axis-design.json'),'utf8'));const r=experiment(model);console.log(JSON.stringify(r.report,null,2));const dest=path.join(__dirname,'../data');fs.mkdirSync(dest,{recursive:true});fs.writeFileSync(path.join(dest,'ch31_cycle.csv'),r.csv);
