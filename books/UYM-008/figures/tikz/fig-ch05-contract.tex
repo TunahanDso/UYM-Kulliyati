@@ -1,0 +1,16 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=30mm,minimum height=13mm,align=center}]
+\node[b] (p) at (0,3.2) {Görev ve\\planlayıcı};
+\node[b] (e) at (0,1.6) {Yürütücü\\kip ve sürüm};
+\node[b] (s) at (0,0) {Yerel beceri\\aday komut};
+\node[b] (g) at (4,0) {Gözetim ve\\komut kapısı};
+\node[b] (a) at (8,0) {Kontrol ve\\eyleyici};
+\node[b] (w) at (4,3.2) {Dünya modeli\\sağlık ve zaman};
+\draw[-{Latex},thick] (p)--(e);
+\draw[-{Latex},thick] (e)--(s);
+\draw[-{Latex},thick] (s)--(g);
+\draw[-{Latex},thick] (g)--(a);
+\draw[-{Latex},dashed] (w)--(p);
+\draw[-{Latex},dashed] (w)--(e);
+\draw[-{Latex},dashed] (w)--(g);
+\draw[-{Latex},dashed] (a.north)|-(w.east);
+\end{tikzpicture}

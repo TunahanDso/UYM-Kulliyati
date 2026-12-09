@@ -1,0 +1,194 @@
+\chapter{Katmanlı, davranışsal ve hibrit otonomi mimarileri}
+\label{ch:008-architecture}
+\begin{chaptergoalbox}
+Okuyucu reaktif, deliberatif, davranış tabanlı ve hibrit mimarilerin bilgi, zaman ve yetki akışını karşılaştırabilmeli; davranış önceliği ile komut yetkilendirmesini birbirinden ayırabilmeli; bir hibrit mimaride plan sözleşmesini, kip geçişlerini ve geri çekilme davranışını tanımlayabilmeli; aynı ayrık robot senaryosunda üç yaklaşımın başarımını yeniden üretebilmeli; mimari seçimi güvenlik, görev başarısı ve hesaplama bütçesine bağlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Mimari, algoritma listesinden daha fazlasıdır}
+Bir otonom robotun yazılımında konum kestirimi, yol arama, PID kontrolü ve engel algılama algoritmaları bulunabilir. Bunların hepsi ayrı ayrı doğru çalışırken sistem bütünü yanlış davranabilir. Planlayıcı eski bir haritaya dayanıyor olabilir; kontrolcü yeni bir komutu eski koordinat çerçevesinde yorumlayabilir; iki modül aynı motora birbiriyle çelişen komutlar gönderebilir. Mimari, algoritmaların hangi bilgiyi, hangi zamanda, hangi yetkiyle ve hangi arıza davranışıyla paylaşacağını belirler.
+
+Bölüm \ref{ch:008-autonomy}'deki fiziksel karar çevrimi, Bölüm \ref{ch:008-odd}'deki çalışma alanı ve Bölüm \ref{ch:008-timing}'deki zamanlama sözleşmeleri artık tek bir tasarım problemi oluşturur. Bölüm \ref{ch:008-mdp}'de geliştirilen optimal karar politikası bu problemin yalnız bir bileşenidir. En iyi beklenen ödülü sağlayan politika bile geçersiz bilgi veya gecikmiş komutla yürütüldüğünde istenmeyen fiziksel sonuç üretebilir.
+
+Bu bölümde mimari sınıfları ideal tipler olarak inceliyoruz. Gerçek sistemler çoğu zaman birden çok sınıfın özelliklerini taşır. Bir mimariyi yalnızca kullanılan algoritma adlarıyla sınıflandırmak yanıltıcıdır; bilgi akışı, zaman ölçeği, komut sahipliği ve arıza sınırları incelenmelidir \cite{murphy2000}.
+
+\section{Reaktif mimari: gözlemden doğrudan eyleme}
+Reaktif (reactive) mimaride yakın çevreye ilişkin gözlem ve sınırlı iç durum, doğrudan bir eylem üretir. Basit gösterim
+\begin{equation}
+a_k=\pi_r(z_k,q_k),\qquad q_{k+1}=F(q_k,z_k)
+\label{eq:008-reactive}
+\end{equation}
+biçimindedir. $z_k$ sensör veya işlenmiş gözlem, $q_k$ yerel iç durum, $a_k$ aday eylemdir; birimleri uygulamaya özgüdür. Reaktif yaklaşımın mutlaka belleksiz olması gerekmez; filtre, histerezis ve küçük durum makineleri içerebilir. Ayırt edici özellik, uzun ufuklu açık bir dünya modelinde arama yapmanın her eylem için zorunlu olmamasıdır.
+
+Düzlemsel robotta ileri hız $v$ (m/s), açısal hız $\omega$ (rad/s), hedef yön hatası $e_\psi$ (rad), ön açıklık $d$ (m) olsun. Basit hedef izleme davranışı $\omega=\operatorname{sat}(k_\psi e_\psi,\omega_{\max})$ seçebilir. Burada $k_\psi$ s$^{-1}$, $\omega_{\max}$ rad/s cinsinden üst sınırdır. Açıklık güvenli değilse ileri hareket reddedilir. Bu eşik tek başına güvenli değildir; hız, fren ve gecikme ile ilişkisi Bölüm \ref{ch:008-autonomy}'deki gibi kurulmalıdır.
+
+Reaktif yaklaşım düşük hesaplama maliyeti ve kısa tepki yolu sağlayabilir. Buna karşılık gözlenen yerel geometrinin aynı olduğu iki durumda farklı uzun vadeli kararlar gerekebilir. Örneğin bir çıkmaz koridorun sonundaki robotun hedefe doğru hareket etme kuralı, geri dönmeyi gerektiren yolu bulamayabilir. Yerel başarısızlık ile küresel çözümün bulunmaması aynı şey değildir.
+
+\section{Davranış tabanlı mimariler ve subsumption}
+Davranış tabanlı tasarımda engelden kaçınma, hedefe yönelme, duvar izleme ve enerji koruma gibi ayrı yetkinlikler paralel olarak aday eylem üretebilir. Brooks'un subsumption yaklaşımında katmanlar basit yetkinliklerden daha karmaşık davranışlara doğru genişletilir; üst katmanlar belirli sinyalleri bastırabilir veya değiştirebilir \cite{brooks1986}. Bu tarihsel yaklaşımın bir uygulamasını doğrudan güvenlik önceliği olarak yorumlamak doğru değildir: hangi davranışın hangi sinyali bastırabildiği ayrı bir tasarım kararıdır.
+
+Bir davranış kümesi için $a_i=\pi_i(z,q)$, etkinlik koşulu $e_i\in\{0,1\}$ ve öncelik $p_i$ tanımlansın. Basit öncelikli seçim
+\begin{equation}
+i^*=\arg\max_{i:e_i=1}p_i,\qquad a_{\rm cand}=a_{i^*}
+\end{equation}
+olur. Eşit öncelik için deterministik bir bağ çözme kuralı, hiçbir davranış etkin değilse açık bir geri çekilme veya bekleme sonucu gerekir. Bu seçim aday komutu belirler; fiziksel komutu yetkilendirmez.
+
+Birden fazla davranışın ağırlıklı toplamı da kullanılabilir:
+\begin{equation}
+a_{\rm cand}=\frac{\sum_i w_i a_i}{\sum_i w_i},\qquad w_i\geq0,\quad \sum_i w_i>0.
+\end{equation}
+Toplama ancak eylemler aynı uzay, koordinat çerçevesi, birim ve zaman geçerliliğine sahipse anlamlıdır. Bu yöntem doğrusal ve konveks bir izinli eylem kümesinde, bütün adaylar gerçekten o kümeye aitse üyeliği korur. Genel durumda korumaz. Örneğin iki boyutlu hız düzleminde izinli iki manevra $(1,1)$ ve $(1,-1)$ m/s olsun; aralarındaki $(1,0)$ m/s komutu önünde engel olan robot için yasak olabilir. İzinli küme konveks değilse ortalama güvenli olmak zorunda değildir. Bu nedenle birleştirilmiş komut da gözetimden geçmelidir.
+
+\section{Deliberatif mimari: model, arama ve uzun ufuk}
+Deliberatif (deliberative) sistem, hedef ve dünya modelinden gelecekteki eylem dizisini hesaplar. Genel gösterim
+\begin{equation}
+\Pi_k=\mathcal P(\hat x_k,\mathcal W_k,g_k,\mathcal C_k)
+\end{equation}
+olarak yazılabilir. $\hat x_k$ kestirilen durum, $\mathcal W_k$ dünya modeli, $g_k$ görev hedefi, $\mathcal C_k$ kısıtlar ve $\Pi_k$ plan nesnesidir. Plan, ayrık eylem dizisi veya zamanlı sürekli yörünge olabilir. Planın oluşturulması ile uygulanması farklı zamanlarda gerçekleşir.
+
+Bir arama problemi için durum grafı $G=(V,E)$ olsun; $V$ düğümler, $E$ geçişlerdir. Her kenara negatif olmayan $c(e)$ maliyeti atanırsa en düşük maliyetli yol, geçerli bir düğüm dizisi boyunca
+\begin{equation}
+J(\Pi)=\sum_{e\in\Pi}c(e)
+\end{equation}
+değerini en küçük yapan yoldur. Maliyetler ortak birimde, örneğin metre veya saniye olarak tanımlanır. A* ve Dijkstra gibi yöntemlerin ayrıntıları sonraki kısımlarda ele alınacaktır. Arama, temsil edilen graf üzerinde bir çözüm sağlar; grafın fiziksel dünyayı doğru yansıttığını garanti etmez.
+
+Deliberatif mimarinin avantajı uzun vadeli bağımlılıkları ve alternatifleri karşılaştırabilmesidir. Dezavantajı dünya modelinin güncel kalması, hesaplama bütçesi ve planın uygulanması sırasında oluşan değişikliklerdir. Planın yeniden hesaplanması uzun sürüyorsa güvenlik açısından kritik tepki bu hesaplamaya bağımlı olmamalıdır.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch05-architectures.tex}}
+\caption{Reaktif, deliberatif ve hibrit bilgi akışları. Üç yaklaşım da uygulama öncesi fiziksel yetkilendirme gerektirir.}
+\label{fig:008-architectures}
+\end{figure}
+
+\section{Hibrit ve üç katmanlı mimari}
+Hibrit (hybrid) mimari, hızlı yerel tepkiyi uzun ufuklu planlama ile birleştirir. Üç katmanlı yaklaşımda deliberatif planlama, yürütücü (executive) ve reaktif beceri katmanları farklı zaman ölçeklerinde çalışabilir \cite{gat1998}. Yürütücü, planın hangi beceriye dönüştürüleceğini, ilerlemeyi, iptali ve yeniden planlamayı yönetir. Beceri katmanı hedef takip, yönelim veya duruş gibi fiziksel etkileşimleri yürütür.
+
+Bu kitapta üç katmanlı yapının üzerinde görev ve yetki koşulları, altında ise fiziksel kontrol ve eyleyiciler açık olarak gösterilir. Güvenlik gözetimi yalnız bir alt davranış değildir; önerilen komutu değerlendiren, gerektiğinde normal yetkiyi kaldıran ayrı bir sorumluluktur. Ayrı sorumluluk, otomatik olarak bağımsız donanım veya bağımsız arıza alanı anlamına gelmez. Tehlike analizi gerekiyorsa ayrı işlemci, farklı algılayıcı veya bağımsız durdurma yolu gibi önlemler değerlendirilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch05-contract.tex}}
+\caption{Hibrit mimaride plan, yürütücü, beceri, gözetim ve fiziksel komut sahipliği. Kesikli çizgiler durum ve sağlık bilgisidir.}
+\label{fig:008-hybrid-contract}
+\end{figure}
+
+\section{Plan nesnesi ve geçerlilik sözleşmesi}
+Plan yalnız konumların dizisi olarak taşınırsa yürütücü hangi harita, başlangıç durumu veya yetki ile üretildiğini bilemez. Bir plan nesnesinin asgari sözleşmesi görev kimliği, plan sürümü, dünya modeli sürümü, çerçeve kimliği, üretim zamanı, son geçerlilik zamanı, başlangıç durum kümesi, referanslar, varsayımlar ve iptal semantiğini kapsamalıdır.
+
+Zaman $t$, planın son geçerlilik zamanı $t_{\rm exp}$, planla uyumlu başlangıç kümesi $\mathcal X_0^\Pi$, kestirilen olası durumlar kümesi $\mathcal U_x$ olsun. Örnek bir uygulama önkoşulu
+\begin{equation}
+E_\Pi=(t\leq t_{\rm exp})\land
+(\mathcal U_x\subseteq \mathcal X_0^\Pi)\land
+(e_\Pi=e_W)\land A\land H
+\label{eq:008-plan-valid}
+\end{equation}
+olarak yazılabilir. $e_\Pi$ planın dayandığı dünya modeli sürümü, $e_W$ güncel sürüm, $A$ yetki ve $H$ sağlık koşullarıdır. Sürüm eşitliği muhafazakâr bir örnektir; her harita değişikliğinin tüm planı geçersiz kılması gerekli değildir. Daha gelişmiş uygulamada değişikliğin plan koridoruyla kesişimi incelenebilir. Bunun güvenilir yapılması için değişiklik kapsamı izlenebilir olmalıdır.
+
+Başlangıç kümesinin kontrolü yeni planın etkinleştirildiği anda yapılır. Yürütme sırasında başlangıç kümesi yerine zamanlı izleme tüpü veya kalan planın geçerlilik koşulları değerlendirilir. Saat belirsizliği için Bölüm \ref{ch:008-timing}'deki üst sınır kullanılır. Tam son geçerlilik anında komutun uygulanabilirliği kontrol edilecekse iletim ve eyleyici gecikmesi de hesaba katılır; yalnız değerlendirme anının kontrol edilmesi yeterli değildir.
+
+Örnek olarak 50 ms periyotlu planlayıcı 120 ms geçerli bir plan yayımlasın. Planın yaş üst sınırı 118 ms ise 5 ms sonra uygulanacak eylem bu planın zaman sözleşmesini ihlal edebilir. Yeni plan henüz hazır değilse eski planın yetkisi kendiliğinden uzamaz. Yürütücü yalnız önceden doğrulanmış ve geçerliliği devam eden yerel davranışları kullanmalıdır.
+
+\section{Komut sahipliği ve yarış koşulları}
+İki üreticinin doğrudan motor sürücüsüne yazabildiği bir yapı düşünelim. Normal kontrolcü ileri komutu, güvenlik modülü duruş komutu yayımlasın. Son yazanın kazandığı bir arayüzde zamanlama sırası değişirse güvenlik komutu üzerine yazılabilir. Bu bir algoritma hatasından çok yetki mimarisi hatasıdır.
+
+Bir örnek tasarımda normal üreticiler aday komut yayımlar, tek bir yetkili komut kapısı fiziksel komut seçer. Komutlar kaynak, görev ve yetki dönemi kimliği, artan sıra numarası ve son geçerlilik anı taşır. Yetki dönemi (epoch) değiştiğinde önceki döneme ait gecikmiş komutlar reddedilir. Sıra numarası yalnız aynı kaynak ve dönem içinde karşılaştırılır. Komut kapısının kendisi kritik bileşendir; arızasının etkisi bağımsız güvenlik mekanizmasıyla değerlendirilmelidir.
+
+Fiziksel komut uzayı $\mathcal U$ ve durum bağımlı izinli komut kümesi $\mathcal U_{\rm allow}(x)$ olsun. Aday komut $u_c$ için ideal bir gözetim işlemi
+\begin{equation}
+u^*=\arg\min_{u\in\mathcal U_{\rm allow}(x)}(u-u_c)^\top W(u-u_c)
+\end{equation}
+şeklinde modellenebilir. $W$ pozitif tanımlı ağırlık matrisidir; farklı birimli komut bileşenleri için uygun ölçek taşır. İzinli küme boşsa bu optimizasyonun çözümü yoktur. Ayrıca tek anlık komut uygunluğu gelecekteki güvenli durumu garanti etmez. Gerçek güvenlik katmanı ulaşılabilirlik, model hatası, eyleyici sınırı ve öngörü ufku ile birlikte incelenmelidir.
+
+\section{Hibrit sistemlerin kipleri ve geçişleri}
+Sürekli fiziksel durum $x$, ayrık yürütme kipi $q$ olsun. Her kip için
+\begin{equation}
+\dot x=f_q(x,u,w),\qquad x\in\mathcal I_q
+\end{equation}
+yazılabilir. $\mathcal I_q$ kipin geçerlilik bölgesi, $w$ fiziksel bozucu etkidir. Kip değişimi bir koruma koşulu (guard) $G_{q\to q'}(x,z,t)$ ve gerekiyorsa durum sıfırlama eşlemesi $x^+=R_{q\to q'}(x^-)$ ile tanımlanır. Sürekli fiziksel konum ve hız çoğunlukla anlık sıçramaz; sıfırlanan değişken sayaç, plan işaretçisi veya kontrolcü iç durumu olabilir. Kip değişiminde integratörün sıfırlanması veya bumpless transfer tasarımı ayrıca gerekebilir.
+
+Örnek yürütücü kipleri normal takip, güvenli geri çekilme, bekleme ve yeniden planlamadır. Geçişlerin önceliği açık olmalıdır: güvenlik yetkisi kaybı, normal plan tamamlanması ile aynı anda oluşursa normal başarı olayı güvenlik tepkisini engellememelidir. Histerezis ve minimum bekleme süreleri sınır çevresinde salınımı azaltabilir fakat tehlikeli durumda çıkışı geciktiremez.
+
+Canlılık (liveness) ve güvenlik (safety) birbirinden farklıdır. Güvenlik, yasak bir durumun oluşmamasını; canlılık ise belirli varsayımlar altında istenen ilerlemenin gerçekleşmesini ifade eder. Her koşulda durmayı seçen robot belirli tehlikeleri önleyebilir ancak görevini yerine getirmez. Her zaman ilerleyen robot ise görev başarısı uğruna yasak koşullara girebilir. Bir sistemin ikisini de sağlaması, çevrenin sunduğu çözümün varlığına ve model varsayımlarına bağlıdır.
+
+\section{Çözümlü ortak senaryo: yerel çıkmaz ve yeniden planlama}
+Bir ayrık depo grafında $S=(0,0)$ başlangıç, $A=(1,0)$ çıkmaz koridor, $B=(0,1)$, $C=(1,1)$, $D=(2,1)$ alternatif koridor ve $G=(2,0)$ hedef olsun. Koordinatlar birim hücre indeksidir; komşu hücreler arası mesafe bir metre kabul edilsin. Grafın aday kenarları $SA$, $AG$, $SB$, $BC$, $CD$, $DG$ olup iki yönlüdür. Gerçek çevrede $AG$ kenarı geçilemez; robot bunu ancak $A$ noktasından hareket etmeyi değerlendirdiğinde öğrenir. Bu modelde güvenlik kapısı kapalı kenar hareketini uygulamaz. Engeli algılama ve durdurma fiziksel olarak idealize edilmiştir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch05-graph.tex}
+\caption{Yerel olarak hedefe yaklaşan kısa koridor kapalıdır. Hibrit yaklaşım yerel reddi dünya modeline aktararak alternatif yolu bulur.}
+\label{fig:008-architecture-graph}
+\end{figure}
+
+Reaktif politika geçilebilir komşular arasından hedefe Manhattan uzaklığı en küçük olanı seçsin:
+\begin{equation}
+h(n)=|n_x-G_x|+|n_y-G_y|.
+\end{equation}
+$h$ hücre cinsinden uzaklıktır. Başlangıçta $h(A)=1$, $h(B)=3$ olduğundan $A$ seçilir. $A$ noktasında geçerli tek komşu $S$'dir. Robot $S,A,S,A,\ldots$ döngüsüne girer. On iki karar adımında on iki kenar geçilir; hedefe ulaşılamaz. Bu sonuç tüm reaktif yöntemler için geçerli değildir: duvar izleme, geçmişe bağlı keşif veya daha zengin durum belleği bu özel döngüyü kırabilir.
+
+Tek sefer planlayan deliberatif politika nominal haritada $S,A,G$ yolunu bulur. İlk adım uygulanır. İkinci adımda güvenlik kapısı $AG$ kenarını reddeder; yeniden planlama yoksa yürütücü beklemede kalır. Güvenlik kapısı olmasaydı geçersiz hareket denenebilirdi; bu deneyde kapı bütün mimariler için aynıdır.
+
+Hibrit politika aynı başlangıç planını üretir. $AG$ reddedilince modelden bu kenarı çıkarır, plan sürümünü günceller ve $A,S,B,C,D,G$ yolunu hesaplar. Toplam gerçekleşen yol $S,A,S,B,C,D,G$ olup altı metre uzunluğundadır. Bir reddedilmiş karar dahil yedi karar adımında hedefe ulaşılır. Tam bilgili en kısa yol $S,B,C,D,G$ dört metredir; hibrit yaklaşımın iki metre ek yol maliyeti başlangıçta bilinmeyen engeli keşfetmekten kaynaklanır. Modelde karar adımı gerçek zaman birimi değildir: planlama maliyeti ve frenleme dinamiği bu deneyde ölçülmemektedir.
+
+\begin{table}[htbp]
+\centering
+\caption{Ortak ayrık senaryoda mimari karşılaştırması; 12 karar adımı sınırı.}
+\begin{tabularx}{\linewidth}{lrrX}
+\toprule
+Yöntem & Yol (m) & Ret & Sonuç\\
+\midrule
+Belleksiz reaktif & 12 & 0 & Döngü, hedef yok\\
+Tek sefer planlayan & 1 & 1 & Bekleme, hedef yok\\
+Hibrit yeniden planlayan & 6 & 1 & 7. adımda hedef\\
+Tam bilgili referans & 4 & 0 & 4. adımda hedef\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mimari seçim matrisi ve saha mühendisliği}
+Reaktif yapı için temel testler yerel algı kaybı, eşik çevresinde salınım, çatışan davranışlar ve çıkmazlardır. Deliberatif yapı için planın eski kalması, hesaplama zaman aşımı, çözüm bulunamaması ve kısıt tutarsızlığı test edilir. Hibrit sistemde bu testlere katmanlar arası yarış, yetki devri, yeniden planlama sıklığı ve komut sözleşmeleri eklenir.
+
+\begin{table}[htbp]
+\centering
+\caption{Mimari seçimi için nitel mühendislik karşılaştırması. Sonuçlar uygulamaya bağlıdır.}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Ölçüt & Reaktif & Deliberatif & Hibrit\\
+\midrule
+Yerel tepki & Kısa yol mümkün & Arama gecikmesine bağlı & Ayrı hızlı yol mümkün\\
+Uzun ufuk & Sınırlı olabilir & Açık model ve arama & Plan ve yerel yürütme\\
+Model değişimi & Doğrudan tepki & Plan geçersizleşebilir & Yeniden planlama gerekir\\
+Entegrasyon & Görece basit & Model ve arama maliyeti & Sözleşme ve kip karmaşıklığı\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Küçük bir sabit istasyonda reaktif veya durum makinesi tabanlı çözüm yeterli olabilir. Değişken çevreli bir mobil robotta uzun ufuk ve hızlı tepki birlikte gerekebilir. Deniz aracında güvenli geri çekilme, akıntı altında yalnız motoru kapatma şeklinde tanımlanamayabilir. Hava aracında uçuş zarfı, yerel kontrol ve görev planı farklı zaman ölçeklerine sahiptir. Seçim araç türünden önce görev, risk, hesaplama kaynakları, çevre belirsizliği ve kanıt yüküne dayanmalıdır.
+
+\section{Doğrulama laboratuvarı}
+\texttt{simulations/python/ch05-architecture.py} dosyası aynı grafı, aynı fiziksel kenar kapısını ve aynı karar adımı sınırını kullanarak dört yaklaşımı karşılaştırır. Graf araması birim maliyetli BFS ile yapılır. Deney, komut süresi ve sürüm uyuşmazlığı için ayrı sözleşme kontrolleri de içerir. BFS yalnız bu küçük birim maliyetli grafın en kısa yolunu verir. Engel keşfi, hareket dinamiği ve sensör hatası ayrı modeller gerektirir.
+
+Karşılaştırmada görev başarısı, karar adımı, gerçekleşen mesafe ve reddedilen komut ayrı raporlanır. Bir reddin meydana gelmesi tehlike yaratıldığı veya çarpışma gerçekleştiği anlamına gelmez; aday komutun modelde uygulanmasına izin verilmediğini gösterir. Başarı birim graf üzerinde doğrulanır, fiziksel robotta değil.
+
+\section{Kısım I sentezi}
+İlk beş bölüm birlikte otonom sistemin tasarım zincirini kurmuştur: fiziksel model ve bilgi akışı; operasyonel tasarım alanı ve tehlike sınırları; kararın olasılıksal matematiği; zaman ve veri sözleşmeleri; son olarak bu bileşenlerin mimari bütünleştirilmesi. Sonraki kısımda görev ve davranış yürütmesini daha biçimsel yöntemlerle kuracağız. Henüz bu beş bölümün birlikte fiziksel bir sistemin güvenlik kabulünü sağladığı söylenemez.
+
+\section{Mühendislik kontrol listesi}
+\begin{itemize}
+\item Her bileşenin girdi, çıktı, zaman ve arıza sözleşmesini tanımla.
+\item Uzun ufuklu aramayı acil fiziksel tepkinin zorunlu yolundan ayır.
+\item Birden fazla komut üreticisi için kesin yetki ve sıra kuralları belirle.
+\item Plan sürümü, geçerlilik süresi ve yeniden planlama koşullarını izle.
+\item Güvenlik ile canlılığı ayrı gereksinimler ve ayrı testler olarak değerlendir.
+\item Normal, geri çekilme ve yeniden etkinleştirme kiplerini doğrula.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Reaktif politika için bir ziyaret belleği ekleyiniz. Hangi yeni durum değişkeni döngüyü kırabilir, yeni hangi başarısızlıklar oluşabilir?
+\item Ortak graf örneğinde $BC$ kenarı da kapanırsa yeniden planlama sonucu ne olmalıdır? Çözüm bulunamaması ile planlayıcı zaman aşımını ayırınız.
+\item Plan geçerlilik süresi 120 ms, hesaplanan yaş üst sınırı 110 ms ve komut iletim gecikmesi 15 ms ise normal yürütme yetkisi verilebilir mi?
+\item İki davranışın eylem kümeleri konveks olmadığında ağırlıklı toplamın güvenli olmadığı başka bir fiziksel örnek kurunuz.
+\item Bir suüstü aracı için üç katmanlı mimari, bağımsız gözetim, yetki kaybı ve akıntı altında geri çekilme sözleşmesi tasarlayınız.
+\item Laboratuvarı değiştirerek yeniden planlama için iki karar adımı bekleme maliyeti ekleyiniz. Bekleme sırasında hareketin hangi koşullarda izinli olduğunu açıklayınız.
+\end{enumerate}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=25mm,minimum height=11mm,align=center}]
+\foreach \y/\n in {4/Reaktif,2/Deliberatif,0/Hibrit}{\node[anchor=east] at (-.3,\y) {\n};}
+\node[b] (r1) at (1,4) {Gözlem};\node[b] (r2) at (4,4) {Yerel kural};\node[b] (r3) at (10,4) {Komut kapısı};
+\node[b] (d1) at (1,2) {Dünya modeli};\node[b] (d2) at (4,2) {Arama};\node[b] (d3) at (7,2) {Yürütme};\node[b] (d4) at (10,2) {Komut kapısı};
+\node[b] (h1) at (1,0) {Model ve gözlem};\node[b] (h2) at (4,0) {Planlama};\node[b] (h3) at (7,0) {Yürütücü ve beceri};\node[b] (h4) at (10,0) {Komut kapısı};
+\draw[-{Latex}] (r1)--(r2);\draw[-{Latex}] (r2)--(r3);
+\draw[-{Latex}] (d1)--(d2);\draw[-{Latex}] (d2)--(d3);\draw[-{Latex}] (d3)--(d4);
+\draw[-{Latex}] (h1)--(h2);\draw[-{Latex}] (h2)--(h3);\draw[-{Latex}] (h3)--(h4);
+\draw[-{Latex},dashed] (h1.south)--++(0,-.8)-|(h4.south);
+\end{tikzpicture}
