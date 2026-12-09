@@ -1,0 +1,6 @@
+gate,criterion,evidence_expected,status,decision
+G3,controlled design,versioned drawings and BOM,OPEN,HOLD
+G3,thermal position accuracy,independent measurement on representative duty,OPEN,HOLD
+G3,calibration repeatability,controlled method and records,OPEN,HOLD
+G3,fixture readiness,representative process trial,OPEN,HOLD
+G3,safe pilot work,approved risk assessment and protective measures,OPEN,HOLD
