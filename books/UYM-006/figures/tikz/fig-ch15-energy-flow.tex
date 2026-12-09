@@ -1,0 +1,7 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=28mm,minimum height=10mm,font=\small}]
+\node[n](a)at(0,0){Elektrik};\node[n](b)at(3.5,0){Rotor};\node[n](c)at(7,0){Yük + yay};
+\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);
+\draw[->,UYMRed,thick](a)--++(0,-1.4)node[below]{$Ri^2$};
+\draw[->,UYMRed,thick](b)--++(0,-1.4)node[below]{$b_m\dot x^2$};
+\draw[->,UYMRed,thick](c)--++(0,-1.4)node[below,align=center]{$f(v)v$\\$d(\dot x-\dot q)^2$};
+\end{tikzpicture}
