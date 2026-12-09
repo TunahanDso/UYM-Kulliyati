@@ -28,3 +28,5 @@ Ch09: EMB-004/006 için ADC edinim ve etkin örnekleme zamanı, PWM preload/upda
 Ch10: EMB-004/005/006 için blok yaşları, yarım tampon geri verme payı, satır hizası ve tetik–PWM ölçüm planı. [Sayısal doğrulama](../validation/ch10.md).
 
 Ch11: EMB-004/006 için 29 µs örnek yaşı sınırı, beklenen çerçeve kimliği ve miliamper dönüşümü [C11 host deneyinde](../validation/ch11.md) doğrulanır. Altı mikrosaniye yürütme bütçesi ve kart kalibrasyonu hedef ölçümü bekler.
+
+Ch12: EMB-004/006 için C11 ile aynı ADC/zaman sözleşmesi ve Rust sahiplik modeli. İki geçersiz devir örneği derleme testlerinde sınanır. Gerçek DMA tamamlanması ve kart zamanlaması ayrıca ölçülür.

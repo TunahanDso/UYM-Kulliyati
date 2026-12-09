@@ -48,7 +48,7 @@ chapters:
   - number: 12
     title: "Rust ile Donanıma Yakın Güvenli Tasarım"
     part: 3
-    status: planned
+    status: draft
   - number: 13
     title: "Bare-Metal Döngüler ve Durum Makineleri"
     part: 3

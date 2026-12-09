@@ -108,3 +108,7 @@ figures:
     chapter: 11
     source: chapters/ch11/03-zaman-ve-hata.tex
     status: draft
+  - id: fig:ch12-slot
+    chapter: 12
+    source: chapters/ch12/01-sahiplik.tex
+    status: draft

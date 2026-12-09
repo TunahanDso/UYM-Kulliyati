@@ -1,0 +1,27 @@
+\section{Aynı çerçevenin C ve Rust karşılığı}
+Bölüm 11'in verisini değiştirmiyoruz. Dört kanaldan her biri düşük anlamlı baytı önce gelen 16 bitlik bir sözcükte taşınır; geçerli ölçüm alt 12 bittir. Rust arayüzündeki \texttt{[u8; 8]} uzunluğu türün parçası yapar. Dosyadan veya haberleşme katmanından gelen değişken uzunluklu bir \texttt{\&[u8]} bu tipe dönüştürülmeden önce sekiz bayt olduğu doğrulanmalıdır. Tür sınırı hatayı sistem girişinde ele almamızı sağlar. Kaynak sürücü yanlış kanalı doğru uzunlukta gönderirse dizi tipi bunu algılayamaz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}XX@{}}\toprule
+Sözleşme & Bölüm 11, C11 & Bölüm 12, Rust\\\midrule
+Çerçeve boyu & İşaretçi ve bayt sayısı, çağrıda kontrol & Sabit sekiz baytlık dizi\\
+Geçerli girdi ömrü & Çağıranın depolama ve sahiplik taahhüdü & Modelde yuvanın sahip olduğu dizi\\
+Bozuk kanal & Hata dönüşü, eski çıktı korunur & Hatalı kanal numarasını içeren \texttt{Err}; yeni ölçüm üretilmez\\
+Başarı & Çağıranın çıktı nesnesine atama & Zaman ve kimliği taşıyan \texttt{Ok(Sample)}\\
+Donanım devri & Sürücünün zaman ve görünürlük protokolü & Gerçek sürücüye geçildiğinde aynı fiziksel protokol gerekir\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Bayt sırasını ve yuvarlamayı test edilebilir kılmak}
+\texttt{u16::from\_le\_bytes} her iki baytı açık sırayla alır. Dört kanalda da üst bitler denetlendikten sonra ilk kanal akıma dönüştürülür. Örneğin düşük ve yüksek bayt \(00_{\rm hex}\) ve \(0A_{\rm hex}\) ise kod 2560'tır. Hesapta önce işaretli 32 bite genişletilir, ardından sıfır kodu 2048 çıkarılır. Çıkarmayı işaretsiz ortamda yapıp sonra işaretli türe geçmek, sıfırın altındaki akım için başka bir işlem tanımlar.
+
+\[
+ p=(k-2048)\,16500,\qquad
+ I_{\rm mA}=\operatorname{trunc}_{0}
+ \left(\frac{p+s}{4096}\right),\qquad
+ s=\begin{cases}-2048&p<0\\2048&p\geq0.\end{cases}
+\]
+Sıfırdan dışarı yuvarlanan yarım basamak örnekleri 2560 için \(+2063\), 1536 için \(-2063\) mA'dir. Sıfır kodu 2048 ise sonuç 0 mA'dir. En büyük mutlak pay \(33\,792\,000\) olduğundan yuvarlama terimi dahil işaretli 32 bit aralık yeterlidir. Bu kanıt dört kanalın geçerliliği sınandıktan sonra kullanılabilir. Ölçümün fiziksel doğruluğu yine referans gerilimi, yükselteç ve ofset kalibrasyonuna bağlıdır.
+
+\subsection{Saat için seçilen aritmetik}
+Akım hesabında taşma tasarım hatası olurdu. Mikrosaniye sayacında ise devir sözleşmenin bir parçasıdır. Bu yüzden fark \texttt{now\_us.wrapping\_sub(sampled\_us)} ile hesaplanır. Örnek \(2^{32}-5\), şimdi 5 ise yaş 10 mikrosaniyedir. Tam bir sayaç turunu aşan bekleme bu iki değerden çözülemez. Aynı saat kaynağı, kısa bekleme sınırı ve yeniden başlatmada eski çerçeveleri atma koşulları C örneğindeki gibi geçerlidir. 37 mikrosaniyelik pencereden hesap ve yazıma 6, timer kurulumuna 2 mikrosaniye ayrıldığı için girişte en çok 29 mikrosaniyelik yaş kabul edilir. Bu bir hedef kart süre ölçümü değildir.

@@ -1,0 +1,25 @@
+\begin{chaptergoalbox}
+Sekiz baytlık ADC çerçevesini C11 örneğiyle aynı fiziksel birim ve zaman sözleşmesi altında çözmek. Tamponun hangi işlemlere açık olduğunu türünde göstermek. İki hatalı çağrıyı derleme sırasında, geç gelen veya bozuk bir ölçümü çalışma sırasında yakalamak.
+\end{chaptergoalbox}
+
+\section{Bir tamponu iki kez teslim edebilir miyiz?}
+Birinci görev DMA yarısını teslim etti. İkinci görev eski bir tanıtıcıyı kullanarak aynı yarıyı yeniden vermek istiyor. Bellek adresi geçerli olabilir. Hata, aynı kaynağı kullanma yetkisinin iki yerde görünmesidir. Bir önceki bölümün C arayüzünde sürücü bu yetkiyi çağrı boyunca sağlıyordu. Rust örneğinde teslim işlemi tanıtıcıyı değer olarak alır. Çağrıdan sonra eski değişken üzerinden ikinci teslim derlenmez.
+
+Üç durum tanımlayalım. \texttt{Idle} teslim edilebilir yuva, \texttt{InFlight} aktarımı bekleyen yuva, \texttt{Ready} ise kimliği ve fiziksel zamanı aynı çerçeveye bağlanmış sonuçtur. \texttt{Slot<State>} içindeki sekiz baytın anlamı duruma göre değişir. Okuma yöntemi yalnız \texttt{Slot<Ready>} üzerinde tanımlıdır. Alanlar modüle özeldir. Dışarıdaki çağıran bir durum etiketi yazarak kendine hazır bir çerçeve üretemez. Bu tasarım, durum geçişlerini tür değiştiren işlemlerle ifade eden \emph{typestate} yaklaşımının küçük bir uygulamasıdır \cite{typestate12}.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=1cm,y=1cm,st/.style={draw=UYMBlue,rounded corners,minimum height=9mm,fill=UYMLightBlue}]
+\node[st] (idle) at (0,0) {Idle};
+\node[st] (busy) at (4,0) {InFlight};
+\node[st] (ready) at (8,0) {Ready};
+\draw[->] (idle)--node[above]{teslim}(busy);
+\draw[->] (busy)--node[above]{modelde bitiş}(ready);
+\draw[->] (ready.south) -- ++(0,-.9) -| node[pos=.25,below]{geri ver} (idle.south);
+\end{tikzpicture}
+\caption{Her ok eski tanıtıcıyı tüketir. Hazır durumdaki çözme işlemi yalnız ödünç alır ve yeni bir ölçüm değeri üretir.}\label{fig:ch12-slot}
+\end{figure}
+
+\subsection{Taşımak, ödünç almak, sonucu saklamak}
+\texttt{submit(self)} çağrısı yuvanın sahipliğini devreder. Derleyici değişkeni taşınmış sayar. Bu dil kuralı, makine kodunda mutlaka sekiz bayt kopyalanacağı veya hiç kopyalanmayacağı hakkında bir süre garantisi vermez. \texttt{decode(\&self, ...)} hazır yuvayı geçici olarak paylaşır ve akım, zaman ve sıra numarasını içeren bağımsız bir \texttt{Sample} üretir. Tüketici bu küçük sonucu saklayabilir. Son olarak \texttt{recycle(self)} hazır tanıtıcıyı tüketir. Eski ölçümü saklamak, eski tamponu yeniden okuma hakkı vermez.
+
+\paragraph{Neden hazır durum ödünç alınıyor?} Tanılama görevi ile kayıt görevi aynı sabit örneği okuyabilir. Denetleyicinin aynı örneği iki ayrı çevrimde uygulamasını engellemek ise başka bir gereksinimdir. \texttt{decode} iki kez çağrılabilir. Bir başarıdan sonra beklenen sıra numarasını ilerletme ve komutu yalnız bir kez uygulama sorumluluğu çevrim yöneticisindedir. Yuvanın tek sahibi olmasıyla bir fiziksel komutun yalnız bir kez uygulanması farklı özelliklerdir.
