@@ -32,7 +32,7 @@ chapters:
   - number: 08
     title: "Diferansiyel Kinematik ve Jacobian"
     part: 2
-    status: planned
+    status: draft
   - number: 09
     title: "Tekillikler, Manipüle Edilebilirlik ve Çalışma Uzayı"
     part: 2
