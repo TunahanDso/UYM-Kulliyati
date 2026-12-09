@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=8.5cm,minimum height=1.05cm,align=center}]
+\node[blk] (a) at (0,0) {MIL: kontrol modeli ve sanal bitki};
+\node[blk] (b) at (0,-1.65) {SIL: gerçek kontrol yazılımı ve sanal bitki};
+\node[blk] (c) at (0,-3.3) {PIL: hedef işlemcide kod ve test arayüzü};
+\node[blk] (d) at (0,-4.95) {HIL: gerçek kontrol donanımı ve gerçek zamanlı bitki};
+\node[blk,draw=UYMGreen] (e) at (0,-6.6) {Fiziksel kabul: gerçek tahrik, yük ve ortam};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);
+\end{tikzpicture}
