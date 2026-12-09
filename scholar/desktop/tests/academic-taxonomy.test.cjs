@@ -23,4 +23,6 @@ assert.ok(!t.matchesAcademic("UYM-200",filter({collection:"engineering-expansion
 assert.ok(t.matchesAcademic("UYM-192",filter({collection:"engineering-expansion"})));
 for(const id of ["civil-eng","geomatics","environment","food"])assert.ok(!t.departments.some(d=>d.id===id));
 assert.equal(t.taxonomy.faculties.length,5);
+for(const id of [...Array.from({length:24},(_,i)=>145+i),...Array.from({length:8},(_,i)=>193+i)])assert.equal(t.taxonomy.book_tags["UYM-"+id],undefined);
+assert.ok(t.matchesAcademic("UYM-201",filter({department:"mechanical-eng"}),{book_id:"UYM-201",title:"Yeni plan",department:"mechanical-eng",category:"mechanics"}));
 console.log("Academic taxonomy and collection tests passed");
