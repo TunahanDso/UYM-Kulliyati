@@ -1,0 +1,233 @@
+\chapter{Durum, inanç, karar ve eylem}
+\label{ch:008-mdp}
+\begin{chaptergoalbox}
+Okuyucu Markov özelliğini bir model varsayımı olarak açıklayabilmeli; sonlu bir MDP'yi geçiş ve ödül tablolarıyla kurabilmeli; Bellman denklemlerini toplam beklentiden türetebilmeli; değer yinelemesinin yakınsama şartını ve hata sınırını gösterebilmeli; POMDP için Bayes inanç güncellemesi ve sonlu ufuklu bilgi edinme kararını hesaplayabilmeli; ödül optimizasyonu ile güvenlik yetkisini ayırabilmelidir.
+\end{chaptergoalbox}
+
+\section{Kararın fiziksel karşılığı}
+Bir otonom taşıyıcı yol ayrımında kısa fakat dar bir güzergâh ile uzun fakat açık bir güzergâh arasında seçim yapar. Kısa yol zaman kazandırabilir, ancak engel çıkması durumunda bekleme veya geri dönme gerektirebilir. Karar yalnız bugünkü konumu değil, sonraki seçenekleri, enerji rezervini ve gelecekteki belirsizliği değiştirir. Bu nedenle en yakın hedefi seçmek ile en iyi görev politikasını seçmek aynı problem değildir.
+
+Durum, geleceğin modellenmesi için gereken bilgidir; gözlem, bu durum hakkında elde edilen veridir; eylem, sistemin seçebildiği karardır; sonuç ise eylemin çevreyle etkileşiminden doğan yeni durumdur. Bir planlayıcı hedefe ulaşmak ister, ancak Bölüm \ref{ch:008-odd}'deki operasyonel koşullar ve güvenlik sınırları her eylemin önkoşuludur.
+
+\section{Markov özelliği ve yeterli durum}
+Ayrık zamanlı bir modelde $S_k$ rastgele durum, $A_k$ eylem ve $k$ karar adımı olsun. Kontrollü Markov özelliği
+\begin{equation}
+P(S_{k+1}=s'\mid S_0,A_0,\ldots,S_k=s,A_k=a)
+=P(S_{k+1}=s'\mid S_k=s,A_k=a)
+\label{eq:008-markov}
+\end{equation}
+ile ifade edilir. Eşitlik, tanımlanan durumun geçmişteki ilgili bilgiyi taşıdığını varsayar. Zaman homojen bir modelde sağ taraf $k$'ye bağlı değildir. Markov özelliği dünyanın geçmişi olmadığı anlamına gelmez; geçmişin tahmin için gereken etkisi durum içinde temsil edilir.
+
+Örneğin aynı konumda bulunan iki robotun biri duruyor, diğeri 2 m/s hızla gidiyor olabilir. Durumu yalnız konum olarak tanımlayan model, aynı fren komutunun farklı sonuçlarını açıklayamaz. Hız eklenmelidir. Batarya sıcaklığı, yük, aktüatör gecikmesi veya önceki komut da gelecek üzerinde etkiliyse gerekli durum genişletilir. Bütün geçmişi eklemek hesaplama yükünü büyütür; amaç fiziksel geçerliliği bozmadan yeterli temsil oluşturmaktır.
+
+Markov varsayımı deneysel olarak geçiş artıklarının geçmişle ilişkisi, koşullara göre geçiş olasılıkları ve model dışı testler üzerinden sorgulanabilir. Sonlu örneklerden Markov özelliğinin mutlak geçerliliği ispatlanamaz.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch03-decision.tex}}
+\caption{Tam durum bilgisi ve kısmi gözlem durumunda karar çevrimi. Politika aday eylem üretir; güvenlik katmanı fiziksel uygulamayı ayrıca yetkilendirir.}
+\label{fig:008-decision}
+\end{figure}
+
+\section{Sonlu Markov karar süreci}
+Bir sonlu, zaman homojen Markov karar süreci (MDP), bu kitapta
+\begin{equation}
+\mathcal M=(\mathcal S,\mathcal A,P,r,\gamma)
+\end{equation}
+ile tanımlanır. $\mathcal S$ sonlu durum kümesi, $\mathcal A(s)$ durumda izin verilen boş olmayan eylem kümesi, $P(s'|s,a)$ boyutsuz geçiş olasılığı, $r(s,a,s')$ bir adımlık ödül, $\gamma\in[0,1)$ boyutsuz iskonto katsayısıdır. Her geçiş satırı negatif olmayan olasılıklardan oluşur ve toplamı birdir. Terminal durumlar sıfır ödüllü soğurucu durum olarak temsil edilebilir.
+
+Bir politika $\pi(a|s)$ durum verildiğinde eylem dağılımını belirler; deterministik politikada tek eylemin olasılığı birdir. Eylem kümesinden çıkarılmış bir komut düşük ödüllü bir seçenek değil, modelde izin verilmeyen bir seçenektir. Uygulamada gerçek güvenlik gözetimi bu ayrık modelin dışında da gereklidir.
+
+Ödül ortak bir fayda ölçeğinde ifade edilir. Enerji (J), süre (s) ve konum hatası (m) gibi terimler ağırlıklarla ortak ölçeğe dönüştürülür. Ağırlık seçimi fiziksel kısıtların yerine geçmez. Ayrıca bir karar adımının süresi değişiyorsa sabit $\gamma$ ile her adımı eşit iskontolamak fiziksel zamana göre tutarsız olabilir. Sürekli iskonto oranı $\lambda>0$ (s$^{-1}$) ve sabit adım $\Delta t$ (s) için $\gamma=\exp(-\lambda\Delta t)$ seçilebilir; değişken süreli kararlar için süreye bağlı model gerekir \cite{puterman1994}.
+
+\section{Getiri, değer ve Bellman beklenti denklemi}
+$R_{k+1}=r(S_k,A_k,S_{k+1})$ bir adım ödülü olsun. Sonsuz ufuklu iskonto edilmiş getiri
+\begin{equation}
+G_k=\sum_{j=0}^{\infty}\gamma^j R_{k+j+1}
+=R_{k+1}+\gamma G_{k+1}
+\end{equation}
+olarak tanımlanır. Ödüllerin mutlak değeri $R_{\max}$ ile sınırlıysa seri mutlak yakınsar ve $|G_k|\leq R_{\max}/(1-\gamma)$ olur. Getiri ve değer ödülle aynı fayda birimine sahiptir.
+
+Durum değerini $V^\pi(s)=\mathbb E_\pi[G_k|S_k=s]$ olarak tanımlayalım. İlk eylem ve sonraki durum üzerinden toplam beklenti alındığında
+\begin{align}
+V^\pi(s)&=\mathbb E_\pi[R_{k+1}+\gamma G_{k+1}|S_k=s]\\
+&=\sum_{a\in\mathcal A(s)}\pi(a|s)
+\sum_{s'\in\mathcal S}P(s'|s,a)
+[r(s,a,s')+\gamma V^\pi(s')]
+\label{eq:008-bellman-policy}
+\end{align}
+elde edilir. Markov özelliği ve durağan politika, sonraki getiri beklentisinin yalnız $s'$ ile yazılmasına olanak verir.
+
+Eylem değer fonksiyonu
+\begin{equation}
+Q^\pi(s,a)=\sum_{s'}P(s'|s,a)
+[r(s,a,s')+\gamma V^\pi(s')]
+\end{equation}
+olduğunda $V^\pi(s)=\sum_a\pi(a|s)Q^\pi(s,a)$ bulunur. $Q$ bir eylemi bugün seçip gelecekte politikayı sürdürmenin değeridir. Tek adımlık ödül ile aynı değildir \cite{sutton2018}.
+
+\section{Matris biçimi ve politika değerlendirme}
+Sabit politika için
+\begin{align}
+P^\pi_{ss'}&=\sum_a\pi(a|s)P(s'|s,a),\\
+r^\pi_s&=\sum_a\pi(a|s)\sum_{s'}P(s'|s,a)r(s,a,s')
+\end{align}
+tanımlarıyla Bellman denklemi
+\begin{equation}
+(I-\gamma P^\pi)V^\pi=r^\pi
+\end{equation}
+biçimine dönüşür. $I$ birim matris, $P^\pi$ satır-stokastik matristir. Sonsuz normda $\|P^\pi\|_\infty=1$ olduğundan $\|\gamma P^\pi\|_\infty<1$ ve Neumann serisi
+\begin{equation}
+(I-\gamma P^\pi)^{-1}=\sum_{j=0}^\infty(\gamma P^\pi)^j
+\end{equation}
+yakınsar. Dolayısıyla çözüm tektir. Büyük durum uzaylarında açık matris tersi hesaplamak yerine doğrusal sistem çözümü veya yineleme tercih edilir. $\gamma$ bire yaklaştıkça hata büyütme üst sınırı $1/(1-\gamma)$ artar.
+
+\section{Bellman optimalliği ve değer yinelemesi}
+En iyi değer $V^*(s)=\max_\pi V^\pi(s)$ olsun. Sonlu iskonto edilmiş MDP'de durağan deterministik optimal politika bulunur \cite{puterman1994}. İlk eylem ve ardından optimal devam ayrımı
+\begin{equation}
+V^*(s)=\max_{a\in\mathcal A(s)}
+\sum_{s'}P(s'|s,a)[r(s,a,s')+\gamma V^*(s')]
+\label{eq:008-bellman-opt}
+\end{equation}
+sonucunu verir. Bellman operatörü $T$ sağ tarafın $V$'ye uygulanması olarak tanımlanır.
+
+İki değer vektörü $V,W$ için maksimumların farkı, eylem bazındaki farkların en büyüğüyle sınırlıdır. Geçişler negatif olmayan ve toplamı bir olan ağırlıklardır. Bu nedenle
+\begin{align}
+|(TV)(s)-(TW)(s)|
+&\leq\max_a\left|\gamma\sum_{s'}P(s'|s,a)(V(s')-W(s'))\right|\\
+&\leq\gamma\|V-W\|_\infty
+\end{align}
+ve durumlar üzerinden maksimum alınırsa $\|TV-TW\|_\infty\leq\gamma\|V-W\|_\infty$ elde edilir. Sonlu boyutlu tam normlu uzayda bu büzülme, tek sabit nokta ve değer yinelemesinin yakınsamasını sağlar:
+\begin{equation}
+V_{j+1}=TV_j,\qquad
+\|V_j-V^*\|_\infty\leq\gamma^j\|V_0-V^*\|_\infty.
+\end{equation}
+
+Bilinmeyen $V^*$ yerine hesaplanabilir Bellman artığı kullanılır:
+\begin{equation}
+\|V-V^*\|_\infty
+\leq\frac{\|TV-V\|_\infty}{1-\gamma}.
+\label{eq:008-bellman-residual}
+\end{equation}
+Bu sınır üçgen eşitsizliğinden gelir: $\|V-V^*\|\leq\|V-TV\|+\|TV-TV^*\|\leq\|V-TV\|+\gamma\|V-V^*\|$. Son terim sola geçirilir. Örneğin $\gamma=0.95$ ve artık $10^{-3}$ ise değer hatasının üst sınırı $0.02$ fayda birimidir. Küçük artık, model doğru olduğu sürece sayısal yakınsama kanıtıdır; gerçek çevrenin doğru modellendiğini göstermez.
+
+\section{Çözümlü MDP: kısa yol mu, güvenilir yol mu?}
+Bir karar noktasındaki robot için $S$ başlangıç, $G$ hedef ve $F$ görevin iptal edildiği durum olsun. $G,F$ sıfır ödüllü soğurucu durumlardır. Her karar adımında kısa yol $K$ seçilirse 0.7 olasılıkla hedefe ulaşılıp 10 ödül, 0.2 olasılıkla aynı karar noktasına dönülüp $-1$ ödül, 0.1 olasılıkla görev iptali ve $-8$ ödül elde edilsin. Uzun yol $U$ kesin hedefe ulaştırır ve 6.5 ödül üretir. Görev iptali burada güvenli iptal olarak modellenir; yaralanma veya kabul edilemez zarar bir ödül takası değildir. $\gamma=0.9$ seçilsin.
+
+\begin{table}[htbp]
+\centering
+\caption{Eğitim amaçlı geçiş ve ödül tablosu. Olasılıklar ölçülmüş saha verisi değildir.}
+\begin{tabular}{llrr}
+\toprule
+Eylem & Sonraki durum & Olasılık & Ödül\\
+\midrule
+$K$ & $G$ & 0.7 & 10\\
+$K$ & $S$ & 0.2 & $-1$\\
+$K$ & $F$ & 0.1 & $-8$\\
+$U$ & $G$ & 1.0 & 6.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sürekli kısa yolu seçen politikanın değeri
+\begin{align}
+V^K(S)&=0.7(10)+0.2[-1+0.9V^K(S)]+0.1(-8)\\
+&=6+0.18V^K(S),\\
+V^K(S)&=\frac{6}{0.82}=7.317073.
+\end{align}
+Uzun yol politikasında $V^U(S)=6.5$ olur. Optimal değer denkleminde
+\begin{equation}
+V^*(S)=\max\{6+0.18V^*(S),6.5\}
+\end{equation}
+bulunur. Kısa yolun sabit noktası 6.5'ten büyük olduğundan optimum $K$'dir. Başlangıçta $V_0(S)=0$ ise ilk yineleme 6.5 ile $U$'yu, ikinci yineleme $7.17$ ile $K$'yı tercih eder. Tek adım değerlendirmesi optimal sonsuz ufuk politikasını kaçırır.
+
+İptal olasılığı $p$ olsun, yeniden deneme 0.2 olarak sabit tutulsun ve hedef olasılığı $0.8-p$ olsun ($0\leq p\leq0.8$). Kısa yol değeri
+\begin{equation}
+V^K(S;p)=\frac{7.8-18p}{0.82}
+\end{equation}
+olur. Uzun yol ile eşitlik $p=(7.8-6.5(0.82))/18=0.137222$ noktasında gerçekleşir. Bu eşik, varsayılan fayda modeline özgüdür. Eğer güvenlik gereksinimi daha düşük bir iptal olasılığı veya farklı bir operasyon koşulu zorunlu kılıyorsa kısa yol daha büyük değer verse bile seçilmemelidir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch03-policy.tex}
+\caption{İptal olasılığına göre iki politikanın beklenen değerleri. Kesişim fayda modeline bağlı karar eşiğidir.}
+\label{fig:008-policy}
+\end{figure}
+
+\section{Kısmi gözlemlenebilirlik: POMDP}
+Bir robotun önündeki koridorun gerçekten açık veya kapalı olduğunu doğrudan bilmediğini düşünelim. Sensör gözlemi hatalı olabilir. Tam durum varsayımı bu durumda geçersizdir. Kısmi gözlemlenebilir Markov karar süreci (POMDP), MDP'ye gözlem kümesi $\mathcal Z$ ve gözlem modeli $O(z|s',a)$ ekler. Bu bölümde gözlem eylemden sonra alınır. Geçiş ve gözlem olasılıklarının ilgili satır toplamları birdir.
+
+İnanç $b(s)$ durum olasılıklarının vektörüdür, $b(s)\geq0$ ve $\sum_s b(s)=1$. Eylem $a$ sonrası öngörü ve gözlem $z$ sonrası güncelleme
+\begin{align}
+\bar b(s')&=\sum_s P(s'|s,a)b(s),\\
+p(z|b,a)&=\sum_{s'}O(z|s',a)\bar b(s'),\\
+b'(s')&=\frac{O(z|s',a)\bar b(s')}{p(z|b,a)}
+\label{eq:008-pomdp-update}
+\end{align}
+olarak hesaplanır. Payda sıfır ise gözlem model altında olanaksızdır; normalizasyon yapılamaz. Gerçek sistem böyle bir durumda model uyuşmazlığı veya veri arızasını ele almalıdır, rastgele bir kesin durum seçmemelidir.
+
+Beklenen bir adım ödülü
+\begin{equation}
+\bar r(b,a)=\sum_s b(s)\sum_{s'}P(s'|s,a)r(s,a,s')
+\end{equation}
+olur. Sonlu durumlu POMDP'nin inanç uzayı sürekli bir simplekstir. İdeal model altında inanç yeterli bilgi durumudur ve Bellman denklemi
+\begin{equation}
+V^*(b)=\max_a\left[\bar r(b,a)+
+\gamma\sum_z p(z|b,a)V^*(b_{a,z})\right]
+\end{equation}
+biçimine gelir; sıfır olasılıklı gözlemler toplamdan çıkarılır. Sonlu durum kümesi, inanç uzayında sonlu sayıda nokta olduğu anlamına gelmez. Bu yüzden yaklaşık çözümler, örnekleme ve planlama ufku hesaplama bütçesiyle birlikte ele alınır \cite{kaelbling1998}.
+
+\section{Çözümlü POMDP: bilginin değeri}
+Gizli durum $C$ açık koridor, $B$ kapalı koridor olsun. Önsel açık olasılığı $p=P(C)=0.6$ olsun. Bir sonlandırıcı geçiş eylemi açık durumda 8, kapalı durumda $-12$ fayda üretir; alternatif güzergâhın faydası 2'dir. Kapalı koridora giriş bu oyuncak modelde zaman kaybıyla sonuçlanan güvenli görev iptalidir; fiziksel çarpışma değildir.
+
+Doğrudan geçişin beklenen faydası $8p-12(1-p)=20p-12$ olur. Alternatif ile eşik $p=0.7$'dir. Önsel $p=0.6$ için doğrudan geçiş 0, alternatif 2 fayda üretir.
+
+Bir ek ölçümün maliyeti $c=0.5$ fayda birimi olsun. Ölçüm sırasında gizli durumun değişmediğini, duyarlılık $P(+|C)=0.9$ ve yanlış pozitif $P(+|B)=0.2$ olduğunu kabul edelim. Pozitif gözlem olasılığı $0.9(0.6)+0.2(0.4)=0.62$; negatif gözlem olasılığı 0.38'dir. Bayes kuralıyla
+\begin{align}
+P(C|+)&=0.54/0.62=0.870968,\\
+P(C|-)&=0.06/0.38=0.157895
+\end{align}
+bulunur. Pozitif gözlemde geçişin faydası $5.419355$, negatifte alternatifin faydası 2'dir. Bu iki aşamalı örnekte iskonto yoktur; yalnız bir ölçüme izin verilir ve ölçümden sonra karar sonlanır. Dolayısıyla
+\begin{align}
+V_{\rm sense}&=-0.5+0.62(5.419355)+0.38(2)\\
+&=3.62.
+\end{align}
+Ölçümün brüt bilgi değeri $4.12-2=2.12$, net değeri $1.62$'dir. Ölçüm maliyeti 2.12'yi aşarsa bu modelde ölçüm seçilmez. Kusursuz bilgi altında beklenen fayda $0.6(8)+0.4(2)=5.6$; kusursuz bilginin değeri 3.6'dır. Kusurlu ölçümün brüt değeri bu üst sınırı aşmaz.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch03-information.tex}}
+\caption{Bir ek gözlemin karar dalları. Dallardaki değerler koşullu beklenen faydadır.}
+\label{fig:008-info}
+\end{figure}
+
+\section{Otonomi mimarisinde belirsizlik ve güvenlik}
+Yüksek beklenen değer, güvenlik garantisi değildir. MDP'nin ödül ölçeği kabul edilemez tehlikelerle ekonomik faydayı aynı takasa zorlamamalıdır. Uygun bir mimaride görev politikası aday eylem üretir, fiziksel planlayıcı uygulanabilirliği denetler ve bağımsız gözetim izinli eylemi belirler. İzinli eylem kalmadığında normal politikanın maksimumu alınmaz; önceden tasarlanmış geri çekilme kipine geçilir. Bu mimari kendi başına güvenlik ispatı değildir.
+
+Durum uzayını ayrıklaştırırken sınır hücreleri kritik öneme sahiptir. Bir hücrenin merkezi güvenli, kenarı tehlikeli olabilir. Bu nedenle güvenlik sınıflandırması merkez örneğine değil hücrenin kapsadığı fiziksel durumlara dayanmalıdır. İnançtaki düşük olasılık da modelde olmayan olayları kapsamaz. Sensör arızası, gözlenmemiş koşul veya dağılım dışı veri için Bölüm \ref{ch:008-odd}'deki UNKNOWN davranışı korunmalıdır.
+
+Eylem değerleri yakın olduğunda küçük model hataları kararı değiştirebilir. Örnekte $p=0.137222$ çevresinde politika sırası değişir. Bu yüzden olasılıkların güven aralıkları, duyarlılık analizleri ve bağımsız senaryolar karar kalitesinin parçasıdır. Bilgi toplamak zaman ve enerji tüketir; bir robot frenleme sınırına yaklaşmışken daha iyi tahmin için bekleme eylemi fiziksel olarak izinli olmayabilir.
+
+\section{Doğrulama laboratuvarı ve kabul sınırı}
+\texttt{simulations/python/ch03-decision.py} dosyası standart Python ile geçiş satırlarını, politika değerini, değer yinelemesini, Bellman artık sınırını, Bayes normalizasyonunu ve bilgi değeri hesabını sınar. Kısa yol ile uzun yolun kesişimi analitik çözümle karşılaştırılır. Laboratuvar iki eğitim modelini içerir; bir gerçek robotun geçiş olasılıklarını öğrenmez ve güvenlik kontrolcüsü değildir.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Markov özelliği yeterli durum seçimine bağlıdır. Bellman denklemleri anlık ödül ile gelecekteki kararların değerini birleştirir. Sonlu iskonto edilmiş MDP'de büzülme, değer yinelemesinin yakınsamasını sağlar. POMDP'de durum yerine gözlemlerden güncellenen inanç üzerinden karar verilir. Bilgi edinme de maliyetli bir eylemdir; yararı sonraki kararları ne kadar iyileştirdiği ile ölçülür.
+
+\begin{itemize}
+\item Durum, gözlem, eylem, fiziksel giriş ve ödülü ayrı tanımla.
+\item Geçiş ve gözlem olasılıklarının normalize olduğunu denetle.
+\item Ufuk, adım süresi, iskonto ve ödül birimini kaydet.
+\item Analitik küçük örnek ile sayısal çözümü karşılaştır.
+\item Bellman artığının model hatasını kapsamadığını unutma.
+\item Gözlem uyuşmazlığı ve izinli eylem kalmaması için geri çekilme tasarla.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Batarya sıcaklığını göz ardı eden bir taşıyıcı modelinin hangi koşullarda Markov varsayımını ihlal edeceğini açıklayınız.
+\item Kısa yol örneğinde $\gamma=0.5$ için politika değerlerini ve optimal eylemi hesaplayınız.
+\item $\gamma=0.99$ ve Bellman artığı $10^{-4}$ için değer hatasının üst sınırını bulunuz.
+\item POMDP örneğinde önsel açık olasılığı 0.4 olduğunda iki posterioru ve ek ölçümün net değerini yeniden hesaplayınız.
+\item Geçiş olasılığını bir aralık olarak tanımlayıp kısa yolun en kötü durum değerini bulunuz. Fayda optimizasyonundan bağımsız bir güvenlik önkoşulu ekleyiniz.
+\item İki ardışık ölçüme izin veren sonlu ufuklu bir karar ağacı kurunuz. Ölçümlerin gizli durum verildiğinde bağımsız olduğu varsayımını ve toplam ölçüm maliyetini açıkça yazınız.
+\end{enumerate}

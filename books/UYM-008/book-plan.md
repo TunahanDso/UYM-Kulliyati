@@ -1,12 +1,12 @@
 # UYM-008 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.2.0. Bu plan tamamlanmış içerik değildir. UYM-003, 006 ve 007 temel bilgi sağlar; UYM-036–039 uzmanlaşma ciltlerine ayrıntılı algoritma ve kanıtlar bırakılır. Bu cilt sistem bütünleştirme ve karar-eylem zincirine odaklanır.
+Geliştirme baskısı 0.3.0. Bu plan tamamlanmış içerik değildir. UYM-003, 006 ve 007 temel bilgi sağlar; UYM-036–039 uzmanlaşma ciltlerine ayrıntılı algoritma ve kanıtlar bırakılır. Bu cilt sistem bütünleştirme ve karar-eylem zincirine odaklanır.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
 | I. Otonominin temelleri | 1 | Otonomi problemini kurmak; sistem sınırları ve sözleşmeler | İlk taslak |
 | I. Otonominin temelleri | 2 | Operasyonel tasarım alanı, gereksinimler ve tehlikeler | İlk taslak |
-| I. Otonominin temelleri | 3 | Durum, inanç, karar ve eylem; MDP/POMDP temelleri | Planlandı |
+| I. Otonominin temelleri | 3 | Durum, inanç, karar ve eylem; MDP/POMDP temelleri | İlk taslak |
 | I. Otonominin temelleri | 4 | Zaman, eşzamanlılık, veri tazeliği ve hesaplama bütçesi | Planlandı |
 | I. Otonominin temelleri | 5 | Katmanlı, davranışsal ve hibrit otonomi mimarileri | Planlandı |
 | II. Görev ve karar | 6 | Görev modelleme, hedefler ve öncelikler | Planlandı |

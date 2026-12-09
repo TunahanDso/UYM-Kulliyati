@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=10cm,y=.45cm]
+\draw[->] (0,0)--(.48,0) node[right] {$p$};
+\draw[->] (0,0)--(0,11) node[above] {Değer};
+\foreach \x in {.1,.2,.3,.4}{\draw (\x,0)--(\x,-.2) node[below] {\x};}
+\foreach \y in {2,4,6,8,10}{\draw[gray!25] (0,\y)--(.42,\y);\node[left] at (0,\y) {\y};}
+\draw[UYMBlue,thick,domain=0:.42] plot(\x,{(7.8-18*\x)/.82});
+\draw[orange!80!black,thick] (0,6.5)--(.42,6.5);
+\draw[dashed] (.137222,0)--(.137222,6.5);
+\fill[UYMBlue] (.137222,6.5) circle (1.4pt);
+\node[anchor=west,font=\small] at (.02,9.8) {$V^K$};
+\node[anchor=west,font=\small] at (.32,7) {$V^U$};
+\end{tikzpicture}

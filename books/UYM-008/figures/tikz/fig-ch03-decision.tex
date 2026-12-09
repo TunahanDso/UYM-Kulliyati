@@ -1,0 +1,15 @@
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=25mm,minimum height=12mm,align=center}]
+\node[b] (s) {Gizli fiziksel\\durum};
+\node[b,right=of s] (z) {Ölçüm\\$z$};
+\node[b,right=of z] (belief) {İnanç\\$b$};
+\node[b,right=of belief] (pi) {Politika\\$\pi$};
+\node[b,below=of pi] (guard) {Yetki ve\\gözetim};
+\node[b,below=of s] (plant) {Fiziksel\\eylem};
+\draw[-{Latex},thick] (s)--(z);
+\draw[-{Latex},thick] (z)--(belief);
+\draw[-{Latex},thick] (belief)--(pi);
+\draw[-{Latex},thick] (pi)--(guard);
+\draw[-{Latex},thick] (guard)--(plant);
+\draw[-{Latex},thick] (plant)--(s);
+\draw[-{Latex},dashed] (s.north) -- ++(0,.7) -| node[pos=.25,above]{Tam durum biliniyorsa} (pi.north);
+\end{tikzpicture}

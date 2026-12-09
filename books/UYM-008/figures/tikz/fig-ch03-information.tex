@@ -1,0 +1,11 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=31mm,minimum height=12mm,align=center}]
+\node[b] (root) at (0,0) {Ek ölçüm\\maliyet 0.5};
+\node[b] (plus) at (4,1.1) {Pozitif\\$p(C|+)=0.871$};
+\node[b] (minus) at (4,-1.1) {Negatif\\$p(C|-)=0.158$};
+\node[b] (go) at (8,1.1) {Geçiş\\değer 5.419};
+\node[b] (alt) at (8,-1.1) {Alternatif\\değer 2};
+\draw[-{Latex},thick] (root)--node[above,sloped]{0.62}(plus);
+\draw[-{Latex},thick] (root)--node[below,sloped]{0.38}(minus);
+\draw[-{Latex},thick] (plus)--(go);
+\draw[-{Latex},thick] (minus)--(alt);
+\end{tikzpicture}
