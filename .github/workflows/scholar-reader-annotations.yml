@@ -1,0 +1,70 @@
+name: Scholar reader annotation editor
+on:
+  push:
+    branches: ['work/scholar-reader-annotation-editor']
+    paths: ['scholar/desktop/**', '.github/workflows/scholar-reader-annotations.yml']
+  pull_request:
+    branches: ['release/scholar']
+    paths: ['scholar/desktop/**', '.github/workflows/scholar-reader-annotations.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scholar-reader-annotations-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: scholar/desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Geometry regression
+        run: |
+          npx tsc src/markupGeometry.ts --target ES2022 --module ES2022 --outDir annotation-test --skipLibCheck
+          cp src/markupGeometry.test.mjs annotation-test/
+          node annotation-test/markupGeometry.test.mjs
+      - name: Install pinned browser test runner
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test real pointer and text interactions
+        run: |
+          npm run dev > /tmp/scholar-vite.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:1420/tests/annotation-fixture.html >/dev/null && break; sleep 1; done
+          node tests/annotation-browser.mjs
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: scholar/desktop
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/icons.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
