@@ -1,7 +1,7 @@
 # UYM-006 — Modern Robotik: Kinematik, Dinamik ve Hareket
 
-**Durum:** Planlandı
+**Durum:** Aktif geliştirme; 1/31 bölüm taslağı (%3,23). Teknik ve görsel kabulü tamamlanan bölüm: 0/31.
 
-Bu dizin, kitabın LaTeX kaynakları, bölüm dosyaları, şekilleri, simülasyonları, kod ekleri ve doğrulama kayıtları için ayrılmıştır.
+[Kitap planı](book-plan.md) · [Bölüm manifesti](chapters/manifest.yml) · [Ortak vaka](case-study/requirements.md) · [Kalite kapıları](quality-standard.md)
 
-Aktif geliştirmeye alındığında yapı `templates/book-template/` standardına göre genişletilir.
+Derleme: `make BOOK=UYM-006 build`. İlk bölüm sayısal regresyonu: `python3 books/UYM-006/simulations/python/ch01_planar.py`. PDF derlemesi, görsel kabul ve fiziksel donanım kabulü henüz doğrulanmadı.
