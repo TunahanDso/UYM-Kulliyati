@@ -1,0 +1,292 @@
+\chapter{Temel sinyaller, birim basamak ve Dirac dağılımı}
+\label{ch:elementary-signals}
+
+\begin{chaptergoalbox}
+Okuyucu bu bölüm sonunda temel sürekli ve ayrık zamanlı sinyalleri fiziksel anlamları ile tanımlayabilecek; parçalı komutları basamak ve rampa fonksiyonlarıyla sentezleyebilecek; karmaşık üstel sinyallerin büyüme, sönme ve salınım parametrelerini ayırt edebilecek; Dirac deltanın sıradan bir fonksiyon olmadığını dağılımsal tanımıyla açıklayabilecek; darbe alanı ile tepe genliğini birbirinden ayırarak mekanik ve elektriksel durum sıçramalarını türetebilecek; sonlu darbe yaklaşımında örnekleme ve integrasyon hatalarını ölçebilecektir.
+\end{chaptergoalbox}
+
+\section{Temel sinyaller neden bir mühendislik alfabesidir?}
+Bir motorun sürücüye gönderilen hız referansı, açılan bir solenoid valfin akımı, bir enkoderin ürettiği darbeler ve bir kirişe uygulanan kısa süreli kuvvet birbirinden farklı süreçlerdir. Ancak her biri belirli bir matematiksel sinyal ailesiyle temsil edilebilir. Bu aileleri bilmenin amacı bütün fiziksel sinyallerin ideal şekillere benzediğini ileri sürmek değildir. Amaç, karmaşık davranışları anlaşılır bileşenlerle temsil etmek, sistemlerin bu bileşenlere tepkisini incelemek ve modelin hangi fiziksel ayrıntıları dışarıda bıraktığını belirlemektir.
+
+\begin{principlebox}{Sinyal ile fiziksel eylemi ayır}
+Bir komutun matematiksel olarak aniden değişmesi, fiziksel eyleyicinin de aniden değişebileceğini göstermez. İdeal basamak bir referans olabilir; akım, hız, kuvvet ve sıcaklık gibi durumların tepkisi depolanan enerjiye, bant genişliğine ve kısıtlara bağlıdır.
+\end{principlebox}
+
+Bu bölümde sürekli zaman $t$ saniye, ayrık zaman $n$ boyutsuz örnek indeksi olarak kullanılır. Genlikler aksi belirtilmedikçe normalize edilmiştir. Temel sinyallerin sistem analiziyle ilişkisi için \cite{oppenheim1997,lathi2005}.
+
+\section{Sabit, basamak ve gösterge fonksiyonları}
+Sabit bir sinyal $x(t)=C$ zamanla değişmez. $C$ sıfır değilse DC bileşeni vardır. Sonsuz zaman boyunca sabit kalan ideal sinyal sonlu enerjiye sahip değildir. Ancak sonlu bir deney aralığı üzerinde enerjisi hesaplanabilir.
+
+\begin{definitionbox}{Birim basamak (unit step)}
+Bu kitapta sürekli zamanlı birim basamak
+\[
+u(t)=\begin{cases}0,&t<0,\\1,&t\geq0\end{cases}
+\]
+olarak seçilir. $t=0$ değerini 0, 1 veya $1/2$ seçen farklı konvansiyonlar vardır. Tek bir noktadaki fark sıradan zaman integrallerini değiştirmez; noktasal değerlendirme ve sayısal uygulama için konvansiyon belirtilmelidir.
+\end{definitionbox}
+
+Ayrık zamanda $u[n]=1$ ($n\geq0$) ve diğer durumlarda 0'dır. Sürekli zamandaki tek nokta farkının aksine bir ayrık örneğin değiştirilmesi toplamı değiştirebilir. Örneğin $u[0]=0$ seçilirse başlangıç örneği kaybolur.
+
+Bir olayın $a$ saniyede başladığı ve $b>a$ saniyede sona erdiği varsayılsın. Yarı açık aralığın gösterge fonksiyonu
+\[
+\mathbf 1_{[a,b)}(t)=u(t-a)-u(t-b)
+\]
+olur. Bu tanımın değeri $a$ anında 1, $b$ anında 0'dır. $H$ genlikli dikdörtgen sinyalin alanı $H(b-a)$, karesel integrali $H^2(b-a)$ olur. $H$ volt ise alan V\,s, karesel integral V$^2$s birimindedir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=5.8cm,xlabel={$t$ (s)},ylabel={Normalize genlik},xmin=-1,xmax=4,ymin=-.25,ymax=1.3,grid=major,legend pos=north east]
+\addplot[UYMBlue,very thick,const plot] coordinates {(-1,0)(0,1)(4,1)};
+\addlegendentry{$u(t)$}
+\addplot[UYMRed,thick,dashed,const plot] coordinates {(-1,0)(1,1)(3,0)(4,0)};
+\addlegendentry{$u(t-1)-u(t-3)$}
+\end{axis}
+\end{tikzpicture}
+\caption{Basamak ve iki basamaktan oluşturulan sonlu süreli pencere. Düşey geçişler ideal süreksizlikleri gösterir.}
+\end{figure}
+
+\subsection{Parçalı sabit referansların sentezi}
+$x(t)$ başlangıçta $x_0$ değerinde olsun ve sıralı $t_1<\cdots<t_M$ anlarında sırasıyla $x_1,\ldots,x_M$ değerlerine geçsin. O halde
+\[
+x(t)=x_0+\sum_{i=1}^{M}(x_i-x_{i-1})u(t-t_i).
+\]
+Her terim mutlak hedefi değil, önceki düzeye göre değişimi temsil eder. $t_k\leq t<t_{k+1}$ aralığında ilk $k$ basamak etkin olduğundan toplam teleskopik biçimde $x_k$ değerine indirgenir. Bu ispat, negatif genlik değişimlerinin neden zorunlu olduğunu da gösterir.
+
+\begin{workedexamplebox}{Motor hız komutunun inşası}
+Bir deneyde hız referansı başlangıçta sıfır, 1 s anında 120 rad/s, 3 s anında 60 rad/s ve 5 s anında tekrar sıfır olsun:
+\[
+\omega_r(t)=120u(t-1)-60u(t-3)-60u(t-5).
+\]
+Alan $120\cdot2+60\cdot2=360$ rad olur. Bu değer komutun integralidir; milin gerçekten 360 rad döndüğünü söylemek için takip hatasının ve gerçek hızın ölçülmesi gerekir. İdeal hız takibi altında yalnızca o zaman bu değer açısal yer değiştirmeye eşittir.
+\end{workedexamplebox}
+
+\section{Rampa, üçgen ve parçalı doğrusal sinyaller}
+Birim rampa $r(t)=tu(t)$ olarak tanımlansın; $t$ saniye cinsinden ise $r$ de saniye birimindedir. Fiziksel bir konum komutu için rampa, m/s biriminde eğimle çarpılmalıdır. Dağılımsal anlamda $r'(t)=u(t)$; bunun neden delta terimi içermediği aşağıda açıklanacaktır.
+
+\begin{derivationbox}{Eğim değişikliklerinden referans üretimi}
+Başlangıç eğimi sıfır olan sürekli, parçalı doğrusal bir komutun $t_i$ anlarında eğimi $m_{i-1}$'den $m_i$'ye değişsin. Türevi
+\[
+\dot x(t)=\sum_{i=1}^{M}(m_i-m_{i-1})u(t-t_i)
+\]
+olur. Zaman boyunca integral alındığında
+\[
+x(t)=x_0+\sum_{i=1}^{M}(m_i-m_{i-1})r(t-t_i)
+\]
+elde edilir. Burada $m_i$ komut birimi/s boyutundadır. Formül sürekliliği sağlar; eğimin sürekliliğini garanti etmez. İvme veya jerk sınırı olan sistemler için daha yüksek dereceli profiller gerekebilir.
+\end{derivationbox}
+
+Üçgen darbe için süre parametresi $T>0$ ve tepe genliği $A$ olmak üzere
+\[
+x(t)=\frac{A}{T}\{r(t)-2r(t-T)+r(t-2T)\}.
+\]
+$0\leq t<T$ için eğim $A/T$, $T\leq t<2T$ için $-A/T$ ve dışında sıfırdır. Alanı $AT$, karesel integrali $2A^2T/3$'tür: ilk yarıda $\int_0^T A^2t^2/T^2\dd t=A^2T/3$, ikinci yarı simetriyle aynıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=5.6cm,xlabel={$t$ (s)},ylabel={Genlik},xmin=-.5,xmax=3,ymin=-.2,ymax=2.3,grid=major,legend pos=north west]
+\addplot[UYMBlue,thick] coordinates {(-.5,0)(0,0)(1,2)(2,0)(3,0)};
+\addlegendentry{Üçgen, $T=1$, $A=2$}
+\addplot[UYMRed,dashed,thick] coordinates {(-.5,0)(0,0)(1,1)(2,2)};
+\addlegendentry{Birim rampa}
+\end{axis}
+\end{tikzpicture}
+\caption{Rampa toplamları ile sonlu ve sürekli bir komut elde edilebilir.}
+\end{figure}
+
+\section{Üstel ve harmonik sinyaller}
+Gerçek üstel sinyal $x(t)=Ae^{\alpha t}$ biçimindedir; $\alpha$ birimi s$^{-1}$, $A$ sinyalin birimindedir. $\alpha<0$ ise pozitif zaman yönünde sönüm, $\alpha>0$ ise büyüme gerçekleşir. Başlangıç anı $t=0$ olan fiziksel deney için $u(t)$ çarpanı kullanıldığında negatif zaman desteği sıfırlanır. $x(t)=Ae^{-t/\tau}u(t)$ ve $\tau>0$ saniye için $\tau$ zaman sabitidir; $t=\tau$ anında değer $A/e$ olur.
+
+\begin{derivationbox}{Karmaşık üstel gösterim}
+Euler bağıntısı $e^{j\theta}=\cos\theta+j\sin\theta$, $j^2=-1$ olmak üzere
+\[
+z(t)=Ce^{st},\qquad s=\sigma+j\omega
+\]
+yazılsın. $C=Ae^{j\phi}$ alındığında
+\[
+z(t)=Ae^{\sigma t}[\cos(\omega t+\phi)+j\sin(\omega t+\phi)].
+\]
+Genlik zarfı $Ae^{\sigma t}$, açısal frekans $\omega$ rad/s, $\sigma$ ise s$^{-1}$ birimli büyüme katsayısıdır. Gerçek kısım sönümlü veya büyüyen bir harmonik sinyal verir. Karmaşık gösterim iki gerçek bileşeni tek ifadede saklar; fiziksel gerilimin karmaşık değerli olması gerektiği anlamına gelmez.
+\end{derivationbox}
+
+Ayrık zamanda $x[n]=Cz^n$, $z=\rho e^{j\Omega}$ ve $\rho>0$ seçilebilir. Örnek başına açısal frekans $\Omega$ rad/örnektir. Sürekli üstel eşit aralıklarla örneklenirse $z=e^{sT_s}$, $\rho=e^{\sigma T_s}$ ve $\Omega=\omega T_s$ (modulo $2\pi$) elde edilir. $\rho<1$ ileri indeks yönünde sönüm, $\rho>1$ büyüme demektir. Burada kullanılan $z$ karmaşık katsayıdır; Z dönüşümünün bağımsız değişkeniyle ilişkisi sonraki kısımlarda kurulacaktır.
+
+\subsection{Periyodiklik: sürekli ile ayrık zaman arasındaki fark}
+Sürekli $\cos(\omega t+\phi)$ için $\omega\neq0$ olduğunda temel periyot $2\pi/|\omega|$ saniyedir. Ayrık karmaşık üstel için $e^{j\Omega(n+N)}=e^{j\Omega n}$ ancak $\Omega N=2\pi k$ ($N>0$, $N,k$ tam sayı) olduğunda gerçekleşir. Bu nedenle $\Omega/(2\pi)$ rasyonel ise periyodik, irrasyonel ise periyodik değildir. Örneğin $\Omega=2\pi(3/10)$ için en küçük $N=10$'dur. Gerçek kosinüste sıfır dizisi gibi özel dejenere durumlar ayrıca incelenmelidir. Ayrık sinyallerin frekans eşdeğerliği ve periyodikliği için \cite{oppenheim2010}.
+
+\section{Dirac delta: fonksiyon değil dağılım}
+Bir kuvvet darbesinin süresi kısalırken alanının sabit tutulduğunu düşünelim. Tepe genliği artar; fakat fiziksel modelde asıl korunan nicelik kuvvetin zaman integralidir. Bu limit sıradan bir fonksiyonun noktasal limitiyle doğru ifade edilemez.
+
+\begin{definitionbox}{Dirac delta dağılımı}
+$\delta(t-a)$ düzgün ve kompakt destekli bir test fonksiyonu $\varphi$ üzerine
+\[
+\langle\delta_a,\varphi\rangle=\varphi(a)
+\]
+etkisiyle tanımlanan doğrusal bir dağılımdır. İntegral gösterimi
+$\int_{\mathbb R}\delta(t-a)\varphi(t)\dd t=\varphi(a)$
+biçimindedir. Bu yazım Lebesgue integrallenebilir sıradan bir delta fonksiyonu varsaymaz. Zaman değişkeni saniye cinsinden ise delta s$^{-1}$ boyutundadır.
+\end{definitionbox}
+
+\subsection{Sonlu genişlikli darbeden dağılımsal limite}
+$\varepsilon>0$ saniye için simetrik dikdörtgen yaklaşımı
+\[
+p_\varepsilon(t)=\frac{1}{\varepsilon}
+[u(t+\varepsilon/2)-u(t-\varepsilon/2)]
+\]
+olsun. Alan her $\varepsilon$ için 1'dir. Test fonksiyonu $\varphi$ ile çarpıp integral alırsak
+\[
+\langle p_\varepsilon,\varphi\rangle=
+\frac1\varepsilon\int_{-\varepsilon/2}^{\varepsilon/2}\varphi(t)\dd t.
+\]
+Süreklilik nedeniyle
+\[
+|\langle p_\varepsilon,\varphi\rangle-\varphi(0)|
+\leq\sup_{|t|\leq\varepsilon/2}|\varphi(t)-\varphi(0)|
+\longrightarrow0.
+\]
+Böylece $p_\varepsilon$ dağılımsal anlamda $\delta$'ya yakınsar. Noktasal değerlerin yakınsaması burada aranan özellik değildir.
+
+Daha güçlü bir hata sınırı için test fonksiyonunun ikinci türevi darbe aralığında $M$ ile sınırlı olsun. Taylor açılımındaki doğrusal terim simetri nedeniyle integralde sıfırlanır. Kalan terimin mutlak değeri $Mt^2/2$ ile sınırlı olduğundan
+\[
+|\langle p_\varepsilon,\varphi\rangle-\varphi(0)|
+\leq\frac{M\varepsilon^2}{24}.
+\]
+Bu eşitsizlik sonlu darbe yaklaşımının düzgün gözlem fonksiyonları için neden ikinci mertebeden doğruluk gösterebildiğini anlatır. Süreksiz test fonksiyonlarına doğrudan uygulanamaz.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=6cm,xlabel={$t$ (s)},ylabel={$p_\varepsilon(t)$ (1/s)},xmin=-.65,xmax=.65,ymin=0,ymax=4.5,grid=major,legend pos=north east]
+\addplot[UYMBlue,thick] coordinates {(-.65,0)(-.5,0)(-.5,1)(.5,1)(.5,0)(.65,0)};
+\addlegendentry{$\varepsilon=1$ s}
+\addplot[UYMGreen,thick,dashed] coordinates {(-.65,0)(-.25,0)(-.25,2)(.25,2)(.25,0)(.65,0)};
+\addlegendentry{$\varepsilon=0.5$ s}
+\addplot[UYMRed,thick,dotted] coordinates {(-.65,0)(-.125,0)(-.125,4)(.125,4)(.125,0)(.65,0)};
+\addlegendentry{$\varepsilon=0.25$ s}
+\end{axis}
+\end{tikzpicture}
+\caption{Genişlik azalırken genlik artar; üç darbenin de alanı 1'dir.}
+\end{figure}
+
+\begin{warningbox}{Delta karesi ve sonsuz tepe}
+$\delta(0)=\infty$ ifadesi dağılımsal tanım değildir. Genel dağılım teorisinde $\delta^2$ doğal bir çarpım olarak tanımlanmış değildir. Gerçekten de yukarıdaki yaklaşımın karesel integrali $1/\varepsilon$ olup sınırsız büyür. Alanı sabit ideal darbenin sonlu RMS veya sonlu karesel enerjiye sahip olduğunu varsaymak hatalıdır.
+\end{warningbox}
+
+\section{Delta işlemleri ve basamakla ilişkisi}
+\subsection{Eleme özelliği, kaydırma ve ölçekleme}
+Düzgün bir $g$ için $g(t)\delta(t-a)=g(a)\delta(t-a)$ dağılım eşitliği geçerlidir; iki tarafın test fonksiyonu üzerindeki etkisi $g(a)\varphi(a)$ olur. $c\neq0$ boyutsuz gerçek katsayı için
+\[
+\delta(c(t-a))=\frac{1}{|c|}\delta(t-a).
+\]
+Değişken dönüşümünde mutlak Jacobian katsayısı gerekir; negatif zaman ölçeği darbenin ağırlığını negatif yapmaz. Örneğin $\delta(2t-6)=\delta(t-3)/2$ (saniye cinsinden kaydırma 3 s). Katsayı birimleri değişiyorsa Jacobian boyutları ayrıca korunmalıdır.
+
+\begin{derivationbox}{Basamağın dağılımsal türevi}
+Dağılım türevi $\langle T',\varphi\rangle=-\langle T,\varphi'\rangle$ ile tanımlanır. Birim basamak için
+\[
+\langle u',\varphi\rangle=-\int_0^\infty\varphi'(t)\dd t
+=\varphi(0).
+\]
+Kompakt destek nedeniyle üst sınırdaki değer sıfırdır. Bu sonuç $\delta$ tanımıyla aynıdır, dolayısıyla $u'=\delta$. Ayrıca $r=tu$ için çarpım kuralından $r'=u+t\delta=u$; çünkü $t\delta=0$ dağılım eşitliğidir.
+\end{derivationbox}
+
+Bir parçalı düzgün sinyalin sıçraması $J_i=x(t_i^+)-x(t_i^-)$ ise dağılımsal türevi, düzgün parçaların olağan türevi ile $\sum_i J_i\delta(t-t_i)$ toplamıdır (sonlu sayıda sıçrama varsayılır). Bu ifade basamak komutlarının ideal türevinin neden darbe dizileri olduğunu açıklar. Fiziksel aktüatörde bant sınırlaması bu ideal sonucu değiştirir.
+
+\section{Kronecker delta ve ayrık zamanlı darbe}
+Ayrık zamanlı birim darbe
+\[
+\delta[n]=\begin{cases}1,&n=0,\\0,&n\ne0\end{cases}
+\]
+olarak tanımlanan gerçek bir dizidir; Dirac dağılımından farklıdır. $\sum_n \delta[n]=1$ ve $u[n]-u[n-1]=\delta[n]$ olur. Her sonlu destekli dizi
+\[
+x[n]=\sum_k x[k]\delta[n-k]
+\]
+biçiminde tam olarak temsil edilebilir; genel dizide de sabit bir $n$ için yalnız bir terim kalır.
+
+Eşit örnekleme aralığında bir fiziksel darbenin integrali dikdörtgen kuralıyla korunmak isteniyorsa $J$ alanlı darbenin bir örnekteki genliği $J/T_s$ olarak modellenebilir. O zaman $T_s\sum_n (J/T_s)\delta[n]=J$ olur. Bu bir sayısal eşdeğer alan modelidir; ideal Dirac dağılımının noktasal örneklenmesi değildir. Alternatif olarak durum sıçraması doğrudan uygulanabilir.
+
+\begin{dimensionbox}{Ayrık darbe ve fiziksel integral}
+$J$ N\,s, $T_s$ s ise $J/T_s$ N birimindedir. Kronecker delta boyutsuzdur. Aynı $J$ alanı için örnekleme periyodu yarıya indiğinde tek örnek genliği iki katına çıkar. Fiziksel sonuç genlikten değil alanın korunmasından doğar.
+\end{dimensionbox}
+
+\section{Mekanik darbe: momentum sıçraması}
+Sabit $m>0$ kg kütle için hareket denklemi
+\[
+m\dot v=F_{\rm reg}(t)+J\delta(t-a)
+\]
+olsun; $v$ m/s, düzenli kuvvet $F_{\rm reg}$ N ve itki $J$ N\,s birimindedir. $F_{\rm reg}$ darbe anı çevresinde sınırlıysa küçük bir aralığa integrali sıfıra gider. $[a-\eta,a+\eta]$ boyunca integre edip $\eta\to0^+$ limitini aldığımızda
+\[
+m[v(a^+)-v(a^-)]=J,\qquad v(a^+)=v(a^-)+J/m.
+\]
+Konum, hız sonlu bir sıçrama gösterdiği sürece süreklidir; konumun türevi olan hızın tek noktadaki değeri integrali değiştirmez.
+
+\begin{workedexamplebox}{Kısa süreli test kuvveti}
+$m=2$ kg kütle, başlangıç hızı 1.2 m/s, itki $J=0.8$ N\,s olsun. İdeal darbe sonucu hız 1.6 m/s olur. Kinetik enerji değişimi
+\[
+\Delta K=\tfrac12m(1.6^2-1.2^2)=1.12\ {\rm J}
+\]
+olarak hesaplanır. Buradaki joule birimi ile itki sembolü $J$ farklı kavramlardır.
+
+Süre 20 ms olan eşdeğer dikdörtgen kuvvet 40 N, 5 ms için 160 N olur. Her ikisi sürtünmesiz sabit kütle modelinde aynı son hızı üretir. Gerçek bağlantı elemanlarının tepe gerilmesi, elastik dalgalar, rezonans ve sensör doyumu farklı olabilir. Momentum eşdeğerliği gerilme veya hasar eşdeğerliği değildir.
+\end{workedexamplebox}
+
+\section{Elektriksel karşılık: kapasitörün yük sıçraması}
+İdeal kapasitörde $i=C\dot v_C$ ve $C$ farad cinsinden sabittir. Akımın $Q\delta(t-a)$ biçiminde bir yük darbesi içermesi, $Q$ coulomb olmak üzere
+\[
+v_C(a^+)-v_C(a^-)=Q/C
+\]
+sonucunu verir. Örneğin $C=100\,\mu{\rm F}$ ve $Q=200\,\mu{\rm C}$ için ideal gerilim değişimi 2 V'tur. Gerçek kapasitörde ESR, ESL, kaynak empedansı, gerilim sınırı ve akım kapasitesi nedeniyle darbe idealizasyonu belirli zaman ölçekleriyle sınırlıdır. Bu denklem bir donanım testi talimatı değil, yük korunumu modelidir.
+
+\section{Sayısal laboratuvar: alan korunumu ve zaman ızgarası}
+Dikdörtgen darbenin $[a,a+\varepsilon)$ aralığındaki kuvveti $J/\varepsilon$ olsun. Örnek anındaki değeri alıp $T_s$ ile çarpmak darbenin örnekler arasında kaldığı durumda sıfır itki üretebilir. Bunun yerine her integrasyon hücresinde gerçek örtüşme süresi
+\[
+\ell_n=\max(0,\min((n+1)T_s,a+\varepsilon)-\max(nT_s,a))
+\]
+hesaplanır. Hücredeki ortalama kuvvet $F_n=J\ell_n/(\varepsilon T_s)$ ve momentum artışı $F_nT_s$ olur. Hücreler bütün darbeyi kapsıyorsa $\sum_n\ell_n=\varepsilon$ ve toplam itki $J$ korunur. Bu yöntem ancak darbenin zaman ve alan parametreleri biliniyorsa uygulanabilir; kayıp bir sensör darbesini tek başına geri getirmez.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Model & Korunan özellik & Kısıt \\
+\midrule
+Noktasal örnek & Örnek anındaki değer & Darbe kaçabilir veya alan abartılabilir.\\
+Hücre ortalaması & Bilinen darbenin alanı & Hücre içi zaman yapısı kaybolur.\\
+Durum sıçraması & İdeal momentum veya yük değişimi & Sonlu süreli dinamikleri temsil etmez.\\
+\bottomrule
+\end{tabularx}
+\caption{Darbe modellemesinde üç farklı temsil.}
+\end{table}
+
+Bir deneyde $T_s=10$ ms, $a=3$ ms, $\varepsilon=2$ ms ve $J=0.8$ N\,s seçilsin. Darbe 3--5 ms arasında olduğundan 0, 10, 20 ms anlarındaki noktasal örneklerin tümü sıfırdır. Buna karşılık ilk hücreye düşen alanın tamamı 0.8 N\,s olduğundan hücre ortalaması 80 N olur. Fiziksel tepe 400 N'dur; 80 N hücre eşdeğeridir.
+
+Kitabın \texttt{simulations/python/ch02-impulse.py} laboratuvarı basamak sınırlarını, rampa sentezini, delta yaklaşımının düzgün test fonksiyonu üzerindeki hatasını ve bu örneği denetler. Testler ideal matematiksel modele aittir; gerçek cihazların darbe dayanımı veya güvenlik yeterliliği hakkında sonuç üretmez.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Basamak seviye değişimini, rampa eğim değişimini, üstel sinyal büyüme veya sönümü, harmonik sinyal salınımı temsil eder. Dirac delta bir dağılımdır; Kronecker delta bir dizidir. Darbe alanı korunumu ile tepe değerinin korunumu farklı hedeflerdir. Durum sıçramaları fiziksel korunum yasalarının integrasyonundan türetilmelidir.
+
+\begin{itemize}
+\item Kullanılan basamak konvansiyonu ve zaman kökeni açık mı?
+\item Sinyalin genlik, eğim, alan ve karesel integral birimleri ayrıldı mı?
+\item Darbe alanı ve fiziksel tepe kuvveti ayrı tutuluyor mu?
+\item Örnekleme aralığı ile darbe genişliği kıyaslandı mı?
+\item Gerçek sistemin esnekliği, doyumu ve bant genişliği ideal modelden ayrıldı mı?
+\end{itemize}
+
+\section{Çözümlü kısa alıştırmalar}
+\textbf{1.} $x(t)=4u(t-2)-4u(t-5)$ V için alan $4(5-2)=12$ V\,s ve karesel integral $16(5-2)=48$ V$^2$s olur.
+
+\textbf{2.} $\delta(-3(t-2))$ dağılımının $\varphi$ üzerindeki etkisi $\varphi(2)/3$'tür. Negatif işaret alanın işaretini tersine çevirmez.
+
+\textbf{3.} $z=e^{-0.5}e^{j\pi/4}$ ise $z^n$ büyüklüğü $e^{-0.5n}$ olarak azalır; faz bileşeni 8 örneklik periyoda sahiptir. Bütün sönümlü dizi periyodik değildir.
+
+\section{Düşünme soruları ve uygulamalar}
+\begin{enumerate}
+\item Bir konum referansı 0--2 s arasında 0.3 m/s eğimle artsın, 2--4 s arasında sabit kalsın, 4--6 s arasında 0.3 m/s eğimle azalsın. Rampa toplamını yazınız ve maksimum konumu bulunuz.
+\item $p_\varepsilon$ yaklaşımının $\varphi(t)=1+t^2$ üzerindeki etkisini analitik hesaplayınız. Fonksiyon kompakt destekli olmasa da darbenin desteğinde integral tanımlıdır. Hatanın $\varepsilon^2$ ile değiştiğini gösteriniz.
+\item Aynı alanlı iki darbenin karesel integral oranını genişlikleri oranıyla ifade ediniz.
+\item Ayrık zamanda $\Omega=2\pi/7$ ve $\Omega=2\pi\sqrt2$ için karmaşık üstellerin periyodikliğini kanıtlayınız.
+\item Laboratuvarda darbe başlangıcını 0--10 ms arasında kaydırınız; noktasal örnekleme ve hücre ortalaması ile bulunan itkiyi karşılaştırınız. Alan korunumunun hangi bilgiye dayandığını raporlayınız.
+\item İdeal kütle modeline doğrusal viskoz sürtünme ekleyiniz. Sınırlı hız varsayımı altında darbe anındaki hız sıçramasının neden değişmediğini açıklayınız; darbeden sonraki geçici rejimi ayrıca türetiniz.
+\end{enumerate}
+\chapterbibliography
