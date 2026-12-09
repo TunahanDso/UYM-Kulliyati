@@ -1,0 +1,16 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[very thick,UYMGray] (0,0) circle (2.5);
+\draw[UYMGray] (0,0) circle (1.9);
+\foreach \ang/\lab/\col in {0/N/UYMBlue,90/S/UYMRed,180/N/UYMBlue,270/S/UYMRed}{
+\fill[\col!18] (\ang-27:2.46) arc (\ang-27:\ang+27:2.46)--(\ang+27:1.95) arc (\ang+27:\ang-27:1.95)--cycle;
+\node[\col,font=\bfseries] at (\ang:2.2) {\lab};
+}
+\draw[fill=UYMGray!12] (0,0) circle (1.55);
+\draw[fill=UYMGray!35] (0,0) circle (.23);
+\draw[->,thick] (0,0)--(1.5,0);
+\draw[->,UYMGreen,thick] (0,0)--(45:1.5);
+\draw[->,UYMGreen] (.8,0) arc (0:45:.8);
+\node[UYMGreen] at (24:1.08) {$45^\circ$};
+\node[align=left,anchor=west] at (3.05,.8) {Kutup çifti $p=2$\\$\theta_e=2\theta_m+\theta_0$};
+\node[align=left,anchor=west] at (3.05,-.6) {45 derece mekanik\\90 derece elektriksel\\$\theta_0=0$ için};
+\end{tikzpicture}
