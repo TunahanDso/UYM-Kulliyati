@@ -184,3 +184,17 @@ PASS: inverse response, equilibrium, refinement, saturation, anti-windup. Anti-w
 | Q4 | -8,8 | 0,68 | -35,2 | -68 | 3,9999833702 | -99,9998902537 |
 
 En büyük mutlak enerji artığı tüm adımlarda 2,682100763706785e-9 J (eşik 1e-6 J); iki çözünürlük arasında 1 ms hizalı en büyük hız farkı 3,1070186423676205e-9 rad/s (eşik 1e-5). Her koşul son akım/hız hatası 0,001 A / 0,01 rad/s sınırlarında. PASS: equilibrium, signed power, energy conservation, refinement. Sentetik sabit akılı, ideal iki yönlü port modeli; fırça kaybı, nüve kaybı, PWM, gerçek termal davranış ve kapalı çevrim bölgeler arası geçiş yok. PDF derlemesi, görsel inceleme, gerçek cihaz ölçümü ve bağımsız akademik kabul bekliyor.
+
+## Bölüm 13 — sargı faktörleri, döner MMK ve uzay harmonikleri
+
+2026-12-09. ch13-windings.py yerel Python 3 ortamında çalıştırıldı; aynı kaynak çalışma dalına eklendi. Q=24, p=2, m=3, q=2, elektriksel oluk açısı 30 derece. İki adım (5, 6 oluk), 10 tek harmonik (1–19), 24 zaman açısı, 360 elektriksel uzay örneği. Toplam 17280 uzay-zaman örneği, 480 karmaşık harmonik projeksiyon, 20 sargı faktörü satırı; iki CSV'de toplam 500 satır.
+
+| h | kw (5 oluk, işaretli) | kw (6 oluk, işaretli) | MMK / temel (5) | MMK / temel (6) |
+|---:|---:|---:|---:|---:|
+| 1 | 0,933012701892 | 0,965925826289 | 1 | 1 |
+| 5 | 0,066987298108 | 0,258819045103 | 0,014359353945 | 0,053589838486 |
+| 7 | -0,066987298108 | 0,258819045103 | 0,010256681389 | 0,038278456062 |
+| 11 | -0,933012701892 | 0,965925826289 | 0,090909090909 | 0,090909090909 |
+| 13 | 0,933012701892 | -0,965925826289 | 0,076923076923 | 0,076923076923 |
+
+Bobin kenarı fazörü ve analitik sargı faktörü karşılaştırması 1e-12 toleransında geçti. Fourier projeksiyonu maksimum karmaşık farkı 1,3628870859078257e-15 (eşik 1e-11). PASS: coil phasors, three-phase fundamental, harmonic directions and triplen cancellation. Bu, kesilmiş ideal Fourier serisinin tutarlılık testi; gerçek katman bağlantısı, FEM, doyum, oluk permeansı, rotor kaybı, akustik veya donanım kabulü değil. Ortak stil dosyası okunup gerekli kutu/matematik/grafik bileşenlerinin varlığı kontrol edildi; tam PDF derlemesi ve görsel kabul yapılmadı.
