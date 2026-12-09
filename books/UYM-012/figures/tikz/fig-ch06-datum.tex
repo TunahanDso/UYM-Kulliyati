@@ -1,0 +1,17 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x={(1cm,0cm)},y={(.5cm,.35cm)},z={(0cm,1cm)},>=Latex]
+\draw[fill=UYMLightBlue] (0,0,0)--(5,0,0)--(5,3,0)--(0,3,0)--cycle;
+\draw[fill=gray!15] (0,3,0)--(5,3,0)--(5,3,2)--(0,3,2)--cycle;
+\draw[fill=gray!25] (0,0,0)--(0,3,0)--(0,3,2)--(0,0,2)--cycle;
+\foreach \x/\y in {1/.5,4/.5,2/2.1}{\fill[UYMBlue] (\x,\y,0) circle (2pt);}
+\foreach \x in {1,4}{\fill[UYMRed] (\x,3,.8) circle (2pt);}
+\fill[UYMGreen] (0,1,1) circle (2pt);
+\node at (3,1,0){A: 3};
+\node at (2.5,3,1.6){B: 2};
+\node at (0,.2,1.6){C: 1};
+\draw[->] (0,0,0)--(6,0,0) node[right]{$x$};
+\draw[->] (0,0,0)--(0,4,0) node[above]{$y$};
+\draw[->] (0,0,0)--(0,0,2.7) node[above]{$z$};
+\end{tikzpicture}
+\caption{İdeal 3-2-1 düzlemsel referanslama: üç, iki ve bir bağımsız temas.}
+\end{figure}
