@@ -1,0 +1,13 @@
+parent,child,quantity,unit
+AX300,M,1,ea
+AX300,C,1,ea
+AX300,H,1,ea
+M,RAIL,2,ea
+M,SCREW,1,ea
+M,MOTOR,1,ea
+M,F,8,ea
+C,PCBA,1,ea
+C,CASE,1,ea
+C,F,3,ea
+H,CONN,2,ea
+H,CABLE,3,m
