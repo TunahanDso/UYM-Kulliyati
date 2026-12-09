@@ -1,0 +1,192 @@
+\chapter{DC Bara, Kablolama, EMC ve Topraklama}
+\label{chap:emc-wiring}
+\begin{chaptergoalbox}
+Okuyucu güç dağıtımını akım, gerilim düşümü, enerji ve arıza portlarıyla boyutlandırabilecek; DC bara kapasitörünün kapasite, ESR, ESL ve dalgalanma akımı gereksinimlerini ayırabilecek; ortak ve diferansiyel mod elektromanyetik girişimin fiziksel yollarını kurabilecek; parazitik RLC ve dağıtılmış iletim hattı modellerinin geçerlilik alanlarını açıklayabilecek; filtre rezonansı ve kaynak-yük etkileşimini analiz edebilecek; PCB, kablo ekranı, şasi, koruma iletkeni ve sinyal referanslarını birbirine karıştırmadan sistem yerleşimi ve EMC kabul planı oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{Güç sistemi: şematik bağlantıdan elektromanyetik yapıya}
+İdeal devre şemasında aynı ağdaki bütün noktalar eş potansiyeldedir. Gerçek güç devresinde iletkenlerin direnci, endüktansı, kapasitansı ve elektromanyetik alanları vardır. Anahtarlama kenarları yüksek frekans bileşenleri taşır; enerji akışının düşük frekanslı modeli doğru olsa bile gerilim sıçraması, ölçüm bozulması ve haberleşme hataları oluşabilir. Bölüm 6'daki anahtarlama parazitleri, Bölüm 24'teki bara enerji denklemi ve Bölüm 26'daki ölçüm zinciri bu bölümde aynı fiziksel yerleşime bağlanır. EMC (elektromanyetik uyumluluk), sistemin kendi ortamında kabul edilebilir çalışması ve diğer sistemlere kabul edilemez girişim üretmemesiyle ilgilidir. EMI ise girişimin kendisidir. Emisyon ve bağışıklık farklı kabul görevleridir.
+
+Her girişim problemi bir kaynak, bağlaşım yolu ve alıcı üzerinden analiz edilir. Örneğin yarım köprü anahtarlama düğümü kaynak, motor kablosunun şasiye kapasitansı yol, enkoder giriş devresi alıcı olabilir. Kaynağın şiddetini azaltmak, dönüş yolunu kontrol etmek ve alıcının bağışıklığını artırmak ayrı tasarım araçlarıdır. Güç devresini yalnız daha büyük filtrelerle düzeltmeye çalışmak, yanlış akım yollarını ve kötü referans geometrisini gizleyebilir \cite{layout27}.
+
+\section{DC bara kablosunun direnç ve termal boyutlandırması}
+Homojen, sabit kesitli iletken için
+\[
+R=\rho(T)\frac{\ell}{A},\qquad
+\rho(T)=\rho_0[1+\alpha(T-T_0)] .
+\]
+$\ell$ toplam akım yolu uzunluğu, $A$ kesit, $\rho$ ohm-metre, $\alpha$ 1/K. Aynı kesit ve sıcaklıktaki iki iletkenli DC beslemede tek yön uzaklığı $d$ ise dönüş yolu dahil $\ell=2d$. Konektör, sigorta, kontaktör, bara ve PCB yol dirençleri ayrıca eklenir. Kararlı gerilim düşümü $IR$, bakır kaybı $I_{\rm RMS}^2R$; ortalama akım yerine gerçek RMS akım kullanılır. Gerilim düşümünün işareti güç akışına bağlıdır: rejenerasyonda motor sürücüsünün yerel bara gerilimi kaynak terminalinden yüksek olabilir. İzin verilen gerilim düşümü $\Delta V_{\max}$ için ideal ohmik kesit alt sınırı $A\ge 2\rho d I/\Delta V_{\max}$. Bu bağıntı akım taşıma, kısa devre, izolasyon, mekanik dayanım ve kablo demeti sıcaklığını kapsamaz.
+
+\begin{workedexamplebox}{48 V alçak gerilim besleme örneği}
+20 derece C'de bakır için yaklaşık $\rho=1,724\cdot10^{-8}$ ohm m, tek yön 3 m, kesit 4 mm$^2$, akım 20 A DC. İki iletken toplam direnci 0,02586 ohm, düşüm 0,5172 V, kayıp 10,344 W. 60 derece C'de $\alpha=0,00393$/K ile direnç yaklaşık 0,02993 ohm, kayıp 11,97 W olur. Bu örnek yalnız bakırın ohmik hesabıdır; 4 mm$^2$ kablonun belirli montajda güvenli akım taşıma kabulü değildir. Konektör direnci ve çevreye ısı aktarımı dahil değildir.
+\end{workedexamplebox}
+
+Kablo akım taşıma kapasitesi ortam sıcaklığı, izolasyon sınıfı, kablo demeti, havalandırma, terminal ve çalışma rejimine bağlıdır. Akım yoğunluğu tek başına evrensel seçim ölçütü değildir. Sigortanın veya kesicinin DC gerilim ve kesme kapasitesi, beklenen arıza akımı ve kablonun termal dayanımı ile koordinasyonu gerekir. Kaynak enerjisi yüksekse kısa devrede akım sadece nominal sürücü akımıyla sınırlanmaz. Bölüm 28'de arıza kesme ve termal koordinasyon ayrı işlenecektir.
+
+\section{Bara kapasitörü: enerji, dalgalanma ve parazitler}
+Kapasitörün ideal enerji durumu $E_C=CV^2/2$. Kısa süreli yaklaşık sabit akım açığı $\Delta I$ ve süre $\Delta t$ için $\Delta V_C=\Delta I\Delta t/C$. Bölüm 24'teki büyük gerilim değişimlerinde ise enerji eşitliği kullanılır. İdeal gerilim değişimi yanında ESR ve ESL:
+\[
+v_{\rm term}=v_C+R_{\rm ESR}i_C+L_{\rm ESL}\dot i_C,\quad
+Z_C(j\omega)=R_{\rm ESR}+j\omega L_{\rm ESL}+\frac1{j\omega C}.
+\]
+Sabit parametreli tek kapasitörün özrezonansı $f_{\rm sr}=1/(2\pi\sqrt{L_{\rm ESL}C})$. Bu frekans üzerinde eleman endüktif davranabilir. Dalgalanma kaybı tek frekansta $I_{C,\rm RMS}^2R_{\rm ESR}$; geniş spektrumda frekansa bağlı ESR ve spektral bileşenlerin kareleri kullanılır. Ömür, sıcaklık, DC bias, yaşlanma ve gerilim derecelendirmesi üretici modelinden alınır. Paralel kapasitörlerde akım paylaşımı yalnız kapasitans oranı değildir; kablo/iz endüktansı, ESR ve özrezonanslar belirleyicidir. Farklı tip kapasitörlerin paralel bağlanması anti-rezonans empedans tepesi oluşturabilir.
+
+\begin{workedexamplebox}{Kapasite ve ESR etkisini ayırma}
+1000 mikrofarad kapasite, 20 mOhm ESR, 10 A sabit akım açığı, 100 mikro saniye için ideal kapasite gerilim düşümü 1 V, anlık ESR düşümü 0,2 V. Aynı kapasitörden 5 A RMS dalgalanma geçerse sabit ESR yaklaşımında 0,5 W ısı oluşur. Yüksek frekans kenarındaki ESL düşümü ayrıca hesaplanır. Bu üç gerilim ve kayıp etkisi aynı fiziksel büyüklük değildir.
+\end{workedexamplebox}
+
+Büyük enerji deposu, evirici yakınına yerleştirilmiş düşük endüktanslı yüksek frekans bypass kapasitörünün yerini tutmaz. Anahtarlama sırasında yüksek $di/dt$ akım yolunun yerel kapasitör ve yarım köprü arasında kapanması gerekir. Fiziksel uzaklık, genişlik, katmanlar arası açıklık, via yerleşimi ve pozitif/negatif bara üst üste bindirme endüktansı etkiler. Giriş ön şarjı, rejenerasyon, enerjisiz bırakma ve gerilim ölçümü Bölüm 9 ve 24'ün sistem portlarıyla birlikte değerlendirilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch27-bus-loop}
+\caption{Uzak enerji kaynağı ile yerel yüksek frekans komütasyon akım yolunun ayrılması. İdeal bağlantı şeması, gerçek akım döngüsü geometrisini tek başına göstermez.}
+\end{figure}
+
+\section{Ortak ve diferansiyel mod değişkenleri}
+İki iletken için gerilimler aynı şasi referansına göre $v_+,v_-$, akımlar aynı fiziksel yön (kaynakten yüke) pozitif olsun:
+\[
+v_{\rm DM}=v_+-v_-,\quad v_{\rm CM}=(v_++v_-)/2,\quad
+i_{\rm DM}=(i_+-i_-)/2,\quad i_{\rm CM}=i_++i_- .
+\]
+Bu sözleşmede $i_{\rm CM}$ toplam ortak mod akımıdır. Bazı kaynaklar iletken başına yarısını ortak mod akımı diye tanımlar; karşılaştırmadan önce ölçek denetlenir. Anlık güç ayrışımı $v_+i_++v_-i_-=v_{\rm DM}i_{\rm DM}+v_{\rm CM}i_{\rm CM}$. Saf diferansiyel modda $i_+=-i_-$, dönüş aynı kablo çiftinden; ortak modda her iki iletkende aynı yönlü bileşen, dönüş ise şasi, ekran veya parazitik kapasite üzerinden kapanır. Fiziksel akımlar yoktan oluşmaz; görünmeyen dönüş yolunu modellemek gerekir.
+
+Üç fazlı iki seviyeli eviricide DC negatif raya göre ideal kutup gerilimleri $v_{kN}=S_kV_{\rm dc}$, $S_k\in\{0,1\}$. DC bara orta noktasına göre ortak mod gerilimi
+\[
+v_{\rm CM}=\frac{v_{aN}+v_{bN}+v_{cN}}3-\frac{V_{\rm dc}}2
+=V_{\rm dc}\left[\frac{S_a+S_b+S_c}3-\frac12\right].
+\]
+Dört olası seviye $-V_{\rm dc}/2,-V_{\rm dc}/6,+V_{\rm dc}/6,+V_{\rm dc}/2$. İdeal yüzer nötrde hatlar arası gerilim ortak bileşeni iptal eder; ancak makine sargısı ile gövde, motor kablosu ile ekran ve güç modülü ile soğutucu arasındaki kapasite ortak mod akımı oluşturabilir. Orta nokta şasiye bağlı değilse gerçek şasi referanslı ortak mod gerilimi ayrıca kaynak-şasi empedansına bağlıdır. Yalnız hatlar arası gerilim ölçmek bu bilgiyi vermez.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch27-modes}
+\caption{Diferansiyel akım çiftinin kendi dönüş yolu ve ortak mod akımının şasi/ekran üzerinden kapanması. Şekil fiziksel yol modelidir, koruma iletkeni bağlantı talimatı değildir.}
+\end{figure}
+
+\section{Kapasitif, endüktif ve ortak empedans bağlaşımı}
+Parazitik kapasite için $i_p=C_p\dot v$, sabit kapasite varsayılır. 200 pF ve 48 V/20 ns ideal doğrusal kenarda 0,48 A yer değiştirme akımı; toplam aktarılan yük $Q=C_p\Delta V=9,6$ nC. Akımın tepe değeri kenar süresine, enerji ve ısınma ise gerçek dönüş yoluna ve tekrarlama rejimine bağlıdır. Bir anahtarlama kenarını yavaşlatmak yüksek frekans emisyonu azaltabilir ancak Bölüm 6'daki geçiş kayıplarını artırabilir.
+
+Karşılıklı endüktans $M$ ile alıcı döngüsünde $v_{\rm ind}=M\dot i$ (işaret nokta/yön sözleşmesine göre). 10 nH ve 20 A/20 ns, 10 V ideal indüklenen gerilim ölçeğidir. Kendi endüktansında $v_L=L\dot i$; $L=20$ nH, aynı akım değişiminde 20 V. Bu ölçekler anahtar terminalinde gerçekleşen toplam tepe gerilimin ispatı değildir; kapasite, sönüm, devre topolojisi ve karşılıklı bağlaşım belirler. Küçük döngü alanı ve yakın dönüş yolu, alan yayılımını ve bağlaşımı azaltır. Yüksek frekans dönüş akımı yalnız DC direnç en küçük yoldan değil, elektromanyetik empedansı düşük yollardan akar.
+
+Ortak referans empedansı $Z_g$ üzerinden yüksek akım aktığında hassas ölçümde $\Delta v=Z_g i$ oluşabilir. 2 mOhm ve 20 A DC için 40 mV; 5 nH ek endüktans ve 1 A/ns kenarda 5 V ölçeği. Bu örnek, Kelvin ölçüm bağlantısının ve kısa dönüş yolunun neden önemli olduğunu açıklar. Ortak mod/diferansiyel mod dönüşümü, iki iletkenin veya filtre elemanlarının eşit olmayan empedanslarıyla oluşur. Örneğin ortak mod işaretinin iki ölçüm kanalındaki farklı kazancı fark sinyali üretir. CMRR katalog değeri frekans ve ortak mod kenarı boyunca geçerli sabit sayı olmayabilir.
+
+\section{Toplu RLC geçicisi ve dağıtılmış kablo modeli}
+Toplu seri RLC basamak devresinde $L\dot i=V-Ri-v_C$, $C\dot v_C=i$. Başlangıçta sıfır enerji için
+\[
+LC\ddot v_C+RC\dot v_C+v_C=V,\quad
+\omega_n=1/\sqrt{LC},\quad\zeta=\frac R2\sqrt{C/L}.
+\]
+$0<\zeta<1$ olduğunda ilk tepe
+\[
+v_{\rm pk}=V\left[1+e^{-\pi\zeta/\sqrt{1-\zeta^2}}\right],
+\quad t_{\rm pk}=\frac{\pi}{\omega_n\sqrt{1-\zeta^2}} .
+\]
+$\zeta=1$ kritik sönüm, $R_{\rm crit}=2\sqrt{L/C}$. Bu sonuç ideal gerilim basamağı, sabit RLC, sıfır ilk durum ve yüksüz kapasitör içindir. Gerçek evirici kablosunun dağıtılmış yapısı veya yarıiletken anahtarlaması değildir. Enerji denetimi $Vi=Ri^2+\frac{\dd}{\dd t}(Li^2/2+Cv_C^2/2)$.
+
+Kablo elektriksel uzunluğu anahtarlama kenarıyla kıyaslanabilir olduğunda toplu model yetersiz kalabilir. Kayıpsız bir iletim hattı için birim uzunluk endüktans $L'$ (H/m), kapasite $C'$ (F/m):
+\[
+Z_0=\sqrt{L'/C'},\quad u=1/\sqrt{L'C'},\quad t_d=\ell/u.
+\]
+Yük empedansı $Z_L$ ve kaynak empedansı $Z_S$ için gerilim yansıma katsayıları $\Gamma_L=(Z_L-Z_0)/(Z_L+Z_0)$ ve $\Gamma_S=(Z_S-Z_0)/(Z_S+Z_0)$. İlk gelen basamak $V^+=V_s Z_0/(Z_S+Z_0)$, yükte ilk değişim $(1+\Gamma_L)V^+$. Açık uç ideal sınırında $\Gamma_L=1$, ilk yük basamağı iki katına çıkar; kaynak ve yük yansımaları, hat kayıpları ve sonraki kenarlar gerçek maksimumu değiştirir. 10 m kablo, yayılma hızı $2\cdot10^8$ m/s için tek yön gecikme 50 ns, gidiş dönüş 100 ns. 20 ns kenar bu gecikmeden kısa olduğundan dağıtılmış model gereksinimi araştırılmalıdır. Motor sargısı yüksek frekansta nominal faz endüktansıyla temsil edilemez. Kablo tipi, uzunluğu, motor izolasyonu, çıkış filtresi ve izin verilen $dv/dt$ üretici verisiyle eşlenir. $dv/dt$ filtresi, sinüs filtresi ve ortak mod filtresi farklı hedeflere sahiptir; rastgele seri endüktans eklemek yeterli değildir.
+
+\section{Giriş filtreleri ve rezonans}
+İdeal bir diferansiyel mod filtrede seri $R_f,L_f$, çıkışta paralel $C_f$ ve dirençli yük $R_L$ olsun.
+\[
+Z_p(s)=\frac1{1/R_L+sC_f},\quad
+H(s)=\frac{Z_p}{R_f+sL_f+Z_p}
+=\frac1{L_fC_fs^2+(R_fC_f+L_f/R_L)s+1+R_f/R_L}.
+\]
+DC kazanç $R_L/(R_f+R_L)$; doğal frekans $\sqrt{(1+R_f/R_L)/(L_fC_f)}$, sönüm oranı $(R_fC_f+L_f/R_L)/(2\sqrt{L_fC_f(1+R_f/R_L)})$. Dirençsiz ve yüksüz ideal LC'nin rezonansı $1/(2\pi\sqrt{L_fC_f})$. Yük ve seri direnç rezonansı değiştirir. Gerçek endüktör doyumu, sargı kaybı, kapasite ESR/ESL ve PCB parazitleri yüksek frekans davranışını değiştirir. Seri direncin artırılması örnek modelde sönüm sağlar fakat DC gerilim düşümü ve güç kaybına neden olur; RC sönüm kolu, uygun ESR veya aktif sönüm farklı tasarım seçenekleridir.
+
+Sürücü veya regülatör girişinde sabit güç bölgesi $i=P/v$, küçük işaret artımsal giriş direnci $r_{\rm in}=\dd v/\dd i=-V^2/P$ olabilir. 48 V ve 480 W için $-4,8$ ohm. Bu negatif küçük işaret eğimi fiziksel negatif dirençli pasif bileşen değildir ve her frekansta geçerli değildir. Kaynak/filtre çıkış empedansı ile regülatör giriş empedansı etkileşimi kapalı çevrim salınımı yaratabilir. Kararlı ayrı alt sistemler ve doğru port ayrımında $|Z_{\rm out}/Z_{\rm in}|<1$ bütün ilgili frekanslarda yeterli küçük kazanç koşulu olarak kullanılabilir; genel durumda karmaşık minör çevrim oranının Nyquist analizi gerekir. Filtre frekans cevabının tek başına düşük olması sistem kararlılığı veya emisyon kabulü değildir \cite{filter27}.
+
+\section{Ortak mod filtre, ekran ve motor yatak akımları}
+Ortak mod bobininde iki sargı aynı çekirdekte, diferansiyel akıların ideal iptal, ortak mod akıların eklenme yönünde bağlandığı varsayılır. Eş sargı özendüktansı $L$, karşılıklı endüktans $M>0$ ve akım referansları aynı yön ise $v_1=L\dot i_1+M\dot i_2$, $v_2=M\dot i_1+L\dot i_2$. Saf diferansiyelde iletken başına $L-M$, saf ortakta iletken başına $L+M$ görülür. Önceki toplam CM akım sözleşmesinde ortak mod eşdeğer endüktans $(L+M)/2$, diferansiyel çift çevrim endüktansı $2(L-M)$ olur. Gerçekte sızıntı endüktansı, çekirdek doyumu, parazitik kapasite ve sıcaklık sınırları vardır. Hatlar arası kapasitör DM akım yolunu, şasiye uygun güvenlik sınıflı kapasitörler CM yolunu etkileyebilir; izolasyon, kaçak/dokunma akımı ve arıza koşulları nedeniyle şasiye herhangi bir kapasitör bağlanması genel öneri değildir.
+
+Motor sargısı-gövde ve rotor-gövde kapasiteleri, rulman filmi üzerinden gerilim ve akım oluşmasına katkıda bulunabilir. Filmin delinmesiyle kısa süreli deşarjlar yatak hasarına yol açabilir; başka mekanizmalarda dolaşan mil akımı ve manyetik asimetri önemlidir. Model yalnız kapasitif gerilim bölücüyle sınırlanamaz. Uygun ekranlama, bağlama, motor/filtre seçimi, yalıtılmış yatak veya mil topraklama çözümü uygulama ve üreticiye bağlıdır. Koruma iletkenini kaldırmak, yatak akımını gidermek için kabul edilebilir yöntem değildir.
+
+\section{PCB ve kablo yerleşimi: dönüş yolu önceliği}
+Güç akım döngüsü, gate sürücü döngüsü ve akım ölçümü döngüsü fiziksel olarak farklıdır. Yarım köprüye yakın bypass, küçük anahtarlama düğümü alanı, kısa gate dönüşü ve uygun Kelvin kaynak bağlantısı Bölüm 6'nın parazitik etkilerini azaltabilir. Hassas akım ölçüm izleri güç izlerinden ayrılır, diferansiyel çiftler yakın ve simetrik tutulur. Yüksek $dv/dt$ düğümünün altındaki veya yakınındaki bakır alanları tasarlanırken kapasitif bağlaşım ile termal yayılım ödünleşimi dikkate alınır. Sinyal izinin referans düzlemi kesintisi üzerinden geçirilmesi dönüş yolunu uzatabilir. Analog ve dijital devreleri fiziksel işlev bölgelerine ayırmak, her durumda referans düzlemini kesmek anlamına gelmez. Üretici pin ve yerleşim gereksinimleri, izolasyon sınırı ve gerçek dönüş akımları esastır \cite{layout27}.
+
+Kablolamada gidiş ve dönüş iletkenlerinin yakın tutulması DM döngü alanını azaltır. Ekran, sinyalin işlevsel dönüş iletkeni veya koruma iletkeni yerine otomatik olarak kullanılamaz. Yüksek frekansta uzun ince ekran bağlantısı endüktif hale gelebilir; uygun konnektör ve çevresel 360 derece ekran sonlandırması çoğu motor sürücü uygulamasında düşük empedanslı şasi bağlantısı sağlar. Düşük frekans potansiyel farkları, galvanik izolasyon ve tesis eşpotansiyel bağlantısı birlikte ele alınmalıdır. Ekranın tek veya iki uçtan bağlanması tüm sistemler için aynı kuralla kararlaştırılamaz. Üretici EMC kurulum kılavuzu, koruma topraklaması ve tesis gereksinimleri birlikte uygulanır. Motor ve hassas enkoder kabloları arasında mesafe ve uygun güzergah, sinyal kablolarının dengeli/ekranlı seçimi ve haberleşme ortak mod aralığı bağışıklığa katkı sağlar.
+
+\section{Toprak, şasi ve izolasyonun ayrı görevleri}
+Koruma topraklaması (PE), erişilebilir iletken kısımların arıza durumundaki güvenli davranışına hizmet eder. Şasi elektromanyetik ekran ve yüksek frekans referans yapısının parçası olabilir. DC negatif ray ve lojik 0 V işlevsel referanslardır; bunların PE'ye bağlanma biçimi kaynak izolasyonu, tesis ve güvenlik tasarımına göre belirlenir. Yüzer bir DC sistemde dahi şasiye parazitik kapasite bulunur. Yüzerlik, otomatik dokunma güvenliği anlamına gelmez. Galvanik izolasyon güç ve sinyal portlarında akım yollarını değiştirir ancak izolasyon bariyerinin kapasitif bağlaşımı sıfır değildir. İşlevsel, temel ve güçlendirilmiş izolasyon kavramları birbirine eşit değildir. Gerilim, aşırı gerilim kategorisi, kirlilik derecesi, irtifa ve malzeme koşullarına göre açıklık/yüzey mesafeleri belirlenir; tek evrensel mesafe değeri verilmez. EMC için koruma iletkenini açmak veya osiloskop koruma topraklamasını kaldırmak güvenli bir yöntem değildir. Tehlikeli gerilimlerde yalnız uygun yetkinlik ve ölçüm donanımıyla çalışılır.
+
+\section{EMC ölçüm ve kabul planı}
+İletilen emisyon ölçümünde tanımlı port empedansı ve ölçüm ağı (LISN/AMN gibi uygun ağ), alıcı bant genişliği, detektör, referans düzenek ve çalışma modu belirlenir. Ölçülen dB mikrovolt değeri $20\log_{10}(V_{\rm RMS}/1\,\mu{\rm V})$ ölçeğiyle ifade edilebilir; gerçek alıcı detektörü sinüzoidal RMS dönüşümünden farklı davranabilir. Yakın alan probu kaynak yerini araştırır, tek başına uzak alan standart ölçümü değildir. Ortak mod akımı ölçmek için ilgili bütün işlevsel iletkenleri birlikte çevreleyen uygun akım probu net akımı algılar; şasi dönüşü de aynı probdan geçerse iptal oluşabilir. Ölçüm kablosu ve probun frekans aktarımı kalibre edilmelidir. Uzun osiloskop toprak klipsi kendi döngü endüktansıyla sahte ringing üretebilir; güvenli diferansiyel prob, uygun bant genişliği ve düşük döngü alanı ile çapraz kontrol gerekir.
+
+IEC 61800-3:2022, ayarlanabilir hızlı elektriksel güç tahrik sistemleri ve takım tezgahları için EMC gereksinimleri ve belirli test yöntemlerini ele alan bir standarttır \cite{iec61800emc27}. Bu bölüm standardın sayısal limit tablolarını yeniden üretmez. Uygulanabilir kategori, ortam, ürün kapsamı, yürürlükteki sürüm ve bölgesel düzenleme ürün bazında doğrulanır. Emisyon yanında ESD, hızlı geçici rejim, darbe, RF bağışıklığı ve gerilim kesintisi gibi gereksinimler uygulanabilir standarda göre seçilir. Test performans kriteri; arızasız kontrol, kabul edilebilir geçici bozulma ve güvenli toparlanma gibi ürün gereksinimlerine bağlanır. Tek bir laboratuvar FFT grafiği uygunluk beyanı değildir.
+
+\begin{table}[H]
+\centering
+\caption{Sistem düzeyinde EMC hata araştırma matrisi.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Belirti & Olası fiziksel yol & Ayırıcı doğrulama\\
+\midrule
+Bara gerilim sıçraması & Komütasyon döngüsü, kablo L & Uygun prob ve yerel bara karşılaştırması\\
+Enkoder kopması & CM akım, referans farkı & Kablo/şasi akımı ve zaman eşleştirme\\
+ADC yanlış tepe & Ortak empedans, örnek fazı & Kelvin ve PWM tetik zamanlaması\\
+Giriş salınımı & LC ve yük empedansı & Küçük işaret port empedansları\\
+Rulman hasarı & Mil gerilimi, akım yolu & Yetkin fiziksel ölçüm ve motor analizi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Sayısal laboratuvar: parazitik geçici ve filtre sönümü}
+\texttt{simulations/python/ch27-emc.py} iki bağımsız sentetik deney içerir. Birinci deney ideal 48 V basamak, $L=200$ nH, $C=2$ nF ve $R=1,10,20$ ohm seri devredir; $f_n\simeq7,95775$ MHz, $R_{\rm crit}=20$ ohm. Sönüm oranları 0,05/0,5/1. Sıfır başlangıç enerji durumundan 2 mikro saniye simülasyon, 0,2 ve 0,1 ns RK4 adımları (toplam 90000 adım). Gerilim tepe değeri tüm entegrasyon noktalarında, enerji artığı her adımda hesaplanır. Analitik ilk tepeyle karşılaştırma ve zaman adımı inceltme toleransı 0,001 V; enerji artığı sınırı $10^{-8}$ J. Üç CSV'de 10 ns aralıklı 201'er örnek. Bu değerler toplu RLC devresidir; bir fiziksel motor kablosu veya anahtarın gerilim derecelendirmesi değildir.
+
+\begin{table}[H]
+\centering
+\caption{Yerel RK4 çözümünün ince adım sonuçları ve analitik tepe.}
+\begin{tabular}{rrrr}
+\toprule
+$R$ (ohm)& $\zeta$ & Sayısal tepe (V)& Analitik tepe (V)\\
+\midrule
+1&0,05&89,014453&89,014459\\
+10&0,5&55,825587&55,825610\\
+20&1&48,000000&48,000000\\
+\bottomrule
+\end{tabular}
+\end{table}
+En büyük adım inceltme tepe farkı 0,000404539 V, en büyük ince çözüm enerji artığı $1,50752\cdot10^{-16}$ J. Kritik sönümde teorik 48 V son değeri asimptotiktir; sonlu deneyde sayısal tolerans içinde ulaşılır.
+
+İkinci deney $L_f=10$ mikrohenry, $C_f=10$ mikrofarad, $R_L=10$ ohm dirençli yük ve $R_f=0,05/1$ ohm. 100 Hz--1 MHz arası logaritmik 401 frekans (iki koşul, 802 nokta). Karmaşık port aktarımından genlik ve faz bulunur. DC kazanç analitik direnç oranıyla denetlenir. Bu modelde sönüm için seri direnç değiştirilmektedir; DC güç kaybının da artacağı göz önünde tutulur. Sabit güçlü yük veya gerçek evirici bu deneyde yoktur.
+
+\begin{table}[H]
+\centering
+\caption{Örneklenen giriş filtresi aktarım sonuçları.}
+\begin{tabular}{rrr}
+\toprule
+$R_f$ (ohm)& Maksimum örnek kazancı (dB)& 100 kHz kazancı (dB)\\
+\midrule
+0,05 &16,480041&-31,705821\\
+1 &0,154821&-31,820355\\
+\bottomrule
+\end{tabular}
+\end{table}
+Toplam dört CSV ve 1405 veri satırı. Giriş filtresinin yüksek frekans bastırması benzerken rezonans tepesinin yaklaşık 16,33 dB farklı olması, tek bir frekansta bastırma hedefinin yeterli olmadığını gösterir. Hesap kaynaklı gerilim aktarımıdır, LISN emisyon ölçümü veya gerçek EMC uygunluğu değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch27-results}
+\caption{Toplu RLC analitik basamak cevapları ve dirençli yük giriş filtresi frekans aktarımı. Sayısal tepe değerleri bağımsız RK4 çözümüyle kontrol edilmiştir.}
+\end{figure}
+
+\begin{wrongmodelbox}{Her GND etiketi aynı fiziksel potansiyel değildir}
+İki noktanın şematik ağ adı aynı olsa da yüksek akım ve hızlı kenarlarda aralarında gerilim oluşabilir. Referans düzlemini rastgele kesmek veya koruma topraklamasını kaldırmak, dönüş yolunu ve güvenliği bozabilir. Doğru tasarım, akım yollarını ve izolasyon sınırlarını izleyerek yapılır; güvenlik bağlantıları EMC optimizasyonuna feda edilemez.
+\end{wrongmodelbox}
+
+\section{Alıştırmalar ve mühendislik çalışması}
+\begin{enumerate}
+\item Tek yön 2 m, 2,5 mm$^2$ bakır DC çiftte 20 derece C'de 10 A düşüm? \emph{Cevap:} yaklaşık 0,27584 V (iletkenler dışında kayıp yok).
+\item 500 pF parazit ve 2 V/ns kenarda ideal kapasite akımı? \emph{Cevap:} 1 A.
+\item 15 nH endüktans ve 0,5 A/ns için endüktif gerilim? \emph{Cevap:} 7,5 V.
+\item 200 nH, 2 nF seri RLC'de kritik direnç? \emph{Cevap:} 20 ohm.
+\item 50 ohm hattın 100 ohm yükte gerilim yansıma katsayısı? \emph{Cevap:} 1/3.
+\item 48 V giriş, 240 W sabit güç küçük işaret direnci? \emph{Cevap:} -9,6 ohm, yalnız sabit güç yaklaşımında.
+\end{enumerate}
+Betiğe sonlu yükselme süreli kaynak ve kapasite ESR ekleyerek tepe gerilimin değişimini inceleyin. Dağıtılmış hat modelini toplu RLC ile karşılaştırıp geçerlilik aralığını belirleyin. Filtreye seri RC sönüm kolu ve sabit güç bölgesindeki küçük işaret yükü ekleyin; DC kaybı, rezonans ve kaynak-yük kararlılığını ayrı değerlendirin. Düşük enerjili uygun laboratuvar düzeneğinde prob ve ölçüm döngüsü etkisini doğrulayın. Ürün düzeyinde kablo, filtre, termal, arıza ve EMC kabulü için Bölüm 28--29'daki güvenlik ve deney tasarımına geçilir.
+\chapterbibliography
