@@ -1,0 +1,7 @@
+# Reader interaction 0.3.1
+
+Colored editorial boxes are detected locally after PDF rendering using a bounded downsample and a conservative header/body heuristic. Coordinates are normalized and recomputed at zoom/page changes. This supports existing PDFs without changing their bytes or LaTeX. It is not semantic extraction and can miss nonstandard, border-only, split-page or unusual boxes. The explicit area-selection tool is the fallback. Hotspots are active only in reading mode, never while inking, pinning or Ctrl-panning. Enlarged regions first show a crop from the existing canvas, then render the original PDF region to a bounded high-resolution canvas; no OCR, text rewriting, or remote service. Native modal supports Escape, keyboard focus, close and zoom.
+
+Adjacent-page turns animate a bounded snapshot of the outgoing canvas over the newly rendered page. This is a directional 3D sheet turn, not a physical page-curl simulation. Non-adjacent jumps use a subtle fade. No animation when the appearance setting is off or reduced motion is requested. Cleanup on cancellation, resize or navigation removes the old sheet. Existing PDF reading, zoom, notes, markup, study persistence and learning dock remain. No book files or server changes.
+
+Future: publisher-generated semantic box regions keyed by book release, page and stable LaTeX element ID, and linked experiments/AI explanations. Pixel detection is a legacy PDF compatibility path, not a replacement for this structured source contract.

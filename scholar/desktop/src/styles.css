@@ -180,3 +180,31 @@ button,textarea,input,select{font:inherit}textarea:focus-visible,select:focus-vi
 @media(max-height:720px){.sidebar{gap:10px;padding-top:10px}.sidebar .nav{min-height:32px;padding:6px 9px}.nav-group-title{padding-top:2px}}
 
 .experience-dock>.experience-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.experience-dock>.experience-tabs button{flex-direction:column;gap:4px;padding:6px 2px;font-size:11px}.experience-formula{min-height:62px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}.experience-formula:empty::before{content:"Formül önizlemesi";font-size:12px;color:var(--muted)}
+
+/* 0.3.1 — reader micro-interactions; source PDF remains unchanged */
+.reader-region-layer{position:absolute;inset:0;pointer-events:none;z-index:1}
+.reader-region-hotspot{position:absolute;pointer-events:auto;border:1px solid transparent;border-radius:5px;background:transparent;padding:0;cursor:zoom-in;outline-offset:2px}
+.reader-region-hotspot span{position:absolute;right:4px;top:4px;display:flex;align-items:center;gap:4px;padding:4px 6px;background:#152536;color:#fff;border-radius:5px;font-size:10px;font-weight:600;opacity:0;pointer-events:none}
+.reader-region-hotspot:hover,.reader-region-hotspot:focus-visible{border-color:#b89450;background:#b894500b}
+.reader-region-hotspot:hover span,.reader-region-hotspot:focus-visible span{opacity:1}
+.reader-select-region{position:absolute;inset:0;z-index:3;cursor:crosshair;touch-action:none;background:#456a8812}
+.reader-select-hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#152536;color:#fff;padding:5px 8px;border-radius:6px;font-size:12px;white-space:nowrap}
+.reader-select-hint button{display:grid;place-items:center;background:transparent;border:0;color:white;padding:2px}
+.reader-select-rect{position:absolute;border:2px solid #2776c7;background:#2776c71f;pointer-events:none}
+.reader-turn-sheet{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;backface-visibility:hidden;box-shadow:4px 4px 18px #0003;will-change:transform,opacity}
+.reader-region-dialog{width:min(940px,94vw);max-width:94vw;max-height:88dvh;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:0 18px 70px #0005;overflow:hidden}
+.reader-region-dialog::backdrop{background:#08111db3}
+.reader-region-window{display:flex;flex-direction:column;max-height:87dvh;min-height:0}
+.reader-region-window>header{display:flex;align-items:center;gap:5px;padding:9px 13px;border-bottom:1px solid var(--line);flex:none}
+.reader-region-window>header>div{flex:1;display:grid;gap:3px;min-width:0}
+.reader-region-window>header strong{font-size:14px}
+.reader-region-window>header small{font-size:11px;color:var(--muted)}
+.reader-region-scroll{padding:clamp(10px,2vw,25px);overflow:auto;min-height:0;background:var(--desk)}
+.reader-region-scroll canvas{display:block;height:auto;max-width:none;background:#fff;box-shadow:0 2px 15px #0002}
+.reader-region-window>p{padding:8px 13px}
+:root[data-motion=on] .reader-region-dialog[open]{animation:region-expand .22s cubic-bezier(.2,.7,.3,1)}
+:root[data-motion=on] .reader-region-hotspot,:root[data-motion=on] .reader-region-hotspot span{transition:background-color .15s,border-color .15s,opacity .15s}
+:root[data-motion=on] .experience-dock{animation:reader-dock-in .18s ease-out}
+@keyframes region-expand{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes reader-dock-in{from{opacity:.4;transform:translateX(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.reader-region-dialog,.experience-dock{animation:none!important}.reader-region-hotspot,.reader-region-hotspot span{transition:none!important}}

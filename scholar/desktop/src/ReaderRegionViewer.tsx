@@ -1,0 +1,25 @@
+import {useEffect,useRef,useState} from "react";
+import {Maximize2,ScanLine,X,Minus,Plus} from "lucide-react";
+import type {PDFDocumentProxy,RenderTask} from "pdfjs-dist";
+import type {BoxRegion} from "./readerRegions";
+export function RegionHotspots({regions,open}:{regions:BoxRegion[];open:(region:BoxRegion)=>void}){
+ return <div className="reader-region-layer">{regions.map((b,i)=><button key={i} type="button" className="reader-region-hotspot" style={{left:b.x*100+"%",top:b.y*100+"%",width:b.w*100+"%",height:b.h*100+"%"}} title="Kutuyu büyüt" aria-label={"İçerik kutusunu büyüt "+(i+1)} onClick={e=>{e.stopPropagation();if(!e.ctrlKey&&!e.metaKey)open(b)}}><span><Maximize2 size={13}/> Büyüt</span></button>)}</div>
+}
+export function RegionSelection({select,cancel}:{select:(region:BoxRegion)=>void;cancel:()=>void}){
+ const start=useRef<{x:number;y:number;id:number}|null>(null),[rect,setRect]=useState<BoxRegion|null>(null);
+ const position=(e:React.PointerEvent<HTMLDivElement>)=>{const b=e.currentTarget.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y:Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))}};
+ const range=(a:{x:number;y:number},b:{x:number;y:number})=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)});
+ return <div className="reader-select-region" role="group" aria-label="Büyütülecek alanı sürükleyerek seç" onPointerDown={e=>{if(e.button!==0||e.ctrlKey||e.metaKey)return;e.stopPropagation();const p=position(e);start.current={...p,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);setRect({x:p.x,y:p.y,w:0,h:0})}} onPointerMove={e=>{if(start.current?.id===e.pointerId)setRect(range(start.current,position(e)))}} onPointerUp={e=>{const a=start.current;if(!a||a.id!==e.pointerId)return;const b=range(a,position(e));start.current=null;setRect(null);if(b.w>=.025&&b.h>=.015)select(b)}} onPointerCancel={()=>{start.current=null;setRect(null)}}><div className="reader-select-hint"><ScanLine size={15}/> Bir alan seç <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();cancel()}} aria-label="Alan seçimini iptal et"><X size={16}/></button></div>{rect&&<div className="reader-select-rect" style={{left:rect.x*100+"%",top:rect.y*100+"%",width:rect.w*100+"%",height:rect.h*100+"%"}}/>}</div>
+}
+export function RegionViewer({doc,page,region,source,close}:{doc:PDFDocumentProxy;page:number;region:BoxRegion;source:HTMLCanvasElement|null;close:()=>void}){
+ const dialog=useRef<HTMLDialogElement>(null),canvas=useRef<HTMLCanvasElement>(null),[zoom,setZoom]=useState(1),[error,setError]=useState(false);
+ useEffect(()=>{const d=dialog.current;if(!d)return;d.showModal();return()=>{if(d.open)d.close()}},[]);
+ useEffect(()=>{const c=canvas.current;if(!c)return;let active=true,task:RenderTask|undefined;setError(false);
+ if(source&&source.width&&source.height){c.width=Math.max(1,Math.round(source.width*region.w));c.height=Math.max(1,Math.round(source.height*region.h));const ctx=c.getContext("2d",{alpha:false});ctx?.drawImage(source,source.width*region.x,source.height*region.y,source.width*region.w,source.height*region.h,0,0,c.width,c.height)}
+ void(async()=>{try{const p=await doc.getPage(page);if(!active)return;const base=p.getViewport({scale:1}),bw=base.width*region.w,bh=base.height*region.h,scale=Math.min(5,1600/bw,Math.sqrt(6000000/(bw*bh)));const vp=p.getViewport({scale});
+ const temp=document.createElement("canvas");temp.width=Math.max(1,Math.ceil(vp.width*region.w));temp.height=Math.max(1,Math.ceil(vp.height*region.h));const ctx=temp.getContext("2d",{alpha:false});if(!ctx)throw Error("Canvas unavailable");
+ task=p.render({canvas:temp,canvasContext:ctx,viewport:vp,transform:[1,0,0,1,-vp.width*region.x,-vp.height*region.y]});await task.promise;if(!active)return;c.width=temp.width;c.height=temp.height;c.getContext("2d",{alpha:false})?.drawImage(temp,0,0);
+ }catch{if(active)setError(true)}})();return()=>{active=false;task?.cancel()};
+ },[doc,page,region,source]);
+ return <dialog className="reader-region-dialog" ref={dialog} aria-label="Büyütülmüş kitap içeriği" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}><section className="reader-region-window"><header><div><strong>Kitap içeriği</strong><small>Sayfa {page} · Özgün PDF</small></div><button className="icon-button" title="Uzaklaştır" aria-label="Uzaklaştır" disabled={zoom<=1} onClick={()=>setZoom(v=>Math.max(1,v-.25))}><Minus size={18}/></button><span className="small">{Math.round(zoom*100)}%</span><button className="icon-button" title="Yakınlaştır" aria-label="Yakınlaştır" disabled={zoom>=3} onClick={()=>setZoom(v=>Math.min(3,v+.25))}><Plus size={18}/></button><button className="icon-button" title="Kapat" aria-label="Büyütülmüş içeriği kapat" onClick={close}><X size={20}/></button></header><div className="reader-region-scroll"><canvas ref={canvas} aria-label="Büyütülmüş PDF alanı" style={{width:zoom*100+"%"}}/></div>{error&&<p className="small">Yüksek çözünürlük hazırlanamadı; mevcut sayfa görüntüsü gösteriliyor.</p>}</section></dialog>
+}
