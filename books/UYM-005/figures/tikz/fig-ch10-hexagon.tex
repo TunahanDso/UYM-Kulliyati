@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small,scale=1.18]
+\draw[->,UYMGray] (-3.3,0)--(3.6,0) node[right] {$\alpha$};
+\draw[->,UYMGray] (0,-3)--(0,3) node[above] {$\beta$};
+\fill[UYMLightBlue] (0:2.7)--(60:2.7)--(120:2.7)--(180:2.7)--(240:2.7)--(300:2.7)--cycle;
+\draw[UYMBlue,thick] (0:2.7)--(60:2.7)--(120:2.7)--(180:2.7)--(240:2.7)--(300:2.7)--cycle;
+\draw[UYMGray,dashed] (0,0) circle ({2.7*sqrt(3)/2});
+\foreach \ang/\k/\s in {0/1/100,60/2/110,120/3/010,180/4/011,240/5/001,300/6/101}{
+\draw[->,UYMBlue,thick] (0,0)--(\ang:2.7);
+\node[align=center,fill=white,inner sep=2pt] at (\ang:3.1) {$V_{\k}$\\\scriptsize \s};
+}
+\draw[->,UYMRed,very thick] (0,0)--(30:1.85) node[above right] {$v^*$};
+\draw[UYMRed] (.65,0) arc(0:30:.65) node[midway,right] {$\gamma$};
+\node[below right,fill=white,inner sep=2pt] at (0,0) {\scriptsize $V_0,V_7$};
+\node[UYMGray,align=center] at (0,-3.35) {İç çember: $V_{\rm dc}/\sqrt3$\\Köşe: $2V_{\rm dc}/3$};
+\end{tikzpicture}
