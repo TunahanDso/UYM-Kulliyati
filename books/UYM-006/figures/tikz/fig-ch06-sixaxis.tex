@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,scale=1.25]
+\draw[UYMGray,very thick] (0,0)--(0,1.2)--(3,1.2)--(5.25,1.2)--(6,1.2);
+\foreach \x/\lab in {0/{omuz},3/{dirsek},5.25/{bilek}}{\fill[white,draw=UYMBlue,thick] (\x,1.2) circle (.09);\node[below] at (\x,1.05) {\lab};}
+\draw[UYMBlue,->,thick] (0,0)--(0,2.5) node[above] {$z_0$};
+\foreach \x/\lab in {0/{2},3/{3},5.25/{5}}{\draw[UYMGreen,thick] (\x,1.2) circle (.15);\fill[UYMGreen] (\x,1.2) circle (.035);\node[above] at (\x,1.5) {$y_{\lab}$};}
+\draw[UYMAmber,->,thick] (3,1.2)--(6.4,1.2) node[right] {$x_4,x_6$};
+\draw[<->] (0,2.15)--(3,2.15) node[midway,above] {$a$};
+\draw[<->] (3,2.15)--(5.25,2.15) node[midway,above] {$b$};
+\end{tikzpicture}
