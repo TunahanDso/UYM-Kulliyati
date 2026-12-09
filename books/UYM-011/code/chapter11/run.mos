@@ -1,0 +1,9 @@
+// Run from this directory: omc run.mos
+loadFile("UYMServoMultiPhysics.mo");
+getErrorString();
+checkModel(UYMServoMultiPhysics.ServoExperiment);
+getErrorString();
+simulate(UYMServoMultiPhysics.ServoExperiment, startTime=0, stopTime=20, numberOfIntervals=2000, tolerance=1e-8, method="dassl", outputFormat="csv");
+getErrorString();
+simulate(UYMServoMultiPhysics.ConstantResistanceExperiment, startTime=0, stopTime=20, numberOfIntervals=2000, tolerance=1e-8, method="dassl", outputFormat="csv");
+getErrorString();

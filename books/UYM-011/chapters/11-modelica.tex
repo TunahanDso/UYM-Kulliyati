@@ -1,0 +1,210 @@
+\chapter{Çok Fizikli Modelleme, Modelica ve Bileşenler}
+\label{ch:modelica}
+\begin{chaptergoalbox}
+Denklem yönelimli ve nedensel modellemeyi ayırmak; Modelica sınıf, bileşen ve bağlayıcı yapılarını anlamak; elektrik, mekanik ve termal fizik alanlarını birleştirmek; başlangıç tutarlılığı, denklem dengesi ve sembolik işlemleri değerlendirmek; bağımsız referans çözüm ile bileşen modeli için doğrulama planı kurmak.
+\end{chaptergoalbox}
+
+\section{Çok fizikli sistemin tanımı}
+Bir elektromekanik sistemde elektrik akımı tork üretir, mekanik hız geri elektromotor kuvvetini belirler, kayıplar ısı üretir, sıcaklık ise elektriksel direnci değiştirir. Bu etkileşimler yalnızca bir fizik alanında hesaplanan sonuçların diğerine aktarılmasıyla sınırlı değildir: birden fazla alan arasında geri besleme vardır. Bağlaşım ihmal edildiğinde modelin geçerlilik alanı değişir.
+
+Bölüm 10'daki enerji modeli bileşen sınırları arasında güç dengesini kurdu. Şimdi bu denklemlerin yeniden kullanılabilir sınıflara, bağlayıcılara ve bağlantı denklemlerine dönüştürülmesini inceleyeceğiz. Modelica 3.6 dil belirtimi denklemler, bağlantılar ve başlangıç koşulları için kurallar verir; çözüm algoritmasını tek başına belirlemez \cite{modelica36intro,modelica36conn,modelica36eq}.
+
+\section{Denklem yönelimli ve nedensel modelleme}
+Nedensel blokta girdi ve çıktı yönü tanımlıdır. Örneğin bir kontrol algoritması ölçüm ve referanstan tork talebi üretir. Fiziksel bir direnç için ise $v=Ri$ ilişkisi, çözümün bağlamına göre gerilim veya akım bilinmeyenine yönelik kullanılabilir. Bu nedenle acausal modelleme, hesaplama yönünün fiziksel ilişki tanımlanırken zorunlu olarak seçilmemesidir; fiziksel nedenselliğin yok olduğu anlamına gelmez.
+
+Modelica denklemleri matematiksel eşitliklerdir. Bir equation bölümünde yazılan $a=b+c$ denklemi, her zaman önce sağ tarafın hesaplanıp sol tarafa atandığı prosedürel komut değildir. algorithm bölümündeki atamalar ise sıralı işlem semantiğine sahiptir. Bu iki gösterim aynı modelde kullanılabilir, fakat görevleri farklıdır.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{30mm}XX}
+\toprule
+Özellik & Nedensel blok & Denklem yönelimli bileşen\\
+\midrule
+Arayüz & Giriş ve çıkış sinyali & Fiziksel bağlantı değişkenleri\\
+Hesaplama & Belirlenmiş yön & Denklem sistemine bağlı yön\\
+Örnek & PID, dijital filtre & Direnç, atalet, termal kütle\\
+Kısıtlar & Blok akışı ve zamanlama & Cebirsel ve dinamik denklemler\\
+Risk & Gecikmesiz cebirsel döngü & Tekillik, eksik veya fazla kısıt\\
+\bottomrule
+\end{tabularx}
+\caption{İki modelleme yaklaşımı birbirini tamamlar.}
+\end{table}
+
+\section{Modelica sınıfları ve yeniden kullanım}
+Modelica'da package ilişkili tanımları bir ad alanında düzenler. model fiziksel veya davranışsal bileşenler, connector arayüz değişkenleri, block ise tipik giriş-çıkış yönelimli modeller için kullanılır. record veri gruplarını, function hesaplama işlevlerini tanımlamak için kullanılabilir. partial sınıflar doğrudan örneklenmek yerine ortak arayüz ve denklemler için temel oluşturabilir.
+
+Parametreler farklı bileşen örneklerine farklı değerlerle aktarılabilir. extends ortak tanımı genişletmek, replaceable ve redeclare uygun kısıtlar içinde model seçeneğini değiştirmek için kullanılabilir. Bir alternatifin aynı arayüze sahip olması aynı fiziksel geçerliliği taşıdığını garanti etmez.
+
+\begin{verbatim}
+connector Pin
+  Real v(unit="V");
+  flow Real i(unit="A");
+end Pin;
+\end{verbatim}
+
+Bu küçük bağlayıcıda gerilim potansiyel değişkeni, akım ise flow değişkenidir. Birim nitelikleri dokümantasyon ve araç denetimine yardımcı olur. Kitapta verilen kaynak kendi öğretici bağlayıcılarını tanımlar; Modelica Standard Library bağlayıcılarıyla otomatik uyumluluk iddiası yoktur.
+
+\section{Bağlantı kümeleri ve güç dengesi}
+Bir bağlantı kümesinde elektrik potansiyelleri eşitlenir; aynı üst düzeydeki bileşen uçlarına giren akımların toplamı sıfırdır:
+\[
+v_1=v_2=\cdots=v_n,\qquad\sum_{k=1}^n i_k=0.
+\]
+Hiyerarşik iç ve dış bağlayıcılar için işaret kuralları Modelica belirtiminde ayrıca tanımlanmıştır \cite{modelica36conn}. Bu denklemler Kirchhoff akım yasasını destekler; bir gerilim referansı ve bileşenlerin kendi gerilim ilişkileri yine gereklidir.
+
+Dönel mekanik bağlayıcıda açı potansiyel değişkeni, tork flow değişkenidir. Rijit bağlantıda açı eşitliği, türevi olan hız eşitliğini de doğurur. Termal bağlayıcıda sıcaklık ve ısı akış hızı kullanılır. Bu termal bağlayıcı, Bölüm 10'da ele alınan gerçek termodinamik effort--flow çifti ile özdeş değildir; ısı akış hızının kendisi güçtür.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=31mm,minimum height=12mm,font=\small}]
+\node[b] (s) {Gerilim\\kaynağı};
+\node[b,right=of s] (m) {DC motor};
+\node[b,right=of m] (l) {Mekanik\\yük};
+\node[b,below=of m] (c) {Termal\\kütle};
+\node[b,right=of c] (r) {Termal\\iletken};
+\node[b,below=of r] (a) {Ortam\\sıcaklığı};
+\draw[<->] (s)--node[above,font=\scriptsize]{$v,i$}(m);
+\draw[<->] (m)--node[above,font=\scriptsize]{$\theta,\tau$}(l);
+\draw[<->] (m)--node[left,font=\scriptsize]{$T,\dot Q$}(c);
+\draw[<->] (c)--(r);
+\draw[<->] (r)--(a);
+\end{tikzpicture}
+\caption{Öğretici çok fizikli bileşen mimarisi. Çift yönlü çizgiler bağlantı ilişkisini, önceden atanmış hesaplama yönünü değil, gösterir.}
+\end{figure}
+
+\section{Düzleştirme, denklem dengesi ve başlangıç}
+Bir bileşen hiyerarşisi düzleştirilirken sınıf örnekleri, kalıtım, parametre değişiklikleri ve bağlantı denklemleri bir denklem sistemine dönüştürülür. Araçlar takma değişkenleri kaldırabilir, denklemleri sıralayabilir ve uygun olduğunda indeks indirgeme yapabilir. Modelica belirtimi bu dönüşümlerin semantiğini tanımlar; her aracın aynı çözücü veya sembolik algoritmayı kullanmasını gerektirmez \cite{modelica36intro}.
+
+Denklem sayısının bilinmeyen sayısına eşit olması gerekli yapısal kontrollerden biridir; yeterli değildir. Örneğin $x+y=2$ ve $2x+2y=4$ bağımlıdır, iki bağımsız bilgi sağlamaz. Eksik toprak referansı elektrik potansiyellerinde serbestlik, iki ideal gerilim kaynağının çelişkili biçimde paralel bağlanması ise tutarsızlık oluşturabilir.
+
+Başlangıç değerinin start niteliği, her durumda kesin bir başlangıç denklemi değildir. Sürekli bir değişken için fixed=true seçildiğinde start değeri başlangıç sistemine kısıt olarak katılır; fixed=false çoğu durumda çözüm için bir tahmin sağlar. Hem başlangıç hızı hem ona bağımlı bir başka kısıt gereğinden fazla sabitlenirse başlangıç denklemleri tutarsız olabilir. Bölüm 9'un rijit mil örneğinde iki bağımlı hızın farklı sabit başlangıç değerleri buna örnektir.
+
+\section{Elektromekanik-termal servo modelinin türetilmesi}
+Önceki bölümlerde direnç sabit kabul edilmişti. Şimdi sıcaklık bağımlılığını ekleyelim:
+\[
+R(T)=R_0[1+\alpha(T-T_0)].
+\]
+$\alpha$ birimi K$^{-1}$ olan sıcaklık katsayısıdır. Doğrusal yaklaşım belirli sıcaklık aralığına ve malzeme modeline bağlıdır; direnç pozitif kalmalıdır.
+
+\begin{assumptionbox}
+Öğretici model: $L=.02$ H, $R_0=2$ ohm, $J=.02$ kg\,m$^2$, $b=.04$ Nm\,s/rad, $k=.08$ uygun SI birimleriyle, $v=4$ V, $C_{\rm th}=20$ J/K, $R_{\rm th}=4$ K/W, $T_a=T_0=298.15$ K, $\alpha=.0039$ K$^{-1}$. Başlangıç akımı, açı ve hız sıfır; yük torku sıfırdır. Tüm elektriksel ve mekanik kayıplar tek termal kütleye gider. Parametreler gerçek ürün ölçümü değildir.
+\end{assumptionbox}
+
+Elektrik, mekanik ve termal alt sistem birlikte:
+\[
+\begin{aligned}
+L\dot i&=v-R(T)i-k\omega,\\
+J\dot\omega&=ki-b\omega-\tau_L,\\
+\dot\theta&=\omega,\\
+C_{\rm th}\dot T&=R(T)i^2+b\omega^2-
+(T-T_a)/R_{\rm th}.
+\end{aligned}
+\]
+Sıcaklık direnç üzerinden elektriksel alt sisteme, akım ve hız ise kayıp gücü üzerinden termal alt sisteme geri beslenir. Sıcaklık bağımlılığı nedeniyle bu sistem genel olarak doğrusal değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=9mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=33mm,minimum height=12mm,font=\small}]
+\node[b] (e) {Elektrik\\$i,R(T)$};
+\node[b,right=of e] (m) {Mekanik\\$\omega,\theta$};
+\node[b,below=of e,xshift=22mm] (t) {Termal\\$T$};
+\draw[->] (e) to[bend left=15] node[above]{$ki$}(m);
+\draw[->] (m) to[bend left=15] node[below]{$k\omega$}(e);
+\draw[->] (e)--node[left]{$Ri^2$}(t);
+\draw[->] (m)--node[right]{$b\omega^2$}(t);
+\draw[->,dashed] (t.west)--++(-22mm,0)|-node[pos=.25,left]{$R(T)$}(e.west);
+\end{tikzpicture}
+\caption{Sıcaklık bağımlı motor modelindeki çift yönlü çok fizikli etkileşim.}
+\end{figure}
+
+\subsection{Motor port işaretlerinin denklemlere taşınması}
+Motorun iki elektrik ucunda $p.i=i$, $n.i=-i$ ve $v=p.v-n.v$ kabul edilir. Mekanik porttaki tork motorun içine pozitif yönlüdür. Pozitif karşı yükün bağlantı elemanı içindeki torku $\tau_L$ ise bağlantı denklemi motor ucunda $-\tau_L$ verir. Böylece $J\dot\omega=ki-b\omega+\tau_{\rm shaft}$ yazımı fiziksel denklemle tutarlı kalır.
+
+Motor termal portunda ısı akışı içeri doğru pozitif tanımlandığından kayıp gücü dışarı aktarılırken $Q_{\rm motor}=-(Ri^2+b\omega^2)$ olur. Termal kütle ve iletkenle bağlantı denklemleri bu gücü paylaşır. Bu yaklaşım işaret hataları ve enerji muhasebesi için açık bir sınır oluşturur.
+
+\section{Kararlı çalışma ve zaman ölçeği}
+Sabit dirençli modelde sıfır yük için
+\[
+\omega_{\rm ss}=\frac{kv}{R_0b+k^2}=3.70370\ {\rm rad/s},
+\qquad i_{\rm ss}=1.85185\ {\rm A}.
+\]
+Sabit pozitif hız nedeniyle açı bütün durumun sabit dengesi değildir. Akım, hız ve sıcaklık alt sisteminin kararlı çalışma noktası ayrı incelenebilir. Sıcaklık bağımlı modelde kararlı kayıp gücü sıfır yük altında $vi_{\rm ss}$ olduğundan
+\[
+T_{\rm ss}-T_a=R_{\rm th}vi_{\rm ss},\qquad
+i_{\rm ss}=\frac{v}{R(T_{\rm ss})+k^2/b}.
+\]
+$z=T_{\rm ss}-T_a$ yazıldığında
+\[
+R_0\alpha z^2+(R_0+k^2/b)z-R_{\rm th}v^2=0.
+\]
+Pozitif kök fiziksel sıcaklık artışı adayını verir. $\alpha=0$ durumunda bu denklem doğrusal olur. Bu çalışma noktası hesabı dinamik kararlılık veya termal emniyet kabulü yerine geçmez.
+
+Elektriksel, mekanik ve termal yaklaşık zaman sabitleri sırasıyla 0.01 s, 0.46 s ve 80 s mertebesindedir. Bu ölçek farkları sayısal çözücü seçimini etkileyebilir; yalnız zaman sabiti oranı ile her başlangıç koşulu için sertlik garantisi verilmez. Sabit küçük adım kısa elektriksel dinamikleri çözebilir ama uzun termal deneylerde maliyetli olabilir.
+
+\section{Toplam enerji dengesi}
+Motorun elektromekanik enerjisi $H=Li^2/2+J\omega^2/2$, ortam referansına göre termal enerji değişimi $U=C_{\rm th}(T-T_a)$ olsun. Sabit ortam sıcaklığında
+\[
+\frac{\dd(H+U)}{\dd t}=vi-\tau_L\omega-\frac{T-T_a}{R_{\rm th}}.
+\]
+Direncin sıcaklığa bağlı olması bu dengedeki iç kayıp aktarımını değiştirmez; sargı kaybı elektrik alt sisteminden çıkar ve termal alt sisteme girer. Burada manyetik parametreler sabit varsayılmıştır. Depolama parametreleri de sıcaklığa bağlı olduğunda ek enerji terimleri gerekebilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=8mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=32mm,align=center,minimum height=11mm,font=\small}]
+\node[b] (s) {Giriş\\$vi$};
+\node[b,right=of s] (h) {Elektromekanik\\enerji $H$};
+\node[b,right=of h] (u) {Termal\\enerji $U$};
+\node[b,below=of h] (l) {Dış yük\\$\tau_L\omega$};
+\node[b,below=of u] (a) {Ortam\\$(T-T_a)/R_{\rm th}$};
+\draw[->] (s)--(h);
+\draw[->] (h)--node[above,font=\scriptsize]{kayıp}(u);
+\draw[->] (h)--(l);
+\draw[->] (u)--(a);
+\end{tikzpicture}
+\caption{Elektromekanik kayıpların birleşik sistem içinde ısıya dönüşmesi.}
+\end{figure}
+
+Enerji artığı $r_E=H(t)+U(t)-H(0)-U(0)-E_{\rm in}+E_{\rm load}+E_{\rm out}$ olarak hesaplanır. Örnekte sıfır başlangıç elektromekanik enerjisi ve ortam sıcaklığı sayesinde ilk iki başlangıç enerjisi sıfırdır. Farklı başlangıç koşullarında bu terimler korunmalıdır.
+
+\section{Akışkan ve termal bağlantıların sınırları}
+Hidrolik küçük sinyal modelinde basınç ve hacimsel debi ile akışkanın mekanik güç aktarımı tanımlanabilir. Sıkıştırılabilir, taşınan kütle ve enerji içeren akışkan ağında yalnız basınç eşitliği ve debi dengesi yetersizdir. Modelica stream değişkenleri özgül entalpi gibi taşınan büyüklüklerin akış yönüne göre yorumlanması için kullanılır \cite{modelica36conn}. Akışın yön değiştirdiği bağlantılarda giriş entalpisi ve çıkış entalpisi aynı varsayılamaz. Üretim modellerinde uygun ortam modeli, kütle ve enerji dengesi ve doğrulanmış kütüphane bileşenleri gereklidir.
+
+\section{Modelica uygulama paketi}
+Ek UYMServoMultiPhysics.mo dosyası kendine yeterli öğretici Pin, Flange ve HeatPort bağlayıcılarını; gerilim kaynağı, toprak, motor, sabit yük, termal kütle, iletken ve ortam bileşenlerini tanımlar. ServoExperiment sınıfı sıcaklık bağımlı direnci kullanır; ConstantResistanceExperiment aynı mimaride sıcaklık katsayısını sıfır yapar. Bu karşılaştırma fiziksel topolojiyi değiştirmeden bir bağlaşımı devreden çıkarmayı gösterir.
+
+Örneğin termal bileşen:
+\begin{verbatim}
+model ThermalMass
+  parameter Real C(unit="J/K")=20;
+  parameter Real T0(unit="K")=298.15;
+  HeatPort port;
+  Real T(unit="K",start=T0,fixed=true);
+equation
+  port.T=T;
+  C*der(T)=port.Q_flow;
+end ThermalMass;
+\end{verbatim}
+
+OpenModelica için ek run.mos betiği loadFile, checkModel ve simulate çağrılarını içerir \cite{omscript}. Çalışma dizini model dosyasının bulunduğu klasör olmalıdır. checkModel çıktısı ve hata dizgileri incelenmeden yalnız CSV oluşumuna dayanarak model kabul edilmemelidir.
+
+\section{Bağımsız referans deney ve doğrulama protokolü}
+Ek Python betiği aynı diferansiyel denklemleri açık RK4 ile çözer. 20 s deneyde sabit ve sıcaklığa bağlı direnç modelleri karşılaştırılır. Akım, hız, açı, sıcaklık, direnç ve enerji bütçesi kaydedilir. 2 ms ve 1 ms adımlarının son durumları karşılaştırılır. Bu betik Modelica derleyicisi değildir; matematiksel referans çözüm sağlar.
+
+Modelica aracıyla yürütüldüğünde ilk koşullar, sonlu değerler, güç işaretleri, enerji artığı ve ortak zaman noktalarındaki durum farkları kontrol edilmelidir. Eğitim kabul adayları olarak son durum hız ve akım farkı $10^{-4}$ rad/s ve A, sıcaklık farkı $10^{-3}$ K ve enerji artığı $10^{-3}$ J sınırları seçilebilir. Bu değerler fiziksel ölçüm belirsizliği veya standart kabul sınırı değildir. Çözücü toleransı, araç sürümü ve çıktı örnekleme aralığı kaydedilmelidir. Gerçek Modelica yürütmesi gerçekleşmeden araçlar arası karşılaştırma başarılı ilan edilemez.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Üç elektrik Pin bağlayıcısının bağlantı denklemlerini yazın.
+\item Motorun termal portunda kayıp gücünün işaretini neden negatif seçtiğimizi açıklayın.
+\item Sıcaklık 20 K artarsa verilen doğrusal modelde sargı direncini hesaplayın.
+\item Sıcaklık katsayısı sıfır olduğunda elektromekanik ve termal geri besleme yapısının nasıl değiştiğini açıklayın.
+\item Sabit direnç için sıfır yükte kararlı sıcaklık artışını hesaplayın.
+\item Bir kaynak ve motor devresinde toprak referansı unutulursa denklem sisteminde ne tür sorun beklenir?
+\item Rijit bağlı iki ataletin farklı fixed başlangıç hızları ile tanımlanması durumunu tartışın.
+\item Modelica ve bağımsız Python çıktıları farklı ise başlangıç, birim, işaret, adım ve tolerans kontrollerinden oluşan bir inceleme planı hazırlayın.
+\end{enumerate}
+\subsection*{Seçili çözümler}
+Üçüncü soruda $R=2(1+.0039\cdot20)=2.156$ ohm olur. Dördüncü soruda akım ve hız ısı üretimini belirlemeye devam eder; sıcaklığın direnç üzerinden elektromekanik modele geri etkisi kaldırılır. Beşinci soruda $R_{\rm th}vi_{\rm ss}=29.62963$ K sıcaklık artışı elde edilir. Altıncı soruda mutlak potansiyel referansı eksik kalabilir, yedinci soruda hız eşitliği ile başlangıç koşulları çelişir.
+
+\section{Sonuç}
+Çok fizikli modelleme, fiziksel bileşenlerin kendi denklemleri ile bağlantı ve enerji ilişkilerinin birlikte oluşturulmasıdır. Modelica bu bilgiyi tekrar kullanılabilir bir denklem sistemi olarak ifade etmeye olanak verir. Modelin fiziksel yeterliliği, başlangıç tutarlılığı, sayısal çözümü ve kullanım amacı ayrı denetlenmelidir. Sonraki bölüm model indirgeme, duyarlılık ve tanımlanabilirlik konularını derinleştirecektir.
+\chapterbibliography

@@ -1,5 +1,5 @@
 book: UYM-011
-version: '0.10'
+version: '0.11'
 chapters:
   - number: '01'
     title: "Sistem düşüncesi ve model merkezli mühendislik"
@@ -54,7 +54,8 @@ chapters:
   - number: '11'
     title: "Çok fizikli modelleme, Modelica ve bileşenler"
     part: 3
-    status: planned
+    status: draft
+    file: chapters/11-modelica.tex
   - number: '12'
     title: "Model indirgeme, duyarlılık ve tanımlanabilirlik"
     part: 3
