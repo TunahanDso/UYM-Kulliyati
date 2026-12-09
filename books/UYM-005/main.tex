@@ -1,0 +1,21 @@
+\documentclass[11pt,openany,oneside]{book}
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={UYM-005 — Güç Elektroniği, Elektrik Makineleri ve Hareket Sistemleri},pdfauthor={Tunahan Delisalihoğlu}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{frontmatter/cover}
+\hypersetup{pageanchor=true}
+\frontmatter
+\chapter*{Bu cilt hakkında}
+Bu çalışma UYM külliyatının beşinci cildinin geliştirme taslağıdır. Elektriksel enerjinin kontrollü mekanik harekete dönüşümünü, alan fiziğinden güç yarıiletkenlerine, makine modellerinden gerçek zamanlı sürücüye kadar sistem düzeyinde inceler. Yalnızca yazılmış bölümler bu derlemeye dahildir; henüz yazılmamış bölümlerin yerine boş sayfalar konmaz. Sayısal örnekler eğitim modelleridir; ürün güvenlik kabulü değildir.
+\tableofcontents
+\mainmatter
+\part{Enerji dönüşümünün fiziksel temelleri}
+\input{chapters/01-enerji-guc-sistem-sinirlari}
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\end{document}
