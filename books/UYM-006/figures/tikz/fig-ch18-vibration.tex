@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.85\linewidth,height=5.8cm,xlabel={Doğal frekans [Hz]},ylabel={Kalıntı genlik [rad]},grid=major,legend pos=north east]
+\addplot[UYMGray,thick] table[x=hz,y=trapezoid,col sep=comma]{simulations/data/ch18_vibration.csv};
+\addplot[UYMBlue,thick] table[x=hz,y=s_curve,col sep=comma]{simulations/data/ch18_vibration.csv};
+\legend{Trapez,S-eğrisi}
+\end{semilogyaxis}
+\end{tikzpicture}
