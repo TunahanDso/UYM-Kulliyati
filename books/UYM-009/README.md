@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.11.0; 11/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.12.0; 12/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -58,3 +58,8 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Rust CRC ve FC03 örneği](code/rust/ch11_modbus.rs)
 - [C# MBAP örneği](code/csharp/Ch11Mbap.cs)
 - [Bölüm 11 doğrulama kaydı](validation/ch11.md)
+
+- [Bölüm 12 — PROFIBUS ve AS-Interface](chapters/12-profibus-asi.tex)
+- [Bölüm 12 Python laboratuvarı](simulations/python/ch12-fieldbus.py): `python3 books/UYM-009/simulations/python/ch12-fieldbus.py`
+- [Bölüm 12 doğrulama kaydı](validation/ch12.md)
+- [Kısım II bütünleştirme kontrolü](validation/part-02.md)
