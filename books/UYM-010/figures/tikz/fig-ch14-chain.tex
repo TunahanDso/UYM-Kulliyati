@@ -1,0 +1,8 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=29mm,minimum height=14mm}]
+\node[b] (a){Neden\\kalibrasyon};
+\node[b,right=of a,fill=UYMLightBlue] (b){Kip\\yanlış hız};
+\node[b,right=of b] (c){Yerel etki\\yanlış veri};
+\node[b,right=of c,fill=red!8] (d){Sistem etkisi\\ayrım ihlali};
+\foreach \x/\y in {a/b,b/c,c/d}{\draw[-{Latex},thick] (\x)--(\y);}
+\end{tikzpicture}\caption{FMEA etki zinciri. Olası sonuç, bağlam ve koruma durumuna bağlıdır.}\end{figure}

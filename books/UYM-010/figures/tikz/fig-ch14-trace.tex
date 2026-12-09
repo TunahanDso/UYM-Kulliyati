@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=30mm,minimum height=12mm}]
+\node[b,fill=UYMLightBlue] (f){FM03\\Az fren};
+\node[b,right=of f] (d){D06\\HAZOP};
+\node[b,right=of d] (h){H2\\Tehlike};
+\node[b,below=of h] (r){SR-53\\Fren sınırı};
+\node[b,left=of r] (a){A06\\Açık aksiyon};
+\node[b,left=of a,fill=green!7] (v){VT-53\\Fiziksel test};
+\draw[-{Latex}] (f)--(d);\draw[-{Latex}] (d)--(h);\draw[-{Latex}] (h)--(r);\draw[-{Latex}] (r)--(a);\draw[-{Latex}] (a)--(v);
+\end{tikzpicture}\caption{Örnek FMEA--HAZOP--gereksinim--kanıt zinciri; test henüz açık.}\end{figure}
