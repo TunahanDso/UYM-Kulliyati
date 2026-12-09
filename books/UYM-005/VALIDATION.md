@@ -59,3 +59,16 @@ Yerel Python 3 ortamında ch04-actuator.py kaynak metni çalıştırıldı ve 50
 | Son depolanan enerji | 0,0000026768156495054303 J |
 
 Bu sonuçlar ideal, tersinir, tek değişken aralıklı modelin sayısal tutarlılığını gösterir. Donanım testi, gerçek ürün kabulü, CI derlemesi veya PDF görsel incelemesi değildir.
+
+## Bölüm 05 — elektrotermal aday karşılaştırması
+
+2026-12-09. Yerel Python 3 ortamında ch05-devices.py çalıştırıldı. Betiğin aynı metni Git dalına eklendi. 5–100 kHz arasında 1 kHz adımla iki sentetik aday için 192 CSV veri satırı üretildi. Tüm assert kontrolleri ve geçersiz termal kazanç kontrolü geçti.
+
+| f (kHz) | A kayıp (W) | A Tj (°C) | B kayıp (W) | B Tj (°C) |
+|---:|---:|---:|---:|---:|
+| 5 | 1,206103679 | 54,473244 | 1,808411958 | 61,700943 |
+| 20 | 1,833193980 | 61,998328 | 1,999231422 | 63,990777 |
+| 50 | 3,087374582 | 77,048495 | 2,380870349 | 68,570444 |
+| 100 | 5,177675585 | 102,132107 | 3,016935227 | 76,203223 |
+
+Kayıp kesişimi 25708,751104745053 Hz. G_A=0,0432; G_B=0,0567. Sabit nokta eşitliği, frekans ve ortam sıcaklığı artışında Tj artışı, daha iyi soğutmada Tj düşüşü ve G>=1 reddi doğrulandı. Bu sonuçlar sentetik sabit E_sw ve doğrusal R(T) modeliyle sınırlıdır; hiçbir ticari cihazın nitelendirilmesi değildir. PDF derlemesi, görsel inceleme ve bağımsız teknik kabul bekliyor.
