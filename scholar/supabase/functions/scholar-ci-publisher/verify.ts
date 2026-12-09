@@ -14,19 +14,35 @@ const HEX40=/^[a-f0-9]{40}$/,HEX64=/^[a-f0-9]{64}$/,RUN=/^[1-9][0-9]{0,19}$/;
 const remote=createRemoteJWKSet(new URL(ISSUER+"/.well-known/jwks"),{timeoutDuration:5000,cooldownDuration:30000});
 export function authorize(c:JWTPayload){
  const book=(Object.keys(BOOKS) as Book[]).find(b=>c.ref==="refs/heads/"+BOOKS[b].branch);
- if(!book||c.repository!==REPO||c.repository_id!=="1320501179"||c.event_name!=="push"||c.runner_environment!=="github-hosted"||
- c.job_workflow_sha!==PIN||c.job_workflow_ref!==REPO+"/.github/workflows/scholar-book-event.yml@"+PIN||
- c.workflow_ref!==REPO+"/.github/workflows/scholar-book-publish.yml@"+c.ref||
- c.sub!=="repo:"+REPO+":ref:"+c.ref||typeof c.sha!=="string"||!HEX40.test(c.sha)||
- typeof c.run_id!=="string"||!RUN.test(c.run_id)||typeof c.run_attempt!=="string"||!RUN.test(c.run_attempt)||
- typeof c.jti!=="string"||!c.jti||typeof c.iat!=="number"||typeof c.exp!=="number"||c.exp<=c.iat||c.exp-c.iat>600)
- throw Error("Forbidden workflow");
+ const checks={
+ branch:!!book, repository:c.repository===REPO, repository_id:c.repository_id==="1320501179",
+ event:c.event_name==="push", runner:c.runner_environment==="github-hosted",
+ reusable_sha:c.job_workflow_sha===PIN,
+ reusable_ref:c.job_workflow_ref===REPO+"/.github/workflows/scholar-book-event.yml@"+PIN,
+ caller_ref:c.workflow_ref===REPO+"/.github/workflows/scholar-book-publish.yml@"+c.ref,
+ subject:c.sub==="repo:"+REPO+":ref:"+c.ref,
+ source:typeof c.sha==="string"&&HEX40.test(c.sha),
+ run:typeof c.run_id==="string"&&RUN.test(c.run_id),
+ attempt:typeof c.run_attempt==="string"&&RUN.test(c.run_attempt),
+ nonce:typeof c.jti==="string"&&!!c.jti,
+ lifetime:typeof c.iat==="number"&&typeof c.exp==="number"&&c.exp>c.iat&&c.exp-c.iat<=600
+ };
+ const failed=Object.entries(checks).filter(([,ok])=>!ok).map(([name])=>name);
+ if(failed.length||!book||typeof c.sha!=="string"||typeof c.run_id!=="string"){
+   console.warn("OIDC signed claim checks failed:",failed.join(","));
+   throw Error("Forbidden workflow");
+ }
  return {book,source:c.sha,version:"0.1."+c.run_id};
 }
 export async function authenticate(token:string,key:JWTVerifyGetKey=remote){
  if(token.length>16000)throw Error("Token too large");
- const {payload}=await jwtVerify(token,key,{issuer:ISSUER,audience:AUDIENCE,algorithms:["RS256"],requiredClaims:["iat","exp","nbf","jti","sub"],maxTokenAge:"5m",clockTolerance:15});
- return authorize(payload);
+ const verified=await jwtVerify(token,key,{issuer:ISSUER,audience:AUDIENCE,algorithms:["RS256"],requiredClaims:["iat","exp","nbf","jti","sub"],maxTokenAge:"5m",clockTolerance:15}).catch((e:unknown)=>{
+   // Only fixed error codes, never token, claim values or raw error messages.
+   const code=(e as {code?:unknown})?.code;
+   console.warn("OIDC signature or standard claims rejected:",typeof code==="string"&&/^ERR_J(WT|WS|WK|OSE)_[A-Z0-9_]+$/.test(code)?code:"verification_error");
+   throw Error("Verification failed");
+ });
+ return authorize(verified.payload);
 }
 function obj(x:unknown):Record<string,unknown>{if(!x||typeof x!=="object"||Array.isArray(x))throw Error("Invalid object");return x as Record<string,unknown>}
 function keys(o:Record<string,unknown>,expected:string[]){if(Object.keys(o).length!==expected.length||!expected.every(k=>Object.hasOwn(o,k)))throw Error("Unexpected fields")}
