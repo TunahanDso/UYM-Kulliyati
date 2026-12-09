@@ -1,0 +1,227 @@
+\chapter{SysML v1 ve v2: Yapı, Davranış ve Gereksinim Modelleme}
+\label{ch:sysml}
+\begin{chaptergoalbox}
+SysML dilini bir mühendislik yöntemi veya simülasyon çözücüsü ile karıştırmamak; SysML v1.7'nin temel diyagramlarını okumak; SysML v2.0 tanım ve kullanım ilişkilerini, portları, davranışları ve gereksinimleri ifade etmek; model izlerini kanıtlarla ilişkilendirmek; v1--v2 geçişinde anlam kaybını değerlendirmek.
+\end{chaptergoalbox}
+
+\section{Dil, yöntem ve araç}
+Model tabanlı sistem mühendisliği, sistem bilgisinin yaşam döngüsü boyunca tutarlı modeller üzerinden yönetilmesidir. SysML bu amaca hizmet eden bir modelleme dilidir; belirli bir geliştirme sırası, ürün mimarisi veya emniyet sertifikası değildir. Bir modelleme aracının SysML desteği sunması, projenin tüm modellerinin doğru veya yeterli olduğu anlamına gelmez. Mühendislik yöntemi, hangi modelin neden, kim tarafından, ne zaman ve hangi kabul ölçütüyle üretileceğini belirler.
+
+OMG'nin SysML v1.7 ve v2.0 resmî belirtimleri ayrı sürümlerdir \cite{sysml17,sysml20}. v2.0, KerML temelli dil semantiğine ve birbirini tamamlayan metinsel ve grafiksel gösterimlere sahiptir. Model erişimi ve birlikte çalışabilirlik için Systems Modeling API and Services belirtimi de geliştirilmiştir \cite{sysmlAnnouncement}. Bu bölüm v1.7 ve v2.0'ı temel alır; araçların destek düzeyi ve sürüm uyumu ayrıca incelenir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{29mm}XX}
+\toprule
+Boyut & SysML v1 & SysML v2\\
+\midrule
+Dil temeli & UML profili ve uzantıları & KerML temelli dil\\
+Yapı & Block, part property & Part definition, part usage\\
+Arayüz & Port, connector, item flow & Port, connection, interface, flow\\
+Gereksinim & Requirement ve iz ilişkileri & Requirement definition/usage, constraint\\
+Gösterim & Standart grafiksel notasyon & Grafiksel ve metinsel notasyon\\
+Araç entegrasyonu & Araç ve değişim formatı odaklı & Standart model API yaklaşımı\\
+\bottomrule
+\end{tabularx}
+\caption{Başlıca kavramsal farklar; satırlar bire bir dönüşüm garantisi değildir.}
+\end{table}
+
+\section{SysML v1 diyagram ailesi}
+SysML v1 diyagramları birbiriyle ilişkili sistem modelinin farklı görünümlerini sunar. Bir diyagramın kopyalanması yeni bir model öğesi yaratmak zorunda değildir. Aynı blok kimliğine başvuran görünüm, başka görünümle tutarlı kalmalıdır.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{29mm}p{29mm}X}
+\toprule
+Diyagram & Odak & Servo örneği\\
+\midrule
+Package & Örgütleme & Gereksinimler, yapı, davranış paketleri\\
+Block Definition & Türler ve ilişkiler & ServoAxis, Encoder, Controller\\
+Internal Block & İç parçalar ve bağlantılar & Enkoder ile denetleyici portları\\
+Parametric & Kısıtlar ve bağlama & Tork, atalet ve sürtünme bağıntısı\\
+Requirement & Yükümlülük ve iz & R-01, satisfy, verify\\
+Use Case & Aktör ve amaç & Hareket görevi, bakım\\
+Activity & İşlev akışı & Ölç, kestir, denetle, uygula\\
+Sequence & Etkileşim sırası & Ölçüm ve tork komutu mesajları\\
+State Machine & Mod ve geçiş & Kapalı, hazır, hareket, arıza\\
+\bottomrule
+\end{tabularx}
+\caption{SysML v1'in dokuz diyagram türüne öğretici bakış.}
+\end{table}
+
+\subsection{Blok tanımı ve iç blok görünümü}
+Blok tanım diyagramı sistem öğelerinin türleri, özellikleri ve ilişkilerini gösterir. İç blok diyagramı belirli bir bağlamdaki parça özelliklerine, portlara ve bağlantılara odaklanır. Blok türü ile parça özelliği aynı değildir. İki aynı tip enkoder içeren bir sistemde iki ayrı parça özelliği bulunabilir; birinin arıza veya kalibrasyon durumu diğerine ait değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=6mm,b/.style={draw=UYMBlue,fill=UYMLightBlue,align=center,text width=30mm,minimum height=13mm,font=\small}]
+\node[b,text width=48mm] (a) {block\\ServoAxis};
+\node[b,below left=15mm and 24mm of a] (e) {block\\Encoder};
+\node[b,below=15mm of a] (c) {block\\Controller};
+\node[b,below right=15mm and 24mm of a] (d) {block\\Drive};
+\draw (a.south)--++(0,-5mm)-|(e.north);
+\draw (a.south)--(c.north);
+\draw (a.south)--++(0,-5mm)-|(d.north);
+\end{tikzpicture}
+\caption{Basitleştirilmiş blok tanımı görünümü. İlişki uçları ve çokluklar gerçek v1 araç modelinde ayrıca tanımlanmalıdır.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=9mm,b/.style={draw=UYMBlue,fill=UYMLightBlue,align=center,text width=30mm,minimum height=14mm,font=\small}]
+\node[b] (e) {encoder : Encoder};
+\node[b,right=of e] (c) {ctrl : Controller};
+\node[b,right=of c] (d) {drive : Drive};
+\draw[->] (e)--node[above,font=\scriptsize]{hız}(c);
+\draw[->] (c)--node[above,font=\scriptsize]{talep}(d);
+\node[draw,dashed,fit=(e)(c)(d),inner sep=5mm,label=above:{\small ServoAxis iç görünümü}] {};
+\end{tikzpicture}
+\caption{Öğretici iç blok görünümü. Oklar akış anlamını vurgular; tam normatif grafik notasyon örneği değildir.}
+\end{figure}
+
+\subsection{Gereksinim ilişkileri}
+v1'de satisfy ilişkisi bir tasarım öğesinin bir gereksinimi karşılaması yönündeki model iddiasını, verify ilişkisi bir test durumunun gereksinimi doğrulama amacını ifade eder. DeriveReqt türetim ilişkisi, refine gereksinimin daha ayrıntılı bir model öğesiyle açıklanması ve trace genel izlenebilirlik için kullanılabilir. Bir satisfy ilişkisinin çizilmesi testin geçtiğini göstermez. Bir verify ilişkisi de testin yürütüldüğünü veya geçerli sonuç verdiğini kanıtlamaz.
+
+\section{SysML v2: KerML ve tanım-kullanım ayrımı}
+KerML, SysML v2'nin dayandığı çekirdek modelleme dili ve semantik altyapıdır. Bir definition yeniden kullanılabilir bir kavramsal tür veya özellik tanımlarken usage belirli bir bağlamda o tanımın kullanılmasını ifade eder. Bir kullanım, mutlaka fiziksel seri numaralı tek bir örnek anlamına gelmez; çokluk ve bağlamı ayrıca belirlenir.
+
+Aşağıdaki kısa metinler v2 sözdizimini tanıtır. Kitapla verilen tam örnek ayrı bir kaynak dosyasıdır. Metin resmî örnek ve dil tanımlarıyla karşılaştırılmıştır \cite{sysmlRelease}; bu yazım turunda normatif bir SysML motoruyla ayrıştırılmamıştır.
+
+\begin{verbatim}
+part def Encoder;
+part def ServoAxis {
+    part encoder : Encoder;
+}
+part laboratoryAxis : ServoAxis;
+\end{verbatim}
+
+Burada Encoder ve ServoAxis tanımlardır. encoder, ServoAxis içindeki parça kullanımıdır; laboratoryAxis ise başka bir bağlamda ServoAxis tanımına dayanan kullanımdır. Bir tanımdaki değişikliğin tüm kullanımlara etkisi incelenmelidir. Bölüm 4'teki konfigürasyon yönetimi bu model ilişkilerine uygulanabilir.
+
+\subsection{Özellik, çokluk, uzmanlaşma ve yeniden tanımlama}
+Bir tanımın özellikleri sayısal nitelikler, yapısal parçalar veya diğer model öğeleri olabilir. Uzmanlaşma daha genel tanımın özelliklerini özelleştirir. Yeniden tanımlama, bir bağlamdaki miras alınan özelliği daha özel biçimde ifade eder; yalnızca aynı isimli bağımsız bir alan yaratmak değildir. Çokluk bir özelliğin alabileceği değer veya örnek sayısını sınırlar. Örneğin iki yedek ölçüm kanalı bir modelde en az iki örnek gerektirebilir. Yedekliliğin varlığı bağımsızlık ve arıza toleransının kanıtı değildir.
+
+\subsection{Portlar, eşlenik port ve bağlantı}
+Bir port sınır etkileşimini tanımlar. Örnekte hız örneği bir item definition, çıkış portunun sample özelliği ise dışarı doğru bilgi akışına ilişkin tanımdır.
+
+\begin{verbatim}
+item def SpeedSample;
+port def SpeedOut {
+    out sample : SpeedSample;
+}
+part def Encoder {
+    port speed : SpeedOut;
+}
+part def Controller {
+    port speed : ~SpeedOut;
+}
+\end{verbatim}
+
+Eşlenik port gösterimi, yönlerin tersine çevrildiği uyumlu port görünümünü ifade eder. Bir bağlantı, model öğeleri arasındaki ilişkiyi belirtir; fiziksel kablo, ağ protokolü, serileştirme veya zaman garantisi kendiliğinden belirlenmiş olmaz. Gerekli akış ve arayüz özellikleri ayrıca modellenir. Çift yönlü enerji etkileşimi için Bölüm 6'daki fiziksel port yaklaşımı düşünülmelidir.
+
+\section{Davranış modeli: işlev, eylem ve durum}
+İşlevsel ayrıştırma, davranışın gerektirdiği dönüşümleri belirler. Eylem modeli, bu dönüşümlerin yürütülme ve bağımlılık ilişkilerini ifade eder. Bir kontrol örneğinde ölçümden kestirime ve denetime geçilir; ikiz telemetrisi bağımsız bir dal oluşturabilir. Eylem ardışıklığı ile fiziksel sistemin sürekli zamanı aynı kavram değildir.
+
+\begin{verbatim}
+action def ControlStep {
+    action measure;
+    action estimate;
+    action calculate;
+    action apply;
+    first measure then estimate
+        then calculate then apply;
+}
+\end{verbatim}
+
+Bu eylem tanımı yalnızca sıralama modelidir. Giriş-çıkış tipleri, 5 ms süre sınırı, örnekleme ve hata davranışı başka özelliklerle tanımlanır. Tek kaynak üzerinde yürütme, paralellik, kesmeler ve gerçek zaman öncelikleri belirtilmeden bir grafik çizelgelenebilirlik ispatı değildir.
+
+Durum modeli belirli bir varlığın zaman içinde sahip olabileceği modları ve geçişleri gösterir. Bir geçiş kaynak durum, olay, koşul, hedef durum ve gerekli eylemlerle ifade edilir. Durum değişimi sırasında fiziksel değişkenler sıçrayabilir veya sürekliliğini koruyabilir; hibrit dinamiklerde bu ayrım önemlidir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=12mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,minimum width=25mm,minimum height=11mm,font=\small}]
+\node[b] (off) {Kapalı};
+\node[b,right=of off] (ready) {Hazır};
+\node[b,right=of ready] (run) {Hareket};
+\node[b,below=of ready] (fault) {Arıza};
+\draw[->] (off)--node[above,font=\scriptsize]{başlatma}(ready);
+\draw[->] (ready) to[bend left=15] node[above,font=\scriptsize]{izinli komut}(run);
+\draw[->] (run) to[bend left=15] node[below,font=\scriptsize]{tamamlandı}(ready);
+\draw[->] (ready)--(fault);
+\draw[->] (run)--(fault);
+\draw[->,dashed] (fault)-|node[pos=.25,below,font=\scriptsize]{yetkili sıfırlama}(off);
+\end{tikzpicture}
+\caption{Servo modlarının sadeleştirilmiş görünümü; arızadan doğrudan harekete geçiş tanımlı değildir.}
+\end{figure}
+
+\section{Gereksinimin biçimsel ifadesi}
+SysML v2 gereksinim tanımı, geçerli bir çözümün sağlaması gereken kısıtları ifade edebilir. Gereksinim öznesi hangi öğenin değerlendirildiğini belirler. İnsan tarafından okunabilir belge, matematiksel kısıt ve kabul prosedürü birbiriyle uyumlu olmalıdır.
+
+Bölüm 1'de tanımlanan R-01, sıfır başlangıç hızından 0.1 Nm sabit net tork altında 0.5 s içinde 2 rad/s hızına erişme şartını içeriyordu. Pozitif parametreler ve sabit pozitif net torkla tekdüze hız cevabı için son noktanın değerlendirilmesi yeterli bir analitik koşuldur:
+\[
+g(J,b)=\frac{0.1}{b}(1-e^{-0.5b/J})-2.
+\]
+$g\geq0$ ideal modelde kabul, $g<0$ başarısızlık anlamına gelir. Tekdüzelik veya başlangıç koşulları değişirse aynı koşulun yeterliliği yeniden incelenmelidir. Ölçüm belirsizliği bu analitik koşulda kapsanmamıştır.
+
+\begin{workedexamplebox}{Gereksinim başarısızken satisfy iddiası kurmamak}
+Nominal $J=0.02$ kg\,m$^2$ ve $b=0.04$ Nm\,s/rad için $\omega(0.5)=1.5803014$ rad/s olur. Dolayısıyla $g=-0.4196986$ rad/s'dir. Örnek SysML dosyasında bu değer tahmin niteliği olarak kaydedilmiştir. R-01 için satisfy iddiası kasıtlı olarak eklenmemiştir. Doğrulama vakasının amaç ilişkisi bulunur, fakat kabul sonucu başarısızdır. Gerçek deney kanıtı mevcut değildir.
+\end{workedexamplebox}
+
+\section{Parametrik ilişki ve hesaplama sorumluluğu}
+v1 parametrik diyagramlarında constraint block ve binding connector kullanılarak model özellikleriyle denklemler ilişkilendirilebilir. v2'de constraint ve calculation tanımları, kullanım ve bağlama ilişkileriyle matematiksel anlam kurulabilir. Aynı modelleme dili matematiksel bir bağıntıyı ifade edebilir; bu, kullanılan aracın her bağıntıyı otomatik olarak çözebileceği anlamına gelmez.
+
+Örneğin motor güç dengesi $P=vi$ ve mekanik güç $P_m=\tau\omega$ birim ve değer bağlarıyla modelde ifade edilebilir. Fiziksel dinamiklerin sayısal integrasyonu, çözücü ayarları ve veri karşılaştırması ayrı sorumluluklardır. Model değeri olarak sabit bir sonuç yazılması hesaplamanın gerçekleştirildiğini kanıtlamaz. Sonucun dış simülasyonla güncellenmesi durumunda model sürümü, girdi parametreleri, çözücü ve çıktı kaydı dijital izde tutulur.
+
+\section{Görünüm ve bakış açısı}
+Farklı paydaşların aynı modelden beklediği bilgi farklıdır. Emniyet sorumlusu izin bağımlılıklarını, kontrol mühendisi dinamik ve zaman kısıtlarını, mekanik tasarımcı ise yük ve fiziksel arayüzleri inceleyebilir. Görünümlerin bağımsız kopyalar halinde sürdürülmesi farklı doğruluk kaynakları oluşturabilir. Görünüm üretiminde kalıcı model kimlikleri ve filtre koşulları korunmalıdır.
+
+\section{Doğrulama vakası ve kanıt zinciri}
+SysML v2 doğrulama vakaları bir doğrulama amacı ve ilgili davranışı ifade edebilir. Resmî yayın deposundaki doğrulama örnekleri, özne, objective, verify ve eylem tanımları içeren yapılar sunar \cite{sysmlVerification}. Kitabın ek ServoArchitecture modeli aynı temel kavramları kullanarak R-01 için bir analiz vakası tanımlar. Analizin çalıştırılması dış Python laboratuvarında gerçekleştirilir; SysML metni ile sonuç arasında açık bir eşleme dosyası tutulur.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=31mm,minimum height=12mm,font=\small}]
+\node[b] (r) {R-01\\Gereksinim};
+\node[b,right=of r] (v) {V-01\\Doğrulama};
+\node[b,right=of v] (e) {E-01\\Analiz sonucu};
+\node[b,below=of v] (m) {M-01\\Model ve parametre};
+\draw[->] (r)--(v);
+\draw[->] (v)--(e);
+\draw[->] (m)--(v);
+\end{tikzpicture}
+\caption{Gereksinim, doğrulama tanımı ve elde edilen kanıt ayrı öğelerdir. Oklar öğretici iz akışını gösterir.}
+\end{figure}
+
+Bir doğrulama vakasının geçerli kabul için hedef gereksinim, başlangıç koşulları, model veya fiziksel varlık, prosedür, ölçüm, karar kuralı ve sonuç kanıtı tanımlanmalıdır. Gereksinimin revizyonu değişirse eski kanıtın yeniden kullanılabilirliği Bölüm 4'e göre incelenir.
+
+\section{Model erişim API'si ve otomasyon}
+Systems Modeling API and Services yaklaşımı, model öğelerine ve ilişkilerine araçlar üzerinden standartlaştırılmış erişim için temel sağlar \cite{sysmlAnnouncement}. Uygulama ayrıntıları, desteklenen sürüm ve yetkilendirme araca bağlı olarak incelenmelidir. Bir mühendislik hizmeti bir model revizyonundan gereksinim kimliklerini okuyabilir, simülasyon çalıştırabilir ve sonuçları uygun model öğeleriyle ilişkilendirebilir. Model üzerinde yazma yetkisi ile fiziksel sistem üzerinde hareket yetkisi kesinlikle aynı değildir.
+
+Öğretici otomasyon sırası: model revizyonunu sabitle, ilgili girdileri çıkar, birim ve anlamlarını doğrula, analizi yürüt, sonucu ve çalışma bağlamını kaydet, incelemeye sun. Bir aracın API ile erişilebilir olması sonuçların semantik doğruluğunu veya güvenliğini garanti etmez.
+
+\section{v1--v2 geçiş stratejisi}
+Bir v1 modeli v2'ye taşırken önce kullanım amaçları ve kritik izler belirlenir. Bloklar, parça özellikleri, portlar, kısıtlar, gereksinimler ve davranışlar hedef kavramlara eşlenir. Araç özelindeki stereotipler, betikler, diyagram yerleşimi ve dış entegrasyonlar kaybolabilir. Kaynak kimliği, hedef kimliği, dönüşüm kuralı ve açıklama gerektiren öğeler kayıt altına alınmalıdır.
+
+Bir geçişin kabulü yalnızca eleman sayısı eşitliğine bağlanamaz. Örneğin bir portun yönü tersine dönerse kaynak ve hedef modelde eleman sayısı aynı olabilir ama işlevsel anlam değişir. Bu nedenle korunması gereken gözlemler, ilişki türleri, çokluk, birimler ve doğrulama örnekleri seçilir. Otomatik dönüşümün kapsamı ve elle inceleme gerektiren alanlar açıklanır.
+
+\section{Uygulama: açık servo mimarisi paketi}
+Ek dosyalar ServoArchitecture.sysml, model iz eşlemesi ve Python analiz betiğidir. Metinsel model, enkoder, yerel denetleyici, izin mekanizması ve sürücünün port bağlantılarını; R-01'in öznesini ve doğrulama amacını gösterir. Bu, önceki bölümlerin tüm fiziksel ve işlevsel mimarisinin eksiksiz SysML temsili değildir; özellikle ikiz, enerji portları, termal davranış ve emniyet mimarisi sonraki genişletmelere bırakılmıştır.
+
+Öğretici modelde Real alanlarının birimleri isim ve dokümantasyon ile açıkça belirtilir; bu yaklaşım dilin standart büyüklük ve birim kütüphanesi ile kurulabilecek daha güçlü tipli modelin yerine geçmez. Üretim ortamında miktar değerleri ve referans çerçeveleri semantik olarak denetlenmelidir.
+
+Python laboratuvarı R-01 için analitik sonuç üretir, kaynak dosyasında kayıtlı tahmini sayıyla karşılaştırır, başarısız kabul sonucunu açıkça kaydeder ve model dosyasının SHA-256 özetini raporlar. Betik SysML ayrıştırıcısı değildir: tüm dil gramerini veya model semantiğini doğrulayamaz. Tam denetim için sürümü sabitlenmiş SysML v2 uyumlu modelleme aracı ve gerekli kütüphaneler kullanılmalıdır.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Aynı Encoder tanımına dayanan iki parça kullanımı oluşturun. Ayrı kalibrasyon kimliklerinin neden gerekli olduğunu açıklayın.
+\item R-01'in verify ilişkisinin mevcut olmasının kabul kanıtından farkını açıklayın.
+\item $J=0.012$ kg\,m$^2$ için R-01'in ideal model sonucunu hesaplayın.
+\item v1 blok ve parça özelliğini v2 tanım ve kullanım kavramlarına eşleyin. Hangi ilişki bilgilerinin ek inceleme gerektirdiğini belirtin.
+\item Telemetri portuna veri yaşı ve kalite özellikleri eklemek için bir semantik sözleşme önerin.
+\item Bir model dönüşümünde port yönü ve gereksinim izlerini sınayacak kabul testleri tasarlayın.
+\end{enumerate}
+\subsection*{Seçili çözümler}
+Üçüncü soruda $\omega=2.5(1-e^{-0.02/0.012})\simeq2.02781$ rad/s elde edilir. İdeal model ve belirtilen koşullar altında R-01 sağlanır; bu fiziksel kabul değildir. Dördüncü soruda çokluk, uzmanlaşma, bağlam, arayüz tipi ve araç özelindeki ek bilgiler incelenmelidir. Altıncı soruda her kaynak kimliği için hedef eşleme, yön uyumu, birim ve gereksinim--test ilişkilerinin varlığı test edilebilir.
+
+\section{Sonuç}
+SysML, mühendislik bilgisini ortak bir sistem modeli halinde ifade eder. v1 modellerinin okunabilmesi ve v2'nin tanım, kullanım, semantik, davranış ve gereksinim yapılarının anlaşılması farklı kuşak mühendislik altyapılarını birleştirir. Sonraki bölüm parametrik modeller, tahsis ve mimari kararların nicel değerlendirilmesine ayrılacaktır.
+\chapterbibliography

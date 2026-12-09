@@ -1,5 +1,5 @@
 book: UYM-011
-version: '0.6'
+version: '0.7'
 chapters:
   - number: '01'
     title: "Sistem düşüncesi ve model merkezli mühendislik"
@@ -34,7 +34,8 @@ chapters:
   - number: '07'
     title: "SysML v1 ve v2: yapı, davranış ve gereksinimler"
     part: 2
-    status: planned
+    status: draft
+    file: chapters/07-sysml.tex
   - number: '08'
     title: "Parametrik modeller, tahsis ve mimari kararlar"
     part: 2
