@@ -150,8 +150,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   publish:
-    needs: verify
-    if: ${{ inputs.publish && !cancelled() }}
+    needs: [build, verify]
+    if: ${{ inputs.publish && needs.build.result == 'success' && needs.verify.result == 'success' }}
     strategy:
       fail-fast: false
       max-parallel: 2
