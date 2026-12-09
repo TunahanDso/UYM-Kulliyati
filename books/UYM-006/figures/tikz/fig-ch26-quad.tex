@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex]
+\draw[UYMBlue,line width=5pt](-2,0)--(2,0) (0,-2)--(0,2);
+\foreach \x/\y/\i/\s in {2/0/1/+,0/2/2/-, -2/0/3/+,0/-2/4/-}{
+\draw[fill=UYMLightBlue,draw=UYMBlue,thick](\x,\y)circle(.45);
+\node at(\x,\y){$\i^{\s}$};}
+\fill[UYMGray](0,0)circle(.2);
+\draw[->,thick](.25,.25)--(1.35,.25)node[above]{$x_B$};
+\draw[->,thick](.25,.25)--(.25,1.35)node[right]{$y_B$};
+\node[font=\small]at(0,-2.8){İtki $+z_B$ yönünde; üstten görünüş};
+\end{tikzpicture}
