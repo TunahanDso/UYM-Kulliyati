@@ -1,0 +1,8 @@
+id,stage,characteristic,method,status
+PCB-01,bare board,net connectivity,netlist electrical test,OPEN
+PCBA-01,paste,volume and position,SPI,OPEN
+PCBA-02,assembly,visible placement and joints,AOI,OPEN
+PCBA-03,assembly,hidden joints,appropriate X-ray sampling,OPEN
+PCBA-04,electrical,rail voltage and transient response,controlled fixture and load,OPEN
+PCBA-05,function,firmware identity and sensor interfaces,functional fixture,OPEN
+SYS-01,integration,temperature EMC and mechanical clearance,representative system tests,OPEN
