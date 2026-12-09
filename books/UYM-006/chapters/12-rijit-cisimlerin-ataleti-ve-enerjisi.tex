@@ -195,6 +195,29 @@ Tanılama bakımından kütle, üç birinci moment ve altı bağımsız orijin a
 \section{Enerji bilançosu ve doğrulama yaklaşımı}
 Sabit kütleli rijit cisimlerde \(d(K+U)/dt=P_{\rm nonconservative}\), ideal kısıtların sanal güç yapmadığı ve potansiyelin ilgili konservatif kuvvetleri kapsadığı koşullarda geçerlidir. Sürtünme varsa negatif güç, aktüatör varsa işaretine göre giriş/çıkış gücü vardır. Enerji korunumu bir integratörün her zaman tam doğru olduğu anlamına gelmez; yanlış bir model de kendi enerjisini koruyabilir. Bu bölümde zaman entegrasyonu yerine anlık enerji ve momentum eşdeğerliği, matris fiziksel yapısı ve potansiyel gradyanı doğrulanacaktır.
 
+\subsection{Sayısal doğrulama sonuçları}
+1500 tohumlu deney setinde her biri sekiz pozitif noktasal kütleden oluşan cisimler kullanılmıştır. Analitik enerji ve momentum doğrudan malzeme noktalarının hızlarıyla; atalet dönüşümü ise yeniden oluşturulan kütle dağılımıyla bağımsız karşılaştırılmıştır. 14 metrik eşiklerden geçmiştir.
+\begin{center}
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Test & Maksimum artık\\\midrule
+Steiner tensör elemanı (kg m$^2$)&\(6.67\times10^{-16}\)\\
+Bileşik merkezî atalet (kg m$^2$)&\(4.45\times10^{-16}\)\\
+Noktasal/uzaysal kinetik enerji (J)&\(2.67\times10^{-15}\)\\
+Çerçeve değişiminde enerji (J)&\(8.00\times10^{-15}\)\\
+Uzaysal kongrüans (karma SI blokları)&\(1.96\times10^{-14}\)\\
+2R kinetik enerji (J)&\(8.33\times10^{-17}\)\\
+2R potansiyel (J)&\(2.67\times10^{-15}\)\\
+Yerçekimi gradyanı (Nm)&\(1.75\times10^{-10}\)\\
+Enerji türevi/güç (W)&\(1.20\times10^{-10}\)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Fiziksel tutarlılık denetiminde negatif kütle ve üçgen eşitsizliğini bozan pozitif tanımlı tensör reddedilmiş; ideal çizgisel kütle dağılımına uygun sınır tensörü kabul edilmiştir. 361 noktalı taramada minimum kütle matrisi özdeğeri yaklaşık \(0.0070031\) kg m$^2$ olmuştur. Analitik olarak \(\det M=0.004608-0.002304\cos^2 q_2\ge0.002304\), \(M_{22}=0.024>0\); böylece tüm açı aralığında pozitif tanımlılık örnekleme dışında da ispatlanır. 0.25 kg noktasal TCP yükünün ev pozundaki ek denge torku \((1.71675,0.73575)\) Nm'dir. Parametreler sonraki bölümlerde kullanılmak üzere \texttt{case-study/dynamic-model.json} dosyasında saklanır. Bu değerler fiziksel ölçüm değildir.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch12-mass-spectrum}
+\caption{Ortak 2R kütle matrisinin eklem açısına bağlı özdeğerleri. Geometrik tekilliklerde de her iki özdeğer pozitiftir.}
+\end{figure}
+
 \section{Düşünme soruları ve uygulama}
 \begin{enumerate}
 \item Noktasal üç kütle için merkezi ve atalet tensörünü elle hesaplayın. Asal ataletlerin üçgen eşitsizliğini sınayın.
