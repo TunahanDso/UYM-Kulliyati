@@ -302,3 +302,17 @@ PASS: coenergy partial derivatives, stepper equilibrium, linear energy and conve
 | Maksimum sargı sıcaklığı adım inceltme farkı (K) | 8,714806654097629e-11 |
 
 PASS: thermal fixed point, map bounds, energy, convergence, instability guard. Termal geri besleme g>=1 olan sentetik 10 Nm noktası reddedildi. Haritada gerilim/akım/sıcaklık erişilebilirlik maskesi yok. 1800 s sonunda periyodik termal kararlı durum kabulü yapılmadı; rotor ve sıcak nokta ayrı modellenmedi. IEC 60034-2-1:2024 ve 60034-2-3:2024 kapsamı resmi katalogdan doğrulandı; tam standart uygunluk incelemesi değil. Tam PDF derlemesi, görsel kabul, donanım ölçümleri ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 19 — Clarke/Park ve dq model tutarlılığı
+
+2026-12-09. ch19-transforms.py yerel Python 3 ortamında çalıştırıldı, aynı kaynak çalışma dalına eklendi. Tohum 19; 10000 rastgele gerilim/akım çifti, sıfır sıra dahil ve rastgele açı. 720 sıra bileşeni örneği, 1001 bağımsız merkez fark akı türevi karşılaştırması (h=1e-7 s), 181 elektriksel açı ofseti. İki CSV toplam 901 veri satırı.
+
+| Ölçüt | Maksimum mutlak fark |
+|---|---:|
+| Ters dönüşüm (A/V) | 4,263256414560601e-14 |
+| Genlik değişmez güç (W) | 1,9895196601282805e-12 |
+| Ortonormal güç (W) | 1,3642420526593924e-12 |
+| Sıra bileşeni (A) | 2,6789522848988178e-15 |
+| dq gerilim (V) | 1,0892584612065548e-9 |
+
++30 elektriksel derece kestirilen-gerçek açı hatası, kestirilen id=0, iq=5 A: gerçek id=-2,5 A, iq=4,330127018922194 A, IPMSM momenti 1,2210958193360588 Nm (ofsetsiz 1,35 Nm). PASS: inverse, power, sequences, rotating derivative and angle error. Test çift duyarlıklı matematiksel dönüşüm ve bağımsız sayısal türev içindir; dinamik bitki entegrasyonu, FOC, sabit nokta, MCU zamanlama, gerçek donanım ve tam PDF derlemesi doğrulanmadı.
