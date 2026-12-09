@@ -380,3 +380,17 @@ Gerilim ve akım toleransı 1e-9; inceltme farkı eşiği 0,003 Nm. Dirençsiz M
 | 200 | 1 | 8,581475430878049 |
 
 İdeal ters endüktans matrisi: Ld=1,2 mH, Lq=2 mH, 361 açı. Modulo pi maksimum hata 8,881784197001252e-16 rad; N/S yönü belirlenmez. Beş CSV toplam 1001 satır. PASS: observer confidence gate, moving-angle tracking and modulo-pi saliency. Sonuçlar sentetik giriş/çıkış işaretleri, doğru parametreler ve sabit hız içindir; gerçek kapalı çevrim motor, negatif hız ve ivmelenme, bağımsız kilit tespiti, SMO/EKF zaman alanı testi, aktif HFI ve donanım ölçümü yoktur. 0,5 V kapısı örnek tasarım seçimidir, evrensel veya güvenlik eşiği değil. Tam PDF derlemesi, görsel ve bağımsız akademik kabul bekliyor.
+
+## Bölüm 24 — rejeneratif frenleme ve DC bara enerji paylaşımı
+
+2026-12-09. ch24-braking.py yerel Python 3 ortamında çalıştırıldı; aynı kaynak çalışma dalına eklendi. J=0,1 kg m², başlangıç hız 100 rad/s, 50 rad/s² sabit yavaşlama, 2 s, 500 J kinetik enerji. C=20 mF, V0=48 V, sabit dönüşüm verimi 0,9; 4 ohm ortalama fren direnci modeli, 52 V etkinleşme eşiği, enerji geri besleme kazancı 100 1/s. İdeal alıcı gücü ve mekanik paylaşım; gerçek batarya/akım/fren dinamiği yok. Beş koşul × 200/100 mikro saniye adım, 150000 RK4 adımı; 5 CSV toplam 1005 veri satırı.
+
+| Koşul | Tepe bara (V) | Alıcı terminali (J) | Direnç (J) | Mekanik fren (J) | Dönüşüm kaybı (J) | Bara enerji artışı (J) |
+|---|---:|---:|---:|---:|---:|---:|
+| 300 W + kıyıcı | 53,2774295066 | 404,0112501878 | 45,9887498122 | 0 | 50 | 0 |
+| Kıyıcı, kabul yok | 56,0363552566 | 0 | 445,9774998125 | 0 | 50 | 4,0225001875 |
+| 150 W + mekanik paylaşım | 48 | 250,0000001249 | 0 | 222,2222220833 | 27,7777777917 | 0 |
+| Yalnız mekanik | 48 | 0 | 0 | 500 | 0 | 0 |
+| Alıcısız karşı örnek | 217,4948275247 | 0 | 0 | 0 | 50 | 450 |
+
+Maksimum mutlak enerji artığı 6,571099220309407e-11 J (eşik 1e-8 J). Maksimum ortak CSV gerilim inceltme farkı 4,706149481137345e-5 V (eşik 0,005 V). Alıcısız tepe analitik enerji hesabıyla uyuştu. İki kıyıcılı koşul örnek 60 V sınırının altında, mekanik paylaşım bara 48 V. PASS: energy closure, analytic unsunk peak, allocation, voltage refinement. Alıcısız sonuç korumasız matematiksel karşı örnek; gerçek donanım bu gerilime ulaşmadan arızalanabilir. Batarya terminal enerjisi kimyasal depolama enerjisi değildir. Sabit yavaşlama ideal kinematik profil, gerçek makine ve fren kapasitesi, akım dinamiği, anahtarlama, DC/DC kayıpları, BMS, direnç sıcaklığı ve donanım koruması kapsam dışı. Tam PDF derlemesi, görsel kabul ve bağımsız akademik inceleme bekliyor.
