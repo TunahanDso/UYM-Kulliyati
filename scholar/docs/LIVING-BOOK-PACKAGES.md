@@ -5,7 +5,8 @@ The PDF is not the canonical source. Git stores LaTeX and authored assets; archi
 ## Package identity and storage
 A v1 package is tied to the exact verified PDF SHA-256, source commit, book ID and active release version. Objects are written only in the existing private staging bucket using:
 - books/<book>/living/<pdf-sha256>/v1/blobs/<asset-sha256>
-- books/<book>/living/<pdf-sha256>/v1/manifest.json (published last)
+- books/<book>/living/<pdf-sha256>/v1/manifests/<manifest-sha256>.json (immutable)
+- books/<book>/living/<pdf-sha256>/v1/current.json (small compare-and-swap pointer, updated last)
 - editorial-source.tar (separate editorial archive; not uploaded by the learner staging tool; configure a separate private backup destination before archiving)
 
 Each manifest contains reviewed element IDs, page/rectangle, exact source path and line range with digest, title/context, native formula LaTeX or a reviewed image asset, and an inventory of selected code, data, CAD, figure, audio and content assets. Unknown files are never automatically distributed or executed. SVG is an attachment; images displayed natively are raster assets only in v1. Audio and execution engines are not yet connected. The API uses the same verified-student, active-release and membership checks as PDF access; the package and asset hashes are also checked in the Tauri bridge. No public bucket URLs.
@@ -16,7 +17,7 @@ Each manifest contains reviewed element IDs, page/rectangle, exact source path a
 3. Build in a credential-free environment:
    python scholar/publishing/build_living_package.py --repo <checkout> --book UYM-001 --version <active-version> --pdf book.pdf --receipt verification.json --mapping living-map.json --out living-output
    The builder verifies receipt and PDF bytes, source commit and source/asset hashes; produces manifest, deduplicated blobs and an editorial-only archive.
-4. In a separately trusted staging job, validate the receipt/map provenance before executing stage_living_package.py --folder living-output. It writes immutable objects and verifies readback; manifest last; PDF activation untouched. Never invoke TeX, simulation code or Pandoc in a privileged job.
+4. In a separately trusted staging job, validate the receipt/map provenance before executing stage_living_package.py --folder living-output. It writes immutable objects and verifies readback; pointer last; PDF activation untouched. For metadata improvements to the same PDF, supply --expected-revision <previous-manifest-sha256>; previous revisions remain immutable. A concurrent writer cannot silently replace the current pointer. Never invoke TeX, simulation code or Pandoc in a privileged job.
 5. Deploy tested Worker and signed desktop release. Older books or unavailable packages fall back to PDF interaction, with improved crop/context detection. No fake source material shown.
 
 ## Map schema

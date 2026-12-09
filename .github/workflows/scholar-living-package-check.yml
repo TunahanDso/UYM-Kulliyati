@@ -1,0 +1,28 @@
+name: Living Book package validation
+on:
+  push:
+    branches: ['release/scholar']
+    paths: ['scholar/publishing/**','scholar/api/**','scholar/desktop/src/**','scholar/desktop/src-tauri/**','.github/workflows/scholar-living-package-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package source and release identity tests
+        run: python -m unittest discover -s scholar/publishing -p test_living_package.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Package authorization and schema tests
+        run: node --test scholar/api/tests/living-package.test.mjs
+      - name: Desktop TypeScript verification
+        working-directory: scholar/desktop
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npx tsc --noEmit

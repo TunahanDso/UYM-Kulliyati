@@ -57,8 +57,11 @@ export function animatePageTurn(frame:HTMLElement,old:HTMLCanvasElement,directio
 /** Legacy compatibility: text supplies identity and context, rendered pixels supply geometry.
  * No caption-only figure is advertised as a figure. All crop coordinates are normalized. */
 export async function scanNativeMaterials(page:PDFPageProxy,canvas?:HTMLCanvasElement):Promise<BoxRegion[]>{
- const viewport=page.getViewport({scale:1}),content=await page.getTextContent(),W=viewport.width,H=viewport.height;
+ const viewport=page.getViewport({scale:1}),W=viewport.width,H=viewport.height;
  if(viewport.rotation%360!==0)return [];
+ let pixels:ImageData|undefined;
+ if(canvas?.width&&canvas.height){try{const a=document.createElement("canvas");a.width=Math.min(640,canvas.width);a.height=Math.round(canvas.height*a.width/canvas.width);if(a.height<=1800){const c=a.getContext("2d",{willReadFrequently:true});if(c){c.drawImage(canvas,0,0,a.width,a.height);pixels=c.getImageData(0,0,a.width,a.height)}}}catch{}}
+ const content=await page.getTextContent();
  const tokens:{x:number;y:number;w:number;h:number;text:string}[]=[];
  for(const item of content.items){
   if(!("str" in item)||!item.str.trim())continue;
@@ -72,8 +75,7 @@ export async function scanNativeMaterials(page:PDFPageProxy,canvas?:HTMLCanvasEl
  for(const t of tokens){const row=rows[rows.length-1];if(row&&Math.abs(t.y-row[0].y)<Math.max(3,Math.min(t.h,row[0].h)*.45))row.push(t);else rows.push([t])}
  const lines=rows.map(row=>{row.sort((a,b)=>a.x-b.x);const x=Math.min(...row.map(t=>t.x)),y=Math.min(...row.map(t=>t.y)),right=Math.max(...row.map(t=>t.x+t.w)),bottom=Math.max(...row.map(t=>t.y+t.h));return {x,y,right,bottom,text:row.map(t=>t.text).join(" ").trim(),row}});
  const out:BoxRegion[]=[];
- let pixels:ImageData|undefined;
- if(canvas?.width&&canvas.height){try{const a=document.createElement("canvas");a.width=Math.min(640,canvas.width);a.height=Math.round(canvas.height*a.width/canvas.width);if(a.height<=1800){const c=a.getContext("2d",{willReadFrequently:true});if(c){c.drawImage(canvas,0,0,a.width,a.height);pixels=c.getImageData(0,0,a.width,a.height)}}}catch{}}
+
  // Rows containing actual ink, excluding the outer page margin. Used to expand fractions and diagrams.
  const ink=(y:number,x1:number,x2:number)=>{if(!pixels)return 0;const p=pixels,py=Math.max(0,Math.min(p.height-1,Math.round(y/H*p.height)));let n=0;for(let x=Math.max(0,Math.floor(x1/W*p.width));x<Math.min(p.width,Math.ceil(x2/W*p.width));x++){const i=(py*p.width+x)*4;if(Math.min(p.data[i],p.data[i+1],p.data[i+2])<205)n++}return n};
  const push=(kind:BoxRegion["kind"],label:string,description:string|undefined,x:number,y:number,right:number,bottom:number)=>{const l=Math.max(0,x-7),t=Math.max(0,y-7),rr=Math.min(W,right+7),bb=Math.min(H,bottom+7);if(rr>l&&bb>t)out.push({kind,label,description,x:l/W,y:t/H,w:(rr-l)/W,h:(bb-t)/H})};

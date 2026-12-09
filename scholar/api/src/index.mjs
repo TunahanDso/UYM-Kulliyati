@@ -59,6 +59,7 @@ export function validLivingManifest(m,row){
  const seen=new Set();
  for(const e of m.elements){
   if(!e||typeof e.id!=="string"||seen.has(e.id)||!["formula","figure","graph","box"].includes(e.kind)||!Number.isSafeInteger(e.page)||e.page<1||e.page>m.pages||typeof e.title!=="string"||e.title.length<1||e.title.length>200||typeof e.description!=="string"||e.description.length>500||!Array.isArray(e.rect)||e.rect.length!==4||!e.rect.every(Number.isFinite))return false;
+  if(!e.source||typeof e.source.file!=="string"||e.source.file.length>300||!Number.isSafeInteger(e.source.start)||!Number.isSafeInteger(e.source.end)||e.source.start<1||e.source.end<e.source.start||!PACKAGE_SHA.test(e.source.sha256??""))return false;
   const [x,y,w,h]=e.rect;if(x<0||y<0||w<=0||h<=0||x+w>1.00000001||y+h>1.00000001)return false;
   if(e.kind==="formula"){if(typeof e.latex!=="string"||!e.latex.trim()||e.latex.length>16000)return false;}
   else if(!["image/png","image/jpeg","image/webp"].includes(assets.get(e.asset_sha256)?.media_type))return false;
@@ -70,11 +71,18 @@ async function sha256Hex(bytes){return [...new Uint8Array(await crypto.subtle.di
 async function livingPackage(env,row,release,asset){
  if(release!==row.sha256)return json(409,{error:"release_changed"});
  const prefix="books/"+row.book_id+"/living/"+release+"/v1/";
- const object=await env.BOOKS.get(prefix+"manifest.json");
- if(!object)return json(404,{error:"living_package_not_found"});
+ const pointer=await env.BOOKS.get(prefix+"current.json");
+ if(!pointer)return json(404,{error:"living_package_not_found"});
+ if(!pointer.body||pointer.size<1||pointer.size>2048||!PACKAGE_SHA.test(pointer.customMetadata?.sha256??""))throw new HttpError(503,"invalid_living_pointer");
+ const pointerBytes=await pointer.arrayBuffer();
+ if(pointerBytes.byteLength!==pointer.size||await sha256Hex(pointerBytes)!==pointer.customMetadata.sha256)throw new HttpError(503,"invalid_living_pointer");
+ const selected=JSON.parse(new TextDecoder().decode(pointerBytes));
+ if(selected.schema_version!==1||!PACKAGE_SHA.test(selected.manifest_sha256??""))throw new HttpError(503,"invalid_living_pointer");
+ const object=await env.BOOKS.get(prefix+"manifests/"+selected.manifest_sha256+".json");
+ if(!object)throw new HttpError(503,"invalid_living_package");
  if(!object.body||object.size<1||object.size>2097152||!PACKAGE_SHA.test(object.customMetadata?.sha256??""))throw new HttpError(503,"invalid_living_package");
  const bytes=await object.arrayBuffer();
- if(bytes.byteLength!==object.size||await sha256Hex(bytes)!==object.customMetadata.sha256)throw new HttpError(503,"invalid_living_package");
+ if(bytes.byteLength!==object.size||object.customMetadata.sha256!==selected.manifest_sha256||await sha256Hex(bytes)!==selected.manifest_sha256)throw new HttpError(503,"invalid_living_package");
  const m=JSON.parse(new TextDecoder().decode(bytes));
  if(!validLivingManifest(m,row))throw new HttpError(503,"invalid_living_package");
  if(!asset)return new Response(bytes,{status:200,headers:headers({"Content-Type":"application/json; charset=utf-8","Content-Length":String(bytes.byteLength),"X-Scholar-Release":release,"X-Scholar-Sha256":object.customMetadata.sha256})});
@@ -132,7 +140,7 @@ export async function handle(request,env,transport=(input,init)=>globalThis.fetc
     const allowed=await upstream(env,bearer,"/rest/v1/rpc/scholar_has_library_access","POST",transport);
     if (allowed!==true) throw new HttpError(403,"membership_required");
     const id=(match||pack)[1];
-    const rows=await upstream(env,bearer,"/rest/v1/scholar_releases?select=book_id,version,sha256,bytes,object_key,active,source_commit&book_id=eq."+id+"&active=eq.true&limit=2","GET",transport);
+    const rows=await upstream(env,bearer,"/rest/v1/scholar_releases?select=book_id,version,sha256,bytes,object_key,active"+(pack?",source_commit":"")+"&book_id=eq."+id+"&active=eq.true&limit=2","GET",transport);
     if (!Array.isArray(rows)) throw new HttpError(503,"invalid_release");
     if (!rows.length) throw new HttpError(404,"release_not_found");
     if (rows.length!==1) throw new HttpError(503,"invalid_release");
