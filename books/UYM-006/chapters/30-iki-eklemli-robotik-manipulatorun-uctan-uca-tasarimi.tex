@@ -1,0 +1,320 @@
+\chapter{İki Eklemli Robotik Manipülatörün Uçtan Uca Tasarımı}
+\label{chap:integrated-2r}
+\begin{chaptergoalbox}
+Okuyucu bir robot görevini ölçülebilir gereksinimlere dönüştürecek; ortak 2R manipülatörün geometrisini, kütle dağılımını, çalışma uzayını ve IK dalını seçecek; yük ve rotor ataleti içeren ters dinamikle hareket çevrimi boyutlandıracak; redüktör, motor, enkoder, güç ve termal kapasiteyi birbirinden ayrı değerlendirecek; yapısal rijitlik ve çarpışma tamponu hesaplayacak; uygulanabilirlik, tasarım rezervi, kontrol başarımı ve fiziksel kabul arasındaki farkı izlenebilir bir sistem tasarımında gösterecektir.
+\end{chaptergoalbox}
+
+\section{Tasarım vakasının amacı ve sınırı}
+İlk bölümde verilen iki eklemli robot, kitabın farklı matematiksel yöntemlerini ortak bir fiziksel örnekte birleştirmek için seçilmişti. Şimdi bu örneği sadece denklemleri çözülen bir mekanizma olmaktan çıkarıp gereksinim, mekanik düzen, aktüasyon, algılama, kontrol, güvenlik ve doğrulama arasındaki ilişkileri belirlenmiş bir tasarım vakasına dönüştürüyoruz. Amaç belirli bir ticari motoru tavsiye etmek veya imalata hazır bir CAD dosyası üretmek değildir. Bir mühendislik adayının hangi hesaplarla seçileceğini, hangi varsayımlarla eleneceğini ve hangi kanıtların henüz bulunmadığını göstermektir \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Orijinal \texttt{UYM-006-2R-ideal-v1} JSON değişmeden korunur. Yeni vaka, onun üstüne .15 kg TCP noktasal yükü, iki örnek yansıtılmış rotor ataleti ve düzgünleştirilmiş sürtünme terimi ekleyen bir tasarım çalışmasıdır. Tüm motor, redüktör, akım, malzeme ve engel parametreleri eğitim amaçlıdır, üretici verisi veya fiziksel ölçüm değildir. Ters dinamik çevrim hesabı referansın aynen gerçekleştirildiğini varsayar; yeni model için kapalı çevrim bitki entegrasyonu yapılmamıştır. Yapısal kiriş hesabı ayrı bir ön taramadır, gerçek bağlantı kütle/atalet dağılımını doğrulamaz. Gerçek mekanik fren, elektrik güvenliği, termal dayanım ve imalat kabulü kapsam dışındadır.
+\end{assumptionbox}
+
+\section{Görev tanımı ve gereksinim ağacı}
+İstenen görev, düşey düzlemde bir TCP noktasını başlangıç konumundan \((.45,.25)\) m hedefine taşımak, bir saniye beklemek ve başlangıca geri dönmektir. Başlangıç eklem konumu \((-.6,1)\) rad. Her hareket 2.5 s, hedefte ve başlangıçta bekleme birer saniye, toplam çevrim 7 s. Bu örnek bir taşıma görevinin kinematik referansıdır; tutucunun nesneyi kavrama, bırakma ve temas kuvveti modellenmemiştir.
+
+Orijinal gereksinimler korunurken yeni tasarım adayına ayrı kimlikler verilir. Örneğin yük kapasitesi orijinal yüksüz vaka gereksinimini sessizce değiştirmez.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule Kimlik & Tasarım hedefi / karar kuralı\\\midrule
+D30-GEO & .4 ve .3 m, düşey düzlemde iki dönel eklem\\
+D30-TASK & 2.5 s gidiş, 1 s bekleme, 2.5 s dönüş, 1 s bekleme\\
+D30-LOAD & .15 kg noktasal TCP yükü ile tasarım değerlendirmesi\\
+D30-LIM & Eklem hızları en fazla 1 rad/s; örnek tork kutusu 8 ve 2 Nm\\
+D30-TRACK & 2 mm TCP hedefi; yeni yükte kapalı çevrim ayrıca doğrulanacak\\
+D30-CLR & İdeal iki kapsül ve tek disk engel için pozitif nominal açıklık\\
+D30-RES & Örnek yüzde 20 kapasite rezervi hedefi; ayrı tasarım kararı\\
+D30-ACC & Fiziksel güvenlik, termal, mekanik ve ölçüm kabulü açık kalır\\\bottomrule
+\end{tabularx}
+\end{center}
+Yüzde 20 rezerv, bu kitapta örnek bir tasarım kararıdır; standarttan alınmış zorunlu güvenlik katsayısı değildir. Kapasitenin yüzde 80'inden fazlasını kullanmamak olarak tanımlanır. İstenen yük ve süreyi yerine getirmek, bu rezervin de karşılandığı anlamına gelmez. Bir tasarımın matematiksel fizibilitesi ile fiziksel güvenilirliği arasındaki ayrım bu bölümde özellikle korunacaktır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch30-system}
+\caption{2R tasarım vakasının gereksinim, mekanik, aktüatör ve kontrol alt sistemleri.}
+\end{figure}
+
+\section{Mekanik düzen, koordinat ve çalışma uzayı}
+Taban \(x\) sağa, \(y\) yukarı, \(z\) düzlem dışına. Her iki dönel eklem \(+z\) çevresinde pozitif saat yönünün tersidir. Birinci eklemin konumu dünya orijini, ikinci eklem \(p_1\), TCP \(p_2\):
+\[
+p_1=a(\cos q_1,\sin q_1)^\trans,\quad
+p_2=p_1+b(\cos(q_1+q_2),\sin(q_1+q_2))^\trans.
+\]
+İdeal tam dönel aralıklarda noktasal TCP çalışma bölgesi \(|a-b|\le\|p_2\|\le a+b\), yani .1--.7 m yarıçaplı halkadır. Bu bölge gerçek taban ve bağlantı çarpışmaları, kablo sınırları, mekanik stop, yönelim gereksinimi ve yük kapasitesini içermemektedir. TCP'nin bağımsız düzlemsel yönelimi üçüncü görev bileşeni olarak istenirse iki eklem genel olarak üç bağımsız hedefi aynı anda sağlayamaz. Tutucunun yöneliminin kritik olduğu görevlerde ek eksen veya görev kısıtlaması gerekir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch30-geometry}
+\caption{Başlangıç ve hedef bağlantı konfigürasyonu, çalışma halkası ve örnek disk engel.}
+\end{figure}
+
+Hedefin uzaklığı \(\sqrt{.45^2+.25^2}=\sqrt{.265}\simeq.514782\) m. IK için
+\[
+c_2=(.265-.4^2-.3^2)/(2(.4)(.3))=.0625,
+\]
+\[
+q_{f,2}=\arccos(.0625),\qquad
+q_{f,1}=\operatorname{atan2}(.25,.45)-\operatorname{atan2}(.3\sin q_{f,2},.4+.3c_2).
+\]
+Pozitif dirsek çözümü \((-.11363523415,1.50825556500)\) rad. Negatif dal \((1.12783224293,-1.50825556500)\) rad. Başlangıçta \(q_2=1\) olduğundan pozitif dalda kalmak bu örnekte süreklidir. Dal seçiminin yalnız eklem mesafesine göre yapılması genel bir optimal hareket planı değildir. Yol boyunca çarpışma, motor sınırı ve farklı görev öncelikleri ayrıca değerlendirilmelidir.
+
+Jacobian determinantı \(ab\sin q_2\). Seçilen monoton eklem yolu \(q_2\in[1,1.508255565]\) olduğundan \(|\det J|\ge .12\sin1\simeq .100977\) m$^2$ (radyan boyutsuz yorumuyla). Bu özel yol kinematik rank kaybına uğramaz. Determinantın pozitif olması bütün görev hızlarının veya kuvvetlerinin sınırlar altında üretilebileceğini garanti etmez; Bölüm 9'un tekil değer ve normalize edilebilirlik analizi ayrı yapılmalıdır.
+
+\section{Hareket çevrimi ve analitik hız sınırları}
+\(\Delta q=q_f-q_0\), normalize \(u=t/T_m\) ve Bölüm 17'nin beşinci derece zaman yasası
+\[
+s(u)=10u^3-15u^4+6u^5,\quad q_d=q_0+\Delta q\,s(u).
+\]
+Gidişte \(u\) sıfırdan bire, dönüşte birden sıfıra değişir. Bekleme aralıklarında \(u\) sabittir. Uçlarda hız ve ivme sıfır olduğundan beklemeye geçişte konum, hız ve ivme süreklidir. Jerk uçlarda sıfır olmadığı için bu zaman yasası beklemeyle birleştirildiğinde jerk sıçraması meydana gelir; hassas mekanik rezonans veya jerk sürekliliği şartı varsa Bölüm 18'in yedinci derece ya da uygun S-eğrisi tasarımı değerlendirilmelidir.
+\[
+\bar v_i=|\Delta q_i|\frac{1.875}{T_m},\qquad
+\bar a_i=|\Delta q_i|\frac{10}{\sqrt3 T_m^2}.
+\]
+\(T_m=2.5\) s için hız sınırları \((.364774,.381192)\) rad/s, ivme sınırları \((.449285,.469506)\) rad/s$^2$. Eklem konumları iki uç arasındadır ve \(\pm\pi\) aralığında kalır. Bunlar referansın sürekli zaman sınırlarıdır; geri besleme hatası ve fiziksel hareketi içermez. Uygulamada referans bütçesinden ayrı kontrol düzeltmesi ve durdurma rezervi tutulur.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch30-trajectory}
+\caption{Yedi saniyelik gidiş, bekleme, dönüş ve başlangıç bekleme çevrimi.}
+\end{figure}
+
+\section{Kütle, yük ve rotor ataleti}
+Orijinal vaka \(m_1=1.2,m_2=.8\) kg, \(c_1=.2,c_2=.15\) m, \(I_{C1}=.016,I_{C2}=.006\) kg m$^2$ kabul eder. İdeal ince çubuk geometrisi gerçek kesit ve eklem bileşenlerini kapsamaz. Kütlelerin sayısal modelde hangi bileşenleri içerdiği imalat modeline aktarılırken açıkça tanımlanmalıdır. Özellikle ikinci motor ve redüktörün gövde kütlesi birinci bağlantı ucuna yakın olduğunda, sadece rotor ataleti eklemek fiziksel kütle modelini tamamlamaz.
+
+TCP'de \(m_p=.15\) kg noktasal yük. Bölüm 28'in parametre birleşimleriyle
+\[
+D=I_{C2}+m_2c_2^2+m_pb^2,\quad
+A=I_{C1}+m_1c_1^2+(m_2+m_p)a^2+D,
+\]
+\[
+B=m_2ac_2+m_pab,\quad P=m_1c_1+(m_2+m_p)a,\quad Q=m_2c_2+m_pb.
+\]
+Motor hız oranı \(N_i=\dot\theta_{m,i}/\dot q_i\). Basit rijit, bağımsız rotor yaklaşımında \(J_{r,i}=N_i^2J_{m,i}\). Eğitim adayları \(N=(20,15)\), motor rotor ataletleri \((2\times10^{-5},1.5\times10^{-5})\) kg m$^2$. Elde edilen \((.008,.003375)\) kg m$^2$ ek atalet, eklem uzayında diyagonal kabul edilir. Gerçek hareketli motor statorları, gövde dönme hızıyla rotor hızının çapraz terimleri ve redüktör parçaları bu sade yaklaşımda yoktur.
+\[
+M_e=\begin{bmatrix}
+A+2B\cos q_2+J_{r,1}&D+B\cos q_2\\
+D+B\cos q_2&D+J_{r,2}
+\end{bmatrix}.
+\]
+Yerçekimi ve hız bağlaşım terimleri Bölüm 13 ve 29'daki biçimdedir:
+\[
+G=g(P\cos q_1+Q\cos(q_1+q_2),\ Q\cos(q_1+q_2))^\trans,
+\]
+\[
+b=(-B\sin q_2(2v_1v_2+v_2^2),\ B\sin q_2v_1^2)^\trans.
+\]
+Sürtünme \(\tau_{f,i}=.035v_i+.025\tanh(v_i/.01)\) Nm eğitim modeli. Rotor ek ataletinin sabit diyagonal olması Coriolis terimini değiştirmez. Noktasal yük ek kütle matrisi \(m_pJ^\trans J\succeq0\) ve rotor matrisi \(\operatorname{diag}J_r\succeq0\) olduğundan orijinal \(M\succ0\) özelliği korunur. Fiziksel motor ve bağlantı ataletlerinin ölçümü Bölüm 28'deki kalibrasyon planına bırakılır.
+
+\section{Ters dinamik tork gereksinimi ve sürekli sınır}
+İdeal referans için genelleştirilmiş tork
+\[
+\tau_d=M_e(q_d)\ddot q_d+b(q_d,\dot q_d)+G(q_d)+\tau_f(\dot q_d).
+\]
+Bu tork, aktüatörün eklem eşdeğer modeline uygulaması gereken giriş olarak yorumlanır. Rotor ataleti dahil olduğundan yalnız redüktör çıkış milindeki mekanik yük torkuyla birebir aynı değildir. Kontrol düzeltmesi, darbe, ek çevre kuvveti ve fiziksel belirsizlik bu hesaba dahil değildir.
+
+Tüm \(q\) için mutlak eleman üst sınırı
+\[
+\bar M=\begin{bmatrix}A+2B+J_{r,1}&D+B\\D+B&D+J_{r,2}\end{bmatrix},\quad
+\bar G=g(P+Q,Q)^\trans .
+\]
+Seçilen pozitif kütleler için bu sınırlar geçerlidir. Hız terimlerinin üst sınırı
+\[
+\bar b=B(2\bar v_1\bar v_2+\bar v_2^2,\bar v_1^2)^\trans,
+\]
+\[
+|\tau_d|\le \bar\tau=\bar M\bar a+\bar b+\bar G+
+(.035\bar v_i+.025)_{i=1,2}.
+\]
+Eşitsizlik bileşen bazındadır; \(|\tanh|\le1\) kullanılmıştır. Model doğru ve referans sınırları geçerliyken bu sürekli zaman üst sınırı örnekleme aralığına bağımlı değildir. Bununla birlikte maksimumların aynı anda gerçekleşmediğini bilerek daha sıkı yola özel sınır çıkarılabilir. Burada muhafazakâr genel trigonometrik sınır kullanılır.
+
+\begin{workedexamplebox}{Matematiksel kapasite ve tasarım rezervi}
+.15 kg yükte \(\bar\tau=(7.991949,1.731466)\) Nm. Örnek kutu \((8,2)\) Nm içinde kalır; omuzda yalnız .008051 Nm, dirsekte .268534 Nm muhafazakâr fark kalır. Yüzde 20 kullanılmayan kapasite hedefi için gerekli kapasite en az \(\bar\tau/.8=(9.989936,2.164332)\) Nm olur. Dolayısıyla 8/2 Nm adayı rezerv gereksinimini geçmez. Yaklaşık 10/2.2 Nm değerleri bu varsayımlar için yeni araştırma alt sınırı olabilir; herhangi bir ürün seçilmiş veya fiziksel olarak yeterli ilan edilmiş değildir.
+\end{workedexamplebox}
+
+Yük arttığında \(\bar\tau\) bu özel modelde \(m_p\)'nin doğrusal fonksiyonudur: \(t_0+k_m m_p\). Kütle üst sınırı
+\[
+m_{p,\max}^{\rm suff}=\min_i\frac{\tau_{i,\max}-t_{0,i}}{k_{m,i}}
+\]
+pozitif eğimler için ve sıfır yükün de fizibil olması halinde kullanılır. Sonuç .151112527 kg'dır. Bu muhafazakâr yeter koşul sınırıdır, gerçek maksimum yük değildir. Daha yüksek bir yükün bu sınırı aşması, fiziksel olarak mutlaka uygulanamaz olduğunu kanıtlamaz; kullanılan sertifika artık o yükü garanti etmez. Süre artırılırsa ivme ve hız bağımlı terimler azalır, fakat yerçekimi torku kalır. Bu yüzden yalnız hareketi yavaşlatarak her yük taşınamaz.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch30-payload}
+\caption{Noktasal yük ile muhafazakâr eklem tork sınırları; her eksen kendi kapasitesine normalize edilmiştir.}
+\end{figure}
+
+\section{Motor ve redüktör ön boyutlandırması}
+Redüktör ideal ise \(\omega_m=N\dot q\), eklem eşdeğer torku \(N\tau_m\). Pozitif güç iletiminde yaklaşık \(\tau_{\rm out}=\eta N\tau_m\). Yükün motoru sürüklediği rejimde verim farklı yönde uygulanabilir; düşük hız statik sürtünme ve ters sürülebilirlik başka ölçümler gerektirir. Bu nedenle dört bölgeli motor modeli yerine burada muhafazakâr ön tarama
+\[
+|\tau_m|_{\rm screen}=|\tau_d|/(\eta N)
+\]
+kullanılır. Bu, toplam eklem eşdeğer torkunun tamamına verim ölçeği uygulayan basit eğitim hesabıdır; rotorun motor tarafındaki moment denklemini ve redüktörün gerçek iç kayıplarını ayrı çözmez. \(\eta=(.85,.8)\) yalnız varsayımdır. Redüktör çıkış momenti, motor akımı ve sürücü gücü için gerçek dört bölgeli karakteristikler kullanılmalıdır.
+
+Seçimde yalnız stall torkuna bakmak yanlış olur. Tork-hız eğrisi, sürekli ve geçici tork, rotor ataleti, termal süre, yük altında verim, redüktör sürekli/tepe momenti, boşluk, ömür, radyal ve eksenel yük, kablo ve fren ayrı kabul kalemleridir. Oran \(N\) büyüyünce ideal tork kazancı artar ve çözünürlük iyileşir, ancak yansıtılmış rotor ataleti \(N^2\) ile artar, motor hızı büyür ve ters sürülebilirlik değişebilir. Bu nedenle büyük oran her zaman daha iyi değildir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch30-drive}
+\caption{Motor, rotor ataleti, redüktör, eklem yükü, enkoder ve sürücü geri bildirimi.}
+\end{figure}
+
+\section{Çevrim RMS torku ve güç}
+Bir \(T_c\) görev çevrimi için
+\[
+\tau_{\rm RMS}=\sqrt{T_c^{-1}\int_0^{T_c}\tau(t)^2dt}.
+\]
+Motor akımı torkla yaklaşık doğrusal ve tork sabiti değişmez ise RMS tork bakır kaybı için ön bilgi sağlar. Ancak sargı direnci sıcaklığa bağlıdır, sürücü kayıpları ve demir kayıpları hızla değişir, sürekli soğutma koşulu bilinmelidir. Aynı RMS torklu iki çevrimin geçici tepe sıcaklığı farklı olabilir. Basit termal model
+\[
+C_{\rm th}\dot T=P_{\rm loss}-(T-T_{\rm amb})/R_{\rm th}
+\]
+ile değerlendirilebilir. \(R_{\rm th},C_{\rm th}\) bilinmediğinden bu bölüm sıcaklık tahmini vermez.
+
+Eğitim motor sabitleri \(k_t=(.06,.05)\) Nm/A. Basit akım taraması \(i_m=\tau_m/k_t\). Gerçek BLDC/PMSM sürücüde faz akımı, RMS/tepe akımı ve \(q\)-ekseni akımı tanımları karıştırılmamalıdır; motor veri sayfasının aynı akım sözleşmesi kullanılmalıdır. Besleme akımı da faz akımına eşit değildir. Gerilim gereksinimi için DC eşdeğerinde \(u=Ri+L\dot i+k_e\omega_m\); gerçek inverter ve FOC sınırları Bölüm 15 ile birlikte değerlendirilmelidir.
+
+Gövde/eklem eşdeğer mekanik gücü \(P_j=\tau_d^\trans\dot q_d\). Bir çevrim için pozitif ve negatif enerji ayrılır:
+\[
+E_+=\int\max(0,P_j)dt,\qquad E_-=\int\max(0,-P_j)dt .
+\]
+Bu toplam eklem portunun işaretli enerji hesabıdır; her eklemin ayrı pozitif ve negatif enerjisi daha büyük olabilir. DC baraya geri dönen elektrik enerjisi değildir. Beklemede sıfır mekanik güç ile sıfır akım aynı şey değildir: yerçekimine karşı tutma torku bakır kaybı yaratabilir. Fren enerjisi, rejenerasyon kabulü, sürücü DC bara gerilim sınırı ve güç kaynağı seçimi gerçek elektrik modeli gerektirir.
+
+\section{Yedi saniyelik ters dinamik boyutlandırma deneyi}
+V8 ortamında 1 ms örnek aralığında 7001 referans durumu hesaplanmış, RMS ve enerji integrallerinde ilk 7000 sol uç örneği kullanılmıştır. Dört fazın sonlu süreli referans torkları ve ölçüm sınırları kontrol edilir. CSV 20 ms aralığında 351 örnek saklar. Sonuçlar:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule Ölçüt&Omuz&Dirsek\\\midrule
+Referans tepe hız (rad/s)&.364774&.381192\\
+Analitik tork üst sınırı (Nm)&7.991949&1.731466\\
+Örneklenmiş tepe tork (Nm)&6.826159&1.552663\\
+Örneklenmiş RMS tork (Nm)&6.510940&1.068557\\
+Motor tork taraması tepe (Nm)&.401539&.129389\\
+Motor tork taraması RMS (Nm)&.382996&.089046\\
+Tepe motor hızı (rpm)&69.6666&54.6017\\
+Tepe akım taraması (A)&6.69231&2.58777\\\bottomrule
+\end{tabularx}
+\end{center}
+Pozitif toplam eklem portu işi 3.742602 J, negatif iş büyüklüğü 3.673129 J. Net iş yaklaşık .069473 J'dür. Çevrim aynı konum ve hızda sonlandığı için ideal konservatif modelde net iş sıfır olurdu; burada sürtünme pozitif iş kaybı oluşturur. Sayısal integrasyon ve kayıp modelinin ayrı bağımsız enerji regresyonu yapılmamıştır. Bu değerlerden batarya kapasitesi veya güç kaynağı amperi belirlenemez.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch30-torque}
+\caption{Çevrim torklarının örnek sınırlarına göre normalize edilmiş zaman izi.}
+\end{figure}
+
+Örneklenmiş tepe torklar ile analitik üst sınır arasındaki fark, farklı iddialardır. Birincisi seçilen sonlu örneklerdeki gözlem, ikincisi ideal model altında bütün referans yoluna yeterli üst sınırdır. İkincisinin rezerv eşiğini aşması, tasarımın gözden geçirilmesini gerektirir. Modelin doğru olmadığı fiziksel robotta her ikisi de yeniden değerlendirilir.
+
+\section{Kiriş kesiti, rijitlik ve bağlantı dayanımı ön taraması}
+Birinci bağlantı için ayrı bir kiriş ön taraması yapalım. Dikdörtgen boş profil dış genişlik \(w=.04\) m, eğilme yönündeki yükseklik \(h_b=.03\) m, et kalınlığı \(t=.003\) m. İdeal homojen elastik malzeme \(E=69\) GPa ve \(\rho=2700\) kg/m$^3$ varsayılmıştır. Bunlar belirli bir alaşım, ısıl işlem veya üretici sertifikası değildir.
+\[
+A_b=wh_b-(w-2t)(h_b-2t),\quad
+I_z=\frac{wh_b^3-(w-2t)(h_b-2t)^3}{12}.
+\]
+\(A_b=.000384\) m$^2$, \(I_z=5.0832\times10^{-8}\) m$^4$. .4 m uzun profil kütlesi .41472 kg'dır; ortak modelin 1.2 kg kütlesiyle aynı değildir. Geri kalan kütleye motor, bağlantı plakası ve başka donanımlar dahil edilecekse ağırlık merkezleri ve ataletleri yeniden hesaplanmalıdır. İnce çubuk ataletinin aynı kaldığı varsayılmamalıdır.
+
+İlk sade taramada kiriş yatay ankastre, ikinci bağlantı ve yük toplamı \((.8+.15)g=9.3195\) N uç kuvveti, birinci bağlantı 1.2 kg toplamı boyunca homojen \(w_l=29.43\) N/m dağılım kabul edilir. Euler--Bernoulli küçük sehim modeli:
+\[
+M_{\rm root}=F a+w_l a^2/2,\quad
+\sigma_{\rm root}=M_{\rm root}(h_b/2)/I_z,
+\]
+\[
+\delta_{\rm tip}=F a^3/(3EI_z)+w_l a^4/(8EI_z).
+\]
+Sade sonuç \(M_{\rm root}=6.0822\) Nm, gerilme 1.794795 MPa, sehim .083535 mm. Bu model ikinci eklem üzerinden aktarılan uç momentini özellikle içermez. Dolayısıyla tüm yatay açık manipülatör için muhafazakâr dayanım sınırı değildir. İkinci bağlantı ve yükün yatay uzandığı statik durumda ek uç momenti \(M_e=g(m_2c_2+m_pb)=1.61865\) Nm olur; kiriş kök momentine eklenir ve ideal ankastre kirişte sehim katkısı \(M_ea^2/(2EI_z)\). Bu ek hesapla bile bağlantı civataları, eklem yatakları, ikinci bağlantı sehimi, kesme deformasyonu ve dinamik yükler dışarıdadır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch30-beam}
+\caption{Birinci bağlantının ideal kiriş ön taraması; distal eklem momenti ayrıca gösterilir.}
+\end{figure}
+
+Gerçek yapısal tasarımda yük kombinasyonları, şaft burulması, rulman ömrü, bağlantı gerilme yoğunlaşması, yorulma, çarpışma ve üretim toleransları değerlendirilir. Kirişin düşük hesaplanmış elastik sehimi toplam TCP rijitliğinin düşük hatalı olduğunu kanıtlamaz. Eklem esnekliği için küçük statik kuvvet altında
+\[
+\Delta q=K_q^{-1}J^\trans f,\qquad
+\Delta p=JK_q^{-1}J^\trans f
+\]
+yaklaşımı eklenebilir. \(K_q\) ölçülmüş değilse sonuç yalnız duyarlılık çalışmasıdır. Seri bağlantı rijitliğinde mekanik eklem, redüktör boşluğu ve kapalı çevrim kontrol rijitliği birbirinden ayrılır. Titreşim ve modal frekans hesabı, Bölüm 15'in iki ataletli modelinden daha geniş bir mekanik model gerektirebilir.
+
+\section{Enkoder, çözünürlük ve hata bütçesi}
+Motor milinde devir başına 4096 sayım örnek çözünürlük, ideal redüktör oranıyla eklemde \(4096N\) count/devir. En yakın sayım yuvarlama ile yarım adım \(\epsilon_i=\pi/(4096N_i)\). Sırasıyla 38.350 ve 51.133 mikroradyan. 2R için tüm açı aralığında
+\[
+\|\Delta p\|\le(a+b)|\Delta q_1|+b|\Delta q_2|
+\]
+geçerlidir; doğrusal yol boyunca Jacobian sütun normlarının global üst sınırından integral ile çıkar. İdeal çözünürlük kaynaklı deterministik üst sınır \(42.1845\) mikrometre veya .0421845 mm. Bu sayı fiziksel konum doğruluğu değildir. Motor milinde ölçüm, redüktör boşluğunu ve bağlantı esnemesini doğrudan ölçmez. Gerçek çıktı enkoderi, harici kalibrasyon ve çift taraflı mekanik ölçüm gerekebilir.
+
+Örnek 2 mm hedefi bir hata bütçesine bölmek için kalibrasyon, mekanik deformasyon, enkoder, zaman ve kontrol artığını ayrı değerlendirin. Örneğin ölçüm gecikmesi \(\Delta t\) için \(\|\Delta p\|\le((a+b)\bar v_1+b\bar v_2)|\Delta t|\) yalnız referans hızları gerçek hareketi de sınırlıyorsa kullanılabilir. Bu referansta hız ölçeği yaklaşık .369699 m/s; 5 ms zaman hatası tek başına 1.85 mm'ye yaklaşabilir. Bölüm 29'daki gecikmeli kapalı çevrim sonucu, bu basit kinematik zaman hatası hesabından daha geniş kontrol dinamiği içerir. İstatistiksel kovaryans ve deterministik üst sınırlar Bölüm 28'e göre ayrı tutulmalıdır.
+
+\section{Nominal yol açıklığı ve çarpışma sertifikası}
+Çarpışma geometrisi için her bağlantı merkez çizgisini yarıçapı \(r_l=.025\) m olan ideal kapsülle, engeli merkezi \((.15,.25)\) m, yarıçapı \(r_o=.05\) m olan diskle temsil edelim. Taban, kablo, motor çıkıntıları ve TCP yük geometrisi bu sade modelde yoktur. Noktadan doğru parçasına en yakın uzaklık için Bölüm 2 ve 23:
+\[
+d_i(q)=\|o-[p_i+\lambda_i(p_{i+1}-p_i)]\|-r_l-r_o,\quad
+\lambda_i=\operatorname{clip}\frac{(o-p_i)^\trans(p_{i+1}-p_i)}{\|p_{i+1}-p_i\|^2},
+\]
+burada clip aralığı \([0,1]\). Toplam açıklık \(d(q)=\min_i d_i(q)\). Nominal eklem yolu \(q(s)=q_0+s\Delta q\) boyunca bir Lipschitz üst sınırı
+\[
+K_s=a|\Delta q_1|+b|\Delta q_1+\Delta q_2|
+\]
+olur. Çünkü birinci bağlantının her noktası en fazla \(a|\Delta q_1|\), ikinci bağlantının her noktası en fazla bu toplam kadar \(s\) başına hareket eder. Engel uzaklığı nokta konumunda 1-Lipschitz, minimum alma da ortak Lipschitz sınırını korur. Eşit \(M_s\) alt aralıkta her \(s\) bir örneğe en fazla \(1/(2M_s)\) uzak olduğundan
+\[
+d(s)\ge \min_jd(j/M_s)-K_s/(2M_s).
+\]
+1000 alt aralıkla örnek minimum .190396240 m, \(K_s=.492932006\) m, sürekli nominal alt sınır .190149774 m. Bu yalnız belirtilen iki kapsül ve tek sabit disk için nominal geometrik sertifikadır. Gerçek robotun çarpışma güvenliği, izleme hatası, yük, ortam belirsizliği ve duruş hareketi dahil edilmeden çıkarılamaz.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch30-clearance}
+\caption{Referans çevriminde ideal kapsül-disk açıklığı ve nominal sürekli alt sınır.}
+\end{figure}
+
+\section{Kontrol, algılama ve yürütme tasarımı}
+Bölüm 29'un nominal computed torque deneyi 2 mm örneklenmiş yol hedefini sağladı; .15 kg yük ve sürtünme sapmasıyla nominal model kullanıldığında son hata 65.35 mm oldu. Bu bulgu yeni yük modelinin kontrolöre aktarılmasını gerektiren gerekçedir; bu bölümde yeni rotor ataleti dahil yük modeliyle kapalı çevrim düzeltmenin başarılı olduğu henüz gösterilmemiştir. Önerilen kontrol mimarisi:
+\[
+a_c=\ddot q_d+K_d(\dot q_d-\dot q_m)+K_p(q_d-q_m),\quad
+\tau_d=\hat M_ea_c+\hat b+\hat G+\hat\tau_f.
+\]
+Bölüm 27'nin 10 ms kontrol, model kimliği, ölçüm zamanı ve komut lease sözleşmesi başlangıç tasarımına taşınabilir. Gerçek aktüatör sürücüsünün akım çevrimi, yük ataleti, örnekleme ve gecikme ölçülmeden bu periyot fiziksel kararlılık garantisi değildir. Sürücüden geri gelen akım ve hız, gerçekten uygulanmış torkun ancak kalibre edilmiş kestirimini sağlar. Tork doyumu ve kontrol düzeltmesi için kapasite ayrılmalı; nominal hareket 8 Nm'ye çok yakın bir analitik bütçeyi dolduruyorsa hata düzeltme yetkisi sınırlanır.
+
+Yük değişiminin belirlenmesi için görev durumu ve model sürümü ilişkilendirilir. Tutucu yük algısı, yükün gerçekten kavrandığını doğrulamıyorsa yanlış parametreyle hareket başlatılmamalıdır. Bilinmeyen yük koşullarında ayrı yavaş hareket, yeniden planlama veya güvenli durum kararı gerekir. Enkoder kaybı, limit anahtarı arızası, sürücü aşırı akımı ve enerji kesilmesi ayrı hata sınıflarıdır. Düşey eksenler için enerji kesildiğinde yükün tutulması fiziksel fren veya uygun mekanik düzen gerektirir. Bu bölümde seçilmiş fren, güvenlik rölesi veya doğrulanmış duruş süresi yoktur.
+
+\section{Alt sistemler ve tasarım kararları}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule Alt sistem & Ön tasarım / açık karar\\\midrule
+Mekanik & İki rijit bağlantı; kesit ön taraması, gerçek CAD ve kütle dağılımı bekliyor\\
+Aktüasyon & 20:1 ve 15:1 aday oran; tork-hız ve termal eğriler gerekli\\
+Kapasite & 8/2 Nm analitik nominal yol için yeterli, yüzde 20 rezerv için yetersiz\\
+Ölçüm & 4096 count motor enkoderi varsayımı; çıkış açısı ve boşluk ölçümü gerekli\\
+Elektrik & Akım taraması var; bara gerilimi, faz akımı ve güç kaynağı seçilmedi\\
+Kontrol & Model tabanlı tork önerisi; yeni yük/rotor modeli kapalı çevrimde sınanmadı\\
+Güvenlik & İdeal engel açıklığı var; tam gövde, frenleme, fiziksel risk kabulü yok\\
+Doğrulama & Ters dinamik ve geometri kanıtı; SIL/PIL/HIL/fiziksel kabul açık\\\bottomrule
+\end{tabularx}
+\end{center}
+Bir ön malzeme listesi motorlar, redüktörler, rulman/şaftlar, bağlantı profilleri, mekanik stoplar, tutucu, enkoderler, limit sensörleri, sürücüler, işlemci, güç kaynağı ve bağımsız güvenlik bileşenlerini içerebilir. Ancak belirli ürün kodu, nominal gerilim, akım sınıfı, mekanik ölçü, maliyet ve tedarik süresi gerçek üretici verisi olmadan uydurulmamalıdır. Bu nedenle bu vaka bir işlevsel BOM ağacı sunar, satın alma listesi değildir. Tasarımın olgunlaşmasında kapasite, fiziksel ölçü ve risk azaltımı gereksinimleriyle ürün seçimi yapılır; aynı model kimliği bütün disiplinler arasında kullanılır.
+
+\section{Kabul matrisi ve bir sonraki tasarım iterasyonu}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXl}
+\toprule Kimlik & Kanıt & Durum\\\midrule
+D30-GEO & Ortak model ve analitik IK & Sayısal\\
+D30-TASK & 7 s zaman yasası, 351 CSV satırı & Sayısal\\
+D30-LOAD & .15 kg noktasal yük varsayımı & Koşullu\\
+D30-LIM & Referans hızları ve sürekli tork üst sınırı & Koşullu geçer\\
+D30-TRACK & Yeni model kapalı çevrim deneyi yok & Açık\\
+D30-CLR & .190149774 m ideal açıklık alt sınırı & Koşullu geçer\\
+D30-RES & 8/2 Nm, yüzde 20 rezerv şartı & Başarısız\\
+D30-ACC & Fiziksel ölçüm ve güvenlik kabulü yok & Açık\\\bottomrule
+\end{tabularx}
+\end{center}
+Bu tablodaki başarısız rezerv gereksinimi sayısal testin başarısızlığı değildir: test doğru biçimde yetersiz tasarım rezervini ortaya çıkarmıştır. Bir sonraki iterasyonda daha sıkı yol tork sertifikası, daha yüksek aktüatör kapasitesi, hafifletilmiş mekanik geometri, karşı ağırlık/yay veya farklı hareket süresi gibi seçenekler incelenebilir. Karşı dengeleme ağırlık torkunu azaltırken atalet ve toplam kütleyi artırabilir; model ve mekanik riskler yeniden hesaplanır.
+
+V8 referansında 7001 çevrim durumu, 1001 yol açıklığı örneği ve 101 yük tarama satırı hesaplanmıştır. İki CSV'de 452 veri satırı saklanmıştır. Tork üst sınırı bütün örneklerde doğrulanmış, ideal nominal açıklık sertifikası pozitif bulunmuştur. Fiziksel ölçüm, yeni model kapalı çevrim kontrolü, gerçek motor/termal modeli, kiriş birleşik doğrulaması, çarpışma ve duruş güvenliği, Node.js dosya katmanı, PDF derlemesi ve bağımsız teknik/görsel kabul henüz tamamlanmamıştır.
+
+\section{Mühendislik uygulamaları}
+\begin{enumerate}
+\item İki IK dalını konum, tork, tekillik ve çarpışma bakımından karşılaştıran bir karar matrisi oluşturun.
+\item Quintic hareketin hız ve ivme üst sınırlarını türetin; yük kapasitesi ile hareket süresinin ilişkisini bulun.
+\item TCP yükünün atalet ve yerçekimi birleşimlerini Bölüm 29 ile doğrulayın. Hareketli motor gövde kütlesini eklediğinizde hangi terimler değişir?
+\item Tork rezervi hedefini yüzde 10, 20 ve 30 için yeniden değerlendirin. Fiziksel ürün eğrisi olmadan hangi kararların açık kalacağını açıklayın.
+\item Redüktör oranı değişince rotor ataleti, motor hızı ve eklem çözünürlüğünün değişimini hesaplayın. Sabit verim varsayımının sınırını belirtin.
+\item Uç kuvveti ve uç momentini birlikte içeren kiriş sehim hesabını yapın. Eklem rijitliği ve ikinci bağlantı sehimi için ayrı hata bütçesi oluşturun.
+\item Tork-hız ve termal testleri kullanarak gerçek bir aktüatör seçimi için veri sayfası kabul matrisi hazırlayın.
+\item İdeal kapsül-disk sertifikasına TCP yük geometrisini ve muhafazakâr izleme hatası tamponunu ekleyin. Durma yolunun neden ayrıca ele alınması gerektiğini gösterin.
+\item Yeni yük ve rotor modelini Bölüm 29 bitkisine ve kontrolörüne ekleyin; nominal ve model sapmalı sonuçları karşılaştırın.
+\item Sıfır mekanik güçle yüksek tutma akımı arasındaki farkı açıklayın; elektrik enerjisi ölçüm planı tasarlayın.
+\item Gereksinim-kod-test-veri zinciriyle bir model değişikliğinin hangi kabul testlerini etkilediğini belirleyin.
+\item 2R tasarımındaki hangi varsayımların altı eksenli manipülatöre genelleştirilemeyeceğini tartışın.
+\end{enumerate}
+\chapterbibliography
