@@ -1,0 +1,15 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,every node/.style={font=\small},b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=23mm,minimum height=12mm}]
+\node[b,text width=45mm](p) at (0,1.8){Servo ekseni ailesi};
+\node[b](l) at (-5.6,0){Boy\\150 / 300 / 450};
+\node[b](m) at (-2.8,0){Motor\\S / H};
+\node[b](o) at (0,0){Yön\\Yatay / dikey};
+\node[b](f) at (2.8,0){Fren\\Var / yok};
+\node[b](n) at (5.6,0){Ağ\\CAN / EtherCAT};
+\foreach \x in {l,m,o,f,n}{\draw (p)--(\x);}
+\draw[->,UYMRed,dashed](l.south) to[bend right=30] node[below,font=\scriptsize]{450 ise H}(m.south);
+\draw[->,UYMRed,dashed](o.south) to[bend right=30] node[below,font=\scriptsize]{Dikey ise fren}(f.south);
+\end{tikzpicture}
+\caption{Beş özellik grubu ve iki örnek çapraz kısıt; 48 adaydan 30 mantıksal konfigürasyon kalır.}
+\label{fig:ch04-feature}
+\end{figure}
