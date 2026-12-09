@@ -1,0 +1,5 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=5.5cm,xlabel={Sapma [rad]},ylabel={Elastik tork [Nm]},grid=major]
+\addplot[UYMAmber,thick] table[x=delta,y=tau,col sep=comma]{simulations/data/ch15_gap.csv};
+\end{axis}
+\end{tikzpicture}
