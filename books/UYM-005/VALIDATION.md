@@ -394,3 +394,25 @@ Gerilim ve akım toleransı 1e-9; inceltme farkı eşiği 0,003 Nm. Dirençsiz M
 | Alıcısız karşı örnek | 217,4948275247 | 0 | 0 | 0 | 50 | 450 |
 
 Maksimum mutlak enerji artığı 6,571099220309407e-11 J (eşik 1e-8 J). Maksimum ortak CSV gerilim inceltme farkı 4,706149481137345e-5 V (eşik 0,005 V). Alıcısız tepe analitik enerji hesabıyla uyuştu. İki kıyıcılı koşul örnek 60 V sınırının altında, mekanik paylaşım bara 48 V. PASS: energy closure, analytic unsunk peak, allocation, voltage refinement. Alıcısız sonuç korumasız matematiksel karşı örnek; gerçek donanım bu gerilime ulaşmadan arızalanabilir. Batarya terminal enerjisi kimyasal depolama enerjisi değildir. Sabit yavaşlama ideal kinematik profil, gerçek makine ve fren kapasitesi, akım dinamiği, anahtarlama, DC/DC kayıpları, BMS, direnç sıcaklığı ve donanım koruması kapsam dışı. Tam PDF derlemesi, görsel kabul ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 25 — motor/redüktör eşleştirme ve görev çevrimi
+
+2026-12-09. ch25-sizing.py yerel Python 3 ortamında çalıştırıldı; aynı hesap kaynak kodu çalışma dalına eklendi. Sentetik rijit eksen: Jl=0,08, Jm=0,001 kg m², Bl=0,02, Bm=0,0005, sabit dış moment 0,8 Nm; 2 rad ileri ve geri beşinci derece hareket (her biri 0,8 s), iki 0,4 s tutma; toplam 2,4 s. İleri/geri redüktör verimi 0,9/0,85, duruşta ileri moment bağıntısı varsayımı. PMSM id=0, Kt=0,27; sıcaklık bağımlı Rs ve tek düğümlü periyodik termal sabit nokta. 191 oran (1–20, adım 0,1) × 2 çözünürlük (4/2 ms), 343800 hücre örneği. 1391 CSV veri satırı. İdeal geri enerji alıcısı, yarı-kararlı gerilim, verilmiş kinematik yörünge.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Ön elemeden geçen oran | 189 (1,2–20) |
+| Örneklenen net terminal enerji minimumu | 7:1 |
+| Minimum net enerji (J/çevrim) | 1,9487220983518205 |
+| Bu noktada tepe dq akım (A) | 1,8394725838526074 |
+| dq zaman RMS akım (A) | 0,8449234035832835 |
+| Tepe yarı-kararlı gerilim (V) | 6,107989234750409 |
+| Tepe motor hızı (rad/s) | 32,81208984503174 |
+| Tepe yük momenti (Nm) | 2,2858372674841307 |
+| Periyodik tepe termal düğüm (°C) | 25,938128534681173 |
+| Bakır enerjisi (J) | 0,7738446634961512 |
+| Redüktör kaybı (J) | 0,5391631491413739 |
+| Maksimum net enerji inceltme farkı (J) | 1,049171828526596e-5 |
+| İnce tarama maksimum çevrim enerji artığı (J) | 2,170486013142181e-14 |
+
+PASS: gearbox passivity, periodic thermal closure, mechanical/electrical energy balance and refinement. Termal çevrim kapanış eşiği 1e-8 K; enerji artığı eşiği 1e-8 J; inceltme eşiği 0,02 J. Salt atalet optimumu sqrt(80), net enerji optimumu değildir. Örnek 7:1 optimumu gerçek ürün tavsiyesi değildir; sonlu ızgara, sabit verim, ideal elektrik portu, tek termal düğüm ve id=0 varsayımı. Gerçek katalog oranları, akım geçicileri, PWM, dinamik takip, redüktör ömrü/ısısı, rezonans, enerji alıcısı, belirsizlik ve donanım kabulü kapsam dışı. Tam PDF derlemesi ve bağımsız akademik inceleme bekliyor.
