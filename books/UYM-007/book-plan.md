@@ -1,14 +1,14 @@
 # UYM-007 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.1.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
+Geliştirme baskısı 0.2.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
 | I. Ölçüm ve bilgi | 1 | Algılama probleminin kurulması, gözlem, gözlenebilirlik, sistem sözleşmeleri | İlk taslak |
 | I | 2 | Ölçüm belirsizliği, hata modelleri, korelasyon ve yayılım | İlk taslak |
-| I | 3 | Örnekleme, kuantalama, aliasing, gecikme ve saat modelleri | Planlandı |
-| I | 4 | Koordinat çerçeveleri, SE(3), Lie cebiri ve kovaryans dönüşümü | Planlandı |
-| I | 5 | Kalibrasyon, deney tasarımı ve tanımlanabilirlik | Planlandı |
+| I | 3 | Örnekleme, kuantalama, aliasing, gecikme ve saat modelleri | İlk taslak |
+| I | 4 | Koordinat çerçeveleri, SE(3), Lie cebiri ve kovaryans dönüşümü | İlk taslak |
+| I | 5 | Kalibrasyon, deney tasarımı ve tanımlanabilirlik | İlk taslak |
 | II. Fiziksel algılayıcılar | 6 | Enkoderler, takometreler ve konum ölçümü | Planlandı |
 | II | 7 | MEMS ivmeölçer, jiroskop ve IMU hata fiziği | Planlandı |
 | II | 8 | Manyetometre, barometre ve çevresel ölçümler | Planlandı |
