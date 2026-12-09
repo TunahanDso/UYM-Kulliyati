@@ -1,0 +1,71 @@
+# UYM-005 — Güç Elektroniği, Elektrik Makineleri ve Hareket Sistemleri
+
+Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal plan; yalnızca gerçek kaynak yazıldığında bölüm taslak statüsü alır. Diğer ciltlerin dosyalarına ve Scholar yayın hattına dokunulmaz.
+
+## I — Enerji dönüşümünün fiziksel temelleri
+
+| Bölüm | Başlık | Durum |
+|---|---|---|
+| 01 | Enerji, güç ve elektromekanik sistem sınırları | Taslak (derleme ve inceleme bekliyor) |
+| 02 | Elektrik devreleri, AC güç ve harmonikler | Planlandı |
+| 03 | Manyetik alanlar, manyetik devreler ve malzemeler | Planlandı |
+| 04 | Elektromekanik enerji dönüşümü, kuvvet ve moment | Planlandı |
+
+## II — Güç elektroniği bileşenleri ve dönüştürücüler
+
+| Bölüm | Başlık | Durum |
+|---|---|---|
+| 05 | Güç yarıiletkenleri: diyot, MOSFET, IGBT, SiC ve GaN | Planlandı |
+| 06 | Anahtarlama kayıpları, kapı sürücüleri ve koruma | Planlandı |
+| 07 | Buck, boost ve buck-boost dönüştürücüler | Planlandı |
+| 08 | İzole DC-DC dönüştürücüler ve manyetik tasarım | Planlandı |
+| 09 | Doğrultucular, aktif PFC ve DC bara | Planlandı |
+| 10 | Tek ve üç fazlı eviriciler, PWM ve SVPWM | Planlandı |
+| 11 | Dönüştürücü dinamiği, ortalama modeller ve denetim | Planlandı |
+
+## III — Elektrik makineleri
+
+| Bölüm | Başlık | Durum |
+|---|---|---|
+| 12 | Fırçalı DC makineler | Planlandı |
+| 13 | Üç fazlı sargılar, döner alan ve uzay vektörleri | Planlandı |
+| 14 | Asenkron makineler ve eşdeğer devreler | Planlandı |
+| 15 | Senkron makineler ve uyarma sistemleri | Planlandı |
+| 16 | PMSM ve BLDC makineler | Planlandı |
+| 17 | Relüktans makineleri, adım motorları ve lineer motorlar | Planlandı |
+| 18 | Makine kayıpları, termal modeller ve karakterizasyon | Planlandı |
+
+## IV — Elektriksel hareket kontrolü
+
+| Bölüm | Başlık | Durum |
+|---|---|---|
+| 19 | Clarke ve Park dönüşümleri ile dq modelleri | Planlandı |
+| 20 | Akım kontrolü ve alan yönlendirmeli kontrol (FOC) | Planlandı |
+| 21 | Hız, konum ve moment çevrimleri | Planlandı |
+| 22 | Alan zayıflatma, MTPA ve gerilim sınırları | Planlandı |
+| 23 | Sensörlü ve sensörsüz rotor kestirimi | Planlandı |
+| 24 | Rejeneratif frenleme ve dört bölgeli çalışma | Planlandı |
+
+## V — Tümleşik sürücü mühendisliği
+
+| Bölüm | Başlık | Durum |
+|---|---|---|
+| 25 | Motor, redüktör ve yük eşleştirme; görev çevrimi | Planlandı |
+| 26 | Akım/gerilim ölçümü, örnekleme ve gerçek zamanlı yazılım | Planlandı |
+| 27 | DC bara, kablolama, EMC ve topraklama | Planlandı |
+| 28 | Termal tasarım, koruma ve güvenli arıza davranışı | Planlandı |
+| 29 | Parametre tanılama, SIL/HIL ve deneysel kabul | Planlandı |
+
+## VI — Uçtan uca uygulamalar
+
+| Bölüm | Başlık | Durum |
+|---|---|---|
+| 30 | Hassas endüstriyel servo ekseni: şartnameden kabul testine | Planlandı |
+| 31 | Mobil robot ve deniz tahrik sistemi: enerji, sürücü ve görev profili | Planlandı |
+| 32 | Bütünleşik tasarım dosyası ve mühendislik karar denetimi | Planlandı |
+
+## Kabul ilkeleri
+
+Her bölüm: fiziksel sezgi, varsayımlar, türetim, sembol/birim denetimi, kaynaklı kavramlar, teknik şekiller, sayısal örnek, yanlış model, saha bağlantısı, yeniden üretilebilir doğrulama, özet ve alıştırma. Gerçek ölçüm olmayan veriler simülasyon olarak etiketlenir. Mains/ yüksek gerilim uygulamaları eğitim amaçlı tasarım analiziyle sınırlandırılır; gerçek donanım kabulü uzman gözetimi gerektirir.
+
+UYM-002 mekanik dinamiklerini, UYM-003 kontrol teorisini, UYM-004 zamanlama ve gömülü mimariyi burada güç ve hareket sistemlerine bağla; sonraki UYM-032/034 ciltlerindeki depolama ve ileri servo ayrıntılarıyla sınırı koru.
