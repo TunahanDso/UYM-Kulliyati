@@ -23,11 +23,17 @@ export function usePlanner(active:boolean,onExpired:()=>void,accountKey:string){
     queue.current=task.then(()=>{},()=>{});
     return task.then(p=>{if(g===generation.current)setPlans(p);return true}).catch(e=>{if(g===generation.current)failure(e);return false}).finally(()=>{if(g===generation.current)setBusy(false)});
   }
+  function reload(){
+    const g=generation.current;setBusy(true);setError("");
+    const task=queue.current.then(()=>{if(g!==generation.current)throw Error("Inactive account");return invoke<Plan[]>("load_plans")});
+    queue.current=task.then(()=>{},()=>{});
+    return task.then(p=>{if(g===generation.current)setPlans(p)}).catch(e=>{if(g===generation.current)failure(e)}).finally(()=>{if(g===generation.current)setBusy(false)});
+  }
   function start(){if(remaining<=0)return;const t=Date.now();setNow(t);setFinished(false);setDeadline(t+remaining*1000)}
   function pause(){if(deadline!==null)setRemaining(Math.max(0,Math.ceil((deadline-Date.now())/1000)));setDeadline(null)}
   function reset(m=minutes){setMinutes(m);setDeadline(null);setRemaining(m*60);setFinished(false)}
   const due=plans.filter(p=>p.reminder&&!p.notified&&!p.done&&p.due_ms<=now);
-  return {plans,error,busy,change,now,due,minutes,remaining,running:deadline!==null,finished,start,pause,reset,clearFinished:()=>setFinished(false)};
+  return {plans,error,busy,change,reload,now,due,minutes,remaining,running:deadline!==null,finished,start,pause,reset,clearFinished:()=>setFinished(false)};
 }
 export type PlannerModel=ReturnType<typeof usePlanner>;
 export function StudyAlerts({model}:{model:PlannerModel}){
