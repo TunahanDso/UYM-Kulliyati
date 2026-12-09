@@ -44,10 +44,11 @@ export function snapshotPage(canvas:HTMLCanvasElement):HTMLCanvasElement|null{
  const ctx=copy.getContext("2d",{alpha:false});if(!ctx)return null;ctx.drawImage(canvas,0,0,copy.width,copy.height);return copy;
 }
 export function animatePageTurn(frame:HTMLElement,old:HTMLCanvasElement,direction:number):()=>void{
- old.className="reader-turn-sheet";old.setAttribute("aria-hidden","true");frame.append(old);
- const animation=old.animate([{transform:"perspective(1400px) rotateY(0deg)",opacity:1,filter:"brightness(1)"},{transform:"perspective(1400px) rotateY("+(-direction*52)+"deg)",opacity:1,filter:"brightness(.9)",offset:.58},{transform:"perspective(1400px) rotateY("+(-direction*96)+"deg)",opacity:0,filter:"brightness(.75)"}],{duration:320,easing:"cubic-bezier(.22,.65,.3,1)",fill:"forwards"});
- old.style.transformOrigin=direction>0?"left center":"right center";
- let cleaned=false;const clean=()=>{if(cleaned)return;cleaned=true;old.remove();animation.cancel()};animation.onfinish=clean;animation.oncancel=clean;return clean;
+ old.className="reader-turn-sheet";old.setAttribute("aria-hidden","true");
+ const layer=document.createElement("div");layer.className="reader-paper-transition";layer.setAttribute("aria-hidden","true");layer.append(old);frame.append(layer);
+ const reveal=(p:number)=>direction>0?`polygon(0 0, ${p}% 0, ${Math.max(0,p-3)}% 28%, ${Math.max(0,p-4)}% 55%, ${Math.max(0,p-2)}% 81%, ${p}% 100%, 0 100%)`:`polygon(${100-p}% 0,100% 0,100% 100%,${100-p}% 100%,${Math.min(100,103-p)}% 81%,${Math.min(100,104-p)}% 55%,${Math.min(100,103-p)}% 28%)`;
+ const animation=layer.animate([{clipPath:reveal(104),opacity:1,transform:"translateX(0)"},{clipPath:reveal(60),opacity:.96,transform:`translateX(${-direction*3}px)`,offset:.48},{clipPath:reveal(12),opacity:.6,transform:`translateX(${-direction*7}px)`,offset:.84},{clipPath:reveal(0),opacity:0,transform:`translateX(${-direction*9}px)`}],{duration:280,easing:"cubic-bezier(.25,.72,.25,1)",fill:"forwards"});
+ let cleaned=false;const clean=()=>{if(cleaned)return;cleaned=true;layer.remove();animation.cancel()};animation.onfinish=clean;animation.oncancel=clean;return clean;
 }
 
 /** Read native PDF text coordinates. Equation number and caption detection is conservative.

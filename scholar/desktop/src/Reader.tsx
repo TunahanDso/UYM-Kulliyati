@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {getDocument,GlobalWorkerOptions,type PDFDocumentProxy,type RenderTask} from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import {ArrowLeft,ChevronLeft,ChevronRight,Minus,Plus,BookOpen,ListTree,Search,Bookmark,BookmarkPlus,PanelLeftClose,Maximize,NotebookPen,MapPin,Focus,Timer,Trash2,Images,Save,FlaskConical,Headphones,Sparkles,ScanLine,Maximize2} from "lucide-react";
+import {ArrowLeft,ChevronLeft,ChevronRight,Minus,Plus,BookOpen,ListTree,Search,Bookmark,BookmarkPlus,PanelLeftClose,Maximize,NotebookPen,MapPin,Focus,Timer,Trash2,Images,Save,FlaskConical,Headphones,Sparkles,ScanLine} from "lucide-react";
 import {FocusTimer,type PlannerModel} from "./Planner";
 import {MarkupLayer,MarkupTools,type Mark,type Tool} from "./Markup";
 import ReaderThumbnails from "./ReaderThumbnails";
@@ -10,6 +10,7 @@ import {StudyDock,type StudyTab} from "./ScholarExperience";
 import {RegionHotspots,RegionSelection,RegionViewer} from "./ReaderRegionViewer";
 import {ReaderAudioTransport,type ReaderAudioAsset} from "./ReaderAudioTransport";
 import {scanEditorialCanvas,scanNativeMaterials,snapshotPage,animatePageTurn,motionAllowed,type BoxRegion} from "./readerRegions";
+import {advanceWheel,emptyWheelState,type ReaderMode,type PageIntent} from "./readerNavigation";
 GlobalWorkerOptions.workerSrc=workerUrl;
 type Props={book:{book_id:string;title:string};close:()=>void;onExpired:()=>void;timer:PlannerModel;audioAsset?:ReaderAudioAsset};
 type OutlineNode=NonNullable<Awaited<ReturnType<PDFDocumentProxy["getOutline"]>>>[number];
@@ -35,7 +36,9 @@ export default function Reader({book,close,onExpired,timer,audioAsset}:Props){
   const [doc,setDoc]=useState<PDFDocumentProxy|null>(null);
   const [page,setPage]=useState(1),[draft,setDraft]=useState("1"),[zoom,setZoom]=useState(1);
   const [audioRate,setAudioRate]=useState("1");
-  const [regions,setRegions]=useState<BoxRegion[]>([]),[regionView,setRegionView]=useState<BoxRegion|null>(null),[regionSelect,setRegionSelect]=useState(false),[regionEnabled,setRegionEnabled]=useState(true);
+  const [regions,setRegions]=useState<BoxRegion[]>([]),[regionView,setRegionView]=useState<BoxRegion|null>(null),[regionSelect,setRegionSelect]=useState(false);
+  const [readerMode,setReaderMode]=useState<ReaderMode>(()=>{try{return localStorage.getItem("uym.reader.mode")==="live"?"live":"pdf"}catch{return "pdf"}});
+  function switchReaderMode(mode:ReaderMode){setReaderMode(mode);setRegionSelect(false);setRegionView(null);try{localStorage.setItem("uym.reader.mode",mode)}catch{}}
   const turnCleanup=useRef<(()=>void)|null>(null),completeCanvas=useRef(false);
   const [error,setError]=useState(""),[loading,setLoading]=useState(true),[rendering,setRendering]=useState(false);
   const [panel,setPanel]=useState<Panel>("outline"),[outline,setOutline]=useState<OutlineEntry[]>([]);
@@ -50,7 +53,7 @@ export default function Reader({book,close,onExpired,timer,audioAsset}:Props){
   const markDirty=Object.values(markup).some(m=>!sameMarks(m.present,m.saved));
   const pan=useRef<{id:number;x:number;y:number;left:number;top:number}|null>(null),panClick=useRef(false),lastAnimatedPage=useRef(0);
   const [panning,setPanning]=useState(false),[ctrlHeld,setCtrlHeld]=useState(false),[jump,setJump]=useState<number|null>(null);
-  const zoomActual=useRef(1),wheelGate=useRef({until:0,sum:0,sign:0}),arriveBottom=useRef(false);
+  const zoomActual=useRef(1),wheelGate=useRef(emptyWheelState()),pageIntent=useRef<PageIntent|null>(null),pagePending=useRef(false);
   const [sideWidth,setSideWidth]=useState(280),[focus,setFocus]=useState(false),[pinMode,setPinMode]=useState(false),[anchors,setAnchors]=useState<Record<number,Anchor>>({});
   const [bookmarks,setBookmarks]=useState<number[]>([]),[notes,setNotes]=useState<Note[]>([]);
   const [release,setRelease]=useState(""),[studyReady,setStudyReady]=useState(false),[studyError,setStudyError]=useState("");
@@ -132,7 +135,7 @@ export default function Reader({book,close,onExpired,timer,audioAsset}:Props){
   const searchGeneration=useRef(0),searchInput=useRef<HTMLInputElement>(null);
   const canvasRef=useRef<HTMLCanvasElement>(null), scrollRef=useRef<HTMLDivElement>(null);
   const renderRef=useRef<RenderTask|null>(null);
-  const changePage=(n:number)=>{if(doc&&Number.isFinite(n))setPage(Math.max(1,Math.min(doc.numPages,Math.trunc(n))))};
+  const changePage=(n:number,source:PageIntent["source"]="direct")=>{if(!doc||!Number.isFinite(n))return;const target=Math.max(1,Math.min(doc.numPages,Math.trunc(n)));if(target===page)return;pageIntent.current={page:target,source,landing:source==="wheel"&&target<page?"bottom":"top"};pagePending.current=true;setRendering(true);setPage(target)};
   useEffect(()=>{
     const el=scrollRef.current;if(!el)return;
     const update=()=>{const s=getComputedStyle(el);setAvailable(Math.max(100,el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)))};
@@ -189,14 +192,16 @@ export default function Reader({book,close,onExpired,timer,audioAsset}:Props){
     try{const result=await enqueue(page,"bookmark",!bookmarks.includes(page));if(aliveRef.current)setBookmarks(result.bookmarks)}
     catch(e){studyFailure(e)}finally{if(aliveRef.current)setSaving(false)}
   }
-  useEffect(()=>{setDraft(String(page));setPinMode(false);setRegionSelect(false);setRegionView(null);setRegions([]);if(!arriveBottom.current)scrollRef.current?.scrollTo(0,0)},[page]);
+  useEffect(()=>{setDraft(String(page));setPinMode(false);setRegionSelect(false);setRegionView(null);setRegions([])},[page]);
   useEffect(()=>{const el=scrollRef.current;if(!el||!doc)return;
     const wheel=(e:WheelEvent)=>{if(e.ctrlKey||e.metaKey){e.preventDefault();if(document.activeElement instanceof HTMLTextAreaElement&&document.activeElement.closest(".markup-layer"))document.activeElement.blur();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?el.clientHeight:1);const factor=Math.exp(-Math.max(-150,Math.min(150,delta))*.002);setFit(false);setZoom(z=>Math.max(.5,Math.min(2.5,(fit?zoomActual.current:z)*factor)));return;}
-      if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||rendering||loading||closing||tool!=="read"||pinMode||regionSelect||regionView||!e.deltaY)return;
-      const direction=Math.sign(e.deltaY),atEdge=direction>0?el.scrollTop+el.clientHeight>=el.scrollHeight-3:el.scrollTop<=3;
-      if(!atEdge){wheelGate.current.sum=0;return;}e.preventDefault();const g=wheelGate.current,now=performance.now();if(now<g.until)return;
-      if(g.sign!==direction){g.sign=direction;g.sum=0;}g.sum+=Math.abs(e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?el.clientHeight:1);if(g.sum<45)return;g.sum=0;
-      const next=page+direction;if(next<1||next>doc.numPages)return;g.until=now+400;arriveBottom.current=direction<0;changePage(next);
+      if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||loading||closing||tool!=="read"||pinMode||regionSelect||regionView||!e.deltaY)return;
+      const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?el.clientHeight:1),direction=Math.sign(delta);
+      const atEdge=direction>0?el.scrollTop+el.clientHeight>=el.scrollHeight-3:el.scrollTop<=3;
+      const ready=!rendering&&!pagePending.current;
+      const step=advanceWheel(wheelGate.current,performance.now(),delta,atEdge,ready);wheelGate.current=step.state;
+      if(!ready||atEdge)e.preventDefault();
+      if(step.turn&&page+direction>=1&&page+direction<=doc.numPages)changePage(page+direction,"wheel");
     };el.addEventListener("wheel",wheel,{passive:false});return()=>el.removeEventListener("wheel",wheel);
   },[doc,page,zoom,fit,rendering,loading,closing,tool,pinMode,regionSelect,regionView]);
   useEffect(()=>{
@@ -233,8 +238,9 @@ export default function Reader({book,close,onExpired,timer,audioAsset}:Props){
     let active=true;
     let current:RenderTask|undefined;
     setRendering(true);setError("");setRegions([]);turnCleanup.current?.();turnCleanup.current=null;
-    const prior=lastAnimatedPage.current,previous=completeCanvas.current&&prior>0&&Math.abs(page-prior)===1&&motionAllowed()&&canvasRef.current?snapshotPage(canvasRef.current):null;
-    completeCanvas.current=false;
+    const prior=lastAnimatedPage.current,intent=pageIntent.current?.page===page?pageIntent.current:null;
+    const oldScroll=scrollRef.current,atTop=!oldScroll||oldScroll.scrollTop<=3;
+    const previous=intent?.source==="direct"&&atTop&&completeCanvas.current&&prior>0&&Math.abs(page-prior)===1&&motionAllowed()&&canvasRef.current?snapshotPage(canvasRef.current):null;
     (async()=>{
       try{
         const old=renderRef.current;
@@ -250,19 +256,22 @@ export default function Reader({book,close,onExpired,timer,audioAsset}:Props){
         const scale=Math.min(desired,Math.sqrt(16000000/(base.width*base.height*ratio*ratio)));
         zoomActual.current=scale;
         const vp=p.getViewport({scale});
-        canvas.width=Math.ceil(vp.width*ratio);canvas.height=Math.ceil(vp.height*ratio);
-        canvas.style.width=vp.width+"px";canvas.style.height=vp.height+"px";
-        const ctx=canvas.getContext("2d",{alpha:false});
+        const buffer=document.createElement("canvas");buffer.width=Math.ceil(vp.width*ratio);buffer.height=Math.ceil(vp.height*ratio);
+        const ctx=buffer.getContext("2d",{alpha:false});
         if(!ctx)throw Error("Canvas unavailable");
-        current=p.render({canvas,canvasContext:ctx,viewport:vp,transform:ratio===1?undefined:[ratio,0,0,ratio,0,0]});
+        current=p.render({canvas:buffer,canvasContext:ctx,viewport:vp,transform:ratio===1?undefined:[ratio,0,0,ratio,0,0]});
         renderRef.current=current;
         await current.promise;
+        if(!active)return;
+        canvas.width=buffer.width;canvas.height=buffer.height;canvas.style.width=vp.width+"px";canvas.style.height=vp.height+"px";
+        const target=canvas.getContext("2d",{alpha:false});if(!target)throw Error("Canvas unavailable");target.drawImage(buffer,0,0);buffer.width=0;buffer.height=0;
+        if(prior!==page){const el=scrollRef.current;if(el){el.scrollTop=intent?.landing==="bottom"?el.scrollHeight:0;el.scrollLeft=0;}}
         if(active){completeCanvas.current=true;try{setRegions(scanEditorialCanvas(canvas))}catch{setRegions([])}
           void scanNativeMaterials(p).then(native=>{if(active)setRegions(old=>[...old,...native.filter(n=>!old.some(b=>n.x+n.w/2>=b.x&&n.x+n.w/2<=b.x+b.w&&n.y+n.h/2>=b.y&&n.y+n.h/2<=b.y+b.h))])}).catch(()=>{});
-          if(lastAnimatedPage.current!==page){lastAnimatedPage.current=page;if(previous&&canvas.parentElement&&motionAllowed())turnCleanup.current=animatePageTurn(canvas.parentElement,previous,page>prior?1:-1);else if(motionAllowed())canvas.animate([{opacity:.68},{opacity:1}],{duration:130,easing:"ease-out"});}}
-        if(active&&arriveBottom.current){const el=scrollRef.current;if(el)el.scrollTop=el.scrollHeight;arriveBottom.current=false;}
-      }catch(e){if(active)setError(errorText(e));}
-      finally{if(active)setRendering(false);}
+          if(lastAnimatedPage.current!==page){lastAnimatedPage.current=page;if(previous&&canvas.parentElement&&motionAllowed())turnCleanup.current=animatePageTurn(canvas.parentElement,previous,page>prior?1:-1);else if(intent?.source!=="wheel"&&motionAllowed())canvas.animate([{opacity:.84},{opacity:1}],{duration:160,easing:"ease-out"});}}
+        if(pageIntent.current?.page===page)pageIntent.current=null;
+      }catch(e){if(active){completeCanvas.current=false;const c=canvasRef.current;if(c){c.width=0;c.height=0;}setError(errorText(e));}}
+      finally{if(active){pagePending.current=false;setRendering(false);}}
     })();
     return()=>{active=false;current?.cancel();turnCleanup.current?.();turnCleanup.current=null;};
   },[doc,page,zoom,fit,fit?available:0]);
@@ -279,16 +288,16 @@ export default function Reader({book,close,onExpired,timer,audioAsset}:Props){
         if(e.key==="0"){e.preventDefault();setFit(false);setZoom(1);return;}
       }
       if(e.ctrlKey||e.altKey||e.metaKey)return;
-      if(e.key==="Home"){e.preventDefault();arriveBottom.current=false;setPage(1);return;}
-      if(e.key==="End"){e.preventDefault();arriveBottom.current=false;setPage(doc.numPages);return;}
-      if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();setPage(p=>Math.min(doc.numPages,p+1));}
-      if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();setPage(p=>Math.max(1,p-1));}}
+      if(e.key==="Home"){e.preventDefault();changePage(1);return;}
+      if(e.key==="End"){e.preventDefault();changePage(doc.numPages);return;}
+      if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();changePage(page+1);}
+      if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();changePage(page-1);}}
     const up=(e:KeyboardEvent)=>{if(e.key==="Control")setCtrlHeld(false)};const blur=()=>{setCtrlHeld(false);setPanning(false);pan.current=null;};window.addEventListener("keydown",key);window.addEventListener("keyup",up);window.addEventListener("blur",blur);return()=>{window.removeEventListener("keydown",key);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur)};
   },[doc,page,closing,regionView,regionSelect]);
-  return <section className="reader">
-    <header className="reader-toolbar"><button className="icon-button" onClick={()=>void closeReader()} disabled={closing||saving||markupBusy} title="Kütüphaneye dön" aria-label="Kütüphaneye dön"><ArrowLeft/></button><div className="reader-title"><strong>{book.title}</strong><small>{book.book_id} · Çevrimiçi okuma</small></div><span className="spacer"/><button className="icon-button" disabled={!doc||page<=1} onClick={()=>changePage(page-1)} aria-label="Önceki sayfa"><ChevronLeft/></button>
+  return <section className="reader" data-reading-mode={readerMode}>
+    <header className="reader-toolbar"><button className="icon-button" onClick={()=>void closeReader()} disabled={closing||saving||markupBusy} title="Kütüphaneye dön" aria-label="Kütüphaneye dön"><ArrowLeft/></button><div className="reader-title"><strong>{book.title}</strong><small>{book.book_id} · Çevrimiçi okuma</small></div><div className="reader-mode-switch" role="group" aria-label="Kitap görünümü" data-mode={readerMode}><span className="reader-mode-thumb" aria-hidden="true"/><button type="button" aria-pressed={readerMode==="pdf"} title="Klasik PDF görünümü" onClick={()=>switchReaderMode("pdf")}>PDF</button><button type="button" aria-pressed={readerMode==="live"} title="Etkileşimli kitap görünümü" onClick={()=>switchReaderMode("live")}>Canlı</button></div><span className="spacer"/><button className="icon-button" disabled={!doc||page<=1} onClick={()=>changePage(page-1)} aria-label="Önceki sayfa"><ChevronLeft/></button>
       <form className="reader-page" onSubmit={e=>{e.preventDefault();changePage(Number(draft));setDraft(String(Math.max(1,Math.min(doc?.numPages??1,Number(draft)||1))))}}><input aria-label="Sayfa numarası" inputMode="numeric" value={draft} disabled={!doc} onChange={e=>setDraft(e.target.value.replace(/\D/g,"").slice(0,6))}/><span>/ {doc?.numPages??"—"}</span></form>
-      <button className="icon-button" disabled={!doc||page>=doc.numPages} onClick={()=>changePage(page+1)} aria-label="Sonraki sayfa"><ChevronRight/></button><span className="toolbar-separator"/><button className="icon-button" disabled={!doc||(!fit&&zoom<=.5)} onClick={()=>{setFit(false);setZoom(Math.max(.5,zoomActual.current-.25))}} aria-label="Uzaklaştır"><Minus/></button><span className="zoom-label">{fit?"Sığdır":Math.round(zoom*100)+"%"}</span><button className="icon-button" disabled={!doc||(!fit&&zoom>=2.5)} onClick={()=>{setFit(false);setZoom(Math.min(2.5,zoomActual.current+.25))}} aria-label="Yakınlaştır"><Plus/></button><button className="icon-button" aria-label="Genişliğe sığdır" title="Genişliğe sığdır" aria-pressed={fit} disabled={!doc} onClick={()=>setFit(v=>!v)}><Maximize size={18}/></button><button className="icon-button" title="İçerik kutuları" aria-label="İçerik kutuları" aria-pressed={regionEnabled} onClick={()=>{setRegionEnabled(v=>!v);setRegionSelect(false)}}><Maximize2 size={17}/></button><button className="icon-button" title="Alan seç ve büyüt" aria-label="Alan seç ve büyüt" aria-pressed={regionSelect} disabled={!doc||rendering||closing} onClick={()=>{setTool("read");setPinMode(false);setRegionSelect(v=>!v)}}><ScanLine size={18}/></button><button className="icon-button" aria-label="Odak modu" title="Odak modu" aria-pressed={focus} onClick={()=>setFocus(v=>!v)}><Focus size={18}/></button><button className="icon-button" aria-label="Sayfaya not işareti koy" title="Sayfaya not işareti koy" aria-pressed={pinMode} disabled={!studyReady||saving||closing} onClick={()=>{setTool("read");setRegionSelect(false);setPinMode(v=>!v);setFocus(false);setPanel("notes")}}><MapPin size={18}/></button><button className="icon-button" title="Odak zamanlayıcısı" aria-label="Odak zamanlayıcısı" aria-pressed={showTimer} onClick={()=>setShowTimer(v=>!v)}><Timer size={18}/></button>{showTimer&&<FocusTimer compact model={timer}/>}<span className="toolbar-separator"/><button className="icon-button" title="Kitap materyalleri" aria-label="Kitap materyalleri" aria-pressed={!focus&&studyTab==="material"} onClick={()=>openStudy("material")}><BookOpen size={18}/></button><button className="icon-button" title="Deneyler" aria-label="Deneyler" aria-pressed={!focus&&studyTab==="lab"} onClick={()=>openStudy("lab")}><FlaskConical size={18}/></button><button className="icon-button" title="Sesli öğrenme" aria-label="Sesli öğrenme" aria-pressed={!focus&&studyTab==="audio"} onClick={()=>openStudy("audio")}><Headphones size={18}/></button><button className="icon-button" title="AI asistanı" aria-label="AI asistanı" aria-pressed={!focus&&studyTab==="assistant"} onClick={()=>openStudy("assistant")}><Sparkles size={18}/></button><div className="reader-progress" role="progressbar" aria-label="Okuma ilerlemesi" aria-valuemin={0} aria-valuemax={doc?.numPages??1} aria-valuenow={doc?page:0}><i style={{width:doc?page/doc.numPages*100+"%":"0%"}}/></div></header>
+      <button className="icon-button" disabled={!doc||page>=doc.numPages} onClick={()=>changePage(page+1)} aria-label="Sonraki sayfa"><ChevronRight/></button><span className="toolbar-separator"/><button className="icon-button" disabled={!doc||(!fit&&zoom<=.5)} onClick={()=>{setFit(false);setZoom(Math.max(.5,zoomActual.current-.25))}} aria-label="Uzaklaştır"><Minus/></button><span className="zoom-label">{fit?"Sığdır":Math.round(zoom*100)+"%"}</span><button className="icon-button" disabled={!doc||(!fit&&zoom>=2.5)} onClick={()=>{setFit(false);setZoom(Math.min(2.5,zoomActual.current+.25))}} aria-label="Yakınlaştır"><Plus/></button><button className="icon-button" aria-label="Genişliğe sığdır" title="Genişliğe sığdır" aria-pressed={fit} disabled={!doc} onClick={()=>setFit(v=>!v)}><Maximize size={18}/></button><button className="icon-button" title="Alan seç ve büyüt" aria-label="Alan seç ve büyüt" aria-pressed={regionSelect} disabled={!doc||rendering||closing} onClick={()=>{setTool("read");setPinMode(false);setRegionSelect(v=>!v)}}><ScanLine size={18}/></button><button className="icon-button" aria-label="Odak modu" title="Odak modu" aria-pressed={focus} onClick={()=>setFocus(v=>!v)}><Focus size={18}/></button><button className="icon-button" aria-label="Sayfaya not işareti koy" title="Sayfaya not işareti koy" aria-pressed={pinMode} disabled={!studyReady||saving||closing} onClick={()=>{setTool("read");setRegionSelect(false);setPinMode(v=>!v);setFocus(false);setPanel("notes")}}><MapPin size={18}/></button><button className="icon-button" title="Odak zamanlayıcısı" aria-label="Odak zamanlayıcısı" aria-pressed={showTimer} onClick={()=>setShowTimer(v=>!v)}><Timer size={18}/></button>{showTimer&&<FocusTimer compact model={timer}/>}<span className="toolbar-separator"/><button className="icon-button" title="Kitap materyalleri" aria-label="Kitap materyalleri" aria-pressed={!focus&&studyTab==="material"} onClick={()=>openStudy("material")}><BookOpen size={18}/></button><button className="icon-button" title="Deneyler" aria-label="Deneyler" aria-pressed={!focus&&studyTab==="lab"} onClick={()=>openStudy("lab")}><FlaskConical size={18}/></button><button className="icon-button" title="Sesli öğrenme" aria-label="Sesli öğrenme" aria-pressed={!focus&&studyTab==="audio"} onClick={()=>openStudy("audio")}><Headphones size={18}/></button><button className="icon-button" title="AI asistanı" aria-label="AI asistanı" aria-pressed={!focus&&studyTab==="assistant"} onClick={()=>openStudy("assistant")}><Sparkles size={18}/></button><div className="reader-progress" role="progressbar" aria-label="Okuma ilerlemesi" aria-valuemin={0} aria-valuemax={doc?.numPages??1} aria-valuenow={doc?page:0}><i style={{width:doc?page/doc.numPages*100+"%":"0%"}}/></div></header>
     <div className="reader-secondary-tools">{audioAsset&&audioAsset.bookId===book.book_id&&audioAsset.release===release&&<ReaderAudioTransport key={audioAsset.url} asset={audioAsset} rate={audioRate} setRate={setAudioRate}/>}
     <MarkupTools tool={tool} setTool={t=>{setTool(t);setPinMode(false);setRegionSelect(false)}} color={inkColor} setColor={setInkColor} width={inkWidth} setWidth={setInkWidth} undo={()=>history()} redo={()=>history(true)} clear={()=>updateMarks([])} save={()=>void saveMarks(page)} dirty={!!markState&&!sameMarks(markState.present,markState.saved)} busy={markupBusy} ready={!!markState&&studyReady&&!rendering&&!closing} canUndo={!!markState?.past.length} canRedo={!!markState?.future.length}/>
     </div>
@@ -318,8 +327,8 @@ export default function Reader({book,close,onExpired,timer,audioAsset}:Props){
       onPointerCancel={()=>{pan.current=null;panClick.current=false;setPanning(false)}} onLostPointerCapture={()=>{pan.current=null;setPanning(false)}} onClickCapture={e=>{if(panClick.current||e.ctrlKey){e.stopPropagation();e.preventDefault();panClick.current=false}}}>{confirmClose&&<div className="notice" role="alert">Kaydedilmemiş notların veya çizimlerin var. <button className="primary" onClick={()=>void saveAllAndClose()} disabled={!studyReady||closing||saving||markupBusy}><Save size={16}/>{closing?"Kaydediliyor…":"Tümünü kaydet ve dön"}</button><button className="secondary" onClick={()=>void closeReader(true)} disabled={closing||saving}>Kaydetmeden dön</button><button className="secondary" disabled={closing} onClick={()=>setConfirmClose(false)}>Okumaya devam et</button></div>}{!studyReady&&doc&&studyError&&<div className="error" role="alert">Çalışma alanı kullanılamıyor: {studyError}</div>}{studyReady&&studyError&&<div className="error" role="alert">{studyError} <button className="secondary" onClick={()=>void closeReader(true)}>Kaydetmeden dön</button></div>}
       {markupError&&<div className="error" role="alert">{markupError} {markState&&<button className="compact-button" onClick={()=>{setMarkupError("");void saveMarks(page)}}>Tekrar kaydet</button>}</div>}{loading&&<div className="empty"><BookOpen size={34}/><h3>Kitap doğrulanıyor…</h3><p>Güvenli bağlantı üzerinden hazırlanıyor.</p></div>}
       {error&&<div role="alert" className="error">{error}</div>}
-      {doc&&<div className={"page-frame"+(pinMode?" pin-mode":"")} onClick={e=>{if(!pinMode||rendering||saving||closing)return;const rect=e.currentTarget.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;setAnchors(old=>({...old,[page]:{x:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))}}));setPinMode(false);setFocus(false);setPanel("notes")}}><canvas ref={canvasRef} aria-label={`PDF sayfa ${page}`} className="pdf-page"/>{markState&&!rendering&&<MarkupLayer key={page} marks={markState.present} tool={tool} color={inkColor} width={inkWidth} disabled={!studyReady||closing||pinMode||regionSelect} change={updateMarks}/>}{regionEnabled&&!regionSelect&&!rendering&&!closing&&tool==="read"&&!pinMode&&!ctrlHeld&&<RegionHotspots regions={regions} open={setRegionView}/>}{regionSelect&&!rendering&&!pinMode&&<RegionSelection select={b=>{setRegionSelect(false);setRegionView(b)}} cancel={()=>setRegionSelect(false)}/>}{pin&&!rendering&&<button className="page-note-pin" style={{left:pin.x*100+"%",top:pin.y*100+"%"}} title="Sayfa notunu aç" aria-label="Sayfa notunu aç" onClick={e=>{e.stopPropagation();setFocus(false);setPanel("notes")}}><NotebookPen size={15}/></button>}</div>}
-    </div><aside className="page-jump-rail" aria-label="Hızlı sayfa geçişi"><button className="icon-button" title="İlk sayfa" aria-label="İlk sayfa" disabled={!doc||page===1} onClick={()=>changePage(1)}>⇡</button><strong>{jump??page}</strong><input type="range" min={1} max={doc?.numPages??1} value={jump??page} disabled={!doc} aria-label="Sayfa geçiş çubuğu" onChange={e=>setJump(Number(e.target.value))} onPointerUp={e=>{changePage(Number(e.currentTarget.value));setJump(null)}} onKeyUp={e=>{changePage(Number(e.currentTarget.value));setJump(null)}} onBlur={()=>{if(jump!==null)changePage(jump);setJump(null)}}/><small>{doc?.numPages??"—"}</small><button className="icon-button" title="Son sayfa" aria-label="Son sayfa" disabled={!doc||page===doc.numPages} onClick={()=>changePage(doc!.numPages)}>⇣</button></aside>{!focus&&studyTab&&<StudyDock tab={studyTab} change={setStudyTab} close={()=>setStudyTab(null)} context={{book,page,release,materials:regions,openMaterial:setRegionView,audioRate,setAudioRate}}/>}</div><footer className="status"><span>{rendering?"Sayfa hazırlanıyor…":markupBusy?"İşaretler kaydediliyor…":dirty?"Kaydedilmemiş çalışma var":studyReady?"Yerel çalışma alanı · Staging":"Bellek içi okuyucu · Staging"}</span><span>{doc? page+" / "+doc.numPages:""}</span></footer>
+      {doc&&<div className={"page-frame"+(pinMode?" pin-mode":"")} onClick={e=>{if(!pinMode||rendering||saving||closing)return;const rect=e.currentTarget.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;setAnchors(old=>({...old,[page]:{x:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))}}));setPinMode(false);setFocus(false);setPanel("notes")}}><canvas ref={canvasRef} aria-label={`PDF sayfa ${page}`} className="pdf-page"/>{markState&&!rendering&&<MarkupLayer key={page} marks={markState.present} tool={tool} color={inkColor} width={inkWidth} disabled={!studyReady||closing||pinMode||regionSelect} change={updateMarks}/>}{readerMode==="live"&&!regionSelect&&!rendering&&!closing&&tool==="read"&&!pinMode&&!ctrlHeld&&<RegionHotspots regions={regions} open={setRegionView}/>}{regionSelect&&!rendering&&!pinMode&&<RegionSelection select={b=>{setRegionSelect(false);setRegionView(b)}} cancel={()=>setRegionSelect(false)}/>}{pin&&!rendering&&<button className="page-note-pin" style={{left:pin.x*100+"%",top:pin.y*100+"%"}} title="Sayfa notunu aç" aria-label="Sayfa notunu aç" onClick={e=>{e.stopPropagation();setFocus(false);setPanel("notes")}}><NotebookPen size={15}/></button>}</div>}
+    </div><aside className="page-jump-rail" aria-label="Hızlı sayfa geçişi"><button className="icon-button" title="İlk sayfa" aria-label="İlk sayfa" disabled={!doc||page===1} onClick={()=>changePage(1)}>⇡</button><strong>{jump??page}</strong><input type="range" min={1} max={doc?.numPages??1} value={jump??page} disabled={!doc} aria-label="Sayfa geçiş çubuğu" onChange={e=>setJump(Number(e.target.value))} onPointerUp={e=>{changePage(Number(e.currentTarget.value));setJump(null)}} onKeyUp={e=>{changePage(Number(e.currentTarget.value));setJump(null)}} onBlur={()=>{if(jump!==null)changePage(jump);setJump(null)}}/><small>{doc?.numPages??"—"}</small><button className="icon-button" title="Son sayfa" aria-label="Son sayfa" disabled={!doc||page===doc.numPages} onClick={()=>changePage(doc!.numPages)}>⇣</button></aside>{!focus&&studyTab&&<StudyDock tab={studyTab} change={setStudyTab} close={()=>setStudyTab(null)} context={{book,page,release,materials:regions,openMaterial:setRegionView,audioRate,setAudioRate}}/>}</div><footer className="status"><span>{rendering?"Sayfa hazırlanıyor…":markupBusy?"İşaretler kaydediliyor…":dirty?"Kaydedilmemiş çalışma var":studyReady?"Yerel çalışma alanı · Staging":"Bellek içi okuyucu · Staging"}</span><span>{readerMode==="live"?"Canlı · ":"PDF · "}{doc? page+" / "+doc.numPages:""}</span></footer>
   {doc&&regionView&&<RegionViewer doc={doc} page={page} region={regionView} source={canvasRef.current} close={()=>setRegionView(null)}/>}
   </section>
 }

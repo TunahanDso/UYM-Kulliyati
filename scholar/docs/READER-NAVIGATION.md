@@ -1,0 +1,9 @@
+# Reader 0.3.3 — calm navigation and PDF / Live
+
+The top bar contains a two-option capsule. PDF is the default; Live enables existing detected box/equation/figure hotspots and quiet edge markers on the same release-bound PDF. Mode preference is device-local and switching preserves page, zoom, study data and annotations. Manual region selection remains in both modes. This is not yet a semantic source-rendered book; no fabricated data or new solvers.
+
+Wheel input follows native scrolling inside a page. A gesture that started inside a page does not also turn it via momentum. At a page boundary a fresh gesture (170 ms idle or direction change) may turn once after 38 normalized pixels. While a new page is rendering, additional vertical wheel input is swallowed and cannot queue more pages. Scroll-triggered turns have no paper animation. Forward enters at top, backward at bottom. Explicit navigation enters at top; adjacent direct turns from the top use a restrained directional paper-wipe (280 ms) rather than rigid 3D rotation. Other direct jumps use a short fade. Motion preference and reduced-motion are honored.
+
+PDF rendering uses a bounded offscreen buffer and swaps the completed pixels in one task. The old page remains visible until the new page is ready; overlays are suppressed while rendering. A render error clears stale canvas pixels rather than showing a wrong page as current. No book files or server modifications. Buffer rendering can transiently increase memory consumption versus direct rendering; the existing per-page pixel cap is retained. Physical touchpad behavior and Windows WebView performance still require integration testing.
+
+Future: continuous virtualized multi-page scroll as a distinct reading mode, and release-aligned native LaTeX-derived Living Book content.
