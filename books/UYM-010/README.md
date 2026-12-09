@@ -1,6 +1,6 @@
 # UYM-010 — İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama
 
-**Durum:** 0.18.0 geliştirme baskısı; 18/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
+**Durum:** 0.19.0 geliştirme baskısı; 19/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Güvenlik problemini kurmak](chapters/01-guvenlik-problemi.tex)
@@ -89,3 +89,8 @@ Tüm sayısal örnekler eğitim amaçlıdır; gerçek ürünün uygunluk veya se
 - [İnsan faktörleri kaydı](validation/ch18-human-factors.json)
 - [Doğrulama](validation/ch18.md)
 - [Kısım III teknik kontrol kaydı](validation/part-03.md)
+
+- [Bölüm 19 — Güvenli durum ve kontrollü bozunma](chapters/19-guvenli-durum-bozunma.tex)
+- [Güvenli zarf modeli](validation/ch19-safe-envelope.json)
+- [Laboratuvar](simulations/python/ch19-envelope.py)
+- [Doğrulama](validation/ch19.md)

@@ -1,0 +1,206 @@
+\chapter{Hassas Endüstriyel Servo Ekseni: Şartnameden Kabul Testine}
+\label{chap:industrial-servo-case}
+\begin{chaptergoalbox}
+Okuyucu bir doğrusal endüstriyel eksenin şartnamesini ölçülebilir gereksinimlere ayırabilecek; vida ilerlemesi, atalet, kuvvet, hız ve motor akımını ortak modelde eşleyebilecek; PMSM akım çevrimi ile konum-hız geri beslemesini birlikte tasarlayabilecek; mekanik doğruluk, esneklik, termal görev, rejeneratif enerji ve ölçüm zamanlamasının sınırlarını belirleyebilecek; nominal ve bozucu koşullarda kapalı çevrim simülasyonunu çalıştırabilecek ve gerçek donanım için ayrı bir kabul dosyası oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{Uygulama tanımı ve şartname}
+Bu ilk uçtan uca uygulama, bir montaj/ölçüm istasyonunda iki konum arasında gidip gelen yatay doğrusal eksendir. Önceki 29 bölümün kavramları tek tasarımda birleştirilir. Eksen, doğrudan kaplinli bilyalı vida, sinüzoidal mıknatıslı motor, üç fazlı evirici, konum algılayıcısı, gerçek zamanlı denetleyici ve enerji yönetiminden oluşur. Sayılar eğitim için seçilmiş sentetik tasarım girdileridir; belirli ticari ürün veya güvenlik sınıfı belirtilmez. Hareket alanında insan bulunması, mekanik sıkışma, yük düşmesi veya yanlış başlangıç gibi tehlikeler gerçek uygulamada bağımsız risk analizine tabidir.
+
+\begin{table}[H]
+\centering
+\caption{Örnek servo ekseninin gereksinim tabanı.}
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Kimlik & Ölçülebilir gereksinim & Kabul yöntemi\\
+\midrule
+M-01 & 150 mm hareket, 0,6 s gidiş, 0,2 s bekleme; aynı süreyle dönüş & Referans yörünge ve konum kaydı\\
+M-02 & Nominal 20 kg, stres koşulu 25 kg; yatay eksen & Kütle ve yük tanımı\\
+C-01 & Nominal örneklenmiş takip hatası $<100$ mikrometre & Kapalı çevrim model\\
+C-02 & Stres takip hatası $<500$ mikrometre & 25 kg, 36 V, ek 15 N kuvvet\\
+C-03 & Beklemelerin son 10 ms'sinde hata $<20$ mikrometre & Zaman damgalı konum ölçümü\\
+E-01 & 48 V nominal, 36 V stres; 8 A dq akım referansı sınırı & Gerilim ve akım zarfı\\
+E-02 & Örneklenmiş gerçek akım normu $\le8,2$ A; gerilim komutu $\le V_{\rm dc}/\sqrt3$ & Sayısal izleme\\
+V-01 & Enerji artığı $<10^{-6}$ J; inceltme farkı $<10^{-7}$ m & Tekrarlanabilir test\\
+P-01 & Gerçek vida, yatak, fren, EMC ve güvenlik sınırları & Donanım kabulü bekliyor\\
+\bottomrule
+\end{tabularx}
+\end{table}
+C-01 ve C-03 dinamik modelin örneklenmiş takip/tutma hatasına aittir; gerçek mutlak doğruluk, tekrarlanabilirlik ve geometrik hata gereksinimlerinin yerini tutmaz. E-02, referans sınırlayıcısı ile gerçek akım arasında 0,2 A örnek toleransı tanımlar; donanım aşırı akım eşiği değildir. Stres koşulu bir birleşik yük testidir; bütün belirsizliklerin en kötü bileşimi olduğu iddia edilmez.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch30-axis}
+\caption{Örnek yatay bilyalı vidalı eksen ve ölçüm/enerji portları.}
+\end{figure}
+
+\section{Yörünge ve hareket sınırları}
+Bölüm 21'deki beşinci derece zaman ölçekleme, hareketin uçlarında sıfır hız ve sıfır ivme sağlar \cite{trajectory30}. $D=0,15$ m, $T_m=0,6$ s, $u=t/T_m$ için
+\[
+s(u)=10u^3-15u^4+6u^5,\quad x^*=Ds(u),
+\]
+\[
+v^*=\frac D{T_m}(30u^2-60u^3+30u^4),\qquad
+a^*=\frac D{T_m^2}(60u-180u^2+120u^3).
+\]
+$s(0)=0,s(1)=1$, birinci ve ikinci türevler uçlarda sıfırdır. Maksimum hız $u=1/2$'de $1,875D/T_m=0,46875$ m/s. İvme ekstremumları $s'''=60-360u+360u^2=0$ ile $u=(3\pm\sqrt3)/6$; mutlak maksimum $(10/\sqrt3)D/T_m^2=2,405626$ m/s$^2$. Uç jerk $60D/T_m^3=41,6667$ m/s$^3$; bekleme segmentine geçişte jerk sıçrar. Jerk sürekliliği gerekiyorsa daha yüksek dereceli veya jerk sınırlı profil gerekir. Gidiş ve dönüş arasında 0,2 s, dönüş sonunda 0,2 s beklenir; toplam 1,6 s. Dönüş $x^*=D[1-s((t-0,8)/T_m)]$ biçimindedir. Bu profil yol geometrisi değil zaman planıdır.
+
+\section{Vida ilerlemesi ve atalet boyutlandırması}
+Doğrudan kaplinli vida ilerlemesi $l=0,02$ m/tur; $k=l/(2\pi)=0,00318310$ m/rad. Rijit ve ideal aktarma varsayımıyla
+\[
+x=k\theta_m,\quad v=k\omega_m,\quad T_\ell=kF_\ell .
+\]
+Motor/vida toplam dönel ataleti $J_r=0,0002$ kg m$^2$; doğrusal yük $m=20$ kg. Enerji eşitliğinden $J=J_r+mk^2=0,0004026424$ kg m$^2$. Dönel viskoz katsayı $B_r=0,0001$ N m s/rad, doğrusal viskoz katsayı $b_\ell=30$ N s/m; $B=B_r+b_\ell k^2=0,0004039636$ N m s/rad. Sabit dış kuvvet $F_0=20$ N pozitif hareketin tersine tanımlanır; negatif hızda aynı kuvvet sisteme enerji verebilir, Coulomb sürtünmesi değildir. Motor modeli
+\[
+J\dot\omega_m=T_e-B\omega_m-kF(t).
+\]
+Nominal referans maksimum motor hızı 147,262 rad/s (yaklaşık 1406,25 rpm); yük tarafındaki tepe hızdan hesaplanan toplam kinetik enerji yaklaşık 4,366 J. Muhafazakâr bağımsız maksimumlarla $|T_e|\le J a_{\max}/k+B v_{\max}/k+kF_0\simeq0,428$ N m. Bu, eşzamanlı olmayan ekstremumları toplar ve rijit nominal model için kaba ön elemedir; gerçek ivme, hız ve dış yük dizisi zaman noktasında değerlendirilir.
+
+\begin{workedexamplebox}{İlerleme seçiminin iki yönlü etkisi}
+Aynı 0,46875 m/s yük hızı için 10 mm/tur vida 2812,5 rpm, 20 mm/tur vida 1406,25 rpm ister. İdeal 100 N yükte vida momentleri sırasıyla 0,1592 ve 0,3183 N m. Daha büyük ilerleme hızı azaltır fakat yük kuvvetini daha büyük motor momentine dönüştürür; yansıtılan atalet ilerlemenin karesiyle büyür. Seçim yalnız çözünürlük veya hız üzerinden yapılamaz.
+\end{workedexamplebox}
+
+Gerçek vida için Bölüm 25'teki yön bağımlı verim modeli uygulanmalıdır. Ön yük, kaplin, yağlama, yatak sürtünmesi, somun ve vida kütlesi ayrıca ölçülür. Vida kritik hızı ve DN sınırı, eksenel yük, burkulma, dinamik ömür ve rijitlik üretici seçim sürecinin ayrı adımlarıdır \cite{thk30,thkspeed30}. Örneğin ideal Euler burkulması $F_{\rm cr}=\pi^2 EI/(K_b L_s)^2$; $K_b$ sınır koşuluna bağlı etkin boy katsayısıdır. Gerçek vida diş kökü kesiti, mesnetler ve güvenlik katsayıları bilinmeden bu formül katalog kabulü değildir. Rulman eksenel yükü ve kaplin burulma sertliği de ayrı kontrol edilir.
+
+\section{Esneklik, konum ölçümü ve doğruluk bütçesi}
+Rijit modelde motor enkoderi yük konumunu kesin olarak temsil eder. Gerçek sistemde kaplin ve vida elastik sapması, ön yük, boşluk, vida adım hatası, eksen doğrultusu, sıcaklık genleşmesi ve kılavuz sürtünmesi vardır. İki kütleli bir yük modeli doğrusal koordinatta $x_m=k\theta_m$, yük konumu $x_\ell$, eşdeğer motor kütlesi $m_r=J_r/k^2$; iletilen kuvvet
+\[
+F_s=k_s(x_m-x_\ell)+c_s(\dot x_m-\dot x_\ell).
+\]
+Kayıpsız, dış kuvvetsiz modelin sıfır olmayan doğal açısal frekansı $\omega_r=\sqrt{k_s(1/m_r+1/m)}$. Bu mekanik rezonans konum-hız çevriminin bant genişliği ve filtre ihtiyacını belirleyebilir. $k_s$ ve $c_s$ gerçek ölçüm veya doğrulanmış mekanik modelden gelmelidir. Örneğin 100 N ve $k_s=5\cdot10^6$ N/m için statik sapma 20 mikrometre. Bu tek hata bile ideal nominal takip hatasından büyük olabilir.
+
+17 bit/tur ideal motor enkoderi ve 20 mm/tur ilerleme için konum kod adımı 0,15259 mikrometredir. Bu çözünürlük mutlak konum doğruluğu değildir. 0,4 m çelik referans uzunluğunda yaklaşık $11\cdot10^{-6}$/K genleşme ve 10 K sıcaklık farkı 44 mikrometre uzunluk değişimi verir; gerçek destek düzeni ve ölçüm koordinatı etkiyi değiştirir. Doğrusal cetvel yük konumunu doğrudan izleyebilir fakat kendi kalibrasyonu, montajı, Abbé hatası ve termal referansı vardır. Motor ve yük enkoderli çift çevrimde rezonans ve farklı örnek zamanları analiz edilir.
+
+\begin{table}[H]
+\centering
+\caption{Örnek gerçek doğruluk bütçesi kalemleri; değerler atanan tasarım paylarıdır, ölçüm değildir.}
+\begin{tabularx}{\linewidth}{lrrX}
+\toprule
+Kalem & Pay ($\mu$m)& & Doğrulama\\
+\midrule
+Servo yerleşme & 20 && Dış konum ölçümü\\
+Vida geometrisi/boşluk & 15 && İki yönlü konum taraması\\
+Elastik sapma & 20 && Yük altında konum\\
+Termal sapma & 25 && Sıcak/soğuk çevrim\\
+Ölçüm ve montaj & 10 && Kalibrasyon ve hizalama\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Örnek payların en kötü durum toplamı 90 mikrometredir; 100 mikrometre varsayımsal mutlak doğruluk hedefi için 10 mikrometre pay kalır. Ancak sıcaklık örneğinin 44 mikrometre olması termal payın kendiliğinden sağlanmadığını gösterir. Bu tablo gerçek ölçülmüş hata bütçesi değildir. Korelasyon bilinmeden RSS yöntemiyle iyimser toplam yapılmaz. Tekrarlanabilirlik, aynı hedefe farklı yaklaşım yönlerinde ve çevre koşullarında tekrarlı ölçümlerle ayrıca belirlenir.
+
+\section{PMSM ve evirici seçimi}
+Sentetik yüzey mıknatıslı makine $p=4$, $\psi_f=0,025$ Wb-sarım, $L_d=L_q=L=1$ mH, $R=0,3$ ohm. Genlik değişmez dq dönüşümünde $K_t=3p\psi_f/2=0,15$ N m/A. $i_d^*=0$ seçimi doyumsuz izotropik model için moment başına akımı azaltır. Bölüm 20'nin elektriksel modeli
+\[
+L\dot i_d=v_d-Ri_d+p\omega_m L i_q,\quad
+L\dot i_q=v_q-Ri_q-p\omega_m(Li_d+\psi_f),\quad
+T_e=K_t i_q.
+\]
+Nominal 48 V bara için ideal doğrusal SVPWM gerilim çemberi 27,713 V; 36 V için 20,785 V. Referans tepe hızında açık devre dq EMK genliği yaklaşık $p\omega_m\psi_f=14,726$ V. Kalan gerilim yalnız direnç düşümüne değil endüktif geçicilere, eksen bağlaşımına, ölü zamana ve modülasyon marjına ayrılır. Gerilim sınırına yaklaşma alan zayıflatma veya daha düşük hız gerektirebilir; bu örnekte alan zayıflatma uygulanmaz. Tepe 8 A dq akım referansı, dengeli sinüzoidal koşulda yaklaşık 5,657 A faz RMS eşdeğeri verir; termal görev RMS'i farklıdır.
+
+\section{Birleşik konum-hız ve akım denetimi}
+Konum ve hız PD geri beslemesi motor koordinatında tasarlanır. Nominal parametreler $J_0,B_0$, $\omega_p=70$ rad/s, $\zeta=0,9$:
+\[
+T^*=J_0[\ddot\theta^*+2\zeta\omega_p(\dot\theta^*-\omega_m)
++\omega_p^2(\theta^*-\theta_m)]+B_0\omega_m+kF_0.
+\]
+İdeal anlık moment uygulaması ve doğru yük modeli altında $e_\theta=\theta^*-\theta$ için $\ddot e_\theta+2\zeta\omega_p\dot e_\theta+\omega_p^2e_\theta=0$. Dış kuvvet farkı $\Delta F$ kalıcı ise rijit nominal modelde kararlı doğrusal hata $k^2\Delta F/(J_0\omega_p^2)$. 15 N için yaklaşık 77 mikrometre; sonlu süreli yükte ve değişen atalette geçici cevap ayrıca hesaplanır. Modelde konum integratörü bulunmadığından kalıcı bilinmeyen yük ofseti sıfırlanmaz. İleri besleme yük ve atalet yanlışsa hata doğurur; sürtünme telafisi sensör gürültüsünü artırabilir.
+
+Moment komutu $\pm K_t I_{\max}$ ile sınırlanır, $i_q^*=T^*/K_t$; d referansı sıfır. Akım PI kazançları $K_p=L\omega_c$, $K_i=R\omega_c$, $\omega_c=2\pi\cdot500$ rad/s. $K_p\simeq3,14159$ V/A, $K_i\simeq942,478$ V/(A s). $e_d=i_d^*-i_d,e_q=i_q^*-i_q$ ile
+\[
+v_d^0=K_pe_d+z_d-p\omega_m L i_q,\quad
+v_q^0=K_pe_q+z_q+p\omega_m(Li_d+\psi_f).
+\]
+Gerilim çemberine radyal projeksiyon $\vect v=\min(1,V_{\max}/\|\vect v^0\|)\vect v^0$ (sıfır normda ölçek 1). Back-calculation:
+\[
+z_{k+1}=z_k+T_s[K_i e_k+\omega_c(v_k-v_k^0)].
+\]
+Örnek periyodu 100 mikro saniye. $\omega_cT_s\simeq0,314$; sürekli zaman kutup tasarımı ayrık sistem için tek başına kararlılık ispatı değildir. Simülasyon ideal dq gerilimini bir örnek boyunca sabit tutar; fiziksel PWM'nin duran çerçevede anahtarlanmış gerilimiyle birebir aynı değildir. Konum-hız PD de aynı 10 kHz adımda hesaplanır; gerçek donanımda daha yavaş üst çevrim kullanılacaksa gecikme ve yeniden tasarım gerekir. Gözlemci/enkoder, ADC, hesaplama ve PWM etkinleşme gecikmesi bu laboratuvarda idealdir; Bölüm 26'nın uçtan uca zaman bütçesi donanım kabulüne aktarılır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch30-control}
+\caption{Yörünge, birleşik konum-hız PD, dq akım PI ve rijit mekanik bitki. Ölçüm ve gerilim komutu ideal örnekleme varsayımındadır.}
+\end{figure}
+
+\section{Enerji ve termal ön eleme}
+Makine port gücü $P_e=1,5(v_di_d+v_qi_q)$, bakır kaybı $P_{\rm Cu}=1,5R(i_d^2+i_q^2)$. Sabit endüktans ve mıknatıs akısı için
+\[
+P_e=P_{\rm Cu}+B\omega_m^2+kF\omega_m+
+\frac{\dd}{\dd t}\left[\tfrac12J\omega_m^2+\tfrac34 L(i_d^2+i_q^2)\right].
+\]
+İşaretli dış yük işi $E_L=\int kF\omega_m\dd t$; sabit kuvvet tam geri dönüşte yaklaşık sıfır net iş yapar. Pozitif ve negatif terminal enerjileri $E_+=\int\max(0,P_e)\dd t$, $E_-=\int\max(0,-P_e)\dd t$, $E_{\rm net}=E_+-E_-$. Bu ideal makine portudur; evirici ve kaynak kayıpları eklenmemiştir. Rijit 48 V kaynak iki yönlü kabul edebiliyor varsayılır. Gerçek pasif doğrultucu, batarya veya güç kaynağı bu enerjiyi kabul etmeyebilir. Bölüm 24'e göre 20 mF kapasite ve 48--60 V baş boşluğu 12,96 J'dur. Örnek nominal çevrimdeki 6,527 J toplam negatif terminal enerjisi bunun altında olsa da tek çevrimin toplamı çok eksenli, tekrarlı veya arızalı koşullarda gerilim kabulü kanıtı değildir. Enerji girişinin zamanı, kaynak gücü ve anlık gerilim modeli gerekir.
+
+Motorun kendi viskoz kaybı $B_r/B$ oranında toplam viskoz kayıptan ayrılır; yük kızak kaybı motorda ısıya dönüşmez. Nominal çevrimde bakır ve rotor viskoz enerjileriyle ortalama motor kaybı yaklaşık 1,478 W. 40 derece C ortam ve örnek 3 K/W tek termal direnç için ortalama artış yaklaşık 4,43 K. Bu yalnız kararlı ortalama ön elemedir; nüve, inverter, vida, sıcaklığa bağlı direnç ve termal kapasite yoktur. Gerçek sargı sıcak noktasının tepe değeri, Bölüm 18 ve 28 modelleri ve fiziksel deneyle belirlenir.
+
+\section{Sayısal kabul: nominal ve birleşik stres}
+\texttt{simulations/python/ch30-servo.py} gerçek dq akım dinamiği, mekanik konum/hız ve enerji integrallerini RK4 ile çözer. Başlangıçta konum ve hız sıfır, $i_d=0$, $i_q=kF_0/K_t$; q integratörü $Ri_q$ ile ön dengelenmiştir. Başlatma ve hizalama geçicileri test edilmez. Nominal: 20 kg, 48 V, sabit 20 N. Stres: 25 kg, 36 V, 0,25--0,35 s arasında ek 15 N. Denetleyici her iki koşulda nominal $J_0,B_0,F_0$ kullanır. 100 mikro saniye sabit kontrol adımı, iki ve dört RK4 alt adımı (50 ve 25 mikro saniye). İki koşul, iki çözünürlük, toplam 192000 RK4 adımı. Metrikler kontrol örneklerinde; CSV 10 ms aralığında 161'er satır. Enerji integralleri her RK4 alt adımında hesaplanır. Tepe değerlerin CSV'de aynen görünmesi beklenmez.
+
+\begin{table}[H]
+\centering
+\caption{25 mikro saniye bitki adımındaki yerel simülasyon sonuçları.}
+\small
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule
+Ölçüt & Nominal & Stres\\
+\midrule
+Tepe takip hatası ($\mu$m)&2,048120&82,905488\\
+Beklemelerin son 10 ms'sindeki tepe hata ($\mu$m)&$5,2942\cdot10^{-6}$&$4,2927\cdot10^{-4}$\\
+Tepe dq akım normu (A)&2,639587&2,900028\\
+Tepe gerilim komutu (V)&14,987047&15,096167\\
+Tepe motor hızı (rad/s)&147,263259&147,426578\\
+Gerilim projeksiyonu etkin örnek&0&0\\
+Net terminal enerjisi (J)&5,579074&6,616362\\
+Pozitif terminal enerjisi (J)&12,105735&14,061862\\
+Negatif terminal enerjisi büyüklüğü (J)&6,526661&7,445500\\
+Bakır kaybı (J)&1,307267&1,648046\\
+Toplam viskoz kayıp (J)&4,271807&4,278502\\
+Dış kuvvet işi (J)&yaklaşık 0&0,689814\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Enerji artığı en çok $1,3491\cdot10^{-11}$ J; tepe takip hatası inceltme farkı en çok $1,9527\cdot10^{-14}$ m. Pozitif eksi negatif terminal enerjisi net integralle $10^{-8}$ J içinde uyuşur. İki koşul tanımlanan bütün programatik eşikleri sağlar. Gerilim saturasyonu hiç etkinleşmediği için bu deney anti-windup davranışının doğrulaması değildir; Bölüm 20'deki doyum testleri ayrı gereklidir. Stres koşulunun tepe akımı nominal 8 A referans sınırının çok altındadır, ancak katalog sıcaklık ve gerçek anahtarlama akımı bilinmeden sürücü seçimi kesinleştirilmez.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch30-tracking}
+\caption{İki koşulda 20 ms aralıkla seçilen takip hata örnekleri, farklı düşey ölçeklerde.}
+\end{figure}
+
+\section{Donanım mimarisi ve kabul kapıları}
+Motor, vida ve kaplin seçimi ayrı mekanik çizimlerle; güç devresi evirici akım/gerilim sınırı, yerel bara, kablo, sigorta ve enerji alıcısı hesabıyla; sensör mimarisi rotor açısı, yük cetveli, limit ve referans sensörleriyle belgelenir. Kontrol ve koruma yazılımı aynı komut zincirinde görev alabilir fakat bağımsız güvenlik fonksiyonu normal regülasyon değildir. Eksenin çarpışma, sıkışma, beklenmedik hareket ve enerjili bara tehlikeleri Bölüm 28 risk yaklaşımıyla değerlendirilir. Fiziksel sınır anahtarı yazılımsal yumuşak limitten farklıdır; mekanik uç durdurucunun enerji kapasitesi hesaplanır.
+
+\begin{table}[H]
+\centering
+\caption{Şartnameden kabul kanıtına geçiş; yalnız sayısal satırlar tamamlanmıştır.}
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Kapı & Kanıt & Durum\\
+\midrule
+A: Model & M-01, C-01--03, E-02, V-01 sentetik deney & Sayısal geçti\\
+B: Mekanik & Vida/yatak ömrü, kritik hız, sertlik, kaplin, gerçek yük & Bekliyor\\
+C: SIL/PIL & Hedef kontrol kodu, numerik altın vektör ve zamanlama & Bekliyor\\
+D: HIL & Sensör, komut, bara ve watchdog arıza senaryoları & Bekliyor\\
+E: FAT & Fabrika koşulunda konum, çevrim, termal, enerji ve koruma & Bekliyor\\
+F: SAT & Gerçek tesis, yük, emniyet ve proses kabulü & Bekliyor\\
+\bottomrule
+\end{tabularx}
+\end{table}
+FAT (factory acceptance test) ve SAT (site acceptance test) kapsamı sözleşmeye göre belirlenir. Konum ölçümü için kalibre edilmiş dış cetvel/ölçüm sistemi, iki yönlü hedef dizisi, tekrarlı çevrim, sıcak/soğuk durum ve yüklü/yüksüz test hazırlanır. Ham log, örnek zamanı, parametre sürümü, kabul toleransı ve belirsizlik kaydedilir. Gerçek güvenli duruş ile elektriksel enerji izolasyonu yetkin personelin onayladığı bağımsız prosedürler gerektirir. Modelde küçük takip hatası bu kapıları kapatmaz.
+
+\begin{wrongmodelbox}{Mikrometre seviyesinde simülasyon, mikrometre seviyesinde makine değildir}
+İdeal enkoder, rijit vida, tam eşzamanlı ölçüm ve model tabanlı ileri besleme ile çok küçük takip hatası oluşabilir. Fiziksel doğruluğu vida geometrisi, esneklik, sürtünme, sıcaklık, kalibrasyon ve örnekleme belirler. Sayısal hata bütçesi ile fiziksel hata bütçesi ayrı kabul edilir.
+\end{wrongmodelbox}
+
+\section{Alıştırmalar ve proje genişletmesi}
+\begin{enumerate}
+\item 20 mm/tur vida, 0,3 m/s yük hızı: motor hızı? \emph{Cevap:} 900 rpm.
+\item Aynı vida, 50 N ideal yük: motor momenti? \emph{Cevap:} 0,15915 N m.
+\item 25 kg yük ve aynı $k$ için yalnız yük yansıtılmış ataleti? \emph{Cevap:} $2,5330\cdot10^{-4}$ kg m$^2$.
+\item 0,15 N m/A moment sabiti ve 0,45 N m komut için q akımı? \emph{Cevap:} 3 A.
+\item 36 V ideal doğrusal SVPWM gerilim limiti? \emph{Cevap:} 20,785 V.
+\item 100 N ve 2 MN/m sertlikte statik konum sapması? \emph{Cevap:} 50 mikrometre.
+\end{enumerate}
+Betiğe iki kütleli esneklik, vida verimi, gerçek zamanlı gecikme ve enkoder nicemlemesi ekleyin. 15 N sürekli yükte PD konum ofsetini ölçün; integral eklenirse doyum ve mekanik rezonans etkisini inceleyin. Daha düşük bara gerilimiyle saturasyonu sınayın, Bölüm 24'ün enerji durumunu ve Bölüm 28'in termal ağını ekleyin. Belirsizlik taramasında motor parametreleri, yük, sürtünme, sensör ofseti ve sıcaklık ayrı ve birleşik değerlendirilmelidir. Gerçek ürün seçimi için üretici eğrileri ve kabul kanıtlarıyla karar dosyasını tamamlayın.
+\chapterbibliography

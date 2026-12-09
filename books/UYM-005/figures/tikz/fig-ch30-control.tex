@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.6cm,minimum height=1.15cm}]
+\node[blk] (a) at (0,0) {Yörünge\\$x^*,v^*,a^*$};
+\node[blk] (b) at (3.7,0) {Konum-hız PD\\ve ileri besleme};
+\node[blk] (c) at (7.4,0) {Moment sınırı\\$i_q^*,i_d^*=0$};
+\node[blk] (d) at (7.4,-2.4) {Akım PI\\gerilim çemberi};
+\node[blk] (e) at (3.7,-2.4) {PMSM\\dq dinamiği};
+\node[blk] (f) at (0,-2.4) {Vida ve yük\\$x=k\theta_m$};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);
+\draw[->] (d)--(e);\draw[->] (e)--(f);
+\draw[->,UYMGreen] (e.south)--++(0,-.7)-|node[pos=.25,below,font=\scriptsize]{$i_d,i_q$}(d.south);
+\draw[->,UYMGreen] (f.west)--++(-.5,0)|-node[pos=.25,left,font=\scriptsize]{$x,v$} (-.5,1.1)-|(b.north);
+\end{tikzpicture}

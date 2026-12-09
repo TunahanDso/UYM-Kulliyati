@@ -1,0 +1,55 @@
+{
+  "purpose": "synthetic stationary-boundary model; not an approved safety design",
+  "D": 0.7,
+  "margin": 0.1,
+  "nominal_limit": 1.2,
+  "speed_step": 0.05,
+  "modes": [
+    {
+      "id": "NORMAL",
+      "a": 2,
+      "tau": 0.08
+    },
+    {
+      "id": "DEGRADED",
+      "a": 1.2,
+      "tau": 0.12
+    },
+    {
+      "id": "SEVERE",
+      "a": 0.8,
+      "tau": 0.16
+    }
+  ],
+  "trace": {
+    "hazards": [
+      "H1",
+      "H2",
+      "H3",
+      "H4"
+    ],
+    "requirements": [
+      "SR-51",
+      "SR-52",
+      "SR-53",
+      "SR-54",
+      "SR-55"
+    ],
+    "constraints": [
+      "SC17-1",
+      "SC17-2",
+      "SC17-3",
+      "SC17-4",
+      "SC17-5"
+    ]
+  },
+  "assumptions": [
+    "Constant speed until braking onset",
+    "Constant lower-bounded deceleration after onset",
+    "Stationary boundary, no human approach",
+    "Known validated lower bound on braking and upper bound on delay",
+    "No acceleration during delay",
+    "No credit for fallback if post-fault braking envelope is unverified"
+  ],
+  "status": "open"
+}

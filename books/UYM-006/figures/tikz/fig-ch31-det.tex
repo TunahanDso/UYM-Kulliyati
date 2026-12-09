@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=5.5cm,xlabel={Zaman [s]},ylabel={$\lvert\det J\rvert$ [m$^3$]},grid=major,legend pos=south east,ymin=0]
+\addplot[UYMBlue,thick] table[x=t,y=det_abs,col sep=comma]{simulations/data/ch31_cycle.csv};
+\addplot[UYMAmber,dashed,domain=0:7]{.0190079440663};
+\legend{Nominal,Analitik alt sınır}
+\end{axis}
+\end{tikzpicture}

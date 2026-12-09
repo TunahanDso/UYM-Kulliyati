@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=6cm,xlabel={Zaman [s]},ylabel={İmzalı tork / kapasite},grid=major,legend columns=3,legend pos=south east]
+\addplot[UYMBlue,thick] table[x=t,y expr=\thisrow{tau1}/20,col sep=comma]{simulations/data/ch31_cycle.csv};
+\addplot[UYMAmber,thick] table[x=t,y expr=\thisrow{tau2}/8,col sep=comma]{simulations/data/ch31_cycle.csv};
+\addplot[UYMGreen,thick] table[x=t,y expr=\thisrow{tau3}/5,col sep=comma]{simulations/data/ch31_cycle.csv};
+\addplot[UYMRed] table[x=t,y expr=\thisrow{tau4}/2,col sep=comma]{simulations/data/ch31_cycle.csv};
+\addplot[UYMGray,dashed] table[x=t,y expr=\thisrow{tau5}/2,col sep=comma]{simulations/data/ch31_cycle.csv};
+\addplot[UYMDark,dotted] table[x=t,y=tau6,col sep=comma]{simulations/data/ch31_cycle.csv};
+\legend{1,2,3,4,5,6}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,166 @@
+\chapter{Gömülü Yazılım Ürünleştirme, Sürümleme ve Güvenli Güncelleme}
+\label{ch:firmware-product}
+\begin{chaptergoalbox}
+Okuyucu gömülü yazılımın ürün yaşam döngüsünü tanımlayabilecek; donanım soyutlama ve gerçek zamanlı görev sınırlarını kurabilecek; işlemci ve bellek bütçelerini hesaplayabilecek; watchdog ve arıza yönetimini fiziksel güvenlik gereksinimleriyle ilişkilendirebilecek; güvenli açılış, imzalı güncelleme, A/B kurtarma ve kalıcı veri yönetimini tasarlayabilecek; üretim programlama ve saha sürüm yönetimi için doğrulama matrisi hazırlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Çalışan kod ile ürün yazılımı arasındaki fark}
+Önceki bölümde 48 V nominal girişli servo kontrol modülünün muhafazasını ve bağlantılarını ele aldık. Bu modülün mikrodenetleyicisi konum algılama, hareket komutlarının işlenmesi, sürücüyle iletişim, tanılama ve ürün kimliği gibi görevleri yerine getirir. Motor güç katı ayrı alt sistemdir. Burada örnek işlemci, bellek kapasitesi, zamanlama ve güncelleme politikası öğretim amacıyla seçilecektir. Gerçek bir makinenin emniyet fonksiyonları veya güvenlik bütünlüğü seviyesi bu taslakla kanıtlanmaz.
+
+Prototip kodunda bir sensörün okunması ve motorun hareket etmesi yeterli bir deney sonucu olabilir. Üründe ise sensörün bağlantısı kesildiğinde, besleme gerilimi düştüğünde, haberleşme geciktiğinde, yanlış parametre yüklendiğinde, flash yazımı yarıda kaldığında ve operatör güncelleme sırasında yeniden enerji verdiğinde davranış belirli olmalıdır. Yazılım hatası fiziksel bir mekanik hareket oluşturabileceğinden yazılım ürünleştirme, yalnız kaynak kodu kalitesine indirgenemez.
+
+\begin{definitionbox}{Ürün yazılımı konfigürasyonu}
+Kaynak kod revizyonu, derleyici ve bağımlılık sürümleri, derleme seçenekleri, donanım uyumluluğu, uygulama ikili dosyası, bootloader, güvenlik politikası, parametre şeması ve test kanıtlarının belirli bir ürün kimliği altında kontrol edilen birleşimidir.
+\end{definitionbox}
+
+\section{Katmanlı mimari ve donanım soyutlama}
+Donanım soyutlama katmanı (hardware abstraction layer, HAL) çevre birimlerinin erişimini üst işlevlerden ayırır. Bir kontrol algoritması doğrudan belirli bir ADC kaydına, pin numarasına veya flash adresine bağımlı olmak yerine tanımlı arayüzlerden veri alır. Ancak soyutlama yalnız isimleri değiştirmek değildir: ölçüm birimi, güncelleme zamanı, hata kodu, geçerlilik ve doygunluk davranışı da sözleşmeye dahildir.
+
+\input{figures/tikz/fig-ch10-architecture}
+
+Mimari beş sorumluluk bölgesine ayrılabilir: donanım sürücüleri, zamanlama ve haberleşme altyapısı, işlevsel kontrol, durum ve risk yönetimi, servis ve güncelleme. Emniyetle ilgili işlevler gerektiğinde bağımsız donanım ve uygun güvenlik mimarisiyle gerçekleştirilir. Normal uygulamanın bir yazılım katmanına emniyet adı vermek bağımsızlık veya hata toleransı kanıtı değildir.
+
+Örnek sensör sözleşmesinde konum SI biriminde, zaman damgası monotonik zaman tabanında, geçerlilik ve hata bayrakları ayrı alanlarda taşınır. Paket kaybında son ölçümün sonsuza kadar geçerli sayılması önlenir. Konumun milimetre yerine metre olarak yorumlanması üç mertebe hata doğurabilir. Birim ve koordinat sistemi kontrol parametreleriyle birlikte sürümlenir. Eşzamanlı görevler arasında paylaşılan verinin tutarlı bir anlık görüntü oluşturması gerekir; değişkenin volatile olarak işaretlenmesi atomiklik veya bellek sıralaması garantisi değildir.
+
+C, C++ ve Rust gibi dillerin kullanımı farklı bellek ve tip güvenliği avantajları sunabilir. Rust'ın sahiplik ve ödünç alma modeli belirli bellek hatalarını azaltır; unsafe kod, FFI, DMA, kesmeler, çevre birimi erişimi ve işlevsel algoritma hataları yine incelenmelidir. Dil seçimi tek başına gerçek zamanlılık veya emniyet sertifikası sağlamaz. Bu kitap mimariyi belirli bir dilin zorunlu kullanımına bağlamaz.
+
+\section{Gerçek zamanlılık: ortalama süre yeterli değildir}
+Bir gerçek zamanlı görev için sadece doğru sonuç değil, sonucun gerekli zaman sınırı içinde üretilmesi de önemlidir. Periyodik görev $i$ için dönem $T_i$, son teslim süresi $D_i$, en kötü yürütme süresi $C_i$ (tümü ms) olsun. Tek işlemcili modelde işlemci kullanım oranı:
+\[
+U=\sum_i C_i/T_i.
+\]
+$U$ boyutsuzdur. $U<1$ gerekli bir kapasite taraması olabilir; sabit öncelikte her görev son teslimini karşılar sonucu çıkarılamaz. Bloklama, kesme yükü, öncelik terslenmesi ve jitter sonucu etkiler.
+
+Liu--Layland oran monotonik (rate monotonic, RM) çizelgeleme yaklaşımında kısa periyotlu görevin önceliği yüksektir. Bağımsız, kesilebilir, periyodik, tek işlemcili görevler, $D_i=T_i$, sıfır bloklama ve ihmal edilebilir çizelgeleme gideri varsayımları altında yeterli kullanım sınırı:
+\[
+U\leq n(2^{1/n}-1)
+\]
+şeklindedir \cite{liu1973ch10}. Bu sınırın aşılması otomatik başarısızlık değildir. Kesin model varsayımlarıyla yanıt süresi analizi daha ayrıntılı sonuç verebilir.
+
+\subsection{Sabit öncelikte yanıt süresi}
+Önceliği daha yüksek görevlerin kümesi $hp(i)$, alt öncelikten gelebilen doğrulanmış bloklama üst sınırı $B_i$ olsun. Basitleştirilmiş sabit öncelik modeli için yineleme:
+\[
+R_i^{(0)}=C_i+B_i,\qquad
+R_i^{(k+1)}=C_i+B_i+\sum_{j\in hp(i)}
+ \left\lceil\frac{R_i^{(k)}}{T_j}\right\rceil C_j.
+\]
+Yakınsayan sabit nokta $R_i$ modeldeki en kötü yanıt süresi üst sınırıdır. $R_i>D_i$ ise bu model altında gerekli zamanlama güvencesi kurulmamıştır. Bu denklem tek işlemci, bağımsız periyodik veya sporadik aktivasyonlar, sabit öncelik, uygun bloklama modeli ve sıfır release jitter varsayar. Kesme gideri ve işlemci erişim gecikmesi $C_i$ içinde veya ayrı yüksek öncelikli yük olarak temsil edilmelidir.
+
+\begin{table}[htbp]\centering\small
+\caption{Servo kontrol modülü için sentetik zamanlama bütçesi}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Görev & $T$ (ms) & $D$ (ms) & $C$ (ms) & $B$ (ms)\\
+\midrule
+Algılama ve kontrol & 1 & 1 & 0,22 & 0,04\\
+Haberleşme & 2 & 2 & 0,30 & 0,04\\
+Tanılama & 5 & 5 & 0,65 & 0,04\\
+Telemetri & 10 & 10 & 0,80 & 0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Görevler dönem sırasına göre önceliklendirilmiştir. Toplam kullanım 0,58, dört görev için ideal RM sınırı yaklaşık 0,7568'dir. Bloklama bulunduğundan ideal sınır tek başına kabul ölçütü değildir. Python örneği her görevin yanıt süresini yinelemeli hesaplar. Bu süreler ölçülmüş WCET değildir. Gerçek WCET analizi, donanım kesmeleri, cache ve flash gecikmesi, DMA etkileşimi, derleyici, RTOS kritik bölgeleri ve hata işleme yollarını kapsamalıdır.
+
+\input{figures/tikz/fig-ch10-task-budget}
+
+\subsection{Zamanlama ile kontrol performansı}
+Önceki bölümlerde 1 ms örnek arayüz bütçesi oluşturulmuştu. Buradaki 1 ms kontrol görevi periyodu aynı tür tasarım kararına bağlıdır ancak görev yanıt süresi uçtan uca sensör-aktüatör gecikmesine eşit değildir. Ölçüm yaşı, haberleşme, hesaplama ve aktüatör güncellemesi birlikte ölçülmelidir. Saf gecikmenin frekans alanında faz etkisi $-\omega\tau$ rad'dır. 50 Hz'de 1 ms gecikme yaklaşık 18 derece faz kaybına karşılık gelir. Jitter, değişken örnekleme ve kontrol algoritmasının ayrık zaman modeli ayrıca değerlendirilir. Gecikme hesabı tek başına kararlılık kanıtı değildir.
+
+\section{Bellek bütçesi ve kaynak izolasyonu}
+Gömülü cihazın RAM bütçesi statik veriler, görev yığınları, heap, DMA tamponları ve kesme yığınına ayrılır. Örneğin 256 KiB RAM için statik veri 56 KiB, görev yığınları 48 KiB, haberleşme tamponları 40 KiB, DMA 24 KiB, RTOS ve diğer alanlar 32 KiB ise toplam 200 KiB, aritmetik marj 56 KiB olur. Bu marj çalışma sırasında erişilebilir tek blok bellek anlamına gelmez; hizalama, bölgesel erişim, MPU ve DMA kısıtları önemlidir. Yığın yüksek su seviyesi ölçümü gözlenen yolları gösterir, bütün olası çağrı zincirlerini kanıtlamaz.
+
+Kritik kontrol döngüsünde dinamik bellek tahsisi, sınırsız bekleme, bloklayan günlük yazma ve uzun flash silme işlemleri öngörülemeyen gecikme oluşturabilir. Başlatmada kaynak ayırma, sabit boyutlu kuyruk, belirli taşma politikası ve zaman aşımı tercih edilebilir. Kuyruk kapasitesi $Q$, geliş hızı $\lambda$, servis hızı $\mu$ (mesaj/s) ise $\lambda>\mu$ olan sürekli yükte kuyruk ortalama farkla büyür; boş kuyruk için ideal dolma süresi $Q/(\lambda-\mu)$ olur. 64 mesaj, 500 mesaj/s giriş ve 400 mesaj/s servis için 0,64 s bulunur. Patlamalı girişlerde bu ortalama model yeterli değildir.
+
+\section{Durum makinesi, hata yönetimi ve watchdog}
+Ürün yazılımının çalışma durumları BOOT, SELFTEST, READY, RUN, FAULT, MAINTENANCE ve RECOVERY olarak ayrılabilir. Durum geçişleri yetkilendirilmiş olaylara ve açık ön koşullara bağlanır. Başlatma sırasında aktüatör komutlarının izin durumu, sensör geçerliliği, parametre uyumu ve hata bilgisi denetlenir. İletişim kaybında uygulanacak davranış fiziksel tehlike analizinden türetilmelidir. Dikey eksende torkun kesilmesi her zaman güvenli durum değildir; yerçekimi, frenleme ve bağımsız koruma birlikte ele alınır.
+
+Watchdog, yazılım ilerlemesinin beklenen zaman penceresinde gerçekleşmediğini algılayan mekanizmadır. Bir zamanlayıcı kesmesinin koşulsuz watchdog beslemesi, kontrol görevi durmuş olsa bile arızayı gizleyebilir. Sağlık gözetmeni kritik görevlerin tamamlanma sayaçlarını, veri geçerliliğini ve durum makinesini kontrol eder. Watchdog penceresi normal en kötü gecikmenin üzerinde, tehlike analizinden gelen izinli hata tepki bütçesinin içinde seçilir. Reset ile fiziksel güvenli davranışın gerçekleşmesi aynı şey değildir.
+
+Örnek hata tepki bütçesi $t_d$ algılama, $t_l$ karar, $t_a$ fiziksel aktüatör tepkisi (ms) olarak ayrılır:
+\[
+ t_{\mathrm{reaction}}\leq t_d+t_l+t_a.
+\]
+15 ms algılama, 4 ms karar ve 26 ms fiziksel tepki varsayımıyla 45 ms elde edilir. 60 ms örnek hedefte 15 ms marj bulunur. Değerler güvenlik fonksiyonu tasarımına ait doğrulanmış süreler değildir. En kötü koşul, ölçüm belirsizliği ve hata türleri ayrıca incelenir.
+
+\section{Bootloader, güven kökü ve sürüm kimliği}
+Bootloader açılışta uygulama imajını seçen ve doğrulayan yazılım bileşenidir. Güvenli açılış (secure boot), yetkisiz veya bozulmuş yazılımın yürütülmesini önlemek için donanım destekli güven kökü, güvenilir anahtar ve doğrulama zinciri kullanabilir. NIST SP 800-193 koruma, değişiklikleri algılama ve güvenli kurtarmayı firmware dayanıklılığının temel işlevleri olarak ele alır \cite{nist193ch10}. Her mikrodenetleyici bu işlevlerin aynı donanımsal biçimini desteklemez.
+
+CRC aktarım hatalarını saptamak için faydalı olabilir fakat kaynağın yetkili olduğunu doğrulamaz. Kriptografik özet veri bütünlüğü için kullanılır; özetin kendisi de güvenilir bir imza veya kimlik doğrulama mekanizmasıyla korunmalıdır. Sayısal imza, doğrulayıcının güvenilir anahtara dayanarak imajın yetkilendirilmesini kontrol etmesini sağlar. Şifreleme gizliliği hedefler, tek başına yetki ve bütünlük garantisi değildir. Üretim anahtarları kaynak depoya veya sıradan CI günlüğüne konulmaz. Anahtar üretimi, saklama, erişim, rotasyon ve iptal politikası tasarımın parçasıdır.
+
+\section{Güncelleme paketi ve uyumluluk politikası}
+IETF RFC 9019 IoT firmware güncelleme mimarisini, RFC 9124 ise manifest bilgi modelini açıklamaktadır \cite{rfc9019ch10,rfc9124ch10}. Buradaki örnek mimari bu kavramlardan yararlanır fakat RFC uyumluluğu iddiası değildir. Manifest, imajın hedef cihaz sınıfı, donanım uyumluluğu, sürüm, boyut, özet, bağımlılık ve güvenlik sırası gibi metadata alanlarını yetkilendirilmiş şekilde taşımalıdır. İmajın yüklenebilmesi yalnız sürüm numarasının daha büyük olmasına bağlanmamalıdır.
+
+Semantik sürümleme MAJOR.MINOR.PATCH şeklinde API uyumluluğunu ifade eden bir sürüm sözleşmesi olabilir \cite{semverch10}. Donanım revizyonu, parametre şeması ve güvenlik sayaçları ayrı boyutlardır. Örnek uygulama 2.4.1, kart revizyonu B, parametre şeması 3, güvenlik epoch 5 olabilir. Güvenlik sayacı yetkisiz eski sürüme dönüşü önlemek için ayrıca kontrol edilir. Aynı epoch içinde kontrollü kurtarma sürümü mümkün olabilir; daha eski güvenlik epoch'una dönüş politikayla yasaklanmışsa kurtarma imajı da bu koşula uymalıdır. Sağlık kontrolü tamamlanmadan geri dönülemeyecek bir güvenlik durumuna geçmek cihazı kurtarılamaz hale getirebilir. Güvenlik sayacı kalıcılığı ile kurtarma akışı birlikte tasarlanır.
+
+\section{A/B güncelleme ve elektrik kesintisi dayanımı}
+İki imaj yuvalı tasarımda doğrulanmış mevcut sürüm A korunurken yeni imaj B'ye yazılabilir. B tamamlandıktan sonra bütünlük, imza ve uyumluluk kontrol edilir. Yetkili imaj deneme açılışı için aday yapılır. Belirlenmiş sağlık koşulları karşılandığında yeni sürüm kalıcı olarak onaylanır; aksi halde uygun kurtarma sürümü seçilir. MCUboot belgelerinde test, confirm ve revert yaklaşımı belirli güncelleme modları için açıklanır \cite{mcubootch10}. Burada kullanılan A/B modeli doğrudan iki yuvadan yürütme yapan soyut bir modeldir; swap algoritmasının veya gerçek MCUboot yapılandırmasının uygulanması değildir.
+
+\input{figures/tikz/fig-ch10-update-state}
+
+Örnek 2048 KiB flash için 128 KiB bootloader, 768 KiB A, 768 KiB B, 128 KiB konfigürasyon ve 256 KiB tanılama/kurtarma verisi ayrılır. Toplam 2048 KiB'dir. Her 768 KiB yuvada 16 KiB başlık, imza ve metadata bütçesi bırakılırsa azami uygulama imajı 752 KiB olur. 680 KiB ikili dosya 72 KiB marj bırakır. Gerçek bölüm haritası erase sektörü, yürütme adresi, link düzeni, write alignment ve kullanılan bootloader metadata gereksinimleriyle doğrulanmalıdır.
+
+\input{figures/tikz/fig-ch10-flash-map}
+
+Güncelleme geçişlerinin her birinde enerji kaybı olabilir. Yeni imaj henüz yazılırken eski imaj korunur; imza kontrolü tamamlanmadan yürütme seçimi değiştirilmez. Kalıcı seçim metadata'sı kesinti halinde eski veya yeni tutarlı duruma ulaşacak şekilde tasarlanır. CRC tek başına kötü niyetli değişikliğe karşı koruma değildir. Çift kayıt, nesil sayacı ve doğrulanmış commit işareti gibi yöntemlerin gerçek flash programlama atomikliği altında değerlendirilmesi gerekir. Deneme açılışında adayın sağlık durumunu doğrulayan işlevler ve zaman sınırı belirlenir. Deneme sürümü kendi kendini hemen onaylamamalıdır.
+
+\begin{wrongmodelbox}{Firmware geri alındıysa ürün de geri alınmıştır}
+Eski firmware yeni parametre şemasını okuyamayabilir. Kalibrasyon verisinin dönüşümü, güvenlik epoch'u, ağ protokolü ve birden fazla MCU arasındaki sürüm uyumu geri dönüşün parçasıdır. İmaj değişiminin geri alınabilmesi bütün ürün durumunun geri alınabildiğini kanıtlamaz.
+\end{wrongmodelbox}
+
+\section{Kalıcı veri, flash ömrü ve şema göçü}
+Kalıcı veride üretim kimliği, kalibrasyon, kullanıcı parametreleri, hata geçmişi ve güncelleme metadata'sı farklı yazma sıklıklarına sahiptir. Bir parametre kaydı şema sürümü, uzunluk, veri bütünlüğü ve nesil bilgisiyle saklanabilir. Güç kesintisine dayanıklı çift kopya modelinde yeni kayıt tamamlanmadan eski geçerli kopya silinmez. Şema göçü önce yeni kayıt alanına yazılıp doğrulanabilir; önceki sürüm için gerekli geri dönüş verisi korunur. Fabrika kalibrasyonu sıradan kullanıcı ayarıyla aynı biçimde silinmemelidir.
+
+Basit flash ömür hesabında $N_e$ sektör başına belirtilen silme çevrimi, $S$ eşit kullanılan sektör sayısı, $K$ silme başına yazılabilen kayıt sayısı ve $f$ günlük kayıt sıklığı olsun. İdeal eş dağılım:
+\[
+ L_{\mathrm{days}}\approx N_eSK/f.
+\]
+Örnek $N_e=10000$, $S=8$, $K=32$, $f=1440$ kayıt/gün için yaklaşık 1777,78 gün veya 4,87 yıl elde edilir. Tek sektör ve her kayıt başına bir silme olsaydı yaklaşık 6,94 gün olurdu. Bu hesap ideal wear leveling, sabit yük, tam kullanılabilen sektör ve ilave yazma büyütmesi olmaması varsayar. Gerçek endurance, veri saklama ömrü, sıcaklık ve üretici test şartları kontrol edilmelidir. Güvenlik sayaçları ve kritik kalıcı veriler için normal log ömrü modeli otomatik uygulanamaz.
+
+\section{Aktarım süresi, servis erişimi ve filo dağıtımı}
+$S_b$ byte boyutlu imaj, $r_b$ bit/s etkin aktarım hızı ve $t_o$ saniye sabit işlem gideri için:
+\[
+t_{\mathrm{update}}=8S_b/r_b+t_o.
+\]
+680 KiB imaj, 100 kbit/s etkin veri hızı ve 12 s doğrulama/başlatma gideri için yaklaşık 67,71 s bulunur. Hız etkin yük hızıdır; protokol çerçeveleri, yeniden denemeler ve flash programlama süresi uygun şekilde dahil edilmelidir. Güncellemenin hareket sırasında yapılması yerine kullanım senaryosuna uygun bakım durumu ve bağımsız güvenlik ön koşulları tanımlanır.
+
+Filo dağıtımında önce temsil edici küçük cihaz kümesi, ardından gözlem kriterleri sağlanınca genişletilmiş dağıtım seçilebilir. Başarı yalnız indirme sayısı değildir: açılış, sürüm kimliği, sağlık kontrolleri, hata oranı, kurtarma ve servis kesintisi incelenir. Bir güncellemede bağımsız cihaz başarısızlık olasılığı $p$ varsayılırsa $n$ cihazda en az bir başarısızlık olasılığı $1-(1-p)^n$ olur. $p=0{,}001$ ve $n=1000$ için yaklaşık yüzde 63,23. Ortak bir yazılım hatası tüm cihazları etkileyebileceğinden bağımsızlık modeli gerçek filo riski için çoğu zaman iyimser veya yanıltıcı olabilir. Aşamalı dağıtım hata yayılımını sınırlamak için kullanılır; kabul kanıtı yerine geçmez.
+
+\section{Üretim programlama ve izlenebilir sürüm zinciri}
+Ürün üretiminde doğru donanım varyantına doğru bootloader, uygulama, kimlik ve kalibrasyon yüklenmelidir. Üretim programlama istasyonu imaj özeti, donanım kimliği, seri numarası, test fikstürü sürümü ve sonucu kaydeder. Anahtar ve cihaz kimliği sağlama işlemi kontrollü erişim ve güvenli altyapıyla gerçekleştirilir. Seri üretimde bütün cihazlara aynı gizli kimliği yazmak uygun kimlik yönetimi değildir.
+
+Derleme hattında kaynak revizyonu, kilitlenmiş bağımlılıklar, derleyici sürümü ve derleme ortamı kaydedilir. Tekrar üretilebilir derleme aynı tanımlı girdilerden aynı bit düzeyinde sonuç hedefler; imzalama işleminin zaman veya rastgelelik içeren bileşenleri ayrıca yönetilir. Yazılım malzeme listesi (SBOM), kullanılan bileşenlerin ve sürümlerinin envanterini sağlar. Sürüm notları, değişiklik etkisi, geri dönüş politikası, güvenlik açıkları ve desteklenen donanım matrisi teslim paketinin parçasıdır.
+
+\input{figures/tikz/fig-ch10-release-chain}
+
+\section{Doğrulama stratejisi: birim testten HIL'e}
+Birim test algoritmanın sınır davranışını, entegrasyon testi arayüzlerin uyumunu, SIL (software-in-the-loop) fiziksel modelle yazılım etkileşimini, HIL (hardware-in-the-loop) gerçek hedef donanımının zamanlama ve I/O davranışını inceleyebilir. Bunlar gerçek sistem ve çevre testlerinin tamamını ikame etmez. Hata enjeksiyonunda sensör kopması, zaman damgası eskimesi, iletişim kaybı, hatalı manifest, uyumsuz donanım kimliği, flash yazım kesintisi, geçersiz parametre ve başarısız sağlık kontrolü ayrı senaryolar olarak ele alınır. Test ortamı gerçek makinenin beklenmedik hareket üretmesini engelleyecek şekilde güvenli ve kontrollü kurulmalıdır.
+
+Bu bölümün Python modeli iki yuvalı soyut güncelleme geçişlerini ve kesintileri test eder. Doğrulanmış mevcut imajın aday onaylanmadan silinmemesi, geçersiz adayın çalıştırılmaması, onaysız adayın reset sonrası kurtarılması ve onaylanmış adayın sonraki açılışta korunması değişmezleri denetlenir. Model imza algoritması, flash sürücüsü veya gerçek bootloader değildir; imza geçerliliği bir soyut giriş olarak kullanılır. Fiziksel brownout, metadata atomikliği, anahtar koruması ve güvenlik sayaçları gerçek hedefte ayrıca doğrulanmalıdır.
+
+\section{Bütünleşik ürün kabul planı}
+Servo ekseni yazılımı için zamanlama bütçesi, statik bellek haritası, güvenli başlangıç koşulları, parametre şeması, sürüm manifesti ve güncelleme kurtarma davranışı örnek tasarım girdileridir. Önceki 0,10 mm konum hatası ve 1,80 s görev süresi hedeflerinin sağlanması gerçek donanım ve mekanik sistemde ölçülmelidir. Güncelleme sonrası kontrol parametreleri, kalibrasyon ve hareket sınırları uygunluğu doğrulanmadan çalışma izni verilmez. Emniyet fonksiyonları için bağımsız değerlendirme gereklidir.
+
+\section{Yeniden üretilebilir uygulama ve mühendislik kontrol listesi}
+Python uygulaması yanıt süresi analizini, flash ve RAM bütçesini, gecikmenin faz etkisini, flash ömür tahminini, aktarım süresini ve soyut güncelleme durum makinesi kontrollerini içerir. CSV kayıtları görev bütçesi, sürüm uyumluluğu ve hata enjeksiyon planını temsil eder.
+\begin{itemize}
+\item Donanım, firmware, parametre ve kalibrasyon sürümleri ayrı tanımlı mı?
+\item Gerçek zamanlı süreler WCET ve kesme yükleriyle doğrulanıyor mu?
+\item Watchdog kritik görev ilerlemesini denetliyor mu?
+\item Güvenli açılış ve imzalı güncellemenin güven kökü belirli mi?
+\item Enerji kesintisinde kurtarma ve güvenlik epoch'u tutarlı mı?
+\item Flash ömrü, şema göçü ve kalibrasyon korunması incelendi mi?
+\item Üretim programlama, imaj kimliği ve seri numarası izlenebilir mi?
+\item HIL, hata enjeksiyonu ve gerçek fiziksel sistem doğrulaması planlandı mı?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item 1 ms periyotlu kontrol görevinin WCET bütçesi 0,35 ms'ye çıkarsa toplam işlemci kullanımı ne olur? Neden yalnız kullanım oranı yeterli değildir?
+\item 100 Hz'de 0,5 ms saf gecikmenin faz etkisini hesaplayınız.
+\item 768 KiB imaj yuvasında 16 KiB metadata ve 740 KiB uygulama varsa marj nedir?
+\item Örnek ideal flash ömür modelinde günlük yazma sıklığı iki katına çıkarsa ömür nasıl değişir?
+\item 680 KiB imajın etkin aktarım hızı 200 kbit/s olursa aynı sabit giderle güncelleme süresini bulunuz.
+\item Bir servo kontrolcüsü için güncelleme durum makinesi hazırlayınız. Aday imajın yanlış imzası, uyumsuz kart revizyonu, yarıda kalan yazma ve sağlık kontrolü hatası için değişmezleri ve test kanıtlarını belirleyiniz.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 1. yüzde 71; 2. yaklaşık eksi 18 derece; 3. 12 KiB; 4. yarıya düşer; 5. yaklaşık 39,85 s.
+\chapterbibliography

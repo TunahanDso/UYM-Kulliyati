@@ -1,0 +1,170 @@
+\chapter{Kablo Demeti, Muhafaza, Sızdırmazlık ve Termal Tasarım}
+\label{ch:enclosure}
+\begin{chaptergoalbox}
+Okuyucu kablo ve konnektörleri elektriksel, mekanik ve çevresel kısıtlarla seçebilecek; kablo demetini üretilebilir ve test edilebilir biçimde tanımlayabilecek; muhafaza koruma hedeflerini kullanım senaryolarından türetebilecek; conta toleranslarını, kapak yüklerini ve termal direnç ağlarını hesaplayabilecek; yoğuşma ve basınç değişimi risklerini inceleyebilecek ve bütünleşik doğrulama planı oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{Muhafaza bir kapak değil sistem sınırıdır}
+Sekizinci bölümde elektronik kartı üretilebilir bir PCBA olarak değerlendirdik. Şimdi kartın güç, haberleşme, algılama ve mekanik bağlantılarıyla birlikte endüstriyel ortamda çalışmasını sağlayan fiziksel sistem sınırına odaklanıyoruz. Muhafaza, kablo demeti, konnektör, topraklama bağlantısı, sızdırmazlık elemanı ve soğutma yüzeyi birlikte tasarlanmalıdır. Bir kablo geçişinin yeri yalnız yerleşim kararı değildir; sızdırmazlık, ekranlama, bakım erişimi ve ısı akışı üzerinde etkili olabilir.
+
+Örnek servo ekseni kontrol modülü 48 V nominal beslemeyi, kart içi düşük gerilim raylarını, sensör ve ağ bağlantılarını içeren bir alt sistemdir. Motor güç katı ayrıdır. Bu bölümde 48 V demetinin ayrıca 4 A örnek yük taşıdığı, muhafaza içinde toplam 12 W ısı oluştuğu varsayılacaktır. Bunlar bir önceki bölümdeki 5 V 2 A dönüştürücü örneğinin tek başına kaybı değildir; yeni muhafaza bütçesinin temsili girdileridir. Hiçbir sonuç gerçek bir elektriksel veya çevresel ürün onayı değildir.
+
+\input{figures/tikz/fig-ch09-system-boundary}
+
+\section{Kablo demetinin mimarisi ve üretim verileri}
+Kablo demeti (wire harness) iletkenlerin, terminallerin, konnektörlerin, koruyucu kılıfların, etiketlerin ve mekanik sabitlemelerin kontrollü bir montajıdır. Şematik ağ isimleri ile fiziksel kablo kimlikleri arasında izlenebilir ilişki kurulur. Bir demet çizimi veya dijital modeli her dal için uçtan uca bağlantıyı, iletken ve izolasyon tipini, uzunluk referanslarını, terminal ve konnektör parça numarasını, ekran uçlandırmasını, dallanma konumunu, mekanik korumayı ve kabul testini tanımlar.
+
+\begin{table}[htbp]\centering\small
+\caption{Örnek demet ayrıştırması; ürün şartnamesi değildir}
+\begin{tabularx}{\textwidth}{p{.22\textwidth}XX}
+\toprule
+Dal & İşlev & Kritik tasarım kontrolü\\
+\midrule
+48 V besleme & Güç ve dönüş & Akım, koruma, gerilim bütçesi\\
+Sensör & Konum ve referans & Dönüş yolu, gürültü, hareket ömrü\\
+Ağ & Veri haberleşmesi & Protokole özgü empedans ve topoloji\\
+Şase/koruma & Eşpotansiyel bağlantı & Ürün güvenliği ve EMC işlevi\\
+Servis & Programlama veya tanılama & Erişim, yanlış bağlantı, durum kontrolü\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+IEC 60204-1 belirli makine elektrik donanımı bağlamında referans oluşturur \cite{iec60204ch09}. Uygulanabilirliği ürün ve kurulum türüne göre belirlenir. NASA-STD-8739.4 kablo ve terminal işçiliğinin kontrollü üretim yaklaşımına örnektir \cite{nasa-harness}. Uzay donanımı için geliştirilmiş gereksinimler genel endüstriye kendiliğinden zorunlu değildir.
+
+\section{İletken kesiti ve gerilim düşümü}
+Bir bakır iletkenin uzunluğu $l$ (m), kesiti $A$ (mm$^2$) ve özdirenci $\rho_c$ ($\Omega$ mm$^2$/m) olsun. Homojen DC iletken modeli:
+\[
+ R=\rho_c l/A,\quad \Delta V=IR,\quad P_{\mathrm{loss}}=I^2R.
+\]
+Gidiş ve dönüş iletkenleri eş uzunlukta ve kesitte ise tek yön mesafesi $L$ için çevrim uzunluğu $2L$ alınır. Şase üzerinden dönüşün her sistemde kabul edilebilir olduğu varsayılmaz. Termal düzeltmede $\rho_c(T)=\rho_{20}[1+\alpha(T-20)]$ kullanılsın. $\rho_{20}=0{,}01724\ \Omega$ mm$^2$/m ve $\alpha=0{,}00393$ K$^{-1}$ temsili bakır değerleridir.
+
+\begin{workedexamplebox}{48 V besleme dalı}
+Tek yön 3 m, akım 4 A, kesit 0,75 mm$^2$, iletken sıcaklığı 70 derece C olsun. Çevrim direnci yaklaşık 0,16502 ohm, düşüm 0,66008 V, ısı kaybı 2,64031 W'tır. Aynı varsayımlarda 1 mm$^2$ kesitte düşüm 0,49506 V; 1,5 mm$^2$ kesitte 0,33004 V olur.
+\end{workedexamplebox}
+
+İki güç bağlantısının toplam çevrim ek direnci 20 milliohm varsayılırsa 4 A'de ilave 0,08 V düşüm ve 0,32 W ısı oluşur. Toplam 0,60 V bütçede iletkene 0,52 V kalır:
+\[
+ A_{\min}=\frac{2\rho_c(T)LI}{\Delta V_{\mathrm{allow}}-IR_{\mathrm{contact}}}.
+\]
+Payda pozitif olmalıdır. Örnekte yaklaşık 0,9520 mm$^2$ gerekir; aday 1 mm$^2$ yalnız gerilim düşümü filtresini sağlar. Akım taşıma kabiliyeti, demet halinde ısınma, kısa devre ve koruma koordinasyonu, izolasyon sınıfı, çevre sıcaklığı, hareket ömrü ve terminal uyumu ayrıca doğrulanmalıdır. Gerilim düşümü hesabı kablo emniyet seçiminin tek ölçütü değildir.
+
+\input{figures/tikz/fig-ch09-wire-drop}
+
+\subsection{Temas direnci, ısınma ve yaşlanma}
+Konnektör temasının elektriksel direnci, yüzey filmi, temas basıncı, malzeme, korozyon, titreşim ve montaj kalitesine bağlıdır. $I=4$ A için bir bağlantı direncinin 5 milliohm'dan 50 milliohm'a yükselmesi yerel kaybı 0,08 W'tan 0,8 W'a çıkarır. Küçük hacimde oluşan bu ısı, temas basıncını ve malzeme özelliklerini etkileyebilir. Direnç değişimi yalnız sistem toplam geriliminden kolayca ayrıştırılamayabilir. Düşük direnç ölçümünde uygun dört telli yöntem, ölçüm akımı ve sıcaklık şartı tanımlanmalıdır. Bir krimp bağlantısının elektriksel uygunluğu mekanik çekme dayanımının yerine geçmez.
+
+\section{Demet üretimi ve mekanik entegrasyon}
+Kablo kesme, izolasyon soyma, terminal krimpleme, konnektör içine yerleştirme, sekonder kilit, dallandırma, kılıflama ve etiketleme kontrollü iş adımlarıdır. Terminal, iletken ve kalıp kombinasyonu onaylanmalıdır. Soyma sırasında iletken damarların hasar görmesi veya izolasyonun yanlış uzunlukta kaldırılması bağlantı güvenilirliğini etkileyebilir. Krimp yüksekliği, çekme testi, kesit incelemesi ve görsel değerlendirme gibi yöntemler ilgili terminal ve prosesin gereksinimlerine göre seçilir. Evrensel çekme kuvveti veya krimp yüksekliği burada verilmez.
+
+Hareketli eksenlerde kablo bükülme yarıçapı, dinamik kablo sınıfı, burulma ve çevrim sayısı önemlidir. Katı çubuk benzetmesinde dış lif gerinimi yaklaşık $\epsilon=r/R$ ile büyür; $r$ kesit yarıçapı, $R$ merkez eğrilik yarıçapıdır. Örneğin 3 mm yarıçap ve 60 mm eğrilik yarıçapı yüzde 5 ideal dış lif gerinimi verir. Ancak çok telli, kayabilen, katmanlı gerçek kabloda damar gerinimi bu basit çubuk modelinden güvenilir biçimde türetilemez. Kablo üreticisinin statik ve dinamik bükülme limitleri, zincir yerleşimi ve test edilmiş çevrim koşulları kullanılmalıdır.
+
+Konnektör ve kart arasındaki mekanik kuvvet doğrudan lehim birleşimlerine yüklenmemelidir. Çekme yükü için uygun kablo tutucu, muhafaza bağlantısı ve gerilim azaltıcı eleman kullanılır. Dallanma noktası keskin kenardan, hareketli parçadan ve sıcak yüzeyden uzak tutulur. Montaj sırası, servis halkası ve kablo fazlalığı tolerans zinciri ile birlikte incelenir; fazla kablo da sürtünme, sıkışma veya hava akımı engeli oluşturabilir.
+
+\section{Elektromanyetik uyumluluk ve kablo ekranı}
+Kablo boyunca elektriksel ve manyetik bağlaşım gerçekleşebilir. Kapasitif bağlaşımın ilk yaklaşımı $i_c=C_m\,\mathrm dv/\mathrm dt$; $C_m$ karşılıklı kapasite (F), $i_c$ amper. Endüktif bağlaşım için $v_m=M\,\mathrm di/\mathrm dt$; $M$ karşılıklı endüktans (H). Örnek $M=20$ nH ve 5 A akım değişiminin 100 ns içinde oluşması halinde 1 V indüklenen gerilim elde edilir. Bu yalnız seçilmiş karşılıklı endüktans ve akım eğimi içindir; gerçek demetin geometrisi, alan dağılımı ve yük empedansı sonucu değiştirir.
+
+Bükümlü çiftler uygun sinyal ve dönüş düzeninde çevrim alanını ve ortak alan duyarlılığını azaltabilir. Ekran iletkeninin muhafazaya bağlantısı yüksek frekansta düşük empedanslı olmalıdır. İdeal bir bağlantı endüktansı 50 nH ise 30 MHz'de $|X_L|=2\pi f L\approx9{,}42$ ohm olur. Kısa DC bağlantının yüksek frekansta da düşük empedanslı olduğu varsayılamaz. Ekranın bir veya iki uçta bağlanması, çevrim akımları, frekans, protokol, ekipotansiyel bağlantı ve güvenlik şartlarına göre belirlenir. Evrensel tek uç kuralı yoktur. Koruyucu toprak bağlantısı EMC amacıyla kaldırılmaz.
+
+\section{Muhafaza koruma hedefi ve IP sınıfı}
+IEC 60529 muhafazaların sağladığı koruma derecelerinin IP koduyla sınıflandırılmasını kapsar \cite{iec60529ch09}. Birinci karakteristik rakam katı yabancı cisim ve tehlikeli bölümlere erişime karşı korumayla, ikinci rakam su girişine karşı korumayla ilgilidir. X, ilgili rakamın belirtilmediğini ifade eder. Örneğin IP54, toz girişinin zararlı düzeyde sınırlandırıldığı ve sıçrayan suya karşı koruma sınıfını; IP65, toz geçirmezlik ve su jetlerine karşı belirli test sınıfını; IP67, toz geçirmezlik ve geçici daldırma sınıfını ifade eder. Bunlar kısa kavramsal açıklamalardır. Normatif deney koşulları, örnek hazırlığı ve kabul ölçütleri ilgili standart metninden alınmalıdır.
+
+Daldırma sınıfı, farklı su jeti koşullarının otomatik olarak sağlandığını göstermez. IP kodu korozyon, yoğuşma, kimyasal dayanım, mekanik darbe veya sürekli su altında çalışma ömrünü tek başına kanıtlamaz. Konnektör, rakor, kapak ve havalandırma bileşenlerinin ayrı katalog sınıfları bütün montajın IP sınıfı değildir. Ürün, tanımlı konfigürasyon ve kullanım yönüyle doğrulanır.
+
+\section{Conta geometrisi ve tolerans zinciri}
+Statik yüzey sızdırmazlığında dairesel kesitli elastomer O-ring için serbest kesit çapı $d$, kapalı kanal derinliği $h$ ve kanal genişliği $w$ (mm) olsun. Basit geometrik sıkışma oranı:
+\[
+ S=(d-h)/d.
+\]
+Kanalın dikdörtgen kesitli olduğu, halka uzamasının ve köşe yarıçaplarının ihmal edildiği bir ilk taramada kesit doluluk oranı:
+\[
+ \phi=\frac{\pi d^2}{4wh}.
+\]
+Bu oranlar boyutsuzdur. Elastomerin gerçek deformasyonu, sıcaklık, sıvı etkisiyle şişme, malzeme sertliği ve üretim toleransları ayrı hesaba katılır. Parker el kitabı statik/dinamik sızdırmazlık tasarımı ve elastomer seçimi için ayrıntılı kaynak sağlar \cite{parkerord5700}. Buradaki eşikler öğretim vakasına özgüdür, üretici onayı değildir.
+
+\begin{workedexamplebox}{Kapak contası tolerans taraması}
+$d=3{,}00\pm0{,}08$ mm, $h=2{,}35\pm0{,}10$ mm, $w=3{,}80\pm0{,}10$ mm olsun. Nominal sıkışma yüzde 21,67, en küçük sıkışma $(2{,}92-2{,}45)/2{,}92$ ile yüzde 16,10, en büyük sıkışma $(3{,}08-2{,}25)/3{,}08$ ile yüzde 26,95'tir. Nominal doluluk yaklaşık yüzde 79,16; en kötü yüksek doluluk $\pi(3{,}08)^2/(4\cdot3{,}70\cdot2{,}25)$ ile yüzde 89,50 olur. Örnek iç tasarım üst doluluk hedefi yüzde 85 seçilirse nominal model uygun görünmesine rağmen tolerans zinciri hedefi karşılamaz.
+\end{workedexamplebox}
+
+\input{figures/tikz/fig-ch09-seal-section}
+
+En kötü doluluğu yüzde 85 ile sınırlandırmak için gerekli asgari kanal genişliği $\pi d_{\max}^2/(4h_{\min}0{,}85)\approx3{,}896$ mm'dir. Genişlik toleransı 0,10 mm ise nominal en az yaklaşık 3,996 mm olur. 4,10 mm önerisi bu basit soğuk geometrik taramada yaklaşık yüzde 82,78 en kötü doluluk sağlar. Gerçek kanal tasarımında conta uzaması, radyüsler, hacimsel şişme, termal genleşme, yüzey kalitesi, montaj ve üretici önerileriyle tekrar değerlendirme zorunludur. Aşırı doluluk ve sıkışma elastomere, kanala veya kapak mekanizmasına zarar verebilir; az sıkışma ise temas basıncını azaltabilir.
+
+\section{Kapak yükü, basınç farkı ve bağlantılar}
+İç ve dış basınç arasındaki fark $\Delta p$ (Pa), etkili izdüşüm alanı $A_p$ (m$^2$) ise ayırıcı kuvvetin büyüklüğü:
+\[
+ F_p=|\Delta p|A_p.
+\]
+200 mm x 150 mm kapak ve 10 kPa basınç farkı için 300 N oluşur. Dört bağlantıya ideal eş dağılımda 75 N/bağlantı düşer; bu gerçek cıvata yükü değildir. Kapak eğilmesi, conta temas basıncı, ön yük, dış momentler ve bağlantı rijitlikleri yük dağılımını belirler. Cıvata sıkma torku ile ön yük arasındaki basit $T=K F_b d_b$ ilişkisi sürtünmeye duyarlıdır; $K$ boyutsuz deneysel katsayı, $d_b$ nominal çap (m), $F_b$ ön yük (N), $T$ N m. Sayısal tork değeri ancak gerçek bağlantı verileri ve montaj yöntemiyle seçilir.
+
+Conta boyunca yeterli temasın korunabilmesi için kapak şekil değiştirmesi ve bağlantı aralığı önemlidir. Nominal toplam sıkma kuvvetinin basınç kuvvetinden büyük olması yerel sızıntıyı önlemeyi garanti etmez. Basınçlı kap tasarımı ile normal çevre korumalı muhafaza ayrıdır; burada basınçlı kap onayı yapılmaz.
+
+\section{Kapalı hacimde sıcaklık ve basınç değişimi}
+Sabit hacimli, sızdırmaz, ideal gaz içeren muhafazada gaz kütlesi değişmiyor ve termal denge sağlanıyorsa:
+\[
+ p_2=p_1T_2/T_1.
+\]
+Basınç mutlak (Pa), sıcaklık Kelvin'dir. Başlangıç 20 derece C (293,15 K) ve 101325 Pa; son sıcaklık 60 derece C (333,15 K) ise iç basınç yaklaşık 115151 Pa olur. Dış basınç sabit varsayılırsa fark yaklaşık 13,83 kPa'dır. Kapak izdüşüm alanı 0,03 m$^2$ olduğunda yaklaşık 415 N ayırıcı kuvvet meydana gelir. Gerçek muhafaza sızıntısı, esneklik, iç gazın sıcaklık dağılımı ve ortam basıncı bu sonucu değiştirebilir.
+
+Basınç eşitleyici membranlar veya havalandırma bileşenleri belirli koşullarda basınç farkını azaltabilir. Bunların geçirgenlik, sıvı giriş dayanımı, kirlenme ve kimyasal uyumluluğu ürünle birlikte doğrulanmalıdır. Bir membran kullanılması su buharının veya yoğuşmanın tamamen önlendiğini göstermez.
+
+\section{Yoğuşma ve nem yönetimi}
+Hava soğuduğunda su buharı kısmi basıncı doygunluk basıncına erişebilir; daha soğuk yüzeyde yoğuşma oluşur. Normal çevre sıcaklıklarında Magnus tipi yaklaşık çiy noktası bağıntısı:
+\[
+ \gamma=\ln(\mathrm{RH}/100)+\frac{aT}{b+T},
+ \qquad T_d=\frac{b\gamma}{a-\gamma}.
+\]
+$T,T_d$ derece C, bağıl nem RH yüzde, $a=17{,}62$, $b=243{,}12$ derece C örnek katsayılardır. 30 derece C ve yüzde 70 RH için çiy noktası yaklaşık 23,93 derece C'dir. İç metal yüzeyi 20 derece C ise bu hava koşulları altında yoğuşma riski vardır. Sızdırmazlık sınıfı yüksek olsa da montaj sırasında hapsedilmiş nem veya sıcaklık çevrimi nedeniyle yoğuşma meydana gelebilir.
+
+Kurutma, kontrollü montaj ortamı, uygun koruyucu kaplama, drenaj, ısıtma ve havalandırma gibi yöntemler kullanım koşullarına göre değerlendirilir. Nem alıcı malzemenin kapasitesi sınırlıdır; bakım aralığı tanımlanmadan sürekli çözüm sayılmaz. Kart kaplaması konnektör temasları, sensör ve termal yüzeylerle uyumlu olmalıdır.
+
+\section{Isı transferi ve termal direnç ağı}
+Isı iletiminde sabit kesitli düz tabaka için Fourier yasası $P=kA\Delta T/l$ verir. $k$ W/(m K), $A$ m$^2$, $l$ m. Termal direnç $R_{\mathrm{cond}}=l/(kA)$ (K/W). Konveksiyon için $P=h_cA(T_s-T_a)$; $h_c$ W/(m$^2$ K), $R_{\mathrm{conv}}=1/(h_cA)$. Seri ısı akış yollarında dirençler toplanır; paralel yollar için iletkenlikler toplanır. Işınımın doğrusal olmayan katkısı $P_{\mathrm{rad}}=\epsilon\sigma_{\mathrm{SB}} A(T_s^4-T_{\mathrm{sur}}^4)$ ile modellenebilir; sıcaklıklar Kelvin, $\sigma_{\mathrm{SB}}=5{,}670374419\times10^{-8}$ W/(m$^2$ K$^4$). Bu ifadeler idealize yüzey ve çevre kabullerine bağlıdır \cite{incropera2017ch09}.
+
+\input{figures/tikz/fig-ch09-thermal-network}
+
+\subsection{Bütünleşik kapalı muhafaza hesabı}
+Muhafaza dış ortamı 40 derece C, toplam iç kayıp $P_{\mathrm{total}}=12$ W olsun. Kullanılabilir dış alan 0,12 m$^2$, örnek efektif konveksiyon katsayısı 7 W/(m$^2$ K). Işınımı bu örnekte ihmal edersek dış termal direnç yaklaşık 1,1905 K/W; gövde sıcaklığı 54,29 derece C olur. Bir bileşen 3 W kayıp üretiyor ve jonksiyondan gövdeye etkili yerel direnç 6 K/W ise $T_j=54{,}29+3\cdot6=72{,}29$ derece C tahmini elde edilir.
+
+Ortak gövde direncinden toplam 12 W, yerel bileşen yolundan yalnız 3 W geçtiği unutulmamalıdır. 12 W'ı yerel dirence de uygulamak hatalıdır. Model tüm kaynakların gövdeye ulaştığını ve gövdenin yaklaşık eş sıcaklıklı olduğunu varsayar. PCB üzerindeki sıcak noktalar, temas direnci ve hava hacmi ayrı düğümler gerektirebilir.
+
+Örnek jonksiyon hedefi 85 derece C ve aynı 6 K/W yerel direnç için dış termal direnç en çok $(85-40-18)/12=2{,}25$ K/W olabilir. $h_c=7$ sabit kabul edilirse gerekli dış alan en az 0,06349 m$^2$. Bu hesap gerçek tasarımda doğal konveksiyon katsayısını sabit ve bilinen bir değer olarak garanti etmez. Montaj yönü, ortam, kanat geometrisi, hava akımı ve kirlilik etkileri ölçülmelidir.
+
+\subsection{Termal arayüz malzemesi ve temas}
+0,5 mm kalınlığında, 3 W/(m K) iletkenliğe sahip termal arayüz malzemesi (TIM), 20 mm x 20 mm ideal temas alanında $R=0{,}0005/(3\cdot0{,}0004)=0{,}4167$ K/W verir. 3 W için ideal sıcaklık düşümü 1,25 K'dir. Gerçek temas boşlukları, sıkıştırma, yüzey düzlüğü, yayılma direnci ve elektriksel izolasyon etkisi ayrıca değerlendirilir. Yüksek termal iletkenlik, arayüz malzemesinin elektriksel veya mekanik şartları sağladığını göstermez.
+
+\section{Hava akımı, filtre ve fan seçimi}
+İdeal iyi karışan hava akışı için $P=\dot m c_p\Delta T=\rho_a\dot V c_p\Delta T$. $\dot V$ m$^3$/s, $\rho_a$ kg/m$^3$, $c_p$ J/(kg K). 12 W kayıp, 10 K hava sıcaklığı artışı, $\rho_a=1{,}2$, $c_p=1005$ için ideal hacimsel akış yaklaşık 0,000995 m$^3$/s veya 3,58 m$^3$/saat olur. Fanın serbest hava katalog debisi, filtre ve muhafaza içindeki çalışma debisi değildir. Sistem basınç kaybı eğrisi ile fan eğrisinin kesişimi çalışma noktasını belirler. Kirlenme, fan arızası ve sıcaklık geri beslemesi incelenir.
+
+Dış hava ile açık akış, sızdırmaz muhafaza hedefiyle çelişebilir. Kapalı gövdede iletim, dış kanatlar, iç hava dolaşımı veya uygun eşanjör seçenekleri vardır. İç fan tek başına ısıyı dışarı taşımaz; iç sıcaklık dağılımını ve taşınım dirençlerini değiştirebilir. Her seçeneğin IP, bakım ve enerji etkisi birlikte değerlendirilir.
+
+\section{Bütünleşik karar ve doğrulama}
+Servo kontrol modülünde kablo 1 mm$^2$ aday kesiti, 4,10 mm örnek conta kanalı ve 0,12 m$^2$ dış alan ilk taramada ilgili basit hedefleri sağlayabilir. Bununla birlikte elektriksel koruma, dinamik kablo, konnektör sıcaklık artışı, elastomer malzeme uyumu, bağlantı rijitliği ve gerçek ısı akışı açık kalmaktadır. Bu nedenle bir sonraki pilot karar kapısında aşağıdaki kanıtlar gereklidir: demet çizimi ve kontrol edilmiş üretim örneği, bağlantı dirençleri, temsil edici hareket ve çevre deneyleri, conta boyut ölçümleri, muhafaza koruma testi, termal sıcaklık haritası ve arıza koşullarının güvenli yönetimi.
+
+Bir modül revizyonunda kablo kesitinin büyütülmesi rakor sızdırmazlık aralığını değiştirebilir; daha büyük rakor muhafaza rijitliğini etkileyebilir; soğutma açıklığı koruma hedefini bozabilir. Bu değişiklikler dördüncü bölümün bağımlılık grafiği ve üçüncü bölümün karar kapısı yaklaşımıyla değerlendirilir. Ürün onayı parça kataloglarının toplamı değildir.
+
+\input{figures/tikz/fig-ch09-design-tradeoffs}
+
+\section{Yeniden üretilebilir uygulama ve kontrol listesi}
+Python betiği kablo düşümü ve kesit filtresini, temas kaybını, conta sıkışma ve doluluk aralıklarını, ideal gaz basıncını, çiy noktasını, termal dirençleri ve ideal hava debisini hesaplar. CSV dosyaları demet ve çevresel doğrulama kayıtlarının örneklerini içerir. Varsayımlar gerçek tedarikçi veya deney verileriyle değiştirilmeden üretim serbest bırakılmaz.
+\begin{itemize}
+\item Kablo, terminal ve konnektör kimlikleri revizyonla kayıtlı mı?
+\item Gerilim düşümü ile akım kapasitesi ve koruma koordinasyonu ayrı mı?
+\item Dinamik bükülme, sabitleme, ekranlama ve servis erişimi incelendi mi?
+\item Muhafaza IP hedefi gerçek kullanım senaryosuna bağlı mı?
+\item Conta sıkışması ve doluluğu uç toleranslarla kontrol edildi mi?
+\item Basınç, nem, yoğuşma ve malzeme uyumluluğu değerlendirildi mi?
+\item Termal modelde ortak ve yerel ısı akışları ayrıldı mı?
+\item Nihai ürün için çevresel, elektriksel ve işlevsel doğrulama planı var mı?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Tek yön kablo boyu 6 m olursa diğer koşullar sabitken gerilim düşümü filtresindeki minimum kesit nasıl değişir?
+\item Örnek conta kanal derinliği nominali 2,50 mm yapılırsa nominal sıkışma ve en küçük sıkışmayı hesaplayınız.
+\item 200 mm x 150 mm kapak 20 kPa fark görürse ideal ayırıcı kuvveti bulunuz.
+\item Termal örnekte toplam güç 18 W olursa aynı dış ve yerel dirençler, 3 W bileşen kaybı ve 40 derece C ortam için jonksiyon sıcaklığını bulunuz.
+\item Aynı 12 W ısı için izin verilen hava sıcaklığı artışı 5 K olursa ideal debi nasıl değişir?
+\item Kendi ürününüz için demet çizimi, IP hedefi, conta tolerans zinciri, termal bütçe ve test matrisi hazırlayınız. Ürün bağlamında geçerli standartları ve tedarikçi koşullarını ayrıca doğrulayınız.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 1. yaklaşık 1,904 mm$^2$; 2. yüzde 16,67 ve yüzde 10,96; 3. 600 N; 4. yaklaşık 79,43 derece C; 5. iki kat, yaklaşık 7,16 m$^3$/saat.
+\chapterbibliography

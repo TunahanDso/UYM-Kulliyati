@@ -1,0 +1,15 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,font=\small,b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=30mm,minimum height=10mm}]
+\draw[thick,rounded corners] (-3.6,-1.8) rectangle (3.6,2.2);
+\node[anchor=south] at (0,2.2){Muhafaza ve çevre sınırı};
+\node[b](pcb) at (0,.6){Kontrol PCB};
+\node[b](pwr) at (-1.8,-.8){Güç arayüzü};
+\node[b](io) at (1.8,-.8){Veri ve algılama};
+\draw[->] (pwr)--(pcb);\draw[<->](io)--(pcb);
+\draw[<-] (pwr.west)--(-4.8,-.8) node[left]{48 V};
+\draw[<->](io.east)--(4.8,-.8) node[right]{Ağ};
+\draw[->,UYMRed,thick](pcb.north)--(0,2.8) node[above]{Isı akışı};
+\node[anchor=north] at (0,-1.8){Conta, rakor, şase, mekanik destek};
+\end{tikzpicture}
+\caption{Kontrol modülü için elektriksel, termal ve mekanik sistem sınırı.}
+\end{figure}

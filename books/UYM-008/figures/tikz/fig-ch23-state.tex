@@ -1,0 +1,16 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=23mm,minimum height=9mm}]
+\node[b] (a) at (0,2) {AUTO};
+\node[b] (p) at (4,2) {PENDING};
+\node[b] (m) at (8,2) {MANUAL};
+\node[b,fill=UYMGreen!15] (b) at (4,-.2) {BACKUP};
+\node[b,fill=UYMRed!12] (l) at (4,-2.3) {LOCKOUT};
+\draw[-{Latex}] (a)--node[above,font=\scriptsize]{İstek}(p);
+\draw[-{Latex}] (p)--node[above,font=\scriptsize]{ACK + hazır}(m);
+\draw[-{Latex}] (a) to[bend right=10] node[above left,font=\scriptsize]{Geçersiz}(b);
+\draw[-{Latex}] (p)--node[right,font=\scriptsize]{Süre/sağlık}(b);
+\draw[-{Latex}] (m)--node[above right,font=\scriptsize]{Yetki kaybı}(b);
+\draw[-{Latex},UYMGreen] (b) to[bend right=25] node[below left,font=\scriptsize]{Yeniden yetki}(a);
+\draw[-{Latex},UYMGreen] (l) to[bend left=28] node[left,font=\scriptsize]{Reset ve doğrulama}(b);
+\draw[-{Latex},UYMRed] (b) to[bend left=28] node[right,font=\scriptsize]{Acil}(l);
+\node[font=\scriptsize,align=center] at (8,-1.6) {Tüm kiplerden acil\\LOCKOUT geçişi};
+\end{tikzpicture}

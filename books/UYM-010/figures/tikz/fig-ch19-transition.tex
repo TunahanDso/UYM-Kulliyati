@@ -1,0 +1,8 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.83\linewidth,height=58mm,ybar,bar width=17pt,symbolic x coords={N,D,S},xtick=data,xticklabels={Normal,Bozulmuş,Ağır},ymin=0,ymax=1.3,ylabel={Mevcut 1.2 m/s için ayrım (m)},grid=major]
+\addplot[fill=UYMBlue!40,draw=UYMBlue] coordinates {(N,.556)(D,.844)(S,1.192)};
+\draw[UYMRed,dashed,thick] (rel axis cs:0,.538461538)--(rel axis cs:1,.538461538);
+\end{axis}
+\end{tikzpicture}\caption{Ani kapasite kaybında mevcut fiziksel hız korunur; kesikli sınır 0.70 m.}
+\end{figure}

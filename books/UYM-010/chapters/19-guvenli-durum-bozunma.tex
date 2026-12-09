@@ -1,0 +1,141 @@
+\chapter{Güvenli durum ve kontrollü bozunma}
+\label{ch:safe-state}
+\begin{chaptergoalbox}
+Okuyucu güvenli durumu tehlike ve işletim bağlamına göre tanımlayabilecek; fail-safe, fail-operational ve kontrollü bozunma stratejilerini ayırabilecek; güvenli durumun ulaşılabilirliğini ve korunmasını farklı gereksinimler olarak ele alabilecek; belirsiz fren kapasitesi altında sağlam hareket zarfı türetebilecek; kip geçişinde mevcut fiziksel durumun yeni zarfla uyumunu sınayabilecek; güvenlik gözetmeni, toparlanma sözleşmesi ve doğrulama planı oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{Güvenli durum bir etiket değildir}
+İlk üç kısım güvenlik problemini, güvenilirliği ve tehlike analizini kurdu. Bu kısım bu analizlerden somut mimari kararlar türetir. Arıza tespit edildiğinde sistemin SAFE adlı bir yazılım durumuna geçmesi fiziksel tehlikenin ortadan kalktığını göstermez. Güvenli durum, belirli tehlikeler, çalışma koşulları ve süre boyunca sağlanması gereken fiziksel ve işlevsel koşullar kümesidir. NASA'nın hata algılama ve tepki rehberinde de arıza sonrası durumun sürdürülebilirliği ve toparlanma olanağı vurgulanır \cite{nasa-safing,nasa-swe134}. Uzay aracı örneklerindeki görev koşulları bu kitabın makine örneğine normatif olarak aktarılmaz.
+
+Bir yatay eksende kontrollü duruş uygun olabilir. Düşey yük taşıyan bir mekanizmada yalnız motor enerjisini kesmek yükün düşmesine neden olabilir; yük tutma işlevi ayrıca gerekir. Bir aracın hareket sırasında bütün kontrolü kesmesi yeni tehlike doğurabilir. Dolayısıyla enerjinin kesilmesi, duruş ve güvenlik eşanlamlı değildir.
+
+\begin{definitionbox}{Güvenli küme ve hedef küme}
+Sistem durumu \(x\), işletim bağlamı \(c\), güvenlik kısıtları \(g_j(x,c)\geq0\) ise izinli küme
+\[
+\mathcal S(c)=\{x:g_j(x,c)\geq0,\ j=1,\ldots,m\}
+\]
+olarak tanımlanabilir. Bir arıza sonrası hedef \(\mathcal G_f(c)\subseteq\mathcal S(c)\) olabilir. Hedefe güvenli biçimde ulaşmak ile hedefte yeterli süre kalmak ayrı yükümlülüklerdir.
+\end{definitionbox}
+Güvenli küme, hedef küme ve tehlikeli kümenin tanımı gerçek fiziksel model, çalışma zarfı ve ilgili kayıplardan türetilmelidir. Bu bölümün örneğinde yalnız sabit sınırla ayrım ve erişim kısıtlarının bir kısmı modellenmiştir.
+
+\section{Arıza sonrası davranış stratejileri}
+Fail-safe yaklaşımında tanımlı arıza sonrası belirli güvenli koşula geçiş veya bu koşulun korunması amaçlanır. Fail-operational yaklaşımında seçilmiş gerekli işlevler arıza sonrası belirli süre ve performansla sürdürülür. Fail-silent, bir iletişim öğesinin tanımlı başarısızlık modelinde hatalı çıktı yerine sessiz kalması gibi bir arayüz özelliğidir. Sessizlik tek başına fiziksel güvenlik anlamına gelmez. Kontrollü bozunma (graceful degradation) ise izinli işlev ve performans kümesinin bilinçli biçimde daraltılmasıdır.
+
+\begin{table}[htbp]\centering
+\caption{Strateji ve doğrulama kapsamının ayrımı.}
+\begin{tabularx}{\linewidth}{p{31mm}XX}\toprule
+Strateji&Amaç&Kanıt sorusu\\\midrule
+Fail-safe&Tehlikeye özgü güvenli hedef&Geçiş boyunca güvenlik korunuyor mu?\\
+Fail-operational&Gerekli işlevi sınırlı süre sürdürme&Kalan kapasite ve süre yeterli mi?\\
+Fail-silent&Tanımlı arayüzde hatalı çıktıyı engelleme&Alıcı sessizliği doğru yönetiyor mu?\\
+Kontrollü bozunma&İzinli performansı azaltma&Yeni zarf ve geçiş doğrulanmış mı?\\
+\bottomrule\end{tabularx}
+\end{table}
+Aynı sistem farklı işlevler için farklı stratejiler kullanabilir. Örneğin görev planlaması devre dışı kalırken güvenlik gözetmeni ve konum geri bildirimi çalışmayı sürdürmek zorunda olabilir. Strateji seçimi görev başarısı optimizasyonundan önce güvenlik kısıtlarını karşılamalıdır.
+\input{figures/tikz/fig-ch19-modes}
+
+\section{Hibrit sistem ve kip sözleşmeleri}
+Kip \(q\in Q\), sürekli durum \(x\), arıza hipotezi \(f\), çevresel belirsizlik \(w\) ile hibrit model
+\[
+\dot{x}=F_q(x,u,w),\qquad
+(q^+,x^+)\in\mathcal T(q,x,e)
+\]
+şeklinde kurulabilir. Her kip için izinli komut kümesi, geçerli sensör ve aktüatör sözleşmesi, süre sınırı, giriş koşulu ve çıkış koşulu yazılır. Kip değişmesi fiziksel hızın aniden değişmesi anlamına gelmez; reset haritası gerçekten oluşabilen fiziksel değişimleri temsil etmelidir.
+
+Öğretim mimarisinde NORMAL, DEGRADED, STOPPING, HOLD ve LOCKOUT kipleri düşünülür. NORMAL nominal görev, DEGRADED doğrulanmış azaltılmış görev zarfı, STOPPING fiziksel duruşa geçiş, HOLD duruş ve gerekli tutma, LOCKOUT yeniden başlatma izninin bulunmamasıdır. STOPPING ve LOCKOUT etiketleri kendi başlarına fiziksel güvenli durum değildir. LOCKOUT enerji izolasyonunun yerine geçmez; bu ayrı fiziksel prosedür ve doğrulama konusudur.
+
+\section{Sağlam duruş zarfı}
+Bölüm 1 ve 13'teki yatay eksen modelinde \(v\geq0\), sabit sınır uzaklığı \(D\), model payı \(m\), frenlemeye kadar toplam gecikme \(\tau\) ve pozitif fren büyüklüğü \(a\) için
+\[
+d(v,\tau,a)=v\tau+\frac{v^2}{2a}+m.
+\]
+Gecikme boyunca hızın sabit kaldığı, frenlemenin sabit olduğu ve sınırın hareket etmediği varsayılır. Bu fiziksel model insan yaklaşımı, hızlanma, değişken fren kuvveti, eğim veya düşey yük içermez.
+
+\begin{derivationbox}{En kötü durum hız sınırı}
+Doğrulanmış \(a\geq a_{\min}>0\), \(0\leq\tau\leq\tau_{\max}\) altında \(d\), gecikmeye göre artar ve fren ivmesi büyüklüğüne göre azalır:
+\[
+\frac{\partial d}{\partial \tau}=v,\qquad
+\frac{\partial d}{\partial a}=-\frac{v^2}{2a^2}.
+\]
+Dikdörtgen belirsizlik zarfında yeterli koşul
+\[
+v\tau_{\max}+\frac{v^2}{2a_{\min}}\leq D-m
+\]
+olur. \(D\geq m\) ise negatif olmayan kök
+\[
+v_{\max}=-a_{\min}\tau_{\max}
++\sqrt{(a_{\min}\tau_{\max})^2+2a_{\min}(D-m)}.
+\]
+Küçük \(D-m\) için çıkarma iptalini azaltan eşdeğer biçim:
+\[
+v_{\max}=\frac{2a_{\min}(D-m)}
+{\sqrt{(a_{\min}\tau_{\max})^2+2a_{\min}(D-m)}
++a_{\min}\tau_{\max}}.
+\]
+Payda sıfır olduğunda \(D=m,\tau_{\max}=0\) özel durumunda kök sıfırdır. \(D<m\) ise bu modelde sıfır hız dahi ayrım şartını sağlamaz.
+\end{derivationbox}
+Eğer hız ölçümü \(\hat v\) ve hata sınırı \(\epsilon_v\) ise hesapta \(|\hat v|+\epsilon_v\) kullanılabilir; ölçüm geçersiz olduğunda bu sınırın sağlandığı varsayılmaz. Ayrıca \(D\) kestiriminin alt sınırı kullanılmalıdır. Geçerli alt fren sınırı yoksa \(a_{\min}\) için keyfi pozitif değer seçilemez.
+
+\section{Sayısal kontrollü bozunma örneği}
+\(D=.70\,\mathrm m\), \(m=.10\,\mathrm m\), görev hızı üst sınırı \(1.2\,\mathrm{m/s}\), komut çözünürlüğü .05 m/s alınsın. Üç doğrulanması gereken kapasite hipotezi tanımlanır. NORMAL için \(a=2,\tau=.08\), DEGRADED için \(a=1.2,\tau=.12\), SEVERE için \(a=.8,\tau=.16\). SEVERE bağımsız bir kapasite hipotezidir; gerçek ürünün çalışmayı sürdürmesine izin verildiği anlamına gelmez.
+
+\begin{table}[htbp]\centering
+\caption{Sentetik kapasite zarflarında hız sınırı ve mevcut hızdan duruş.}
+\begin{tabular}{lrrrr}\toprule
+Kapasite&\(v_{\max}\)&Komut sınırı&\(d(v_{\rm cap})\)&\(d(1.2)\)\\
+&\multicolumn{2}{c}{(m/s)}&\multicolumn{2}{c}{(m)}\\\midrule
+NORMAL&1.397434&1.20&0.556000&0.556000\\
+DEGRADED&1.064609&1.05&0.685375&0.844000\\
+SEVERE&0.860121&0.85&0.687563&1.192000\\
+\bottomrule\end{tabular}
+\end{table}
+\input{figures/tikz/fig-ch19-envelope}
+
+Hız komutunun aşağı yuvarlanması sayısal sınırın aşılmasını önleyen ilk adımdır; fiziksel izleme hatası, hızlanma, sayısal yuvarlama ve gecikme ayrıca bütçelenir. 1.05 m/s hızın azaltılmış zarfı karşılaması, sistemin 1.2 m/s hızdayken aniden bu zarfa geçebileceği anlamına gelmez.
+
+\section{Kip geçişinin kritik problemi}
+Arıza anındaki hız \(v_0=1.2\) m/s olsun. DEGRADED kapasitesi aniden geçerli hale geldiğinde gerekli duruş mesafesi .844 m, mevcut uzaklık .70 m'dir. Yalnız yeni komut sınırını 1.05 m/s yapmak, fiziksel hızın geçmiş değerini silmez. SEVERE hipotezinde 1.192 m gerekir. Model varsayımları altında ikisi de sınır dışıdır.
+
+\begin{workedexamplebox}{Kalan geçiş zarfı}
+Bir tasarımın NORMAL kipte her an DEGRADED arızasına maruz kalabileceği ve arıza sonrası yalnız o fren kapasitesinin garanti edildiği kabul edilsin. Normal çalışma hızı, bu geçiş hipotezine göre en çok 1.064609 m/s olabilir; örnek .05 çözünürlüğünde 1.05 m/s seçilir. 1.2 m/s nominal görev istendiğinde en az .844 m model uzaklığı veya ayrı doğrulanmış ek fren kapasitesi gerekir. SEVERE hipotezi de kapsamdaysa daha dar zarf gerekir. Risk analiziyle kapsam dışı bırakılmayan bir arızayı yalnız yazılım etiketiyle bertaraf etmek mümkün değildir.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch19-transition}
+Bu örnek tasarım aşamasında geçiş kapasitesinin hesaba katılması gerektiğini gösterir. Arıza gerçekleştikten sonra model zarfı ihlal ediliyorsa en iyi mevcut tepkinin uygulanması ayrı bir acil durum problemidir; sistemin hedefe güvenli ulaşacağının garanti edilmesi artık mümkün olmayabilir.
+
+\section{Ulaşılabilirlik, değişmezlik ve sürdürülebilirlik}
+Güvenlik gözetmeni için güvenli kümenin kontrol edilebilir değişmez alt kümesi \(K\subseteq\mathcal S\) seçilsin. Ayrık modelde sağlam değişmezlik koşulu
+\[
+\forall x\in K,\ \exists u\in U(x),\ \forall w\in W(x):
+F(x,u,w)\in K
+\]
+şeklindedir. Buradaki \(F\) örneklenmiş geçiş haritasıdır, sürekli türev değildir. Arıza sonrası kip değişimi için de yeni kipin ulaşılabilir bölgesi incelenir. Hedefe en geç \(T_f\) sürede ulaşma koşulu, yalnız \(K\)'de kalma koşulundan farklıdır. Ayrıca iki örnekleme anı arasındaki sürekli yol güvenli kalmalıdır. Bir modelin yalnız örneklenmiş durumları kontrol etmesi, örnekler arasındaki ihlalleri kaçırabilir.
+
+Birden çok arıza hipotezi için geçerli güvenli kontrol kümeleri \(U_f(x)\) ise henüz arıza ayrıştırılmadığında yeterli ortak seçim \(\bigcap_f U_f(x)\) içinden yapılır. Kesişim boşsa bu varsayımlar altında hiçbir ortak kontrol eylemi kanıtlanmış değildir. Güvenlik mimarisi yeni fiziksel kapasite, daha erken algılama veya daha dar nominal zarf gerektirebilir.
+
+\section{Gözetmen, karar önceliği ve toparlanma}
+Görev kontrolcüsü istenen komutu üretir. Güvenlik gözetmeni geçerli durum ve kapasite sözleşmesine göre komutu sınırlar veya reddeder. Kontrol yetkisinin hangi katmanda sonlandığı ve iletişim kesintisinde aktüatörün ne yaptığı belirlenir. Gecikmiş veya hatalı bilgi kullanan aynı yazılımın iki örneği, bağımsız güvenlik katmanı oluşturmayabilir.
+\input{figures/tikz/fig-ch19-supervisor}
+
+Toparlanma otomatik olarak eski görev hızına geçmek değildir. Arıza koşulunun giderildiğinin doğrulanması, konfigürasyon ve veri geçerliliği, fiziksel duruş veya izinli geçiş durumu, ayrı reset ve yeni başlatma gereksinimi Bölüm 17 ile ilişkilidir. Histerezis veya bekleme süresi gereksiz kip salınımını azaltabilir fakat tehlikeli durumda güvenli tepkiyi geciktirmemelidir. Geçici bozunma kipinin en uzun süresi ve gerekli kaynak rezervi ayrıca belirlenir.
+
+\section{Doğrulama planı ve izlenebilirlik}
+SR-51 ayrım, SR-52 gecikme, SR-53 frenleme, SR-54 yeniden başlatma ve SR-55 ölçüm geçerliliği ile ilişkilendirilir. SC17-1 erişim ve SC17-4 fren sürdürme dahil önceki aday kısıtlar açık kalır. Yeni kapasite hipotezleri mevcut SR-53'ün yerine kendiliğinden geçmez; gereksinim değişikliği ve yeni zarf kabulü gerekir.
+
+Doğrulamada nominal sınır, yeni kip sınırı, arızanın en elverişsiz anda oluşması, birleşik arızalar, geçersiz sensör, geçiş sırasında güç kaybı, yanlış geri kazanım ve gecikme ölçümü ayrı senaryolardır. Laboratuvar üç kapasite hipotezinde dört giriş hızının 12 kombinasyonunu denetler; bu sadece sabit sınır modelinin sayısal incelemesidir. Gerçek donanım veya güvenlik bütünlüğü değerlendirilmemiştir.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Güvenli durum ile enerji kesilmesi arasındaki farkı düşey eksen üzerinden açıklayın.
+\item Fail-safe, fail-operational ve fail-silent için farklı işlevsel örnekler verin.
+\item Hedefe ulaşma ve hedefte kalma gereksinimlerini ayrı yazın.
+\item Hız sınırının iki eşdeğer kök formülünü türetin.
+\item \(D=.5\) m olduğunda üç kapasite için yeni hız sınırlarını bulun.
+\item 0.03 m/s ölçüm hatası üst sınırı için komut sınırını yeniden belirleyin.
+\item 1.2 m/s hızda DEGRADED geçişinin neden yeni komutla anında güvenli olmadığını açıklayın.
+\item SEVERE arızası kapsama dahil edilirse normal zarfı yeniden hesaplayın.
+\item Ayrık değişmezliğin örnekler arasındaki güvenliği neden garanti etmediğini gösterin.
+\item İki arıza hipotezi altında güvenli kontrol kümelerinin kesişimi boş olan örnek kurun.
+\item Reset ve yeniden başlatma için ayrı durum geçişleri yazın.
+\item Fiziksel fren kapasitesi ve ortak neden hipotezleri için doğrulama planı oluşturun.
+\end{enumerate}
+\chapterbibliography

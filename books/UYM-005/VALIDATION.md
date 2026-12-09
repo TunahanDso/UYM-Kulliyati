@@ -476,3 +476,26 @@ Kapanış ve enerji artığı eşiği 1e-7 (sırasıyla K/J), inceltme eşiği 1
 | B | 0.0029999965212294355 | 0.0030028025306804034 | 0.000934176893467864 |
 
 Holdout serbest tahmin RMSE: 0.0004174115492500712 A, 0.002674506245684719 rad/s. İnceltilmiş referansla ortak noktalarda iki değişkenin ayrı birimlerindeki farkların en büyük sayısal değeri 2.235729258615038e-6 (her iki değişken için 1e-4 ilgili birim eşiği). PASS: rank rejection, parameter recovery, independent holdout and step refinement. Bağıl hata eşiği gürültülü 0,05 ve gürültüsüz 0,002; holdout eşikleri 0,05 A/0,1 rad/s. Rütbe eksik regresyon reddedildi. Tek gürültü tohumu; regresör gürültüsü yanlılığı, model uyuşmazlığı, gerçek ölçüm, RLS uygulaması, hedef firmware, SIL/PIL/HIL ve fiziksel kabul testleri kapsam dışı. Tam PDF derlemesi ve akademik inceleme bekliyor.
+
+## Bölüm 30 — bütünleşik vidalı servo ekseni
+
+2026-12-09. ch30-servo.py yerel Python 3 ortamında çalıştırıldı; aynı kaynak çalışma dalına eklendi. 150 mm gidiş/dönüş, 0,6 s hareket + 0,2 s tutma, toplam 1,6 s; 20 mm/tur ideal rijit vida, Jr=0,0002 kg m², Br=0,0001 Nm s/rad, yük viskoz katsayısı 30 Ns/m. Sentetik SPMSM p=4, psi=0,025 Wb-sarım, R=0,3 ohm, Ld=Lq=1 mH; 8 A dq referans limiti. Nominal 20 kg, 48 V ve sabit 20 N; stres 25 kg, 36 V, 0,25–0,35 s ek 15 N. Aynı nominal konum/hız PD (70 rad/s, zeta=0,9) ve dq PI (500 Hz tasarım frekansı), 100 us kontrol örneği, radyal gerilim sınırı ve back-calculation. RK4 50/25 us alt adımları, dört koşul 192000 adım. Başlangıç akımı ön dengelenmiş. İki CSV 322 veri satırı; metrikler 100 us örneklerinde, CSV 10 ms. İnce çözüm:
+
+| Ölçüt | Nominal | Stres |
+|---|---:|---:|
+| Tepe takip hatası (m) | 2.0481197193488086e-6 | 8.29054881216762e-5 |
+| Son 10 ms tutma hata tepesi (m) | 5.294177178049206e-12 | 4.2926803778264855e-10 |
+| Tepe dq akımı (A) | 2.639586597563804 | 2.900028162985701 |
+| Tepe dq gerilimi (V) | 14.987047013376497 | 15.096167251863676 |
+| Tepe motor hızı (rad/s) | 147.26325945436042 | 147.42657752992298 |
+| Gerilim projeksiyonu örnek sayısı | 0 | 0 |
+| Net terminal enerjisi (J) | 5.579073584732944 | 6.616362178281283 |
+| Bakır (J) | 1.3072668192194417 | 1.648045638182221 |
+| Viskoz (J) | 4.271806765527932 | 4.278502338204742 |
+| Dış kuvvet işi (J) | 2.4257826486432604e-11 | 0.689814202354065 |
+| Negatif terminal enerji büyüklüğü (J) | 6.526661072557552 | 7.445500120509701 |
+| Pozitif terminal enerjisi (J) | 12.105734657290652 | 14.061862298790667 |
+| Maksimum enerji artığı (J) | 1.3261316578281473e-11 | 1.3490658487243581e-11 |
+| Tepe hata inceltme farkı (m) | 8.703089891283749e-15 | 1.952604744559494e-14 |
+
+PASS: tracking, hold, current/voltage, energy closure, step refinement. Kabul: nominal tepe hata <100 um, stres <500 um, son 10 ms tutma <20 um, örneklenmiş akım normu <=8,2 A, komut gerilimi <=Vdc/sqrt(3), enerji artığı <1e-6 J, net enerji tutarlılığı <1e-8 J, inceltme <1e-7 m. Gerilim doyumu oluşmadı, anti-windup etkinliği bu deneyle doğrulanmadı. İdeal rijit vida, sabit R/L, sürekli dq gerilim tutma, ideal ölçüm, ideal iki yönlü sabit bara; gerçek PWM, enkoder, mekanik esneklik, vida verimi/ömrü, termal geçici, BMS ve güvenlik donanımı yok. Termal hesap yalnız analitik ortalama ön eleme. Fiziksel doğruluk, SIL/PIL/HIL, FAT/SAT, tam PDF derlemesi ve bağımsız akademik kabul bekliyor. THK ve Modern Robotics açık seçim/yörünge sayfaları kontrol edildi.

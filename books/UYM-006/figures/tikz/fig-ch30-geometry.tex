@@ -1,0 +1,16 @@
+\begin{tikzpicture}[>=Latex,scale=.91]
+\draw[UYMGray!55,dashed](0,0)circle(4.2);\draw[UYMGray!55,dashed](0,0)circle(.6);
+\draw[->](0,0)--(4.6,0)node[right]{$x$};\draw[->](0,0)--(0,4.6)node[above]{$y$};
+\coordinate(O)at(0,0);
+\coordinate(A)at({2.4*cos(-.6 r)},{2.4*sin(-.6 r)});
+\coordinate(B)at({2.4*cos(-.6 r)+1.8*cos(.4 r)},{2.4*sin(-.6 r)+1.8*sin(.4 r)});
+\coordinate(C)at({2.4*cos(-.113635 r)},{2.4*sin(-.113635 r)});
+\coordinate(D)at(2.7,1.5);
+\draw[UYMGray,line width=3pt,dashed](O)--(A)--(B);
+\draw[UYMBlue,line width=4pt](O)--(C)--(D);
+\foreach \p in {O,A,B,C,D}{\fill[white,draw=UYMBlue](\p)circle(.065);}
+\draw[fill=UYMRed!20,draw=UYMRed](.9,1.5)circle(.3);
+\node[above,font=\small]at(.9,1.8){Engel};
+\node[below right,font=\small]at(B){Başlangıç};
+\node[above right,font=\small]at(D){Hedef};
+\end{tikzpicture}

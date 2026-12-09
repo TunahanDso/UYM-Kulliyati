@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.22.0; 22/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.23.0; 23/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -94,3 +94,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 22 — Arıza tespiti, izolasyon ve kontrollü bozulma](chapters/22-ariza-tespiti-izolasyon.tex)
 - [Bölüm 22 laboratuvarı](simulations/python/ch22-fdi.py): `python3 books/UYM-008/simulations/python/ch22-fdi.py`
 - [Bölüm 22 doğrulama kaydı](validation/ch22.md)
+
+- [Bölüm 23 — İnsan-otonomi etkileşimi ve yetki devri](chapters/23-insan-otonomi-yetki.tex)
+- [Bölüm 23 laboratuvarı](simulations/python/ch23-handover.py): `python3 books/UYM-008/simulations/python/ch23-handover.py`
+- [Bölüm 23 doğrulama kaydı](validation/ch23.md)

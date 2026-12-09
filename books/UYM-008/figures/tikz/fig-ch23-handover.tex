@@ -1,0 +1,10 @@
+\begin{tikzpicture}[every node/.style={font=\small}]
+\foreach \x/\n in {0/Operatör,4/Denetleyici,8/Çıkış kapısı}{\node[draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=25mm] at (\x,0) {\n};\draw[dashed,gray] (\x,-.35)--(\x,-5.8);}
+\draw[-{Latex},UYMBlue] (0,-.9)--node[above,font=\scriptsize]{İstek} (4,-.9);
+\draw[-{Latex},UYMBlue] (4,-1.65)--node[above,font=\scriptsize]{ACK, durum ve son tarih} (0,-1.65);
+\draw[-{Latex},UYMBlue] (0,-2.45)--node[above,font=\scriptsize]{Hazır olma onayı} (4,-2.45);
+\draw[-{Latex},UYMAmber,thick] (4,-3.25)--node[above,font=\scriptsize]{Doğrula ve yeni dönem} (8,-3.25);
+\draw[-{Latex},UYMGreen,thick] (8,-4.05)--node[above,font=\scriptsize]{Fiziksel çıkış teyidi} (4,-4.05);
+\draw[-{Latex},UYMGreen] (4,-4.85)--node[above,font=\scriptsize]{Yeni sahip bilgisi} (0,-4.85);
+\node[font=\scriptsize,align=center] at (4,-5.5) {Acil koşulda normal devir beklenmez.};
+\end{tikzpicture}

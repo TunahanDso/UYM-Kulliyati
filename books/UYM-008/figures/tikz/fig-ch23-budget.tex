@@ -1,0 +1,16 @@
+\begin{tikzpicture}[x=2cm,y=1cm,every node/.style={font=\scriptsize}]
+\fill[UYMGray!30] (0,0) rectangle (.35,.6);
+\fill[UYMBlue!30] (.35,0) rectangle (2.85,.6);
+\fill[UYMGreen!30] (2.85,0) rectangle (3.75,.6);
+\fill[UYMAmber!30] (3.75,0) rectangle (4,.6);
+\draw (0,0) rectangle (4,.6);
+\foreach \x in {.35,2.85,3.75}{\draw (\x,0)--(\x,.6);}
+\node at (1.6,.3) {İnsan: 2.5 s};
+\node[align=center] at (3.3,.3) {Geri dönüş\\0.9 s};
+\draw[-{Latex}] (.175,1.05)--(.175,.62);
+\node[anchor=west] at (0,1.2) {Teknik: 0.35 s};
+\draw[-{Latex}] (3.875,1.05)--(3.875,.62);
+\node[anchor=east] at (4,1.2) {Pay: 0.25 s};
+\draw[->] (0,-.25)--(4.2,-.25) node[right]{s};
+\foreach \x in {0,1,2,3,4}{\draw (\x,-.2)--(\x,-.3) node[below]{\x};}
+\end{tikzpicture}

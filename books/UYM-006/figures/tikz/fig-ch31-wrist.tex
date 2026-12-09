@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex]
+\foreach \x/\lab in {0/Düzenli,5/Tekil}{
+\begin{scope}[shift={(\x,0)}]
+\fill[UYMGray](0,0)circle(.09);
+\draw[->,UYMBlue,thick](0,0)--(1.6,0)node[right]{$z_4$};
+\draw[->,UYMGreen,thick](0,0)--(-.5,-1.2)node[below]{$z_5$};
+\node[below]at(.3,-1.7){\lab};
+\end{scope}}
+\draw[->,UYMAmber,thick](0,0)--(.9,1.35)node[above]{$z_6$};
+\draw[->,UYMAmber,dashed,very thick](5,0)--(6.6,0)node[above]{$z_6$};
+\node[above]at(5,.75){$q_5=0$};
+\end{tikzpicture}

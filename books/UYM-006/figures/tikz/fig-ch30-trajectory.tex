@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=5.6cm,xlabel={Zaman [s]},ylabel={Eklem açısı [rad]},grid=major,legend pos=east]
+\addplot[UYMBlue,thick] table[x=t,y=q1,col sep=comma]{simulations/data/ch30_cycle.csv};
+\addplot[UYMGreen,thick] table[x=t,y=q2,col sep=comma]{simulations/data/ch30_cycle.csv};
+\legend{Omuz,Dirsek}
+\end{axis}
+\end{tikzpicture}

@@ -4,4 +4,4 @@
 
 28 bölümlük çalışma planı: [book-plan.md](book-plan.md).
 
-İlk sekiz bölüm, otuz bir TikZ/PGFPlots şekli, sekiz Python doğrulama betiği, gereksinim ve olgunluk matrisleri, karar kapısı ve platform arayüz kayıtları, kaynakça ve çalışma baskısının LaTeX giriş dosyası hazırlanmıştır. Derleme ve bağımsız teknik inceleme henüz tamamlanmamıştır.
+İlk dokuz bölüm, otuz altı TikZ/PGFPlots şekli, dokuz Python doğrulama betiği, gereksinim ve olgunluk matrisleri, karar kapısı ve platform arayüz kayıtları, kaynakça ve çalışma baskısının LaTeX giriş dosyası hazırlanmıştır. Derleme ve bağımsız teknik inceleme henüz tamamlanmamıştır.

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex]
+\draw[fill=UYMLightBlue,draw=UYMBlue,thick](0,0)rectangle(6,.5);
+\draw[thick](0,-.5)--(0,1.2);
+\foreach \y in {-.4,-.1,...,1.1}{\draw[gray](-.25,\y-.2)--(0,\y);}
+\foreach \x in {.5,1,...,5.5}{\draw[->,UYMBlue](\x,1.35)--(\x,.55);}
+\node[above,font=\small]at(3,1.35){Dağıtılmış yük $w_l$};
+\draw[->,UYMRed,thick](6,1.5)--(6,.5)node[pos=0,above]{$F$};
+\draw[->,UYMAmber,thick](6.55,.25)arc(0:-120:.55)node[right]{$M_e$};
+\draw[<->](0,-.6)--(6,-.6)node[midway,below]{$a$};
+\end{tikzpicture}

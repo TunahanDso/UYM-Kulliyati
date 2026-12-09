@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex]
+\draw[fill=UYMLightBlue,draw=UYMBlue](-.6,-.25)rectangle(.6,.05);
+\draw[UYMBlue,line width=6pt](0,0)--(0,1.25)--(2,1.25)--(3.5,1.25)--(4,1.25);
+\foreach \x/\y/\n in {0/1.25/1,2/1.25/3,3.5/1.25/4,4/1.25/T}{\fill[white,draw=UYMBlue,thick](\x,\y)circle(.075);\node[above]at(\x,\y+.15){\n};}
+\node[below]at(0,1.05){$q_1,q_2$};\node[below]at(3.5,1.05){$q_4,q_5,q_6$};
+\draw[<->](-.45,0)--(-.45,1.25)node[midway,left]{$h$};
+\draw[<->](0,2)--(2,2)node[midway,above]{$a$};\draw[<->](2,2)--(3.5,2)node[midway,above]{$b$};
+\draw[<->](3.5,2)--(4,2)node[midway,above]{$c$};
+\draw[->,UYMAmber,thick](0,1.25)--(0,2.6)node[above]{$z_1$};
+\draw[->,UYMGreen,thick](2,1.25)--(1.6,.75)node[left]{$z_3$};
+\draw[->,UYMAmber,thick](3.5,1.25)--(4.65,1.25)node[right]{$z_4,z_6$};
+\end{tikzpicture}

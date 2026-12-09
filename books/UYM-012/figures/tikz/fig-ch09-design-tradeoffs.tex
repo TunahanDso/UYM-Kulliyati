@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.87\textwidth,height=6cm,xlabel={Dış etkin alan (m$^2$)},ylabel={Jonksiyon sıcaklığı tahmini (C)},xmin=.04,xmax=.20,ymin=60,ymax=110,grid=major,legend pos=north east]
+\addplot[UYMBlue,thick,domain=.04:.20,samples=80]{58+12/(7*x)};\addlegendentry{12 W toplam}
+\addplot[UYMGreen,thick,domain=.04:.20,samples=80]{58+18/(7*x)};\addlegendentry{18 W toplam}
+\addplot[UYMRed,dashed] coordinates {(.04,85)(.20,85)};\addlegendentry{Örnek sıcaklık hedefi}
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit taşınım katsayısı ve yerel ısı yolu varsayımıyla soğutma alanı duyarlılığı.}
+\end{figure}
