@@ -1,0 +1,7 @@
+id,producer,consumer,quantity,unit,sign,frame,time_validity,verification
+IF-01,battery,inverter,voltage_current,V;A,discharge positive,terminal,TBD,power balance
+IF-02,controller,motor,dq current,A peak,phase into motor,amplitude invariant dq,TBD,transform test
+IF-03,motor,load,torque_speed,Nm;rad/s,positive drive,shaft,TBD,power balance
+IF-04,guidance,allocator,force_moment,N;Nm,positive forward and left yaw,body x forward y left z up,TBD,channel mapping
+IF-05,MCU,supervisor,sequence_time_validity,TBD,TBD,TBD,TBD,stale command test
+IF-06,protection,power stage,gate permission and trip,Boolean,trip inhibits,hardware,TBD,physical timing and independence
