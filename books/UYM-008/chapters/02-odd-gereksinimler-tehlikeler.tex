@@ -1,0 +1,205 @@
+\chapter{Operasyonel tasarım alanı, gereksinimler ve tehlikeler}
+\label{ch:008-odd}
+\begin{chaptergoalbox}
+Okuyucu bir otonomi sisteminin kullanım koşullarını ölçülebilir bir operasyonel tasarım alanına (ODD) dönüştürebilmeli; gereksinim, varsayım, tehlike, risk ve güvenlik kısıtını ayırabilmeli; belirsizlik altında alan üyeliğini üç değerli mantıkla değerlendirebilmeli; alan sınırına yaklaşırken geri çekilme gereksinimini türetebilmeli ve gereksinimden doğrulama kanıtına uzanan izlenebilirlik zincirini kurabilmelidir.
+\end{chaptergoalbox}
+
+\section{Otonomi nerede başlar, nerede biter?}
+Bir otonom taşıma robotunun düz ve kuru bir depo zemininde çalışması ile ıslak bir rampada, güneş ışığına açık bir yükleme alanında veya kalabalık bir üretim hücresinde çalışması aynı mühendislik problemi değildir. Algılayıcıların görüşü, tekerlek-zemin teması, insan davranışı, haberleşme ve enerji bütçesi değişebilir. Tek bir başarılı gösterim, bu koşulların tamamında yeterlilik kanıtı oluşturmaz.
+
+Operasyonel tasarım alanı (operational design domain, ODD), bir işlevin çalışmak üzere tasarlandığı koşulların tanımlı kümesidir. Terim özellikle kara araçlarında yaygınlaşmış olsa da bu kitap onu mobil robotlar, deniz sistemleri ve diğer otonom platformlar için genel bir mühendislik kavramı olarak kullanır. Bir robotun donanımsal olarak hareket edebilmesi, bulunduğu ortamın otonom göreve uygun olduğu anlamına gelmez. Bir rampa geometrik olarak tırmanılabilir fakat frenleme rezervi veya konumlama bütünlüğü yetersiz olabilir.
+
+ODD, görev hedefinden farklıdır. Hedef, sistemin ne yapmasını istediğimizi söyler; ODD hangi koşullarda normal otonominin kullanılabileceğini sınırlar. İşletim sırasında ODD koşulunun kaybı bir görev başarısızlığı olarak görülebilir, ancak uygun geri çekilme davranışı emniyet açısından başarılı bir sonuç olabilir.
+
+\section{Koşul vektörü ve kümeler}
+Operasyon koşullarını
+\begin{equation}
+e=(e_1,e_2,\ldots,e_n)\in\mathcal E
+\end{equation}
+vektörüyle gösterelim. Burada $e_i$ bir fiziksel veya mantıksal koşuldur; bileşenler farklı birimlere sahip olabilir. Örnekler aydınlık (lux), eğim (radyan veya derece, açıkça belirtilmek şartıyla), sıcaklık ($^\circ$C), veri yaşı (s), yüzey tipi (kategorik) ve erişim yetkisi (mantıksal) olabilir. $\mathcal E$ bu değişkenlerin tanım uzayıdır.
+
+Sürekli eşitsizlikler $g_i(e)\leq0$, kategorik kısıtlar $e_j\in A_j$ ve mantıksal önkoşullar $P_k(e)=\mathrm{true}$ ile bir alan
+\begin{equation}
+\mathcal D=\{e\in\mathcal E:\ \bigwedge_i g_i(e)\leq0,\
+\bigwedge_j e_j\in A_j,\ \bigwedge_k P_k(e)\}
+\end{equation}
+şeklinde ifade edilebilir. $\bigwedge$ mantıksal VE işlemini gösterir. Her $g_i$ kendi fiziksel birimine sahip olabilir; farklı kısıtların sayısal artıklarını birim dönüşümü yapmadan toplamak anlamlı değildir.
+
+Bağımsız aralıklar çoğu zaman yeterli değildir. Örneğin tek başına uygun bir eğim ve tek başına uygun bir hız, birlikte güvenli frenlemeye izin vermeyebilir. Bölüm \ref{ch:008-autonomy}'deki duruş modeli, hız, gecikme ve frenleme arasında birleşik kısıt bulunduğunu göstermişti. Dolayısıyla ODD yalnız bir kontrol listesi değil, birbirine bağlı koşulları da içeren bir küme tanımıdır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch02-odd-set.tex}
+\caption{Temsili ODD kesiti: hız ve veri gecikmesi bağımsız değil, ortak bir duruş sınırı ile bağlıdır. Belirsizlik kutusu sınırı kesiyorsa kesin üyelik doğrulanamaz.}
+\label{fig:008-odd-set}
+\end{figure}
+
+\section{ODD, sistem sağlığı ve güvenli durum aynı kavram değildir}
+Çevre koşullarının uygun olması otonominin etkinleştirilmesi için tek başına yeterli değildir. Sistemin kendi sağlığı, yetki durumu ve fiziksel güvenlik zarfı ayrıca değerlendirilir. Bir iç mekân robotunun dış koşulları uygun olabilir fakat fren denetimi başarısız olmuştur. Tersine dış ortam koşulları değişmiş olabilir ancak robot geri çekilme görevini güvenli biçimde tamamlayabilecek durumdadır.
+
+Normal çalışma yetkisi için örnek birleşim
+\begin{equation}
+E_{\rm normal}=D\land H\land A\land C
+\end{equation}
+olarak yazılabilir. $D$ alan üyeliğinin doğrulanması, $H$ sistem sağlığı, $A$ görev ve komut yetkisi, $C$ o andaki güvenlik kısıtlarının karşılanmasıdır. Her biri mantıksal bir koşuldur. Bu ifade etkinleştirme için bir tasarım ilkesi olup fiziksel güvenlik ispatı değildir.
+
+Güvenli durum kümesi $\mathcal X_s$, fiziksel durumun izin verilen değerlerini ifade eder. ODD kümesi $\mathcal D$ ise çalışma koşullarını tanımlar; aynı uzayda olmak zorunda değillerdir. Güvenli bir geçiş için $x(t)\in\mathcal X_s$ koşulunun geri çekilme boyunca korunması gerekir. Örneğin alan sınırında durma komutu vermek, robot frenleme sırasında sınırın dışına çıkacaksa geç kalmış bir karardır.
+
+\section{Belirsizlik altında üç değerli üyelik}
+Bir sensör ölçümü $\hat e$ ve belirsizlik bölgesi $\mathcal U(\hat e)$ üretsin. Gerçek koşulun bu bölgenin içinde bulunduğu varsayılır. O zaman muhafazakâr sınıflandırma
+\begin{equation}
+M(\mathcal U,\mathcal D)=
+\begin{cases}
+\text{IN}, & \mathcal U\subseteq\mathcal D,\\
+\text{OUT}, & \mathcal U\cap\mathcal D=\varnothing,\\
+\text{UNKNOWN}, & \text{diğer durumlar}
+\end{cases}
+\label{eq:008-odd-membership}
+\end{equation}
+biçimindedir. Ölçüm geçersiz, eski veya yok ise uygun bir belirsizlik bölgesi oluşturulamadığından UNKNOWN üretilmelidir. IN, kullanılan belirsizlik modelinin doğruluğuna koşulludur; olasılıksal bir güven aralığının fiziksel mutlak sınır gibi kullanılması doğru değildir.
+
+Örneğin izinli aydınlık en az 100 lux olsun. Ölçüm 115 lux ve muhafazakâr hata sınırı 20 lux ise gerçek değer $[95,135]$ lux aralığındadır. Merkez değer eşiği aşsa da aralık sınırı kestiği için UNKNOWN sonucu gerekir. Ölçüm $130\pm20$ lux ise IN; $70\pm20$ lux ise OUT olur.
+
+Birden fazla koşul için herhangi bir kesin OUT, birleşik alanı OUT yapar. Bütün koşullar IN olduğunda birleşik sonuç IN'dir. Diğer durumlarda UNKNOWN korunur. Bu kural ayrılabilir kısıtların güvenli bir birleştirmesidir; bağlantılı eşitsizliklerde tüm belirsizlik bölgesinin ilgili kısıt kümesiyle ilişkisi ayrıca denetlenmelidir.
+
+\section{Koşulun yaşı ve gelecekteki geçerlilik}
+Ölçüm anı $t_m$, değerlendirme anı $t$ ve öngörü ufku $T$ saniye cinsinden olsun. Bir niceliğin değişim hızı için $|\dot e_i|\leq L_i$ garantisi varsa, ölçüm anındaki hata sınırı $\epsilon_i$ ile
+\begin{equation}
+|e_i(t+T)-\hat e_i(t_m)|\leq
+\epsilon_i+L_i(t-t_m+T)
+\label{eq:008-odd-age}
+\end{equation}
+elde edilir. Türetim, üçgen eşitsizliği ve değişim hızının zaman boyunca integrasyonuna dayanır. $\epsilon_i$ koşulun birimi, $L_i$ aynı birimin saniyeye oranı, $t-t_m+T$ saniyedir. Saatlerin tutarlı olması, zaman farkının negatif olmaması ve hız sınırının söz konusu ufukta geçerli olması gerekir.
+
+Örnek: aydınlık $160\pm10$ lux ölçülmüş, $L=30$ lux/s ve ölçüm yaşı 0.2 s olsun. Bir saniye sonraki muhafazakâr alt sınır $160-10-30(0.2+1)=114$ lux'tür. İki saniye için alt sınır 84 lux olur. Anlık ölçüm uygun olmasına rağmen uzun öngörü ufku için üyelik doğrulanamaz. Ani ışık kapanması gibi süreksiz değişimler için bu model geçersizdir; farklı arıza ve gözlem varsayımı gerekir.
+
+\section{Gereksinim mühendisliği: dilekten ölçülebilir ifadeye}
+Robot güvenli olmalıdır ifadesi tek başına doğrulanabilir bir gereksinim değildir. Bir gereksinimin tetikleyicisi, beklenen davranışı, zaman sınırı, ölçülecek niceliği, koşulları ve başarısızlık semantiği belirlenmelidir. Gereksinim ve tasarım çözümünün ayrılması, alternatif mimarilerin değerlendirilmesini mümkün kılar.
+
+Örnek bir gereksinim şablonu: belirtilen koşul gerçekleştiğinde sistem, belirtilen zaman içinde gözlenebilir davranışı yerine getirecek ve tanımlı sınırı aşmayacaktır. Bir ölçümün sonucu sınırda ise kabul kararı ölçüm belirsizliğini hesaba katmalıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Eğitim örneği: depo robotunun gereksinim kayıtları. Eşikler gerçek ürün kabul değerleri değildir.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Kimlik & Gereksinim & Kanıt yöntemi\\
+\midrule
+ODD-01 & Normal görev yalnız doğrulanmış IN durumunda etkinleşir. & Durum tablosu ve arayüz testi\\
+ODD-02 & Geçersiz veya 200 ms'den eski çevre mesajı UNKNOWN olarak işlenir. & Zaman damgası ve hata enjeksiyonu\\
+SAFE-01 & Alan üyeliği kaybında geri çekilme isteği en geç 100 ms içinde oluşturulur. & Zaman ölçümlü senaryo testi\\
+SAFE-02 & Belirlenmiş yüzey ve yük aralığında frenlemenin alt sınırı 1.5 m/s$^2$ olarak doğrulanır. & Fiziksel deney ve belirsizlik analizi\\
+SAFE-03 & Geri çekilme süresince duruş rezervi en az 0.30 m olur. & Model analizi ve saha kabul testi\\
+LOG-01 & Kip değişimi nedeni, giriş zamanları ve yetki kaynağı ile kaydedilir. & Olay kaydı ve replay incelemesi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+SAFE-01 yalnız yazılım isteğinin oluşumunu sınırlar; fiziksel fren başlangıcının aynı sürede gerçekleştiğini iddia etmez. Sensör örneklemesi, değerlendirme, iletim ve aktüatör gecikmesi ayrı gereksinimlere dönüştürülmelidir. Örnekteki SAFE-02 için ortalama yavaşlama yeterli kanıt değildir. Yük dağılımı, yüzey, sıcaklık, lastik durumu ve hız aralığında geçerli bir alt sınır aranır.
+
+\section{Tehlike, olay zinciri ve risk}
+Tehlike, zarar doğurma potansiyeli bulunan koşul veya kaynaktır. Tehlikeli olay, tehlikenin belirli bir operasyon koşulunda gerçekleşebilir hale gelmesidir. Sonuç, insan yaralanması veya ekipman hasarı gibi etkidir. Risk ise belirli sonuçların olasılığı ve şiddetiyle ilgili bir değerlendirmedir. Bir bileşen arızası tehlikeli olaya katkıda bulunabilir; fakat her tehlike bir arıza gerektirmez. Algılayıcılar tasarlandığı gibi çalışırken gölgelenmiş bir engelin geç fark edilmesi de tehlikeli olabilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch02-hazard-chain.tex}}
+\caption{Tehlikeden zarara uzanan örnek olay zinciri ve farklı müdahale noktaları.}
+\label{fig:008-hazard-chain}
+\end{figure}
+
+Bir olay $H$ ve zarar sonucu $Z$ için $P(Z)=P(H)P(Z\mid H)$ ifadesi ancak $Z$ olayının $H$ dışında gerçekleşemediği durumda doğrudur. Genel halde toplam olasılık kuralı
+\begin{equation}
+P(Z)=P(H)P(Z\mid H)+P(\neg H)P(Z\mid\neg H)
+\end{equation}
+kullanılır. Çoklu olay ağacında dalların koşullu olasılıkları kendi öncüllerine bağlıdır. Bağımsızlık gösterilmeden algılama ve fren arızası olasılıklarının çarpılması ortak nedenli arızaları gizleyebilir.
+
+Sonuç maliyeti ortak bir ölçekle temsil edilebiliyorsa $\mathbb E[C]=\sum_j P(Z_j)C_j$ beklenen maliyeti ifade eder; burada $Z_j$ ayrık ve tüm sonuçları kapsayan olaylar, $C_j$ ortak birimde sonuç maliyetidir. Bu hesap risk kabulünün yerine geçmez: ağır sonuçların düşük ortalama maliyet içine gömülmesi kabul edilemez olabilir. Sıralı risk matrisi etiketleri de sayısal olasılık olarak kullanılamaz. Kullanılan kabul yöntemi ilgili sistem bağlamı ve yetkili değerlendirme ile belirlenmelidir.
+
+\section{Sistematik tehlike incelemesi}
+Tehlike analizi bileşen seviyesinde başlayabilir; ancak otonom sistemde etkileşim ve yetki kaynakları da incelenmelidir. Bir planlayıcı doğru hesap yapabilir, fakat eski harita ile çalışıyor olabilir. Bir kontrolcü komutu doğru takip edebilir, fakat komut yanlış kipte gönderilmiş olabilir. Siber-fiziksel sistemlerde sürekli dinamiklerle ayrık mantığın birlikte değerlendirilmesi gerekir \cite{alur2015}.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek tehlike kaydı; risk kabulü ve sayısal olasılıklar açık bırakılmıştır.}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Kimlik & Tehlikeli senaryo & Kısıt/önlem & Doğrulama\\
+\midrule
+H-01 & Eski çevre verisiyle normal sürüş & ODD-02, SAFE-01 & Eski paket enjeksiyonu\\
+H-02 & Yetersiz zemin tutuşuyla duruş & SAFE-02, SAFE-03 & Yük ve yüzey deneyleri\\
+H-03 & Alan sınırına fren için geç yaklaşım & Öngörülü duruş zarfı & Sınır senaryoları\\
+H-04 & Geçersiz yetkiyle görev etkinleşmesi & Yetki ve kip doğrulaması & Yanlış kaynak enjeksiyonu\\
+H-05 & Ortak saat arızası, sahte tazelik & Bağımsız zaman denetimi & Saat sıçraması testi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bir risk kaydında tehlike kimliği, operasyon koşulu, neden zinciri, olası sonuç, mevcut önlemler, kalan risk, sorumlu ve kanıt bağlantıları bulunmalıdır. Bir önlem eklenmesi tehlikenin ortadan kalktığı anlamına gelmez. Örneğin hız sınırlaması yaralanma şiddetini azaltabilir fakat temas olasılığını sıfıra indirmez. Bir sistemin kabulü bu bölümdeki örnek tablolardan çıkarılamaz.
+
+\section{Çözümlü örnek: alan sınırından önce geri çekilme}
+Robotun izinli koridoru dünya koordinatında $p\leq p_B$ ile tanımlansın. $p$ robotun ön temas sınırının izdüşüm konumu, $p_B$ alan sınırı (m) olsun. Konum kestirimi $\hat p$ ve muhafazakâr mutlak hata sınırı $\epsilon_p$ metre cinsindendir. Kalan açıklığın alt sınırı
+\begin{equation}
+d_{\rm low}=p_B-\hat p-\epsilon_p
+\end{equation}
+olur. Örnek düz doğrultuda ilerleme ve statik sınır için Bölüm \ref{ch:008-autonomy}'de türetilen şartı kullanır:
+\begin{equation}
+G=d_{\rm low}-v\tau-\frac{v^2}{2a}-m.
+\label{eq:008-odd-guard}
+\end{equation}
+$G$ metre cinsinden açıklık rezervidir; $G\geq0$ model altında yeterli açıklığa işaret eder. $v$ hızın üst sınırı (m/s), $\tau$ fren başlangıcına kadar toplam üst süre (s), $a$ garanti edilen yavaşlama alt sınırı (m/s$^2$), $m$ ek rezerv (m) olarak kullanılır.
+
+$p_B=20$ m, $\hat p=17.6$ m, $\epsilon_p=0.15$ m, $v=2$ m/s, $a=1.5$ m/s$^2$, $\tau=0.35$ s ve $m=0.30$ m olsun.
+\begin{align}
+d_{\rm low}&=20-17.6-0.15=2.25\ {\rm m},\\
+d_{\rm req}&=2(0.35)+\frac{4}{3}+0.30\\
+&=2.33333\ {\rm m},\\
+G&=2.25-2.33333=-0.08333\ {\rm m}.
+\end{align}
+Robot geometrik olarak hâlâ alan içindedir, fakat seçilen gecikme ve fren modeli altında normal sürüş zarfı doğrulanamaz. Negatif rezerv kesin çarpışma veya kesin sınır aşımı demek değildir; tanımlı rezervle duruşun artık garanti edilemediği anlamına gelir. Sistemin tasarlanmış geri çekilme tepkisi devreye girmelidir.
+
+En geç tetikleme konumu
+\begin{equation}
+\hat p_{\rm max}=p_B-\epsilon_p-v\tau-\frac{v^2}{2a}-m
+=17.51667\ {\rm m}
+\end{equation}
+olarak bulunur. Bu eşitlik teorik sınırdır. Gerçek uygulamada değerlendirme periyodundan kaynaklanan ek hareket, jitter ve veri gecikmesi $\tau$ içinde veya ayrı rezervde açıkça hesaplanmalıdır. Eşiğin tam üzerinde tepki vermek güvenlik payı bırakmaz.
+
+Örnekte $\tau$ 0.25 s'ye azaltılırsa $G=0.11667$ m olur. Fakat bu iyileşmenin kabul edilebilmesi için toplam gecikme üst sınırının deneyle doğrulanması gerekir; yalnız ortalama yazılım döngüsü süresini azaltmak yeterli değildir.
+
+\section{Kip geçişleri ve yeniden etkinleştirme}
+Normal, geri çekilme ve bekleme kiplerini ayırmak gerekir. IN durumunun kaybı normal görev yetkisini kaldırmalıdır. Robotun tamamen durduğuna veya platforma özgü güvenli duruma ulaştığına ilişkin kanıt olmadan bekleme kipine geçiş yapılmamalıdır. Yeniden etkinleştirme için yalnız tek bir iyi ölçüm yeterli değildir.
+
+Örneğin normal çalışma için 100 lux alt sınırı, yeniden başlatma için muhafazakâr alt sınırın en az 120 lux olması ve bu koşulun 2 s boyunca sürmesi seçilebilir. Bu histerezis (hysteresis) sınır çevresindeki tekrar tekrar kip değiştirmeyi azaltır. Ancak 100 lux alt sınırının ihlalinde geri çekilmeyi geciktirmek için kullanılmamalıdır. Yeniden etkinleştirme koşulu yalnız daha sıkı giriş şartıdır; çıkış şartının gevşetilmesi değildir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch02-mode.tex}}
+\caption{Eğitim amaçlı kip makinesi. Geri çekilmeden beklemeye geçiş fiziksel durum doğrulaması gerektirir; tekrar etkinleştirme ayrıca yetki ve sağlık kontrolüne bağlıdır.}
+\label{fig:008-odd-mode}
+\end{figure}
+
+\section{Doğrulama, geçerleme ve kapsam sınırı}
+Doğrulama (verification), ürünün belirtilen gereksinimleri karşılayıp karşılamadığını; geçerleme (validation) ise amaçlanan kullanım için doğru ürünün ortaya çıkıp çıkmadığını sorgular. Bir ODD sınıflandırıcısının sınır testlerini geçmesi, ODD'nin sahadaki gerçek koşulları yeterince kapsadığını göstermez.
+
+Bölümün Python laboratuvarı aralık üyeliğini, veri yaşını, birleşik koşulları ve fren rezervini denetler. Başarılı assert sonuçları yalnız örnek algoritmanın verilen sayısal ve mantıksal durumları karşıladığını gösterir. Gözlem hatası modeli, fren performansı, insan davranışı ve arızalar için fiziksel deney ve bağımsız inceleme ayrıca gereklidir. Bir senaryo kümesinde hiç hata görülmemesi, bütün senaryolarda hata olasılığının sıfır olduğu anlamına gelmez.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+ODD, normal otonominin tasarlandığı koşulların tanımlı kümesidir. Belirsizliğin sınırı kesmesi kesin üyelik olarak yorumlanmamalıdır. Alan üyeliği, sistem sağlığı, komut yetkisi ve fiziksel güvenlik zarfı ayrı koşullardır. Gereksinimlerin ölçülebilir olması ve tehlike kayıtlarına bağlanması, tasarım ve kabul sürecinin temelidir.
+
+\begin{itemize}
+\item ODD değişkenlerini, birimleri, kategorileri ve birleşik kısıtları kaydet.
+\item Eksik, eski ve geçersiz veri davranışını UNKNOWN olarak tasarla.
+\item Çıkış koşulu ile yeniden etkinleştirme koşulunu ayır.
+\item Alan sınırını fiziksel duruş süresi ve konum belirsizliğiyle ilişkilendir.
+\item Her tehlikeyi gereksinime, testi de ölçülebilir kabul ölçütüne bağla.
+\item Model varsayımlarını, kalan riski ve bağımsız doğrulama gereksinimini açık bırakma.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Bir depo robotu için aydınlık, eğim, yüzey ve konum bütünlüğü kısıtlarını birlikte tanımlayınız. Hangi kısıtların birbirine bağlı olduğunu tartışınız.
+\item Alt eşik 100 lux, ölçüm 150 lux, hata 15 lux, değişim sınırı 20 lux/s ve veri yaşı 0.3 s iken hangi öngörü ufkuna kadar IN doğrulanabilir? Varsayımları belirtiniz.
+\item Çözümlü örnekte yavaşlama alt sınırı 1 m/s$^2$ olduğunda en geç tetikleme konumunu yeniden hesaplayınız.
+\item Bir suüstü aracında durmanın neden güvenli geri çekilme olmayabileceğini açıklayınız; akıntı ve konum sınırı için alternatif bir güvenli kip tasarlayınız.
+\item Laboratuvara bilinmeyen yüzey tipi ve saat sıçraması senaryoları ekleyiniz. Her bir testi ilgili tehlike ve gereksinim kimliğiyle ilişkilendiriniz.
+\end{enumerate}

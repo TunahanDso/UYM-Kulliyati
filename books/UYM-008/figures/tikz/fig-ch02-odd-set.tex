@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=3cm,y=2.8cm]
+\fill[UYMLightBlue] (0,0)--(2.258,0)--plot[domain=2.258:1.1,samples=60] (\x,{min(.95,(1.7-\x*\x/3)/\x)})--(0,.95)--cycle;
+\draw[->] (0,0)--(2.65,0) node[right] {$v$ (m/s)};
+\draw[->] (0,0)--(0,1.12) node[above] {$\tau$ (s)};
+\foreach \x in {1,2}{\draw (\x,0)--(\x,-.035) node[below] {\x};}
+\foreach \y in {0.25,0.5,0.75,1}{\draw (0,\y)--(-.035,\y) node[left] {\y};}
+\draw[UYMBlue,thick,domain=1.1:2.258,samples=80] plot(\x,{min(.95,(1.7-\x*\x/3)/\x)});
+\draw[red!70!black,thick] (1.75,.2) rectangle (2.05,.4);
+\fill[red!70!black] (1.9,.3) circle (1.5pt);
+\node[font=\small] at (.65,.45) {IN};
+\node[font=\small] at (2.25,.75) {OUT};
+\node[font=\scriptsize,anchor=west] at (1.43,.45) {UNKNOWN};
+\end{tikzpicture}
