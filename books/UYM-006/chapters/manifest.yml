@@ -1,0 +1,127 @@
+book: UYM-006
+version: 0.1
+chapters:
+  - number: 01
+    title: "Robotik Sistem Problemini Kurmak"
+    part: 1
+    status: draft
+  - number: 02
+    title: "Konfigürasyon Uzayı, Serbestlik Derecesi ve Kısıtlar"
+    part: 1
+    status: planned
+  - number: 03
+    title: "Koordinat Sistemleri ve Rijit Cisim Dönüşümleri"
+    part: 1
+    status: planned
+  - number: 04
+    title: "SO(3), SE(3), Üstel Haritalar ve Lie Cebirleri"
+    part: 1
+    status: planned
+  - number: 05
+    title: "Seri Robotlarda İleri Kinematik"
+    part: 2
+    status: planned
+  - number: 06
+    title: "Denavit–Hartenberg ve Üstel Çarpım Yöntemleri"
+    part: 2
+    status: planned
+  - number: 07
+    title: "Ters Kinematik: Analitik ve Sayısal Çözümler"
+    part: 2
+    status: planned
+  - number: 08
+    title: "Diferansiyel Kinematik ve Jacobian"
+    part: 2
+    status: planned
+  - number: 09
+    title: "Tekillikler, Manipüle Edilebilirlik ve Çalışma Uzayı"
+    part: 2
+    status: planned
+  - number: 10
+    title: "Kapalı Zincir ve Paralel Robot Kinematiği"
+    part: 2
+    status: planned
+  - number: 11
+    title: "Hız, İvme, Twist ve Wrench"
+    part: 3
+    status: planned
+  - number: 12
+    title: "Rijit Cisimlerin Ataleti ve Enerjisi"
+    part: 3
+    status: planned
+  - number: 13
+    title: "Lagrange Yöntemi ile Robot Dinamiği"
+    part: 3
+    status: planned
+  - number: 14
+    title: "Newton–Euler ve Özyinelemeli Dinamik Algoritmalar"
+    part: 3
+    status: planned
+  - number: 15
+    title: "Sürtünme, Esneklik, Dişli Boşluğu ve Aktüatör Dinamiği"
+    part: 3
+    status: planned
+  - number: 16
+    title: "Temas, Çarpışma ve Kısıtlı Dinamik"
+    part: 3
+    status: planned
+  - number: 17
+    title: "Yol ve Yörünge: Zaman Ölçekleme"
+    part: 4
+    status: planned
+  - number: 18
+    title: "Polinomlar, S-Eğrileri ve Jerk Sınırları"
+    part: 4
+    status: planned
+  - number: 19
+    title: "Görev Uzayı ve Eklem Uzayı Kontrolü"
+    part: 4
+    status: planned
+  - number: 20
+    title: "Hesaplanmış Tork ve Model Tabanlı Kontrol"
+    part: 4
+    status: planned
+  - number: 21
+    title: "Kuvvet, Empedans ve Admitans Kontrolü"
+    part: 4
+    status: planned
+  - number: 22
+    title: "Artıklık, Çok Amaçlı Optimizasyon ve Kısıtlı Kontrol"
+    part: 4
+    status: planned
+  - number: 23
+    title: "Çarpışma Önleme ve Güvenli Hareketin Temelleri"
+    part: 4
+    status: planned
+  - number: 24
+    title: "Tekerlekli Robotlar ve Nonholonomik Kinematik"
+    part: 5
+    status: planned
+  - number: 25
+    title: "Bacaklı Robotların Kinematik ve Dinamik Temelleri"
+    part: 5
+    status: planned
+  - number: 26
+    title: "Uçan ve Yüzen Robotlarda Altı Serbestlik Dereceli Hareket"
+    part: 5
+    status: planned
+  - number: 27
+    title: "Robot Yazılım Mimarisi, Model Sözleşmeleri ve Gerçek Zaman"
+    part: 5
+    status: planned
+  - number: 28
+    title: "Kalibrasyon, Parametre Tanılama ve Hata Bütçesi"
+    part: 5
+    status: planned
+  - number: 29
+    title: "Simülasyon, SIL, HIL ve Fiziksel Doğrulama"
+    part: 5
+    status: planned
+  - number: 30
+    title: "İki Eklemli Robotik Manipülatörün Uçtan Uca Tasarımı"
+    part: 6
+    status: planned
+  - number: 31
+    title: "Altı Eksenli Manipülatöre Ölçekleme ve Mühendislik Kabulü"
+    part: 6
+    status: planned
