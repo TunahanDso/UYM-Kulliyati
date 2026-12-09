@@ -42,7 +42,7 @@ Aynı parça numarasını farklı sistemlerde yeniden üretmek yerine kontrollü
 
 \input{figures/tikz/fig-ch11-product-tree}
 
-Örnek A300-S-H-N-CAN servo varyantı için (dördüncü bölümdeki L300-S-H-N-CAN koduna karşılık gelen yerel AX300 kimliği) aşağıdaki öğretim yapısını kullanalım. Bir eksen bir mekanik grup M, bir kontrol modülü C ve bir kablo grubu H içerir. M iki ray, bir vida mili, bir motor ve sekiz F bağlantı elemanı; C bir PCBA, bir muhafaza ve üç F; H iki konnektör ve üç metre kablo içerir. Bu sadeleştirilmiş ürün ağacı eksiksiz gerçek satın alma BOM'u değildir. Alt bileşenleri birimlerine göre ayrı takip ederiz.
+Örnek L300-S-H-N-CAN servo varyantı için (dördüncü bölümdeki L300-S-H-N-CAN koduna karşılık gelen yerel AX300 kimliği) aşağıdaki öğretim yapısını kullanalım. Bir eksen bir mekanik grup M, bir kontrol modülü C ve bir kablo grubu H içerir. M iki ray, bir vida mili, bir motor ve sekiz F bağlantı elemanı; C bir PCBA, bir muhafaza ve üç F; H iki konnektör ve üç metre kablo içerir. Bu sadeleştirilmiş ürün ağacı eksiksiz gerçek satın alma BOM'u değildir. Alt bileşenleri birimlerine göre ayrı takip ederiz.
 
 Bir eksende F miktarı $8+3=11$ adettir. 100 eksende 1100 F, 200 ray, 100 mil, 100 motor, 100 PCBA, 100 muhafaza, 200 konnektör ve 300 m kablo gerekir. Bunlar net ideal ürün içeriğidir; hurda, stok, lot, montaj verimi ve zaman planı henüz dahil değildir.
 
@@ -75,7 +75,7 @@ $G=100$, $y_p=0{,}96$ için 105 başlatılan ürün planlanır. F miktarı 1155 
 \[
  P(X\geq G)=\sum_{k=G}^{N}{N\choose k}y_p^k(1-y_p)^{N-k}.
 \]
-Gerçek üretimde parti etkisi ve ortak kusur nedenleri bu varsayımı bozabilir. Yüzde 95 hizmet olasılığı istenirse uygun $N$ ayrıca aranır.
+Gerçek üretimde parti etkisi ve ortak kusur nedenleri bu varsayımı bozabilir. Yüzde 95 hizmet olasılığı istenirse uygun $N$ ayrıca aranır. Örnek binom hesabında 105 başlatılan ürün için olasılık 0,75586; hedefi sağlayan en küçük sayı 108 ve olasılık 0,97047'dir. 108 başlatılan ürünün F ihtiyacı 1188 adet, net kablo ihtiyacı 324 m olur.
 
 Kablo hazırlama operasyonunda kullanılabilir uzunluk verimi $y_h=0{,}95$ varsayılırsa ham kablo ihtiyacı $315/0{,}95=331{,}579$ m olur. Bu verim, ürün seviyesinde daha önce dahil edilmemiş kesim kaybını temsil eder. 50 m makara ile alım zorunluysa mevcut kullanılabilir stok ve açık siparişler hariç 350 m alım önerilir. Sabit hurda, değişken hurda ve minimum sipariş miktarı farklı modellerdir. Örneğin her kurulumda 2 m kablo kaybı varsa bu sabit kurulum kaybı ayrıca eklenir. Aynı hurda iki düzeyde tekrar uygulanmamalıdır.
 
