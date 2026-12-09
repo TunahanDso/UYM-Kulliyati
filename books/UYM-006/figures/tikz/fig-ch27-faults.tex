@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=5.8cm,xlabel={Sanal zaman [ms]},ylabel={Senaryo / enable},xmin=0,xmax=1000,ymin=-.15,ymax=4.5,ytick={0.4,1.4,2.4,3.4},yticklabels={Gecikme,Deadline,Sensör kaybı,Nominal},grid=major]
+\addplot[UYMBlue,thick,const plot] table[x=t_ms,y expr=3+.7*\thisrow{enabled},col sep=comma]{simulations/data/ch27_baseline.csv};
+\addplot[UYMGreen,thick,const plot] table[x=t_ms,y expr=2+.7*\thisrow{enabled},col sep=comma]{simulations/data/ch27_sensorLoss.csv};
+\addplot[UYMAmber,thick,const plot] table[x=t_ms,y expr=1+.7*\thisrow{enabled},col sep=comma]{simulations/data/ch27_deadline.csv};
+\addplot[UYMRed,thick,const plot] table[x=t_ms,y expr=.7*\thisrow{enabled},col sep=comma]{simulations/data/ch27_commandDelay.csv};
+\end{axis}
+\end{tikzpicture}
