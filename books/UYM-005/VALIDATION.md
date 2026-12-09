@@ -100,3 +100,17 @@ Yerel Python 3 ortamında ch07-converters.py kaynak metni çalıştırıldı (15
 | Buck-boost | 200 | DCM | 1,7888543820 | 1,7888596861741295 |
 
 Maksimum göreli kazanç hatası: 0,00022036051418039548; maksimum göreli güç farkı: 0,000013736696850896735; maksimum çözünürlükler arası göreli kazanç farkı: 0,00000029608752694088025. Eşikler sırasıyla 0,015; 0,025; 0,005. DCM sıfır akım olayı başlangıç eğimiyle yaklaşık bölünür; başlangıç durumları analitik çalışma noktasına yakın seçilir. Fiziksel donanım, başlangıç geçicisi, gerçek kayıp ve kapalı çevrim kontrol kabulü değildir. PDF derlemesi ve görsel inceleme bu testin kapsamında değildir.
+
+## Bölüm 08 — izole dönüştürücüler
+
+2026-12-09. Yerel Python 3 ortamında ch08-isolated.py metni çalıştırıldı; aynı kaynak Git dalına eklendi. DAB 153 faz/gerilim oranı noktası, LLC 423 frekans/yük noktası; iki CSV toplam 576 veri satırı. DAB'ın ideal parça doğrusal integrasyonu analitik SPS güç denklemiyle ve port güç eşitliğiyle 1e-11 göreli / 1e-9 W mutlak toleransta eşleşti. Periyodiklik, işaret simetrisi, LLC seri rezonansında birim kazanç ve flyback yük dengesi assert kontrolleri geçti.
+
+| DAB oranı | Faz (periyot) | Güç (W) | RMS (A) | Tepe (A) |
+|---:|---:|---:|---:|---:|
+| 0,8 | 0 | 0 | 0,692820323 | 1,2 |
+| 0,8 | 0,1 | 73,728 | 2,115088651 | 3,12 |
+| 1 | 0,1 | 92,16 | 2,234278407 | 2,4 |
+| 1 | 0,25 | 144 | 4,898979486 | 6 |
+| 1,2 | 0,25 | 172,8 | 5,411099703 | 7,2 |
+
+Flyback: 1,2 A tepe, 4,32 W, 9,295160031 V, delta=0,387298335, akı salınımı 0,045 T. LLC: seri rezonans 112539,539520 Hz; yüksüz rezonans ölçeği 45944,074618 Hz. Bunlar ideal analitik ve sayısal modellerdir, gerçek ZVS, izolasyon, termal veya donanım kabulü değildir. PDF derlemesi, sayfa taşması ve bağımsız teknik inceleme bekliyor.
