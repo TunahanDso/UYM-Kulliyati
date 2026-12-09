@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum height=11mm}]
+\node[n](r)at(0,1.5){Referans\\$q_d,v_d,a_d$};
+\node[n](f)at(3.5,1.5){RNEA\\referansta};\node[n](s)at(7,1.5){$+\,$tork PD};
+\draw[->,thick](r)--(f);\draw[->,thick](f)--(s);
+\node[n](a)at(0,-1){Referans\\ve hata};\node[n](b)at(3.5,-1){Sanal ivme\\$\nu$};\node[n](c)at(7,-1){RNEA\\ölçülen durumda};
+\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);
+\node[below,font=\small]at(7,-1.65){$q,\dot q$};
+\end{tikzpicture}
