@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: '17,47 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Scholar independent editorial sync"]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
   actions: read
@@ -16,6 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   gate:
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.workflow_id == 446925433 && github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -25,25 +30,22 @@ jobs:
       - name: Check trusted candidate unit test identity
         env:
           GH_TOKEN: ${{ github.token }}
-          PIN: a074e033fddba2dce8f44bf54c9d8987154ecd9f
-          TESTED_PIN: f3dcbcea03c6c04261745ff1cadd64c7abbd1ae2
+          PIN: f5294641b9a36d65a53a66281baa48e53fbc69bf
+          TESTED_PIN: f5294641b9a36d65a53a66281baa48e53fbc69bf
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48344345485" > ci.json
-          gh api "repos/$GITHUB_REPOSITORY/compare/$TESTED_PIN...$PIN" > delta.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48346963800" > ci.json
           python - <<'PY'
           import os,json
           d=json.load(open("ci.json"))
           assert d["head_sha"]==os.environ["TESTED_PIN"] and d["workflow_id"]==446884911 and d["event"]=="push" and d["head_branch"]=="work/scholar-universal-catalog"
           assert d["status"]=="completed" and d["conclusion"]=="success"
-          delta=json.load(open("delta.json"))
-          assert delta["status"]=="ahead" and {f["filename"] for f in delta["files"]}=={".github/workflows/scholar-universal-build.yml"}
           PY
   release:
     needs: gate
-    uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-universal-build.yml@a074e033fddba2dce8f44bf54c9d8987154ecd9f
+    uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-universal-build.yml@f5294641b9a36d65a53a66281baa48e53fbc69bf
     with:
-      publisher_ref: a074e033fddba2dce8f44bf54c9d8987154ecd9f
+      publisher_ref: f5294641b9a36d65a53a66281baa48e53fbc69bf
       target_book: ''
       incremental: true
       publish: true
