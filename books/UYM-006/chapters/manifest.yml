@@ -12,7 +12,7 @@ chapters:
   - number: 03
     title: "Koordinat Sistemleri ve Rijit Cisim Dönüşümleri"
     part: 1
-    status: planned
+    status: draft
   - number: 04
     title: "SO(3), SE(3), Üstel Haritalar ve Lie Cebirleri"
     part: 1
