@@ -1,0 +1,15 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=62mm,xlabel={Normalize ömür},ylabel={Sağkalım},xmin=0,xmax=3,ymin=0,ymax=1.05,grid=major]
+\addplot[UYMBlue,very thick,domain=0:3,samples=100]{exp(-x)};
+\addplot[UYMGreen,dashed] coordinates {(0,.9)(.1053605,.9)(.1053605,0)};
+\addplot[UYMAmber,dashed] coordinates {(0,.5)(.693147,.5)(.693147,0)};
+\addplot[UYMRed,dashed] coordinates {(0,.367879)(1,.367879)(1,0)};
+\node[anchor=west,font=\scriptsize] at (axis cs:.17,.94){B10};
+\node[anchor=west,font=\scriptsize] at (axis cs:.74,.55){Medyan};
+\node[anchor=west,font=\scriptsize] at (axis cs:1.05,.42){MTTF};
+\end{axis}
+\end{tikzpicture}
+\caption{Üstel modelin B10, medyan ve ortalama ömür farkı. Yatay eksen \(\lambda t\)'dir.}
+\end{figure}

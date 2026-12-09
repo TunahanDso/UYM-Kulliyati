@@ -1,0 +1,208 @@
+\chapter{Yaşam süresi ve sağkalım fonksiyonları}
+\label{ch:survival}
+\begin{chaptergoalbox}
+Okuyucu ilk başarısızlık zamanını bir rastgele değişken olarak tanımlayabilecek; dağılım, yoğunluk, sağkalım ve hazard fonksiyonları arasındaki ilişkileri türetebilecek; koşullu görev güvenilirliğini ve kalan ömrü hesaplayabilecek; ortalama ömür ile ömür kantillerini karşılaştırabilecek; parçalı hazard ve heterojen popülasyon modellerini inceleyebilecek; sayısal integral, ters dönüşüm ve deneysel sağkalım kestirimini karşılaştırabilecektir.
+\end{chaptergoalbox}
+
+\section{Güvenilirlik iddiasının fiziksel anlamı}
+Bir redüktörün, güç dönüştürücünün veya konum sensörünün güvenilirliği, tanımlı çalışma koşulları altında belirtilen işlevi gerekli süre boyunca sürdürebilme olasılığıyla ilgilidir. Güvenilirlik bir bileşenin değişmez etiketi değildir. Yük, sıcaklık, titreşim, görev çevrimi, kurulum ve başarısızlık ölçütü belirtilmeden verilen ömür sayısı eksik bir iddiadır.
+
+Bir rulman için başarısızlık, tamamen kilitlenme yerine titreşim sınırının aşılması olarak tanımlanabilir. Bir hız sensörü için ölçüm hatasının izin verilen aralık dışına çıkması, elektriksel olarak hâlâ veri üretilse bile işlev başarısızlığı sayılabilir. Güvenlik işlevi ile normal hizmetin başarısızlık ölçütleri farklı olabilir. Bölüm 1 ve 4'te tanımlanan arıza, hata ve hizmet başarısızlığı ayrımı burada olasılık modelinin temelini oluşturur.
+
+\begin{assumptionbox}
+Aksi belirtilmedikçe bu bölüm, tanımlı başlangıçta işlevsel olan, ilk başarısızlığı incelenen ve görev içinde onarılmayan bir öğeyi ele alır. \(T>0\) yaşam süresi rastgele değişkenidir. Sürekli ve mutlak sürekli dağılım varsayımı, yoğunluk ve türev formülleri kullanıldığında açıkça geçerlidir. Onarılabilir sistemler, tekrarlayan olay süreçleri ve veri sansürleme daha sonraki bölümlerde ele alınır.
+\end{assumptionbox}
+
+\section{Dağılım fonksiyonu ve sağkalım}
+NIST mühendislik istatistiği yaklaşımında sağkalım fonksiyonu, bir öğenin belirtilen zamandan daha uzun süre işlevini sürdürmesi olasılığını temsil eder \cite{nist-survival}. İlk başarısızlık zamanı \(T\) için
+\begin{align}
+F(t)&=P(T\leq t),\\
+R(t)&=P(T>t)=1-F(t).
+\end{align}
+\(F\) monoton azalmayan, \(R\) monoton artmayan fonksiyondur. Başlangıçta işlevsel ve pozitif ömürlü öğede \(R(0)=1\). Eğer sonlu zamanda başarısızlık olasılığı bir ise \(\lim_{t\to\infty}R(t)=0\). Sonsuz ömür için olasılık kütlesi içeren karma modellerde bu son koşul otomatik değildir.
+
+\(F\) mutlak sürekli ise olasılık yoğunluğu
+\[
+f(t)=\frac{\dd F(t)}{\dd t}=-\frac{\dd R(t)}{\dd t}
+\]
+hemen her yerde tanımlıdır. Sonlu ömürlü düzgün dağılım için \(f(t)\geq0\) ve \(\int_0^\infty f(t)\dd t=1\). Belirli bir anda başarısızlık olasılığı, sürekli modelde sıfırdır; \(f(t)\) doğrudan olasılık değildir. Zaman aralığında
+\[
+P(t_1<T\leq t_2)=F(t_2)-F(t_1)=R(t_1)-R(t_2).
+\]
+Yoğunluğun birimi zamanın tersidir; \(f(t)\Delta t\) küçük bir aralık için yaklaşık olasılıktır.
+
+\input{figures/tikz/fig-ch06-distribution}
+
+\section{Koşullu başarısızlık hızı}
+Yaşı \(t\) olan ve henüz başarısız olmamış bir bileşen düşünelim. Bir sonraki küçük zaman aralığında başarısızlık olasılığı
+\[
+P(t<T\leq t+\Delta t\mid T>t)=
+\frac{F(t+\Delta t)-F(t)}{R(t)}.
+\]
+\(R(t)>0\) için \(\Delta t\) ile bölüp sağ limit alınırsa
+\begin{equation}
+h(t)=\lim_{\Delta t\to0^+}
+\frac{P(t<T\leq t+\Delta t\mid T>t)}{\Delta t}
+=\frac{f(t)}{R(t)}.
+\label{eq:hazard6}
+\end{equation}
+Bu, anlık koşullu başarısızlık hızı (hazard rate) olup zamanın tersi birime sahiptir \cite{space-basic-rel}. Bir saatlik sonlu aralıkta başarısızlık olasılığı ile \(h(t)\) aynı büyüklük değildir. \(h(t)\) sayısal olarak birden büyük olabilir; bu, yüzde yüzü aşan bir olasılık anlamına gelmez.
+
+\begin{derivationbox}{Hazard fonksiyonundan sağkalım}
+\(f=-R'\) ve \cref{eq:hazard6} kullanılırsa
+\[
+R'(t)=-h(t)R(t),\qquad
+\frac{\dd \log R(t)}{\dd t}=-h(t).
+\]
+\(R(0)=1\) başlangıç koşuluyla integrasyon
+\[
+H(t)=\int_0^t h(u)\dd u,\quad
+R(t)=e^{-H(t)},\quad
+F(t)=1-e^{-H(t)},\quad
+f(t)=h(t)e^{-H(t)}
+\]
+sonucunu verir. \(H(t)\) birikimli hazard olup boyutsuzdur. Bu dört fonksiyon birbirinden bağımsız seçilemez. Buradaki ifade mutlak sürekli ömür modelinin geçerli olduğu ve \(R(t)>0\) olan aralıklar içindir.
+\end{derivationbox}
+
+\begin{warningbox}{Yoğunluk ile hazard aynı değildir}
+Sabit hazard altında yoğunluk zamanla azalır; çünkü başlangıç popülasyonundan daha az öğe sağ kalır. \(f(t)\), başlangıç popülasyonuna; \(h(t)\), o anda sağ kalanlara göre tanımlanır. Bu nedenle azalan yoğunluk tek başına yaşlanan bileşenin daha güvenilir olduğunu göstermez.
+\end{warningbox}
+
+\section{Koşullu görev güvenilirliği}
+Yaşı \(s\) olan ve çalışır durumda bulunan bir öğenin ilave \(t\) süre boyunca ilk başarısızlığı yaşamaması olasılığı
+\begin{equation}
+R_s(t)=P(T>s+t\mid T>s)=\frac{R(s+t)}{R(s)}
+=\exp\left(-\int_s^{s+t}h(u)\dd u\right).
+\end{equation}
+Bu ifade, yeni bir öğenin \(R(t)\) değeriyle ancak özel durumlarda aynıdır. Sabit \(h=\lambda\) altında \(R(t)=e^{-\lambda t}\) ve \(R_s(t)=R(t)\); üstel dağılım belleksizdir \cite{nist-exp}. Genel yaşa bağlı modellerde öğenin yaşı önemlidir.
+
+\begin{workedexamplebox}{Yaşlanma ve aynı görev süresi}
+Öğretim modeli \(h(t)=2t/\eta^2\), \(\eta=10000\,\mathrm h\) olsun. İntegral \(H(t)=(t/\eta)^2\) ve \(R(t)=e^{-(t/\eta)^2}\) verir. Yeni öğenin 1000 saatlik güvenilirliği \(e^{-0.01}\approx0.99005\); 5000 saat çalışmış öğenin sonraki 1000 saatlik koşullu güvenilirliği
+\[
+e^{-((6000/10000)^2-(5000/10000)^2)}
+=e^{-0.11}\approx0.89583
+\]
+olur. Aynı süre için yaşlı öğenin koşullu başarısızlık olasılığı yaklaşık yüzde 10.42, yeni öğeninki yüzde 1.00'dır. Bu model Weibull ailesinin bir özel durumudur ve Bölüm 7'de genelleştirilecektir.
+\end{workedexamplebox}
+
+\section{Ortalama ömür ve kalan ömür}
+Negatif olmayan \(T\) için \(T=\int_0^\infty\mathbf1_{\{T>t\}}\dd t\). Tonelli teoremiyle beklenen değer ve integral yer değiştirebilir:
+\begin{equation}
+\operatorname{MTTF}=\mathbb E[T]=\int_0^\infty R(t)\dd t.
+\label{eq:mttf6}
+\end{equation}
+Bu eşitlik sonsuz ortalama için de genişletilmiş anlamda geçerlidir. Sonlu ikinci moment varsa
+\[
+\mathbb E[T^2]=2\int_0^\infty tR(t)\dd t,\qquad
+\operatorname{Var}(T)=\mathbb E[T^2]-\mathbb E[T]^2.
+\]
+Sabit hazard \(\lambda>0\) için MTTF \(1/\lambda\), varyans \(1/\lambda^2\) olur. MTTF bir popülasyon ortalamasıdır, garanti edilen ömür değildir.
+
+Koşullu kalan yaşam süresi \(T-s\mid T>s\) için
+\[
+m(s)=\mathbb E[T-s\mid T>s]=
+\frac{\int_s^\infty R(u)\dd u}{R(s)}.
+\]
+Sonlu integral ve diferansiyellenebilir sağkalım altında
+\[
+m'(s)=h(s)m(s)-1.
+\]
+Üstel modelde \(m(s)=1/\lambda\) yaşla değişmez. Genel durumda kalan ortalama ömür, başlangıç ortalamasından yaşın çıkarılmasıyla hesaplanamaz.
+
+\begin{dimensionbox}{Birimler ve MTTF}
+\(\int R(t)\dd t\) zaman birimindedir. \(\lambda=10^{-5}\,\mathrm{h^{-1}}\) için MTTF 100000 saattir. Bu değerin takvim yılına çevrilmesi sürekli çalışma varsayımı altında aritmetik bir işlemdir; gerçek takvim ömrü için durma, çevre ve çalışma profili ayrıca modellenir.
+\end{dimensionbox}
+
+\section{Ömür kantilleri ve B10}
+Ömür kantili \(t_p=\inf\{t:F(t)\geq p\}\) olarak tanımlanır. Sürekli ve kesin artan dağılımda \(R(t_p)=1-p\). B10 ömrü, tanımlı popülasyonda yüzde 10 başarısızlığa karşılık gelen ömür kantilidir; koşulları ve güven düzeyi ayrıca raporlanmalıdır. B10 değeri, bireysel bir öğenin kesin ömrü değildir.
+
+Üstel model için
+\[
+t_p=-\frac{\log(1-p)}{\lambda}.
+\]
+\(\lambda=10^{-5}\,\mathrm{h^{-1}}\) için B10 yaklaşık 10536 saat, medyan 69315 saat, MTTF 100000 saattir. Ortalama ömre ulaşıldığında sağkalım \(e^{-1}\approx0.367879\) olduğundan başlangıç popülasyonunun yaklaşık yüzde 63.2'si o zamana kadar başarısız olur.
+
+\input{figures/tikz/fig-ch06-quantiles}
+
+\section{MTTF, MTBF ve kullanılabilirlik ayrımı}
+MTTF onarılmayan öğenin ilk başarısızlık zamanının ortalamasıdır. MTBF terimi onarılabilir sistemlerin ardışık başarısızlıkları arasındaki süre için kullanılır; uygulamada hangi sürelerin, özellikle onarım süresinin, hesaba katıldığı açıkça belirtilmelidir. Sabit hazard veya homojen Poisson olay süreci dışında genel olarak bu ortalamalar bir anlık hızın tersi değildir. Onarımın öğeyi yeni gibi yapıp yapmadığı da model seçimini etkiler.
+
+Kullanılabilirlik, bir anda veya zaman ortalamasında sistemin hizmete hazır bulunmasıyla ilgilidir. Başarısızlık sonrası onarılan bir sistemin kullanılabilirliği yüksek olabilir fakat kesintisiz görev güvenilirliği düşük olabilir. Örneğin her 100 saatte bir saatlik kesinti yaşayan ideal periyodik bir sistem yaklaşık yüzde 99 kullanılabilirlik gösterebilir; 100 saatlik kesintisiz görev ise başlangıç fazına göre farklı sonuç verir. Bölüm 11 bu ayrımı stokastik süreçler ve onarım modelleriyle genişletecektir.
+
+\section{Küvet eğrisi ve parçalı hazard}
+Küvet eğrisi (bathtub curve), erken başarısızlıkların azalması, yaklaşık sabit hız dönemi ve aşınma kaynaklı artış için yaygın bir kavramsal gösterimdir \cite{nist-bathtub}. Her ürünün hazard fonksiyonunun bu biçime uyması gerekmez. Görev profili, arıza mekanizmaları, popülasyon heterojenliği ve bakım politikası eğrinin biçimini değiştirebilir.
+
+Öğretim için parçalı sabit hazard seçelim:
+\[
+h(t)=
+\begin{cases}
+4\times10^{-4},&0\leq t<100,\\
+2\times10^{-5},&100\leq t<5000,\\
+10^{-4},&t\geq5000.
+\end{cases}
+\]
+Zaman saat, hızlar saat başına verilmiştir. Bu model küvet davranışını kaba bir basamakla temsil eder; gerçek mekanizma modeli değildir. Birikimli hazard
+\begin{align}
+H(t)={}&4\times10^{-4}\min(t,100)\\
+&+2\times10^{-5}\min(\max(t-100,0),4900)\\
+&+10^{-4}\max(t-5000,0).
+\end{align}
+\(H(6000)=0.04+0.098+0.1=0.238\), \(R(6000)=e^{-0.238}\) olur. 5000 saat sağ kalan öğenin sonraki 1000 saatte koşullu sağkalımı \(e^{-0.1}\)'dir. Modelde geçiş noktalarında hazard sıçrar fakat sağkalım süreklidir.
+
+\input{figures/tikz/fig-ch06-piecewise}
+
+\begin{derivationbox}{Parçalı modelde ortalama yaşam süresi}
+\(t_0=0<t_1<t_2\) sınırları ve pozitif \(h_1,h_2,h_3\) için \(\Delta_j=t_j-t_{j-1}\) olsun. Her sonlu parçada
+\[
+\int_{t_{j-1}}^{t_j}R(t)\dd t
+=R(t_{j-1})\frac{1-e^{-h_j\Delta_j}}{h_j}.
+\]
+Son sonsuz parça katkısı \(R(t_2)/h_3\)'tür. Bu üç katkı toplanır. Sıfır hazard olan sonlu parçada limit \(R(t_{j-1})\Delta_j\) kullanılır. Sonsuz son parçada hazard sıfır ve kalan sağkalım pozitif ise ortalama sonsuzdur.
+\end{derivationbox}
+
+\section{Heterojen popülasyon ve seçilim etkisi}
+İki alt popülasyonun başlangıç ağırlıkları \(w\) ve \(1-w\), sabit başarısızlık hızları \(\lambda_1,\lambda_2\) olsun. Bir öğenin hangi gruba ait olduğu bilinmiyorsa karışım sağkalımı
+\[
+R(t)=we^{-\lambda_1t}+(1-w)e^{-\lambda_2t}.
+\]
+Karışım hazardı
+\[
+h(t)=\frac{w\lambda_1e^{-\lambda_1t}+(1-w)\lambda_2e^{-\lambda_2t}}
+{we^{-\lambda_1t}+(1-w)e^{-\lambda_2t}}.
+\]
+Bu ağırlıklar sağ kalan popülasyon içinde zamanla değişir. \(w_t=we^{-\lambda_1t}/R(t)\) için
+\[
+h'(t)=-w_t(1-w_t)(\lambda_1-\lambda_2)^2\leq0.
+\]
+Her alt grubun hazardı sabit olsa bile karışımın hazardı azalabilir; yüksek riskli öğeler sağ kalan popülasyondan daha hızlı elenir. Bu olgu, gözlenen azalan hazardın bireysel bileşenlerin fiziksel olarak iyileşmesi anlamına gelmediğini gösterir.
+
+\input{figures/tikz/fig-ch06-mixture}
+Bir karışım ile seri sistem karıştırılmamalıdır. Karışımda rastgele seçilen tek bir öğe alt gruplardan birine aittir. Seri sistemde birden fazla öğenin birlikte çalışması gerekir. Bağımsız seri sistem ve rekabet eden başarısızlık mekanizmaları, farklı varsayımlar altında çarpım sağkalımı veya toplam hazard oluşturabilir. Ayrıntı Bölüm 9'da incelenecektir.
+
+\section{Sayısal kararlılık ve ters dönüşüm}
+Küçük \(H\) değerlerinde \(1-e^{-H}\) hesabı kayan nokta iptali nedeniyle duyarlılık kaybedebilir. Python'da \texttt{-math.expm1(-H)} kullanmak daha kararlı sonuç verir. Küçük \(p\) için \(\log(1-p)\) yerine \texttt{math.log1p(-p)} kullanılabilir. Çok büyük hazardlarda sağkalım sıfıra yuvarlanabilir; koşullu güvenilirlik için ayrı \(R\) değerlerini bölmek yerine hazard farkından üstel hesaplamak tercih edilir.
+
+\(U\sim\mathrm{Uniform}(0,1)\) ise sürekli ve kesin artan \(H\) için \(H(T)=-\log U\) dönüşümü yaşam süresi örneği üretir. Parçalı hazard modelinde önce birikimli hazardın hangi parçasına düşüldüğü belirlenir, sonra parça içi doğrusal denklem çözülür. Bu yöntem gerçek yaşam süresi dağılımını öğrenmez; önceden seçilmiş modeli örnekler.
+
+Tam, bağımsız ve sansürsüz yaşam süresi verisi için deneysel sağkalım kestirimi
+\[
+\widehat R(t)=\frac1n\sum_{i=1}^n\mathbf1_{\{T_i>t\}}
+\]
+olur. Sabit \(t\) için bu Bernoulli ortalamasıdır ve varyansı \(R(t)(1-R(t))/n\)'dir. Deney bitiminde hâlâ çalışan öğeler varsa yaşam süreleri tam gözlenmez; bunları başarısız saymak ya da veri dışına atmak yanlı sonuç verebilir. Sansürlü veri analizi Bölüm 8'in konusudur.
+
+\section{Laboratuvar, yorum ve alıştırmalar}
+Python laboratuvarında üstel ve yaşa bağlı model, parçalı hazard integrali, B10, karışım hazardı ve ters dönüşüm Monte Carlo örneklemesi karşılaştırılır. Örnek parametrelerin hiçbiri ölçülmüş ürün ömrü değildir. Örnekleme güven aralığı model ve parametre belirsizliğini kapsamaz.
+
+\begin{enumerate}
+\item \(R(t)=e^{-0.0002t}\) için \(F,f,h,H\), MTTF ve B10 değerlerini türetin.
+\item Aynı modelde 1000 saat sağ kalan öğenin sonraki 500 saatlik güvenilirliğini hesaplayın. Sonuç \(e^{-0.1}\).
+\item \(R(t)=e^{-(t/5000)^2}\) için hazard fonksiyonunu türetin. Yaşı 2000 ve 4000 saat olan öğelerin 1000 saatlik görev güvenilirliğini karşılaştırın.
+\item \(h(t)=a+bt\), \(a,b>0\) için sağkalım fonksiyonunu bulun. Birimlerini kontrol edin.
+\item Parçalı hazard modelinde B10 ömrünün hangi bölgede bulunduğunu belirleyin ve analitik olarak çözün.
+\item İki alt popülasyonlu karışımda \(w=0.2,\lambda_1=10^{-3},\lambda_2=10^{-5}\) alın. Başlangıç ve 10000 saat sonraki hazardı hesaplayın.
+\item MTTF değeri aynı olan iki farklı dağılım kurun. B10 ve görev güvenilirliklerinin neden farklı olabileceğini tartışın.
+\item Monte Carlo örnek sayısını dört kat artırın. Sağkalım kestiriminin standart hatasının beklenen değişimini açıklayın.
+\item Sıfır başarısızlık gözlenen 1000 saatlik bir deneyin, her öğenin en az 1000 saat dayanacağını neden göstermediğini açıklayın.
+\item Onarılabilir bir robotik sistemde kullanılabilirlik, ilk başarısızlık güvenilirliği ve güvenlik işlevi başarısızlığının neden ayrı raporlanması gerektiğini tartışın.
+\end{enumerate}
+\chapterbibliography

@@ -1,0 +1,14 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.87\linewidth,height=60mm,xlabel={Zaman (h)},ylabel={Hazard (1/h)},xmin=0,xmax=10000,ymin=.000008,ymax=.002,grid=major,legend pos=north east]
+\addplot[UYMBlue,thick,domain=0:10000,samples=100]{(.2*.001*exp(-.001*x)+.8*.00001*exp(-.00001*x))/(.2*exp(-.001*x)+.8*exp(-.00001*x))};
+\addlegendentry{Karışım}
+\addplot[UYMRed,dashed,domain=0:10000]{.001};
+\addlegendentry{Grup 1}
+\addplot[UYMGreen,dashed,domain=0:10000]{.00001};
+\addlegendentry{Grup 2}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Sabit alt grup hazardlarına rağmen popülasyon seçilimi nedeniyle azalan karışım hazardı.}
+\end{figure}
