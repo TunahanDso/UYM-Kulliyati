@@ -1,6 +1,6 @@
 # UYM-005 — Güç Elektroniği, Elektrik Makineleri ve Hareket Sistemleri
 
-**Durum:** Geliştirme taslağı; 32 planlanan bölümden 28 yazılmış taslak (87,5%). Henüz yayın veya editoryal kabul yok.
+**Durum:** Geliştirme taslağı; 32 planlanan bölümden 29 yazılmış taslak (90,625%). Henüz yayın veya editoryal kabul yok.
 
 ## Derleme ve deney
 
@@ -35,6 +35,7 @@ python simulations/python/ch25-sizing.py
 python simulations/python/ch26-measurement.py
 python simulations/python/ch27-emc.py
 python simulations/python/ch28-protection.py
+python simulations/python/ch29-identification.py
 ```
 
 Ortak UYM LaTeX altyapısı, kaynakça, vektörel kapak, teknik şekiller ve Python simülasyonu kullanılır. PLAN.md kapsamı; VALIDATION.md sayısal denetimleri içerir. CSV çıktıları betikle üretilir. Gerçek cihaz ölçümü değildir.
