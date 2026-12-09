@@ -1,0 +1,12 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\textwidth,height=7cm,xlabel={TRL},ylabel={MRL},xmin=.5,xmax=9.5,ymin=.5,ymax=10.5,xtick={1,...,9},ytick={1,...,10},grid=major,legend style={at={(.02,.98)},anchor=north west,font=\scriptsize}]
+\addplot[only marks,mark=*,mark size=2.5pt,UYMBlue] coordinates {(7,6)(6,5)(5,4)};
+\addlegendentry{Örnek kritik unsurlar}
+\addplot[only marks,mark=square*,mark size=3pt,UYMRed] coordinates {(8,4)};
+\addlegendentry{Olgun teknoloji, zayıf üretim}
+\end{axis}
+\end{tikzpicture}
+\caption{Teknoloji ve üretim olgunluğunun ayrı eksenlerde gösterimi. Noktalar örnek senaryolardır; aralıklar eşit mühendislik çabası ifade etmez.}
+\label{fig:ch03-readiness}
+\end{figure}
