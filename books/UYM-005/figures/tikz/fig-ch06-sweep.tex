@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.25cm},width=.87\linewidth,height=4.6cm,xmin=1,xmax=20,xlabel={Dış kapı direnci (ohm)},grid=major]
+\nextgroupplot[ylabel={Kısmi kayıp (W)},ymin=0]
+\addplot[UYMBlue,thick] coordinates {(1,.324)(5,.612)(10,.972)(20,1.692)};
+\nextgroupplot[ylabel={Zamanlama payı (ns)},ymin=-10,ymax=60]
+\addplot[UYMGreen,thick] coordinates {(1,51)(5,39)(10,24)(20,-6)};
+\addplot[UYMRed,dashed,domain=1:20]{0};
+\end{groupplot}
+\end{tikzpicture}
