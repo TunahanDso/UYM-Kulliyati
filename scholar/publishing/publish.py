@@ -17,7 +17,7 @@ SUPABASE = "https://mdknugxofamcvjbxyhcy.supabase.co"
 
 def verify_pdf(path):
     import subprocess
-    subprocess.run(["qpdf", "--check", str(path)], check=True)
+    subprocess.run(["qpdf", "--check", str(path)], check=True, stdout=subprocess.DEVNULL)
     pages = int(subprocess.check_output(["qpdf", "--show-npages", str(path)]))
     if pages < 1:
         raise ValueError("PDF has no pages")
