@@ -1,0 +1,80 @@
+name: Scholar isolated preview batch
+on:
+  workflow_call:
+    inputs:
+      books:
+        required: true
+        type: string
+      publisher_sha:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(inputs.books) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.publisher_sha }}
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          path: source
+      - name: Install isolated build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures qpdf python3-yaml poppler-utils
+      - name: Validate editorial plan and included chapters
+        id: plan
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          mkdir -p output
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json
+          python -c 'import json; print("has_content="+str(json.load(open("output/catalog.json"))["included_chapters"]>0).lower())' >> "$GITHUB_OUTPUT"
+      - name: Prepare declared or legacy simulation data (unprivileged)
+        if: steps.plan.outputs.has_content == 'true'
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          python publisher/scholar/publishing/prepare_preview.py "source/books/$BOOK" output/catalog.json
+      - name: Build preview without publishing credentials
+        if: steps.plan.outputs.has_content == 'true'
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          cd "source/books/$BOOK"
+          latexmk -r ../../latexmkrc -pdf -pdflatex='pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error %O %S' main.tex
+          test -s main.pdf
+          test "$(stat -c %s main.pdf)" -le 33554432
+          if grep -E 'There were undefined references|There were undefined citations|Citation .* undefined|Reference .* undefined' main.log; then
+            echo 'Unresolved references: publication blocked'
+            exit 1
+          fi
+      - name: Verify PDF and produce preview receipt
+        if: steps.plan.outputs.has_content == 'true'
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          cp "source/books/$BOOK/main.pdf" output/book.pdf
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json --pdf output/book.pdf
+          pdftotext -f 1 -l 3 output/book.pdf output/frontmatter.txt
+          pdftoppm -f 1 -l 1 -scale-to 1000 -png output/book.pdf output/cover
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.book }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
+
