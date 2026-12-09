@@ -499,3 +499,17 @@ Holdout serbest tahmin RMSE: 0.0004174115492500712 A, 0.002674506245684719 rad/s
 | Tepe hata inceltme farkı (m) | 8.703089891283749e-15 | 1.952604744559494e-14 |
 
 PASS: tracking, hold, current/voltage, energy closure, step refinement. Kabul: nominal tepe hata <100 um, stres <500 um, son 10 ms tutma <20 um, örneklenmiş akım normu <=8,2 A, komut gerilimi <=Vdc/sqrt(3), enerji artığı <1e-6 J, net enerji tutarlılığı <1e-8 J, inceltme <1e-7 m. Gerilim doyumu oluşmadı, anti-windup etkinliği bu deneyle doğrulanmadı. İdeal rijit vida, sabit R/L, sürekli dq gerilim tutma, ideal ölçüm, ideal iki yönlü sabit bara; gerçek PWM, enkoder, mekanik esneklik, vida verimi/ömrü, termal geçici, BMS ve güvenlik donanımı yok. Termal hesap yalnız analitik ortalama ön eleme. Fiziksel doğruluk, SIL/PIL/HIL, FAT/SAT, tam PDF derlemesi ve bağımsız akademik kabul bekliyor. THK ve Modern Robotics açık seçim/yörünge sayfaları kontrol edildi.
+
+## Bölüm 31 — kara ve deniz görev enerjisi, çift itki tahsisi
+
+2026-12-09. ch31-mission.py yerel Python 3 ortamında çalıştırıldı ve aynı hesap kaynağı çalışma dalına eklendi. Her bacak 1000 m, yardımcı yük 25 W, tahrik verimi 0,8, batarya sabit Voc=48 V, Rb=0,12 ohm, 20 Ah, %20 rezerv, 6 A örnek deşarj sınırı. 0,30–2,00 m/s, 0,01 m/s adım. Deniz: kuadratik direnç 12 Ns²/m², iki pervane kT=0,02 N/(tur/s)², kQ=0,0004 Nm/(tur/s)², akıntı 0/0,4/0,8 m/s. Kara: 40 kg, Crr=0,025, hava direnci katsayısı 0,6, eğim 0/0,04 rad. Negatif kara çekiş gücü mekanik fren; rejenerasyon yok.
+
+| Koşul | Enerji-minimum hız (m/s) | Süre (s) | Kimyasal enerji (Wh) | Tepe akım (A) | Uygun aday |
+|---|---:|---:|---:|---:|---:|
+| Deniz 0 | 0,73 | 2739,72602739726 | 28,748172682806487 | 0,7869812271918277 | 170 |
+| Deniz 0,4 | 0,91 | 2724,1430923514445 | 37,632291451427804 | 1,0360769471991311 | 159 |
+| Deniz 0,8 | 1,30 | 2476,190476190476 | 66,87144645604909 | 2,025433234005333 | 118 |
+| Kara düz | 2,00 | 1000 | 15,468474933002286 | 1,1601356199751713 | 171 |
+| Kara eğim | 2,00 | 1000 | 16,69995271656506 | 1,983479633915153 | 171 |
+
+Kara minimumları ızgara üst sınırında. Akıntısız analitik terminal optimum 0,7261328549977167 m/s; ızgara kimyasal minimum 0,73 m/s (fark <0,04 m/s). Pervane terminal katsayısı a=32,64838855621592 W/(m/s)^3. 793 görev CSV veri satırı; her bacak terminal güç artığı <1e-10 W, her görev enerji artığı <1e-7 J. Pervane itki denge ve mil güç pasifliği kontrolü. 1271 kuvvet-moment kombinasyonu (F -80..80 N, 4 N; M -30..30 Nm, 2 Nm), simetrik ±30 N kanal sınırı, 0,6 m açıklık; ortak ölçek tutarlılığı <1e-10. F=50 N, M=12 Nm için kanallar 30 ve 3,333333333333333 N, ölçek 2/3. PASS. Kodda left pozitif yaw katkılı fiziksel sağ kanaldır; right fiziksel sol, metinde eşleme açık. Sabit hız ve akıntı, ideal güç denge modeli, sentetik pervane katsayıları, sabit batarya parametreleri ve sonlu ızgara. Gerçek araç, motor/ESC haritası, BMS, sıcaklık, dinamik rota, tek aktüatör kaybı, hızlanma/dönüş, dalga ve gerçek deniz/zemin deneyleri kapsam dışı. PDF derlemesi, görsel kontrol, bağımsız akademik ve fiziksel kabul bekliyor.
