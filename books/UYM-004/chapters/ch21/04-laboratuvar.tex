@@ -1,0 +1,51 @@
+\section{Hibrit oturum laboratuvarı}
+C11 ve Rust kodları aynı durum makinesini taşır. Her dilde 2001 farklı nominal komut yaşı (18900--20900), beş başlangıç fazı ve iki fiziksel önkoşul değeri için 20010 kombinasyon denenir. Başlangıçlardan biri 32 bit sayaç devrini kapsar. Ek senaryolarda ilk komut bekleme, heartbeat olmadan hareket edememe, eski sıra, yanlış oturum, geçersiz aralık, zaman aşımı sonrası yeni kayıt, açık reset ve yeniden yetkilendirme sınanır. Model fiziksel inhibit komutu üretmez; yalnız izin koşulu ve kilitli mantık uygular.
+
+Python laboratuvarı her 1 ms gözetim fazı (0--999 mikrosaniye) için ilk ihlal tick'ini hesaplar. 1000 senaryoda nominal algılama yaşı 19901--20900 mikrosaniye arasındadır. Grafik kaynak verisi tamsayı olarak saklanır. Heartbeat geçerli kalsa da komutun ömrü dolduğunda izin kaybı oluşur. Fiziksel engelleme ve duruş, hedef donanımda ayrıca ölçülür.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=5.8cm,xlabel={Gözetim tick fazı (mikrosaniye)},ylabel={Algılama yaşı (mikrosaniye)},grid=major]
+\addplot[UYMBlue,thick] table[x=phase_us,y=detect_us,col sep=comma]{data/ch21_watchdog.csv};
+\addplot[UYMAmber,dashed] coordinates {(0,19900)(999,19900)};
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit 1 ms tick için nominal komut zaman aşımı algılama yaşı. Saat belirsizliği, jitter ve fiziksel inhibit gecikmesi hariçtir.}\label{fig:ch21-detection}
+\end{figure}
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch21_session.c \
+  -o /tmp/ch21-c
+/tmp/ch21-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch21_session.rs -o /tmp/ch21-rust
+/tmp/ch21-rust
+python3 simulations/python/ch21_watchdog.py
+\end{lstlisting}
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Komut yaşına karşı heartbeat}
+Son komut üretimi 0, son heartbeat alımı 19000 mikrosaniye olsun. 20000 mikrosaniyedeki tick'te heartbeat yaşı 1000 ve geçerli, komut yaşı 20000 ve geçersizdir. Hareket izin koşulu sağlanmaz, FAULT kilitlenir. 20001'de gelen yeni komut otomatik kurtarma oluşturmaz.
+\end{workedexamplebox}
+\paragraph{1. Fiziksel süre bütçesi.} 20900 mikrosaniye nominal algılama sınırı, 100 saat hatası, 50 tick jitter ve 150 inhibit gecikmesiyle toplam 21200 mikrosaniye olur. Fiziksel duruş için ayrı mekanik model gerekir.
+\paragraph{2. Tampon boyu.} 100 Hz üretici ve 30 ms blackout için dört salım mümkündür. Kapasitesi üç halka yeterli değildir. Kapasite dört olsa dahi 20 ms ömrü geçen komutların kullanılması yasaktır.
+\paragraph{3. Bağımsızlık.} Linux ve MCU aynı regülatörden besleniyorsa regülatör arızası ikisini birden durdurabilir. İki farklı CPU bulunması ortak nedenli hata ihtimalini ortadan kaldırmaz.
+\paragraph{4. Protokol uyumluluğu.} Aynı sürüm numarasına rağmen farklı kalibrasyon veya birim tanımı bulunan iki yazılım uyumlu değildir. Sürüm, şema ve konfigürasyon kimliği birlikte kontrol edilir.
+
+\section{Hedef entegrasyon ve kabul matrisi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Enjekte edilen olay & Beklenen mantık & Ölçülecek fiziksel sonuç\\\midrule
+Linux süreç donması & Komut ömrü ihlali, kilit & Inhibit ve mekanik tepki\\
+Heartbeat devam, komut yok & Komut yaşından hata & Hareket yetkisinin kaybı\\
+MCU reseti & BOOT, eski oturum geçersiz & Reset boyunca güvenli gate\\
+Linux yeniden boot & Yeni uyumluluk ve açık yetki & Otomatik hareket yok\\
+Ortak güç düşümü & Reset/hata politikası & Gerilim ve çıkış zamanları\\
+IPC kuyruğu dolu & Sınırlı kapasite, yerel iş sürer & Akım deadline izleri\\\bottomrule
+\end{tabularx}
+\end{center}
+Testler hedef kartta kontrollü, düşük enerjili koşullarda başlayıp risk değerlendirmesine uygun yük deneyleriyle devam eder. Hata algılama, inhibit ve mekanik duruş zamanları ayrı ölçülür. Linux planlayıcı yükü, DMA, ağ, dosya sistemi ve reset işlemleriyle eşzamanlı akım döngüsü deadline'ı sınanır. Host senaryoları bu fiziksel testlerin yerine geçmez.
+
+\section{Kısım IV kapanışı}
+Sensör, aktüatör, sayısal kestirim, haberleşme ve işlemci ayrımı artık ortak servo mimarisinin aynı veri ve yetki sözleşmesine bağlanmıştır. Kısım V'te watchdog, hata yönetimi, güç, güncelleme, güvenlik ve kalıcı konfigürasyon ile bu yapının yaşam döngüsünü tamamlayacağız.

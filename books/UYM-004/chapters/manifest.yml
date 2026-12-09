@@ -84,7 +84,7 @@ chapters:
   - number: 21
     title: "MCU–Linux Ayrımı ve Hibrit Sistemler"
     part: 4
-    status: planned
+    status: draft
   - number: 22
     title: "Watchdog, Hata Yönetimi ve Güvenli Durumlar"
     part: 5

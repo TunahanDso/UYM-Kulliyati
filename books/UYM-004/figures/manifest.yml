@@ -200,3 +200,19 @@ figures:
     chapter: 20
     source: chapters/ch20/03-zaman.tex
     status: draft
+  - id: fig:ch21-allocation
+    chapter: 21
+    source: chapters/ch21/01-tahsis.tex
+    status: draft
+  - id: fig:ch21-ipc
+    chapter: 21
+    source: chapters/ch21/02-ipc.tex
+    status: draft
+  - id: fig:ch21-state
+    chapter: 21
+    source: chapters/ch21/03-oturum.tex
+    status: draft
+  - id: fig:ch21-detection
+    chapter: 21
+    source: chapters/ch21/04-laboratuvar.tex
+    status: draft

@@ -46,3 +46,5 @@ Ch18: EMB-004/006/008 için signed duty, PI doygunluğu, 360015 durum/dil ve 240
 Ch19: EMB-004/005/006 için Q15/IIR aritmetik sınırları ve 201 örnekli konum-hız kestirim modeli [host deneyleri](../validation/ch19.md). Gerçek sensör/bitki, kestirim kalibrasyonu, hedef WCET ve RAM kabulü açık.
 
 Ch20: EMB-002/004/006 için 24 bayt mesaj, CRC, sıra/oturum/yaş, COBS ve bant genişliği [host deneyleri](../validation/ch20.md). Kimlik doğrulama, gerçek hat, watchdog ve fiziksel kabul açık.
+
+Ch21: EMB-001/002/003/004/006 için [ADR-003](adr-003-hybrid-authority.md), 20010 durum/dil ve 1000 gözetim fazı [host deneyleri](../validation/ch21.md). Fiziksel inhibit, duruş, güvenilir oturum tahsisi ve gerçek IPC kabulü açık.
