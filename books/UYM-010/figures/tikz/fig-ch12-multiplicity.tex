@@ -1,0 +1,9 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,bar width=12pt,width=.86\linewidth,height=60mm,symbolic x coords={1,2,3},xtick=data,ymin=0,ymax=1,xlabel={Etkilenen kanal sayısı},ylabel={Pay},legend pos=north east]
+\addplot[fill=UYMBlue!45,draw=UYMBlue] coordinates {(1,.90)(2,.08)(3,.02)};\addlegendentry{Grup olay payı}
+\addplot[fill=UYMAmber!50,draw=UYMAmber] coordinates {(1,.80357143)(2,.14285714)(3,.05357143)};\addlegendentry{Kanal ağırlıklı pay}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı olay verisinin iki farklı normalizasyonu.}
+\end{figure}

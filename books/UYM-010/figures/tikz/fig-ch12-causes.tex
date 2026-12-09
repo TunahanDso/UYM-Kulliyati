@@ -1,0 +1,12 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=30mm,minimum height=10mm}]
+\node[b,fill=red!8] (s) at (0,1.7){Ortak kaynak\\veya etki};
+\node[b,fill=UYMLightBlue] (a) at (-4,0){Kanal A};
+\node[b,fill=UYMLightBlue] (c) at (0,0){Kanal B};
+\node[b,fill=UYMLightBlue] (d) at (4,0){Kanal C};
+\foreach \x in {a,c,d}{\draw[-{Latex},UYMRed,thick] (s)--(\x);}
+\node[b] (v) at (0,-1.7){Görev mantığı};
+\foreach \x in {a,c,d}{\draw[-{Latex},thick] (\x)--(v);}
+\end{tikzpicture}
+\caption{Ortak etki ve ayrı kanal durumları; fiziksel bağlantı şeması değildir.}
+\end{figure}

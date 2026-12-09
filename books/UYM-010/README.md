@@ -1,6 +1,6 @@
 # UYM-010 — İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama
 
-**Durum:** 0.11.0 geliştirme baskısı; 11/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
+**Durum:** 0.12.0 geliştirme baskısı; 12/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Güvenlik problemini kurmak](chapters/01-guvenlik-problemi.tex)
@@ -53,3 +53,8 @@ Tüm sayısal örnekler eğitim amaçlıdır; gerçek ürünün uygunluk veya se
 - [Bölüm 11 — Bakım yapılabilirlik, kullanılabilirlik ve onarım](chapters/11-bakim-kullanilabilirlik-onarim.tex)
 - [Bölüm 11 laboratuvarı](simulations/python/ch11-maintenance.py)
 - [Bölüm 11 doğrulama kaydı](validation/ch11.md)
+
+- [Bölüm 12 — Ortak nedenli arızalar ve bağımlılıklar](chapters/12-ortak-neden-bagimlilik.tex)
+- [Bölüm 12 laboratuvarı](simulations/python/ch12-dependence.py)
+- [Bölüm 12 doğrulama kaydı](validation/ch12.md)
+- [Kısım II teknik kontrol kaydı](validation/part-02.md)
