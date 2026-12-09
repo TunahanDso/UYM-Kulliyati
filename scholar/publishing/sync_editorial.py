@@ -32,24 +32,29 @@ def collect(output):
     print("Inspected",len(results),"books; failures",len(failures))
 
 def apply(path):
-    from auto_preview import snapshot,request
+    import os, urllib.request, urllib.parse, urllib.error
     data=json.loads(path.read_text());failures=list(data["failed"])
+    url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    url+=("&" if "?" in url else "?")+urllib.parse.urlencode({"audience":"urn:uym-scholar:editorial-sync:v1"})
+    req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+    with urllib.request.urlopen(req,timeout=15) as response:
+        token=json.load(response)["value"]
+    endpoint="https://mdknugxofamcvjbxyhcy.supabase.co/functions/v1/scholar-ci-editorial"
+    current={x["book"]:x["sha"] for x in sources()}
     for d in data["items"]:
         book,sha=d["book_id"],d["source_commit"]
         if not BOOK.fullmatch(book) or not SHA.fullmatch(sha):raise ValueError("invalid source")
+        if current.get(book)!=sha:
+            print(book,"source advanced; retry next cycle");continue
         try:
-            c,a=snapshot(book)
-            if a and not a["version"].startswith("0."):
-                print(book,"final preserved");continue
-            if c and c["source_commit"]==sha:
-                print(book,"unchanged");continue
-            if not any(x["book"]==book and x["sha"]==sha for x in sources()):
-                print(book,"source advanced; retry next cycle");continue
-            ok=request("rpc/scholar_editorial_set",{"p_book":book,"p_title":d["title"],"p_source":sha,"p_chapters":d["chapters"],"p_expected":c["source_commit"] if c else None})
-            if ok is not True:raise RuntimeError("catalog changed concurrently")
-            now,_=snapshot(book)
-            if not now or now["source_commit"]!=sha:raise RuntimeError("catalog readback mismatch")
-            print(book,"synced",d["draft_chapters"],"/",d["total_chapters"])
+            payload={k:d[k] for k in ("book_id","title","source_commit","chapters")}
+            req=urllib.request.Request(endpoint,data=json.dumps(payload,ensure_ascii=False).encode(),headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},method="POST")
+            with urllib.request.urlopen(req,timeout=35) as response:
+                state=json.load(response)["state"]
+            if state not in ("synced","unchanged","final_preserved"):raise ValueError("unknown receipt")
+            print(book,state,d["draft_chapters"],"/",d["total_chapters"])
+        except urllib.error.HTTPError as e:
+            print(book,"sync HTTP",e.code);failures.append(book)
         except Exception as e:
             print(book,"sync failed:",type(e).__name__);failures.append(book)
     if failures:raise SystemExit("Catalog sync failures: "+",".join(failures))
