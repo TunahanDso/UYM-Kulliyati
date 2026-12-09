@@ -114,3 +114,24 @@ Maksimum göreli kazanç hatası: 0,00022036051418039548; maksimum göreli güç
 | 1,2 | 0,25 | 172,8 | 5,411099703 | 7,2 |
 
 Flyback: 1,2 A tepe, 4,32 W, 9,295160031 V, delta=0,387298335, akı salınımı 0,045 T. LLC: seri rezonans 112539,539520 Hz; yüksüz rezonans ölçeği 45944,074618 Hz. Bunlar ideal analitik ve sayısal modellerdir, gerçek ZVS, izolasyon, termal veya donanım kabulü değildir. PDF derlemesi, sayfa taşması ve bağımsız teknik inceleme bekliyor.
+
+## Bölüm 09 — doğrultucular, PFC ve DC bara
+
+2026-12-09. ch09-rectifiers.py metni yerel Python 3 ortamında çalıştırıldı ve aynı kaynak Git dalına eklendi. İdeal tek ve üç faz ortalama doğrultulmuş gerilim 12000 açı örneğinde 1e-7 göreli toleransla analitik ifadeye karşı doğrulandı. Sonlu kaynak dirençli kondansatörlü tek faz köprü 80 periyot boyunca 2000 ve 4000 adım/periyot çözünürlükte toplam 480000 orta nokta adımıyla çalıştırıldı. Son periyottan 4000 satırlı CSV üretildi.
+
+| Ölçüt | İnce çözünürlük |
+|---|---:|
+| Tek faz ortalama (V) | 43,215183669194765 |
+| Üç faz ortalama (V) | 112,27634066019921 |
+| Bara ortalama (V) | 58,53300526909361 |
+| Bara tepe-tepe (V) | 6,071393846982765 |
+| Kaynak RMS (A) | 3,703312657455635 |
+| PF | 0,7202944518283177 |
+| THD (oran) | 0,9505751865624712 |
+| Giriş (W) | 128,03882690644213 |
+| Yük (W) | 114,32430230355605 |
+| Seri direnç kaybı (W) | 13,714524638871119 |
+
+Maksimum çözünürlük farkı (sekiz ölçüt, göreli): 7,2578400477207694e-6; eşik 0,005. Güç dengesi iki çözünürlükte 0,002 göreli toleransla geçti. İdeal PFC bara 78,90739145173873–81,07788585232146 V; 2,170494400582726 Vpp. 2 J rejenerasyon 80 V/2200 mikro F barayı 90,65418808958479 V'a yükseltti; enerji değişimi doğrulandı.
+
+PFC sonucu analitik enerji modeli, kapalı çevrim PFC simülasyonu değil. Kaynak direnci toplu sentetik parametre. Donanım, gerçek şebeke, mevzuat uyumu, tam PDF ve bağımsız inceleme bu testin kapsamında değildir.
