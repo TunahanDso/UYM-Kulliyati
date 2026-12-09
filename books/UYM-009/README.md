@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.10.0; 10/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.11.0; 11/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -52,3 +52,9 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Bölüm 10 — CAN FD, CANopen ve J1939](chapters/10-canfd-canopen-j1939.tex)
 - [Bölüm 10 Python laboratuvarı](simulations/python/ch10-can-profiles.py): `python3 books/UYM-009/simulations/python/ch10-can-profiles.py`
 - [Bölüm 10 doğrulama kaydı](validation/ch10.md)
+
+- [Bölüm 11 — Modbus RTU ve Modbus TCP](chapters/11-modbus-rtu-tcp.tex)
+- [Bölüm 11 Python laboratuvarı](simulations/python/ch11-modbus.py): `python3 books/UYM-009/simulations/python/ch11-modbus.py`
+- [Rust CRC ve FC03 örneği](code/rust/ch11_modbus.rs)
+- [C# MBAP örneği](code/csharp/Ch11Mbap.cs)
+- [Bölüm 11 doğrulama kaydı](validation/ch11.md)
