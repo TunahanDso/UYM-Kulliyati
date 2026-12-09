@@ -5,9 +5,9 @@ series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
 status: in_progress
-edition: "0.7.0"
+edition: "0.8.0"
 source_format: latex
 current_part: 2
-current_chapter: 7
+current_chapter: 8
 planned_chapters: 41
-draft_chapters: 7
+draft_chapters: 8
