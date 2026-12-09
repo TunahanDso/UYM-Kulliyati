@@ -1,0 +1,321 @@
+\chapter{Hesaplanmış Tork ve Model Tabanlı Kontrol}
+\label{chap:model-based-control}
+\begin{chaptergoalbox}
+Okuyucu ters dinamik ileri beslemesiyle geri besleme doğrusallaştırmasını ayıracak; hesaplanmış tork kontrolünün ideal hata dinamiğini türetecek; model belirsizliği, yük ve doygunluk altında iptal hatalarını inceleyecek; operasyonel uzay ataletini ve dinamik olarak tutarlı null uzay torkunu kuracak; robot dinamiğinin parametrelerde doğrusal yapısından adaptif kontrolün enerji ispatına ulaşacak; ortak 2R modeli üzerinde nominal ve olumsuz senaryoları karşılaştıracaktır.
+\end{chaptergoalbox}
+
+\section{Modeli neden kontrol çevrimine alıyoruz?}
+Bölüm 19'un eklem ve görev uzayı PD kontrolörleri, hataya göre düzeltme üretir. Yerçekimi dengelemesi eklenmiş olsa bile hareketli referansın ivmesini ve eklem bağlaşımını tam olarak öngörmez. Bölüm 14'ün ters dinamik algoritması ise istenen hareket için gereken ideal torku hesaplayabilir. Bu iki araç birleştirildiğinde kontrol eyleminin önemli bir kısmı hata oluşmadan önce üretilebilir. Ancak model tabanlı kontrol, yanlış modelin her zaman düzeltilmesini garanti etmez: model iptal hatası, doygunluk, gecikme ve esneklik kapalı çevrim davranışını değiştirebilir \cite{lynch2017,siciliano2009,spong2006,featherstone2008}.
+
+\begin{assumptionbox}
+İdeal türetimler sabit tabanlı, bağımsız koordinatlı, tam aktüasyonlu rijit robot ve pozitif tanımlı kütle matrisi içindir. Hareketli referans en az iki kez türevlenebilir. Nominal ispatta model tam, tork sınırsız, ölçüm kusursuz ve zaman süreklidir. Sayısal deneyler 5 ms ZOH, 1 ms fizik adımı, tork kırpması ve ortak 2R modelini kullanır. Yük değişimi noktasal TCP kütlesidir; deney başında mevcuttur, hareket sırasında fiziksel yük alma darbesi modellenmez. Hız ve konum güvenlik sınırları zorlanmaz; negatif kontroller fiziksel donanım komutu değildir.
+\end{assumptionbox}
+
+\section{İleri besleme ile geri beslemenin ayrılması}
+İdeal hareket denklemi ve takip hatası önceki bölümle tutarlıdır:
+\[
+M(q)\ddot q+C(q,\dot q)\dot q+G(q)=\tau+d,\qquad e=q_d-q.
+\]
+\(d\) bilinen veya bilinmeyen dış genelleştirilmiş kuvveti temsil eder; sürtünme ve diğer modellenmemiş katkılar gerektiğinde bu terimde toplanabilir. Kontrol modelinin tahminleri şapka ile gösterilir.
+
+Salt referans ters dinamiği
+\[
+\tau_{\rm ff}=\widehat M(q_d)\ddot q_d+
+\widehat C(q_d,\dot q_d)\dot q_d+\widehat G(q_d).
+\]
+Tam model ve tam başlangıç koşullarında, \(d=0\) ve doygunluk yoksa \(q=q_d\) bir çözümdür. Ancak açık çevrim ters dinamik hatayı azaltan bir mekanizma içermez. Başlangıç hatası veya dış yük nedeniyle sapmış robot için aynı tork yeterli olmayabilir.
+
+Referans ileri beslemeli PD:
+\[
+\tau=\tau_{\rm ff}+K_p^\tau e+K_d^\tau\dot e.
+\]
+Buradaki kazançlar doğrudan genelleştirilmiş tork birimindedir. İleri besleme istenen yörüngede hesaplandığı için gerçekte bulunulan pozun \(M,C,G\) değerleriyle farklar kalır. Buna karşılık durum tabanlı hesaplanmış tork kontrolü bu terimleri ölçülen durumda değerlendirir. İki yöntem literatürde bazen aynı genel model tabanlı kontrol ailesinde anlatılır; bu bölümde isimler hesaplama noktasına göre açıkça ayrılmıştır.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch20-architectures}
+\caption{Referans ters dinamiği artı tork PD ve ölçülen durumdaki hesaplanmış tork arasındaki fark.}
+\end{figure}
+
+\section{Geri besleme doğrusallaştırması ve hesaplanmış tork}
+Sanal ivme girişi
+\[
+\nu=\ddot q_d+K_p^a e+K_d^a\dot e
+\]
+tanımlansın. Hesaplanmış tork (computed torque) yasası:
+\[
+\boxed{\tau_{\rm raw}=\widehat M(q)\nu+
+\widehat C(q,\dot q)\dot q+\widehat G(q).}
+\]
+Tam model, \(d=0\), \(\tau=\tau_{\rm raw}\) halinde iki denklem birbirinden çıkarılır:
+\[
+M(q)(\ddot q-\nu)=0.
+\]
+\(M(q)\succ0\) olduğundan \(\ddot q=\nu\). Dolayısıyla
+\[
+\ddot e+K_d^a\dot e+K_p^a e=0.
+\]
+Doğrusal olmayan robot dinamiği, ideal koşullarda sanal ivme girişinden eklem ivmesine birim dönüşüme indirgenmiştir. Bu giriş-çıkış geri besleme doğrusallaştırmasıdır. \(K_p^a\) s$^{-2}$, \(K_d^a\) s$^{-1}$ (aynı tür koordinatların diyagonal kazançları için); Bölüm 19'un Nm/rad ve Nm s/rad cinsinden tork kazançları değildir. Karma koordinatların çapraz kazançlarında birim dönüşümleri ayrıca gerekir.
+
+Diyagonal \(K_p^a=\operatorname{diag}(\omega_i^2)\), \(K_d^a=\operatorname{diag}(2\zeta_i\omega_i)\) seçilirse ideal hata kanalları ayrışır. Örnek \(K_p^a=64I\), \(K_d^a=16I\) için her kanal \((s+8)^2\) kutuplarına sahiptir. Bu sürekli, doygunluksuz, tam model sonucu örneklemeli kontrolün gerçek kutupları değildir.
+
+\begin{derivationbox}{Hata enerjisi}
+\(K_p^a,K_d^a\) simetrik pozitif tanımlı ise \(V_e=\frac12\dot e^\trans\dot e+\frac12e^\trans K_p^ae\). Türev \(\dot V_e=-\dot e^\trans K_d^a\dot e\). LaSalle ile \(\dot e=0\) değişmez kümesinin tek elemanı \(e=0\)'dır. Bu fonksiyon normalize hata dinamiğinin Lyapunov fonksiyonudur, robotun fiziksel toplam enerjisi değildir. Karışık koordinatlarda ortak norm ve kazanç ölçeklendirmesi yapılmalıdır.
+\end{derivationbox}
+
+\section{Model belirsizliğinde gerçek hata dinamiği}
+Gerçek \(h=C\dot q+G\), model \(\hat h=\widehat C\dot q+\widehat G\). Tork kırpması veya gerçek sürücü hatası \(\Delta\tau=\tau-\tau_{\rm raw}\) ile
+\[
+\ddot q=\nu+w,\quad
+w=M^{-1}\big[(\widehat M-M)\nu+\hat h-h+d+\Delta\tau\big].
+\]
+\[
+\ddot e+K_d^a\dot e+K_p^ae=-w.
+\]
+Bu ifade model hatasının yalnız toplamsal sabit tork olmadığını gösterir. Atalet hatası sanal ivme \(\nu\) ile çarpılır; kazançlar büyüdükçe kontrol eylemi ve model hatasının etkisi de değişebilir. Eğer \(\lambda_{\min}(M)\ge m_0>0\) olan uygun bölgede \(\|\widehat M-M\|\le\epsilon_M,\ \|\hat h-h\|\le\epsilon_h\) ise
+\[
+\|w\|\le m_0^{-1}
+(\epsilon_M\|\nu\|+\epsilon_h+\|d\|+\|\Delta\tau\|).
+\]
+Bu yalnız bölgesel bir üst sınırdır; \(\nu\) hataya bağlı olduğu için \(w\)'nin bağımsız ve sınırlı giriş sayılması ek varsayımlar gerektirir. Küçük kazanç yaklaşımı, sağlam Lyapunov eşitsizlikleri veya kapalı çevrim belirsizlik analiziyle bu bağımlılık ele alınmalıdır.
+
+\subsection{Sabit bozucu ve kararlı doğrusal hata modeli}
+Eğer \(w=w_0\) gerçekten sabitse ve ideal doğrusal hata dinamiği geçerliyse \(e_\infty=-(K_p^a)^{-1}w_0\). Genelde yükün etkisi \(q\)'ya, hızlara ve komuta bağlıdır; bu formül gerçek model hatasına doğrudan sabit bir sayı atamaz. Hurwitz hata matrisi
+\[
+A_e=\begin{bmatrix}0&I\\-K_p^a&-K_d^a\end{bmatrix},\quad
+B_e=\begin{bmatrix}0\\-I\end{bmatrix}
+\]
+için \(A_e^\trans P+PA_e=-Q\) seçilebilir. \(Q\succ0\) ile \(P\succ0\) çözümü vardır. \(z=(e,\dot e)\) ve \(V=z^\trans Pz\):
+\[
+\dot V\le-\lambda_{\min}(Q)\|z\|^2+
+2\|PB_e\|\|z\|\|w\|.
+\]
+Gerçekten sınırlı \(w\) halinde yeterli büyük hata normunda türev negatiftir. Bu nihai sınırlılık analizinin temelidir; kesin bir fiziksel izleme toleransı için model bölgesi, norm ölçekleri, giriş sınırı ve değişmezlik ayrıca doğrulanır.
+
+\section{Doygunluk, referans fizibilitesi ve kontrol yetkisi}
+Sürücünün uygulayabileceği tork \(\tau_{\min}\le\tau\le\tau_{\max}\) aralığındadır. Hesaplanmış torkun bağımsız bileşen kırpması model iptalini bozar. Özellikle atalet matrisi çapraz elemanlıysa tek eksenin tork kırpması birden çok eklemin ivmesini etkileyebilir. İstenen tork vektörünün uygulanabilir olup olmadığı planlayıcı tarafından nominal yörüngede sınanabilir (Bölüm 17--18), fakat başlangıç hatasını düzeltmek veya bozucuyu karşılamak için ek tork rezervi gerekir.
+
+\begin{workedexamplebox}{Durgun hedefte tork sınırı}
+Ortak yüksüz 2R hedefi \(q_d=(-.2,1)\) rad. \(\dot q=\ddot q=0\) için \(G(q_d)=(5.4936\cos(-.2)+1.1772\cos(.8),1.1772\cos(.8))\) Nm. Yaklaşık \((6.204,0.820)\) Nm gereklidir. Eğer J1 sınırı 4 Nm ise bu hedef dış destek veya karşı dengeleme olmadan durgun halde tutulamaz. Daha yüksek geri besleme kazancı fiziksel tork yetkisini artırmaz.
+\end{workedexamplebox}
+
+Bileşen kırpması yerine model tabanlı ivme projeksiyonu düşünülebilir:
+\[
+\min_a \tfrac12(a-\nu)^\trans W_a(a-\nu),\qquad
+\tau_{\min}\le\widehat M a+\hat h\le\tau_{\max}.
+\]
+\(W_a\succ0\) ile bu konveks QP, mevcut modelde uygulanabilir ivme seçer. Eklem hız/konum kısıtları, temas ve görev öncelikleri eklenebilir. Bu bölümde QP uygulanmamış, basit tork kırpmasıyla olumsuz durumların etkisi gösterilmiştir. Optimizasyon Bölüm 22'ye bırakılmıştır. Model hatalıysa QP fizibilitesi gerçek sistem güvenliği garantisi değildir.
+
+\section{Noktasal TCP yükünün modele eklenmesi}
+TCP'de \(m_p\) noktasal kütle, robotla rijit taşınıyor ve ayrı dönme ataleti ihmal ediliyor olsun. \(p=f(q)\), \(J=J_p(q)\). Ek kinetik ve potansiyel enerji
+\[
+K_p=\tfrac12m_p\dot q^\trans J^\trans J\dot q,\quad
+U_p=-m_pg_W^\trans p.
+\]
+Dolayısıyla \(\Delta M=m_pJ^\trans J\), \(\Delta G=-m_pJ^\trans g_W\). Hız bağlaşımı da yeni kütle matrisinin türevlerine göre değişir; yalnız yerçekimi yükünü güncellemek genel olarak yeterli değildir.
+
+Ortak 2R parametreleri
+\[
+\theta=(A,B,D,E,F)^\trans=(.216,.048,.024,5.4936,1.1772)^\trans
+\]
+ile
+\[
+M=\begin{bmatrix}A+2B\cos q_2&D+B\cos q_2\\D+B\cos q_2&D\end{bmatrix},\quad
+G=(E\cos q_1+F\cos(q_1+q_2),F\cos(q_1+q_2))^\trans.
+\]
+İlk üç parametre kg m$^2$, son ikisi Nm ölçeğindedir. TCP yükünün parametre artışı
+\[
+\Delta\theta=m_p(L_1^2+L_2^2,L_1L_2,L_2^2,gL_1,gL_2)^\trans.
+\]
+\(m_p=.25\) kg için \((.0625,.03,.0225,.981,.73575)\). Bu artış ortak referans geometrisine özeldir; kütle merkezi ofsetli ve sonlu dönme ataletli yük için Bölüm 12'nin uzaysal atalet taşıması kullanılmalıdır. Deneyde bitiş pozunun, yük dahil yerçekimi torku yaklaşık \(7.678\) ve \(1.333\) Nm'dir. Nominal 8 ve 2 Nm sınırlarıyla teorik durgun denge mümkündür, ancak dinamik düzeltme rezervi azalmıştır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch20-payload}
+\caption{TCP noktasal yükünün eklem ataletine ve yerçekimi torkuna etkisi.}
+\end{figure}
+
+\section{Operasyonel uzay dinamiği}
+Seçili Öklid görev koordinatında \(x=f(q)\), \(\dot x=J\dot q\), \(\ddot x=J\ddot q+\dot J\dot q\). Robotun ideal dinamiği
+\[
+\ddot x=JM^{-1}\tau-JM^{-1}h+\dot J\dot q.
+\]
+Tam satır ranklı \(J\) ve \(M\succ0\) için
+\[
+W=JM^{-1}J^\trans,\quad \Lambda=W^{-1}.
+\]
+\(W\) Bölüm 16'nın etkin ters atalet operatörüyle aynıdır. Görev kuvveti \(\tau=J^\trans F\) uygulanıyorsa
+\[
+\Lambda\ddot x+\mu+p=F,
+\]
+\[
+\mu=\Lambda(JM^{-1}C\dot q-\dot J\dot q),
+\qquad p=\Lambda JM^{-1}G.
+\]
+Burada \(p\) görev uzayındaki yerçekimi bias vektörüdür; konum simgesiyle karıştırılmamalıdır. \(\Lambda\) doğrusal Kartezyen görevde kg biriminde, karma konum-yönelim görevinde bloklar farklı boyutlardadır. Çözümde açık matris tersi yerine doğrusal sistem kullanılabilir. Bu model sabit taban, tam satır rankı ve seçilen görev koordinatlarının geçerliliği altında çalışır. SO(3)/SE(3) twist ve log hata temsili kullanıldığında hız/ivme çerçeve terimleri yeniden doğru kurulmalıdır; Öklid formülünü doğrudan altı boyutlu poz logaritmasına yapıştırmak yeterli değildir.
+
+Görev uzayı sanal ivmesi \(\nu_x=\ddot x_d+K_{px}(x_d-x)+K_{dx}(\dot x_d-\dot x)\) için
+\[
+F_c=\Lambda\nu_x+\mu+p,\qquad \tau=J^\trans F_c.
+\]
+Tam modelde \(\ddot x=\nu_x\); burada yalnız görev ivmesi doğrusallaştırılır. Artık serbestlikte robotun tüm eklem hareketi görev komutundan belirlenmez. Doygunluk ve rank kaybı halinde bu iptal bozulur. Tekilliğe yaklaşırken \(\Lambda\) büyüyebilir; sıradan DLS ile düzenlileştirme kuvvet/ivme ilişkisinin tam tersini vermez.
+
+\section{Dinamik olarak tutarlı ters ve null uzay torku}
+Kinematik Moore--Penrose tersi Öklid eklem normunu minimize eder. Dinamik olarak tutarlı ters
+\[
+\bar J=M^{-1}J^\trans\Lambda,\qquad J\bar J=I.
+\]
+Bu, \(Jv=y\) şartıyla \(\frac12v^\trans Mv\)'yi minimize eden hız çözümüdür. \(N=I-\bar JJ\), \(JN=0\). Eklem torkunda doğru dual projeksiyon
+\[
+\tau=J^\trans F+N^\trans\tau_0 .
+\]
+Çünkü
+\[
+JM^{-1}N^\trans=JM^{-1}-JM^{-1}J^\trans\Lambda JM^{-1}=0.
+\]
+Bu nedenle ideal sabit durumdaki anlık görev ivmesine null tork doğrudan katkı yapmaz. Null hareketler konfigürasyonu, Jacobianı ve sonraki bias terimlerini değiştirir; uzun süreli mutlak görev bağımsızlığı iddia edilmez. \(N\tau_0\) ile \(N^\trans\tau_0\) genel olarak aynı değildir. Eklem torku kırpılırsa projeksiyon özdeşliği korunmayabilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch20-null}
+\caption{Birincil görev kuvveti ve dinamik olarak tutarlı ikincil torkun birleşimi.}
+\end{figure}
+
+\section{Robot dinamiğinin parametrelerde doğrusal yapısı}
+Rijit cisim dinamiği, uygun atalet parametrelerinde doğrusaldır. Geometrik koordinatlarda doğrusal olması gerekmez. Sabit bilinmeyen parametre vektörü \(\theta\) için
+\[
+M(q)a+C(q,v)r+G(q)=Y(q,v,r,a)\theta .
+\]
+\(r\) referans hız, \(a\) referans ivme, \(v=\dot q\) gerçek hız. \(C\) Bölüm 13'teki Christoffel temsiliyle uyumludur. Sadece \(C(q,v)v\)'nin doğrulanması, çapraz \(C(q,v)r\) çarpımının doğru olduğunu garanti etmez. Adaptif kontrol için bu çapraz terim önemlidir.
+
+Ortak 2R'de \(c=\cos q_2,s=\sin q_2,c_1=\cos q_1,c_{12}=\cos(q_1+q_2)\). İki satırlı regresör:
+\[
+Y=\begin{bmatrix}
+a_1&y_{12}&a_2&c_1&c_{12}\\
+0&y_{22}&a_1+a_2&0&c_{12}
+\end{bmatrix},
+\]
+\[
+y_{12}=2ca_1+ca_2-s[v_2r_1+(v_1+v_2)r_2],
+\quad y_{22}=ca_1+sv_1r_1 .
+\]
+Bu form, Bölüm 13'ün kütle matrisi ve \(C\) matrisindeki \(\theta\) katsayılarını toplayarak elde edilir. \(r=v,a=\ddot q\) konursa standart ters dinamik regresörü elde edilir. Farklı kütle/atalet dağılımları aynı temel parametreleri oluşturabilir; bütün fiziksel parametreler tek bir yörüngeden ayrı ayrı tanılanamayabilir. Bölüm 28 bu tanılanabilirlik konusuna geri dönecektir.
+
+\section{Adaptif kontrolün enerji temeli}
+Takip hatası işaretimiz \(e=q_d-q\). Pozitif diyagonal \(\Lambda_e\) ile filtrelenmiş referans hız
+\[
+v_r=\dot q_d+\Lambda_e e,\quad
+a_r=\ddot q_d+\Lambda_e\dot e,\quad s=\dot q-v_r .
+\]
+Bu kısımda \(s\) filtrelenmiş hız hatasıdır, Bölüm 17'nin yol parametresi değildir. \(s=-\dot e-\Lambda_e e\). Sabit gerçek \(\theta\) için Slotine--Li türü ideal kontrol:
+\[
+\tau=Y(q,\dot q,v_r,a_r)\hat\theta-K_s s,\quad
+\dot{\hat\theta}=-\Gamma Y^\trans s
+\]
+\(K_s,\Gamma\succ0\), \(\tilde\theta=\hat\theta-\theta\).
+\[
+M\dot s+Cs=Y\tilde\theta-K_s s.
+\]
+Bu ifade gerçek dinamikten \(M a_r+C v_r+G=Y\theta\) çıkarılarak bulunur. Lyapunov fonksiyonu
+\[
+V=\tfrac12s^\trans Ms+\tfrac12\tilde\theta^\trans\Gamma^{-1}\tilde\theta .
+\]
+\[
+\dot V=s^\trans(M\dot s+Cs)+
+\tilde\theta^\trans\Gamma^{-1}\dot{\hat\theta}
+=-s^\trans K_s s.
+\]
+Çapraz \(s^\trans Y\tilde\theta\) terimi adaptasyon yasasıyla iptal olur; antisimetri özdeşliği kütle matrisi türevinin etkisini kaldırır. Sabit parametreler, sınırlı referans türevleri, tam aktüasyon, doygunluksuz tork, uygun düzgünlük ve sınırlılık koşulları altında \(s\)'nin sıfıra yakınsaması (örneğin Barbalat ile) ve kararlı \(\dot e+\Lambda_e e=-s\) filtresi üzerinden takip yakınsaması gösterilebilir. Parametre tahminlerinin gerçek değerlere yakınsaması takip hatasının yakınsamasından ayrı bir iddiadır. Kalıcı uyarım veya yeterli tanılanabilir veri gerektirir.
+
+\begin{warningbox}{Adaptasyon fiziksel parametre garantisi değildir}
+Doğrudan güncellenen \(\hat\theta\) fiziksel olarak tutarsız atalet değerleri üretebilir. Örneğin tahmini kütle matrisi pozitif tanımlılığını kaybedebilir. Bu kontrol yasası doğrudan tahmini matris tersine ihtiyaç duymasa da güvenilir model kullanımı için fiziksel parametre projeksiyonu ve sınırlar gerekebilir. Gürültü, sürtünme ve doygunluk altında parametre sürüklenmesi oluşabilir; sızıntı, ölü bölge ve projeksiyon seçenekleri yeni ispat koşulları getirir. Bu bölümde adaptif yasa ve enerji özdeşliği doğrulanır, çevrimiçi adaptif kapalı çevrim yörünge başarısı sınanmış değildir.
+\end{warningbox}
+
+\section{Sağlam kontrol ve bozucu gözlemcisine giriş}
+Model belirsizliğinde filtrelenmiş hata \(s\) üzerinden ek sönüm veya sınırlı sağlam terim düşünülebilir. Örneğin bilinmeyen toplamsal kuvvetin normu bilinen \(\bar d\) ile sınırlıysa, ideal kayma terimi \(-k\,s/\|s\|\) (\(s\ne0\)) hata enerjisine \(-k\|s\|\) ekler. \(k>\bar d\) bir güç eşitsizliği sağlayabilir. Ancak bu süreksiz terim pratikte chattering, esnek mod uyarımı ve tork sınırı sorunları yaratabilir. Sınır tabakası \(-k\,s/\max(\epsilon,\|s\|)\) süreklidir; sıfır hata yerine nihai sınırlılık söz konusu olabilir. Tüm parametre hatalarını sabit bozucu üst sınırıyla kapatmak her robotta geçerli değildir.
+
+Bozucu gözlemcisi için ideal tork dengesi \(\hat d=\widehat M\hat{\ddot q}+\hat h-\tau_{\rm applied}\). İvme kestirimi gürültülü, tork ölçümü sınırlı ve model yanlışsa bu artık gerçek dış kuvvetten farklıdır. Filtrelenmiş momentum gözlemcileri ivme türevine doğrudan ihtiyaç duymayabilir; model, filtre ve gecikme tasarımı yine gerekir. Temas kuvveti kestirimi ile genel model hatasının ayrılması, ayrı sensör veya ek bilgi olmadan mümkün olmayabilir. Bu bölüm bir sağlam kontrol veya gözlemci üretim kabulü değildir.
+
+\section{Örneklemeli uygulama ve RNEA entegrasyonu}
+Bölüm 14'ün RNEA fonksiyonu ölçülen \(q,\dot q\) ve sanal ivme \(\nu\) ile çağrıldığında hesaplanmış torku doğrudan üretir. Açık \(M\) ve \(C\) oluşturmak gerekmez. Referans ileri beslemesi için aynı fonksiyon \(q_d,\dot q_d,\ddot q_d\) üzerinde çalışır. CRBA ve çözüm, operasyonel uzay için \(M^{-1}J^\trans\) sütunları gerektiğinde kullanılabilir. ABA fizik motorunun ileri dinamik tarafında kullanılabilir. Böylece dinamik modelin ortak parametre sözleşmesi hem kontrol hem simülasyon için korunur.
+
+Gerçek zaman çevriminde referans ve ölçüm zamanları eşleştirilir, sanal ivme hesaplanır, ters dinamik çağrılır, tork/akım/gerilim sınırları değerlendirilir, aktüatör komutu uygulanır ve telemetri kaydedilir. Model yük kimliği ve sürüm değişimleri atomik olmalıdır. Tork kaynağına doğrudan sanal ivme gönderilmez; birimler ve sürücü komut modu kontrol edilir. Kontrol periyodu değişken, gecikmeli veya ölçüm kayıp ise ideal hata denklemi geçerli değildir. Donanım güvenliği kontrolörün model iptalinden bağımsız olmalıdır.
+
+\section{Ortak 2R karşılaştırma deneyinin tasarımı}
+Bölüm 19 ile aynı 2.39 s eğrisel referans, başlangıç \(q=(-1.24,.47)\), hızlar sıfır ve 5 s toplam süre. İlk kontrolör Bölüm 19'un eklem PD'si \(K_p^\tau=\operatorname{diag}(14,7)\), \(K_d^\tau=\operatorname{diag}(3,1.2)\), ölçülen pozda yerçekimi dengelemesi. İkinci aynı tork PD kazançları ve referans ters dinamik ileri beslemesi. Üçüncü hesaplanmış tork, \(K_p^a=64I\), \(K_d^a=16I\). Model her kontrolörde yüksüz ortak JSON'dur; simüle edilen gerçek model senaryoya göre değişir. Kazançlar eşit bant genişliği veya maliyet için optimize edilmemiştir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule Senaryo & Gerçek robot & Tork sınırı (Nm)\\\midrule
+Nominal & Yüksüz; dış bozucu yok & $(8,2)$\\
+Yük ve bozucu & TCP'de .25 kg; 1.2--2.2 s arası $(.25,-.12)$ Nm dış tork & $(8,2)$\\
+Düşük limit & Yüksüz; dış bozucu yok & $(4,1)$\\\bottomrule
+\end{tabularx}
+\end{center}
+Kontrol 5 ms ZOH, fizik RK4 1 ms; bozucu geçişleri fizik adımıyla hizalı. Model hatası senaryosunda yük ve bozucu aynı anda değiştirildiği için etkileri ayrı ayrı tanılanmaz. Düşük limit senaryosu özellikle fizibil olmayan hedefin güvenli olmayan performansını göstermek için seçilmiştir. Robotun gerçek hız/konum koruma sınırları kapalıdır; bu komutlar fiziksel sistemde uygulanmamalıdır.
+
+\section{Deney sonuçları: nominal başarı ve olumsuz sonuçlar}
+Bölüm 19'un vektör normu RMS tanımı korunur. Her senaryoda 1000 kontrol güncellemesi ve 5000 fizik adımı, 501 kayıt örneği. TCP RMS sonuçları:
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule Senaryo (mm)&PD&İleri beslemeli PD&Hesaplanmış tork\\\midrule
+Nominal&9.132&1.719&1.544\\
+Yük ve bozucu&85.390&87.211&132.695\\
+Düşük limit&522.753&526.195&513.864\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch20-nominal}
+\caption{Nominal deneyde TCP hata normları; model tabanlı ileri beslemenin etkisi.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch20-mismatch}
+\caption{Tanıtılmamış yük ve dış bozucu altında TCP hataları; ideal iptal üstünlüğü korunmamıştır.}
+\end{figure}
+Nominal hesaplanmış tork, TCP RMS bakımından PD'den yaklaşık yüzde 83.1 düşük hata üretir. Ancak yük ve bozucu senaryosunda aynı kazançlar ve yanlış modelle PD'den daha kötü sonuç vermiştir. Eklem RMS'leri nominal \((.01671,.01046,.01425)\) rad, yük/bozucu \((.13286,.14140,.56960)\) rad. Nominal durumda ileri beslemeli PD eklem hatasında hesaplanmış torktan daha iyidir; görev metriği seçimi önemlidir.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule Yük ve bozucu &PD&İleri beslemeli PD&Hesaplanmış tork\\\midrule
+Doygun güncelleme&46&41&399\\
+Tepe hız (rad/s)&.875&.794&3.101\\
+Bitiş TCP hatası (mm)&91.558&99.861&131.686\\\bottomrule
+\end{tabular}
+\end{center}
+Doygun güncelleme, iki ham torktan herhangi birinin sınırı aştığı kontrol örneği sayısıdır; sürekli doygunluk süresinin tam ölçüsü değildir. Hesaplanmış torkta örneklenen tepe hız 1 rad/s eğitim sınırını aşmıştır. Düşük limit senaryosunda sırasıyla 901, 905 ve 908 doygun güncelleme, tepe hızlar 3.065, 2.800 ve 3.684 rad/s olmuştur. Tork kırpması korunmuş, hız güvenliği korunmamıştır. Düşük tork sınırında küçükçe daha düşük RMS görmek kontrolörün kabul edildiğini göstermez; hedefin kendisi tutulabilir değildir.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch20-saturation}
+\caption{Düşük tork sınırı negatif kontrolünde J1 torku ve uygulanan sınırlar.}
+\end{figure}
+
+\section{Yapısal deneyler ve doğrulama sonuçları}
+Sabit deney tohumu 6020'dir. 1500 rastgele poz, hız, ivme ve parametre örneğinde tam model geri besleme doğrusallaştırması, regresör, noktasal yükün atalet ve yerçekimi etkisi, operasyonel uzay ivmesi, dinamik null tork ve adaptif enerji özdeşliği sınanmıştır. Operasyonel iki boyutlu görev testi için \(|\sin q_2|>.15\) koşulu ile 1343 örnek değerlendirilmiştir. Skaler y görevi null torku için ters etkin atalet \(10^{-4}\) üzerinde olmalıdır. Bunlar rankı korumak için seçilen eğitim eşikleridir, genel tekillik ölçütü değildir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Maksimum sayısal artık\\\midrule
+Tam model ivme eşdeğerliği (rad/s$^2$)&$4.372\times10^{-14}$\\
+Regresör tork farkı (Nm)&$1.777\times10^{-15}$\\
+Noktasal yük kütle matrisi (kg m$^2$)&$9.715\times10^{-17}$\\
+Yük yerçekimi torku (Nm)&$1.791\times10^{-15}$\\
+Operasyonel görev ivmesi (m/s$^2$)&$1.027\times10^{-13}$\\
+Null tork görev ivmesi (m/s$^2$)&$1.066\times10^{-14}$\\
+Adaptif enerji türevi özdeşliği (sayısal)&$8.882\times10^{-15}$\\\bottomrule
+\end{tabularx}
+\end{center}
+Yedi metrik \(10^{-8}\) sayısal toleransından geçmiştir. Adaptif parametreler farklı fiziksel birimlere sahip olduğundan kullanılan birim sayısal adaptasyon matrisi yalnız cebirsel özdeşlik testidir; fiziksel kazanç tasarımı değildir. Yük ve bozucu senaryosundaki hesaplanmış tork için fizik adımı .5 ms'ye indirilmiş, aynı kontrol periyodunda 5 s son durum karma norm farkı \(8.208\times10^{-13}\) olmuştur. Bu yalnız son durum karşılaştırmasıdır; bütün zaman aralığının hata sertifikası değildir. Üç senaryoya ait toplam 1503 CSV zaman satırı saklanmıştır.
+
+\section{Mühendislik kabulü: daha iyi nominal hata yetmez}
+Model tabanlı kontrol kabulünde en az dört sonuç ayrı raporlanmalıdır: nominal takip, parametre belirsizliği, fiziksel eylem yetkisi ve sayısal/gerçek zaman güvenilirliği. Yük tahmin hatası, sürtünme, ölçüm ve gecikme taraması tek faktörlü ve birleşik senaryolarla yapılmalıdır. Doygunluk sayısı, hız ihlali ve sonlu olmayan durumlar başarısızlık ölçütleridir; yalnız RMS üzerinden başarı seçilmez. Bu bölümün yapısal testleri geçmiştir, ancak yük/bozucu ve düşük limit kontrol sonuçları fiziksel kabul değildir. Gerçek yükün modele eklenmesi, güvenli yeniden planlama ve kazanç tasarımı ayrıca sınanmalıdır. PDF derlemesi, Node.js dosya kabuğu, çevrimiçi adaptasyon, genel operasyonel uzay takip simülasyonu ve bağımsız donanım kabulü doğrulanmamıştır.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Referans ters dinamik ve hesaplanmış tork kontrolünü ölçüm noktasına göre karşılaştırın. Tam modelde hata dinamiğini türetin.
+\item Tork kırpmasının sanal ivmeye etkisini kütle matrisinin çapraz elemanlarıyla gösterin.
+\item Ortak 2R son hedefinin yüksüz ve .25 kg yüklü statik torkunu hesaplayın. Düzeltme rezervini karşılaştırın.
+\item Noktasal yükün kütle matrisi ve yerçekimi etkisini doğrudan TCP enerjisinden türetin.
+\item Operasyonel uzay ataletinin neden pozitif tanımlı olduğunu tam satır ranklı görev için ispatlayın.
+\item Dinamik olarak tutarlı null tork ile kinematik null hız arasındaki dual farkı bir 2R skaler görevde hesaplayın.
+\item Beş parametreli 2R regresörünü çıkarın; $r=\dot q$ ve $r\ne\dot q$ durumlarını ayrı sınayın.
+\item Adaptif kontrol Lyapunov türevinde parametre hatası teriminin nasıl iptal olduğunu gösterin. Doygunluk eklendiğinde kalan terimi bulun.
+\item Yük ve dış bozucuyu ayrı ayrı değiştirerek deneyin faktörlerini ayrıştırın. Aynı bant genişliğinde kazanç ayarına yönelik deney planı hazırlayın.
+\item Düşük limitli negatif kontrolde hedefi tutulabilir bölgeye yeniden planlayın; hız ve tork sınırlarını birlikte sınayın.
+\item RNEA tabanlı bir kontrol çevrimi için zaman damgası, model sürümü, ham/uygulanmış tork ve güvenlik durumunu içeren veri sözleşmesi hazırlayın.
+\end{enumerate}
+\chapterbibliography
