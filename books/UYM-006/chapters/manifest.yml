@@ -52,7 +52,7 @@ chapters:
   - number: 13
     title: "Lagrange Yöntemi ile Robot Dinamiği"
     part: 3
-    status: planned
+    status: draft
   - number: 14
     title: "Newton–Euler ve Özyinelemeli Dinamik Algoritmalar"
     part: 3
