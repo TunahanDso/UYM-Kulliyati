@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.6cm,xlabel={Zaman [s]},ylabel={Mutlak tork / kapasite},ymin=0,ymax=1.1,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick] table[x=t,y expr=abs(\thisrow{tau1})/8,col sep=comma]{simulations/data/ch30_cycle.csv};
+\addplot[UYMGreen,thick] table[x=t,y expr=abs(\thisrow{tau2})/2,col sep=comma]{simulations/data/ch30_cycle.csv};
+\addplot[UYMRed,dashed,domain=0:7]{1};
+\addplot[UYMAmber,dashed,domain=0:7]{.8};
+\legend{Omuz,Dirsek,Kapasite,Rezerv hedefi}
+\end{axis}
+\end{tikzpicture}
