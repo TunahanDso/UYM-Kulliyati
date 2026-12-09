@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,scale=1.05]
+\draw[UYMBlue,thick,->] (0,-.4)--(0,4.5) node[above] {$n$};
+\draw[UYMAmber,thick,domain=0:720,samples=121,variable=\t] plot ({1.2*cos(\t)},{.005*\t+.35*sin(\t)});
+\draw[dashed] (0,0)--(1.2,0) node[midway,below] {$r$};
+\draw[UYMGreen,<->] (-1.65,0)--(-1.65,1.8) node[midway,left] {$2\pi h$};
+\fill (0,0) circle (.06) node[below left] {$q$};
+\node[right] at (1.4,3) {helis};
+\end{tikzpicture}
