@@ -94,11 +94,23 @@ async fn news_feed(app:&App,s:&Session)->Result<Vec<NewsItem>,String>{
         raw.extend_from_slice(&chunk);
     }
     let rows:Vec<NewsItem>=serde_json::from_slice(&raw).map_err(|_|"Bildirim biçimi geçersiz.")?;
-    if rows.len()>200||rows.iter().any(|n|n.event_key.is_empty()||n.event_key.len()>800||n.title.chars().count()>360||n.body.chars().count()>4000||!matches!(n.category.as_str(),"planning"|"writing"|"publication"|"application"|"announcement")||n.created_at.len()>64||n.book_id.as_ref().is_some_and(|b|!valid_book(b))){return Err("Bildirim içeriği geçersiz.".into())}
+    if rows.len()>200||rows.iter().any(|n|n.event_key.is_empty()||n.event_key.len()>800||n.title.chars().count()>360||n.body.chars().count()>4000||!matches!(n.category.as_str(),"planning"|"writing"|"publication"|"application"|"announcement")||n.created_at.len()>64||n.book_id.as_ref().is_some_and(|b|!valid_catalog_id(b))){return Err("Bildirim içeriği geçersiz.".into())}
     Ok(rows)
 }
+#[derive(Serialize,Deserialize)]
+struct PlannedBook {book_id:String,title:String,department:Option<String>,category:Option<String>}
+fn valid_catalog_id(id:&str)->bool{id.len()==7&&id.starts_with("UYM-")&&id[4..].bytes().all(|b|b.is_ascii_digit())&&id!="UYM-000"}
+async fn planned_books(app:&App,s:&Session)->Result<Vec<PlannedBook>,String>{
+ let mut response=send(app.http.get(format!("{AUTH}/rest/v1/scholar_planned_books?select=book_id,title,department,category&order=book_id&limit=999"))
+  .header("apikey",&app.key).bearer_auth(&s.access)).await?;
+ let mut raw=Vec::new();const LIMIT:usize=2_000_000;
+ while let Some(chunk)=response.chunk().await.map_err(|_|"Kitap planı okunamadı.")?{if chunk.len()>LIMIT.saturating_sub(raw.len()){return Err("Plan boyutu geçersiz.".into())}raw.extend_from_slice(&chunk);}
+ let rows:Vec<PlannedBook>=serde_json::from_slice(&raw).map_err(|_|"Plan biçimi geçersiz.")?;
+ if rows.len()>999||rows.iter().any(|b|!valid_catalog_id(&b.book_id)||b.title.trim().is_empty()||b.title.chars().count()>300||b.department.as_ref().is_some_and(|v|v.len()>64)||b.category.as_ref().is_some_and(|v|v.len()>64))||rows.windows(2).any(|w|w[0].book_id>=w[1].book_id){return Err("Plan içeriği geçersiz.".into())}
+ Ok(rows)
+}
 #[derive(Serialize)]
-struct Library { email: String, books: Vec<Book>, member: bool, profile: Option<Profile>, editorial:Vec<EditorialBook>, editorial_online:bool, news:Vec<NewsItem>, news_online:bool }
+struct Library { email: String, books: Vec<Book>, member: bool, profile: Option<Profile>, editorial:Vec<EditorialBook>, editorial_online:bool, news:Vec<NewsItem>, news_online:bool, planned:Vec<PlannedBook>, planned_online:bool }
 fn password_valid(p: &str) -> bool {
     p.chars().count() >= 12 && p.len() <= 128 && p.chars().any(|c| c.is_ascii_uppercase())
     && p.chars().any(|c| c.is_ascii_lowercase()) && p.chars().any(|c| c.is_ascii_digit())
@@ -137,12 +149,16 @@ async fn library(app: &App, s: &Session)->Result<Library,String>{
     let member:bool=body(send(app.http.post(format!("{AUTH}/rest/v1/rpc/scholar_has_library_access"))
         .header("apikey",&app.key).bearer_auth(&s.access).json(&json!({}))).await?).await?;
     let profile=profile(app,s).await?;
-    let (editorial_result,news_result)=tokio::join!(editorial_catalog(app,s),news_feed(app,s));
+    let editorial_result=editorial_catalog(app,s).await;
+    let news_result=news_feed(app,s).await;
+    let plan_result=planned_books(app,s).await;
+    let planned_online=plan_result.is_ok();
+    let planned=plan_result.unwrap_or_default();
     let news_online=news_result.is_ok();
     let news=news_result.unwrap_or_default();
     let editorial_online=editorial_result.is_ok();
     let editorial=editorial_result.unwrap_or_default();
-    Ok(Library {email:s.email.clone(),books:catalog.books,member,profile,editorial,editorial_online,news,news_online})
+    Ok(Library {email:s.email.clone(),books:catalog.books,member,profile,editorial,editorial_online,news,news_online,planned,planned_online})
 }
 #[tauri::command]
 async fn login(app:State<'_,App>, email:String, password:String)->Result<Library,String>{
