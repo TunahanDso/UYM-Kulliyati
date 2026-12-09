@@ -1,12 +1,12 @@
 # UYM-009 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.2.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve teknik derinlik sayfa hedefinden önceliklidir. UYM-003 kontrol, UYM-004 gömülü sistemler, UYM-008 otonomi ile çapraz bağlantı kurulur. Protokoller ürün özelinde değil, fiziksel ve matematiksel sözleşmeleri üzerinden karşılaştırılır.
+Geliştirme baskısı 0.3.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve teknik derinlik sayfa hedefinden önceliklidir. UYM-003 kontrol, UYM-004 gömülü sistemler, UYM-008 otonomi ile çapraz bağlantı kurulur. Protokoller ürün özelinde değil, fiziksel ve matematiksel sözleşmeleri üzerinden karşılaştırılır.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
 | I. Haberleşmenin fiziksel ve matematiksel temelleri | 1 | Ağlı kontrol problemini kurmak | İlk taslak |
 | I. Haberleşmenin fiziksel ve matematiksel temelleri | 2 | Bilgi, sinyal, kodlama ve kanal kapasitesi | İlk taslak |
-| I. Haberleşmenin fiziksel ve matematiksel temelleri | 3 | İletim hatları, empedans ve yansımalar | Planlandı |
+| I. Haberleşmenin fiziksel ve matematiksel temelleri | 3 | İletim hatları, empedans ve yansımalar | İlk taslak |
 | I. Haberleşmenin fiziksel ve matematiksel temelleri | 4 | Diferansiyel sinyaller, EMC ve topraklama | Planlandı |
 | I. Haberleşmenin fiziksel ve matematiksel temelleri | 5 | Çerçeveleme, hata tespiti ve CRC | Planlandı |
 | I. Haberleşmenin fiziksel ve matematiksel temelleri | 6 | Gecikme, jitter, kayıp ve veri tazeliği | Planlandı |
