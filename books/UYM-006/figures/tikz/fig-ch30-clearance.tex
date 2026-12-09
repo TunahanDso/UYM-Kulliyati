@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=5.3cm,xlabel={Zaman [s]},ylabel={Nominal açıklık [mm]},grid=major,legend pos=north east]
+\addplot[UYMBlue,thick] table[x=t,y=clearance_mm,col sep=comma]{simulations/data/ch30_cycle.csv};
+\addplot[UYMAmber,dashed,domain=0:7]{190.149774};
+\legend{Örnek açıklık,Sürekli alt sınır}
+\end{axis}
+\end{tikzpicture}
