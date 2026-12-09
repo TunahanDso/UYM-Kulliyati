@@ -1,0 +1,30 @@
+name: Scholar academic collections candidate
+on:
+  push:
+    branches: ['work/scholar-academic-collections']
+    paths: ['scholar/desktop/**','.github/workflows/scholar-academic-collections.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  taxonomy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: scholar/desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Validate academic taxonomy and collection filters
+        run: |
+          npx tsc src/academicTaxonomy.ts --target ES2022 --module commonjs --moduleResolution node --resolveJsonModule --esModuleInterop --skipLibCheck --outDir taxonomy-test
+          echo '{"type":"commonjs"}' > taxonomy-test/package.json
+          cp tests/academic-taxonomy.test.cjs taxonomy-test/
+          node taxonomy-test/academic-taxonomy.test.cjs
