@@ -20,7 +20,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 | 07 | Buck, boost ve buck-boost dönüştürücüler | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 08 | İzole DC-DC dönüştürücüler ve manyetik tasarım | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 09 | Doğrultucular, aktif PFC ve DC bara | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 10 | Tek ve üç fazlı eviriciler, PWM ve SVPWM | Planlandı |
+| 10 | Tek ve üç fazlı eviriciler, PWM ve SVPWM | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 11 | Dönüştürücü dinamiği, ortalama modeller ve denetim | Planlandı |
 
 ## III — Elektrik makineleri
