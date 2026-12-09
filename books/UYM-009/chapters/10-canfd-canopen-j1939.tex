@@ -1,0 +1,281 @@
+\chapter{CAN FD, CANopen ve J1939}
+\label{ch:uym009-can-profiles}
+\begin{chaptergoalbox}
+Okuyucu ISO CAN FD çerçeve ve çift hız mimarisini klasik CAN ile karşılaştırabilecek, DLC kodunu ve zaman bütçesini hesaplayabilecek, CANopen CC nesne sözlüğü ve süreç veri eşlemelerini tasarlayabilecek, NMT ile CiA 402 durum makinelerini ayırabilecek, J1939 kimliğini PGN ve kaynak/hedef alanlarına çözebilecek ve çok paketli aktarımın tazelik ile güvenlik etkilerini değerlendirebilecektir.
+\end{chaptergoalbox}
+
+\section{Bağlantı katmanı ile cihaz profili arasındaki fark}
+CAN FD, CAN bağlantı katmanının daha büyük veri alanı ve isteğe bağlı hızlı veri fazı sağlayan biçimidir. CANopen ve SAE J1939 ise cihazların aynı veri yolunda hangi mesajlarla ve hangi anlam sözleşmeleriyle haberleşeceğini düzenleyen üst katman aileleridir. Klasik CANopen CC ile CANopen FD (CiA 1301), klasik J1939-21 ile CAN FD tabanlı J1939-22 ayrı sözleşmelerdir. CAN FD donanımına geçmek tek başına eski üst protokolün daha uzun paketleri desteklemesini sağlamaz.
+
+Mekatronik bir sistemde bağlantı katmanı bir çerçeveyi doğru taşıyabilir fakat fiziksel birimi, işaretli sayı biçimini, sürücünün çalışma durumunu veya ölçümün yaşını bilmez. Bu anlamları üst protokol ve uygulama tanımlar. Örneğin 16 bitlik bir alanın 1000 değeri 1000 rpm, 1000 mrad/s veya bir hata kodu olabilir; veri sözleşmesi olmadan ayrım yapılamaz.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum width=4cm,minimum height=.8cm,align=center}]
+\node[b,fill=UYMLightBlue] (a) at (0,3.6) {CANopen CC / FD};
+\node[b,fill=UYMLightBlue] (b) at (5,3.6) {SAE J1939-21 / -22};
+\node[b] (c) at (0,1.9) {Klasik CAN};
+\node[b] (d) at (5,1.9) {ISO CAN FD};
+\node[b,minimum width=9cm] (e) at (2.5,.2) {Fiziksel katman ve transceiver};
+\draw[<->] (a)--(c);\draw[<->] (a)--(d);
+\draw[<->] (b)--(c);\draw[<->] (b)--(d);
+\draw[<->] (c)--(e);\draw[<->] (d)--(e);
+\end{tikzpicture}
+\caption{CAN ailesinde üst protokol ve bağlantı katmanı ayrımı. Çapraz oklar sürüme uygun ayrı protokol tanımları gerektirir.}
+\end{figure}
+
+\section{ISO CAN FD çerçevesi ve veri uzunluğu}
+CAN FD temel format 11 bit veya genişletilmiş format 29 bit kimlik taşıyabilir. FDF biti FD biçimini işaret eder; BRS (bit rate switch) veri fazında bit hızının değiştirilip değiştirilmeyeceğini, ESI (error state indicator) göndericinin hata durumunu bildirir. Klasik remote frame biçimi CAN FD'de yoktur. ISO FD ile eski non-ISO FD'nin CRC alanı farklıdır; ikisi aynı FD ağı üzerinde karıştırılmamalıdır \cite{cia_fd,cia_can_crc}.
+
+DLC dört bit olduğundan 16 farklı değer alabilir. Klasik CAN ile ortak 0--8 bayt değerlerine ek olarak FD biçimi aşağıdaki kodlamayı kullanır \cite{st_fdcan,infineon_fdcan}.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{c|rrrrrrrr}
+\toprule
+DLC & 0--8 & 9 & 10 & 11 & 12 & 13 & 14 & 15\\
+\midrule
+Bayt & 0--8 & 12 & 16 & 20 & 24 & 32 & 48 & 64\\
+\bottomrule
+\end{tabular}
+\caption{CAN FD DLC tablosu. 0--8 için birebir eşleme geçerlidir.}
+\end{table}
+Örneğin 13 baytlık uygulama kaydı fiziksel olarak 16 baytlık FD veri alanında taşınır. Kalan üç baytın değeri, gerçek uygulama uzunluğu ve doğrulama yöntemi açıkça tanımlanmalıdır. Alıcı tüm 16 baytı anlamlı veri saymamalıdır. Bellek artığı gönderilmemeli, padding belirlenmiş değerle doldurulmalıdır. DLC'nin 15 olması 15 bayt anlamına gelmez.
+
+\section{Çift bit hızı, yayılım ve TDC}
+Nominal fazda çoklu göndericiler arbitraj yapar; bu nedenle hat boyunca gidiş-dönüş gecikmesi önceki bölümdeki bit zamanlama hesabına dahildir. BRS etkinse arbitrajdan sonra veri fazı daha yüksek hızda ilerleyebilir. BRS bitinin örnekleme noktasında geçiş yapılır, CRC delimiter örnekleme noktasında nominal zamanlamaya dönülür. ACK ve EOF nominal fazdadır. Nominal hız $B_n$, veri hızı $B_d$ (bit/s) ve ilgili sürelerdeki bit sayıları $N_n,N_d$ ise ilk yaklaşım
+\[
+T_{\rm frame}\simeq N_n/B_n+N_d/B_d
+\]
+olur. Gerçek geçiş bitleri karma zamanlama içerir. BRS kullanılmıyorsa $B_d=B_n$ alınabilir.
+
+Veri fazında gönderici TXD üzerinden gönderdiği bitin RXD üzerinden geri görülmesini denetler. 5 Mbit/s veri hızı için bit süresi 200 ns'dir; 150 ns varsayımsal yerel transceiver çevrim gecikmesi bit süresinin yüzde 75'ini tüketir. Transmitter delay compensation (TDC), göndericinin veri fazındaki bit izleme örneklemesini yerel çevrim gecikmesine göre ayarlamasına yardım eder. TDC tüm alıcıların örnekleme noktasını değiştiren genel bir hat telafisi değildir ve fiziksel sinyal bütünlüğü sorunlarını çözmez. FD kontrolcüsü nominal ve veri zamanlama register'larını ayrı yönetebilir. Transceiver FD hızını desteklemeli, kablo topolojisi ve saat toleransı iki faz için doğrulanmalıdır.
+
+Klasik CAN kontrolcüsü, FD çerçevesini tanımadığında hata üretebilir. Aynı FD yetenekli kontrolcü hem klasik hem FD biçimi gönderebilir fakat klasik düğümlerin FD-tolerant olup olmadığı bilinmeden karma ağda FD kullanılamaz. Geçiş planı transceiver, kontrolcü, firmware ve teşhis cihazlarının birlikte değerlendirilmesini gerektirir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.78cm,y=.8cm]
+\draw[fill=UYMBlue!15,draw=UYMBlue] (0,0) rectangle (3,1);
+\draw[fill=UYMGreen!15,draw=UYMGreen] (3,0) rectangle (10,1);
+\draw[fill=UYMBlue!15,draw=UYMBlue] (10,0) rectangle (13,1);
+\node[font=\small] at (1.5,.5) {Arbitraj};
+\node[font=\small] at (6.5,.5) {Veri ve CRC dizisi};
+\node[font=\small] at (11.5,.5) {ACK / EOF};
+\foreach \x in {0,1,2,10,11,12}{\draw[UYMBlue,thick] (\x,-.25)--(\x,-.6)--++(.5,0)--++(0,.35)--++(.5,0);}
+\foreach \x in {3,3.25,...,9.75}{\draw[UYMGreen] (\x,-.25)--(\x,-.6)--++(.125,0)--++(0,.35)--++(.125,0);}
+\node[above,font=\small] at (3,1) {BRS};
+\node[above,font=\small] at (10,1) {CRC delimiter};
+\end{tikzpicture}
+\caption{Çift hız fazlarının kavramsal gösterimi. Geçiş bitlerinin gerçek segment uzunlukları ölçekli değildir.}
+\end{figure}
+
+\section{CRC-17, CRC-21 ve doldurma sayacı}
+Daha uzun veri alanı için ISO CAN FD iki üreteç kullanır:
+\begin{align*}
+g_{17}(x)&=x^{17}+x^{16}+x^{14}+x^{13}+x^{11}+x^6+x^4+x+1,\\
+g_{21}(x)&=x^{21}+x^{20}+x^{13}+x^{11}+x^7+x^4+x^3+1.
+\end{align*}
+En yüksek terim dışarıda bırakılırsa gösterimler sırasıyla 0x1685B ve 0x102899 olur. 0--16 bayt için CRC-17, 20--64 bayt için CRC-21 kullanılır. Dinamik doldurma ile sabit konumlu CRC bölgesi doldurması farklıdır. ISO FD, dinamik doldurma sayısının modulo sekiz değerini üç bit Gray kod ve parity ile taşır \cite{cia_can_crc}. Gray dönüşümü $g(k)=k\oplus(k\gg1)$ biçimindedir; ardışık değerler tek bit farklılaşır. Ancak Gray kod tek başına hata tespiti değildir; parity ve diğer CRC kurallarıyla birlikte değerlendirilir.
+
+Klasik CAN CRC-15 kodunun genişliğini artırmak ISO FD CRC uygulaması elde etmek için yeterli değildir. CRC'nin beslenen bit dizisi, başlangıç koşulu, dinamik ve sabit doldurma kuralları, parity ve CRC alanının yapısı ilgili biçimle uyumlu olmalıdır. Bu bölüm laboratuvarı DLC ve zaman bütçesini test eder; bit düzeyinde ISO FD CRC encoder/decoder sağlamaz. Donanım kontrolcüsü ve uygunluk testleri bu görev için kullanılmalıdır.
+
+\section{Muhafazakâr FD bus işgal bütçesi}
+Başarılı, temel format, BRS etkin, $B_d\ge B_n$, hata/overload olmayan ve normal üç bit intermission içeren örnek ele alınsın. SOF'tan BRS dahil 17 ham bit vardır; CRC delimiter, ACK alanı, EOF ve intermission toplam 13 bittir. Her iki geçiş bitinin tamamını daha yavaş nominal süreye yuvarlayalım. İlk 17 ham bitte dinamik doldurma üst sınırı $\lfloor(17-1)/4\rfloor=4$ olduğundan
+\[
+N_n^{+}=17+13+4=34.
+\]
+Veri hızına ayrılan ESI, DLC ve $n$ veri baytı $m=5+8n$ ham bittir. Önceki fazdan taşınan ardışık bit dizisi nedeniyle bu bölgede muhafazakâr doldurma sınırı $\lceil m/4\rceil$ olarak alınabilir. CRC alanında 4 bit sayım/parity, $r$ CRC biti ve $f$ sabit doldurma biti vardır; $r,f$ çifti 16 bayta kadar 17,6; daha uzun geçerli DLC'lerde 21,7'dir. CRC delimiter nominalde sayılmıştır. Böylece
+\[
+N_d^{+}=m+\lceil m/4\rceil+4+r+f,\qquad
+T^{+}=34/B_n+N_d^{+}/B_d.
+\]
+Bu, iki fazın maksimumlarını ayrı ayrı toplayan öğretim amaçlı muhafazakâr bütçedir. Gerçek doldurma ve bit geçiş zamanları ölçüme bağlıdır; yeniden gönderim, error-passive ek bekleme, genişletilmiş format ve kontrolcü gecikmesi dahil değildir. Bir üretim zamanlanabilirlik analizinde ilgili kontrolcü ve çerçeve kurallarıyla yeniden doğrulanır. CRC alanı bit sayımı Linux CAN length.h açıklamalarıyla da karşılaştırılabilir \cite{linux_canlength}.
+\begin{workedexamplebox}{500 kbit/s nominal ve 2 Mbit/s veri hızı}
+8, 32 ve 64 bayt FD için hızlı faz üst sayıları sırasıyla 114, 359 ve 679 bittir. Nominal faz 68 $\mu$s sürer; toplam bütçeler 125, 247.5 ve 407.5 $\mu$s olur. 64 baytı sekiz ayrı klasik 8 bayt çerçeveye ayırmak 500 kbit/s'de önceki bölümün 135 bit sınırıyla 2160 $\mu$s gerektirir. Ancak sekiz farklı üretici tek bir FD çerçevesini ortaklaşa gönderemez. Paketleri toplamak için tek üretici, gateway veya başka bir mimari gerekir; ek bekleme veri yaşını büyütebilir.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,ybar,bar width=12pt,ylabel={Bus işgal bütçesi ($\mu$s)},symbolic x coords={8,32,64},xtick=data,xlabel={Toplam veri (bayt)},ymin=0,legend pos=north west,grid=major]
+\addplot[fill=UYMBlue!65,draw=UYMBlue] coordinates {(8,270)(32,1080)(64,2160)};
+\addlegendentry{Klasik CAN (parçalı)}
+\addplot[fill=UYMGreen!65,draw=UYMGreen] coordinates {(8,125)(32,247.5)(64,407.5)};
+\addlegendentry{FD (tek çerçeve)}
+\end{axis}
+\end{tikzpicture}
+\caption{Başarılı çerçeve üst bütçelerinin karşılaştırması; nominal 500 kbit/s, FD veri fazı 2 Mbit/s.}
+\end{figure}
+
+\section{CANopen CC nesne sözlüğü}
+Object Dictionary (OD), haberleşme yığını ile cihaz uygulamasının ortak veri modelidir. Bir nesnenin adresi 16 bit indeks ve 8 bit alt indeksten oluşur. Nesne türü, veri genişliği, erişim izni, başlangıç değeri ve PDO'ya eşlenebilirlik tanımları vardır. İletişim profili nesneleri ile cihaz profili ve üreticiye özgü nesneler ayrı indeks bölgelerinde bulunur. EDS elektronik cihaz açıklaması, DCF ise yapılandırılmış cihaz bilgisini taşımak için kullanılabilir; gerçek firmware ve profil sürümüyle uyumları denetlenir \cite{cia_od,cia_canopen}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+İndeks & İşlev & Örnek kullanım\\
+\midrule
+1000h & Device type & Profil ve cihaz tipi\\
+1001h & Error register & Genel hata sınıfları\\
+1017h & Producer heartbeat time & Kalp atımı periyodu\\
+1016h & Consumer heartbeat time & İzlenen düğüm ve timeout\\
+6040h & Controlword & CiA 402 durum isteği\\
+6041h & Statusword & CiA 402 gözlenen durum\\
+6060h / 6061h & Mode / display & Çalışma modu isteği ve gözlem\\
+\bottomrule
+\end{tabularx}
+\caption{Örnek CANopen CC ve CiA 402 nesneleri. Cihaz destek kapsamı ayrıca doğrulanır.}
+\end{table}
+OD bir bellek adresi kopyası değildir. SDO yazımı bir uygulama yan etkisine sahip olabilir. Read-only alan, erişim durumuna bağlı yazım, sınır kontrolü ve kalıcı parametrelerin saklanması üretici ve profil kurallarına göre uygulanır. Haberleşme kesildiğinde RAM parametresinin korunması ile fiziksel komut geçerliliği farklıdır.
+
+\section{PDO: hızlı süreç verisinin eşlenmesi}
+Process Data Object, klasik CANopen CC'de tek CAN çerçevesinde sekiz bayta kadar süreç verisi taşır \cite{cia_pdo}. TPDO cihazın gönderdiği, RPDO cihazın aldığı süreç verisidir. Yön kontrolcüye değil ilgili cihaza göre adlandırılır. PDO verisinde her alanın indeks/alt indeks adresi tekrar taşınmaz; iki taraf eşleme tablosuyla aynı bit yerleşimini bilmelidir.
+
+Eşleme girdisi 32 bittir:
+\[
+M=(I\ll16)\;|\;(S\ll8)\;|\;L
+\]
+burada $I$ indeks, $S$ alt indeks, $L$ bit genişliğidir. 6040h:00 16 bit controlword için 0x60400010, 607Ah:00 32 bit hedef konum için 0x607A0020 elde edilir. İki alan 48 bit yani 6 bayt tutar. Cihaz destekliyorsa RPDO eşlemesi için PDO geçici geçersiz kılınır, eşleme sayısı sıfırlanır, girdiler ve sayım yazılır, haberleşme parametresi ve PDO yeniden etkinleştirilir. Tam sıra ve erişim durumu cihaz kılavuzuyla doğrulanmalıdır. Sözleşme değişirken eski eşlemeyle komut kabul edilmemelidir.
+
+Senkron PDO, SYNC olayına bağlı çevrimde; asenkron PDO ise olay veya timer ile üretilebilir. Inhibit time aşırı sık TPDO yayınını sınırlayabilir; event timer periyodik bildirim sağlar. SYNC tüm motorların fiziksel olarak aynı anda hareket ettiğini tek başına garanti etmez. Kontrolcü işleme ve sürücü iç çevrim fazı ölçülmelidir.
+
+\section{SDO: yapılandırma ve teşhis işlemleri}
+Service Data Object bir istemci/sunucu erişimiyle nesne sözlüğü okuma ve yazma işlemlerini sağlar \cite{cia_sdo}. Klasik expedited transfer dört bayta kadar veriyi tek istek/cevap çiftiyle aktarabilir; daha uzun nesneler segmented veya desteklenen block transfer biçimine ihtiyaç duyabilir. İstemci timeout, abort code, doğru indeks/alt indeks ve cevabın işlemle eşleşmesini denetlemelidir.
+
+Örnek klasik varsayılan COB-ID düzeninde düğüm 5 için SDO istemci isteği 0x605, sunucu cevabı 0x585'tir. 6041h:00 okuması için örnek sekiz baytlık istek 40 41 60 00 00 00 00 00 (hex) olur. 0x4B komut baytlı iki bayt expedited cevabı, indeks 41 60, alt indeks 00 ve iki veri baytı taşır. Örneğin 27 00 little-endian statusword 0x0027'dir. Gerçek COB-ID ve nesne uzunluğu cihaz yapılandırmasından okunmalıdır. SDO, yoğun çevrimsel servo kontrolü yerine çoğunlukla parametre ve teşhis amacıyla bütçelenir.
+
+\section{NMT, heartbeat, SYNC ve EMCY}
+CANopen CC NMT durum makinesi cihazın ağ iletişim durumunu yönetir \cite{cia_nmt,cia_heartbeat}. Initialization sonrasında boot-up bildirimi ve pre-operational durum beklenir. Pre-operational durumda SDO yapılandırması yapılabilir, PDO iletişimi kapalıdır. Operational durumda PDO'lar etkin olabilir. Stopped durumda sınırlı ağ yönetimi ve hata kontrolü işlevleri kalır; cihaz profili ve iletişim sözleşmesi esas alınır.
+
+Varsayılan 11 bit COB-ID örnekleri: NMT 0x000 (iki bayt komut ve node-ID), SYNC 0x080, EMCY 0x080+node-ID, TPDO1 0x180+node-ID, RPDO1 0x200+node-ID, heartbeat 0x700+node-ID. Node-ID sıfır NMT hedefi tüm düğümler anlamına gelebilir; normal düğüm kimliği değildir. Heartbeat bir bayt ağ durumu taşır: boot-up 0x00, stopped 0x04, operational 0x05, pre-operational 0x7F. Heartbeat periyodu 100 ms, beklenen jitter üst sınırı 10 ms, ağ gecikme değişimi 5 ms ve ölçüm marjı 5 ms varsayılırsa 120 ms tüketici eşiği ilk bütçe olarak düşünülebilir. Uygulamanın 2 ms komut tazeliği eşiğini karşılamak için bu heartbeat yeterli değildir; ayrı watchdog gerekir.
+
+EMCY hata olayı bildirir; periyodik tüm hata durumlarının kesin kaydı veya fonksiyonel güvenlik kanalı değildir. NMT reset/boot-up olayında uygulama önceki oturumu geçersiz kılmalı, eşleme ve mod doğrulamalarını yenilemelidir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=10mm,b/.style={draw=UYMBlue,rounded corners,minimum width=30mm,minimum height=10mm,font=\small}]
+\node[b] (i) {Initialization};
+\node[b,right=of i] (p) {Pre-operational};
+\node[b,right=of p] (o) {Operational};
+\node[b,below=of p] (s) {Stopped};
+\draw[-{Latex}] (i)--(p);
+\draw[-{Latex},bend left=15] (p) to (o);
+\draw[-{Latex},bend left=15] (o) to (p);
+\draw[<->] (p)--(s);
+\draw[<->] (o)--(s);
+\node[below,font=\scriptsize] at (i.south) {Boot-up};
+\end{tikzpicture}
+\caption{NMT durumlarının sadeleştirilmiş ilişkisi; reset ve tüm komut geçişleri gösterilmemiştir.}
+\end{figure}
+
+\section{CiA 402: güç sürücüsü durum makinesi}
+NMT Operational, sürücünün tork üretmeye hazır veya izinli olduğu anlamına gelmez. CiA 402 güç sürücüsü durum makinesi, NMT'den ayrı bir otomattır. Controlword 6040h durum geçişi isteği, statusword 6041h gözlenen durumu taşır. Başlıca durumlar Not ready, Switch on disabled, Ready to switch on, Switched on, Operation enabled, Quick stop active, Fault reaction active ve Fault'tur \cite{cia402,ti_cia402}. Statusword'un üretici/mod bağımlı bitleri bulunduğundan tüm 16 bit sözcüğü eşitlik ile karşılaştırmak hatalı olabilir.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Durum & Maske & Beklenen\\
+\midrule
+Not ready & 004F & 0000\\
+Switch on disabled & 004F & 0040\\
+Ready to switch on & 006F & 0021\\
+Switched on & 006F & 0023\\
+Operation enabled & 006F & 0027\\
+Quick stop active & 006F & 0007\\
+Fault reaction active & 004F & 000F\\
+Fault & 004F & 0008\\
+\bottomrule
+\end{tabular}
+\caption{Yaygın CiA 402 durum maskeleri, onaltılık gösterim. Özel cihaz profili kontrol edilmelidir.}
+\end{table}
+Örneğin statusword 0x0237 için 0x0237 AND 0x006F=0x0027 olduğundan Operation enabled kodu görülür. Bu bilgi tek başına bağımsız güvenlik izninin mevcut olduğunu göstermez. Tipik normal geçiş isteği örneği 0x0006 (Shutdown), 0x0007 (Switch on) ve 0x000F (Enable operation) olup her adımda ilgili statusword gözlenir. Bu bir gerçek makineyi doğrudan çalıştırma talimatı değildir. Enerji, interlock, güvenlik rölesi/STO, mekanik sınırlar, hedef komut ve bağımsız risk önlemleri doğrulanmadan etkinleştirme uygulanmaz. Fault reset otomatik olarak tork etkinleştirme veya yeniden hareket yetkisi vermemelidir.
+
+Çalışma modu seçimi 6060h, gözlenen mod 6061h üzerinden ele alınır; hedef konum, hız, tork ve gerçek değer nesnelerinin birimleri, ölçekleri ve desteklenen çevrimsel modları cihazla doğrulanır. Bir mod değişikliğinde eski modun hedefi yeni modda geçerli sayılmamalıdır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm,b/.style={draw=UYMBlue,rounded corners,minimum height=10mm,minimum width=4cm,font=\small}]
+\node[b] (d) {Switch on disabled};
+\node[b,below=of d] (r) {Ready to switch on};
+\node[b,below=of r] (s) {Switched on};
+\node[b,below=of s] (e) {Operation enabled};
+\node[b,right=12mm of s,fill=UYMRed!10] (f) {Fault / reaction};
+\draw[-{Latex}] (d)--node[right,font=\scriptsize]{0006h}(r);
+\draw[-{Latex}] (r)--node[right,font=\scriptsize]{0007h}(s);
+\draw[-{Latex}] (s)--node[right,font=\scriptsize]{000Fh}(e);
+\draw[-{Latex},UYMRed] (e.east)-|(f.south);
+\draw[-{Latex},dashed] (f.north)|-(d.east);
+\end{tikzpicture}
+\caption{Öğretim amaçlı normal etkinleştirme yolu ve hata ayrımı. Tam CiA 402 geçiş grafiği değildir.}
+\end{figure}
+
+\section{J1939: 29 bit kimlik ve PGN}
+J1939 klasik taşıma biçiminde 29 bit CAN kimliği, öncelik, sayfa bitleri, PDU formatı (PF), PDU specific (PS) ve kaynak adresi (SA) alanlarına ayrılır \cite{linux_j1939}. Kimlik $I$ için
+\begin{align*}
+P&=(I\gg26)\ \&\ 7,& Q&=(I\gg24)\ \&\ 3,\\
+PF&=(I\gg16)\ \&\ 255,& PS&=(I\gg8)\ \&\ 255,\\
+SA&=I\ \&\ 255.
+\end{align*}
+$Q$ iki sayfa bitinin ham değeridir; ilgili J1939 sürümünde ayrılmış/izinli kullanım ayrıca doğrulanır. PF 240'tan küçükse PDU1, PS hedef adresidir ve PGN'nin düşük baytı sıfırdır. PF 240 veya üzeriyse PDU2, PS grup uzantısı olarak PGN'ye dahildir:
+\[
+PGN=\begin{cases}
+(Q\ll16)|(PF\ll8),&PF<240,\\
+(Q\ll16)|(PF\ll8)|PS,&PF\ge240.
+\end{cases}
+\]
+PDU1, hedefe özgü olabileceği gibi global hedef adresini de kullanabilir. Ham alan çözümleme tüm kimliklerin standart tarafından tahsis edildiğini göstermez.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.36cm,y=1cm]
+\foreach \x/\w/\t in {0/3/P,3/2/Q,5/8/PF,13/8/PS,21/8/SA}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\x,0) rectangle ({\x+\w},.85);
+\node at ({\x+\w/2},.425) {\t};
+\node[below,font=\scriptsize] at ({\x+\w/2},0) {\w\ bit};}
+\end{tikzpicture}
+\caption{J1939 kimliğinin 29 bitlik alanları, en anlamlı bit solda.}
+\end{figure}
+\begin{workedexamplebox}{İki farklı PDU kimliği}
+0x18F0042A kimliğinde öncelik 6, PF=F0h, PS=04h, SA=2Ah ve PGN=F004h (61444) olur; ayrı hedef adresi yoktur. 0x18EA802A kimliğinde PF=EAh, PS=80h hedef adresidir; PGN=EA00h (59904), kaynak 2Ah ve öncelik 6'dır. 0xEA80'i PGN kabul etmek PDU1 çözümleme hatasıdır.
+\end{workedexamplebox}
+CAN arbitrajı yalnız üç öncelik bitini değil tüm kimliği karşılaştırır. Aynı öncelik sınıfında diğer kimlik alanları da iletim sırasını etkiler. Mesaj zamanlanabilirliği tahsis edilmiş PGN, kaynak/hedef alanı ve periyotlarla birlikte hesaplanmalıdır.
+
+\section{SPN, ölçek ve fiziksel değer}
+PGN bir parametre grubunu; SPN (Suspect Parameter Number) bu gruptaki anlamlı parametreyi tanımlar. Her SPN için bit konumu, uzunluk, byte/bit sırası, çözünürlük, offset, fiziksel birim, geçerli aralık ve özel hata/kullanılamaz kodlar gerekir. Basit doğrusal alan için
+\[
+y=a\,r+b
+\]
+olur; $r$ ham kod, $a$ çözünürlük, $b$ offset'tir. Örneğin tamamen öğretim amaçlı unsigned 16 bit little-endian bir alan için 80 0C (hex) ham değeri 3200, ölçek 0.125 rpm/bit ve offset 0 rpm ise 400 rpm verir. Bu örnek belirli bir SPN'nin normatif tanımı değildir. Ayrılmış ham kodlar önce sınıflandırılmalı, ardından normal değer ölçeklenmelidir. 65535 gibi bir hata/kullanılamaz kodu normal fiziksel değere dönüştürmek yanlış komut oluşturabilir.
+
+J1939 Digital Annex ve cihaz belgeleri sürüme uygun PGN/SPN tanımlarının kaynağıdır. DBC veya başka mesaj veritabanı kullanılıyorsa revizyonu, lisansı ve üreticiye özgü uzantıları kaydedilir. Bu kitap tam SAE veri tabanını yeniden üretmez. Teşhis mesajları hata durumunu, SPN ve FMI gibi sınıfları taşıyabilir; alınan hata kodunun fiziksel nedenini doğrudan kanıtlamaz.
+
+\section{Adres talebi, taşıma protokolü ve yeniden birleştirme}
+J1939 adres talebinde 64 bit NAME düğüm kimliğini temsil eder; adres çakışmasında düşük sayısal NAME önceliklidir. Kaynak adresi çalışma sırasında değişebilir; yalnız SA değerini kalıcı kimlik veya yetki kanıtı olarak kullanmak hatalıdır. Ağ yönetimi, adres değişimi ve tekrar başlatma uygulamanın oturum durumunu etkiler.
+
+Klasik J1939 TP, 8 baytı aşan verileri 7 bayt veri ve bir sıra baytı taşıyan TP.DT paketlerine bölebilir; 255 paketle 1785 bayt üst sınırına ulaşır. TP.CM kontrol mesajları oturumu tanımlar. BAM yayın tipi aktarım ve RTS/CTS hedefe özgü akış yönetimi farklıdır \cite{linux_j1939}. 100 bayt mesaj için $\lceil100/7\rceil=15$ veri paketi gerekir; kontrol mesajları, aralıklar ve yeniden birleştirme süreleri bunun dışındadır. Her oturum kaynak/hedef, PGN, beklenen toplam boy ve sıra ile izlenir. Aşırı boy, sıra uyuşmazlığı, timeout veya eşzamanlı oturum çakışması sınırlı bellekle ele alınmalıdır. Kısmi mesaj uygulamaya geçerli veri olarak verilmez. TP aktarımı fiziksel örneğin yaşını sıfırlamaz; son paket geldiğinde ilk örneğin üretim anı korunmalıdır. J1939-22 FD taşıma kuralları burada kullanılan klasik TP ile karıştırılmaz.
+
+\section{Dört eksenli hücre: ortak mühendislik bütçesi}
+Her eksenin 1 ms periyotta 8 bayt ölçüm gönderdiğini ve merkezi kontrolcünün dört eksen için toplam 32 bayt komut ürettiğini varsayalım. Klasik CAN'da sekiz ayrı 8 bayt çerçeve için 500 kbit/s'de 2160 $\mu$s üst işgal bütçesi vardır. ISO FD, 500 kbit/s nominal ve 2 Mbit/s veri hızıyla dört bağımsız 8 bayt ölçüm çerçevesi ve bir 32 bayt komut çerçevesi için $4\cdot125+247.5=747.5\,\mu$s verir. Kalan 252.5 $\mu$s, diğer trafik ve kontrol zaman bütçesine ayrılabilir; tek başına 1 ms deadline garantisi değildir. En kötü öncelik engellemesi, ölçüm edinimi, kontrol hesabı, yayın fazı, ACK hata tekrarları ve sürücü uygulama gecikmesi eklenir. İlk bölümün 600 $\mu$s hedefi bu örnekte yalnız bus işgal bütçesi ile dahi sağlanmış değildir.
+
+Bu örnek özgün FD uygulama protokolü varsayar; klasik CANopen CC PDO'nun 32 bayt taşıyacağı anlamına gelmez. CANopen FD seçilirse desteklenen profil, nesne eşlemesi ve cihaz yetenekleri tekrar incelenir. J1939 kullanan mobil makinede ise motor, güç, teşhis ve koordinasyon trafiği farklı PGN sözleşmeleriyle ayrılır. Hydronom benzeri bir üst kontrolcüde gateway, fiziksel birimleri, zaman damgalarını, oturum kimliğini ve hata durumunu normalize etmeli; bilinmeyen nesne veya SPN'yi varsayılan güvenli bir fiziksel komuta dönüştürmemelidir.
+
+\section{Sayısal laboratuvar ve doğrulama yaklaşımı}
+Python laboratuvarı 0--64 bayt isteklerinin geçerli DLC'ye yuvarlanmasını, FD faz bütçelerini, örnek PDO eşlemelerini, 16 bit statusword maskelerinin eşleştiği tüm kodları ve J1939 kimliklerinin seçilmiş alan kombinasyonlarında ters dönüşümünü sınar. Bu testler sözleşme ve bit alanı matematiğini denetler; gerçek CAN FD encoder, CANopen yığını, tam CiA 402 otomata uygulaması veya J1939 transport katmanı değildir. Donanım entegrasyonunda çevrimsel PDO, SDO abort, NMT reset, heartbeat timeout, sürücü fault, adres değişimi, hatalı DLC ve stale data senaryoları güvenli test düzeninde denenmelidir. Sertifikalı ürün uygunluk deneyleri ayrı yürütülür.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item ISO/non-ISO FD, nominal/veri hızı, BRS ve transceiver desteği eşleşiyor mu?
+\item DLC gerçek uzunluğu, padding ve üst katman alanları ayrı tanımlanmış mı?
+\item PDO eşlemesi, nesne türü ve erişim durumu cihaz sürümüyle uyumlu mu?
+\item NMT, CiA 402 ve yerel güvenlik otomataları bağımsız doğrulanıyor mu?
+\item PDU1 hedefi ile PDU2 grup uzantısı doğru ayrılıyor mu?
+\item SPN özel kodları, fiziksel ölçek, oturum ve veri yaşı korunuyor mu?
+\item Çok paketli aktarım ve hata tekrarları deadline bütçesine dahil mi?
+\end{itemize}
+\begin{enumerate}
+\item 9, 18, 33 ve 63 bayt uygulama kaydı için DLC ve padding hesabı yapın.
+\item 1 Mbit/s nominal, 4 Mbit/s veri hızında 32 bayt FD işgal üst bütçesini hesaplayın.
+\item 6041h:00 16 bit ve 6064h:00 32 bit için PDO eşleme girdilerini bulun.
+\item 0x0237 ve 0x0008 statusword'larını tabloda verilen maskelerle çözün.
+\item Heartbeat 50 ms ve en kötü gecikme/jitter toplamı 8 ms olan düğüm için 2 ms komut watchdog'unun neden ayrı olduğunu açıklayın.
+\item 0x18EF102A ve 0x0CF00433 kimliklerini öncelik, PGN, SA ve varsa DA olarak çözün.
+\item 140 bayt TP mesajı için veri paketi sayısını hesaplayın ve eksik paket sonrası uygulama davranışını tanımlayın.
+\item Servo hücresinin FD zaman bütçesini ölçüm, işlemci ve ağ engellemesiyle genişletin. 600 $\mu$s hedefini sağlayabilecek alternatif mimari önerin.
+\end{enumerate}
+\chapterbibliography
