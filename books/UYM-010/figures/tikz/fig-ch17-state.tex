@@ -1,0 +1,17 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw,rounded corners,align=center,minimum width=27mm,minimum height=12mm}]
+\node[b] (w) at (0,0){WAIT};
+\node[b] (r) at (3.4,0){READY};
+\node[b] (u) at (6.8,0){RUN};
+\node[b,fill=orange!12] (s) at (6.8,-2){STOPPING\\hareket var};
+\node[b,fill=green!8] (t) at (3.4,-2){STOPPED\\duruş doğrulandı};
+\node[b] (a) at (0,-2){Erişim açık};
+\draw[-{Latex}] (w)--node[above]{reset}(r);
+\draw[-{Latex}] (r)--node[above]{start}(u);
+\draw[-{Latex}] (u)--node[right]{request}(s);
+\draw[-{Latex}] (s)--node[above]{settle}(t);
+\draw[-{Latex}] (t)--node[above]{unlock}(a);
+\draw[-{Latex},red,dashed] (s.south) -- (6.8,-3.3) -- node[below]{Hatalı erken unlock}(0,-3.3) -- (a.south);
+\end{tikzpicture}
+\caption{Seçilmiş erişim protokolü yolu; tam geçiş sistemi laboratuvardadır.}
+\end{figure}

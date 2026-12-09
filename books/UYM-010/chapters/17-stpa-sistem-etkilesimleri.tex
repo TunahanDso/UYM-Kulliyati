@@ -1,0 +1,122 @@
+\chapter{STPA ve sistem etkileşimleri}
+\label{ch:stpa}
+\begin{chaptergoalbox}
+Okuyucu STAMP ile STPA arasındaki ayrımı açıklayabilecek; kayıp, sistem tehlikesi ve güvenlik kısıtını farklı soyutlama düzeylerinde tanımlayabilecek; hiyerarşik kontrol yapısını ve süreç modellerini çıkarabilecek; bağlama bağlı güvensiz kontrol eylemlerini dört kategoride inceleyebilecek; nedensel senaryolardan izlenebilir kısıtlar türetebilecek; sonlu durum uzayında karşı örnek arayabilecek; model güvenliğinin gerçek sistem güvenliğine aktarılmasındaki varsayımları belirleyebilecektir.
+\end{chaptergoalbox}
+
+\section{Güvenilirliğin ötesinde kontrol}
+Bölüm 14'te arıza kipleri, Bölüm 15'te üst olaya götüren Boolean kombinasyonlar, Bölüm 16'da sonuç yolları incelendi. Bu yöntemler güçlüdür; ancak sistemin hangi amaçla, hangi anda ve hangi bilgiye dayanarak kontrol edildiğini ayrıca araştırmak gerekir. Leveson'un STAMP (Systems-Theoretic Accident Model and Processes) yaklaşımı güvenliği kısıtların uygulanması, kontrol ilişkileri ve etkileşimler üzerinden değerlendirir. STPA (System-Theoretic Process Analysis), bu yaklaşımın ileriye dönük tehlike analizi yöntemidir \cite{leveson2012-stamp,leveson-thomas2018}.
+
+Örneğin bir sürücü fren komutunu aldığını doğru bildirir; başka bir kontrolcü bu bildirimi fiziksel hareketin sona erdiği şeklinde yorumlar. İki öğe de kendi yerel arayüz tanımına uygun çalışsa bile sistemin bütünleşik sözleşmesi yetersizdir. STPA, rastgele donanım arızalarının yokluğunu varsaymaz; arıza olmayan etkileşim senaryolarını da analize dahil eder.
+
+\section{Dört aşamalı yöntem}
+STPA el kitabı analiz amacının tanımlanması, kontrol yapısının modellenmesi, güvensiz kontrol eylemlerinin belirlenmesi ve kayıp senaryolarının çıkarılması şeklinde bir çalışma düzeni sunar. Güvenlik kısıtları ve çözüm adayları bu adımlarla birlikte geliştirilir \cite{leveson-thomas2018}. Adımlar tek geçişte kapanmak zorunda değildir; yeni bir senaryo kontrol yapısının yeniden çizilmesini gerektirebilir.
+\input{figures/tikz/fig-ch17-process}
+Bir tehlike sistem düzeyinde tanımlanır; sebebi belirli bir transistör arızasına indirgenmez. Kayıp, paydaş açısından kabul edilemez sonuçtur. Tehlike, belirli çevresel koşullarla birleştiğinde kayba yol açabilen sistem durumu veya koşuludur. Güvenlik kısıtı, bu durumun önlenmesi veya yönetilmesi için gerekli sistem davranışını ifade eder. Kısıt, uygulama ayrıntısı seçilmeden de tanımlanabilir.
+
+\section{Analiz amacı ve sınır}
+Referans taşıma ekseninin Bölüm 2 ve 13'teki L1--L3 kayıpları ve H1--H4 tehlikeleri korunur. H1 insan erişimi sırasında tehlikeli hareket, H2 hareket sınırının aşılması, H3 bakım veya güç dönüşünde beklenmeyen enerji, H4 geçersiz ölçümle hareket olarak değerlendirilir. Bu bölüm özellikle hareket izni, duruş isteği, erişim kilidi ve yeniden başlatma arasındaki koordinasyonu inceler. H1 için Bölüm 13'te açık kalan A08 aksiyonu sürdürülür; mevcut bir fiziksel koruma doğrulandı kabul edilmez.
+
+\section{Hiyerarşik güvenlik kontrol yapısı}
+Kontrol yapısı fiziksel bağlantı şemasından daha geniştir. Yönetim ve tasarım rolleri kısıtlar, bakım kararları ve çalışma yetkileri sağlar; operatör kip, erişim ve başlatma talebi üretir; hareket denetçisi sürücüye komut verir; erişim denetçisi kilit işlevini yürütür. Fiziksel süreç, sensörler ve arayüzler üzerinden geri bildirim üretir. İki denetçinin birbirinden aldığı bilgilerin anlamı da kontrol sözleşmesidir.
+\input{figures/tikz/fig-ch17-control}
+Bir denetçinin amaçları, kontrol algoritması ve süreç modeli birbirinden ayrılır. Süreç modeli gerçek fiziksel durumun denetçi tarafından tutulan temsilidir. Gerçek durum \(x\), denetçi modeli \(\hat{x}\), gözlem \(y\), komut \(u\) olsun:
+\[
+x_{k+1}=f(x_k,u_k,w_k),\qquad
+y_k=h(x_k)+n_k,\qquad
+u_k=\pi(\hat{x}_k,r_k).
+\]
+Burada \(w\) çevresel etki, \(n\) gözlem hatası, \(r\) amaç veya üst komuttur. \(\hat{x}\) yalnız kestirim hatası nedeniyle değil, yanlış semantik, eski veri, eksik durum değişkeni veya güncellenmemiş kip bilgisi nedeniyle de gerçek durumdan ayrılabilir. Denetçinin bir komutun uygulandığını bildiği ile fiziksel etkinin gerçekleştiğini bildiği aynı şey değildir.
+
+\section{Güvensiz kontrol eylemleri}
+Güvensiz kontrol eylemi (Unsafe Control Action, UCA), belirli bağlamda sistem tehlikesine yol açan kontrol eylemi veya eylem eksikliğidir. Dört inceleme kategorisi: gerekli eylemin verilmemesi; güvensiz bağlamda verilmesi; yanlış zaman veya sırada verilmesi; sürekli eylemin yanlış süreyle sürdürülmesi ya da erken sonlandırılmasıdır \cite{leveson-thomas2018}. Her kategori her eyleme uygun değildir. Tek seferlik reset için süre kategorisinin anlamı sürekli frenleme ile aynı değildir.
+
+Bir UCA kaydı en az kaynak denetçi, eylem, kategori, bağlam ve ilgili tehlikeyi içermelidir. Neden henüz UCA tanımının parçası olmak zorunda değildir. Örneğin erişim kilidinin fiziksel duruş gerçekleşmeden açılması UCA'dır; bunun hatalı onay semantiğinden kaynaklanması ayrı bir nedensel senaryodur.
+
+\begin{longtable}{p{18mm}p{25mm}p{82mm}p{13mm}}
+\caption{Seçilmiş güvensiz kontrol eylemleri.}\\
+\toprule ID&Eylem&Bağlam ve kategori&Tehlike\\\midrule\endfirsthead
+\toprule ID&Eylem&Bağlam ve kategori&Tehlike\\\midrule\endhead
+U17-01&İzin&Erişim açıkken veriliyor&H1\\
+U17-02&İzin&Geçersiz hız bilgisiyle veriliyor&H4\\
+U17-03&İzin&Talep sonrası gereğinden uzun sürüyor&H2\\
+U17-04&Duruş&Geçerli koruma talebinde verilmiyor&H2\\
+U17-05&Duruş&Gereken zaman bütçesinden geç veriliyor&H2\\
+U17-06&Duruş&Fiziksel duruş öncesi erken kaldırılıyor&H2\\
+U17-07&Kilit açma&Fiziksel duruş öncesinde veriliyor&H1\\
+U17-08&Başlatma&Güç dönüşü, reset ve yeni başlatma sırası bozuluyor&H3\\
+\bottomrule
+\end{longtable}
+Bu seçilmiş liste kapsamlı STPA oturumunun sonucu değildir. Uygulanamaz kategori-bağlam çiftleri ve incelenmemiş kipler ayrı kayıt altına alınmalıdır. Gereksiz duruşun da bazı sistemlerde tehlikeli olabileceği unutulmamalıdır; burada o senaryo kapsam dışıdır.
+
+\section{Kısıtların türetilmesi ve biçimsel ifade}
+Bir kontrolcü kısıtı, UCA'nın tersini yalnız dilbilgisel olarak yazmak yerine uygulanabilir davranış koşuluna dönüştürülmelidir. Örneğin hareket bitmeden erişim açılması U17-07 için SC17-1: erişim açılmadan önce fiziksel duruşun doğrulanması ve erişim açıkken yeni hareketin engellenmesi. H1 için bu kısıt yeni gereksinim adayıdır; Bölüm 5'e geriye dönük kapalı gereksinim eklenmez.
+
+Erişim durumu \(A\), hareket \(M\), hareket izni \(P\) Boolean değişkenleri olsun. İdeal soyut modelin durum değişmezi
+\[
+\mathcal I(x)=\neg(A\wedge M)
+\]
+şeklindedir. Ayrı bir kontrol kısıtı \(A\Rightarrow\neg P\)'dir. İkinci kısıt tek başına birincisini sağlamaz: izin kaldırıldığında fiziksel atalet nedeniyle \(M=1\) kalabilir. Bu nedenle hareket izni, sürücü komutu, fiziksel hareket ve kilit durumu ayrı değişkenler olmalıdır.
+
+Zamansal mantık gösteriminde \(\mathbf G\neg(A\wedge M)\) tüm erişilebilir zamanlarda güvenli durum koşulunu ifade eder. Bir koruma talebi olayı \(D\), fiziksel frenleme başlangıcı \(B\) ise zamanlı bir yükümlülük
+\[
+\mathbf G(D\Rightarrow\mathbf F_{[0,0.08\,s]} B)
+\]
+olarak yazılabilir. Burada metrik zamansal mantık gösterimi kullanılmıştır; olayın tekrarlanması, sinyalin örnekleme biçimi ve aynı talebe ait yanıt eşlemesi ayrıca tanımlanmalıdır. Bu bölümün ayrık protokol laboratuvarı 80 ms yükümlülüğünü kanıtlamaz.
+
+\section{Kayıp senaryoları ve kontrol yolunun analizi}
+Nedensel senaryolar yalnız yanlış komut üretimiyle sınırlı değildir. Doğru komutun fiziksel sürece ulaşmaması veya beklenen şekilde uygulanmaması da araştırılır. Kontrol algoritması, süreç modeli, üst düzey hedef, arayüz, eyleyici, süreç değişimi, geri bildirim ve çevresel koşullar ayrı inceleme eksenleridir.
+
+Örnekte LS17-1 sürücünün komut kabulünü erişim denetçisinin duruş tamamlandı bilgisi olarak kullanmasıdır. LS17-2 zaman damgalarının farklı saat alanlarına ait olması; LS17-3 hareket ve koruma görevleri arasındaki öncelik sözleşmesinin belirsizliği; LS17-4 alt sistem zaman bütçeleri arasındaki kuyruk beklemesinin gözden kaçmasıdır. LS17-5 sabit süreyle fren kaldırmanın değişen yükte erken kalması, LS17-6 reset ve yeni başlatma anlamlarının birbirine karıştırılmasıdır. Bunlar eğitim hipotezleridir; sahada meydana gelmiş olaylar olarak sunulmaz.
+
+\section{Geri bildirim semantiği ve fiziksel duruş}
+Bir sürücünün ACK bildirimi komutun teslim alındığını gösterebilir. Fiziksel duruş için ölçüm, geçerlilik, zaman, belirsizlik ve mekanik tutma koşulu gerekir. İdeal durum değişkeni \(M=0\), gerçek sensörün yalnız sıfıra yuvarlanmış değerinden farklıdır. Hız ölçümü \(\hat v\), hata üst sınırı \(\epsilon_v\) ise
+\[
+|v|\leq|\hat v|+\epsilon_v.
+\]
+İzin verilen duruş eşiği \(v_\mathrm{lim}\) için \(|\hat v|+\epsilon_v\leq v_\mathrm{lim}\) gerekli bir ölçüm koşulu olabilir. Fiziksel erişim kabulü için bu eşik, artık enerji, eksen tutma, yeniden hareket, sensör kapsaması ve ortam açısından ayrıca gerekçelendirilmelidir. Bu kitap evrensel bir duruş eşiği atamaz.
+\input{figures/tikz/fig-ch17-timing}
+
+\section{Sonlu durum uzayıyla karşı örnek}
+Öğretim protokolünde durum \(s=(m,v,a,p)\) olarak gösterilir. \(m\) WAIT, READY, RUN, STOPPING, STOPPED, OFF kiplerinden biridir. \(v\) fiziksel hareketin sürdüğü, \(a\) erişimin açık olduğu, \(p\) erişim isteğinin beklediği ikili değişkenlerdir. Başlangıç WAIT ve üç değişken yanlış değerindedir. Olaylar reset, start, request, unlock, settle, close, power loss ve power restore olarak tanımlanır.
+
+Reset yalnız hareket yok, erişim kapalı, bekleyen istek yok iken WAIT veya STOPPED'dan READY'ye geçer. Start yalnız READY'den RUN'a geçip hareketi başlatır. Erişim isteği RUN'dan STOPPING'e geçirebilir ancak fiziksel hareketi anında sonlandırmaz. Settle olayı gerçek duruşun doğrulandığı soyut geçiştir. Güç kaybında hareket anında yok olmaz; eski çalışma izni ise kaybolur. Güç dönüşü READY veya RUN yerine WAIT ya da bekleyen erişime göre duruş kipine döner.
+
+Hatalı protokolde kilit açma koşulu \(p\wedge\neg a\wedge(m=\mathrm{STOPPING}\vee m=\mathrm{STOPPED})\). Bu koşul komut ile fiziksel etkinin arasındaki farkı yok sayar. Düzeltilmiş koşul \(p\wedge\neg a\wedge(m=\mathrm{STOPPED})\wedge\neg v\) olarak alınır.
+
+\begin{workedexamplebox}{Bileşen arızası olmadan karşı örnek}
+Başlangıçtan reset, start, request, unlock olayları yürütülür. Üçüncü olay sonrası kip STOPPING iken fiziksel hareket sürer. Hatalı kilit açma koşulu sağlanır; dördüncü olayda \(a=v=1\) olur. Bu izde herhangi bir rastgele bileşen arızası yoktur. Düzeltilmiş koşul unlock olayını settle gerçekleşene kadar engeller.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch17-state}
+
+\section{Erişilebilirlik ve değişmez ispatı}
+Başlangıç kümesi \(R_0=\{s_0\}\) için
+\[
+R_{k+1}=R_k\cup\{s':s\in R_k,\ \exists e,\ s\xrightarrow{e}s'\}.
+\]
+Sonlu uzayda yeni durum kalmadığında sabit noktaya ulaşılır. BFS (breadth-first search) eşit maliyetli olaylar altında ilk ihlale en az geçiş sayılı izi verir; fiziksel olarak en kısa süreyi vermez. Üst sınır \(6\cdot2^3=48\) durumdur. Laboratuvar tüm erişilebilir durumları ve etkin geçişleri sayar; döngüleri ziyaret kümesiyle sonlandırır.
+Hatalı protokol 15 erişilebilir durum, 33 etkin geçiş ve 2 ihlal durumu; düzeltilmiş protokol 13 durum, 28 geçiş ve 0 ihlal durumu üretir. İhlal sayısı olasılık değildir. En kısa karşı örnek reset -> start -> request -> unlock olay dizisidir.
+
+Değişmez ayrıca geçiş bazında incelenebilir: başlangıçta erişim ve hareket kapalıdır. Hareketi başlatan tek geçiş erişimin kapalı olmasını gerektirir; erişimi açan tek geçiş hareketin olmamasını gerektirir; diğer geçişler bu iki değişkeni aynı anda doğru yapmaz. Dolayısıyla tümevarım altında düzeltilmiş soyut model değişmezi korur. Bu ispat, dışarıdan hareket, kilit arızası veya yanlış duruş ölçümü gibi varsayım ihlallerini kapsamaz. Fiziksel yeterlilik, zamanlı ilerleme (liveness) ve erişim isteğine hizmet garantisi ayrıca incelenmelidir; hiçbir hareketin mümkün olmadığı bir sistem de değişmezi triviyal olarak sağlayabilir.
+
+\section{İzlenebilirlik, ekip çalışması ve doğrulama}
+Kayıt dosyası sekiz UCA, beş aday kısıt, altı kayıp senaryosu, dört kontrol eylemi ve önceki HAZOP aksiyon bağlantılarını içerir. SR-52, SR-53, SR-54 ve SR-55 bağlantıları mevcut gereksinimlere izlenebilir. SR-53 fren ivmesinin alt sınırını tanımlar; frenin erken kaldırılmaması için tek başına yeterli değildir. Aday SC17-4 ek gereksinim gerektirir. H1 erişim kısıtı da açık kalır. Kayıt bağlantısının doğruluğu gereksinim yeterliliği değildir.
+
+STPA'nın çıktıları FMEA, FTA ve ETA ile birlikte kullanılabilir; yeni etkileşim senaryosu bir hata ağacına eklenebilir, ancak olasılığı bilinmiyorsa sıfır kabul edilmez. Sonlu model kontrolü, zamanlama ve fiziksel test planını yönlendirir; uzman incelemesinin yerine geçmez. Gerçek sistem için eşzamanlılık, ağ gecikmeleri, sensör yanlışlıkları, enerji izolasyonu ve mekanik duruş deneyleri gerekir.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item STAMP ve STPA'nın amaçlarını birbirinden ayırın.
+\item H1 için kayıp, tehlike, UCA ve neden örneklerini ayrı yazın.
+\item İki kontrolcülü bir otonom araç için kontrol yapısı oluşturun.
+\item Dört UCA kategorisini sürekli frenleme işlevine uygulayın.
+\item Reset eylemi için süre kategorisinin hangi şartlarda uygulanamaz olduğunu tartışın.
+\item ACK ve fiziksel duruş bildiriminin veri sözleşmelerini karşılaştırın.
+\item \(A\Rightarrow\neg P\) koşulunun fiziksel erişim değişmezini neden tek başına sağlamadığını gösterin.
+\item Hatalı protokolün en kısa karşı örneğini elle yürütün.
+\item Düzeltilmiş protokolün değişmezini geçiş bazında ispatlayın.
+\item Haricî hareket ve yanlış settle olaylarını ekleyip yeni karşı örnekleri bulun.
+\item 80 ms zaman yükümlülüğü için zamanlı otomata veya fiziksel ölçüm planı oluşturun.
+\item H1 ve SC17-4 için yeni gereksinim, kabul ölçütü ve doğrulama kanıtı tasarlayın.
+\end{enumerate}
+\chapterbibliography

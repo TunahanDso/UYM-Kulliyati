@@ -1,0 +1,222 @@
+{
+  "purpose": "educational STPA records; candidate constraints, no approval",
+  "hazards": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+  ],
+  "controllers": [
+    "OP",
+    "CTRL",
+    "ACCESS"
+  ],
+  "actions": [
+    {
+      "id": "CA1",
+      "source": "CTRL",
+      "command": "Hareket izni",
+      "continuous": true
+    },
+    {
+      "id": "CA2",
+      "source": "CTRL",
+      "command": "Koruyucu duruş",
+      "continuous": true
+    },
+    {
+      "id": "CA3",
+      "source": "ACCESS",
+      "command": "Erişim kilidini aç",
+      "continuous": false
+    },
+    {
+      "id": "CA4",
+      "source": "OP",
+      "command": "Yeni başlatma / reset",
+      "continuous": false
+    }
+  ],
+  "ucas": [
+    {
+      "id": "U17-01",
+      "action": "CA1",
+      "type": "provided",
+      "context": "İnsan erişimi açıkken hareket izni",
+      "hazard": "H1",
+      "hazop_action": "A08",
+      "requirement": null,
+      "constraint": "SC17-1",
+      "scenario": "LS17-1",
+      "status": "open"
+    },
+    {
+      "id": "U17-02",
+      "action": "CA1",
+      "type": "provided",
+      "context": "Geçerli hız bilgisi yokken hareket izni",
+      "hazard": "H4",
+      "hazop_action": "A03",
+      "requirement": "SR-55",
+      "constraint": "SC17-2",
+      "scenario": "LS17-2",
+      "status": "open"
+    },
+    {
+      "id": "U17-03",
+      "action": "CA1",
+      "type": "duration",
+      "context": "Koruma talebinden sonra hareket izninin sürmesi",
+      "hazard": "H2",
+      "hazop_action": "A05",
+      "requirement": "SR-52",
+      "constraint": "SC17-3",
+      "scenario": "LS17-3",
+      "status": "open"
+    },
+    {
+      "id": "U17-04",
+      "action": "CA2",
+      "type": "not_provided",
+      "context": "Hareket sırasında geçerli koruma talebinde duruş komutu yok",
+      "hazard": "H2",
+      "hazop_action": "A05",
+      "requirement": "SR-52",
+      "constraint": "SC17-3",
+      "scenario": "LS17-3",
+      "status": "open"
+    },
+    {
+      "id": "U17-05",
+      "action": "CA2",
+      "type": "timing",
+      "context": "Koruma talebinden sonra frenleme başlangıcı geç",
+      "hazard": "H2",
+      "hazop_action": "A05",
+      "requirement": "SR-52",
+      "constraint": "SC17-3",
+      "scenario": "LS17-4",
+      "status": "open"
+    },
+    {
+      "id": "U17-06",
+      "action": "CA2",
+      "type": "duration",
+      "context": "Frenleme hareket bitmeden kaldırılıyor",
+      "hazard": "H2",
+      "hazop_action": "A06",
+      "requirement": "SR-53",
+      "constraint": "SC17-4",
+      "scenario": "LS17-5",
+      "status": "open"
+    },
+    {
+      "id": "U17-07",
+      "action": "CA3",
+      "type": "timing",
+      "context": "Fiziksel duruş doğrulanmadan erişim açılıyor",
+      "hazard": "H1",
+      "hazop_action": "A08",
+      "requirement": null,
+      "constraint": "SC17-1",
+      "scenario": "LS17-1",
+      "status": "open"
+    },
+    {
+      "id": "U17-08",
+      "action": "CA4",
+      "type": "timing",
+      "context": "Güç dönüşünde resetten önce veya reset ile birlikte başlatma",
+      "hazard": "H3",
+      "hazop_action": "A07",
+      "requirement": "SR-54",
+      "constraint": "SC17-5",
+      "scenario": "LS17-6",
+      "status": "open"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "SC17-1",
+      "text": "Erişim yalnız fiziksel duruş doğrulanınca açılmalı; erişim açıkken hareket izni yasak.",
+      "status": "candidate"
+    },
+    {
+      "id": "SC17-2",
+      "text": "Zorunlu hız bilgisi geçersizse hareket izni geri çekilmeli; fiziksel tepki ayrıca doğrulanmalı.",
+      "status": "candidate"
+    },
+    {
+      "id": "SC17-3",
+      "text": "Koruma talebi sonrası frenleme başlangıcı tanımlı 80 ms bütçesi içinde olmalı.",
+      "status": "candidate"
+    },
+    {
+      "id": "SC17-4",
+      "text": "Duruş tamamlanmadan gerekli frenleme kaldırılmamalı; sonrasında tutma gereksinimi ayrıca değerlendirilmeli.",
+      "status": "candidate"
+    },
+    {
+      "id": "SC17-5",
+      "text": "Enerji dönüşü eski izni silmeli, reset hareket başlatmamalı, ayrı yeni başlatma gerekli.",
+      "status": "candidate"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "LS17-1",
+      "text": "Sürücü fren komutu kabulünü bildirir; erişim denetçisi bunu fiziksel duruş olarak yorumlar. Her öğe yerel arayüz sözleşmesine uyabilir, bütünleşik anlam yanlıştır."
+    },
+    {
+      "id": "LS17-2",
+      "text": "Saat alanları farklıdır; eski ölçüm yeniymiş gibi değerlendirilir."
+    },
+    {
+      "id": "LS17-3",
+      "text": "Hareket kontrolü ve koruma görevi aynı çevrimde yarışır; öncelik sözleşmesi belirsizdir."
+    },
+    {
+      "id": "LS17-4",
+      "text": "Her alt sistem kendi zaman bütçesini ölçer; arayüz bekleme süresi toplamdan düşer."
+    },
+    {
+      "id": "LS17-5",
+      "text": "Süre tabanlı fren kaldırma, yük değişiminde fiziksel duruş tamamlanmadan oluşur."
+    },
+    {
+      "id": "LS17-6",
+      "text": "Operatör arayüzü reseti ve başlatmayı tek işlem kabul eder; kontrolcü eski isteği tekrar işler."
+    }
+  ],
+  "protocol": {
+    "initial": [
+      "WAIT",
+      false,
+      false,
+      false
+    ],
+    "events": [
+      "reset",
+      "start",
+      "request",
+      "unlock",
+      "settle",
+      "close",
+      "power_loss",
+      "power_restore"
+    ],
+    "state_fields": [
+      "mode",
+      "moving",
+      "access",
+      "pending"
+    ],
+    "assumptions": [
+      "Access opens only via unlock; no physical interlock failure.",
+      "Moving can persist after stop request or power loss until settle.",
+      "No external motion or uncommanded drift.",
+      "settle abstracts actual verified rest, not a drive acknowledgement.",
+      "Event ordering is nondeterministic; no real-time deadline proof."
+    ]
+  }
+}
