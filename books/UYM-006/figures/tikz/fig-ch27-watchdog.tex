@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=29mm,minimum height=10mm}]
+\node[n](d)at(0,0){DISARMED};\node[n](a)at(4,0){ARMED};
+\node[draw=UYMRed,rounded corners,align=center,font=\small,minimum width=35mm,minimum height=10mm](f)at(4,-2){FAULT LATCHED};
+\draw[->,thick](d)--(a)node[midway,above,font=\small]{Taze komut / arm};
+\draw[->,UYMRed,thick](a)--(f)node[midway,right,font=\small]{Lease doldu};
+\draw[->,gray,dashed](f.west)-|(d.south)node[pos=.25,below,font=\small]{Yetkili reset (tasarım)};
+\node[font=\small,align=center]at(0,-3){Deneyde reset\\uygulanmaz};
+\end{tikzpicture}

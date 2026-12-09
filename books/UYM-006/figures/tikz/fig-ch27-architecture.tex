@@ -1,0 +1,14 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=39mm,minimum height=9mm}]
+\node[n](s)at(0,0){Sensör};
+\node[n](e)at(0,-1.25){Durum kestirimi};
+\node[n](c)at(0,-2.5){Nominal kontrol};
+\node[n](f)at(0,-3.75){Kısıt / dağıtım};
+\node[n](a)at(0,-5){Sürücü / robot};
+\node[n](p)at(4,0){Model ve plan};
+\node[draw=UYMRed,rounded corners,align=center,font=\small](w)at(4,-3.75){Bağımsız\\gözetim};
+\foreach \u/\v in {s/e,e/c,c/f,f/a}{\draw[->,thick](\u)--(\v);}
+\draw[->,UYMBlue](p.south)|-(c.east);
+\draw[->,UYMRed](w.south)|-(a.east);
+\draw[->,UYMAmber](a.west)--++(-.5,0)|-(e.west);
+\draw[->,UYMGray](f.east)--(w.west);
+\end{tikzpicture}

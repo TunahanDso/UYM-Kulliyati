@@ -1,0 +1,17 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\begin{scope}
+\draw[UYMBlue,dashed] (0,0)--(4,0) (0,.5)--(4,.5);
+\draw[thick] plot[smooth] coordinates{(0,.15)(.8,.31)(1.7,.12)(2.5,.37)(3.4,.22)(4,.29)};
+\node at (2,-.5){Biçim: iki sınır arasında};
+\end{scope}
+\begin{scope}[xshift=6cm,yshift=.25cm]
+\draw[UYMBlue,thick] (0,0) circle (.9);
+\draw[dashed] (-1.2,0)--(1.2,0) (0,-1.2)--(0,1.2);
+\fill[UYMRed] (.45,.35) circle (2pt);
+\draw[->,UYMRed] (0,0)--(.45,.35);
+\node at (0,-1.55){Konum: merkez sapması};
+\end{scope}
+\end{tikzpicture}
+\caption{Kavramsal biçim ve konum bölgeleri; normatif teknik çizim gösterimi değildir.}
+\end{figure}

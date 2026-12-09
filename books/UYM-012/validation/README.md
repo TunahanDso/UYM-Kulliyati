@@ -7,7 +7,8 @@
 - Bölüm 3: TRL/MRL öğretim değerlendirmesi, karar kapısı matrisi, risk azaltma, bilgi değeri ve kapasite hesapları eklendi. Sentetik örneklerdir.
 - Bölüm 4: ürün ailesi, mantıksal varyant kuralları, arayüz kayıtları, fiziksel ölçekleme ve maliyet modelleri eklendi. Euler yükü ve dikey eksen torku bağımsız Python hesabıyla kontrol edildi; gerçek ürün onayı değildir.
 - Bölüm 5: DFM/DFA, frezeleme, takım sehimi, montaj grafiği ve proses maliyet analizi. Dört şekil ve iki CSV kaydı eklendi.
-- Kitap planı: 28 bölüm; mevcut kaynak: 5 bölüm. Önizleme hazır olarak işaretlenmemiştir.
+- Bölüm 6: geometrik toleranslar, geçmeler, kovaryans, Monte Carlo, tolerans tahsisi ve ölçüm belirsizliği. Beş şekil ve iki CSV kaydı eklendi.
+- Kitap planı: 28 bölüm; mevcut kaynak: 6 bölüm. Önizleme hazır olarak işaretlenmemiştir.
 
 ## Bölüm 2 — bağımsız sayısal kontrol (2026-12-09)
 
@@ -20,3 +21,7 @@ Python ile ayrı hesaplar çalıştırıldı: risk maliyetleri 105000/84000 PB; 
 ## Bölüm 5 — sayısal kontrol
 
 Yerel Python betiği başarıyla çalıştı: 4774,648 dev/dak, 763,944 mm/dak ilerleme, 28,274 s ideal kesme, 7,639 cm³/dak kaldırma, 0,101859 kW net kesme gücü; 1,527887/12,22310 mikrometre sehim; DFA 0,053571/0,125; kritik yol 64 s; başabaş 2349,446254 iyi ürün, alıştırma 2668,936170 iyi ürün. Girdiler sentetiktir. LaTeX derlemesi ve fiziksel doğrulama henüz yapılmadı.
+
+## Bölüm 6 — sayısal kontrol (2026-12-09)
+
+Yerel Python çalıştırması başarılı. Git blob eşleşmesi: doğrulandı. Her model için 200000 örnek: bağımsız normal ortalama 0,2999984 mm, std 0,0372586 mm, uygunluk 0,99996; korelasyonlu normal ortalama 0,3000003 mm, std 0,0292319 mm, uygunluk 1,0; bağımsız düzgün model ortalama 0,2997588 mm, std 0,0645260 mm, uygunluk 0,98873. Analitik bağımsız normal uygunluk 0,9999430059. Kabul bandı 0,1607857931--0,4392142069 mm. Tüm assertion kontrolleri geçti. Sentetik modeller; gerçek üretim verisi veya uygunluk onayı değildir. Standartların resmî katalog açıklamaları kullanıldı, normatif tam metin incelemesi ve LaTeX derlemesi bekliyor.

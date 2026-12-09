@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1.65cm,y=1.65cm,every node/.style={font=\small}]
+\draw[->] (-.5,0)--(3.5,0) node[right] {$x_L$};
+\draw[->] (0,-.35)--(0,3) node[above] {$y_L$};
+\draw[UYMBlue,thick] (0,0) arc (-90:-36.8698976:2.5);
+\draw[dashed] (0,2.5)--(2,1);
+\draw[dashed] (0,0)--(0,2.5);
+\draw[UYMAmber,thick] (0,0)--(2,1) node[midway,below right] {$L_d$};
+\fill[UYMBlue] (0,0) circle (2.5pt);
+\fill[UYMGreen] (2,1) circle (2.5pt) node[right] {Hedef};
+\fill[UYMGray] (0,2.5) circle (2pt) node[left] {Merkez};
+\node[left] at (0,1.25) {$R$};
+\draw[UYMAmber] (.45,0) arc (0:26.565:.45);
+\node[UYMAmber] at (.68,.17) {$\alpha$};
+\end{tikzpicture}

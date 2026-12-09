@@ -430,3 +430,22 @@ PASS: gearbox passivity, periodic thermal closure, mechanical/electrical energy 
 Tek şönt: 50 us periyot, simetrik yedi parçalı SVPWM, aktif yarım bekleme penceresi >=2 us. 601 açı x 5 modülasyon: m=0,1/0,3/0,6/0,9/1 için uygun örnek sayıları 0/291/447/499/509. Toplam 3005 geometri noktası. İki deney 7 CSV, 15005 satır.
 
 Sabit öncelikli tek işlemci, bloklama/jitter yok; FOC (C,T,D)=(12,50,25), hız=(35,500,500), telemetri=(120,1000,1000) us. Analitik cevap süreleri 12/47/215 us; 10 ms, 1 us adımlı simülasyonda aynı maksimumlar, 0 kaçırılan son tarih. FOC C=27 us stres koşulunda kullanım 0,73, cevap süreleri 27/89/344 us, 200 son tarih ihlali. PASS: ADC calibration, skew, dwell eligibility, deadline analysis. PWM pencere deneyi geometrik uygunluk, gerçek rekonstrüksiyon testi değildir. Zamanlama modeli sentetik görev süreleri; MCU WCET, gerçek ADC/DMA gecikmesi, cache, ISR yükü, analog gürültü ve sabit nokta kabulü yok. Tam PDF derlemesi ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 27 — toplu RLC geçicisi ve giriş filtresi sönümü
+
+2026-12-09. ch27-emc.py yerel Python 3 ortamında çalıştırıldı; aynı kaynak çalışma dalına eklendi. İdeal 48 V basamak, seri L=200 nH, C=2 nF, R=1/10/20 ohm. 2 us, RK4 0,2/0,1 ns; üç koşul ve iki çözünürlük toplam 90000 RK4 adımı. Tepe gerilim tüm entegrasyon noktalarında, enerji artığı her adımda değerlendirildi. 3 CSV 603 veri satırı.
+
+| R (ohm) | İnce tepe (V) | Analitik tepe (V) | İnce enerji artığı (J) | Tepe inceltme farkı (V) |
+|---:|---:|---:|---:|---:|
+| 1 | 89,0144531684079 | 89,01445886432433 | 2,932851579868015e-17 | 0,0004045390192288778 |
+| 10 | 55,82558712799951 | 55,82560967143587 | 6,003303662017491e-17 | 2,233093709946843e-9 |
+| 20 | 47,999999999999446 | 48 | 1,5075195933700498e-16 | 2,7711166694643907e-13 |
+
+Filtre: L=10 uH, C=10 uF, dirençli yük 10 ohm, seri R=0,05/1 ohm; 100 Hz–1 MHz 401 logaritmik frekans x 2 koşul, 802 veri satırı.
+
+| Seri R (ohm) | Maksimum örnek kazancı (dB) | 100 kHz kazancı (dB) |
+|---:|---:|---:|
+| 0,05 | 16,480040785616325 | -31,70582073247923 |
+| 1 | 0,15482130823068188 | -31,820354988734717 |
+
+PASS: step peak, energy, refinement, DC gain and damping; toplam 1405 CSV satırı. Analitik tepe ve inceltme farkı eşikleri 0,001 V; enerji artığı eşiği 1e-8 J. Sentetik toplu RLC ve dirençli yüklü filtre; dağıtılmış motor kablosu, gerçek PWM, ortak mod akımı, sabit güçlü yük kararlılığı, LISN, ışıma, bağışıklık veya donanım testi değildir. IEC 61800-3:2022 kapsam bilgisi resmi IEC sayfasından, TI SLVA959B ve ADI filtre açıklaması açık dokümantasyondan kontrol edildi; standardın tam metni ve limitleri incelenmedi. Tam PDF derlemesi, görsel kabul ve bağımsız akademik inceleme bekliyor.

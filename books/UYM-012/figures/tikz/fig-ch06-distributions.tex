@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\textwidth,height=6cm,xlabel={Açıklık (mm)},ylabel={Olasılık yoğunluğu (1/mm)},xmin=.10,xmax=.50,ymin=0,grid=major,legend pos=north east]
+\addplot[UYMBlue,thick,domain=.10:.50,samples=120]{exp(-.5*((x-.3)/.0372678)^2)/(.0372678*sqrt(2*pi))};\addlegendentry{Bağımsız normal}
+\addplot[UYMGreen,thick,domain=.10:.50,samples=120]{exp(-.5*((x-.3)/.02924988)^2)/(.02924988*sqrt(2*pi))};\addlegendentry{Korelasyonlu normal}
+\addplot[UYMRed,dashed] coordinates {(.15,0)(.15,14)};
+\addplot[UYMRed,dashed,forget plot] coordinates {(.45,0)(.45,14)};\addlegendentry{İşlev sınırları}
+\end{axis}
+\end{tikzpicture}
+\caption{Varsayımsal normal modellerde korelasyonun açıklık dağılımına etkisi; üretim verisi değildir.}
+\end{figure}

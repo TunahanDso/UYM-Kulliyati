@@ -1,0 +1,214 @@
+\chapter{Takip kontrolü, eyleyici tahsisi ve doygunluk}
+\label{ch:008-tracking}
+\begin{chaptergoalbox}
+Okuyucu yol takibi ile zamana bağlı yörünge takibini ayırabilmeli; geri besleme ve ileri besleme işlevlerini, PID ve anti-windup tasarımını, Pure Pursuit, Stanley ve LQR yöntemlerinin varsayımlarını açıklayabilmeli; fiziksel kuvvet ve moment talebini eyleyici tahsis matrisiyle eşleyebilmeli; pseudoinverse çözümü, erişilebilir kuvvet kümesi ve kısıtlı tahsis arasındaki farkı türetebilmeli; doygunluk, hız sınırı, eyleyici kaybı ve yetki devrini kapalı çevrim arayüzleriyle yönetebilmeli; küçük bir tahsis laboratuvarını bağımsız referansla sınayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Planın fiziksel sistemde gerçekleştirilmesi}
+Bölüm \ref{ch:008-trajectory}'da fiziksel sınırları dikkate alan yörünge, Bölüm \ref{ch:008-mpc}'de sonlu ufuklu kontrol üretimi ele alındı. Planlayıcı tarafından üretilen referans, gerçek sistemde konum, hız, yönelim, kuvvet veya moment talebine dönüşmelidir. Motorların doğrudan sürülmesi ile platform düzeyinde istenen kuvvetin oluşturulması farklı sorumluluklardır. Kontrol tahsisi (control allocation), istenen genelleştirilmiş kuvveti mevcut eyleyicilere dağıtır. Takip kontrolcüsü ise ölçülen veya kestirilen durumla referans arasındaki farkı azaltmaya çalışır.
+
+Yol takibi (path following) geometrik bir eğriyi izlemeyi amaçlar; eğri üzerindeki ilerleme zamanı serbest olabilir. Yörünge takibinde (trajectory tracking) belirli bir andaki durum referansı verilir. Bir robot geometrik olarak doğru yolda bulunurken zaman bakımından çok geride olabilir. Görev planlayıcısı bu iki tür hatanın hangi durumlarda kabul edilemez olduğunu ayrı belirtmelidir. Eski referans veya uyumsuz koordinat çerçevesi, takip kontrolünün iyi ayarlanmış olmasıyla düzeltilemez.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch19-chain.tex}}
+\caption{Referans, takip, eyleyici tahsisi ve gerçekleşen kuvvet geri bildirimi. Komut yetkisi yalnız kontrolcünün çıkışına bağlı değildir.}
+\label{fig:008-tracking-chain}
+\end{figure}
+
+\section{Takip hatasının geometrisi}
+Düzlemde düzenli referans yol $\mathbf p_r(s)$, yay uzunluğu $s$ metre, teğet yönelimi $\psi_r(s)$ olsun. Sol birim normal $\mathbf n_r=(-\sin\psi_r,\cos\psi_r)^\top$ ile yerel Frenet gösterimi
+\[
+\mathbf p=\mathbf p_r(s)+e_y\mathbf n_r(s),\qquad e_\psi=\operatorname{wrap}(\psi-\psi_r(s))
+\]
+olarak tanımlanabilir. $e_y$ metre cinsinden işaretli yanal hata, $e_\psi$ radyan cinsinden yönelim hatasıdır. Bu yerel gösterim tekil olmayan, tutarlı bir referans izdüşümü gerektirir. Kendiyle kesişen yol veya keskin köşe yakınında en yakın nokta benzersiz olmayabilir; görev ilerleme parametresi ve önceki dal kimliği korunmalıdır.
+
+Kaymasız unicycle modelinde, referans eğriliği $\kappa_r$ m$^{-1}$ için
+\begin{align}
+\dot s&=\frac{v\cos e_\psi}{1-\kappa_r e_y},\\
+\dot e_y&=v\sin e_\psi,\\
+\dot e_\psi&=\omega-\kappa_r\dot s
+\end{align}
+elde edilir. Türetim, $\dot{\mathbf n}_r=-\kappa_r\mathbf t_r\dot s$ bağıntısını konum türevine yerleştirmekle yapılır. $1-\kappa_r e_y=0$ yakınında koordinatlar tekilleşir; model tüm çalışma alanı için geçerli değildir. Bu ifade, eğri referans boyunca yalnız yanal hatayı kontrol etmenin neden yeterli olmadığını gösterir.
+
+\section{İleri besleme ve geri besleme}
+Bir referansın gerektirdiği nominal hareketi modelden hesaplayan ileri besleme (feedforward), hata meydana gelmeden kontrol üretir. Düzlemsel yol boyunca $v_r$ referans hız ve $\kappa_r$ eğrilik için $\omega_{\rm ff}=v_r\kappa_r$ rad/s nominal dönme komutudur. Geri besleme, bozucular ve model uyuşmazlığı nedeniyle kalan hataları düzeltir. İdeal kütle modeli $m\dot v=F-d(v)$ için hız referansı türevi ve tahmini sürüklenme ile $F_{\rm ff}=m\dot v_r+\hat d(v_r)$ N seçilebilir.
+
+İleri besleme, model yanlışsa hatalı komut üretir; geri besleme bunun etkisini yalnız gözlenebilir ve kontrol edilebilir sınırlar içinde giderebilir. Ölçüm gecikmesi, doygunluk ve eyleyici dinamiği kapalı çevrim kararlılığını değiştirebilir. Bu nedenle iki bileşenin ayrı kaydı ve gerçekleşen kontrol geri bildirimi gereklidir.
+
+\section{PID, örnekleme ve türev filtresi}
+Skaler hata $e=r-y$ için PID biçimi
+\[
+u_{\rm raw}=u_{\rm ff}+K_p e+I+K_d\dot e,\qquad \dot I=K_i e
+\]
+olarak yazılabilir. $I$ kontrol girdisi birimindedir. Örneğin çıktı metre ve kontrol kuvvet N ise $K_p$ N/m, $K_i$ N/(m s), $K_d$ N s/m birimindedir. Dijital integrasyon $I_{k+1}=I_k+K_i\Delta t e_k$ biçiminde yapılabilir. Değişken örnekleme aralığında gerçek zaman farkı doğrulanmalıdır; gecikmiş ölçümün yeni ölçüm gibi türevlenmesi büyük yapay türev üretir.
+
+Türev terimi yüksek frekanslı ölçüm gürültüsüne duyarlıdır. Referans sıçramasında derivative kick etkisini azaltmak için türev yalnız ölçüm üzerinde uygulanabilir; bu durumda terim $-K_d\dot y$ olur. Birinci mertebe filtre $D(s)=s/(1+\tau_f s)$ ile ideal türev yumuşatılabilir. Burada $s$ Laplace değişkeni, $\tau_f>0$ filtre zaman sabiti saniyedir. Filtre gecikmesi de kapalı çevrim tasarımına dahil edilmelidir. PID katsayılarının sürekli modelde kararlı olması, keyfi örnekleme ve doygunlukla aynı davranışı garanti etmez.
+
+\section{Doygunluk ve anti-windup}
+Gerçek eyleyici komutu $u_{\rm app}=\operatorname{clip}_{[u_{\min},u_{\max}]}(u_{\rm raw})$ olabilir. Uzun süre büyük hata mevcutsa integratör, fiziksel olarak karşılanamayan talebi biriktirir. Referans erişilebilir hale geldiğinde bile biriken integral kontrolü doygunlukta tutabilir. Bu olgu integrator windup olarak bilinir \cite{astrom1989}.
+
+Koşullu integrasyon, doygunluk yönünde ilerleyen integral değişimini durdurabilir. Örneğin $u_{\rm raw}>u_{\max}$ ve $K_i e>0$ ise integral artışı bloke edilir; hata ters yöndeyse integral azaltılabilir. Back-calculation yaklaşımı
+\[
+\dot I=K_i e+\frac{u_{\rm app}-u_{\rm raw}}{T_t}
+\]
+ile gerçekleşen ve istenen komut farkını integral durumuna geri besler. $T_t>0$ saniye izleme zaman sabitidir. Ayrık Euler uygulamasında çok küçük $T_t$ ve büyük $\Delta t$ agresif veya sayısal olarak kararsız geri besleme oluşturabilir.
+
+\begin{workedexamplebox}{Doygunluk geri bildirimi}
+$u_{\rm raw}=5$ N, $u_{\rm app}=2$ N, $K_i e=1$ N/s ve $T_t=0.5$ s ise integral türevi $1+(2-5)/0.5=-5$ N/s olur. 0.1 s Euler adımında integral katkısı 0.5 N azalır. Anti-windup, talebin fiziksel olarak uygulanabilir olduğunu garanti etmez; yalnız kontrolcü iç durumunun uygulanan komutla uyumunu destekler.
+\end{workedexamplebox}
+
+Çok girişli sistemde tahsis sonrasında oluşan genelleştirilmiş kuvvet $\tau_{\rm ach}$, dış çevrim talebi $\tau_{\rm req}$ ile aynı olmayabilir. Dış integratöre yalnız motor PWM kırpmasını değil doğru koordinat ve birimdeki kuvvet artığını bildirmek gerekir. Tahsis edilmiş kuvvet ile ölçülmüş gerçekleşen kuvvet farklı kalite sınıflarıdır. Motor telemetrisi mevcut değilse tahmini kuvvet ölçülmüş değer diye etiketlenmemelidir.
+
+\section{Pure Pursuit geometrisi}
+Pure Pursuit, aracın yerel çerçevesinde ileri bakış hedefi $(x_L,y_L)$ metre olan noktaya mevcut teğet yönüyle başlayan dairesel yay üretir \cite{coulter1992}. Yerel $x$ ekseni ileri, $y$ ekseni sol olsun. Sol dönüşte dairenin merkezi $(0,R)$ olur. Hedef daire üzerinde ise
+\[
+x_L^2+(y_L-R)^2=R^2
+\]
+ve dolayısıyla
+\[
+\kappa=\frac1R=\frac{2y_L}{x_L^2+y_L^2}
+=\frac{2\sin\alpha}{L_d}
+\]
+elde edilir; $L_d=\sqrt{x_L^2+y_L^2}>0$, $\alpha=\operatorname{atan2}(y_L,x_L)$. $y_L=0$ düz hareket verir. Unicycle için $\omega=v\kappa$, bisiklet modeli için $\delta=\arctan(\ell\kappa)$ kullanılır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch19-pursuit.tex}
+\caption{Pure Pursuit için araç çerçevesi, ileri bakış hedefi ve imzalı dairesel yay geometrisi.}
+\label{fig:008-tracking-pursuit}
+\end{figure}
+
+Örnek $(x_L,y_L)=(2,0.5)$ m ise $\kappa=1/4.25\approx0.23529$ m$^{-1}$. $v=1.2$ m/s için $\omega\approx0.28235$ rad/s olur. Dingil mesafesi 0.8 m olan ideal bisiklet modelinde $\delta\approx0.18606$ rad bulunur. İleri bakış mesafesi küçükken kontrol gürültüye ve konum hatasına daha duyarlı olabilir; büyükken köşe kesme ve yol sapması oluşabilir. İleri bakış noktası araç gerisinde kalırsa ileri hareket varsayımı yeniden değerlendirilmelidir. Eğrilik sınırı ve çarpışma denetimi ayrı tutulur.
+
+\section{Stanley ve doğrusal durum geri beslemesi}
+Stanley tipi geometrik kontrol, yönelim farkını yanal hata düzeltmesiyle birleştirir. Ön aks referansı kullanılan, solda pozitif araç yanal hatası $e_y$ ve referansa göre araç yönelim hatası $e_\psi$ ile bir işaret konvansiyonu
+\[
+\delta=-e_\psi-\arctan\left(\frac{k e_y}{v+v_0}\right)
+\]
+olarak kurulabilir. Burada $v\geq0$, $k>0$ s$^{-1}$, $v_0>0$ m/s düşük hız düzenleyicisidir. Bu, idealize edilmiş düzeltme biçimidir; referans noktasının ön aks olması, hata işaretleri ve direksiyon konvansiyonu birlikte doğrulanmalıdır. Geri sürüş, eğrilik ileri beslemesi, düşük hızda yönelim ve direksiyon hız sınırı ayrı tasarım gerektirir. Stanley ve Pure Pursuit yöntemleri fiziksel olarak izin verilmeyen eğriliği kendiliğinden ortadan kaldırmaz.
+
+Düz yol, sabit $v_r>0$ ve küçük hatalarda Frenet modeli $\dot e_y\approx v_r e_\psi$, $\dot e_\psi\approx\omega$ biçiminde doğrusallaşır. $z=(e_y,e_\psi)^\top$ ile
+\[
+\dot z=A z+B\omega,\quad A=\begin{bmatrix}0&v_r\\0&0\end{bmatrix},\quad B=\begin{bmatrix}0\\1\end{bmatrix}.
+\]
+LQR, $\int_0^\infty(z^\top Qz+\omega^\top R\omega)\,dt$ maliyetini doğrusal sistemde azaltan durum geri beslemesi üretir. $Q\succeq0,R\succ0$, uygun stabilizabilite ve detectability şartlarıyla sürekli Riccati denklemi
+\[
+A^\top P+PA-PBR^{-1}B^\top P+Q=0,\quad
+\omega=-R^{-1}B^\top Pz
+\]
+kullanılır. Ölçeklendirme ve doğrusal bölge açıkça belirlenmelidir. Doygunluk ve örnekleme bu kısıtsız optimumun varsayımları dışında kalır. Bölüm \ref{ch:008-mpc}'deki kısıtlı optimizasyon bu sınırlamaların bir kısmını doğrudan ele alabilir.
+
+\section{Genelleştirilmiş kuvvet ve eyleyici tahsis matrisi}
+Sabit doğrultulu $m$ eyleyicinin kuvvetleri $f_i$ N, gövde merkezine göre konumları $\mathbf r_i$ m ve birim itki doğrultuları $\mathbf d_i$ olsun. Üç boyutta her eyleyici için kuvvet ve moment sütunu
+\[
+b_i=\begin{bmatrix}\mathbf d_i\\\mathbf r_i\times\mathbf d_i\end{bmatrix}
+\]
+olur. İdeal doğrusal süperpozisyon altında
+\[
+\tau=Bf,\qquad B=[b_1,\ldots,b_m].
+\]
+$\tau=(F_x,F_y,F_z,M_x,M_y,M_z)^\top$ vektöründe ilk üç bileşen N, kalanlar N m birimindedir. Aynı işaret konvansiyonu gövde koordinat sistemi ve moment referans noktası için korunmalıdır. Eyleyici modeli PWM ile kuvvet arasında doğrusal olmayabilir; örneğin pervane için $f=k n|n|$ yaklaşımı kullanılabilir, fakat katsayılar yön, besleme, akış ve kalibrasyon koşullarına bağlıdır.
+
+$B$ matrisinin rankı, anlık doğrusal kuvvet uzayının boyutunu belirler. Tam satır rankı, sınırsız işaretli eyleyiciler altında bütün talep yönlerine erişim sağlar; gerçek sınırlar ve tek yönlü itki varsa bütün kuvvet büyüklüklerine erişim sağlamaz. Rank kaybı dinamik sistemin bütün hareketlerinin kontrol edilemez olduğunun tek başına kanıtı değildir: araç dönerek veya zaman içinde manevra ederek farklı konumlara erişebilir. Anlık kuvvet tahsisi ile dinamik kontrol edilebilirlik ayrılmalıdır.
+
+\section{Pseudoinverse ve null-space kullanımı}
+Sınırsız doğrusal tahsiste en küçük Öklid normlu en küçük kareler çözümü $f=B^\dagger\tau_{\rm req}$ olur. Tam satır rankında $B^\dagger=B^\top(BB^\top)^{-1}$ biçimi yazılabilir; pratikte SVD veya uygun doğrusal çözüm daha güvenilirdir. Fazla eyleyicili sistemde
+\[
+f=B^\dagger\tau_{\rm req}+(I-B^\dagger B)z
+\]
+aynı erişilebilir kuvveti üreten null-space ailesidir. $z$ güç, termal yük veya eyleyici rezervi tercihi için seçilebilir. Ölçeklendirilmiş $B$ matrisinin küçük tekil değerleri belirli kuvvet yönlerinin büyük eyleyici değişimi gerektirdiğini gösterebilir. Kuvvet ve moment birimlerinin farklı olması nedeniyle koşul sayısı hesaplanmadan önce fiziksel ölçekler belirtilmelidir.
+
+Damped least squares çözümü $B^\top(BB^\top+\lambda^2 I)^{-1}\tau$ biçiminde yazılabilir; bu ifade uygun boyutsuzlaştırılmış modelde kullanılmalıdır. $\lambda>0$ büyüdükçe eyleyici normu kontrol edilir ancak kuvvet artığı artabilir. Düzenlileştirme, rank kaybını fiziksel olarak ortadan kaldırmaz. Pseudoinverse sonrasında her motoru bağımsız kırpmak genel durumda en iyi uygulanabilir kuvveti üretmez \cite{fossen2006}.
+
+\section{Kısıtlı tahsis ve erişilebilir kuvvet kümesi}
+Fiziksel kuvvet aralıkları $l_i\leq f_i\leq h_i$ olsun. Bir önceki doğrulanmış eyleyici değeri $f_{i,k-1}$ ve azami değişim hızı $\dot f_{i,\max}$ N/s ile
+\[
+l_i^{\rm eff}=\max(l_i,f_{i,k-1}-\dot f_{i,\max}\Delta t),\qquad
+h_i^{\rm eff}=\min(h_i,f_{i,k-1}+\dot f_{i,\max}\Delta t)
+\]
+bulunur. Asimetrik artış/azalış hızları varsa iki sınır ayrı hesaplanır. Alt sınır üst sınırı geçerse model veya arıza geçişi tutarsızdır; boş küme normal çözüm olarak ele alınamaz. Toplam güç, akım ve ortak besleme sınırları ek kısıtlar üretebilir.
+
+İzinli eyleyici kümesi $\mathcal F$ için erişilebilir kuvvet kümesi $\mathcal T=B\mathcal F$ olur. Kutu eyleyici kümesi doğrusal eşleme altında dışbükey bir zonotope üretir; doygunluk bunun sınırlarında ortaya çıkar. Örnek kısıtlı problem
+\[
+\min_{f\in\mathcal F}\ (Bf-\tau_{\rm req})^\top W(Bf-\tau_{\rm req})
++\lambda\|f-f_{\rm prev}\|^2
+\]
+şeklindedir. $W$ fiziksel ölçek ve eksen önemini taşır; $\lambda$ uygun birimli veya normalleştirilmiş düzenlileştirmedir. Sert eksen önceliği gerekiyorsa yalnız sonlu ağırlıkla yaklaşmak yerine leksikografik optimizasyon veya açık eşitlik kısıtı kullanılmalıdır. Tam istenen kuvvet erişilemiyorsa en küçük artıklı sonuç, normal görevin hâlâ yürütülebilir olduğunu kanıtlamaz.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch19-thrust.tex}}
+\caption{Çift iticili platformun gövde koordinat sistemi, moment kolları ve normal/arızalı erişilebilir kuvvet kümeleri.}
+\label{fig:008-tracking-thrust}
+\end{figure}
+
+\section{Çözümlü örnek: iki iticili suüstü platformu}
+Gövde $x$ ekseni ileri, $y$ ekseni sol, $z$ ekseni yukarı olsun. Sol itici $y=+0.25$ m, sağ itici $y=-0.25$ m konumunda ve ikisi de ileri yönde kuvvet üretmektedir. İdeal gövde kuvveti ve yaw momenti
+\[
+\begin{bmatrix}F_x\\M_z\end{bmatrix}=
+\begin{bmatrix}1&1\\-0.25&0.25\end{bmatrix}
+\begin{bmatrix}f_L\\f_R\end{bmatrix}
+\]
+olur. Her itici $0\leq f_i\leq6$ N ile sınırlıdır. İstenen $F_x=10$ N ve $M_z=1.5$ N m için sınırsız çözüm $f_L=2$ N, $f_R=8$ N olur; sağ itici sınırı aşar.
+
+Kuvvet ve momenti karşılaştırmak için 1 N kuvvet ve 0.25 N m moment referansları kullanılarak
+\[
+J=(f_L+f_R-10)^2+(\,f_R-f_L-6\,)^2
+\]
+sayısal boyutsuz maliyeti kurulsun. Açılım $J=2(f_L-2)^2+2(f_R-8)^2$ verir. Böylece optimum $(2,6)$ N, gerçekleşmesi öngörülen kuvvet 8 N, moment 1 N m ve $J=8$ olur. Bu özel ortogonal ağırlıkta bağımsız kırpma optimal çıkar; genel ağırlıkta çapraz terimler kalır.
+
+Kuvvetin momentten daha önemli olduğu politika $J_F=4(F_x-10)^2+(4M_z-6)^2$ seçerse $f_R=6$ sınırında optimum $f_L=3.2$ N olur. Sonuç 9.2 N ve 0.7 N m'dir. Tam 10 N kuvveti zorunlu tutmak ise $(4,6)$ N ve 0.5 N m üretir. Tam 1.5 N m momenti zorunlu tutmak $(0,6)$ N ve 6 N üretir. İki eksenin eşzamanlı hedefini sağlamak mümkün değildir. Görev sahibi bu artıklardan hangisinin kabul edilebilir olduğunu tanımlamalıdır.
+
+Sol motor tamamen itkisiz kalırsa $f_L=0$ ve $F_x=f_R,\ M_z=0.25f_R$ bağıntısı elde edilir. Erişilebilir iki boyutlu çokgen bir doğru parçasına iner; rank 2'den 1'e düşer. Örneğin 4 N ileri kuvvet ve sıfır yaw momenti artık aynı anda üretilemez. Arıza sonrası tahsis algoritmasının çalışmaya devam etmesi, nominal görev yetkisinin korunması için yeterli değildir.
+
+\section{Arıza, eyleyici sağlığı ve komut devri}
+Eyleyici etkisizlik katsayısı $\alpha_i\in[0,1]$ için basit model $B_{\rm eff}=B\operatorname{diag}(\alpha_i)$ olabilir. Tam kayıp $\alpha_i=0$ sütun etkisini kaldırır; kısmi kayıp erişilebilir kümeyi küçültür. Sıkışmış motor sabit fakat sıfır olmayan kuvvet üretiyorsa yalnız sütunu silmek yanlış olur. Sabit katkı $\tau_{\rm stuck}$ ayrıca taşınmalı ve kalan eyleyicilerin hedefi $\tau_{\rm req}-\tau_{\rm stuck}$ olmalıdır. Arıza kestirimi belirsizse tahsis edilmiş nominal kuvvet ile güvenilir kuvvet aralığı farklıdır.
+
+Arıza verisinin yaşı, teşhis güveni, eyleyici haritası sürümü ve komut sahipliği birlikte korunmalıdır. Yeni tahsis matrisiyle eski komut vektörünü sessizce eşlemek eyleyici sırası veya işaret değişikliği nedeniyle tehlike üretebilir. Referans, kontrolcü, tahsis ve fiziksel çıkışın aynı yetki dönemine ait olması gerekir. Doygunluk durumunda kontrolcü integral durumu izlenmeli; kip değişiminde bumpless transfer için uygulanmış komuttan tutarlı başlangıç iç durumu hesaplanabilir. Güvenlik gerektirdiğinde yumuşak geçiş uğruna yetkisiz komut sürdürülmemelidir.
+
+\section{Arayüz, ölçüm ve doğrulama sözleşmesi}
+Takip isteği referans zamanını, çerçeveyi, yörünge sürümünü, güncel durumu ve izinli takip hata zarfını içermelidir. Tahsis isteğinde genelleştirilmiş kuvvet, birimler, moment merkezi, eyleyici sınırları, sağlık ve güç bütçesi bulunmalıdır. Tahsis çıktısı eyleyici kimlikli komutlar, $\tau_{\rm ach}$ model tahmini, artık $\tau_{\rm req}-\tau_{\rm ach}$, aktif sınırlar, çözüm durumu ve zaman damgasını taşımalıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Takip ve tahsis kabulünde ayrılması gereken gözlemler.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Alan & Ölçüt & Örnek tepki\\
+\midrule
+Takip hatası & Yanal, açısal, zamansal hata & Hız azaltma veya yeniden planlama\\
+Tahsis artığı & Eksen bazlı kuvvet/moment farkı & Görev uygulanabilirliğini yeniden denetle\\
+Doygunluk & Aktif büyüklük ve hız sınırı & İntegratör geri bildirimi\\
+Sağlık & Etkisizlik, sıkışma, veri yaşı & Arıza kipine geçiş\\
+Komut yetkisi & Dönem, sıra ve zaman & Eski komutu reddet\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+RMS takip hatası, maksimum hata ve izin dışı kalma süresi ayrı ölçülmelidir. Doygunluk oranı, kuvvet artığı, enerji tüketimi ve kontrol değişim hızı performans ölçütleridir; ortalama hata küçük olsa bile kısa süreli sınır ihlali bulunabilir. Fiziksel çarpışma, güvenlik ve eyleyici ısınması bağımsız kabul koşullarıdır.
+
+\section{Laboratuvar: kısıtlı tahsis ve integral birikimi}
+\texttt{simulations/python/ch19-allocation.py} iki iticili eğitim modelinde $J=w_F(f_L+f_R-F)^2+w_M(f_R-f_L-D)^2$ maliyetini en aza indirir; $D=4M_z$ momentin kuvvet eşdeğeridir. $w_F,w_M>0$ ölçeklendirilmiş ağırlıklardır. Serbest optimum ile kutunun dört kenarındaki analitik optimumlar değerlendirilir. Her kenarda diğer eyleyici tek boyutlu ikinci derece fonksiyonla bulunur ve izinli aralığa kırpılır. Bağımsız referans, bir eyleyiciyi analitik minimize edip diğerini dışbükey tek boyutlu arama ile çözer. İki motor üst sınırı 0, 2, 6 N; kuvvet talebi -2, 0, 4, 10, 14 N; moment eşdeğeri -8, -4, 0, 4, 8 N; iki ağırlık 0.25, 1, 4 olmak üzere $3^2 5^2 3^2=2025$ problem oluşturulur. Üst sınırın sıfır olması kayıp eyleyiciyi temsil eder. Bütün kutular sıfır komutu içerir; bu nedenle bu deneyde kısıtlı en küçük artık problemi her zaman uygulanabilirdir, fakat tam kuvvet talebi her zaman erişilebilir değildir.
+
+İkinci deneyde boyutsuz birinci mertebe sistem $\dot y=-y+u$, giriş $0\leq u\leq1$, $K_p=2$, $K_i=1$ s$^{-1}$, $\Delta t=0.01$ s ve $T_t=0.5$ s kullanılır. Referans ilk beş saniye 2, sonraki beş saniye 0.5'tir. Anti-windup olmayan PI ile back-calculation PI aynı Euler modeli üzerinde karşılaştırılır. Referans başlangıçta fiziksel durağan sınırın üzerindedir. İntegral durumu, doygunluk ve referans değişimi sonrası mutlak hata integrali kaydedilir. Deney gerçek sistem kararlılığı veya en iyi anti-windup parametresinin kanıtı değildir.
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Yol, zaman referansı, takip hatası ve fiziksel kuvvet talebini ayrı tanımla.
+\item İleri besleme ve geri besleme bileşenlerini ölçü birimleriyle kaydet.
+\item Eyleyici doygunluğu ile gerçekleşen genelleştirilmiş kuvvet artığını dış kontrolcüye bildir.
+\item Tahsis rankı ile sınırlı erişilebilir kuvvet kümesini birbirine karıştırma.
+\item Eyleyici kaybı, sıkışma, hız sınırı ve ortak güç sınırını ayrı modelle.
+\item Takip ve tahsis sonucu geçerli olsa bile bağımsız hareket yetkisini koru.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Pure Pursuit hedefi $(1,-0.4)$ m için eğrilik ve 0.8 m/s hızda açısal komutu hesaplayınız.
+\item Sol ve sağ itki 0--6 N iken erişilebilir $(F_x,M_z)$ kümesinin dört köşesini bulunuz.
+\item Sağ itici 2 N ile sınırlanırsa 6 N kuvvet ve sıfır moment hedefinin erişilebilirliğini inceleyiniz.
+\item Bir eyleyici 1.5 N ileri kuvvette sıkışırsa kalan motorun tahsis hedefini nasıl değiştireceğinizi açıklayınız.
+\item PI deneyinde $T_t$ ve örnekleme aralığını değiştirerek geçiş sonrası integral ve hata sonuçlarını karşılaştırınız.
+\item Üç boyutlu sekiz iticili bir sualtı aracı için sembolik $6\times8$ tahsis matrisi kurunuz. Bir itici kaybında erişilebilir kuvvetleri, güç sınırlarını ve görev yetkisini nasıl yeniden değerlendireceğinizi açıklayınız.
+\end{enumerate}

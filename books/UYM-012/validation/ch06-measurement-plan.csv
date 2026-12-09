@@ -1,0 +1,5 @@
+id,characteristic,datum,method,limit,decision_rule,status
+CTQ-01,axial clearance,A-B-C,independent length measurement,0.15 to 0.45 mm,guard band with validated uncertainty,PROPOSED
+CTQ-02,guide flatness,none,surface measurement,not allocated,define after functional analysis,OPEN
+CTQ-03,motor axis position,A-B-C,coordinate measurement,not allocated,standard and datum procedure required,OPEN
+CTQ-04,static axis error,independent functional reference,loaded position test,0.10 mm maximum,chapter 1 example rule,PROPOSED
