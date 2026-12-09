@@ -397,6 +397,15 @@
       "path": "books/UYM-003/simulations/python/ch01_disturbance_response.py"
     },
     {
+      "id": "books/UYM-003/chapters/05-pid-denetimi-ve-gercek-uygulama.tex",
+      "book_id": "UYM-003",
+      "title": "05-pid-denetimi-ve-gercek-uygulama.tex",
+      "chapter": 5,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/05-pid-denetimi-ve-gercek-uygulama.tex"
+    },
+    {
       "id": "books/UYM-003/simulations/python/ch05_pid_comparison.py",
       "book_id": "UYM-003",
       "title": "ch05_pid_comparison.py",
@@ -505,6 +514,15 @@
       "path": "books/UYM-003/simulations/python/ch16_generate_data.py"
     },
     {
+      "id": "books/UYM-003/chapters/ch17/03-servo-kestirim-deneyi.tex",
+      "book_id": "UYM-003",
+      "title": "03-servo-kestirim-deneyi.tex",
+      "chapter": 17,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch17/03-servo-kestirim-deneyi.tex"
+    },
+    {
       "id": "books/UYM-003/simulations/python/ch17_generate_data.py",
       "book_id": "UYM-003",
       "title": "ch17_generate_data.py",
@@ -539,6 +557,15 @@
       "lab": "math",
       "kind": "asset",
       "path": "books/UYM-003/simulations/python/ch19_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/chapters/ch20/03-servo-sayisal-deney.tex",
+      "book_id": "UYM-003",
+      "title": "03-servo-sayisal-deney.tex",
+      "chapter": 20,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch20/03-servo-sayisal-deney.tex"
     },
     {
       "id": "books/UYM-003/simulations/python/ch20_generate_data.py",
@@ -577,6 +604,15 @@
       "path": "books/UYM-003/simulations/python/ch22_generate_data.py"
     },
     {
+      "id": "books/UYM-003/chapters/ch23/03-servo-sayisal-deney.tex",
+      "book_id": "UYM-003",
+      "title": "03-servo-sayisal-deney.tex",
+      "chapter": 23,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch23/03-servo-sayisal-deney.tex"
+    },
+    {
       "id": "books/UYM-003/chapters/ch23/04-uygulama-ve-kabul.tex",
       "book_id": "UYM-003",
       "title": "04-uygulama-ve-kabul.tex",
@@ -593,6 +629,15 @@
       "lab": "math",
       "kind": "asset",
       "path": "books/UYM-003/simulations/python/ch23_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/chapters/ch24/03-kuantalama-ve-sayisal-deney.tex",
+      "book_id": "UYM-003",
+      "title": "03-kuantalama-ve-sayisal-deney.tex",
+      "chapter": 24,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch24/03-kuantalama-ve-sayisal-deney.tex"
     },
     {
       "id": "books/UYM-003/simulations/python/ch24_generate_data.py",
@@ -613,6 +658,15 @@
       "path": "books/UYM-003/simulations/python/ch25_generate_data.py"
     },
     {
+      "id": "books/UYM-003/chapters/ch26/03-servo-parametre-deneyi.tex",
+      "book_id": "UYM-003",
+      "title": "03-servo-parametre-deneyi.tex",
+      "chapter": 26,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch26/03-servo-parametre-deneyi.tex"
+    },
+    {
       "id": "books/UYM-003/simulations/python/ch26_generate_data.py",
       "book_id": "UYM-003",
       "title": "ch26_generate_data.py",
@@ -631,6 +685,15 @@
       "path": "books/UYM-003/chapters/27-gomulu-uygulama-sil-hil-ve-sistem-kabulu.tex"
     },
     {
+      "id": "books/UYM-003/chapters/ch27/03-ornek-sil-deneyi.tex",
+      "book_id": "UYM-003",
+      "title": "03-ornek-sil-deneyi.tex",
+      "chapter": 27,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch27/03-ornek-sil-deneyi.tex"
+    },
+    {
       "id": "books/UYM-003/simulations/python/ch27_generate_data.py",
       "book_id": "UYM-003",
       "title": "ch27_generate_data.py",
@@ -638,6 +701,15 @@
       "lab": "math",
       "kind": "asset",
       "path": "books/UYM-003/simulations/python/ch27_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/chapters/ch28/04-butunlesik-deney.tex",
+      "book_id": "UYM-003",
+      "title": "04-butunlesik-deney.tex",
+      "chapter": 28,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch28/04-butunlesik-deney.tex"
     },
     {
       "id": "books/UYM-003/simulations/python/ch28_generate_data.py",
@@ -739,6 +811,15 @@
       "path": "books/UYM-004/simulations/python/ch05_boot_policy.py"
     },
     {
+      "id": "books/UYM-004/chapters/ch06/03-elf-deneyi.tex",
+      "book_id": "UYM-004",
+      "title": "03-elf-deneyi.tex",
+      "chapter": 6,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch06/03-elf-deneyi.tex"
+    },
+    {
       "id": "books/UYM-004/code/arm/ch06_app.c",
       "book_id": "UYM-004",
       "title": "ch06_app.c",
@@ -802,6 +883,15 @@
       "path": "books/UYM-004/simulations/python/ch08_phase.py"
     },
     {
+      "id": "books/UYM-004/chapters/ch09/02-dac-pwm-ve-uygulama.tex",
+      "book_id": "UYM-004",
+      "title": "02-dac-pwm-ve-uygulama.tex",
+      "chapter": 9,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch09/02-dac-pwm-ve-uygulama.tex"
+    },
+    {
       "id": "books/UYM-004/chapters/ch09/04-deney-ve-kabul.tex",
       "book_id": "UYM-004",
       "title": "04-deney-ve-kabul.tex",
@@ -847,6 +937,15 @@
       "path": "books/UYM-004/code/c/ch11_frame.c"
     },
     {
+      "id": "books/UYM-004/chapters/ch12/04-deney.tex",
+      "book_id": "UYM-004",
+      "title": "04-deney.tex",
+      "chapter": 12,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch12/04-deney.tex"
+    },
+    {
       "id": "books/UYM-004/code/rust/ch12_frame/src/lib.rs",
       "book_id": "UYM-004",
       "title": "lib.rs",
@@ -856,6 +955,15 @@
       "path": "books/UYM-004/code/rust/ch12_frame/src/lib.rs"
     },
     {
+      "id": "books/UYM-004/chapters/ch13/04-deney.tex",
+      "book_id": "UYM-004",
+      "title": "04-deney.tex",
+      "chapter": 13,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch13/04-deney.tex"
+    },
+    {
       "id": "books/UYM-004/code/c/ch13_dispatch.c",
       "book_id": "UYM-004",
       "title": "ch13_dispatch.c",
@@ -863,6 +971,15 @@
       "lab": "embedded",
       "kind": "asset",
       "path": "books/UYM-004/code/c/ch13_dispatch.c"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch14/04-deney.tex",
+      "book_id": "UYM-004",
+      "title": "04-deney.tex",
+      "chapter": 14,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch14/04-deney.tex"
     },
     {
       "id": "books/UYM-004/simulations/python/ch14_rtos.py",
@@ -901,6 +1018,15 @@
       "path": "books/UYM-004/simulations/python/ch15_inversion.py"
     },
     {
+      "id": "books/UYM-004/chapters/ch16/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 16,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch16/04-laboratuvar.tex"
+    },
+    {
       "id": "books/UYM-004/code/c/ch16_trace.c",
       "book_id": "UYM-004",
       "title": "ch16_trace.c",
@@ -917,6 +1043,15 @@
       "lab": "embedded",
       "kind": "asset",
       "path": "books/UYM-004/simulations/python/ch16_timing.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch17/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 17,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch17/04-laboratuvar.tex"
     },
     {
       "id": "books/UYM-004/code/c/ch17_sensor.c",
@@ -946,6 +1081,15 @@
       "path": "books/UYM-004/simulations/python/ch17_calibration.py"
     },
     {
+      "id": "books/UYM-004/chapters/ch18/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 18,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch18/04-laboratuvar.tex"
+    },
+    {
       "id": "books/UYM-004/code/c/ch18_pi.c",
       "book_id": "UYM-004",
       "title": "ch18_pi.c",
@@ -971,6 +1115,15 @@
       "lab": "embedded",
       "kind": "asset",
       "path": "books/UYM-004/simulations/python/ch18_antiwindup.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch19/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 19,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch19/04-laboratuvar.tex"
     },
     {
       "id": "books/UYM-004/code/c/ch19_q15.c",
@@ -1000,6 +1153,15 @@
       "path": "books/UYM-004/simulations/python/ch19_estimation.py"
     },
     {
+      "id": "books/UYM-004/chapters/ch20/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 20,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch20/04-laboratuvar.tex"
+    },
+    {
       "id": "books/UYM-004/code/c/ch20_wire.c",
       "book_id": "UYM-004",
       "title": "ch20_wire.c",
@@ -1025,6 +1187,15 @@
       "lab": "embedded",
       "kind": "asset",
       "path": "books/UYM-004/simulations/python/ch20_protocol.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch21/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 21,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch21/04-laboratuvar.tex"
     },
     {
       "id": "books/UYM-004/code/c/ch21_session.c",
@@ -1054,6 +1225,15 @@
       "path": "books/UYM-004/simulations/python/ch21_watchdog.py"
     },
     {
+      "id": "books/UYM-004/chapters/ch22/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 22,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch22/04-laboratuvar.tex"
+    },
+    {
       "id": "books/UYM-004/code/c/ch22_guard.c",
       "book_id": "UYM-004",
       "title": "ch22_guard.c",
@@ -1079,6 +1259,15 @@
       "lab": "embedded",
       "kind": "asset",
       "path": "books/UYM-004/simulations/python/ch22_stopping.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch23/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 23,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch23/04-laboratuvar.tex"
     },
     {
       "id": "books/UYM-004/code/c/ch23_power.c",
@@ -1108,6 +1297,15 @@
       "path": "books/UYM-004/simulations/python/ch23_holdup.py"
     },
     {
+      "id": "books/UYM-004/chapters/ch24/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 24,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch24/04-laboratuvar.tex"
+    },
+    {
       "id": "books/UYM-004/code/c/ch24_update.c",
       "book_id": "UYM-004",
       "title": "ch24_update.c",
@@ -1133,6 +1331,15 @@
       "lab": "embedded",
       "kind": "asset",
       "path": "books/UYM-004/simulations/python/ch24_powercut.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch25/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 25,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch25/04-laboratuvar.tex"
     },
     {
       "id": "books/UYM-004/code/c/ch25_policy.c",
@@ -1162,6 +1369,15 @@
       "path": "books/UYM-004/simulations/python/ch25_auth.py"
     },
     {
+      "id": "books/UYM-004/chapters/ch26/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 26,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch26/04-laboratuvar.tex"
+    },
+    {
       "id": "books/UYM-004/code/c/ch26_config.c",
       "book_id": "UYM-004",
       "title": "ch26_config.c",
@@ -1187,6 +1403,15 @@
       "lab": "embedded",
       "kind": "asset",
       "path": "books/UYM-004/simulations/python/ch26_config.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch27/04-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "04-laboratuvar.tex",
+      "chapter": 27,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch27/04-laboratuvar.tex"
     },
     {
       "id": "books/UYM-004/code/c/ch27_measure.c",
@@ -1216,6 +1441,15 @@
       "path": "books/UYM-004/simulations/python/ch27_measure.py"
     },
     {
+      "id": "books/UYM-004/chapters/ch28/03-laboratuvar.tex",
+      "book_id": "UYM-004",
+      "title": "03-laboratuvar.tex",
+      "chapter": 28,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch28/03-laboratuvar.tex"
+    },
+    {
       "id": "books/UYM-004/code/c/ch28_loop.c",
       "book_id": "UYM-004",
       "title": "ch28_loop.c",
@@ -1241,6 +1475,15 @@
       "lab": "embedded",
       "kind": "asset",
       "path": "books/UYM-004/simulations/python/ch28_loop.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch29/04-lab.tex",
+      "book_id": "UYM-004",
+      "title": "04-lab.tex",
+      "chapter": 29,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch29/04-lab.tex"
     },
     {
       "id": "books/UYM-004/code/c/ch29_accept.c",
@@ -1592,6 +1835,15 @@
       "lab": "robotics",
       "kind": "asset",
       "path": "books/UYM-006/simulations/python/ch01_planar.py"
+    },
+    {
+      "id": "books/UYM-007/chapters/36-mobil-robot-fuzyon-laboratuvari.tex",
+      "book_id": "UYM-007",
+      "title": "36-mobil-robot-fuzyon-laboratuvari.tex",
+      "chapter": 36,
+      "lab": "robotics",
+      "kind": "work",
+      "path": "books/UYM-007/chapters/36-mobil-robot-fuzyon-laboratuvari.tex"
     },
     {
       "id": "books/UYM-008/simulations/python/ch01-stopping.py",
