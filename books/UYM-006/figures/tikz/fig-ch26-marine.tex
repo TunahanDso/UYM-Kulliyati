@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex]
+\draw[fill=UYMLightBlue,draw=UYMBlue,thick](-2,0)--(-1.3,.7)--(1.6,.7)--(2.2,0)--(1.6,-.7)--(-1.3,-.7)--cycle;
+\draw[->,thick,UYMBlue](0,0)--(2.9,0)node[right]{Surge};
+\draw[->,thick,UYMGreen](0,0)--(-.9,-1.3)node[below]{Sway};
+\draw[->,thick,UYMAmber](0,0)--(0,1.7)node[above]{Heave};
+\draw[->,UYMRed] (1.1,.1)arc(0:110:.65)node[above]{Yaw};
+\node[font=\small]at(-2,-1.8){Roll: $x$, Pitch: $y$, Yaw: $z$};
+\draw[->,thick,gray](-3,1.9)--(-1.2,1.9)node[midway,above]{$v_c$};
+\end{tikzpicture}
