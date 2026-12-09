@@ -1,0 +1,7 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum height=9mm}]
+\node[n](a)at(0,0){Yaklaşma};\node[n](b)at(3,0){İlk temas};\node[n](c)at(6,0){Kuvvet rampası};
+\node[n](d)at(6,-1.7){Etkileşim};\node[n](e)at(3,-1.7){Ayrılma};\node[draw=UYMRed,rounded corners,font=\small](f)at(0,-1.7){Güvenli hata modu};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\draw[->,UYMRed,dashed](a)--(f);\draw[->,UYMRed,dashed](e)--(f);
+\draw[->,UYMRed,dashed](d.south)--++(0,-.5)-|(f.south);
+\end{tikzpicture}
