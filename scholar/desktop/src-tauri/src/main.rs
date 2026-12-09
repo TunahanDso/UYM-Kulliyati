@@ -52,8 +52,38 @@ struct Book { book_id: String, title: String }
 struct Catalog { books: Vec<Book> }
 #[derive(Serialize, Deserialize, Clone)]
 struct Profile { username: String, display_name: String }
+#[derive(Serialize,Deserialize)]
+struct EditorialChapter { number:u32, title:String, status:String, included:bool }
+#[derive(Serialize,Deserialize)]
+struct EditorialBook {
+    book_id:String,title:String,source_commit:String,chapters:Vec<EditorialChapter>,observed_at:String,
+    preview_version:Option<String>,preview_source_commit:Option<String>,preview_pages:Option<u32>,preview_chapters:Option<u32>
+}
+fn valid_editorial(b:&EditorialBook)->bool{
+    valid_book(&b.book_id)&&valid_release(&b.source_commit)&&!b.title.trim().is_empty()&&b.title.chars().count()<=300&&
+    !b.chapters.is_empty()&&b.chapters.len()<=100&&b.chapters.iter().enumerate().all(|(i,c)|c.number==i as u32+1&&!c.title.trim().is_empty()&&c.title.chars().count()<=300&&matches!(c.status.as_str(),"draft"|"planned")&&(!c.included||c.status=="draft"))&&
+    b.chapters.iter().skip_while(|c|c.included).all(|c|!c.included)&&
+    match (&b.preview_version,&b.preview_source_commit,b.preview_pages,b.preview_chapters){
+      (None,None,None,None)=>true,
+      (Some(v),Some(s),Some(p),Some(n))=>v.len()<=32&&v.starts_with("0.")&&v.split('.').count()==3&&v.split('.').all(|x|!x.is_empty()&&x.bytes().all(|b|b.is_ascii_digit()))&&valid_release(s)&&(1..=100000).contains(&p)&&(1..=100).contains(&n),
+      _=>false
+    }
+}
+async fn editorial_catalog(app:&App,s:&Session)->Result<Vec<EditorialBook>,String>{
+    let mut response=send(app.http.get(format!("{AUTH}/rest/v1/scholar_editorial_catalog?select=book_id,title,source_commit,chapters,observed_at,preview_version,preview_source_commit,preview_pages,preview_chapters&order=book_id&limit=50"))
+       .header("apikey",&app.key).bearer_auth(&s.access)).await?;
+    let mut raw=Vec::new();const LIMIT:usize=4_000_000;
+    if response.content_length().is_some_and(|n|n>LIMIT as u64){return Err("Katalog boyutu geçersiz.".into())}
+    while let Some(chunk)=response.chunk().await.map_err(|_|"Katalog okunamadı.")?{
+        if chunk.len()>LIMIT.saturating_sub(raw.len()){return Err("Katalog boyutu geçersiz.".into())}
+        raw.extend_from_slice(&chunk);
+    }
+    let rows:Vec<EditorialBook>=serde_json::from_slice(&raw).map_err(|_|"Katalog biçimi geçersiz.")?;
+    if rows.len()>50||!rows.iter().all(valid_editorial)||rows.windows(2).any(|w|w[0].book_id>=w[1].book_id){return Err("Katalog içeriği geçersiz.".into())}
+    Ok(rows)
+}
 #[derive(Serialize)]
-struct Library { email: String, books: Vec<Book>, member: bool, profile: Option<Profile> }
+struct Library { email: String, books: Vec<Book>, member: bool, profile: Option<Profile>, editorial:Vec<EditorialBook>, editorial_online:bool }
 fn password_valid(p: &str) -> bool {
     p.chars().count() >= 12 && p.len() <= 128 && p.chars().any(|c| c.is_ascii_uppercase())
     && p.chars().any(|c| c.is_ascii_lowercase()) && p.chars().any(|c| c.is_ascii_digit())
@@ -92,7 +122,10 @@ async fn library(app: &App, s: &Session)->Result<Library,String>{
     let member:bool=body(send(app.http.post(format!("{AUTH}/rest/v1/rpc/scholar_has_library_access"))
         .header("apikey",&app.key).bearer_auth(&s.access).json(&json!({}))).await?).await?;
     let profile=profile(app,s).await?;
-    Ok(Library {email:s.email.clone(),books:catalog.books,member,profile})
+    let editorial_result=editorial_catalog(app,s).await;
+    let editorial_online=editorial_result.is_ok();
+    let editorial=editorial_result.unwrap_or_default();
+    Ok(Library {email:s.email.clone(),books:catalog.books,member,profile,editorial,editorial_online})
 }
 #[tauri::command]
 async fn login(app:State<'_,App>, email:String, password:String)->Result<Library,String>{
