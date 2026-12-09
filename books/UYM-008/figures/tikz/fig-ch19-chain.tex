@@ -1,0 +1,9 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=28mm,minimum height=13mm,align=center}]
+\node[b] (r) at (0,1) {Referans\\yörünge};
+\node[b] (c) at (3.7,1) {Takip\\kontrolcüsü};
+\node[b] (a) at (7.4,1) {Kısıtlı\\tahsis};
+\node[b,fill=UYMAmber!15] (g) at (11.1,1) {Yetki ve\\eyleyiciler};
+\draw[-{Latex}] (r)--(c);\draw[-{Latex}] (c)--node[above,font=\scriptsize]{$\tau_{\rm req}$}(a);\draw[-{Latex}] (a)--(g);
+\draw[-{Latex},UYMAmber] (a.south)--++(0,-.8)-|node[pos=.25,below,font=\scriptsize]{Kuvvet artığı} (c.south);
+\draw[-{Latex},dashed] (g.south)--++(0,-1.8)-|node[pos=.25,below,font=\scriptsize]{Durum ve sağlık geri bildirimi} (c.south);
+\end{tikzpicture}
