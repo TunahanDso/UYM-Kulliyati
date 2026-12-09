@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,scale=1.15]
+\coordinate(O)at(0,0);\coordinate(A)at(2.4,0.7);\coordinate(P)at(3.4,2.3);
+\draw[UYMBlue,line width=5pt](O)--(A);\draw[UYMGreen,line width=5pt](A)--(P);
+\foreach \p in {O,A}{\fill[white,draw=UYMBlue,thick](\p)circle(.08);}
+\fill[UYMAmber](P)circle(.19)node[above right]{$m_p$};
+\draw[->,UYMRed,thick](P)--++(0,-1.05)node[right]{$m_pg_W$};
+\node[below]at(2.1,-.4){$\Delta M=m_pJ^\trans J$};
+\end{tikzpicture}
