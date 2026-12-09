@@ -15,6 +15,7 @@ type Profile={username:string;display_name:string};
 type Library={email:string;books:Book[];member:boolean;profile:Profile|null;editorial:EditorialBook[];editorial_online:boolean;news:NewsItem[];news_online:boolean};
 type AuthMode="login"|"signup"|"confirm"|"recover"|"reset";
 type View="dashboard"|"library"|"account"|"settings"|"planner"|"notebook"|"timer"|"calculator"|"news";
+function retainLiveCache(old:Library|null,next:Library):Library{if(old?.email!==next.email)return next;return {...next,news:next.news_online?next.news:old.news,editorial:next.editorial_online?next.editorial:old.editorial};}
 const message=(error:unknown)=>typeof error==="string"?error:"İşlem tamamlanamadı. Bağlantınızı kontrol edin.";
 function App(){
   const [appearance,setAppearance]=useAppearance();
@@ -57,15 +58,15 @@ function App(){
   }
   async function saveProfile(e:React.FormEvent){
     e.preventDefault();if(busy)return;setBusy(true);setError("");setNotice("");
-    try{setData(await invoke<Library>("save_profile",{username,displayName}));setEditingProfile(false);setNotice("Profil güncellendi.")}
+    try{const next=await invoke<Library>("save_profile",{username,displayName});setData(old=>old?.email===next.email?retainLiveCache(old,next):old);setEditingProfile(false);setNotice("Profil güncellendi.")}
     catch(e){if(message(e).startsWith("Oturum sona erdi"))expire();else setError(message(e))}finally{setBusy(false)}
   }
-  async function refresh(){if(busy)return;setBusy(true);setError("");try{setData(await invoke<Library>("refresh_library"))}catch(e){if(message(e).startsWith("Oturum sona erdi"))expire();else setError(message(e))}finally{setBusy(false)}}
+  async function refresh(){if(busy)return;setBusy(true);setError("");try{const next=await invoke<Library>("refresh_library");setData(old=>old?.email===next.email?retainLiveCache(old,next):old)}catch(e){if(message(e).startsWith("Oturum sona erdi"))expire();else setError(message(e))}finally{setBusy(false)}}
   async function logout(){if(busy)return;if(notebookDirty.current&&!window.confirm("Kaydedilmemiş not değişiklikleri silinsin mi?"))return;setBusy(true);try{await invoke("logout")}catch(e){setError(message(e))}finally{setData(null);setReading(null);setSelected(null);setQuery("");setNotice("");setMode("login");setBusy(false)}}
   useEffect(()=>{
     if(!data||reading||busy)return;
     const account=data.email;let cancelled=false,running=false;
-    async function poll(){if(cancelled||running)return;running=true;try{const next=await invoke<Library>("refresh_library");if(!cancelled&&next.email===account)setData(old=>old?.email===account?{...next,news:next.news_online?next.news:old.news,editorial:next.editorial_online?next.editorial:old.editorial}:old)}catch(e){if(!cancelled&&message(e).startsWith("Oturum sona erdi"))expire()}finally{running=false}}
+    async function poll(){if(cancelled||running)return;running=true;try{const next=await invoke<Library>("refresh_library");if(!cancelled&&next.email===account)setData(old=>old?.email===account?retainLiveCache(old,next):old)}catch(e){if(!cancelled&&message(e).startsWith("Oturum sona erdi"))expire()}finally{running=false}}
     void poll();const t=window.setInterval(()=>void poll(),60_000);
     return()=>{cancelled=true;window.clearInterval(t)};
   },[data?.email,reading,busy,expire]);
