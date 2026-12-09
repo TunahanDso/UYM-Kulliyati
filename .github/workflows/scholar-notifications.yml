@@ -43,6 +43,7 @@ jobs:
           trap 'kill "$PID" || true' EXIT
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:1420/tests/annotation-fixture.html >/dev/null && break; sleep 1; done
           node tests/annotation-browser.mjs
+          node tests/news-browser.mjs
   native:
     runs-on: windows-latest
     timeout-minutes: 40
