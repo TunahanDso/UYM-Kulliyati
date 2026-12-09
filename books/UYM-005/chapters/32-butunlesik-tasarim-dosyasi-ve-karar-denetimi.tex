@@ -1,0 +1,217 @@
+\chapter{Bütünleşik Tasarım Dosyası ve Mühendislik Karar Denetimi}
+\label{chap:design-dossier}
+\begin{chaptergoalbox}
+Okuyucu elektriksel hareket sisteminin gereksinimlerini ölçülebilir kabul koşullarına dönüştürebilecek; fiziksel portlardan bileşen ve yazılım arayüzlerine kadar tasarım kararlarını izleyebilecek; nominal optimum ile belirsizlik altında dayanıklı seçimi ayırabilecek; gereksinim, model, test, sürüm ve kabul kanıtlarının tutarlılığını denetleyebilecek; yayın ve üretim olgunluğunu model başarısından ayrı değerlendirebilecektir.
+\end{chaptergoalbox}
+
+\section{Kitabın son problemi: kararın kanıtlanması}
+Bir dönüştürücüyü, motoru veya servo denetleyicisini ayrı ayrı doğru tasarlamak, birleşik sistemin doğru tasarlandığını göstermez. Motorun akım zarfı yeterli fakat eviricinin gerilim marjı yetersiz olabilir; mekanik fren yeterli fakat bara geri enerji kabulü yetersiz olabilir; simülasyon doğru fakat ADC ve PWM zamanlaması tutarsız olabilir. Tasarım dosyası bu etkileşimleri görünür kılar; kararın hangi gereksinim, varsayım ve kanıta dayandığını kaydeder.
+
+NASA Systems Engineering Handbook tasarım, ürün gerçekleştirme, gereksinim yönetimi, teknik değerlendirme ve karar analizini ortak yaşam döngüsünde ele alır; gereksinim doğrulama ve geçerleme matrisleri için örnekler sunar \cite{nasa32,nasaappendix32}. Burada genel yaklaşım elektriksel tahrike uyarlanır; NASA prosedürlerinin birebir uygulanması veya sertifikasyon değildir.
+
+Son örnek, Bölüm 31'in çift pervaneli aracının görev hızlarının seçilmesidir. Önceki bölüm eşit su hızlarını karşılaştırmıştı. Şimdi gidiş/dönüş hızları ayrı, ortam ve batarya parametreleri belirsiz, süre ve enerji katı kısıttır. Üzerine ayrı kanıt denetimi kurulur. Gerçek cihaz kabulü bekleyen satırlar açık tutulur.
+
+\section{Gereksinim tabanı ve sistem sınırı}
+Tahrik kapsamı batarya terminallerinden yararlı mekanik işe uzanabilir; batarya iç kaybı veya yardımcı tüketim kapsam dışındaysa görev enerjisinde ayrıca gösterilir. Sınır değiştiğinde verim tanımı değişir. Bölüm 1'in port sözleşmesi bütün kitabın ortak denetim aracıdır.
+
+Kullanım senaryosu (ConOps), normal çalışma, başlangıç, duruş, bakım, çevresel sınır ve arızaları tanımlar. Gereksinim gözlenebilir olmalı; yüksek performans veya güvenli gibi sıfatlar tek başına kabul ölçütü değildir. Kimlik, üst gereksinim, gerekçe, büyüklük, birim, eşik, ortam, doğrulama yöntemi, sorumlu ve sürüm birlikte kaydedilir. Örneğin belirli yük ve gerilim koşulunda maksimum takip hatası, yerleşme süresi ve ölçüm belirsizliği yazılır. Gereksinim alt bileşenlere tahsis edildiğinde toplam bütçe yeniden kontrol edilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch32-trace}
+\caption{Gereksinimden tasarım ve teste, kanıttan karara izlenebilirlik.}
+\end{figure}
+
+Görev enerjisi üst gereksinimi batarya kapasitesi, yardımcı tüketim, mekanik direnç, tahrik verimi ve süre bütçelerine ayrılır. Akım sınırı motor, evirici, kablo, BMS ve termal koşulların kesişimidir. Bir alt sistemin nominal değeri üst sınırla aynı şey değildir. 8 A dq referansı gerçek faz RMS, geçici tepe ve donanım trip değerini kendiliğinden belirlemez.
+
+\begin{table}[H]
+\centering
+\caption{Örnek görevin sayısal gereksinim tabanı.}
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Kimlik & Gereksinim & Kanıt türü\\
+\midrule
+M-01 & 1000 m gidiş ve 1000 m dönüş, ilerleme pozitif & Görev hesabı\\
+M-02 & Toplam süre en çok 3000 s & Senaryo taraması\\
+E-01 & Kimyasal enerji en çok 85 Wh & Batarya port hesabı\\
+E-02 & Deşarj akımı en çok 6 A & Her bacakta model hesabı\\
+E-03 & Terminal gerilimi en az 40 V & Her bacakta model hesabı\\
+C-01 & Kısıt altında dinamik rota kontrolü & HIL ve fiziksel deney bekliyor\\
+S-01 & Risk analizine göre arıza davranışı & Fiziksel kabul bekliyor\\
+\bottomrule
+\end{tabularx}
+\end{table}
+85 Wh tek göreve ayrılan sentetik bütçedir, bataryanın nominal kapasitesi değildir. Bölüm 31'in 960 Wh nominal enerjisi, düşük gerilim ve değişken SOC altında bağımsız kapasite ölçümü olmadan kesin kullanılabilir enerji sayılamaz. Acil durum rezervi, görev bütçesinden ayrıca ayrılmalıdır.
+
+\section{Arayüz kontrol belgesi ve port tutarlılığı}
+Arayüz belgesi fiziksel bağlantı kadar veri anlamını tanımlar. Mekanik port moment/hız, elektriksel port gerilim/akım, termal port sıcaklık/ısı akısı, veri portu birim, zaman damgası ve geçerlilik taşır. Bölüm 19'daki genlik değişmez dq dönüşümünü kullanan denetleyici, güç değişmez dq verisiyle ölçek dönüşümü olmadan bağlanamaz. Bölüm 31'de pozitif yaw katkılı kanal fiziksel sağ pervanedir. Yazılım değişken adı fiziksel yönü ispatlamaz; eşleme testi gerekir.
+
+\begin{table}[H]
+\centering
+\caption{Örnek arayüz kontrol kaydı.}
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Arayüz & Sözleşme & Denetim\\
+\midrule
+Batarya--evirici & V, A; deşarj pozitif & $P=VI$, sınırlar, tazelik\\
+Evirici--motor & Faz akımı ve dq tepe A & Dönüşüm ve güç eşitliği\\
+Motor--yük & N m, rad/s, işaretli güç & Atalet ve verim\\
+Planlayıcı--tahsis & N, N m; gövde koordinatı & İşaret, saturasyon\\
+MCU--üst katman & Sıra, zaman, geçerlilik & Veri yaşı ve yeniden başlama\\
+Koruma--güç katı & İzin/trip ve geri bildirim & Bağımsızlık ve fiziksel tepki\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Ölçüm anı ile alma anı, komut üretimi ile fiziksel uygulanma anı ayrıdır. Üst planlayıcıya yalnız istenen değil, gerçekleşen moment kestirimi ve sınırlandırma nedeni iletilir. Sürücü ısı kapasitesi düşerse kullanılabilir tahrik zarfı güncellenir. İletişim kesildiğinde eski komutun süresiz uygulanması varsayılan davranış olamaz; güvenli tepki ve veri yaş sınırı risk analizinde belirlenir.
+
+\section{Fiziksel hesap zinciri ve boyut denetimi}
+Hesap yükten kaynağa ve kaynaktan yüke çapraz yürütülür. Gereken mekanik iş $W=\int F\dd x+\int T\dd\theta$, güç $Fv$ veya $T\omega$. Yük profili Bölüm 25 ile mile taşınır; motor denklemleri Bölüm 12--19, kullanılabilir gerilim/akım zarfı Bölüm 20--23 ile eşlenir. Evirici kayıpları Bölüm 5--11, bara ve enerji kabulü Bölüm 24 ve 27, termal ağ Bölüm 18 ve 28, ölçüm ve gecikme Bölüm 26 ile sınanır. Her bağlantıda birim, işaret ve referans yeniden kontrol edilir.
+
+\[
+r_E(t)=E_{\rm in}-E_{\rm out}-E_{\rm loss}-[W(t)-W(0)].
+\]
+İç portların aynı fiziksel güçleri komşu alt sistemlerde karşıt işaretle görünür. Elektromanyetik güç hem evirici hem motor kaybı olarak yazılamaz. Yardımcı yük aynı batarya sınırındaysa toplam enerjiye eklenir. Bilinmeyen kayıpları verim adıyla artık kapatmak model doğrulaması değildir. Sayısal enerji artığı eşiği entegrasyon ve ölçüm belirsizliğinden ayrı değerlendirilir.
+
+\begin{workedexamplebox}{Enerji sınırının değiştirilmesi}
+Bir görevde kaynaktan 100 Wh, batarya iç kaybı 4 Wh, evirici ve motor kaybı 16 Wh, yararlı iş 60 Wh, yardımcı yük 20 Wh olsun. Kimyasal enerjiden yararlı işe oran yüzde 60; terminal enerjisinden yararlı işe oran $60/96=62,5$ yüzde; yalnız tahrik dalı verimi $60/76=78,95$ yüzde. Üç oran farklı fiziksel soruları yanıtlar.
+\end{workedexamplebox}
+
+\section{Belirsizlik, marj ve dayanıklı tasarım}
+Tasarım değişkeni $\vect d$, belirsizlik $\vect u\in\mathcal U$, hedef $f$, kısıt $g_i$ olsun. Nominal optimizasyon
+\[
+\min_{\vect d}f(\vect d,\vect u_0),\qquad g_i(\vect d,\vect u_0)\le0
+\]
+iken dayanıklı fizibilite, belirtilen kümenin tamamında $g_i(\vect d,\vect u)\le0$ gerektirir. Minimax hedefi $\min_{\vect d}\max_{\vect u\in\mathcal U}f(\vect d,\vect u)$ farklı sonuç verebilir. Belirsizlik kümesi fiziksel sınırlarla kurulur; bağımsız olmayan parametrelerin olası ortak değerleri belirtilir. Sonlu köşe taraması genel doğrusal olmayan sistemin bütün iç noktalarını ispatlamaz; monotonluk ispatı, interval yöntemleri veya bağımsız en kötü durum araması gerekebilir.
+
+Katı kısıtlar seçilebilirliği belirler. Maliyet, ağırlık, süre ve enerji gibi tercihler yalnız fizibil adaylar arasında sıralanır. Üst sınır $L$, en kötü değer $y_w$ için mutlak marj $L-y_w$, bağıl marj $(L-y_w)/L$; alt sınırda işaret ters çevrilir. Yüzde 5 enerji marjı ve yüzde 5 akım marjı aynı fiziksel risk değildir. Ölçüm belirsizliği ayrıca değerlendirilir; aynı kaynağın iki kez sayılması önlenir.
+
+Pareto üstünlüğü iki minimizasyon hedefinde bir adayın her ikisinde daha kötü olmaması ve en az birinde daha iyi olmasıdır. Enerji ve süre çatıştığında Pareto kümesi kullanım gereksinimine göre sunulabilir. Ağırlıklı toplam $w_E E/E_b+w_t t/t_b$ gibi normalize edilir. Güvenlik sınırı maliyet cezasıyla gevşetilmez. Karar kaydı reddedilen seçeneği, gerekçeyi, yeniden açılma koşulunu ve sorumluyu içerir.
+
+\section{Sayısal tasarım: iki bacaklı deniz görevi}
+Bölüm 31'in modeli $a=4\pi k_Q(D_2/(2k_T))^{3/2}/\eta_d\simeq32,64839$ W/(m/s)$^3$. Gidiş su hızı $U_g$, dönüş $U_r$, akıntı $c$ için
+\[
+t_g=\ell/(U_g+c),\quad t_r=\ell/(U_r-c),\quad U_r>c.
+\]
+Direnç katsayısı $\lambda_D$ ile çarpılırsa aynı pervane dengesiyle devir $\sqrt{\lambda_D}$, tahrik gücü $\lambda_D^{3/2}$ ile ölçeklenir. Her bacak $P_k=P_a+a\lambda_D^{3/2}U_k^3$. Bölüm 31'in düşük akımlı Rint kökü
+\[
+I_k=\frac{2P_k}{V_{\rm oc}+\sqrt{V_{\rm oc}^2-4R_bP_k}},\quad V_k=V_{\rm oc}-R_bI_k .
+\]
+Diskriminant pozitif değilse aday reddedilir. Kimyasal enerji $\sum V_{\rm oc}I_k t_k/3600$ Wh, terminal enerji $\sum V_kI_k t_k/3600$, iç kayıp $\sum R_bI_k^2t_k/3600$. Gidiş ve dönüş hızlarının ayrılması akıntıdan yararlanma ile dönüş süresini değiştirir. Bu bir dinamik rota kontrol modeli değildir.
+
+\begin{table}[H]
+\centering
+\caption{Beş parametrenin iki uçlu sentetik senaryoları.}
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule
+Parametre & Birinci & İkinci\\
+\midrule
+Akıntı (m/s)&0,4&0,8\\
+Direnç çarpanı&1&1,2\\
+Yardımcı güç (W)&25&35\\
+Açık devre gerilimi (V)&42&48\\
+İç direnç (ohm)&0,12&0,18\\
+\bottomrule
+\end{tabularx}
+\end{table}
+32 kombinasyon sentetik koşuldur, olasılık dağılımı değildir. Nominal $c=0,4,\lambda_D=1,P_a=25,V_{\rm oc}=48,R_b=0,12$. Hızlar 0,50--2,00 m/s arasında önce 0,05, sonra 0,02 m/s adımla bağımsız taranır. Nominal şartnameyi sağlayamayanlar elenir, kalanlar 32 koşulda değerlendirilir. Nominal karar nominal kimyasal enerji minimumu; dayanıklı karar bütün koşulları sağlayan adayların en büyük kimyasal enerjisini minimize eden noktadır.
+
+\begin{table}[H]
+\centering
+\caption{İnce ızgarada yerel deneyin iki karar karşılaştırması.}
+\small
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule
+Ölçüt & Nominal minimum & Dayanıklı minimum\\
+\midrule
+Gidiş su hızı (m/s)&0,58&0,50\\
+Dönüş su hızı (m/s)&0,98&1,40\\
+Nominal süre (s)&2744,546&2111,111\\
+Nominal kimyasal enerji (Wh)&35,6741&41,0113\\
+En uzun süre (s)&6280,193&2435,897\\
+En büyük kimyasal enerji (Wh)&126,0268&80,5237\\
+En büyük akım (A)&1,8091&3,6958\\
+En düşük terminal gerilimi (V)&41,6744&41,3348\\
+Bütün koşullarda fizibilite&Hayır&Evet\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch32-trade}
+\caption{İki kararın süre ve enerji sınırlarına göre karşılaştırılması.}
+\end{figure}
+Dayanıklı karar nominal enerjiyi yaklaşık 5,337 Wh artırır (yüzde 14,96); taranan en büyük enerjiyi yaklaşık 45,503 Wh azaltır. En kötü süre için 564,103 s, enerji için 4,4763 Wh, akım için 2,3042 A, gerilim için 1,3348 V marj kalır. Enerji marjı yaklaşık yüzde 5,27; ihmal edilen manevra, rüzgar, model hatası ve rezerv kullanımına yeterli olmayabilir. Fiziksel görev kabulü verilmez. Gidiş hızının 0,50 m/s alt sınırında olması sürekli optimumun o noktada olduğunu göstermez.
+
+\begin{workedexamplebox}{Karar kaydı DK-32-01}
+Karar: sentetik taramada 0,50/1,40 m/s hız çifti seçilsin. Alternatif: nominal enerji minimumu 0,58/0,98 m/s. Gerekçe: seçilen aday 32 koşulda süre, enerji, akım ve gerilim şartlarını sağlar; nominal optimum süre ve enerji sınırını ihlal eder. Kanıt: \texttt{ch32-design-audit.py}, \texttt{ch32-trade.csv}. Açık konular: gerçek pervane haritası, akıntı tahmini, SOC, manevra, rota kontrolü, fiziksel arıza kabulü. Yeni ölçümler veya şartname değişimi kararı yeniden açar. Durum: sayısal tasarım adayı; operasyon onayı yok.
+\end{workedexamplebox}
+
+\section{Sayısal deney ve kanıt sınıfları}
+Bu deney cebirsel görev hesabıdır. Bölüm 30'un RK4 inceltme testi zaman adımı hatasını, burada hız ızgarası inceltmesi arama çözünürlüğünü kontrol eder. Kaba 31'e 31 ve ince 76'ya 76 ızgaralar 961 ve 5776 ham adaydır. Nominal kabulden sonra 688 ve 4352 aday kalır. İnce ızgarada 492 aday bütün 32 koşulu sağlar. İnce CSV 4352 satır; ilerleme mümkün olmayan koşulların en kötü metrik alanları boş ve dayanıklı kabul false. Kaba ve ince dayanıklı optimum aynı çifttir; sürekli optimizasyon ispatı değildir.
+
+Her geçerli bacak terminal güç artığı $10^{-9}$ W, her görev kimyasal/terminal/iç kayıp enerji artığı $10^{-9}$ Wh eşiğinde sınanır. Yüksek akım kökü kullanılmaz, dönüş ilerlemesi olmayan koşul reddedilir. Bu eşikler sensör toleransı değildir. Analitik türetim birim ve işaret için güçlü, donanım zamanlaması için yetersiz olabilir. Python regresyonu denklemin sayısal davranışını, SIL gerçek kodu, PIL işlemci aritmetiğini, HIL donanım ve I/O etkileşimini sınar. Fiziksel test gerçek ölçüm ve montajı içerir. Kanıt türü önceden belirlenir; kolay test daha zor kabulün yerine geçmez.
+
+\section{Kabul kapısı ve değişiklik yönetimi}
+Gereksinim $i$ için kanıt türü $k_i$, temel sürüm $b_i$, durum $s_i$. Basit geçiş mantığı
+\[
+G=\bigwedge_{i\in\mathcal R}
+[\text{benzersiz kanıt}(i,k_i,b_i)\land(s_i=\mathrm{PASS})].
+\]
+Bu kayıt bütünlüğü kontrolüdür, kanıtın bilimsel geçerliliğini ispatlamaz. İçerik, kaynak, ölçüm belirsizliği, bağımsız inceleme, yetki ve hash ayrıca denetlenir. Eksik, başarısız, bekleyen, eski veya çakışan kayıt geçişi engeller. Bir gereksinim için birden fazla test gerekirse her biri benzersiz zorunlu kanıt olarak tanımlanır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch32-gates}
+\caption{Model kabulü ve gerçek ürün kabulünün ayrılması.}
+\end{figure}
+\texttt{ch32-design-audit.py} üç örnek kayıtla mantığı sınar. Yalnız model kanıtı model alt kapısını geçirir, bütün ürün kapısını geçirmez. Yapay tamamlanmış pozitif fikstür yalnız kabul dalını sınar; gerçek HIL veya fiziksel test değildir. Her gerekli kayıt kaldırılır, FAIL/PENDING/STALE durumuna değiştirilir, eski sürüme alınır ve çoğaltılır; 18 olumsuz değişiklik senaryosu reddedilir. Bu test güvenlik sertifikasyon aracı değildir.
+
+Temel sürüm yalnız Git commit değildir. Donanım revizyonu, BOM, PCB, kalibrasyon, parametre tablosu, firmware derleme ayarları, test bitkisi, ortam ve veri kimliği aynı zincirdedir. MOSFET veya şönt değişimi geçici termal, anahtarlama ve kalibrasyon kabulünü yeniden açabilir. Kontrol frekansı değişimi PI ayrık tasarımını, ADC penceresini ve PWM son tarihini etkiler. Eski kanıtın yeni sürüm için geçerli kalması açık etki analizi ve onay gerektirir.
+
+\section{Tasarım dosyası ve teknik inceleme}
+Örnek dosya ağacı gereksinimler, arayüz sözleşmeleri, fiziksel model ve varsayımlar, hesaplar, seçim matrisi, risk/FMEA, karar kayıtları, test planı, ham veri, rapor, konfigürasyon ve açık konuları içerir. Bölümle verilen \texttt{design-dossier/} klasöründe yeniden kullanılabilir CSV ve Markdown taslakları vardır; gerçek cihaz kanıtı değildir.
+
+Ön tasarım incelemesinde gereksinim, alternatifler ve bütçeler; ayrıntılı tasarım incelemesinde kesin bileşenler ve arayüzler; test hazırlığında prosedür ve koruma; kabulde gerçek kanıt değerlendirilir. İnceleme adları projeye göre değişir. Yüzde ilerleme değil çıkış kriteri kapıyı kapatır.
+
+\begin{table}[H]
+\centering
+\caption{UYM-005'in teknik inceleme zinciri.}
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Bölümler & Tasarım kanıtı & İnceleme sorusu\\
+\midrule
+1--4 & Enerji, alan, kuvvet, moment & Port ve birim tutarlı mı?\\
+5--11 & Anahtar, dönüştürücü, kararlılık & Gerilim, akım ve kayıp?\\
+12--18 & Makine ve termal model & Moment-hız, sıcaklık zarfı?\\
+19--24 & Denetim, kestirim, rejenerasyon & Gerçekleşebilir komut ve enerji?\\
+25--29 & Boyutlandırma, ölçüm, koruma & Fiziksel ve zamanlama kanıtı?\\
+30--32 & Uçtan uca uygulama ve karar & Görev, marj ve kabul birlikte mi?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mühendislik etiği ve açık konular}
+Başarısız deney, yanlış model veya eksik kabul kaydı yalnız iyi görünen sonuçlar kalsın diye silinmez. Sentetik veri gerçek ölçüm, hesap prototip performansı olarak sunulmaz. Normatif standart tam metni incelenmemişse kapsam bilgisiyle sınırlı kalınır. Riskin açık kalması gerekli bilginin henüz oluşmadığını gösterir. Ürün güvenliği finansal ve zaman baskısından bağımsız katı sınırlar içerir. Bu kitabın deneyleri öğretim amaçlıdır; gerçek motor, sürücü veya aracın sertifikası değildir.
+
+\begin{wrongmodelbox}{Yüzde yüz yazım ilerlemesi, yüzde yüz mühendislik kabulü değildir}
+Tüm başlıklar doldurulmuş olsa da eksik fiziksel test, yanlış sürüm, açık risk veya doğrulanmamış kaynak varsa ilgili kapı açık kalır. Yazım, sayısal test, editoryal yayın ve ürün kabulü ayrı izlenmelidir.
+\end{wrongmodelbox}
+
+\section{Alıştırmalar ve bitirme projesi}
+\begin{enumerate}
+\item 85 Wh limit ve 80,5237 Wh en kötü sonuç için enerji marjı? \emph{Cevap:} 4,4763 Wh, yaklaşık yüzde 5,27.
+\item 3000 s son tarih ve 2435,897 s en kötü süre için zaman marjı? \emph{Cevap:} 564,103 s.
+\item 40 V alt sınır ve 41,3348 V minimum için gerilim marjı? \emph{Cevap:} 1,3348 V.
+\item Beş bağımsız iki uçlu parametre için köşe sayısı? \emph{Cevap:} 32; iç noktaların tamamı değildir.
+\item Model PASS ancak zorunlu HIL kaydı yok: ürün kapısı? \emph{Cevap:} engellenir.
+\item Evirici değiştirilirse hangi kanıtlar yeniden açılabilir? \emph{Cevap:} gerilim/akım zarfı, kayıp, EMC, ölçüm, PWM zamanlaması, termal ve koruma; etki analizi belirler.
+\end{enumerate}
+Bölüm 30 servo eksenini veya Bölüm 31 mobil tahriki seçin. Şartnameyi kimlikli gereksinimlere ayırın; port işaret ve birimlerini sabitleyin. En az üç fiziksel alternatifi aynı görev ve kısıtlarla karşılaştırın. Nominal ve belirsizlik koşullarında enerji, termal, elektriksel ve mekanik sınırları çıkarın. Her karar için reddedilen seçenek, kanıt ve yeniden açılma koşulu yazın. Sayısal sonuca yeniden üretim komutu ve sürüm ekleyin; gerçek test yoksa kabul satırı bekliyor kalsın. Başarısız koşulları da raporlayın. Hedef yalnız çalışan model değil, hangi koşulda neyi bildiğini ve neyi henüz bilmediğini gösterebilen mühendislik tasarımıdır.
+
+\section{Kapanış: elektriksel hareketin bütünsel mühendisliği}
+Enerji, elektromanyetik alan, yarıiletken, elektrik makinesi, sayısal kontrol ve mekanik yük aynı sistemin fiziksel görünümleridir. İlk bölümdeki güç portu son bölümde görev ve kanıt yönetimine kadar izlenmiştir. Mühendislik yetkinliği tek bir formülü ezberlemek değil, varsayımlar değiştiğinde modelin nerede geçerli olduğunu yeniden değerlendirebilmektir. UYM-005 bu temeli kurar; enerji depolama, ileri servo, otonomi ve sistem mühendisliği ciltleri bu sınırların üzerine inşa edilebilir.
+\chapterbibliography
