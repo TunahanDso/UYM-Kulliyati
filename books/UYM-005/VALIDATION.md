@@ -281,3 +281,24 @@ PASS: dq equilibrium, load response, energy, refinement and ideal commutation. M
 | Lineer en büyük hız inceltme farkı (m/s) | 5,817777232186572e-10 |
 
 PASS: coenergy partial derivatives, stepper equilibrium, linear energy and convergence. Stepper son konum toleransı geçti ancak tam adımın son hızı sıfır olmadığından tam yerleşme kabulü değildir. SRM tek faz sentetik harita gerçek çok fazlı komütasyon veya FEM değil; stepper ideal akım, detent ve statik sürtünme yok; voice-coil sınırsız strok varsayımı gerçek donanım değildir. PDF derlemesi, görsel kabul, donanım doğrulaması ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 18 — makine kayıpları ve iki düğümlü termal model
+
+2026-12-09. ch18-thermal.py yerel Python 3 ortamında çalıştırıldı; aynı kaynak çalışma dalına eklendi. 900 kararlı nokta ve iki geçici yük profili × iki zaman çözünürlüğü (0,5/0,25 s), 1800 s süre, 21600 RK4 adımı, üç CSV toplam 4502 veri satırı. Sentetik ampirik akım vekili I=Tshaft/0,3, elektromanyetik moment sabiti değil; yüksüz kayıp karşılayıcı akım, gerçek inverter ve fiziksel akım denetimi yok. Sabit hız 100 rad/s. Sabit 1,5 Nm veya 60 s periyotla 15 s 3 Nm, 45 s 0 Nm; eşit RMS akım vekili (5 A), farklı ortalama moment ve mekanik enerji.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Kararlı 1,5 Nm / 100 rad/s sargı (°C) | 48,45897491027571 |
+| Kararlı aynı nokta gövde (°C) | 42,31538494616542 |
+| Kararlı sıcak bakır kaybı (W) | 10,23931660685047 |
+| Örneklenmiş maksimum verim (2 Nm / 190 rad/s) | 0,8924180742224859 |
+| Bu noktanın sargı sıcaklığı (°C) | 78,32409204324924 |
+| Sabit yük tepe/son sargı (°C) | 46,94483237149953 |
+| Aralıklı yük tepe sargı (°C) | 48,89893446073434 |
+| Aralıklı yük son sargı (°C) | 45,22576808387964 |
+| Sabit yük son gövde (°C) | 40,99275222039801 |
+| Aralıklı yük son gövde (°C) | 40,99111495648582 |
+| Maksimum termal enerji artığı (J) | 2,5647750589996576e-10 |
+| Maksimum sargı sıcaklığı adım inceltme farkı (K) | 8,714806654097629e-11 |
+
+PASS: thermal fixed point, map bounds, energy, convergence, instability guard. Termal geri besleme g>=1 olan sentetik 10 Nm noktası reddedildi. Haritada gerilim/akım/sıcaklık erişilebilirlik maskesi yok. 1800 s sonunda periyodik termal kararlı durum kabulü yapılmadı; rotor ve sıcak nokta ayrı modellenmedi. IEC 60034-2-1:2024 ve 60034-2-3:2024 kapsamı resmi katalogdan doğrulandı; tam standart uygunluk incelemesi değil. Tam PDF derlemesi, görsel kabul, donanım ölçümleri ve bağımsız akademik inceleme bekliyor.
