@@ -1,0 +1,178 @@
+name: Scholar preview sync without database secrets
+on:
+  push:
+    branches: ['work/scholar-preview-sync']
+    paths: ['scholar/publishing/sync-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: scholar-preview-sync
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_changes: ${{ steps.plan.outputs.has_changes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,json,re,subprocess
+          refs={'UYM-004':'work/uym-004-embedded-architecture','UYM-005':'work/uym005-power-motion','UYM-006':'work/uym-006-modern-robotics','UYM-007':'work/uym007-perception-foundations'}
+          req=json.load(open('scholar/publishing/sync-request.json'))
+          assert set(req)=={'schema','books'} and req['schema']==1 and isinstance(req['books'],list) and len(req['books'])<=4
+          seen=set();items=[]
+          for x in req['books']:
+              assert set(x)=={'book','sha'} and x['book'] in refs and x['book'] not in seen and re.fullmatch('[a-f0-9]{40}',x['sha'])
+              branch=refs[x['book']]
+              actual=subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/git/ref/heads/'+branch,'--jq','.object.sha'],text=True).strip()
+              if actual!=x['sha']:
+                  print('Skip stale request:',x['book'])
+                  continue
+              seen.add(x['book']);items.append({**x,'source':branch})
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('matrix='+json.dumps({'include':items},separators=(',',':'))+'\n')
+              f.write('has_changes='+str(bool(items)).lower()+'\n')
+          PY
+  build:
+    needs: plan
+    if: needs.plan.outputs.has_changes == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 82644725fc2afe239bad6aa5e1b5348f5b7374b7
+          persist-credentials: false
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          path: source
+      - name: Install isolated build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures qpdf python3-yaml poppler-utils
+      - name: Validate editorial plan and included chapters
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          mkdir -p output
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json
+      - name: Reproduce embedded-system figure data
+        if: matrix.book == 'UYM-004'
+        run: |
+          set -euo pipefail
+          cd source/books/UYM-004
+          for script in ch02_budget ch03_selection ch05_boot_policy ch08_phase ch09_interfaces ch10_dma; do
+            python3 "simulations/python/$script.py"
+          done
+      - name: Build preview without publishing credentials
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          cd "source/books/$BOOK"
+          latexmk -r ../../latexmkrc -pdf -pdflatex='pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error %O %S' main.tex
+          test -s main.pdf
+          if grep -E 'There were undefined references|There were undefined citations|Citation .* undefined|Reference .* undefined' main.log; then
+            echo 'Unresolved references: publication blocked'
+            exit 1
+          fi
+      - name: Verify PDF and produce preview receipt
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          cp "source/books/$BOOK/main.pdf" output/book.pdf
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json --pdf output/book.pdf
+          pdftotext -f 1 -l 3 output/book.pdf output/frontmatter.txt
+          pdftoppm -f 1 -l 1 -scale-to 1000 -png output/book.pdf output/cover
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.book }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
+
+  stage:
+    needs: [plan,build]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.has_changes == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 82644725fc2afe239bad6aa5e1b5348f5b7374b7
+          path: trusted
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-${{ matrix.book }}
+          path: candidate
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate PDF and catalog
+        env:
+          BOOK: ${{ matrix.book }}
+          SOURCE: ${{ matrix.sha }}
+          SOURCE_BRANCH: ${{ matrix.source }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_BRANCH" --jq '.object.sha')" = "$SOURCE"
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
+          python -m pip install -r trusted/scholar/publishing/requirements.txt
+          python - <<'PY'
+          import json,os,hashlib,pathlib,subprocess
+          meta=pathlib.Path('candidate/catalog.json');pdf=pathlib.Path('candidate/book.pdf')
+          assert meta.stat().st_size<=65536 and pdf.stat().st_size<=104857600
+          d=json.loads(meta.read_text(encoding='utf-8'))
+          assert d['schema_version']==1 and d['edition']=='preview' and d['book_id']==os.environ['BOOK'] and d['source_commit']==os.environ['SOURCE']
+          assert d['artifact']['sha256']==hashlib.sha256(pdf.read_bytes()).hexdigest() and d['artifact']['bytes']==pdf.stat().st_size
+          assert d['artifact']['pages']==int(subprocess.check_output(['qpdf','--show-npages',str(pdf)]))
+          assert 1<=d['included_chapters']<=d['draft_chapters']<=d['total_chapters']<=100
+          PY
+      - name: Stage only and emit verified activation receipt
+        env:
+          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
+          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
+          BOOK: ${{ matrix.book }}
+          SOURCE: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          title=$(python -c 'import json; print(json.load(open("candidate/catalog.json"))["title"])')
+          python trusted/scholar/publishing/publish.py --book "$BOOK" --version "0.1.$GITHUB_RUN_ID" --title "$title" --pdf candidate/book.pdf --source-commit "$SOURCE" --stage-only --receipt receipt.json
+          python - <<'PY'
+          import json
+          c=json.load(open('candidate/catalog.json'));r=json.load(open('receipt.json'))
+          assert c['artifact']['sha256']==r['artifact']['sha256'] and c['artifact']['bytes']==r['artifact']['bytes'] and c['artifact']['pages']==r['pages']
+          print('SCHOLAR_VERIFIED_PREVIEW '+json.dumps({'catalog':c,'receipt':r},ensure_ascii=False,separators=(',',':')))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staged-${{ matrix.book }}
+          path: |
+            receipt.json
+            candidate/catalog.json
+          if-no-files-found: error
+          retention-days: 14
