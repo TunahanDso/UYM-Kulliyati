@@ -1,0 +1,23 @@
+\begin{titlepage}
+\pagecolor{UYMDark}\color{white}
+{\Large\sffamily UYM KÜLLİYATI}\par
+\vspace{12mm}
+{\Huge\bfseries\sffamily 014}\par
+\vspace{18mm}
+{\Huge\bfseries\sffamily Sinyaller, Sistemler ve Dönüşüm Yöntemleri}\par
+\vspace{6mm}
+{\Large Fiziksel ölçümden matematiksel temsile}\par
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=.88]
+\draw[white!15] (0,0) grid (12,6);
+\draw[white!50,->] (0,3)--(12.3,3);
+\draw[cyan,very thick,domain=0:12,samples=120] plot (\x,{3+1.3*sin(100*\x)+.45*sin(300*\x)});
+\foreach \x in {0,0.5,...,12}{\fill[white] (\x,{3+1.3*sin(100*\x)+.45*sin(300*\x)}) circle (1.4pt);}
+\end{tikzpicture}
+\end{center}
+\vfill
+{\Large Tunahan Delisalihoğlu}\par
+{\large Geliştirme baskısı -- 0.1.0}
+\end{titlepage}
+\nopagecolor\color{black}

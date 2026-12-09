@@ -1,7 +1,11 @@
 # UYM-014 — Sinyaller, Sistemler ve Dönüşüm Yöntemleri
 
-**Durum:** Planlandı
+**Durum:** Geliştirme baskısı 0.1.0; 1/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
-Bu dizin, kitabın LaTeX kaynakları, bölüm dosyaları, şekilleri, simülasyonları, kod ekleri ve doğrulama kayıtları için ayrılmıştır.
+- [Akademik plan](book-plan.md)
+- [Bölüm 1 — Sinyal, ölçüm ve temsil](chapters/01-sinyal-ve-olcum.tex)
+- [Sayısal laboratuvar](simulations/python/ch01-measurement.py)
+- [Doğrulama kaydı](validation/ch01.md)
 
-Aktif geliştirmeye alındığında yapı `templates/book-template/` standardına göre genişletilir.
+Depo kökünden: `make build BOOK=UYM-014`.
+Laboratuvar: `python3 books/UYM-014/simulations/python/ch01-measurement.py`.

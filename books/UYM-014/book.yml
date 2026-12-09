@@ -1,7 +1,13 @@
 id: UYM-014
 title: "Sinyaller, Sistemler ve Dönüşüm Yöntemleri"
+subtitle: "Fiziksel ölçümden matematiksel temsile"
 series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
-status: planned
+status: in_progress
+edition: "0.1.0"
 source_format: latex
+current_part: 1
+current_chapter: 1
+planned_chapters: 40
+draft_chapters: 1

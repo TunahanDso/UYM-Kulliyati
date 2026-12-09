@@ -1,0 +1,208 @@
+\chapter{Sinyal, ölçüm ve matematiksel temsil}
+\label{ch:signal-measurement}
+
+\begin{chaptergoalbox}
+Bu bölüm sonunda okuyucu fiziksel niceliği ölçümden ayırabilecek; sürekli ve ayrık zamanlı sinyallerin tanım ve değer kümelerini kurabilecek; genlik, faz, frekans, ortalama, RMS, enerji ve güç bağıntılarını türetebilecek; ölçüm zincirinde ölçek, ofset, gecikme, gürültü ve nicemleme etkilerini birbirinden ayırabilecektir. Bir sayısal kayıt üzerinde sonuçları yeniden üreten bir deney tasarlayabilecek ve ölçümün geçerlilik sınırını açıklayabilecektir.
+\end{chaptergoalbox}
+
+\section{Bir sensör değeri neden gerçeğin kendisi değildir?}
+Dönen bir mil düşünelim. Milin gerçek açısal hızı zamanın fonksiyonu olan $\omega(t)$, birimi rad/s, iken yazılımın aldığı değer belirli bir zamanda kaydedilmiş bir sayı olabilir. Bu sayının birimi, zaman etiketi, kalibrasyon katsayısı ve belirsizliği bilinmedikçe fiziksel bir iddiaya dönüştürülemez. İki motorun aynı hız değerini bildirmesi, gerçekten aynı hızda döndüklerini kanıtlamaz; sensör ofsetleri, zaman farkları veya filtre gecikmeleri farklı olabilir.
+
+Sinyaller ve sistemler teorisinin temel ayrımı, incelenen nicelik ile onu taşıyan temsil arasındadır. Fiziksel süreç bir enerji alışverişi gerçekleştirebilir, sensör bunu elektriksel gerilime çevirebilir, sayısal dönüştürücü bir tam sayı üretebilir, yazılım ise bu sayıdan bir durum kestirimi çıkarabilir. Bu zincirin hiçbir halkası kendiliğinden kayıpsız değildir \cite{oppenheim1997,lathi2005}.
+
+\begin{definitionbox}{Sinyal}
+Bir sinyal, bağımsız değişkenlerden oluşan bir tanım kümesinden bir değer kümesine yapılan eşlemedir: $x:\mathcal D\to\mathcal V$. Zaman sinyallerinde $\mathcal D=\mathbb R$ veya $\mathbb Z$ olabilir. Değer kümesi gerçek sayı, karmaşık sayı, vektör veya başka bir matematiksel yapı olabilir.
+\end{definitionbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=4mm,block/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=25mm,minimum height=13mm,font=\small},>=Stealth]
+\node[block] (p) {Fiziksel\\süreç};
+\node[block,right=of p] (s) {Sensör ve\\analog zincir};
+\node[block,right=of s] (a) {Örnekleme ve\\nicemleme};
+\node[block,right=of a] (d) {Kalibrasyon ve\\işleme};
+\draw[->,thick] (p)--(s);
+\draw[->,thick] (s)--(a);
+\draw[->,thick] (a)--(d);
+\end{tikzpicture}
+\caption{Fiziksel nicelikten sayısal temsile. Her blok kendi hata ve zamanlama bütçesine sahiptir.}
+\label{fig:measurement-chain}
+\end{figure}
+
+\section{Tanım kümesi, değer kümesi ve zaman}
+Sürekli zamanlı sinyal $x(t)$, zamanın her gerçek değerinde tanımlı bir modeldir. Ayrık zamanlı sinyal $x[n]$ yalnızca tam sayı indekslerinde tanımlıdır. Eşit aralıklı örneklemede
+\[
+t_n=t_0+nT_s,\qquad x[n]=x(t_n),\qquad f_s=1/T_s,
+\]
+burada $t_0$ başlangıç zamanı (s), $T_s$ örnekleme periyodu (s), $f_s$ örnekleme frekansı (Hz) ve $n$ boyutsuz indekstir. Düzensiz örnekleme varsa $t_n$ ayrı saklanmalı; yukarıdaki eşit aralık bağıntısı kullanılmamalıdır.
+
+Sürekli zaman ile sürekli genlik birbirinden bağımsız niteliklerdir. Örneklenmiş ideal bir sinyalin değerleri hâlâ gerçek sayı olabilir. Nicemleme bu değerleri sonlu bir kod kümesine eşler. Bir analog-dijital dönüştürücünün ürettiği veri hem ayrık zamanlı hem nicemlenmiş olabilir; fakat her ayrık zamanlı matematiksel sinyal sayısal bir cihaz çıktısı değildir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth,height=6cm,xlabel={$t$ (s)},ylabel={$x$ (V)},xmin=0,xmax=1,ymin=-1.3,ymax=1.3,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick,domain=0:1,samples=201] {sin(720*x)};
+\addlegendentry{Sürekli model}
+\addplot[UYMRed,only marks,mark=*,domain=0:1,samples=13] {sin(720*x)};
+\addlegendentry{Örnekler}
+\end{axis}
+\end{tikzpicture}
+\caption{İki hertzlik sinüsün 12 Hz örnekleme ile elde edilen değerleri. Noktalar arasındaki davranış doğrudan ölçülmemiştir.}
+\end{figure}
+
+\subsection{Skaler ve vektörel ölçümler}
+Üç eksenli ivmeölçerin çıktısı $\vect a[n]=[a_x[n],a_y[n],a_z[n]]^\trans$ (m/s$^2$) olarak yazılabilir. Eksenlerin hangi koordinat sistemine bağlı olduğu, ölçek ve yön konvansiyonları tanımlanmalıdır. Bir eksen döndürülürse vektör bileşenleri değişir; ideal bir ortonormal dönüşümde norm değişmez. Buna karşılık sensör eksenleri tam dik değilse basit bir dönüşüm yerine kalibrasyon matrisi gerekebilir.
+
+\subsection{Neden zaman etiketi gerekir?}
+Verinin fiziksel olarak edinildiği an ile yazılıma ulaştığı an farklı olabilir. Sabit $d$ saniyelik gecikme için $y(t)=x(t-d)$ modeli kullanılır. Taşıma gecikmesi değişiyorsa tek bir $d$ değeri yeterli değildir. Örneğin 20 Hz sinüsün 5 ms gecikmesi bir çevrimin onda biri, yani $36^\circ$ faz gecikmesidir. Bu nedenle kontrol çevrimi için yalnızca örnekleme frekansını bildirmek yeterli değildir.
+
+\section{Harmonik sinyalin fiziksel parametreleri}
+\[
+x(t)=b+A\cos(2\pi f t+\phi).
+\]
+Burada $b$ sabit bileşen, $A\geq0$ tepe genliği (her ikisi de $x$ ile aynı birimde), $f$ frekans (Hz), $\phi$ başlangıç fazı (rad) ve $t$ zamandır (s). Açısal frekans $\omega=2\pi f$ (rad/s), $f>0$ için periyot $T=1/f$ (s) olur. Bir salınımın maksimum ve minimum değerleri $b+A$ ve $b-A$, tepeden tepeye farkı $2A$'dır. Faz, belirlenmiş zaman kökenine göre anlam kazanır.
+
+\begin{derivationbox}{Gecikmenin faza dönüşmesi}
+Gecikmiş sinyal için $y(t)=x(t-d)$ yazılır. Yerine koyma sonucunda
+\[
+y(t)=b+A\cos(2\pi ft+\phi-2\pi fd).
+\]
+Faz farkı $\Delta\phi=-2\pi fd$ rad olur. Gecikme arttıkça yüksek frekans bileşenlerinin fazı daha hızlı kayar. Tek bir frekansta faz, $2\pi$ katları kadar belirsiz olduğundan gecikmenin tek başına fazdan kestirilmesi ek bilgi gerektirir.
+\end{derivationbox}
+
+Birden çok harmonik bileşen içeren sinyaller için aynı zaman gecikmesi her bileşene frekansıyla orantılı faz kayması uygular. Dolayısıyla bir sinyalin tamamına tek bir faz açısı atamak genel olarak doğru değildir.
+
+\section{Ortalama, RMS, enerji ve güç}
+Bir ölçüm penceresinin süresi $L=t_b-t_a>0$ (s) olmak üzere zaman ortalaması
+\[
+\bar x=\frac{1}{L}\int_{t_a}^{t_b}x(t)\dd t
+\]
+ve etkin değer (root mean square, RMS)
+\[
+x_{\rm rms}=\sqrt{\frac{1}{L}\int_{t_a}^{t_b}|x(t)|^2\dd t}
+\]
+biçiminde tanımlanır. RMS işaretin büyüklüğünü temsil eder, yönünü değil. Örnekler eşit aralıklı ise ve dikdörtgen kuralı kullanılıyorsa $N$ örnek üzerinden $\bar x_N=N^{-1}\sum_{n=0}^{N-1}x[n]$ ve $x_{{\rm rms},N}=\sqrt{N^{-1}\sum_{n=0}^{N-1}|x[n]|^2}$ hesaplanır. Düzensiz zamanlı örneklerde zaman ağırlığı gerekir.
+
+\begin{derivationbox}{DC bileşen içeren sinüsün RMS değeri}
+Pencere sıfırdan farklı frekanslı sinyalin tam sayıda periyodunu kapsasın. Karesini açarsak
+\[
+x^2(t)=b^2+2bA\cos(\omega t+\phi)+A^2\cos^2(\omega t+\phi).
+\]
+Tam periyot üzerinde kosinüs ortalaması sıfırdır. $\cos^2\theta=(1+\cos2\theta)/2$ olduğundan kosinüs karesinin ortalaması $1/2$ olur. Böylece
+\[
+\bar x=b,\qquad x_{\rm rms}=\sqrt{b^2+A^2/2}.
+\]
+DC çıkarıldıktan sonraki RMS değeri $A/\sqrt2$'dir. Pencere tam periyot değilse bu sadeleştirme doğrudan geçerli değildir.
+\end{derivationbox}
+
+\begin{dimensionbox}
+$x$ gerilim (V) ise RMS yine V, $\int |x(t)|^2\dd t$ ise V$^2$s birimindedir. İdeal direnç $R$ (ohm) üzerinde fiziksel enerji $E_R=R^{-1}\int v^2(t)\dd t$ joule, ortalama güç $P_R=v_{\rm rms}^2/R$ watt olur. Sinyal teorisindeki enerji kavramı, fiziksel joule ile ancak uygun dönüştürme modeli kurulduğunda özdeştir.
+\end{dimensionbox}
+
+Tüm gerçek zaman ekseni için sinyal enerjisi ve simetrik uzun dönem ortalama gücü
+\[
+E_x=\int_{-\infty}^{\infty}|x(t)|^2\dd t,\quad
+P_x=\lim_{L\to\infty}\frac{1}{2L}\int_{-L}^{L}|x(t)|^2\dd t
+\]
+olarak tanımlanır; limitin varlığı ayrıca denetlenir. Sonlu pozitif enerjili sinyalin ortalama gücü sıfırdır çünkü pay $E_x$ ile sınırlıdır ve payda büyür. Sıfır olmayan periyodik sinyalin periyot başına sonlu pozitif enerjisi varsa tüm eksendeki enerjisi sonsuzdur, ortalama gücü ise periyot ortalamasına eşittir. Her sinyal bu iki sınıftan birine girmek zorunda değildir. Ayrık zamanlı karşılıklarında integral yerine toplam kullanılır; fiziksel zaman integrali yaklaşımı gerektiğinde uygun $T_s$ ağırlığı eklenir.
+
+\section{Ölçüm zincirinin matematiksel modeli}
+İlk yaklaşım olarak gerçek skaler nicelik $q(t)$, sensör çıkış gerilimi $v(t)$, duyarlılık $k$ (V/nicelik birimi), ofset $b_v$ (V), gürültü $e(t)$ (V) ve gecikme $d$ (s) ile
+\[
+v(t)=kq(t-d)+b_v+e(t)
+\]
+yazılabilir. Bu model, doğrusal çalışma aralığında ve sabit kalibrasyon koşullarında geçerlidir. Sıcaklığa bağımlılık, histerezis, rezonans ve eksenler arası etkileşim gerektiğinde ayrı terimler eklenmelidir.
+
+\subsection{Kalibrasyon ve duyarlılık hatası}
+Kestirim $\hat q=(v-\hat b_v)/\hat k$ olsun. Gürültü ihmal edildiğinde ve gecikmiş gerçek değer $q_d=q(t-d)$ olarak tanımlandığında
+\[
+\hat q-q_d=\left(\frac{k}{\hat k}-1\right)q_d+
+\frac{b_v-\hat b_v}{\hat k}.
+\]
+İlk terim nicelik büyüdükçe değişen ölçek hatası, ikinci terim sabit ofset hatasıdır. İki farklı bilinen referans kullanarak ideal doğrusal bir modelde $k=(v_2-v_1)/(q_2-q_1)$ ve $b_v=v_1-kq_1$ hesaplanabilir; $q_2\ne q_1$ gerekir. Gürültü ve referans belirsizliği varsa daha fazla nokta ve artık analizi gerekir.
+
+\subsection{Nicemleme}
+İdeal $B$ bitlik, $[0,V_{\rm FS})$ aralıklı tek kutuplu ADC için $\Delta=V_{\rm FS}/2^B$ V adım genişliği tanımlansın. Kutu indeksini $c=\lfloor v/\Delta\rfloor$ ile, geri kurmayı $\hat v=(c+1/2)\Delta$ ile yapalım. $0\leq v<V_{\rm FS}$ aralığında $|\hat v-v|\leq\Delta/2$ olur. Aralık dışındaki değerlerde doyma bayrağı tutulmalıdır; hata sınırı artık geçerli değildir. Hatanın beyaz ve düzgün dağılımlı gürültü sayılması ek istatistiksel varsayımlara bağlıdır ve burada yapılmamaktadır.
+
+\begin{workedexamplebox}{Titreşim sensörünün uçtan uca yorumu}
+Bir ivmeölçerin eğitim modeli $q(t)=3+4\cos(2\pi\,20t)$ m/s$^2$, $k=0.1$ V/(m/s$^2$), $b_v=1.65$ V olsun. Gürültü ve gecikme başlangıçta ihmal edilsin. Bir saniyelik pencere 20 tam periyot içerir.
+\[
+\bar q=3\ {\rm m/s^2},\quad q_{\rm rms}=\sqrt{17}\ {\rm m/s^2}\approx4.1231\ {\rm m/s^2}.
+\]
+DC çıkarılırsa RMS $2\sqrt2\approx2.8284$ m/s$^2$ olur. Gerilim $v(t)=1.95+0.4\cos(40\pi t)$ V olup 1.55--2.35 V aralığındadır. 3.3 V, 12 bit ADC'nin adımı $3.3/4096=0.000805664$ V'tur. İdeal geri kurma hatasının ivmeye katkısı en fazla $\Delta/(2k)=0.00402832$ m/s$^2$ olur. Bu değer sensörün toplam doğruluğu değildir: kalibrasyon, gürültü ve dinamik yanıt bütçeye eklenmemiştir.
+
+Örnekleme 200 Hz seçilirse saniyede 200 değer alınır; bu örnekte 20 Hz için çevrim başına 10 örnek vardır. Gerçek sensörün bant genişliği bilinmeden örnekleme frekansının yeterli olduğu iddia edilemez.
+\end{workedexamplebox}
+
+\section{Örnekleme kaynaklı bilgi kaybı: erken bir karşı örnek}
+$f_s=100$ Hz ve $t_n=n/f_s$ olsun. 20 Hz ve 80 Hz kosinüsleri bu anlarda karşılaştırılır:
+\[
+\cos(2\pi 80n/100)=\cos(2\pi n-2\pi 20n/100)
+=\cos(2\pi 20n/100).
+\]
+İki farklı sürekli sinyal aynı örnek dizisini üretir. Bu olguya katlanma (aliasing) denir. Kayıttan hareketle frekansın mutlaka 20 Hz olduğunu söylemek mümkün değildir. Analog bant sınırlaması, doğru örnekleme hızı ve uygun yeniden kurma koşulları sonradan incelenecektir \cite{oppenheim2010}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=6cm,xlabel={$t$ (s)},ylabel={Normalize genlik},xmin=0,xmax=.05,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick,domain=0:.05,samples=201] {cos(360*20*x)};
+\addlegendentry{20 Hz}
+\addplot[UYMRed,dashed,domain=0:.05,samples=301] {cos(360*80*x)};
+\addlegendentry{80 Hz}
+\addplot[black,only marks,mark=*,domain=0:.05,samples=6] {cos(360*20*x)};
+\addlegendentry{100 Hz örnekler}
+\end{axis}
+\end{tikzpicture}
+\caption{Farklı analog frekansların aynı sayısal örneklerde buluşması.}
+\end{figure}
+
+\begin{wrongmodelbox}{RMS ile arıza tespiti}
+İki sinyalin RMS değerinin aynı olması spektrumlarının aynı olduğunu göstermez. İdeal, eşit genlikli 20 Hz ve 80 Hz sinüslerinin tam periyot üzerindeki RMS değerleri eşittir. Hızlı bir yatak titreşimi ile daha düşük frekanslı bir gövde hareketi RMS göstergesinde ayırt edilemeyebilir. Frekans, faz ve zaman içindeki değişim de incelenmelidir.
+\end{wrongmodelbox}
+
+\section{Bir ölçümün veri sözleşmesi}
+Bir robotun telemetri hattında yalnızca sayısal değer göndermek yerine fiziksel yorum için gerekli bağlamı taşımak gerekir. Aşağıdaki alanlar örnek bir arayüz sözleşmesi oluşturur.
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Alan & Anlam ve doğrulama \\
+\midrule
+Değer ve birim & Ölçülen nicelik; birim dönüşümü açık olmalıdır.\\
+Edinim zamanı & Ölçüm anı ve saat alanı; geliş zamanı ayrı tutulur.\\
+Kalibrasyon & Ölçek, ofset ve sürüm kimliği.\\
+Geçerlilik & Doyma, kayıp veri, senkronizasyon ve sensör hata durumu.\\
+Koordinat sistemi & Vektörün hangi eksen takımında ifade edildiği.\\
+Belirsizlik & Uygun model ile hata sınırı veya istatistiksel kestirim.\\
+\bottomrule
+\end{tabularx}
+\caption{Ölçüm arayüzünün örnek asgari bağlamı.}
+\end{table}
+
+\section{Sayısal laboratuvar}
+Kitap dizinindeki \texttt{simulations/python/ch01-measurement.py} programı standart Python kütüphanesi ile örnek üretir, ortalama ve RMS hesaplar, ideal ADC modelini uygular ve 20/80 Hz katlanma karşı örneğini sınar. Bu işlem bir gerçek sensör testi değil, belirli matematiksel varsayımların birim testidir. ADC dış aralık denetimi bilerek eklenmiştir. Deney çıktılarının kabul sınırları doğrulama kaydında verilir.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Fiziksel nicelik, analog temsil ve sayısal değer ayrılmalıdır. Zaman ve değer kümelerinin ayrıklığı farklı özelliklerdir. Genlik, frekans ve faz fiziksel yorum taşır; RMS ise tek başına sinyalin bütün bilgisini korumaz. Kalibrasyon ve örnekleme koşulları belirtilmediğinde bir kayıt birden fazla fiziksel açıklamayla uyumlu olabilir.
+
+\begin{itemize}
+\item Niceliğin birimi, işareti ve koordinat sistemi belli mi?
+\item Zaman etiketi ölçüm anını mı, teslim anını mı gösteriyor?
+\item Kalibrasyon modeli çalışma aralığı içinde mi?
+\item Doyma ve eksik veri ayrı işaretleniyor mu?
+\item Örnekleme aralığı ve analog bant genişliği tanımlandı mı?
+\item Ortalama ve RMS için pencere ve DC çıkarma işlemi belirtilmiş mi?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulamalar}
+\begin{enumerate}
+\item $x(t)=2+6\sin(10\pi t)$ V sinyalinin ortalama, RMS, periyot ve tepeden tepeye değerini tam periyot üzerinde hesaplayınız. 10 ohm dirençte ortalama gücü bulunuz.
+\item 40 Hz sinyalin 2 ms ve 8 ms gecikmelerini faz cinsinden karşılaştırınız. Fazın periyodik belirsizliğini açıklayınız.
+\item 10 bit ve 12 bit ADC'leri aynı 3.3 V aralıkta nicemleme sınırı açısından karşılaştırınız. Gerçek doğruluğun neden bit sayısından çıkarılamayacağını belirtiniz.
+\item 100 Hz örneklemeyle aynı örnekleri veren üçüncü pozitif analog kosinüs frekansını bulunuz.
+\item Laboratuvar kodunda pencereyi 0.97 s yaparak RMS formülünden sapmayı inceleyiniz. Örnek sayısını ve gözlenen pencereyi raporlayınız.
+\item Bir enkoder ve IMU kaydı için veri sözleşmesini tasarlayınız. Saat alanı, eksik veri ve doyma durumlarında tüketici yazılımının nasıl davranacağını tanımlayınız.
+\end{enumerate}
+\chapterbibliography
