@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.6cm,xlabel={Zaman [s]},ylabel={Temas kuvveti [N]},grid=major,legend pos=north east]
+\addplot[UYMBlue,thick] table[x=t,y=imp_force,col sep=comma]{simulations/data/ch21_medium.csv};
+\addplot[UYMAmber,thick] table[x=t,y=force_force,col sep=comma]{simulations/data/ch21_medium.csv};
+\addplot[UYMGreen,thick] table[x=t,y=adm_force,col sep=comma]{simulations/data/ch21_medium.csv};
+\addplot[UYMRed,dashed,domain=0:3]{6};
+\legend{Empedans,Kuvvet,Admitans,6 N hedef}
+\end{axis}
+\end{tikzpicture}
+
