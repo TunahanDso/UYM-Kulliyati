@@ -33,7 +33,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 | 15 | Senkron makineler ve uyarma sistemleri | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 16 | PMSM ve BLDC makineler | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 17 | Relüktans makineleri, adım motorları ve lineer motorlar | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 18 | Makine kayıpları, termal modeller ve karakterizasyon | Planlandı |
+| 18 | Makine kayıpları, termal modeller ve karakterizasyon | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 
 ## IV — Elektriksel hareket kontrolü
 
