@@ -12,7 +12,24 @@ concurrency:
   group: scholar-editorial-sync
   cancel-in-progress: false
 jobs:
+  reconcile_sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: true
+      - name: Import only changed registered book trees
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scholar/publishing/reconcile_main.py
   inspect:
+    needs: reconcile_sources
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
