@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.11.0; 11/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.12.0; 12/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -50,3 +50,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 11 — Çevrimiçi yeniden planlama ve başarısızlık yönetimi](chapters/11-yeniden-planlama.tex)
 - [Bölüm 11 laboratuvarı](simulations/python/ch11-recovery.py): `python3 books/UYM-008/simulations/python/ch11-recovery.py`
 - [Kısım II teknik doğrulama kaydı](validation/part-02.md)
+
+- [Bölüm 12 — Dünya modeli, işgal haritaları ve semantik temsiller](chapters/12-dunya-modeli-haritalar.tex)
+- [Bölüm 12 laboratuvarı](simulations/python/ch12-occupancy.py): `python3 books/UYM-008/simulations/python/ch12-occupancy.py`
+- [Bölüm 12 doğrulama kaydı](validation/ch12.md)

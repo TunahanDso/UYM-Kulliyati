@@ -1,0 +1,11 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=28mm,minimum height=12mm,align=center}]
+\node[b] (s) at (0,0) {Sensör\\ölçümleri};
+\node[b] (p) at (0,2) {Poz ve zaman\\kestirimi};
+\node[b] (f) at (3.8,1) {Kalibrasyon\\ve füzyon};
+\node[b] (g) at (7.6,2.6) {İşgal ve\\geometri};
+\node[b] (m) at (7.6,1) {Semantik\\temsil};
+\node[b] (d) at (7.6,-.6) {Dinamik\\tahmin};
+\node[b] (o) at (11.4,1) {Planlama\\anlık görüntüsü};
+\draw[-{Latex}] (s)--(f);\draw[-{Latex}] (p)--(f);
+\foreach \n in {g,m,d}{\draw[-{Latex}] (f)--(\n);\draw[-{Latex}] (\n)--(o);}
+\end{tikzpicture}

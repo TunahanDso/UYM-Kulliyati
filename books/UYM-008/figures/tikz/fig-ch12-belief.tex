@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xmin=0,xmax=13,ymin=0,ymax=1,xtick={0,1,2,3,5,7,9,11,13},xlabel={Adım},ylabel={İşgal olasılığı},grid=major,legend style={at={(.5,-.2)},anchor=north,font=\scriptsize}]
+\addplot[UYMBlue,thick,mark=*] coordinates {(0,.5)(1,.8)(2,.94117647)(3,.8)};
+\addlegendentry{Bayes ölçüm güncellemesi}
+\addplot[UYMAmber,thick,dashed,domain=3:13,samples=11]{.5+.3*pow(.9,x-3)};
+\addlegendentry{Gözlemsiz Markov tahmini}
+\addplot[gray,dotted] coordinates {(0,.5)(13,.5)};
+\end{axis}
+\end{tikzpicture}
