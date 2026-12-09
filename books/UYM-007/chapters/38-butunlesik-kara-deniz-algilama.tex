@@ -63,11 +63,11 @@ Basit doğrusal doğrultu modelinde ek kütle dahil etkin kütle $m_e$, suya gö
 \[
 m_e\dot u=F_{\rm thrust}-d_1u-d_2|u|u+F_{\rm disturbance}.
 \]
-Bu tek eksenli model altı serbestlik dereceli hidrodinamiğin yerine geçmez. Sıfır itki, sıfır dış bozucu ve $d_2=0$ koşulunda $u(t)=u_0\exp(-d_1t/m_e)$ elde edilir. Sabit akıntı $c$ aynı doğrultudaysa
+Bu tek eksenli model altı serbestlik dereceli hidrodinamiğin yerine geçmez. Sıfır itki, sıfır dış bozucu, $d_1>0$ ve $d_2=0$ koşulunda $u(t)=u_0\exp(-d_1t/m_e)$ elde edilir. Sabit akıntı $c$ aynı doğrultudaysa
 \[
 p(t)-p(0)=\frac{m_eu_0}{d_1}(1-e^{-d_1t/m_e})+ct
 \]
-olur. $c\ne0$ için sürüklenme terimi zamanla büyür. $d_1$ birimi kg/s, $m_e/d_1$ zaman sabitidir. İdeal hareketsiz su ve $u_0>0$ için toplam asimptotik ilerleme $m_eu_0/d_1$ olsa bile gerçek araçta ters itki, rüzgar, dalga, yönelme, aktüatör gecikmesi ve akıntı bu sonucu değiştirir. Suüstü ve sualtı araçlarının güvenli hareket sınırı doğrulanmış manevra zarfı ve görev durumuyla kurulmalıdır. Kara aracının sabit frenleme formülü deniz aracının güvenlik kanıtı olarak kullanılamaz.
+olur. $c\ne0$ için sürüklenme terimi zamanla büyür. $d_1$ birimi kg/s, $m_e/d_1$ zaman sabitidir. $d_1=d_2=0$ ise bu ideal sıfır kuvvet modelinde $u(t)=u_0$ ve yer değiştirme $(u_0+c)t$ olur; sonlu duruş mesafesi çıkarılamaz. İdeal hareketsiz su ve $u_0>0$ için toplam asimptotik ilerleme $m_eu_0/d_1$ olsa bile gerçek araçta ters itki, rüzgar, dalga, yönelme, aktüatör gecikmesi ve akıntı bu sonucu değiştirir. Suüstü ve sualtı araçlarının güvenli hareket sınırı doğrulanmış manevra zarfı ve görev durumuyla kurulmalıdır. Kara aracının sabit frenleme formülü deniz aracının güvenlik kanıtı olarak kullanılamaz.
 
 \section{Ölçüm, durum ve çevre sözleşmeleri}
 Aşağıdaki alanlar ortak bir şema tasarımı için asgari örnektir; belirli bir yazılım kütüphanesinin API'si değildir.

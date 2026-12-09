@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.18.0; 38/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.19.0; 38/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)
@@ -80,3 +80,13 @@ Sağlık ve hesap bütçesi laboratuvarı: `python3 books/UYM-007/simulations/he
 Robot ve metroloji laboratuvarı: `python3 books/UYM-007/simulations/integrated_robot_metrology_lab.py` (NumPy). [Doğrulama kaydı](validation/part-07-robot-metrology.md).
 
 Bütünleşik politika laboratuvarı: `python3 books/UYM-007/simulations/system_acceptance_lab.py` (NumPy). [Doğrulama kaydı](validation/part-07-system-acceptance.md).
+
+## Yayın denetimi
+
+```sh
+python -m pip install -r books/UYM-007/requirements-labs.txt
+python books/UYM-007/validation/verify_release.py --report uym007-regression.json
+make build BOOK=UYM-007
+```
+
+Denetim aracı kaynak bağlantıları ve 18 laboratuvarın çıkış durumunu kontrol eder; PDF/görsel kabul veya fiziksel güvenlik onayı vermez. Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, OpenCV 4.13.0 ile yeniden üretim kaydı: [yayın denetimi](validation/release-audit-0.19.0.md).
