@@ -195,6 +195,24 @@ Kapalı zincirde bağımsız koordinat indirgemesi mümkün değilse \(M\ddot q+
 \section{Yazılım sözleşmesi ve yeniden üretilebilirlik}
 Dinamik çekirdek model parametreleri, durum, dış yük ve komutu ayrı girdi olarak alır. Birimleri ve sonlu değerleri kontrol eder; başarısız doğrusal çözüm veya geçersiz model için açık hata döndürür. İntegratör dinamik çekirdekten ayrıdır; simülasyon zamanı ve kontrol çevrimi ayrı yönetilir. Testler: simetrik/pozitif \(M\), \(\dot M-C-C^\trans\), bağımsız Newton kuvvetleri, ileri/ters dinamik geri dönüşü, statik denge, enerji bilançosu ve adım yakınsaması. Ölçülen toleranslar sayısal model doğrulamasıdır; gerçek zaman gecikmesi, donanım yük sınırı veya fiziksel parametre kalibrasyonu değildir.
 
+\subsection{Ölçülen sonuçlar}
+Ortak JSON parametreleri doğrudan okunarak 2000 tohumlu örnekte yedi regresyon metriği sınanmıştır. Newton kuvvetlerine göre ters dinamik maksimum tork farkı \(2.68\times10^{-15}\) Nm, ileri/ters dinamik geri dönüş ivme normu \(4.28\times10^{-14}\) rad/s$^2$ olmuştur. Merkezi farkla Christoffel matris farkı \(4.49\times10^{-12}\), \(\dot M-C-C^\trans\) artığı \(8.41\times10^{-12}\), anlık enerji türevi ile güç farkı \(1.49\times10^{-9}\) W, potansiyel gradyanı farkı \(1.84\times10^{-10}\) Nm altında kalmıştır. Dış kuvvetin sanal güç özdeşliği artığı \(1.78\times10^{-15}\) W'dır. Bu sayılar fiziksel ölçüm hassasiyeti değildir.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule Yöntem & Maksimum enerji sapması (J)&Son durum farkı\\\midrule
+Açık Euler&0.502997&0.803003\\
+Hız-önce Euler&0.0210405&0.0198826\\
+RK4&\(1.78009\times10^{-7}\)&\(4.23450\times10^{-5}\)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Tablo 2 s süre ve 0.01 s adım içindir. Son durum farkı, 0.000125 s adımlı RK4 referansına göre açı ve açısal hızların SI sayısal bileşenleriyle hesaplanan karma normdur; tek bir fiziksel birimi yoktur. Referans analitik kesin çözüm değildir. 0.005 s ile 0.0025 s adımları arasında gözlenen mertebeler sırasıyla 0.759, 0.823 ve 4.053'tür. Açık Euler'in son durum hatası kaba adımlarda monoton azalmamıştır; tek bir adım çifti evrensel yakınsama ispatı sayılmaz. Grafiklerde logaritmik enerji ekseninde sıfır değer \(10^{-15}\) J çizim tabanına alınır.
+
+Zorlanmış ve sönümlü RK4 deneyinde 0.005 s adımla maksimum enerji--iş bilanço artığı \(1.45\times10^{-9}\) J, toplam net iş \(-0.140275\) J bulunmuştur. Negatif net iş, bu giriş ve sönüm seçimi altında enerji azalmasını gösterir. Fiziksel sarkaçta 0.01 rad başlangıç sapması ve 0.0005 s RK4 adımıyla ölçülen periyot 1.03593485 s, küçük açı analitik periyodu 1.03592838 s'dir. Ölçülen periyot aşağı yönlü sıfır geçişleri arasından doğrusal zaman enterpolasyonuyla hesaplanmıştır.
+
+Serbest RK4 deneyinde eklem hızının en büyük mutlak bileşeni yaklaşık 3.67 rad/s'tir; ortak eğitim modelinin 1 rad/s sınırı aşılmıştır. Bu nedenle simülasyon bir fiziksel güvenlik veya aktüatör kabulü değildir. Ham veriler 201 enerji örneği ve beş zaman adımı taramasından oluşur.
+
 \section{Düşünme soruları ve uygulama}
 \begin{enumerate}
 \item d'Alembert ilkesinden Euler--Lagrange denklemini bir noktasal kütle için tekrar türetin.
