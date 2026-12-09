@@ -225,6 +225,8 @@ Seri zincir pozları ve eksenleri tek ileri geçişte üretilebilir. Sabit boyut
 \section{Deney planı ve kabul ölçütleri}
 Eşlik eden deney, 2R, SCARA ve 6R mekanizmaları üzerinde geometrik sütunları, FK merkezi farkını, uzay/gövde PoE Jacobianlarını, referans noktası kaydırmasını ve güç özdeşliğini karşılaştırır. 2R ve genel R/P zincir için analitik \(\dot J_g\) türevi, yönlü sonlu fark ve bağımsız ikinci konum farkıyla sınanır. Toleranslar ideal çift duyarlıklı aritmetik içindir. Dönme matrisi eleman artıkları, konum hatası, hız hatası ve güç hatası ayrı niceliklerdir. Sonuçlar fiziksel robot kalibrasyonu, yük kapasitesi veya emniyet kabulü sayılmaz.
 
+Deneyde 1000 tohumlu set, her sette üç robot ailesi olmak üzere 3000 model konfigürasyonu sınanmıştır. Maksimum konum Jacobianı eleman farkı \(1.72\times10^{-10}\), açısal sütun farkı \(2.88\times10^{-10}\), yönlü Jacobian türev farkı \(5.71\times10^{-10}\) ve ikinci konum farkı ile ivme artığı \(7.58\times10^{-8}\ \mathrm{m/s^2}\) altında kalmıştır. Uzay ve gövde dönüşümleri, sanal güç ve takım noktası kaydırması belirlenen toleranslardan geçmiştir. Her metrik kendi fiziksel birimine göre yorumlanır. Merkezi fark adımı \(10^{-6}\) (eklemin kendi biriminde), ikinci zaman farkı adımı \(10^{-4}\) s; adım taraması 60 konfigürasyon üzerinde sekiz farklı adımla yapılmıştır. Bu sonuçlar ideal model doğrulamasıdır; fiziksel hassasiyet iddiası değildir.
+
 \section{Düşünme soruları ve uygulama}
 \begin{enumerate}
 \item 2R Jacobianının iki sütununu kısmi türev ve çapraz çarpım yollarıyla çıkarın.
