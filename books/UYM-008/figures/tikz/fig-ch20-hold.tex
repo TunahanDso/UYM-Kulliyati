@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xmin=0,xmax=1,ymin=-.4,ymax=1.6,xlabel={Tutma süresi (s)},ylabel={Net ayrım (m)},grid=major]
+\addplot[UYMBlue,thick,domain=0:1,samples=100]{1.5-x-.75*x^2};
+\addlegendentry{Sabit komut}
+\addplot[UYMRed,dashed] coordinates {(0,0)(1,0)};
+\addlegendentry{Temas sınırı}
+\addplot[UYMGreen,thick,domain=0:1,samples=100]{x<=1 ? 1.5-x+.5*x^2 : 1};
+\addlegendentry{En güçlü fren}
+\end{axis}
+\end{tikzpicture}

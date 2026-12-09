@@ -1,6 +1,6 @@
 # UYM-008 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.19.0. Bu plan tamamlanmış içerik değildir. UYM-003, 006 ve 007 temel bilgi sağlar; UYM-036–039 uzmanlaşma ciltlerine ayrıntılı algoritma ve kanıtlar bırakılır. Bu cilt sistem bütünleştirme ve karar-eylem zincirine odaklanır.
+Geliştirme baskısı 0.20.0. Bu plan tamamlanmış içerik değildir. UYM-003, 006 ve 007 temel bilgi sağlar; UYM-036–039 uzmanlaşma ciltlerine ayrıntılı algoritma ve kanıtlar bırakılır. Bu cilt sistem bütünleştirme ve karar-eylem zincirine odaklanır.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -23,7 +23,7 @@ Geliştirme baskısı 0.19.0. Bu plan tamamlanmış içerik değildir. UYM-003, 
 | III. Dünya modeli ve hareket | 17 | Yerel planlama, hareketli engeller ve etkileşim | İlk taslak |
 | III. Dünya modeli ve hareket | 18 | Optimizasyon tabanlı planlama ve MPC arayüzü | İlk taslak |
 | III. Dünya modeli ve hareket | 19 | Takip kontrolü, eyleyici tahsisi ve doygunluk | İlk taslak |
-| IV. Güvenilir otonomi | 20 | Güvenli kümeler, ulaşılabilirlik ve güvenlik kalkanları | Planlandı |
+| IV. Güvenilir otonomi | 20 | Güvenli kümeler, ulaşılabilirlik ve güvenlik kalkanları | İlk taslak |
 | IV. Güvenilir otonomi | 21 | Runtime assurance ve bağımsız denetim | Planlandı |
 | IV. Güvenilir otonomi | 22 | Arıza tespiti, izolasyon ve kontrollü bozulma | Planlandı |
 | IV. Güvenilir otonomi | 23 | İnsan-otonomi etkileşimi ve yetki devri | Planlandı |
