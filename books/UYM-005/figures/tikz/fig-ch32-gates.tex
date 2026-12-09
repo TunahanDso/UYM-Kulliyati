@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=7.5cm,minimum height=1.05cm}]
+\node[blk,draw=UYMGreen] (a) at (0,0) {Model ve sayısal test: örnek kabul};
+\node[blk] (b) at (0,-1.8) {SIL/PIL/HIL: hedef kontrol ve zamanlama};
+\node[blk] (c) at (0,-3.6) {Fiziksel deney: performans ve koruma};
+\node[blk,draw=UYMRed] (d) at (0,-5.4) {Ürün geçişi: gerekli bütün kanıtlar};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);
+\node[font=\scriptsize,align=center] at (0,-6.4) {Eksik, eski veya başarısız kanıt geçişi engeller.};
+\end{tikzpicture}
