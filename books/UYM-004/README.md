@@ -63,3 +63,5 @@ Kart entegrasyonu, metroloji ve üretim kabulü: [Bölüm 29 deneyleri](validati
 Uçtan uca servo tasarımı: [Bölüm 30 deneyleri](validation/ch30.md) · [Bütünleşik tasarım kaydı](case-study/final-design.md).
 
 Nihai kaynak denetimi ve CI'dan bağımsız doğrulama: [Kabul kaydı](validation/final-review.md). Temiz bir Git checkout'u, Python 3 + PyYAML ve CI araç zinciri ile `python3 books/UYM-004/tools/verify_local.py` çalıştırılır. Çıktı varsayılan olarak `artifacts/UYM-004-<commit>/` dizinindedir; kaynak ağacına dokunmadan ayrık geçici worktree kullanır. `python3 books/UYM-004/tools/check_sources.py` yalnız statik kaynak denetimidir. PDF oluşması görsel kabul anlamına gelmez.
+
+Rust veya TeX kurulu değilse kısmi host kabulü: `python3 books/UYM-004/tools/verify_host.py` (GCC, Clang, Python ve Git). Yalnız seçili deneyler: `python3 books/UYM-004/tools/verify_host.py --chapters 27 29`; yalnız Python: `--scope python`. Mevcut HEAD'in ayrık worktree'si kullanılır, kaynak hash'leri ve sonuçlar report.json'a yazılır. PASS_HOST_PARTIAL tam CI, Rust, PDF veya yayın kabulü değildir.

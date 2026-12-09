@@ -37,7 +37,7 @@ Bölüm 22'nin yatay sabit hız gecikmesi ve 5 m/s kare garantili fren varsayım
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=.022cm,y=1cm,font=\scriptsize]
-\foreach \a/\b/\t/\c in {0/32/Boot/UYMGray,32/224/A/UYMBlue,224/416/B/UYMGreen,416/432/M/UYMAmber,432/448/C/UYMBlue,448/512/R/UYMGray}{
+\foreach \a/\b/\t/\c in {0/32/BL/UYMGray,32/224/A/UYMBlue,224/416/B/UYMGreen,416/432/M/UYMAmber,432/448/C/UYMBlue,448/512/R/UYMGray}{
 \draw[fill=\c!20,draw=\c](\a,0) rectangle(\b,.8);\node at ({(\a+\b)/2},.4){\t};}
 \node[below] at (0,0){0};
 \node[below] at (32,0){32};
@@ -47,7 +47,7 @@ Bölüm 22'nin yatay sabit hız gecikmesi ve 5 m/s kare garantili fren varsayım
 \node[below] at (448,0){448};
 \node[below] at (512,0){512 KiB};
 \end{tikzpicture}
-\caption{Nihai öğretim flash bütçesi: boot, Slot A/B, metadata (M), konfigürasyon (C) ve rezerv (R).}\label{fig:ch30-flash}
+\caption{Nihai öğretim flash bütçesi: bootloader (BL), Slot A/B, metadata (M), konfigürasyon (C) ve rezerv (R).}\label{fig:ch30-flash}
 \end{figure}
 
 Bölüm 25'in 58 bayt COBS ve HMAC profili için 100 Hz'de 58000 bit/s, 921600 baud 8N1'de yüzde 6.2934 tek yön ideal yük oluşur. Aynı boy 100 Hz ters trafik varsayımında yarı çift yön toplam yüzde 12.5868'dir; heartbeat, çerçeve ek yükü, turnaround ve hata yeniden iletimi ayrıca bütçelenir. 115200 baud çift yön aynı varsayımda kapasiteyi aşar. Tam iz 1.92 MB/s olduğundan komut kanalıyla aynı kapasitede taşınamaz; Bölüm 27'nin sınırlı ve kayıp işaretli trace politikası gerekir.
