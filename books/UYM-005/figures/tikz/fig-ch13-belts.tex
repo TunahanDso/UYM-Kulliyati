@@ -1,0 +1,12 @@
+\begin{tikzpicture}[font=\small,>=Latex,x=.83cm]
+\foreach \j/\lab/\col in {0/A+/UYMBlue,1/A+/UYMBlue,2/C-/UYMRed,3/C-/UYMRed,4/B+/UYMGreen,5/B+/UYMGreen,6/A-/UYMBlue,7/A-/UYMBlue,8/C+/UYMRed,9/C+/UYMRed,10/B-/UYMGreen,11/B-/UYMGreen}{
+\draw[fill=\col!13,draw=\col] (\j,0) rectangle ++(.93,.9);
+\node at (\j+.465,.45) {\lab};
+\pgfmathtruncatemacro{\idx}{\j+1}
+\node[below,font=\scriptsize] at (\j+.465,0) {\idx};
+}
+\draw[<->,UYMBlue,thick] (.465,1.45)--node[above] {Tam adım: 6 oluk} (6.465,1.45);
+\draw[<->,UYMGreen,thick] (.465,-.75)--node[below] {Kısa adım: 5 oluk} (5.465,-.75);
+\draw[dashed,UYMGray] (.465,1.02)--(.465,1.45) (6.465,1.02)--(6.465,1.45);
+\node[align=center,font=\scriptsize] at (5.9,-1.55) {Oklar bobin kenarları arasındaki açıklığı gösterir;\\üst katman kuşak etiketleri tek başına bobin eşleştirmesi değildir.};
+\end{tikzpicture}
