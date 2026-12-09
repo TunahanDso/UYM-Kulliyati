@@ -134,7 +134,7 @@ jobs:
           Copy-Item $sig.FullName release-output/uym-scholar-setup.exe.sig
           $url = "$env:UPDATE_BASE_URL/$env:RELEASE_VERSION/uym-scholar-setup.exe"
           $platform = @{url=$url;signature=$signature}
-          $manifest = @{version=$env:RELEASE_VERSION;pub_date=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ');notes="UYM Scholar $env:RELEASE_VERSION — Live Engineering Library: 200 kitap plani, bolum koleksiyonlari, canli katalog ve bildirim merkezi.";platforms=@{'windows-x86_64'=$platform;'windows-x86_64-nsis'=$platform}}
+          $manifest = @{version=$env:RELEASE_VERSION;pub_date=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ');notes="UYM Scholar $env:RELEASE_VERSION — Live Catalogue Fix: sunucu kitap listesinin yetkili kaynak olmasi, kaldirilan planlarin otomatik gizlenmesi ve 16 muhendislik bolumu.";platforms=@{'windows-x86_64'=$platform;'windows-x86_64-nsis'=$platform}}
           $manifest | ConvertTo-Json -Depth 8 | Set-Content release-output/latest.json -Encoding utf8
           (Get-FileHash release-output/uym-scholar-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content release-output/installer.sha256
       - uses: actions/upload-artifact@v4
