@@ -1,0 +1,237 @@
+\chapter{Enerji Tabanlı Modelleme ve Bond Graph}
+\label{ch:energy-bond}
+\begin{chaptergoalbox}
+Fizik alanlarını güç eşlenik değişkenleriyle birleştirmek; Bond Graph depolama, direnç, kaynak ve bağlantı elemanlarını tanımlamak; nedensellik ve enerji korunumu üzerinden denklemleri türetmek; elektromekanik ve hidromekanik dönüşümleri incelemek; port-Hamiltonian yapı ve enerji artığı ile model doğrulaması yapmak.
+\end{chaptergoalbox}
+
+\section{Enerji, güç ve sistem sınırı}
+Bölüm 9 durum uzayı ve DAE denklemlerini ele aldı. Bu bölümde denklemlerin fiziksel yapısını enerji üzerinden kuracağız. Bir sistemin enerji dengesi, seçilen sınır içinde depolanan enerji değişiminin sınırı aşan güç ve modellenen kayıplarla ilişkisini tanımlar. Enerjinin bir alt modelden çıkması fiziksel olarak yok olması anlamına gelmez; örneğin motor sargısındaki elektriksel kayıp termal alt sisteme ısı üretimi olarak aktarılabilir.
+
+Bond Graph yöntemi farklı fizik alanlarında güç eşlenik effort ve flow değişkenleri, depolama, dağıtım, dönüşüm ve bağlantı elemanlarını ortak bir grafikle ifade eder \cite{bondBC,bond20}. Her bağ için referans yönü seçilir:
+\[
+P=ef,\qquad E(t_1)-E(t_0)=\int_{t_0}^{t_1} P(t)\dd t
+\]
+İkinci eşitlik bağdan geçen net enerji için geçerlidir; bağın kendisinde depolama varsayılmaz. Gücün negatif olması gerçek aktarımın referans yönünün tersine gerçekleştiğini gösterir. İşaret ve nedensellik birbirinden farklıdır.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Alan & Effort $e$ & Flow $f$\\
+\midrule
+Elektrik & Gerilim (V) & Akım (A)\\
+Doğrusal mekanik & Kuvvet (N) & Hız (m/s)\\
+Dönel mekanik & Tork (Nm) & Açısal hız (rad/s)\\
+Hidrolik & Basınç (Pa) & Hacimsel debi (m$^3$/s)\\
+Termodinamik & Sıcaklık (K) & Entropi akış hızı (W/K)\\
+\bottomrule
+\end{tabularx}
+\caption{Güç eşlenik değişkenler. Pnömatik sistemlerde basınç--debi çifti mekanik akış gücünü verir; sıkıştırılabilir gazın tam enerji dengesi ayrıca ele alınmalıdır.}
+\end{table}
+
+\begin{dimensionbox}{Termal alanın özel durumu}
+Sıcaklık ile ısı akış hızının çarpımı güç değildir: birimi K\,W olur. Gerçek termodinamik güç eşleniği mutlak sıcaklık ve entropi akış hızıdır. Sıcaklık ve ısı akışını kullanan pseudo bond graph yaklaşımları yararlı olabilir; ancak gerçek güç bağı ile aynı yorumlanmamalıdır. Isı iletimi tersinmezdir ve entropi üretimi içerir.
+\end{dimensionbox}
+
+\section{Temel Bond Graph elemanları}
+Tek portlu kaynak ve pasif elemanların davranışını tanımlayalım. Depolama elemanlarında güç, enerji fonksiyonunun zaman türeviyle ilişkilendirilir. $p$ genelleştirilmiş momentum, $q$ genelleştirilmiş yer değiştirme olsun:
+\[
+\dot p=e,\qquad \dot q=f.
+\]
+Bu ifadeler ilgili ideal I veya C elemanının kendi portu içindir. Her sistem değişkeni aynı anda bu iki eşitliği sağlamak zorunda değildir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Eleman & Kurucu ilişki & Örnek\\
+\midrule
+Se & $e=e_s(t)$ & Gerilim, kuvvet kaynağı\\
+Sf & $f=f_s(t)$ & İdeal akım veya hız kaynağı\\
+R & $e=Rf$ & Direnç, viskoz sürtünme\\
+I & $f=p/I,\ \dot p=e$ & Endüktans, kütle, atalet\\
+C & $e=q/C,\ \dot q=f$ & Kapasitans, mekanik uyumluluk\\
+TF & Güç koruyan aynı tür dönüşüm & İdeal dişli, piston\\
+GY & Effort--flow çapraz dönüşümü & İdeal DC motor\\
+0 & Ortak effort & Paralel elektrik bağlantısı\\
+1 & Ortak flow & Seri elektrik bağlantısı\\
+\bottomrule
+\end{tabularx}
+\caption{Doğrusal sabit parametreli temel elemanlar. R, I ve C'nin doğrusal olmayan biçimleri de mümkündür.}
+\end{table}
+
+I elemanı için $H_I=p^2/(2I)$ ve C elemanı için $H_C=q^2/(2C)$ yazılır. Böylece $\dot H_I=f\dot p=fe$ ve $\dot H_C=e\dot q=ef$. Mekanik yayda uyumluluk $C=1/k$ ve $H_C=kq^2/2$ olur. Elektriksel endüktans için $p=Li$, kapasitör için $q$ elektrik yüküdür. Pozitif sabit parametreler varsayılmıştır.
+
+R elemanında $P_R=Rf^2\geq0$ koşulu $R\geq0$ için pasif kaybı gösterir. Doğrusal olmayan dirençte genel koşul $ef\geq0$ olabilir. Kaynak elemanı ideal olarak belirtilen değişkeni dayatır; gerçek kaynakların kapasite ve bant genişliği sınırları ayrıca modellenir.
+
+\section{Bağlantı elemanları ve güç korunumu}
+Bir 0 bağlantısında tüm portlarda effort ortak, yön işaretli flow toplamı sıfırdır:
+\[
+e_k=e_0,\quad \sum_k s_k f_k=0
+\quad\Rightarrow\quad\sum_k s_k e_k f_k=0.
+\]
+Bir 1 bağlantısında flow ortak, işaretli effort toplamı sıfırdır:
+\[
+f_k=f_1,\quad \sum_k s_k e_k=0.
+\]
+$s_k$ seçilen bağ yönüne göre artı veya eksi birdir. İki bağlantı da ideal olarak güç depolamaz veya dağıtmaz.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,b/.style={circle,draw=UYMBlue,fill=UYMLightBlue,minimum size=11mm}]
+\node[b] (z) at (0,0) {0};
+\node[b] (o) at (6,0) {1};
+\foreach \x in {z,o}{
+\draw[->] ([xshift=-16mm]\x.west)--(\x.west);
+\draw[->] (\x.east)--++(16mm,0);
+\draw[->] (\x.south)--++(0,-13mm);
+}
+\node[above=5mm of z] {$e_1=e_2=e_3$};
+\node[below=18mm of z] {$f_1=f_2+f_3$};
+\node[above=5mm of o] {$f_1=f_2=f_3$};
+\node[below=18mm of o] {$e_1=e_2+e_3$};
+\end{tikzpicture}
+\caption{İki ideal bağlantı için bir giriş ve iki çıkış referansı. Oklar güç referans yönünü gösteren öğretici sadeleştirmedir.}
+\end{figure}
+
+\section{Transformatör ve giratör}
+Bir ideal TF elemanında iki port için birinci port giriş ve ikinci port çıkış referansı seçilirse
+\[
+e_1=m e_2,\qquad f_2=m f_1,\qquad e_1f_1=e_2f_2.
+\]
+Dişli oranı $n=\omega_m/\omega_l$ için bu tanıma göre $m=1/n$ olur. Böylece $\tau_l=n\tau_m$ ve $\omega_l=\omega_m/n$. İdeal piston için $e_1=p$, $f_1=Q$, $e_2=F$, $f_2=v$ seçildiğinde $m=1/A$ ve $F=pA$, $Q=Av$ elde edilir.
+
+İdeal GY elemanı effort ile flow'u çapraz bağlar:
+\[
+e_1=r f_2,\qquad e_2=r f_1.
+\]
+DC motor için $e_1=v_{\rm emf}$, $f_1=i$, $e_2=\tau_m$, $f_2=\omega$ ve $r=k$ seçilir. Uyumlu SI birimleri ve ideal dönüşüm altında $v_{\rm emf}=k\omega$, $\tau_m=ki$ ve $v_{\rm emf}i=\tau_m\omega$ elde edilir. Gerçek motor katsayılarının işaret, birim ve ölçüm tanımları kontrol edilmelidir.
+
+\section{Nedensellik ve durum seçimi}
+Bond Graph nedensellik işareti, güç referans yönünden ayrı olarak hangi uçta effort ve hangi uçta flow bilgisinin belirlendiğini ifade eder. Depolama elemanlarında integral nedensellik çoğu zaman doğal durum değişkenlerini verir: I elemanı effort'u integre edip momentumdan flow üretir; C elemanı flow'u integre edip yer değiştirmeden effort üretir.
+
+Türev nedenselliği ideal kısıtlar veya bağımlı depolama durumları nedeniyle oluşabilir. İki rijit bağlı ataletin hızları bağımsız değildir. Her elemanı bağımsız ODE durumuna dönüştürmek gereksiz veya tutarsız durumlar yaratabilir. Bölüm 9'daki DAE ve indeks indirgeme yöntemleri bu durumda önem kazanır. Nedensellik ataması tek başına bir sayısal çözücünün kararlılığını garanti etmez.
+
+\section{Elektromekanik Bond Graph modeli}
+Servo sisteminde elektriksel 1 bağlantısı ortak akımı, mekanik 1 bağlantısı ortak açısal hızı taşır. Elektriksel R kaybı, I endüktansı, ideal GY dönüşümü, mekanik I ataleti, R sürtünmesi ve dış yük birbirleriyle ilişkilendirilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=8mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum width=17mm,minimum height=10mm,align=center}]
+\node[b] (src) {Se:$v$};
+\node[b,right=of src] (a) {1};
+\node[b,right=of a] (gy) {GY:$k$};
+\node[b,right=of gy] (b) {1};
+\node[b,right=of b] (load) {Se:$\tau_L$};
+\node[b,above=of a] (r) {R:$R$};
+\node[b,below=of a] (l) {I:$L$};
+\node[b,above=of b] (fr) {R:$b$};
+\node[b,below=of b] (j) {I:$J$};
+\draw[->] (src)--(a);
+\draw[->] (a)--(gy);
+\draw[->] (gy)--(b);
+\draw[->] (b)--(load);
+\draw[->] (a)--(r);
+\draw[->] (a)--(l);
+\draw[->] (b)--(fr);
+\draw[->] (b)--(j);
+\end{tikzpicture}
+\caption{DC motorun sadeleştirilmiş enerji topolojisi. Nedensellik çizgileri ve normatif yarım ok notasyonu gösterilmemiştir. Yük portunun pozitif gücü motor sınırından dışarı yönelir.}
+\end{figure}
+
+\begin{derivationbox}{Bağlantı kurallarından denklemlere}
+Elektriksel 1 bağlantısında effort dengesi
+\[
+v=Ri+L\dot i+k\omega
+\]
+olur. Mekanik 1 bağlantısında
+\[
+ki=J\dot\omega+b\omega+\tau_L.
+\]
+İlk denklemi $i$, ikinciyi $\omega$ ile çarpıp dönüşüm gücünü yok edersek
+\[
+\frac{\dd H}{\dd t}=vi-\tau_L\omega-Ri^2-b\omega^2,
+\quad H=\tfrac12Li^2+\tfrac12J\omega^2.
+\]
+Bu bağıntı Bölüm 6'nın enerji dengesini yeniden üretir. Model topolojisi ile diferansiyel denklemlerin bağımsız tutarlılık kontrolünü sağlar.
+\end{derivationbox}
+
+\section{Port-Hamiltonian gösterim}
+Enerji tabanlı sistemler port-Hamiltonian biçiminde de düzenlenebilir \cite{phsurvey,phvan}. Servo için enerji durumlarını $\phi=Li$ ve $\ell=J\omega$ seçelim:
+\[
+\vect x=[\phi,\ell]^\trans,\quad
+H=\frac{\phi^2}{2L}+\frac{\ell^2}{2J},
+\quad \nabla H=[i,\omega]^\trans.
+\]
+\[
+\dot{\vect x}=(\mathcal J-\mathcal R)\nabla H+G\vect u,\qquad
+\vect y=G^\trans\nabla H,
+\]
+\[
+\mathcal J=\begin{bmatrix}0&-k\\k&0\end{bmatrix},\quad
+\mathcal R=\begin{bmatrix}R&0\\0&b\end{bmatrix},\quad
+G=\begin{bmatrix}1&0\\0&-1\end{bmatrix},\quad
+\vect u=[v,\tau_L]^\trans.
+\]
+$\mathcal J^\trans=-\mathcal J$ olduğundan iç dönüşüm enerji üretmez; $\mathcal R\succeq0$ olduğundan modellenen kayıplar negatife dönmez:
+\[
+\dot H=-\nabla H^\trans\mathcal R\nabla H+
+\vect u^\trans\vect y\leq\vect u^\trans\vect y.
+\]
+Bu pasiflik eşitsizliği seçilen port ve enerji fonksiyonu içindir. Sıfır girişte enerji artmaz; asimptotik kararlılık, denge ve değişmez kümeler ayrıca incelenir. Port-Hamiltonian gösterim tüm doğrusal olmayan veya termodinamik sistemleri bu basit iki durumlu biçime zorlamaz.
+
+\section{Hidromekanik örnek ve enerji aktarımı}
+Bir ideal hidrolik silindirde etkin alan $A=0.001$ m$^2$, basınç farkı $\Delta p=2$ MPa ve debi $Q=0.0001$ m$^3$/s olsun. Sızıntı, sıkıştırılabilirlik ve sürtünme ihmal edilirse
+\[
+F=A\Delta p=2000\ {\rm N},\quad
+v=Q/A=0.1\ {\rm m/s},\quad
+P=\Delta p Q=Fv=200\ {\rm W}.
+\]
+Akışkan sıkıştırılabilirliği için sabit etkin hacim $V$ ve hacim modülü $\beta$ ile küçük değişim modeli
+\[
+\dot{\Delta p}=\frac{\beta}{V}(Q-Av-Q_{\rm leak})
+\]
+kurulabilir. Burada sabit hacim ve etkin sıkıştırılabilirlik varsayımı vardır. Hidrolik uyumluluk $C_h=V/\beta$ ve küçük sinyal depolama enerjisi $H_h=C_h(\Delta p)^2/2$ biçimindedir. Pnömatik sistemde yoğunluk, sıcaklık, kütle akışı ve sıkıştırılabilirlik değişimi için daha kapsamlı termodinamik model gerekir.
+
+\section{Termal etkileşim ve kayıp muhasebesi}
+Motorun elektriksel ve mekanik kayıpları termal düğüme tamamen aktarılıyor varsayılırsa
+\[
+C_{\rm th}\dot T=Ri^2+b\omega^2-(T-T_a)/R_{\rm th}.
+\]
+Sabit ısı kapasitesiyle ortam referansına göre termal enerji $U_{\rm th}=C_{\rm th}(T-T_a)$ olur. Sabit $T_a$ için birleşik enerji dengesi
+\[
+\frac{\dd}{\dd t}(H+U_{\rm th})
+=vi-\tau_L\omega-(T-T_a)/R_{\rm th}.
+\]
+Bu tek düğümlü enerji muhasebesi sıcaklık dağılımını veya tam entropi dengesini çözmez. Isı kapasitesi sıcaklığa bağlıysa iç enerji integrali gerekir. Kayıp gücünün hem mekanik enerji kaybı hem toplam sistemden çıkış olarak iki kez sayılması yanlış sonuç verir.
+
+\section{Sayısal enerji artığı ve model denetimi}
+Dijital ikizde enerji dengesi bir tutarlılık denetimi olarak kullanılabilir:
+\[
+r_E(t)=H(t)-H(0)-\int_0^t(P_{\rm in}-P_{\rm load}-P_{\rm loss})\dd s.
+\]
+Artık; sayısal integrasyon, sensör yanlılığı, zaman uyumsuzluğu, eksik enerji yolu veya yanlış işaret nedeniyle sıfırdan ayrılabilir. Tek başına hangi arızanın oluştuğunu belirlemez. Enerji artığı joule cinsindedir; karşılaştırma için seçilmiş pozitif referans enerjiyle normalize edilebilir.
+
+Ek laboratuvarda önceki motor parametreleri, 4 V sabit giriş, sıfır yük torku ve sıfır başlangıç durumu kullanılır. Enerji integralleri motor durumlarıyla birlikte RK4 yöntemiyle çözülür. İntegrasyon adımı küçültülerek artık ve durum yakınsaması kontrol edilir. Ayrıca kasıtlı olarak sargı kaybı çıkarılmadan hesaplanan yanlış enerji dengesi karşılaştırılır. Bu sentetik deney, fiziksel motor kalibrasyonu veya arıza teşhis kanıtı değildir.
+
+\begin{validitybox}{Enerji tutarlılığı ile geçerleme farkı}
+Enerji koruyan fakat parametreleri yanlış seçilmiş bir model gerçek sistemi yanlış tahmin edebilir. Enerji denetimi gerekli bir yapısal kontrol olabilir; ölçümle geçerleme, parametre belirsizliği ve kullanım amacı ayrı değerlendirilir.
+\end{validitybox}
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item 24 V ve 2 A elektrik portunun gücünü bulun; 3 saniye sabit güçte enerji aktarımı nedir?
+\item 0.02 H endüktansta 2 A akım için enerji hesabını yapın.
+\item 0.02 kg\,m$^2$ ataletin 3 rad/s hızda kinetik enerjisini hesaplayın.
+\item 5:1 ideal dişlide motor hızı 100 rad/s ve torku 0.2 Nm ise yük değerlerini ve gücü bulun.
+\item Hidrolik silindir örneğinde debi yarıya düşerken basınç sabit kalırsa hız ve gücü hesaplayın.
+\item Termal alanda neden sıcaklık ile ısı akışının çarpımı gerçek güç değildir?
+\item Port-Hamiltonian motor modelinde $\mathcal J$ matrisinin simetrik bir bileşeni olsaydı enerji hesabı nasıl değişebilirdi?
+\item Ölçülen enerji artığının büyük olmasına yol açabilecek dört farklı neden ve bunları ayıracak testler önerin.
+\end{enumerate}
+\subsection*{Seçili çözümler}
+Birinci soruda 48 W ve 144 J; ikinci soruda 0.04 J; üçüncü soruda 0.09 J; dördüncü soruda 20 rad/s, 1 Nm ve 20 W; beşinci soruda 0.05 m/s ve 100 W elde edilir. Yedinci soruda iç bağlantının enerjiye katkısı artık zorunlu olarak sıfır olmaz; simetrik bileşen için fiziksel gerekçe gerekir.
+
+\section{Sonuç}
+Bond Graph fiziksel etkileşimleri güç eşlenik değişkenler ve enerji topolojisi üzerinden kurar. Port-Hamiltonian model bu yapıyı enerji fonksiyonu, kayıpsız bağlantı, dağılım ve dış portlarla ifade eder. Sonraki bölüm bu yaklaşımın bileşen tabanlı, denklem yönelimli Modelica modelleriyle gerçekleştirilmesini inceleyecektir.
+\chapterbibliography
