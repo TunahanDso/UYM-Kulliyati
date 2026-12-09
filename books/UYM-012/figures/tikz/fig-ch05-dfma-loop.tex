@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=8mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=43mm,minimum height=12mm,font=\small}]
+\node[b](req){İşlev ve gereksinimler};
+\node[b,right=of req](geo){Malzeme ve geometri};
+\node[b,below=of geo](proc){İmalat ve montaj prosesi};
+\node[b,below=of req](test){Maliyet, kalite ve kanıt};
+\draw[->,thick](req)--(geo);\draw[->,thick](geo)--(proc);\draw[->,thick](proc)--(test);\draw[->,thick](test)--(req);
+\end{tikzpicture}
+\caption{DFMA kararlarının gereksinim ve proses kanıtıyla kapanan döngüsü.}
+\end{figure}
