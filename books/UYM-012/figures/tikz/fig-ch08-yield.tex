@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\textwidth,height=6cm,xlabel={Fırsat başına kusur (ppm)},ylabel={İdeal kusursuz kart oranı (\%)},xmin=0,xmax=150,ymin=85,ymax=100,grid=major,legend pos=south west]
+\addplot[UYMBlue,thick,domain=0:150,samples=100]{100*exp(800*ln(1-x/1000000))};
+\addlegendentry{800 fırsat}
+\addplot[UYMGreen,thick,domain=0:150,samples=100]{100*exp(200*ln(1-x/1000000))};
+\addlegendentry{200 fırsat}
+\end{axis}
+\end{tikzpicture}
+\caption{Bağımsız eş olasılıklı kusur modeli; gerçek FPY tahmini için proses verisi gerekir.}
+\end{figure}
