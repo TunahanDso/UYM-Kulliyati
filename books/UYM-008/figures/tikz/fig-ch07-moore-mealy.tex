@@ -1,0 +1,13 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=28mm,minimum height=12mm,align=center}]
+\node[anchor=east] at (-.2,2) {Moore};
+\node[b] (e1) at (1.7,2) {Olay $e$};
+\node[b] (q1) at (5.3,2) {Durum $q$\\geçiş $\delta$};
+\node[b] (y1) at (9,2) {Çıktı\\$\lambda(q)$};
+\draw[-{Latex}] (e1)--(q1);\draw[-{Latex}] (q1)--(y1);
+\node[anchor=east] at (-.2,0) {Mealy};
+\node[b] (e2) at (1.7,0) {Olay $e$};
+\node[b] (q2) at (5.3,0) {Durum $q$\\geçiş $\delta$};
+\node[b] (y2) at (9,0) {Çıktı\\$\lambda(q,e)$};
+\draw[-{Latex}] (e2)--(q2);\draw[-{Latex}] (q2)--(y2);
+\draw[-{Latex},dashed] (e2.south)--++(0,-.6)-|(y2.south);
+\end{tikzpicture}

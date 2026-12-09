@@ -1,0 +1,11 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=24mm,minimum height=10mm}]
+\draw[UYMBlue,rounded corners,thick] (-.5,-.4) rectangle (5.5,2.2);
+\node[anchor=west] at (-.35,1.9) {NORMAL};
+\node[b] (n) at (1,0.8) {NAV};\node[b] (s) at (4,0.8) {SERVICE};
+\draw[-{Latex},thick] (n)--node[above,font=\scriptsize]{ARRIVED}(s);
+\node[b] (r) at (8,0.8) {RECOVER};
+\node[b] (f) at (8,-1.1) {FAULT};
+\draw[-{Latex},thick] (5.5,.8)--node[above,font=\scriptsize]{CANCEL}(r);
+\draw[-{Latex},thick] (5.5,.2)--node[below,sloped,font=\scriptsize]{ODD LOST}(r.south west);
+\draw[-{Latex},thick] (2.5,-.4)|-node[pos=.8,below,font=\scriptsize]{TIMEOUT}(f);
+\end{tikzpicture}

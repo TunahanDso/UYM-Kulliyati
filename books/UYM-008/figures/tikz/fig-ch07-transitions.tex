@@ -1,0 +1,15 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=22mm,minimum height=9mm}]
+\node[b] (i) at (0,2) {IDLE};\node[b] (n) at (3,2) {NAV};
+\node[b] (s) at (6,2) {SERVICE};\node[b] (d) at (9,2) {DONE};
+\node[b] (r) at (4.5,0) {RECOVER};\node[b] (f) at (9,0) {FAULT};
+\draw[-{Latex}] (i)--node[above,font=\scriptsize]{START}(n);
+\draw[-{Latex}] (n)--node[above,font=\scriptsize]{ARRIVED}(s);
+\draw[-{Latex}] (s)--node[above,font=\scriptsize]{SERVED}(d);
+\draw[-{Latex}] (n)--(r);\draw[-{Latex}] (s)--(r);
+\node[font=\scriptsize] at (4.5,1.3) {İptal / ODD kaybı};
+\draw[-{Latex}] (r)--node[above,font=\scriptsize]{TIMEOUT}(f);
+\draw[-{Latex}] (r.west)-|node[pos=.2,below,font=\scriptsize]{STOPPED}(i.south);
+\draw[-{Latex},dashed] (d.north)--++(0,.65)-|node[pos=.25,above,font=\scriptsize]{RESET}(i.north);
+\draw[-{Latex},dashed] (f.south)--++(0,-.8)-|node[pos=.25,below,font=\scriptsize]{RESET}(i.south west);
+\node[font=\scriptsize,align=center] at (4.5,-1.55) {Küresel FAULT\_EVENT: her durumdan FAULT'a};
+\end{tikzpicture}
