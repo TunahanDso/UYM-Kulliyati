@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.3.0; 3/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.4.0; 4/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -17,3 +17,7 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Bölüm 3 — İletim hatları, empedans ve yansımalar](chapters/03-iletim-hatlari.tex)
 - [Bölüm 3 laboratuvarı](simulations/python/ch03-transmission-lines.py): `python3 books/UYM-009/simulations/python/ch03-transmission-lines.py`
 - [Bölüm 3 doğrulama kaydı](validation/ch03.md)
+
+- [Bölüm 4 — Diferansiyel sinyaller, EMC ve topraklama](chapters/04-diferansiyel-emc-topraklama.tex)
+- [Bölüm 4 laboratuvarı](simulations/python/ch04-emc.py): `python3 books/UYM-009/simulations/python/ch04-emc.py`
+- [Bölüm 4 doğrulama kaydı](validation/ch04.md)
