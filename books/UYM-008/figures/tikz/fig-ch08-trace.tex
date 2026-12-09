@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1.25cm,y=.65cm,every node/.style={font=\small}]
+\foreach \i in {1,...,6}{\node at (\i,4.6) {\i};}
+\foreach \y/\label in {4/ODD,3/M aday,2/R aday,1/K izin,0/R halt}{\node[anchor=east] at (.45,\y) {\label};}
+\foreach \y/\vals in {4/{1,1,0,0,1,1},3/{1,1,1,1,1,1},2/{1,1,0,0,0,0},1/{1,1,0,0,1,1},0/{0,0,1,0,0,0}}{
+\foreach \v [count=\i] in \vals{
+\ifnum\v=1
+\fill[UYMBlue!50] (\i-.37,\y-.35) rectangle (\i+.37,\y+.35);
+\else
+\fill[gray!15] (\i-.37,\y-.35) rectangle (\i+.37,\y+.35);
+\fi
+\node at (\i,\y) {\v};
+}}
+\end{tikzpicture}

@@ -1,0 +1,172 @@
+\chapter{Davranış ağaçları, kara tahta ve yürütme semantiği}
+\label{ch:008-bt}
+\begin{chaptergoalbox}
+Okuyucu davranış ağacını zaman içinde değerlendirilen bileşik bir karar yapısı olarak tanımlayabilmeli; Sequence, Selector, Parallel ve Decorator düğümlerinin dönüş değerlerini türetebilmeli; hafızalı ve reaktif bileşimleri ayırt edebilmeli; Blackboard veri sözleşmesini, asenkron eylem yaşam döngüsünü ve kesme protokolünü kurabilmeli; küçük bir davranış ağacını izlerle ve sistematik karşı örneklerle doğrulayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Geçişlerden bileşime}
+Bir görev yöneticisinin hedefe ilerleme, engelden kaçınma, yeniden konumlanma, yük alma ve görevi iptal etme yetenekleri olsun. Bölüm \ref{ch:008-fsm}'deki durum makineleri bu davranışların hangi olaylarda birbirine geçeceğini tanımlar. Bir davranış ağacı (behavior tree, BT) ise tekrar kullanılabilir davranışları hiyerarşik bileşimle ifade eder. Bir alt ağacın içindeki durumlar, üst seviyeye ortak bir arayüz üzerinden sunulur. Böylece üst karar yapısının alt becerinin bütün iç durumlarını bilmesi gerekmez.
+
+Davranış ağacı bir yol planlayıcı, fiziksel kontrolcü veya bağımsız güvenlik sistemi değildir. Bunları çağıran ve sonuçlarına göre yürütmeyi yöneten bir yapıdır. Bir BT düğümü içinde MDP politikası, FSM, optimizasyon çözücüsü veya fiziksel kontrol döngüsü bulunabilir. Dolayısıyla BT ile FSM birbirini dışlayan yöntemler değildir. Davranış ağacının modülerliği ve farklı davranış bileşimleriyle ilişkisi \cite{colledanchise2018,colledanchise2017}'de incelenmektedir.
+
+\section{Biçimsel yürütme modeli}
+Köklü ve sıralı ağaç $\mathcal B=(V,E,r)$ olsun. $V$ düğümler, $E$ ebeveyn-çocuk ilişkileri ve $r$ köktür. Bir bileşik düğümün çocuk sırası anlam taşır. Kök düzenli veya olay güdümlü değerlendirme darbeleri (tick) alır. Bu bölümde $k$ değerlendirme indeksi, $t_k$ değerlendirme zamanı (s), $\beta_k$ paylaşılan veri anlık görüntüsü ve $m_k$ düğümlerin yerel iç durumları olsun.
+
+Her düğümün bir değerlendirmesi, soyut olarak
+\begin{equation}
+(\sigma_k,m_{k+1},O_k)=F_n(\beta_k,m_k,t_k)
+\end{equation}
+biçiminde tanımlanabilir. $\sigma_k\in\{\mathrm{S},\mathrm{F},\mathrm{R}\}$ sırasıyla SUCCESS, FAILURE ve RUNNING; $O_k$ aday komut ve olayların koleksiyonudur. Bu değerler boyutsuz mantıksal etiketlerdir. Aday fiziksel komutun birimleri ilgili beceri sözleşmesinde belirtilir. IDLE, HALTING veya CANCELED gibi yaşam döngüsü durumları kullanılabilir, ancak bunlar bu bölümdeki üç değerli tick dönüş kümesinin elemanı değildir.
+
+Başarı, düğümün kendi sözleşmesindeki sonucu doğruladığını; başarısızlık, söz konusu girişimle ilerlenemediğini; RUNNING, girişimin henüz terminal sonuç üretmediğini ifade eder. Bir eylemin FAILURE dönmesi fiziksel etkilerinin sona erdiğini kendiliğinden kanıtlamaz. Bölüm \ref{ch:008-mission}'deki tamamlanma ve iptal kanıtları burada da geçerlidir.
+
+Koşul düğümlerinin mümkün olduğunca yan etkisiz ve sınırlı süreli olması yararlıdır. Asenkron eylem düğümü uzun fiziksel faaliyeti başlatabilir, sonraki tick'lerde ilerlemeyi sorgular ve tamamlanma kanıtı alana kadar RUNNING döner. Kök değerlendiricisini motor hareketi sona erene kadar bloke etmek gerçek zamanlı bütçeyi bozabilir.
+
+\section{Sequence: sıralı gereksinimler}
+$n$ çocuklu bir Sequence düğümünün reaktif, soldan sağa, kısa devre değerlendirme kuralını tanımlayalım. Her çocuk sırayla değerlendirilir; ilk SUCCESS olmayan çocuğun sonucu üst düğümün sonucudur. Bütün çocuklar SUCCESS ise Sequence SUCCESS döner.
+\begin{equation}
+\sigma_{\rm seq}=
+\begin{cases}
+\sigma_j,&j=\min\{i:\sigma_i\neq\mathrm S\}\text{ varsa},\\
+\mathrm S,&\text{aksi halde}.
+\end{cases}
+\end{equation}
+Buradaki $\sigma_i$ yalnız o tick'te gerçekten değerlendirilen çocuk için anlamlıdır. Daha sonraki çocukların sonuçları hesaplanmak zorunda değildir. Sıralama, yan etkiler nedeniyle gözlemlenebilir davranışı değiştirir. Önkoşul kontrolü, hareket eyleminden önce gelmelidir.
+
+Örneğin \textit{Yetki geçerli}, \textit{Hedef geçerli}, \textit{Hedefe git} çocuklarından oluşan ağaç, ilk iki koşul doğru ise navigasyon becerisini değerlendirir. Ancak bu gösterimde SUCCESS olan koşulun bir sonraki tick'te yeniden kontrol edilip edilmemesi uygulanan Sequence türüne bağlıdır.
+
+Hafızalı (memory) Sequence, RUNNING dönen çocuk indeksini $j_k$ olarak saklar ve sonraki tick'te bu çocuktan devam eder. Reaktif Sequence her tick'te ilk çocuktan başlar. Hafızalı sürüm daha önce başarıyla tamamlanan fiziksel eylemlerin tekrarını önleyebilir; fakat önceki koşulların değişimini görmeyebilir. Reaktif sürüm önkoşulları yeniden değerlendirir; fakat daha önce tamamlanmış bir yan etkili eylem yanlış tasarlanmışsa onu yeniden başlatabilir. Dolayısıyla kalıcı değişmezler, tek seferlik hazırlık işlemleri ve tekrar edilebilir koşullar ayrı modellenmelidir.
+
+\section{Selector ve öncelikli seçenekler}
+Selector (fallback), çocukları soldan sağa değerlendirir ve ilk FAILURE olmayan sonucu döndürür:
+\begin{equation}
+\sigma_{\rm sel}=
+\begin{cases}
+\sigma_j,&j=\min\{i:\sigma_i\neq\mathrm F\}\text{ varsa},\\
+\mathrm F,&\text{aksi halde}.
+\end{cases}
+\end{equation}
+Bir hedefe ulaşma davranışı başarısızsa alternatif güzergâh hesaplama veya kontrollü bekleme seçeneği denenebilir. Fakat önceki davranışın fiziksel kaynakları hâlâ elinde ise ikinci davranışa geçmek güvenli olmayabilir. Selector'un FAILURE sonrasında başka bir çocuğa geçmesi, kaynak devrinin tamamlandığını kanıtlamaz.
+
+Reaktif öncelikli Selector, daha yüksek öncelikli seçeneğin koşulu yeniden sağlandığında alt öncelikli RUNNING davranışı kesebilir. Bu yetenek özellikle değişken çevre koşullarında faydalıdır. Kesme işleminin kimliği, tamamlanma süresi ve halting semantiği tanımlanmamışsa iki davranış aynı fiziksel kaynağa sahip olduğunu düşünebilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch08-tree.tex}}
+\caption{Örnek navigasyon ve toparlanma ağacı. Bağımsız komut yetkilendirmesi ağacın dışında kalır.}
+\label{fig:008-bt-tree}
+\end{figure}
+
+\section{Parallel ve Decorator düğümleri}
+Parallel düğümünün çocukları mantıksal olarak aynı değerlendirme çevriminde ilerler. Bu, işletim sistemi düzeyinde gerçekten paralel iş parçacıklarına ihtiyaç duyduğu anlamına gelmez. Belirli bir kütüphanenin tick sırası ve terminal çocukları yeniden çalıştırma politikası farklı olabilir; burada açık bir eğitim semantiği tanımlıyoruz.
+
+Çocukların $s$ tanesi SUCCESS, $f$ tanesi FAILURE, $r$ tanesi RUNNING olsun; $s+f+r=n$. Başarı eşiği $m$, $1\leq m\leq n$ için
+\begin{equation}
+\sigma_{\rm par}=
+\begin{cases}
+\mathrm S,&s\geq m,\\
+\mathrm F,&f>n-m,\\
+\mathrm R,&\text{aksi halde}.
+\end{cases}
+\label{eq:008-bt-parallel}
+\end{equation}
+İki terminal koşul aynı anda gerçekleşemez; çünkü $s\geq m$ ve $f>n-m$ birlikte $s+f>n$ anlamına gelir. Örneğin üç çocuktan ikisinin başarılı olması gerekiyorsa $(S,R,F)$ RUNNING, $(S,S,R)$ SUCCESS ve $(F,R,F)$ FAILURE üretir. Terminal sonuç elde edildiğinde hâlâ çalışan çocuklar için kesme ve kaynak temizliği gerekir.
+
+Decorator tek çocuk üzerinde dönüş veya yaşam döngüsü kuralı uygular. Inverter için $S\leftrightarrow F$, $R\mapsto R$ tanımlanır. Retry en fazla $N$ yeni deneme başlatabilir; $N$ boyutsuz tamsayıdır. Bu sayı toplam deneme sayısı mı yoksa ilk denemeden sonraki tekrar sayısı mı olduğu açık yazılmalıdır. Timeout bir girişimin geçen süresini sınırlayabilir; sürenin aşılması, önceki fiziksel hareketin durduğu anlamına gelmez. Tekrar ve zaman aşımı, aynı tick içerisinde sınırsız yeniden çağrı yaparak kök yürütücüsünü bloke etmemelidir.
+
+\section{Kara tahta: paylaşılmış veri, gizli küresel durum değildir}
+Blackboard, düğümler arasında bilgi paylaşımı sağlayan veri alanıdır. Bir hedef düğümü konum referansı yayımlayabilir, planlayıcı bunu okuyabilir, izleme düğümü planın güncelliğini denetleyebilir. Ancak sınırsız ve türsüz bir küresel sözlük kullanmak; veri yarışı, çerçeve karışması ve eski verinin yeni görev için kullanılması gibi hatalara yol açabilir.
+
+Bir kayıt için örnek sözleşme
+\begin{equation}
+b=(k,v,\tau,t_m,t_p,t_{\rm exp},e,s,\chi)
+\end{equation}
+olsun. $k$ anahtar, $v$ değer, $\tau$ tür ve birim bilgisi, $t_m$ fiziksel örnekleme zamanı, $t_p$ yayın zamanı, $t_{\rm exp}$ son geçerlilik zamanı, $e$ görev veya yetki dönemi, $s$ sıra kimliği ve $\chi$ kalite bilgisidir. Zamanlar ortak monotonik zaman alanında saniye cinsindendir. Konum gibi değerlerde koordinat çerçevesi de tür sözleşmesine dahil edilmelidir.
+
+Bir tüketici, kaydın türü, yetki dönemi ve geçerlilik zamanını kontrol etmeden değeri kullanmamalıdır. Bölüm \ref{ch:008-timing}'deki saat hatası ve veri yaşı sınırları bu kontrole dahildir. Bir tick içerisinde değişen iki ayrı kayıt birlikte fiziksel olarak tutarsız bir dünya görüntüsü oluşturabilir. Tutarlı bir snapshot veya sürümlü işlem mekanizması, bütün ilgili değerlerin aynı mantıksal veri sürümüne ait olmasını sağlayabilir.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek Blackboard anahtarları ve sahiplik sözleşmeleri.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Anahtar & Tür / üretici & Tüketim koşulu\\
+\midrule
+\texttt{goal} & Hedef, görev yöneticisi & Geçerli görev kimliği ve çerçeve\\
+\texttt{pose} & Kestirim, konumlayıcı & Veri yaşı ve bütünlük sınırı\\
+\texttt{plan} & Yörünge, planlayıcı & Plan dönemi ve geçerlilik\\
+\texttt{health} & Sağlık kaydı, gözetim & UNKNOWN normal yetki değildir\\
+\texttt{result} & Sonuç kaydı, beceri & Doğru işlem kimliği, kanıt\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Düğümlerin hangi anahtarı okuyup yazabildiği önceden tanımlanmalıdır. Bir anahtarın tek yazıcısı veya açık bir birleştirme protokolü olması, zamanlama sırasından kaynaklanan belirsizliği azaltır. Güvenlik yetkisinin sıradan bir Blackboard biti olarak herhangi bir düğüm tarafından değiştirilebilmesi uygun değildir. Yetki sahibi bileşen ve fiziksel komut kapısı ayrı korunmalıdır.
+
+\section{Asenkron eylem ve kesme protokolü}
+Bir eylem için iç yaşam döngüsü IDLE, ACTIVE, HALTING ve terminal durumları içerebilir. İlk tick, benzersiz işlem kimliğiyle bir yürütme isteği başlatır. Sonraki tick'ler aynı işlemin durumunu sorgular; her değerlendirme yeni fiziksel komut başlatmamalıdır. Başarılı sonuç, işlem kimliği ve tamamlanma kanıtı eşleştiğinde kabul edilir.
+
+Halt isteği, çalışan düğümün artık normal davranış olarak seçilmediğini bildirir. Ancak eyleyici dinamikleri nedeniyle fiziksel duruş gecikebilir. HALTING durumunda normal komut yetkisi kaldırılmalı ve aynı kaynak, fiziksel güvenli devrin onayı gelene kadar yeni davranışa verilmemelidir. İptal zaman aşımında bir arıza yükseltme yolu gerekir. Düğüm hafızasının silinmesi, fiziksel işlemin durdurulmasıyla eş anlamlı değildir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch08-halt.tex}}
+\caption{Asenkron eylemin kesilmesi: normal yetkinin kaldırılması ile fiziksel kaynak devri ayrı olaylardır.}
+\label{fig:008-bt-halt}
+\end{figure}
+
+Bir örnek zaman bütçesinde kök periyodu $T_b=50$ ms, değerlendirme tepki sınırı $R_b=8$ ms, iptal isteği aktarımı $L_h=5$ ms ve fiziksel duruş onayına kadar süre $R_h=120$ ms olsun. Olay bir tick'ten hemen sonra oluşmuşsa, bütün ilgili gecikmelerin ayrı ve üst sınır olduğu varsayımıyla
+\begin{equation}
+\tau_{\rm handoff}\leq T_b+R_b+L_h+R_h=183\ {\rm ms}
+\end{equation}
+bulunur. Bu süre kaynak devri bütçesidir. Bağımsız güvenlik yolunun normal komut yetkisini kaldırma ve fiziksel tehlikeye tepki süresi ayrı analiz edilmelidir. Duruş onayı güvenilir değilse 183 ms sonunda otomatik olarak kaynak devretmek doğru değildir.
+
+\section{Çözümlü örnek: hafızalı ve reaktif Sequence}
+Bir robot navigasyon sırasında değişebilen bir ODD koşuluna bağlı olsun. Kök ağacı Sequence(ODD geçerli, Navigasyon) biçimindedir. Navigasyon en az üç uygun tick boyunca RUNNING olabilir; örnek altı tick'te tamamlanma olayı üretmeyecek şekilde sınırlandırılmıştır. ODD girdi dizisi
+\begin{equation}
+(\mathrm{true},\mathrm{true},\mathrm{false},\mathrm{false},
+\mathrm{true},\mathrm{true})
+\end{equation}
+olsun. Laboratuvarda her tick bağımsız anlık görüntü alır; eylem komutu yalnız adaydır. Ayrı komut kapısı ODD yanlışken normal hareket adayını uygulamaz. Reaktif ağaç koşul yanlış olduğunda RUNNING eylemine halt ister ve üst düzey yeniden etkinleştirme için ayrı yetkilendirme beklenmesi gerekir. Basit izde fiziksel iptal onayı bir sonraki tick başında geldiği varsayılır. Yeni yetki verilmedikçe kesilmiş girişim yeniden başlatılmaz.
+
+Hafızalı Sequence ilk iki tick'te navigasyon çocuğunda kalır; üçüncü ve dördüncü tick'te ODD koşulunu tekrar değerlendirmez. Böylece iki geçersiz normal hareket adayı üretebilir. Bağımsız kapı bu adayları reddeder; fiziksel hareket izni yoktur. Reaktif Sequence üçüncü tick'te ODD koşulunu tekrar sınar, eylemi keser ve sonraki normal hareket adaylarını üretmez. Beşinci tick'te ODD yeniden doğru olsa bile ayrı yeniden etkinleştirme izni gelene kadar normal davranış başlamaz.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch08-trace.tex}
+\caption{Altı tick'lik örnek iz. M hafızalı, R reaktif davranış adayını; K bağımsız kapıyı temsil eder. Reaktif girişim üçüncü tick'te kesilir ve kendiliğinden yeniden başlatılmaz.}
+\label{fig:008-bt-trace}
+\end{figure}
+
+Bu karşı örnek hafızalı Sequence'in genel olarak yanlış olduğu anlamına gelmez. Tek seferlik hazırlık ve tamamlanmış fiziksel işlemlerin tekrar edilmemesi için hafıza gerekli olabilir. Kritik fark, dinamik güvenlik koşulunun bir defalık önkoşul gibi ele alınmamasıdır. Reaktif ağaç da tek başına güvenlik garantisi değildir: tick gecikmesi, eski Blackboard verisi, eyleyici davranışı ve kesme arızası ayrı tehlikelerdir.
+
+\section{FSM ile davranış ağacının birlikte kullanılması}
+Bölüm \ref{ch:008-fsm}'deki yürütücü, küresel NORMAL, RECOVER ve FAULT kiplerini yönetebilir. NORMAL içinde görev hedefleri BT ile bileştirilebilir. Navigasyon yaprağı kendi iç FSM'sinde plan isteme, takip ve tamamlanma durumlarını taşıyabilir. Böylece bir yöntemin diğerini zorunlu olarak dışlamadığı görülür. Düz FSM'de açık geçiş grafı denetimi kolaylaşabilir; BT'de yerel alt ağaçların yeniden kullanımı kolaylaşabilir. Gerçek maliyet kullanılan motorun semantiğine, yan etkilere ve paylaşılan durumun kapsamına bağlıdır.
+
+Bir BT'yi sonlu durum modeline dönüştürmek için düğüm hafızaları, sayaçlar, terminal eylemler ve olay grupları sonlu şekilde temsil edilmelidir. Salt ağaç çizimi davranışın bütün olası izlerini vermez. Özellikle Parallel çocuklarının durumları ürün uzayı oluşturur. Üç çocuklu ve her çocuğun dört iç durumu bulunan bir bileşim yalnız çocuk hafızaları açısından $4^3=64$ kombinasyona sahip olabilir.
+
+\section{Laboratuvar ve sistematik doğrulama}
+\texttt{simulations/python/ch08-behavior-tree.py} dosyası saf Sequence, Selector ve eşikli Parallel dönüş fonksiyonlarını, hafızalı ve reaktif örnek yürütücüyü ve basit kaynak devri modelini içerir. Üç çocuklu düğümlerin $3^3=27$ olası dönüş dizisi ile her Parallel eşiği denetlenir. Kısa devre fonksiyonlarının sonuçları, gerçekten çalıştırılan çocukların yan etkilerini modellemez. Altı tick'lik $2^6=64$ ODD dizisinde iki yürütücü bağımsız kapıyla sınanır; geçersiz ODD altında uygulanan normal komut sayısının sıfır olması aranır. Kapısı kaldırılmış mutant hafızalı yürütücü için karşı örnek bulunur.
+
+Kaynak devri örneğinde ACTIVE durumundan halt sonrası HALTING durumuna geçilir ve doğrulanmış onay alınana kadar yeni başlatma reddedilir. Zaman aşımı FAULT durumuna geçer; geç gelen onay otomatik reset üretmez. Model yalnız mantıksal sözleşmeyi denetler; gerçek iptal gecikmesi, olay kaybı, eşzamanlı iş parçacıkları ve fiziksel frenleme testleri açık kalır.
+
+\section{Özet ve mühendislik kontrol listesi}
+Davranış ağaçlarının asıl gücü bileşim ve yerel arayüzlerdir. Dönüş semantiği, tick sırası, hafıza politikası, Blackboard sürümü ve kesme davranışı açık sözleşmeler gerektirir. Güvenlik yetkisi yalnız SUCCESS veya RUNNING etiketiyle verilmemelidir.
+\begin{itemize}
+\item Kullanılan motorun Sequence ve Selector hafıza politikasını belirle.
+\item Yan etkili eylemleri benzersiz işlem kimliğiyle başlat.
+\item Blackboard tür, kaynak, süre, sürüm ve sahiplik kurallarını yaz.
+\item Parallel çocuklarının fiziksel kaynak çatışmasını incele.
+\item Halt, fiziksel onay, zaman aşımı ve yeni yetkiyi ayrı olaylar olarak tasarla.
+\item Normal komut kapısını bağımsız test et; yanlış mimari mutantlarıyla karşı örnek ara.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Sequence(başarıyla yük al, hedefe git) ağacının reaktif biçimde yürütülmesi halinde hangi yan etkiler tekrar oluşabilir? İşlem kimliğiyle nasıl önlenebilir?
+\item Dört Parallel çocuğu ve üç başarı eşiği için bütün terminal koşulları yazınız.
+\item 20 ms tick, 6 ms değerlendirme, 4 ms iptal aktarımı ve 90 ms fiziksel onay sınırı için kaynak devri bütçesini hesaplayınız.
+\item Blackboard üzerinde farklı zamanlarda ölçülmüş konum ve hızın tutarsızlığına karşı snapshot sözleşmesi tasarlayınız.
+\item Altı tick'lik deneyde bağımsız kapının da eski ODD verisine dayandığı bir mutant kurunuz. Veri tazeliği denetiminin etkisini açıklayınız.
+\item Bir suüstü robotu için normal görev BT'si, üst düzey güvenlik FSM'si ve kaynak devri arayüzü tasarlayınız.
+\end{enumerate}

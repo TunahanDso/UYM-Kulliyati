@@ -1,6 +1,6 @@
 # UYM-008 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.7.0. Bu plan tamamlanmış içerik değildir. UYM-003, 006 ve 007 temel bilgi sağlar; UYM-036–039 uzmanlaşma ciltlerine ayrıntılı algoritma ve kanıtlar bırakılır. Bu cilt sistem bütünleştirme ve karar-eylem zincirine odaklanır.
+Geliştirme baskısı 0.8.0. Bu plan tamamlanmış içerik değildir. UYM-003, 006 ve 007 temel bilgi sağlar; UYM-036–039 uzmanlaşma ciltlerine ayrıntılı algoritma ve kanıtlar bırakılır. Bu cilt sistem bütünleştirme ve karar-eylem zincirine odaklanır.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -11,7 +11,7 @@ Geliştirme baskısı 0.7.0. Bu plan tamamlanmış içerik değildir. UYM-003, 0
 | I. Otonominin temelleri | 5 | Katmanlı, davranışsal ve hibrit otonomi mimarileri | İlk taslak |
 | II. Görev ve karar | 6 | Görev modelleme, hedefler ve öncelikler | İlk taslak |
 | II. Görev ve karar | 7 | Sonlu durum makineleri ve hiyerarşik durum makineleri | İlk taslak |
-| II. Görev ve karar | 8 | Davranış ağaçları, kara tahta ve yürütme semantiği | Planlandı |
+| II. Görev ve karar | 8 | Davranış ağaçları, kara tahta ve yürütme semantiği | İlk taslak |
 | II. Görev ve karar | 9 | Görev planlama: sembolik arama ve kısıtlar | Planlandı |
 | II. Görev ve karar | 10 | Karar teorisi, fayda, risk ve belirsizlik | Planlandı |
 | II. Görev ve karar | 11 | Çevrimiçi yeniden planlama ve başarısızlık yönetimi | Planlandı |

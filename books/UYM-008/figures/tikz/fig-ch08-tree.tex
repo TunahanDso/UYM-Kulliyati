@@ -1,0 +1,12 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=26mm,minimum height=10mm,align=center}]
+\node[b] (root) at (0,3.4) {Selector};
+\node[b] (seq) at (-2.3,1.9) {Reactive\\Sequence};
+\node[b] (rec) at (2.5,1.9) {Toparlanma\\becerisi};
+\node[b] (odd) at (-4,0) {ODD geçerli?};
+\node[b] (nav) at (-.6,0) {Navigasyon};
+\draw[-{Latex}] (root)--(seq);\draw[-{Latex}] (root)--(rec);
+\draw[-{Latex}] (seq)--(odd);\draw[-{Latex}] (seq)--(nav);
+\node[b,fill=orange!15] (gate) at (2.5,0) {Ayrı komut\\kapısı};
+\draw[-{Latex},dashed] (nav)--(gate);
+\draw[-{Latex},dashed] (rec)--(gate);
+\end{tikzpicture}

@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.7.0; 7/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.8.0; 8/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -33,3 +33,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 7 — Sonlu ve hiyerarşik durum makineleri](chapters/07-durum-makineleri.tex)
 - [Bölüm 7 laboratuvarı](simulations/python/ch07-fsm.py): `python3 books/UYM-008/simulations/python/ch07-fsm.py`
 - [Bölüm 7 doğrulama kaydı](validation/ch07.md)
+
+- [Bölüm 8 — Davranış ağaçları, kara tahta ve yürütme semantiği](chapters/08-davranis-agaclari.tex)
+- [Bölüm 8 laboratuvarı](simulations/python/ch08-behavior-tree.py): `python3 books/UYM-008/simulations/python/ch08-behavior-tree.py`
+- [Bölüm 8 doğrulama kaydı](validation/ch08.md)
