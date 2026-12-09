@@ -1,5 +1,5 @@
 \begin{tikzpicture}
-\begin{axis}[width=.86\linewidth,height=5.6cm,xlabel={Zaman [s]},ylabel={Enerji [J]},grid=major,legend pos=east]
+\begin{axis}[width=.86\linewidth,height=5.6cm,xlabel={Zaman [s]},ylabel={Enerji [J]},grid=major,legend style={at={(0.98,0.50)},anchor=east}]
 \addplot[UYMBlue,thick] table[x=t,y=energy,col sep=comma]{simulations/data/ch26_decay.csv};
 \addplot[UYMAmber,thick] table[x=t,y=dissipation,col sep=comma]{simulations/data/ch26_decay.csv};
 \addplot[UYMGray,dashed,domain=0:8]{6.451};
