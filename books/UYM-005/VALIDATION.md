@@ -153,3 +153,21 @@ PFC sonucu analitik enerji modeli, kapalı çevrim PFC simülasyonu değil. Kayn
 | SVPWM hat temel RMS sınırı | 33,94112549695428 V |
 
 Çalıştırma çıktısı: PASS: dwell, duty equivalence, sequence adjacency, timer error and overmodulation rejection. Nominal yedi parçalı durum komşuluğu, sıfır süreli parçaların kaldırılmasından sonraki fiziksel geçişleri veya minimum darbeyi kanıtlamaz. Test periyot ortalama sentezidir, motor akımı veya geçici anahtarlama integrasyonu değildir. Donanım, sürücü gecikmesi, EMI, PDF derlemesi ve bağımsız akademik kabul bekliyor.
+
+## Bölüm 11 — ortalama modeller ve sayısal PI
+
+2026-12-09. ch11-control.py yerel Python 3 ortamında çalıştırıldı. Aynı kaynak Git dalına eklendi. İki boost ve üç senkron buck koşulunda toplam 72000 RK4 adımı; üç CSV dosyasında toplam 12803 veri satırı. İlk çalıştırmada diyotlu buck için pozitif akım kontrolü başarısız oldu. Doyumdan çıkışta ters akım oluştuğu için deney açıkça ideal ters akıma izin veren senkron buck ve iki yönlü ideal DC kaynak olarak tanımlandı. Modelin kapsamı değiştirilerek deney yeniden çalıştırıldı ve aşağıdaki kontroller geçti; diyotlu buck için kabul değildir.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Boost ilk gerilim eğimi | -303,03030303029993 V/s |
+| Boost minimum | 39,99579191872683 V |
+| Boost son | 40,67796863075521 V |
+| Boost adım inceltme farkı | 8,676041574062765e-8 V |
+| Buck adım inceltme farkı | 4,117027268435436e-6 V |
+| Buck AW maksimum mutlak integratör | 0,1218305889878968 |
+| Buck AW olmadan maksimum mutlak integratör | 1,4515643276197496 |
+| Buck AW minimum örneklenmiş akım | -5,275303587553362 A |
+| Buck AW son gerilim | 11,999999228340286 V |
+
+PASS: inverse response, equilibrium, refinement, saturation, anti-windup. Anti-windup doyum sonrası toparlanmayı hızlandırdı fakat örnekte hedef altı gerilim ve ters akım oluştu. Ortalama modeller anahtarlama dalgası, fiziksel kaynak kabulü, koruma, MCU zamanlaması ve donanım doğrulaması değildir. PDF derlemesi ve görsel kabul bekliyor.
