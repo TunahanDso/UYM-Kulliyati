@@ -29,3 +29,15 @@ Bekleyen: repo betiğinin birebir CI çalışması, üretilen CSV ve PDF incelem
 | 7 kHz / 3 kHz alias örnek farkı | 6,101e-14 |
 
 DC ve harmonik gerilimli güç kontrolü, Fourier izdüşümü, Parseval, üç faz ve alias kontrolleri başarılı. İki CSV üretildi: 4096 zaman örneği ve 15 harmonik satırı (başlıklar hariç). Yerel kopya çalışması GitHub Actions veya PDF derleme kabulü değildir; tam PDF derleme, görsel ve bağımsız teknik inceleme bekliyor.
+
+## Bölüm 03 — doğrusal olmayan manyetik devre
+
+2026-12-09. Python 3 yerel ortamında ch03-magnetics.py ile aynı kaynak metni çalıştırıldı, CSV üretildi. Tüm assert kontrolleri geçti. 3 hava aralığı × 401 akım noktası = 1203 veri satırı. Her noktada MMK kök artığı < 1e-9 A-sarım ve tek simetri farkı < 1e-12 T. Her aralıkta 15 A için parça integrali ile alan enerjisi 1e-12 göreli/mutlak tolerans içinde eşleşti.
+
+| Aralık (mm) | Diz akımı (A) | B @ 15 A (T) | Enerji (J) |
+|---:|---:|---:|---:|
+| 0 | 0,954929659 | 1,376495559 | 0,079237796 |
+| 0,5 | 5,729577951 | 1,310948152 | 0,183508038 |
+| 1 | 10,504226244 | 1,251359599 | 0,278299167 |
+
+Model sentetiktir; gerçek malzeme eğrisi, donanım doğrulaması veya ürün kabulü değildir. CSV betikle yeniden üretilir. Tam PDF derlemesi ve görsel kabul henüz yapılmadı.
