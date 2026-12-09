@@ -16,7 +16,7 @@ chapters:
   - number: 04
     title: "SO(3), SE(3), Üstel Haritalar ve Lie Cebirleri"
     part: 1
-    status: planned
+    status: draft
   - number: 05
     title: "Seri Robotlarda İleri Kinematik"
     part: 2
