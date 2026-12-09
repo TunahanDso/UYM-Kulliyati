@@ -171,3 +171,16 @@ PFC sonucu analitik enerji modeli, kapalı çevrim PFC simülasyonu değil. Kayn
 | Buck AW son gerilim | 11,999999228340286 V |
 
 PASS: inverse response, equilibrium, refinement, saturation, anti-windup. Anti-windup doyum sonrası toparlanmayı hızlandırdı fakat örnekte hedef altı gerilim ve ters akım oluştu. Ortalama modeller anahtarlama dalgası, fiziksel kaynak kabulü, koruma, MCU zamanlaması ve donanım doğrulaması değildir. PDF derlemesi ve görsel kabul bekliyor.
+
+## Bölüm 12 — fırçalı DC makine ve dört bölgeli enerji dengesi
+
+2026-12-09. ch12-dc-machines.py yerel Python 3 ortamında çalıştırıldı; aynı metin çalışma dalına eklendi. Dört işaretli kararlı nokta × iki zaman çözünürlüğü (100 ve 50 mikro s), her koşul 3 s: 360000 RK4 adımı. İnce çözünürlükten 12004 CSV veri satırı (1 ms örnek aralığı). Elektrik portu, mil portu, bakır ve viskoz sürtünme enerjisi RK4 ara aşamalarıyla birlikte integre edildi.
+
+| Bölge | V (V) | Yük (N m) | Elektrik giriş (W) | Mil çıkış (W) | Son akım (A) | Son hız (rad/s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Q1 | 15,2 | 0,28 | 60,8 | 28 | 4,0000170379 | 99,9998875603 |
+| Q2 | 8,8 | -0,68 | -35,2 | -68 | -3,9999833702 | 99,9998902537 |
+| Q3 | -15,2 | -0,28 | 60,8 | 28 | -4,0000170379 | -99,9998875603 |
+| Q4 | -8,8 | 0,68 | -35,2 | -68 | 3,9999833702 | -99,9998902537 |
+
+En büyük mutlak enerji artığı tüm adımlarda 2,682100763706785e-9 J (eşik 1e-6 J); iki çözünürlük arasında 1 ms hizalı en büyük hız farkı 3,1070186423676205e-9 rad/s (eşik 1e-5). Her koşul son akım/hız hatası 0,001 A / 0,01 rad/s sınırlarında. PASS: equilibrium, signed power, energy conservation, refinement. Sentetik sabit akılı, ideal iki yönlü port modeli; fırça kaybı, nüve kaybı, PWM, gerçek termal davranış ve kapalı çevrim bölgeler arası geçiş yok. PDF derlemesi, görsel inceleme, gerçek cihaz ölçümü ve bağımsız akademik kabul bekliyor.
