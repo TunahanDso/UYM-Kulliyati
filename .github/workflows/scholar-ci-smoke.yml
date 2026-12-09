@@ -1,0 +1,18 @@
+name: Scholar runner availability smoke
+on:
+  push:
+    branches: ['work/scholar-notification-center']
+    paths: ['.github/workflows/scholar-ci-smoke.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - run: echo "Scholar Linux runner started"
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 3
+    steps:
+      - run: Write-Output "Scholar Windows runner started"
