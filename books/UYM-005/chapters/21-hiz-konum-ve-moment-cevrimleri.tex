@@ -175,6 +175,11 @@ En büyük örneklenmiş akım normu (A) & 2,48973 & 2,90922 & 8,00215\\
 \input{figures/tikz/fig-ch21-errors}
 \caption{Üç deneyin tepe mutlak konum hataları. Hızlı stres koşulunun yörüngesi farklıdır; eşit görev karşılaştırması yalnız ilk iki sütundur.}
 \end{figure}
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch21-tracking}
+\caption{Yerel simülasyondan 50 ms aralıkla alınan mekanik konum örnekleri. Hızlı stres için referans 0,12 s'de 6 rad'a ulaşır; çizilen referans normal 0,6 s yörüngesine aittir.}
+\end{figure}
 İleri besleme ile aynı normal yörüngede tepe hata yaklaşık yüzde 99,18 azalır. Hızlı yörüngenin son konum hatası küçük olsa da görev süresince hata 4,5 rad'ı aşar; son nokta kabulü, zamansal takip kabulü değildir. Akım referansı 8 A ile sınırlanmasına rağmen gerçek akım normu örneklerde 8,00215 A'ya ulaşır; referans limiti donanım koruması değildir. Bütün örneklerde gerilim komutu daire içinde, q referansı sınır içinde kalır. Ortak CSV örnekleri üzerinde inceltme farkı en çok $5,515\cdot10^{-10}$ (akım, hız ve konumun kendi birimleriyle), eşik $10^{-5}$. Bu deney iki kütleli kapalı çevrim, gerçek PWM, ADC, enkoder, hesaplama gecikmesi, termal ve DC bara dinamiği veya donanım testi değildir. Esnek sistem için yalnız analitik rezonans/antirezonans bağıntıları sınanmıştır.
 
 \section{Kabul ölçütleri ve uygulama çalışmaları}
