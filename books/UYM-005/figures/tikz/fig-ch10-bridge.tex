@@ -1,0 +1,16 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[thick] (0,4) node[left]{$+V_{\rm dc}$}--(7,4) (0,0) node[left]{$O$}--(7,0);
+\foreach \x/\k in {1.5/a,5.5/b}{
+\draw[thick] (\x,4)--(\x,3.5) (\x,2.5)--(\x,1.5) (\x,.5)--(\x,0);
+\draw[fill=UYMLightBlue] (\x-.45,2.5) rectangle (\x+.45,3.5);
+\draw[fill=UYMLightBlue] (\x-.45,.5) rectangle (\x+.45,1.5);
+\node at (\x,3) {$S_{\k}$};\node at (\x,1) {$\bar S_{\k}$};
+\fill (\x,2) circle (2pt);
+}
+\draw[thick] (1.5,2)--(2.6,2) (4.4,2)--(5.5,2);
+\draw[fill=UYMGreen!10,draw=UYMGreen] (2.6,1.65) rectangle (4.4,2.35);
+\node at (3.5,2) {Yük};
+\draw[->,UYMRed,thick] (2.25,1.25)--(4.75,1.25) node[midway,below] {$v_{ab}$ referansı};
+\draw[->,UYMGreen,thick] (1.65,2.3)--(2.45,2.3) node[midway,above] {$i$};
+\node[left] at (1.5,2) {$a$};\node[right] at (5.5,2) {$b$};
+\end{tikzpicture}
