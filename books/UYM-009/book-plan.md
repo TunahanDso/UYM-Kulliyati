@@ -1,6 +1,6 @@
 # UYM-009 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.9.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve teknik derinlik sayfa hedefinden önceliklidir. UYM-003 kontrol, UYM-004 gömülü sistemler, UYM-008 otonomi ile çapraz bağlantı kurulur. Protokoller ürün özelinde değil, fiziksel ve matematiksel sözleşmeleri üzerinden karşılaştırılır.
+Geliştirme baskısı 0.10.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve teknik derinlik sayfa hedefinden önceliklidir. UYM-003 kontrol, UYM-004 gömülü sistemler, UYM-008 otonomi ile çapraz bağlantı kurulur. Protokoller ürün özelinde değil, fiziksel ve matematiksel sözleşmeleri üzerinden karşılaştırılır.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -13,7 +13,7 @@ Geliştirme baskısı 0.9.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve t
 | II. Seri ve saha veri yolları | 7 | UART, RS-232, RS-422 ve RS-485 | İlk taslak |
 | II. Seri ve saha veri yolları | 8 | SPI ve I2C: kart içi haberleşme sınırları | İlk taslak |
 | II. Seri ve saha veri yolları | 9 | CAN fiziksel katmanı ve arbitraj | İlk taslak |
-| II. Seri ve saha veri yolları | 10 | CAN FD, CANopen ve J1939 | Planlandı |
+| II. Seri ve saha veri yolları | 10 | CAN FD, CANopen ve J1939 | İlk taslak |
 | II. Seri ve saha veri yolları | 11 | Modbus RTU ve Modbus TCP | Planlandı |
 | II. Seri ve saha veri yolları | 12 | PROFIBUS ve AS-Interface | Planlandı |
 | III. Endüstriyel Ethernet | 13 | Ethernet fiziksel katmanı, MAC ve anahtarlama | Planlandı |
