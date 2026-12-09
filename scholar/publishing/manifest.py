@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-BOOK = re.compile(r"UYM-(?:00[1-9]|0[1-4][0-9]|050)")
+BOOK = re.compile(r"UYM-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})")
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
