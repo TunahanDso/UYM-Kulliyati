@@ -27,7 +27,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 
 | Bölüm | Başlık | Durum |
 |---|---|---|
-| 12 | Fırçalı DC makineler | Planlandı |
+| 12 | Fırçalı DC makineler | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 13 | Üç fazlı sargılar, döner alan ve uzay vektörleri | Planlandı |
 | 14 | Asenkron makineler ve eşdeğer devreler | Planlandı |
 | 15 | Senkron makineler ve uyarma sistemleri | Planlandı |
