@@ -1,0 +1,18 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\scriptsize,b/.style={draw,rounded corners,align=center,minimum height=10mm}]
+\node[b,fill=red!12] (top) at (0,0){Duruş\\kaybı};
+\node[b] (a) at (-5,1.5){Fren kusuru};
+\node[b] (b) at (-5,-1.5){Yanlış veri};
+\node[b,fill=blue!10] (p1) at (-2.6,1.5){Koruyucu\\frenleme};
+\node[b,fill=blue!10] (p2) at (-2.6,-1.5){Geçerlilik\\ve tepki};
+\node[b] (e) at (2.7,1.5){Maruziyet\\yok};
+\node[b,fill=green!10] (m) at (2.7,-1.5){Enerji\\sınırlama};
+\node[b] (s) at (5.1,-1.5){Sonuç\\şiddeti};
+\draw[->] (a)--(p1);\draw[->] (p1)--(top);
+\draw[->] (b)--(p2);\draw[->] (p2)--(top);
+\draw[->] (top)--(e);\draw[->] (top)--(m);\draw[->] (m)--(s);
+\node at (-3,2.25){Tehditler / önleyici};
+\node at (3,2.25){Sonuçlar / azaltıcı};
+\end{tikzpicture}
+\caption{Seçilmiş Bow-tie görünümü. Sol ve sağ taraftaki aday önlemler doğrulanmış değildir.}
+\end{figure}

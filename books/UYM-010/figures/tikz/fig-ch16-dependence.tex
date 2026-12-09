@@ -1,0 +1,7 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=58mm,ybar,bar width=19pt,symbolic x coords={Prior,Posterior},xtick=data,xticklabels={Talep,Duruş kaybı sonrası},ylabel={Ağır koşul payı},ymin=0,ymax=1,grid=major]
+\addplot[fill=orange!50,draw=orange] coordinates {(Prior,.02)(Posterior,0.668851736)};
+\end{axis}
+\end{tikzpicture}\caption{Ortak çevrenin Bayes güncellemesi: seçilmiş üst olay ağır koşulları daha olası kılar.}
+\end{figure}

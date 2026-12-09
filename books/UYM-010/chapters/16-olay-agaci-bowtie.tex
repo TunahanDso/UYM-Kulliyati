@@ -1,0 +1,146 @@
+\chapter{Olay ağacı analizi, Bow-tie ve güvenlik bariyerleri}
+\label{ch:eta}
+\begin{chaptergoalbox}
+Okuyucu başlangıç olayını ve ayrık sonuç yollarını tanımlayabilecek; olay ağacında koşullu olasılıkları ve sonuç frekanslarını türetebilecek; FTA çıktısını uygun bağlamda olay ağacına bağlayabilecek; Bow-tie ile önleyici ve azaltıcı bariyerleri ayırabilecek; ortak çevre etkisinin koşullu bariyer başarısına etkisini hesaplayabilecek; bariyer performans gereksinimlerini, bozulma etkenlerini ve doğrulama kanıtlarını izlenebilir biçimde kaydedebilecektir.
+\end{chaptergoalbox}
+
+\section{Başlangıç olayından sonuçlara}
+FTA belirli bir üst olaya götüren nedenleri araştırır. Olay ağacı analizi (Event Tree Analysis, ETA) ise tanımlanmış bir başlangıç olayından sonra gerçekleşebilecek olay dizilerini inceler. IEC 62502:2010 kamuya açık kapsamı başlangıç olayının sonuçlarının nitel ve nicel modellenmesini içerir \cite{iec62502-public}. NASA'nın tarihsel PRA yaklaşımında sonuç frekansı başlangıç frekansı ve yol boyunca koşullu olasılıklar aracılığıyla hesaplanır \cite{nasa-eta}. Bu bölüm normatif uygunluk değerlendirmesi değil, özgün eğitim modelidir.
+
+Başlangıç olayı \(I\), belirli bir işletim bağlamında koruyucu duruş talebidir. Talep bir arıza olmak zorunda değildir; normal süreçteki insan erişim isteği veya sınır yaklaşımı da olabilir. Başlatıcı frekansının hangi talep türlerini kapsadığı ve tekrar eden taleplerin nasıl sayıldığı açık olmalıdır. Önleyici işlev, talebin tehlikeli durum oluşturmasını engellemeyi amaçlar. Azaltıcı işlev, tehlikeli durum gerçekleştiğinde fiziksel sonuçları sınırlamayı amaçlar.
+
+\section{Olay yollarının matematiksel yapısı}
+Bir yol \(s=(x_1,\ldots,x_k)\) için koşullu zincir kuralı
+\[
+p_s=P(x_1,\ldots,x_k\mid I)=
+\prod_{j=1}^{k}P(x_j\mid I,x_1,\ldots,x_{j-1})
+\]
+şeklindedir. Bu eşitlik bağımsızlık gerektirmez. Önceki dallar bilinmeden verilen marjinal olasılıkların çarpımı ise ancak ek bağımsızlık koşullarında geçerlidir.
+
+Her düğümde dallar birbirini dışlamalı ve o bağlamdaki tüm modellenen olasılıkları kapsamalıdır. Örneğin ikili bariyer için başarı \(1-q\), başarısızlık \(q\) olur. Kısmi başarı ayrı sonuç oluşturuyorsa ikili dal yerine üç veya daha çok dal kullanılabilir. Uygulanmayan bariyer için yeni bağımsız bir başarı olayı eklenmez; yol o adımı atlar. Tam son durum kümesi için
+\[
+\sum_s p_s=1.
+\]
+Bu korunum, ağaç yapısının sayısal tutarlılık kontrolüdür; fiziksel senaryoların eksiksizliği için yeterli değildir.
+
+\section{Frekans, olasılık ve sonuç ölçütleri}
+Başlangıç olayının uzun dönem beklenen frekansı \(\nu_I\) (yıl başına) ise ve talep başına yol olasılığı tanımlanan popülasyonda sabitse
+\[
+\nu_s=\nu_I p_s.
+\]
+Bu ilişki beklenen olay sayısı oranıdır; bir yılda en az bir olayın meydana gelme olasılığı değildir. Eğer başlangıç olayları homojen Poisson süreci ve her talebin işaretlemesi bağımsız, özdeş dağılımlı ise inceltilmiş sonuç süreci de Poisson olur:
+\[
+P(N_s(H)\geq1)=1-e^{-\nu_sH}.
+\]
+Ortak kalıcı çevre, onarım ve birbirine bağlı talepler bu son koşulu bozabilir. Birden çok başlangıç türü için olayların sayım tanımları örtüşmüyorsa sonuç frekansları toplanabilir. Aynı talebin iki kategoride tekrar sayılması çift sayımdır.
+
+Son durumlar \(L_s\) kayıp büyüklükleriyle ifade edilirse beklenen kayıp oranı \(\sum_s\nu_s\mathbb E[L_s\mid s]\) olur. İnsan zararının kabulü yalnız ekonomik beklenen değere indirgenmez. Belirsizlik, şiddet sınıfı ve ilgili güvenlik gereksinimleri ayrıca incelenir.
+
+\section{Bölüm 15 ile bütünleşik referans örneği}
+Yatay taşıma ekseninde \(I\) koruma talebi, \(T\) seçilmiş nedenlerle koruyucu duruş işlevinin başarısızlığı, \(E\) bu başarısızlık sonrasında ilgili insan maruziyeti, \(M\) maruziyet oluştuğunda son azaltımın başarısızlığıdır. Bölüm 15'in üst olayı
+\[
+T=C\vee B\vee[V\wedge(S\vee N)]
+\]
+ve koşullu olasılığı \(q=P(T\mid I)=0.002392159447\) olarak korunur. H2 ve H4 bağlantıları önceki analiz dosyasından gelir. Bu değer yalnız sentetik FTA girdileri altında geçerlidir.
+
+Yeni eğitim girdileri \(\nu_I=120\,\mathrm{yil}^{-1}\), \(e=P(E\mid I,T)=.12\) ve \(m=P(M\mid I,T,E)=.08\)'dir. Azaltıcı bariyerin varlığı veya bağımsızlığı henüz doğrulanmamıştır. Sonuç durumları:
+\begin{align}
+p_0&=1-q,\\
+p_1&=q(1-e),\\
+p_2&=qe(1-m),\\
+p_3&=qem.
+\end{align}
+Bu modelde S3 seçilmiş zarar sonucu, tüm üç koşulun bir araya gelmesiyle tanımlanır. Gerçek yaralanma olasılığı için enerji, temas geometrisi ve zarar mekanizması ek model gerektirir. S0--S2 de kapsam dışı başka tehlikelerin bulunmadığı anlamına gelmez.
+\input{figures/tikz/fig-ch16-tree}
+
+\begin{table}[htbp]\centering
+\caption{Bir talepte ayrık son durumlar ve beklenen yıllık frekans.}
+\begin{tabularx}{\linewidth}{lXrr}\toprule
+Durum&Açıklama&Olasılık&Frekans/yıl\\\midrule
+S0&Koruyucu duruş&0.997607841&119.712940866\\
+S1&Duruş kaybı, maruziyet yok&0.002105100&0.252612038\\
+S2&Maruziyet, azaltım başarılı&0.000264094&0.031691328\\
+S3&Seçilmiş zarar sonucu&0.000022965&0.002755768\\
+\bottomrule\end{tabularx}
+\end{table}
+S3 beklenen frekansı yaklaşık \(2.756\times10^{-3}\) yıl başınadır. Bağımsız Poisson işaretlemesi ek varsayılırsa 10 yıllık en az bir S3 olasılığı \(1-\exp(-10\nu_3)\) ile hesaplanır; frekansın onla çarpımı yalnız beklenen sayıdır.
+
+\section{Bow-tie: neden, kontrol kaybı ve sonuç}
+Bow-tie görselleştirmesinde merkezde tehlike üzerindeki kontrolün kaybedildiği olay, solda tehditler ve önleyici bariyerler, sağda sonuçlar ve azaltıcı bariyerler yer alır \cite{oecd-bowtie}. Sol taraf FTA ile, sağ taraf ETA ile ayrıntılandırılabilir; ancak Bow-tie tek başına tam nicel olasılık modeli değildir.
+
+Bu örnekte tehlike kaynağı hareketli eksenin mekanik enerjisidir. Merkez olay talep üzerine seçilmiş duruş işlevinin kaybıdır. Bu sınır seçildiğinde frenleme, doğru ölçüm ve zamanında tepki önleyici tarafta; bağımsız fiziksel enerji sınırlama adayı azaltıcı tarafta yer alır. Aynı işlevin hem solda hem sağda ayrı bağımsız bariyer sayılması uygun değildir. Başka bir merkez olay tanımı seçilirse bir bariyerin sınıfı değişebilir.
+\input{figures/tikz/fig-ch16-bowtie}
+
+\section{Bariyer mühendisliği ve performans sözleşmesi}
+Bir bariyerin amacı, tetikleyicisi, hizmet koşulu, tepki süresi, gerekli kapasitesi, başarısızlık ölçütü, sorumluluğu ve kanıtı açık olmalıdır. Örnek P16 koruyucu duruş bariyeri için SR-52 zaman bütçesi ve SR-53 frenleme sınırı ile A05/A06 aksiyonları bağlanır. Nominal \(v=1.2\,\mathrm{m/s}\), \(a=2\,\mathrm{m/s^2}\), \(\tau=.08\,\mathrm s\), \(m=.10\,\mathrm m\) için duruş mesafesi .556 m'dir. Bu sonuç fiziksel bariyerin doğrulanması değil, Bölüm 13'teki model kontrolüdür.
+
+M16 azaltıcı bariyer adayı için fiziksel tasarım, enerji kapasitesi, bağımsızlık ve kabul koşulları açık kalır. Bir operatörün uyarıyı görmesiyle gerekli sürede doğru fiziksel eylemi yapması farklı olaylardır. Uyarı, eğitim veya prosedür tek başına belirli bir risk azaltma katsayısı kazanmaz. Bariyerin başarısı algılama, karar, eylem ve fiziksel etki zincirini kapsamalıdır.
+
+\begin{table}[htbp]\centering
+\caption{Örnek bariyer performans kaydı (aday, onaylanmamış).}
+\begin{tabularx}{\linewidth}{lXX}\toprule
+Alan&P16&M16\\\midrule
+Amaç&Duruş kaybını önleme&Seçilmiş zarar sonucunu azaltma\\
+Girdi&Koruma talebi&Duruş kaybı ve maruziyet\\
+Bağlantı&SR-52/53, A05/06&Yeni gereksinim gerekli\\
+Kanıt&Zaman ve fren zarfı deneyleri&Enerji kapasitesi ve bağımsızlık\\
+Durum&Açık&Açık\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Ortak çevre koşulu ve koşullu bariyer bağımlılığı}
+Önleyici bariyer başarısız olduğunda azaltıcı bariyerin başarısızlık olasılığı, tüm talepler boyunca ölçülen marjinal olasılıktan farklı olabilir. \(Z\in\{0,1\}\) ortak çevre rejimi, \(P(Z=1\mid I)=w\) olsun. \(q_z=P(T\mid I,Z=z)\), \(e_z=P(E\mid I,T,Z=z)\), \(m_z=P(M\mid I,T,E,Z=z)\). Toplam olasılıktan
+\[
+P(S3\mid I)=\sum_zP(Z=z\mid I)q_ze_zm_z.
+\]
+Bu formül, bariyerlerin bağımsızlığını varsaymadan koşullu parametreleri birleştirir. Eğer \(e_z=e\) ise
+\[
+P(Z=1\mid I,T,E)=\frac{wq_1}{wq_1+(1-w)q_0}.
+\]
+Duruş kaybı gözlendiğinde ağır koşulun sonsal payı artabilir; dolayısıyla azaltıcı bariyerin doğru koşullu olasılığı da artabilir.
+
+\begin{workedexamplebox}{Sabit üst olay marjinaliyle bağımlılık deneyi}
+\(w=.02,q_1=.08\) seçilsin. Bölüm 15'in \(q\) marjinalini değiştirmemek için
+\[
+q_0=\frac{q-wq_1}{1-w}\approx.000808326.
+\]
+Ağır ve normal koşuldaki azaltım başarısızlıkları \(m_1=.25,m_0=.03\); maruziyet her iki rejimde .12 olsun. Ağır koşulun duruş kaybı sonrasındaki payı yaklaşık .66885, doğru koşullu azaltım başarısızlığı yaklaşık .17715 olur. Oysa başlangıç talepleri üzerinden ağırlıklandırılmış referans değer \(wm_1+(1-w)m_0=.0344\)'tür. Bu değer koşullu azaltım olasılığı yerine kullanılamaz. Rejimlere ayrılmış model Bölüm 15'in üst olay marjinaline kalibre edilmiştir; temel olayların her rejimdeki ortak dağılımı ayrıca türetilmemiştir.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch16-dependence}
+Bu alternatif modelde doğru S3 frekansı 0.006102213 yıl başına, başlangıç rejimi ağırlıklarını hatalı kullanan çarpım ise 0.001184980 yıl başınadır. Aralarındaki oran 5.1496 olur. Bu alternatif senaryo, önceki .08 azaltım girdisiyle aynı model değildir; bağımlılık etkisini göstermek için ayrı parametre seti kullanılır.
+
+
+\section{LOPA yaklaşımı ve bağımsız koruma katmanları}
+Layer of Protection Analysis (LOPA) başlangıç frekansı ve uygun bağımsız koruma katmanlarının başarısızlık olasılıklarını kullanarak sonuç frekansını değerlendiren yarı nicel bir yöntem ailesidir. Basit çarpım
+\[
+\nu_{\rm result}=\nu_I \prod_j q_j
+\]
+ancak her \(q_j\)'nin seçilmiş yol için geçerli olmasıyla gerekçelidir. Aynı sensör, enerji kaynağı, algoritma veya bakım süreci katmanları ortak etkileyebilir. Katmanların bağımsızlığı, özgüllüğü, işlevsel yeterliliği ve denetlenebilirliği ayrı incelenmelidir. Bir LOPA çalışması, tüm dinamik süreç senaryolarını kapsayan ayrıntılı risk modelinin otomatik yerine geçmez. Burada hiçbir katmana normatif risk azaltma kredisi atanmaz.
+
+\section{Bozulma etkenleri ve bariyer yönetimi}
+Bir bariyerin tanımlı performansını zayıflatan sıcaklık, aşınma, yanlış kalibrasyon, geçici bypass, bakım ve konfigürasyon değişimi bozulma etkenleri olarak ayrı kaydedilir. Bozulma etkenlerini kontrol eden ölçüm veya bakım mekanizması, birincil bariyerin yerine geçmiş sayılmaz. Örneğin fren kapasitesi testi zayıflamayı algılayabilir; gerçek talepte gerekli fren kuvvetini üretmez. Test aralığı, kapsama ve tepki süresi Bölüm 4 ve 11 ile birlikte incelenir.
+
+Bariyer durumu değiştiğinde analiz yeniden yürütülür. Açık, uygulanmış, doğrulanmış ve hizmet dışı durumları ayrılır. Bu kitapta P16 ve M16 açık adaylardır. Sonuç frekansı hesabının doğru çıkması bunların tasarım veya saha kabulünü sağlamaz.
+\input{figures/tikz/fig-ch16-lifecycle}
+
+\section{Belirsizlik, duyarlılık ve doğrulama}
+Basit modelde \(\nu_3=\nu_I qem\). Pozitif değerlerde her parametrenin logaritmik esnekliği birdir. Ancak bağımlı modelde \(m\) zaten \(q_z,w\) üzerinden değişebilir; parametreleri ayrı ayrı sabit varsayarak duyarlılık hesaplamak yanlış olabilir. Belirsiz girdiler aralık veya ortak dağılımla taşınır. Pozitif bağımsız parametre aralıklarında çarpım uçları yeterli olabilir; ortak kısıtlı dağılımlarda birlikte eniyileme veya örnekleme gerekir.
+
+Laboratuvar önceki FTA dosyasından beş temel olayı okuyup 32 durumla üst olay olasılığını yeniden üretir. Dört ayrık son durumun olasılık ve frekans korunumunu, ortak çevre kalibrasyonunu ve koşullu/koşulsuz ağırlıklandırma farkını kontrol eder. Bir milyon örnekle doğrudan koşullu nadir olay simülasyonu yapılırsa beklenen S3 sayısı yalnız yaklaşık 23'tür; bu, Monte Carlo doğruluğunun nadir olaylarda sınırlı olduğunu gösterir. Betikte bu bölüm için kesin hesap ve deterministik kontroller tercih edilmiştir.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item FTA ve ETA'nın başlangıç noktalarını aynı taşıma ekseninde karşılaştırın.
+\item Olay ağacındaki dört yolun ayrık ve tam olduğunu kanıtlayın.
+\item \(\nu_I=300\) için sonuç frekanslarını yeniden hesaplayın.
+\item On yıllık Poisson olasılığını beklenen olay sayısıyla karşılaştırın.
+\item Kısmi frenleme sonucunu ayrı dal olarak modele ekleyin.
+\item Ortak çevre örneğinde \(w=.01\) için \(q_0\)'ı kalibre edin.
+\item Ağır koşul sonsal payını Bayes teoremiyle türetin.
+\item \(e_1=.3,e_0=.1\) olduğunda bağımlı sonuç frekansını bulun.
+\item Aynı güç kaynağına bağlı iki koruma katmanının neden bağımsız sayılamayacağını açıklayın.
+\item M16 için fiziksel performans ve doğrulama sözleşmesi yazın.
+\item Bow-tie merkez olayını insan temasına değiştirip bariyerleri yeniden sınıflandırın.
+\item Bir bakım bypass'ı için bozulma etkeni, izleme ve yeniden değerlendirme planı tasarlayın.
+\end{enumerate}
+\chapterbibliography

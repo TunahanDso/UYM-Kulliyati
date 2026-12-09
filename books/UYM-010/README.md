@@ -1,6 +1,6 @@
 # UYM-010 — İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama
 
-**Durum:** 0.15.0 geliştirme baskısı; 15/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
+**Durum:** 0.16.0 geliştirme baskısı; 16/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Güvenlik problemini kurmak](chapters/01-guvenlik-problemi.tex)
@@ -73,3 +73,8 @@ Tüm sayısal örnekler eğitim amaçlıdır; gerçek ürünün uygunluk veya se
 - [FTA modeli](validation/ch15-fault-tree.json)
 - [Bölüm 15 laboratuvarı](simulations/python/ch15-fta.py)
 - [Bölüm 15 doğrulama kaydı](validation/ch15.md)
+
+- [Bölüm 16 — ETA, Bow-tie ve bariyerler](chapters/16-olay-agaci-bowtie.tex)
+- [Bölüm 16 laboratuvarı](simulations/python/ch16-eta.py)
+- [Bölüm 16 model kaydı](validation/ch16-event-tree.json)
+- [Bölüm 16 doğrulama kaydı](validation/ch16.md)
