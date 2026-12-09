@@ -1,0 +1,117 @@
+\chapter{Nokta bulutları, voxel, normal ve yüzey temsilleri}
+\label{ch:007-cloud}
+\begin{chaptergoalbox}
+Okuyucu üç boyutlu nokta bulutunun ölçüm semantiğini kurabilmeli; uzaysal komşuluk, voxel indirgeme ve PCA yüzey normali işlemlerini türetebilmeli; yoğunluk ve belirsizlik etkilerini ayırt edebilmeli; nokta, surfel, occupancy, TSDF ve mesh temsillerini görev gereksinimleriyle karşılaştırabilmelidir.
+\end{chaptergoalbox}
+
+\section{Nokta bulutu bir yüzeyin kendisi değildir}
+LiDAR, stereo, RGB-D ve sonar gözlemleri üç boyutlu konum örnekleri üretebilir. Her nokta bir ölçüm zincirinin çıktısıdır. Noktanın dünya koordinatına dönüştürülmüş olması kalibrasyon ve zaman hatalarının ortadan kalktığı anlamına gelmez. Geçersiz ölçümün çıkarılması, ölçülmeyen uzayın boş kabul edilmesi anlamına gelmez. Nokta bulutu gözlenen yüzeylerin sınırlı, düzensiz ve gürültülü örneklemesidir.
+
+Bir veri sözleşmesinde konum $p_i\in\mathbb R^3$ metre, çerçeve kimliği, fiziksel ölçüm zamanı, geçerlilik, kaynak, dönüş kimliği ve gerektiğinde kovaryans bulunmalıdır. Intensity, renk ve normal farklı ölçüm veya türetilmiş alanlardır. Organized cloud görüntü benzeri satır-sütun yapısını korurken unorganized cloud yalnız nokta dizisini taşır. Organized yapı, komşuluk aramasını hızlandırabilir fakat görüntü komşuluğu derinlik süreksizliğinde üç boyutlu komşulukla eşdeğer değildir.
+
+\section{Koordinat dönüşümü ve ortak hata}
+Sabit dönüşüm $p_W=Rp_S+t$ için bağımsız nokta kovaryansı $P_W=RP_SR^\trans$ olur. Poz da belirsizse sol pertürbasyon Jacobianı $J_T=[I,-[p_W]_\times]$ ile
+\[
+P_W\simeq RP_SR^\trans+J_TP_TJ_T^\trans
+\]
+yazılabilir; nokta ile poz bağımsız varsayılmıştır. Aynı pozu kullanan farklı noktalar ortak poz hatasına sahiptir. Nokta $i,j$ için ortak hata çapraz kovaryansına $J_{T,i}P_TJ_{T,j}^\trans$ katkısı gelir. Bulut içindeki binlerce noktanın ortalamasını almak ortak poz hatasını sıfıra indirmez. Normal vektör $n_W=Rn_S$ olarak dönüşür; öteleme uygulanmaz.
+
+\section{Uzaysal komşuluk ve indeksler}
+Bir sorgu noktası için k-en yakın komşu araması sabit örnek sayısı, yarıçap araması sabit fiziksel ölçek sağlar. Nokta yoğunluğu farklıysa kNN komşuluk yarıçapı değişir. Uzak hedefte aynı k değeri daha geniş fiziksel yüzeyi kapsayabilir, köşe veya ayrı yüzeyleri birleştirebilir. Yarıçap yöntemi seyrek bölgede yetersiz örnek bulabilir. Minimum komşu sayısı ve maksimum fiziksel yarıçap birlikte kullanılabilir.
+
+KD-tree eksen tabanlı hiyerarşik bölme ile düşük boyutlu uzaysal sorguları hızlandırabilir. Octree üç boyutlu hacmi sekiz alt hücreye ayırır; çok ölçekli haritalama ve hacimsel sorgular için uygundur. Voxel hash seyrek dolu hücreleri anahtar-değer yapısında taşır. Sorgu maliyeti veri dağılımı ve uygulamaya bağlıdır; KD-tree için her durumda logaritmik en kötü durum garantisi yoktur. Dinamik bulutta indeks yeniden kurma maliyeti de hesaba katılmalıdır.
+
+\section{Voxel ızgarası ve temsilci seçimi}
+Izgara başlangıcı $o$ metre, kenar uzunluğu $h>0$ metre olsun. Noktanın tamsayı hücre anahtarı
+\[
+k_i=\left\lfloor (p_i-o)/h\right\rfloor
+\]
+bileşen bazında hesaplanır. Negatif koordinatlarda floor ile sıfıra doğru tamsayı kesme farklıdır. Bir hücredeki noktaların centroid'i
+\[
+c_k=\frac1{N_k}\sum_{i:k_i=k}p_i
+\]
+olabilir. Voxel merkezini seçmek her eksende en fazla $h/2$, Öklid normunda en fazla $\sqrt3h/2$ konum farkı üretir. Centroid hücre içinde kalır fakat tek noktanın centroid'e uzaklığı genel durumda $\sqrt3 h$ üst sınırına yaklaşabilir. İki sınır birbirinin yerine kullanılmamalıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.2]
+\draw[step=1,gray!60] (0,0) grid (5,3);
+\foreach \x/\y in {.2/.2,.5/.8,.8/.4,1.2/1.3,1.4/1.8,1.7/1.5,2.2/1.6,2.5/1.9,3.1/2.2,3.8/2.5,3.6/2.8,4.2/2.4,4.5/2.2}
+{\fill[UYMBlue] (\x,\y) circle(1.7pt);}
+\foreach \x/\y in {.5/.4667,1.4333/1.5333,2.35/1.75,3.5/2.5,4.35/2.3}
+{\fill[UYMRed] (\x,\y) circle(3pt);}
+\node[below] at (2.5,0){Hücre içi centroid (kırmızı), ölçüm (mavi)};
+\end{tikzpicture}
+\caption{Voxel indirgeme işleminin iki boyutlu kesiti.}
+\end{figure}
+
+\begin{workedexamplebox}{Çözünürlük ve bellek}
+$10\times10\times3$ m hacim, 0,05 m voxel ile $200\cdot200\cdot60=2400000$ yoğun hücre içerir. Hücre başına 16 bayt için 38,4 MB (ondalık) gerekir; indeks ve ayırıcı ek yük hariçtir. Kenar uzunluğu yarıya indirilirse hücre sayısı sekiz katına çıkar. Seyrek yüzey temsili yalnız işgal edilmiş hücreleri ayırarak avantaj sağlayabilir. Buna karşılık yoğun ızgara düzenli erişim ve komşuluk işlemlerinde basit olabilir.
+\end{workedexamplebox}
+
+Centroid ölçüm kovaryansı bağımsız noktalar için $P_c=N_k^{-2}\sum P_i$ olur. Ortak hata varsa tüm çapraz terimler eklenir. Hücre içi yüzey saçılması ölçüm ortalamasının istatistiksel kovaryansıyla aynı değildir. Bir voxel iki ayrı yüzeyi içeriyorsa centroid fiziksel olarak hiçbir yüzeyin üzerinde olmayabilir. Nokta sayısı, örnek dağılımı, zaman aralığı ve gerekirse birden fazla yüzey hipotezi saklanmalıdır.
+
+\section{Yerel düzlem ve PCA normal kestirimi}
+Komşu noktalar $p_j$ ve pozitif ağırlıklar $w_j$, $W=\sum_jw_j$ olsun. Ağırlıklı merkez ve saçılma matrisi
+\[
+\bar p=W^{-1}\sum_jw_jp_j,\qquad
+C=W^{-1}\sum_jw_j(p_j-\bar p)(p_j-\bar p)^\trans.
+\]
+Birim normal $n$ ile merkezden geçen düzlemin kareli ortogonal artığı $n^\trans Cn$ olur. $\|n\|=1$ koşulunda Lagrange çarpanı ile $Cn=\lambda n$ elde edilir. Minimum özdeğere ait özvektör en küçük toplam kareli ortogonal uzaklığı verir. Düzlem $n^\trans(p-\bar p)=0$ biçimindedir \cite{pcl_normals}. Özdeğerler metre kare birimindedir. Bu saçılma matrisi yerel geometrik yayılımı ve gürültüyü birlikte içerir; sensör ölçüm kovaryansı değildir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\fill[UYMLightBlue] (0,0)--(6,.6)--(8,3)--(2,2.4)--cycle;
+\draw[UYMBlue,thick] (0,0)--(6,.6)--(8,3)--(2,2.4)--cycle;
+\foreach \x/\y in {1/.6,2/.8,3/1,4/1.3,5/1.5,6/2,4/2.1,2.8/1.7,5.5/2.4}{\fill[UYMBlue] (\x,\y) circle(2pt);}
+\fill[UYMRed] (4,1.5) circle(2.5pt) node[below]{$\bar p$};
+\draw[->,very thick,UYMGreen] (4,1.5)--(4,4) node[above]{$n$};
+\draw[->,thick] (4,1.5)--(6,1.7) node[right]{$e_2$};
+\draw[->,thick] (4,1.5)--(5,2.7) node[above]{$e_1$};
+\end{tikzpicture}
+\caption{Yerel düzlem uyumu ve yüzey normalinin kavramsal gösterimi.}
+\end{figure}
+
+\section{Özdeğer yapısı ve geometrik dejenerasyon}
+$\lambda_0\le\lambda_1\le\lambda_2$ olsun. İdeal düzlemde $\lambda_0\simeq0$, diğer ikisi pozitif; çizgisel komşulukta ilk iki özdeğer küçüktür. Çizgi etrafındaki sonsuz düzlemden hangisinin normal olduğu belirlenemez. Yaklaşık izotropik dağılımda özdeğerler birbirine yakınsa normal yönü gürültüye duyarlıdır. Yüzey değişimi göstergesi $\lambda_0/(\lambda_0+\lambda_1+\lambda_2)$ iz pozitif olduğunda boyutsuzdur; fiziksel diferansiyel eğrilik (1/m) ile aynı değildir. Özdeğer aralığı $\lambda_1-\lambda_0$ küçüldüğünde normalin perturbasyonlara duyarlılığı artar.
+
+Normalin işareti PCA ile belirlenmez. Tek görüş noktasında sensöre bakan yön için $n^\trans(o_{\rm sensor}-p)>0$ şartı uygulanabilir. Birleştirilmiş çoklu görüş bulutunda tek sabit görüş noktasına göre yönlendirme yanlış olabilir; yüzey bağlantısı ve kaynak görüşleri kullanılabilir. Normalin işareti point-to-plane kareli artığı değiştirmese de yönlü yüzey rekonstrüksiyonu ve signed distance için önemlidir.
+
+\section{Yerel ölçek ve robust yüzey kestirimi}
+Küçük komşuluk gürültüye duyarlı, büyük komşuluk eğrilik ve yüzey sınırlarına duyarlıdır. Sabit gürültü altında daha fazla iyi dağılımlı nokta düzlem kestirimini iyileştirebilir; eğri yüzeyde büyük ölçek sistematik normal biası oluşturabilir. Heteroskedastik noktalarda ortogonal artık varyansı $n^\trans P_i n$ ile ilişkilidir; ağırlıklar normale bağlı olduğundan basit PCA genel maksimum olabilirlik çözümü değildir. İteratif ağırlıklandırma ve robust düzlem uyumu kullanılabilir. Uygun çalışma ölçeği sensör aralığı, nokta yoğunluğu ve görevde ayrılması gereken en küçük yüzey özelliğiyle belirlenir.
+
+\section{Nokta bulutu filtreleme ve öznitelik}
+Statistical outlier removal komşu uzaklık istatistikleriyle seyrek noktaları aday aykırı sayar. Radius outlier removal belirli yarıçapta yeterli komşu bulunmasını ister. Uzak hedefler doğal olarak seyrek olabileceği için tek global eşik gerçek nesneleri silebilir. Mesafeye bağlı model, sensör ışın geometrisi ve semantik sınırlar düşünülmelidir. Düzlem segmentasyonu RANSAC ile baskın düzlemi ayırabilir; birden fazla düzlem, ince nesneler ve hatalı model eşiği ayrı sınanır. FPFH gibi yerel üç boyutlu betimleyiciler komşuluk normalleri ve göreli geometrik ilişkilerden öznitelik üretir; normal ölçeği ve işareti eşleme kalitesini etkiler. Point Cloud Library bu tür işlemler için açık kaynaklı bir altyapı sunar \cite{pcl_features}.
+
+\section{Surfel, occupancy ve bilinmeyen uzay}
+Surfel bir yerel yüzey elemanıdır; merkez, normal, yarıçap, ağırlık ve gerekirse renk taşır. Düz yüzeyde çok sayıda noktayı kompakt temsil edebilir ancak serbest hacmi doğrudan kodlamaz. Occupancy ızgarası hücrenin işgal olasılığını temsil eder. Log-odds güncellemesi Bölüm \ref{ch:007-bayes}'teki Bayes ilkelerine dayanır. Işın boyunca gözlenen serbest alan ve geçerli uç yankı farklı bilgi üretir. Işının arkasındaki örtülü alan bilinmeyen kalmalıdır. Menzil yokluğu, sensörün geçerli çalışma modeli olmadan serbest alan kanıtı değildir. Dinamik nesnelerde zamansal unutma veya ayrı hareket modeli gerekir.
+
+\section{TSDF ve yüzey rekonstrüksiyonu}
+Truncated signed distance function bir hacim hücresinde yüzeye işaretli uzaklığın kesilmiş tahminini taşır. Basit projektif derinlik entegrasyonunda kamera ışınına göre $s=z_{\rm meas}-z_{\rm voxel}$, kesme mesafesi $\mu>0$ ve normalize değer $d=\operatorname{clip}(s/\mu,-1,1)$ seçilebilir. Pozitif değer yüzeyin kamera tarafını temsil eder; başka işaret konvansiyonları mümkündür. Gözlem geçerliliği, görünürlük ve kesme bandı açık tanımlanmalıdır. Ağırlıklı birleştirme
+\[
+D_{\rm new}=\frac{WD+w d}{W+w},\qquad W_{\rm new}=W+w
+\]
+ile uygulanabilir. Ağırlık doygunluğu kullanılıyorsa güncelleme tutarlılığı ve eski gözlemlerin etkisi ayrıca belirlenir. Bu projektif mesafe, gerçek Öklid signed distance ile genel durumda aynı değildir. Ortak poz hataları nedeniyle ağırlık toplamı tam bağımsız bilgi sayısı sayılmaz.
+
+Sıfır seviye yüzeyi marching cubes benzeri yöntemle üçgen mesh'e dönüştürülebilir. Mesh bağlantılı yüzey geometrisi ve görselleştirme sağlar, ancak gözlenmeyen bölgedeki delikleri yanlış kapatabilir. Yüzey çıkarımı ölçüm doğruluğunu otomatik artırmaz. Mesafe alanı, yüzey ve occupancy farklı sorgular için tasarlanır; çarpışma denetiminde bilinmeyen uzay politikası açık olmalıdır.
+
+\section{Sayısal deney ve hesap bütçesi}
+Laboratuvarda 10000 nokta $z=0,2x-0,3y+1$ m düzleminden örneklenir, düşey yönde 0,005 m standart sapmalı gürültü eklenir. Tüm noktalarla PCA normalinin işaretten bağımsız açısal hatası 0,007200 derecedir. 100 sorgu noktası için 50 en yakın komşulu yerel normal hatası medyan 1,096731 derece, yüzde 95 yüzdelik 2,449674 derece olur. Global düzlem ile yerel yüzey normali farklı bilgi miktarını kullanır; bu fark global yöntemin eğri veya çok yüzeyli sahnede üstün olacağını göstermez. 0,1 m voxel ile 584 centroid elde edilir; en büyük nokta-temsilci uzaklığı 0,079472 m'dir ve genel hücre çapı sınırını karşılar. İndirgeme oranı yaklaşık yüzde 94,16'dır; gerçek kayıt veya tespit performansı ölçülmemiştir.
+
+\section{Kontrol listesi ve uygulama}
+\begin{itemize}
+\item Nokta çerçevesi, fiziksel zamanı ve ortak poz hatası korunuyor mu?
+\item Voxel başlangıcı, floor konvansiyonu, birimler ve temsilci alanları belgeli mi?
+\item Komşuluk ölçeği fiziksel yüzey ve yoğunlukla uyumlu mu?
+\item Normal özdeğer aralığı, işaret ve dejenerasyon politikası kontrol ediliyor mu?
+\item Bilinmeyen hacim, serbest alan ve gözlenen yüzey ayrı tutuluyor mu?
+\item Harita boyutu, sorgu gecikmesi ve kaynak veri kaybı ölçülüyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item 0,1 m hücre boyutunda $(-0,02;0,11;-0,21)$ m noktanın anahtarını hesaplayın.
+\item Düzlem, çizgi ve küresel nokta dağılımlarında PCA özdeğerlerini karşılaştırın.
+\item Yerel normal deneyinde komşu sayısını 10, 50 ve 200 seçin; düzlem, silindir ve yüzey sınırında hata dağılımını ölçün.
+\item Farklı voxel boyutlarında nokta sayısı, temsilci hatası ve sonraki kayıt artığını ölçün. Bir sonraki bölümde bu temsiller ICP ve NDT için kullanılacaktır.
+\end{enumerate}

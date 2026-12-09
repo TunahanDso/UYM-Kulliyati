@@ -1,0 +1,146 @@
+\chapter{Optik akış ve görsel odometri}
+\label{ch:007-flow}
+\begin{chaptergoalbox}
+Okuyucu optik akış kısıtını fiziksel görüntü hareketinden türetebilmeli; Lucas--Kanade ve Horn--Schunck yaklaşımlarının varsayımlarını açıklayabilmeli; kamera hızının görüntü hareketine etkisini hesaplayabilmeli; görsel odometri zincirini, ölçek belirsizliğini ve iz kaybı politikasını tasarlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Görüntü hareketi ve fiziksel hareket}
+Kamera hareket ettiğinde sabit dünya noktalarının görüntü koordinatları değişir. Hareketli nesneler, ışık değişimi, gölge, yansıma ve örtülme de görüntüde değişim üretir. Optik akış, görüntü örüntüsünün görünür hareketidir; fiziksel üç boyutlu hızın doğrudan ölçümü değildir. Bir su yüzeyindeki yansıma hareketi, yansıyan cismin veya suyun hızını tek başına belirlemez. Bu ayrım hareket kestirimi ve dinamik nesne tespiti için önemlidir.
+
+Görüntü koordinatları $(u,v)$ piksel, zaman $t$ saniye olsun. Optik akış $(a,b)=(\dot u,\dot v)$ piksel/saniye cinsinden tanımlanabilir. Birçok yazılım iki kare arasındaki yer değiştirmeyi piksel cinsinden verir. Bu değer ancak doğru fiziksel zaman aralığına bölündüğünde hız olur. Düşen kareler veya farklı kare süreleri için sabit FPS varsayımı hatalıdır.
+
+\section{Parlaklık sabitliği ve optik akış denklemi}
+Bir fiziksel yamanın görünümü küçük zaman aralığında değişmiyorsa
+\[
+I(u+a\Delta t,v+b\Delta t,t+\Delta t)\simeq I(u,v,t).
+\]
+Birinci mertebe Taylor açılımı ile
+\[
+I_u a+I_v b+I_t=0
+\]
+elde edilir. $I_u,I_v$ yoğunluk/piksel, $I_t$ yoğunluk/saniye ölçeğindedir. Bir pikselde tek denklem ve iki bilinmeyen vardır. Gradyanın normu sıfır değilse yalnız normal akış bileşeni
+\[
+w_n=-\frac{I_t}{\|\nabla I\|^2}\nabla I
+\]
+belirlenebilir. Gradyana dik bileşen belirsizdir. Bu aperture problem olarak bilinir. Küçük pencere içindeki uzun kenarın teğetsel hareketi gözlenemez; köşe veya iki farklı yönlü doku bu belirsizliği azaltabilir \cite{lucaskanade1981}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[thick] (0,0) rectangle (4,3);
+\fill[UYMBlue!25] (0,0)--(0,3)--(3,3)--cycle;
+\draw[very thick,UYMBlue] (0,0)--(3,3);
+\draw[->,very thick,UYMGreen] (1.5,1.5)--(2.5,.5) node[right]{Normal};
+\draw[->,very thick,UYMRed] (1.5,1.5)--(2.5,2.5) node[above]{Teğet};
+\node[align=center] at (7,1.5){Tek kenar\\normal bileşeni sınırlar;\\teğet bileşen belirsizdir.};
+\end{tikzpicture}
+\caption{Aperture probleminin yerel doğrusal kenar üzerinde gösterimi.}
+\end{figure}
+
+\section{Lucas--Kanade yerel en küçük kareler}
+Bir pencere içinde akışın sabit olduğu varsayılsın. Her piksel için $g_i=[I_{u,i},I_{v,i}]$, $c_i=-I_{t,i}$ seçilerek $Aw\simeq c$ sistemi oluşturulur. Pozitif ağırlıklı çözüm
+\[
+\widehat w=(A^\trans WA)^{-1}A^\trans Wc
+\]
+olur; uygulamada açık ters yerine QR veya uygun lineer sistem çözümü kullanılır. Normal matris Bölüm \ref{ch:007-features}'teki yapı tensörüdür. En küçük özdeğeri çok küçükse akışın bir doğrultusu zayıf gözlenir. Bağımsız eşit varyanslı fotometrik artıklar ve sabit türevler altında $\operatorname{Cov}(\widehat w)\simeq\sigma_c^2(A^\trans A)^{-1}$ elde edilir. Görüntü türevleri de gürültülü olduğundan gerçek kovaryans daha karmaşıktır.
+
+\begin{workedexamplebox}{İki doğrultulu doku}
+İki normalize gradyan satırı $[2,0]$ ve $[0,3]$, sağ taraf $[4,-3]^\trans$ olsun. Akış $(2,-1)$ piksel/zaman birimidir. Normal matris $\operatorname{diag}(4,9)$ olur. İlk satır tek başına kullanılırsa ikinci akış bileşeni belirlenemez. İki farklı doğrultu geometrik olarak gereklidir; aynı yönde çok sayıda ölçüm toplamak eksik rütbeyi düzeltmez.
+\end{workedexamplebox}
+
+\section{İteratif ve piramit tabanlı izleme}
+Büyük yer değiştirmede tek Taylor açılımı geçerli olmayabilir. Bir aday yer değiştirme $d$ için
+\[
+J(d)=\frac12\sum_p w_p[I_2(p+d)-I_1(p)]^2
+\]
+minimize edilir. İterasyonda ikinci görüntü aday konuma göre enterpole edilir, artık ve gradyanlar hesaplanır, Gauss--Newton adımı çözülür. Yakınsama, yeterli doku, görüntü sınırı ve örtülme kontrolleri gerekir. Yarım çözünürlüklü piramitte tam görüntüdeki 16 piksel hareket iki küçültme sonrasında 4 piksele düşer. Kaba seviyeden bulunan çözüm ince seviyeye ölçeklenerek taşınır. Piramit büyük hareketi kolaylaştırır ama tekrarlı doku, büyük deformasyon ve kaybolan küçük nesneleri kesin çözmez.
+
+Forward--backward kontrolünde $p_1$ ilk görüntüden $p_2$'ye izlenir, sonra ters yönde $\widehat p_1$ bulunur. $\|\widehat p_1-p_1\|$ eşiği aşarsa iz reddedilebilir. İki yönlü tutarlılık doğru fiziksel eşlemenin yeterli koşulu değildir; aynı yanlış desen iki yönde tutarlı olabilir. Ayrıca lokal fotometrik artık, minimum özdeğer, görüntü kapsamı ve epipolar doğrulama kullanılabilir \cite{opencv_flow}.
+
+\section{Yoğun akış ve düzenlileştirme}
+Horn--Schunck tipi yoğun akış, fotometrik kısıta ek uzaysal düzgünlük cezası kullanır:
+\[
+J(a,b)=\int_\Omega (I_u a+I_v b+I_t)^2+
+\lambda(\|\nabla a\|^2+\|\nabla b\|^2)\dd u\dd v.
+\]
+$\lambda$ sayısal ölçeğe bağlı düzenlileştirme katsayısıdır. Euler--Lagrange denklemleri
+\[
+I_u(I_ua+I_vb+I_t)-\lambda\nabla^2a=0,\quad
+I_v(I_ua+I_vb+I_t)-\lambda\nabla^2b=0
+\]
+olur. Düz bölgelerde çevredeki akışın etkisiyle çözüm üretilebilir, ancak nesne sınırında farklı hareketler karışabilir. Robust fotometrik ve düzgünlük terimleri, coarse-to-fine optimizasyon veya öğrenilmiş akış yöntemleri bu zorlukları hedefler. Öğrenilmiş tahminin güvenilirliği eğitim dağılımı ve bağımsız saha kabulüyle belirlenmelidir.
+
+\section{Kamera hareket alanının türetilmesi}
+Kamera çerçevesinde sabit dünya noktasının koordinatı $P=(X,Y,Z)^\trans$, kamera doğrusal hızı $v=(v_x,v_y,v_z)^\trans$ ve açısal hızı $\omega=(\omega_x,\omega_y,\omega_z)^\trans$ kamera eksenlerinde olsun. Kamera hareketi için
+\[
+\dot P=-v-\omega\times P.
+\]
+Normalize görüntü koordinatları $x=X/Z$, $y=Y/Z$ olduğundan bölüm 20'deki perspektif türevi ile
+\begin{align}
+\dot x&=(-v_x+xv_z)/Z+xy\omega_x-(1+x^2)\omega_y+y\omega_z,\\
+\dot y&=(-v_y+yv_z)/Z+(1+y^2)\omega_x-xy\omega_y-x\omega_z.
+\end{align}
+Sıfır skew için $\dot u=f_x\dot x$, $\dot v_{\rm img}=f_y\dot y$ olur. Öteleme terimleri ters derinliğe bağlı, dönme terimleri derinlikten bağımsızdır. Hareketli nesne için dünya noktasının kamera çerçevesindeki fiziksel hız bileşeni de $\dot P$ denklemine eklenir. Kamera ve nesne hareketini tek akıştan ayrıştırmak ek varsayım ister.
+
+\begin{workedexamplebox}{Öteleme kaynaklı akış}
+$P=(0,4;-0,2;4)$ m, $v=(0,3;0,1;0,2)$ m/s, $\omega=0$, $f_x=f_y=800$ px olsun. Normalize koordinatlar $(0,1;-0,05)$ ile $\dot u=-56$ px/s, $\dot v_{\rm img}=-22$ px/s elde edilir. 10 ms aralıkta küçük hareket yaklaşımı yaklaşık $(-0,56;-0,22)$ px yer değiştirme öngörür. Aynı normalize ışın üzerinde derinlik iki katına çıkarsa öteleme kaynaklı hız yarıya iner.
+\end{workedexamplebox}
+
+\section{Görsel odometri mimarisi}
+Görsel odometri (VO), ardışık kamera gözlemlerinden ego-motion kestirir \cite{vo_tutorial}. Tipik öznitelik tabanlı zincir; görüntü zamanı ve kalibrasyon doğrulaması, nokta tespit/izleme, geometrik aday eşlemesi, robust göreli poz, ölçek veya metrik nokta bilgisi, yerel iyileştirme ve durum çıktısı içerir. SLAM bundan farklı olarak kalıcı harita, yeniden konumlandırma ve döngü kapanışıyla uzun süreli tutarlılığı hedefleyebilir. VO sonucu drift taşıyabilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=27mm,align=center,minimum height=14mm}]
+\node[block] (a) {Kamera\\zaman/kalibrasyon};
+\node[block,right=of a] (b) {İzler ve\\eşlemeler};
+\node[block,right=of b] (c) {Robust\\göreli poz};
+\node[block,right=of c] (d) {Yerel\\optimizasyon};
+\draw[-{Latex}] (a)--(b);\draw[-{Latex}] (b)--(c);\draw[-{Latex}] (c)--(d);
+\node[block,below=of d] (e) {Poz, kalite\\kovaryans};
+\draw[-{Latex}] (d)--(e);
+\node[block,left=of e] (f) {Keyframe ve\\yerel harita};
+\draw[-{Latex}] (d.south west)--(f.north east);
+\draw[-{Latex}] (f.north)--(c.south);
+\end{tikzpicture}
+\caption{Öznitelik tabanlı görsel odometrinin kavramsal ön uç ve yerel arka uç mimarisi.}
+\end{figure}
+
+\section{Monoküler, stereo ve RGB-D}
+Monoküler iki görünüşte essential matris öteleme doğrultusunu sağlar; büyüklüğü bilinmez. Tüm üç boyutlu noktalar ve ötelemeler aynı pozitif katsayıyla ölçeklendiğinde görüntü projeksiyonları değişmez. Bu gauge freedom nedeniyle yalnız monoküler görüntüden mutlak metrik hız raporlanamaz. Bilinen nesne boyutu, tekerlek odometrisi, stereo baz, derinlik sensörü veya yeterince uyarılmış IMU ölçek bilgisini sağlayabilir. Bunların her biri ayrı hata ve gözlenebilirlik koşulu taşır.
+
+Stereo VO, üçgenlenen önceki noktaları yeni görüntüyle PnP üzerinden eşleyebilir. RGB-D VO, ölçülen derinlikle metrik üç boyutlu noktalar kurabilir. Derinlik haritası ve renk kamerası farklı optik merkez, zaman ve çözünürlük taşıyabilir. Geçersiz derinlik ve interpolasyon sınırları işaretlenmelidir. Stereo derinlik kovaryansı mesafeye bağlıdır; bütün referans noktalarının aynı ağırlıkta kullanılması uygun olmayabilir.
+
+\section{Doğrudan görsel odometri}
+Doğrudan yöntem, betimleyici eşleşmeleri yerine seçili piksellerin fotometrik artıklarını optimize edebilir. Referans piksel $p_i$, ters derinlik $\rho_i$ ve göreli dönüşüm $T$ için $P_i=K^{-1}\widetilde p_i/\rho_i$, $p_i'=\pi(TP_i)$ olsun. Basit afin fotometrik model
+\[
+r_i=I_2(p_i')-\left(e^a I_1(p_i)+b\right).
+\]
+$a,b$ pozlama ve yoğunluk farkını yaklaşık temsil eder. Sol poz pertürbasyonunda, sabit fotometrik parametreler için
+\[
+J_i=\nabla I_2(p_i')^\trans J_\pi[I\ -[TP_i]_\times].
+\]
+Bu zincir görüntü gradyanı, projeksiyon ve SE(3) türevini birleştirir. Gamma kodlama, vinyet, doygunluk, rolling shutter, hareket bulanıklığı ve görüş değişimi basit afin modeli bozabilir. Referans derinlik belirsizliği de artık kovaryansına taşınmalıdır. Doğrudan yöntemlerin başarısı iyi başlangıç, yeterli gradyan ve geçerli görünürlük modeline bağlıdır.
+
+\section{Poz bileşimi, keyframe ve drift}
+$T_{C_{k+1}C_k}$ önceki kamera koordinatını yeni kameraya taşısın. Dünya kamera pozu $T_{WC_k}$ için
+\[
+T_{WC_{k+1}}=T_{WC_k}T_{C_{k+1}C_k}^{-1}.
+\]
+Ters dönüşümü unutmak yörüngeyi fiziksel olarak yanlış yönde ilerletebilir. Kovaryans birleşimi seçilen sağ/sol perturbasyon ve adjoint ile yapılmalıdır. Ardışık göreli pozlar ortak görüntüleri kullandığından bağımsız değildir; her adım kovaryansını bağımsız toplamak yaklaşık olabilir. Keyframe seçimi yeterli parallax, iz kapsamı, zaman ve hesap bütçesini birlikte değerlendirir. Çok sık seçim gereksiz korelasyon, çok seyrek seçim iz kaybı ve düşük örtüşme doğurabilir.
+
+\section{Dejenerasyon, sağlık ve kabul}
+Saf dönme, küçük parallax, düzlemsel yapı, düşük doku, dinamik sahne ve tekrar eden desenler farklı başarısızlık modlarıdır. Örneğin saf dönmede yoğun akış görülebilir ama öteleme ölçeği gözlenmez. Sağlık çıktısı iz sayısı, iç nokta oranı, görüntü kapsamı, parallax dağılımı, normalize artık ve koşulluluk taşımalıdır. İz kaybı halinde son geçerli pozun yeni ölçüm gibi tekrar gönderilmesi yanlış olur. Sistem geçersizlik durumu, artan belirsizlik, yeniden başlatma veya başka sensöre kontrollü geçiş sağlamalıdır.
+
+Yörünge değerlendirmesinde absolute trajectory error ve relative pose error ayrı kullanılır. ATE hesaplanmadan önce koordinat hizalamasının SE(3) veya Sim(3) olduğu açıklanır. Sim(3) hizalama monoküler ölçek hatasını gizleyebilir; metrik sistemde ölçek hatası ayrıca raporlanmalıdır. RPE'nin zaman veya mesafe aralığı, referans zaman eşleme yöntemi ve iz kaybında hangi örneklerin dışlandığı kayıtlı olmalıdır. Sadece başarılı segmentlerin RMSE'si görev başarısını göstermez.
+
+\section{Sayısal laboratuvar}
+Eşlik eden flow\_cloud\_lab.py, 640x480 sentetik dokulu görüntüyü (7,3;-4,6) px öteler. OpenCV 4.13.0 piramit Lucas--Kanade ile 400 noktayı izler; 0,5 px ileri-geri eşiğinde 400 nokta kalır. Bilinen dönüşüme göre medyan uç nokta hatası 0,019223 px, yüzde 95 yüzdelik 0,046950 px'dir. Ayrıca yukarıdaki saf öteleme hareket alanı sayısal türevle doğrulanır. Bu tek afin görüntü deneyi tam VO, gerçek kamera veya dönme bileşeni testi değildir.
+
+\section{Sorular ve uygulama}
+\begin{enumerate}
+\item Tek yatay kenar için yapı tensörünün nullspace'ini ve gözlenmeyen akış yönünü bulun.
+\item Kamera merkezinde saf Y dönmesi ve saf X ötelemesinin akışını karşılaştırın; farklı derinliklerde ayrılabilirliği tartışın.
+\item Piramit akış deneyini farklı hareket, bulanıklık, örtülme ve aydınlatma ile tekrarlayın; iz sayısı ve hatayı birlikte raporlayın.
+\item Bilinen stereo derinliklerle bir PnP odometri zinciri oluşturun; dünya pozu bileşimini ve metrik drift'i bağımsız referansla sınayın.
+\end{enumerate}

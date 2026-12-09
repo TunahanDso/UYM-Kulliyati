@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.11.0; 25/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.12.0; 27/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)
@@ -28,6 +28,8 @@
 - [Bölüm 23](chapters/23-oznitellikler-ve-esleme.tex)
 - [Bölüm 24](chapters/24-epipolar-stereo-ve-ucgenleme.tex)
 - [Bölüm 25](chapters/25-pnp-homografi-ve-poz.tex)
+- [Bölüm 26](chapters/26-optik-akis-ve-gorsel-odometri.tex)
+- [Bölüm 27](chapters/27-nokta-bulutlari-ve-yuzey.tex)
 - [Kısım I doğrulama kaydı](validation/part-01.md)
 - [Doğrulama kaydı](validation/foundations.md)
 
@@ -53,3 +55,5 @@ Kamera laboratuvarı: `python3 books/UYM-007/simulations/camera_lab.py` (NumPy, 
 Görüntü işleme ve öznitelik laboratuvarı: `python3 books/UYM-007/simulations/image_feature_lab.py` (NumPy, SciPy, OpenCV). [Doğrulama kaydı](validation/part-04-image-feature.md).
 
 Çok görünüşlü geometri laboratuvarı: `python3 books/UYM-007/simulations/multiview_lab.py` (NumPy, OpenCV). [Doğrulama kaydı](validation/part-04-multiview.md).
+
+Optik akış ve nokta bulutu laboratuvarı: `python3 books/UYM-007/simulations/flow_cloud_lab.py` (NumPy, SciPy, OpenCV). [Doğrulama kaydı](validation/part-04-05-flow-cloud.md).
