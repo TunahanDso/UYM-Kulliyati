@@ -1,0 +1,303 @@
+\chapter{Manyetik Alanlar, Manyetik Devreler ve Malzemeler}
+\label{chap:magnetic-circuits}
+
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu Maxwell denklemlerinin elektrik makinelerindeki rolünü açıklayabilecek; akı, akı yoğunluğu, alan şiddeti ve akı bağlanımını birbirinden ayırabilecek; hava aralıklı manyetik devreyi doğrusal ve doğrusal olmayan malzeme modelleriyle çözebilecek; sekant ve diferansiyel endüktansı hesaplayabilecek; Faraday yasasını gerilim-zaman bütçesine bağlayabilecek; histerezis, girdap akımı, sargı ve mıknatıs kayıplarının tasarım üzerindeki etkisini yorumlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Elektrik akımı ile mekanik hareket arasında alan vardır}
+Motor sargısındaki akım doğrudan rotoru itmez. Akım uzayda manyetik alan oluşturur; alanın akımlarla, mıknatıslarla ve manyetik malzemelerle etkileşimi kuvvet ve moment üretir. Nüve, bu alanın izlediği yolu ve dağılımını biçimlendirir. Dönüştürücü tasarımında endüktör ve transformatör de aynı fiziksel temele dayanır; fakat amaç çoğu zaman kuvvet üretmek değil, enerjiyi depolamak veya elektriksel portlar arasında aktarmaktır.
+
+Bu nedenle bir elektrik makinesini yalnız direnç ve endüktans değerlerinden ibaret görmek yetersizdir. Endüktans, geometri, malzeme, akım, rotor konumu, frekans ve sıcaklığın bir sonucudur. İlk adım alan değişkenlerini ve sınır koşullarını doğru tanımlamaktır \cite{delftmagnetics,mit6007}.
+
+\section{Maxwell denklemleri ve elektromekanik yaklaşım}
+SI birimleriyle makroskopik alan denklemleri:
+\begin{align}
+\nabla\cdot\vect D&=\rho_f,\\
+\nabla\cdot\vect B&=0,\\
+\nabla\times\vect E&=-\frac{\partial\vect B}{\partial t},\\
+\nabla\times\vect H&=\vect J_f+\frac{\partial\vect D}{\partial t}.
+\end{align}
+Burada $\vect E$ elektrik alanı (V/m), $\vect D$ elektrik akı yoğunluğu (C/m$^2$), $\rho_f$ serbest hacimsel yük yoğunluğu (C/m$^3$), $\vect B$ manyetik akı yoğunluğu (T), $\vect H$ manyetik alan şiddeti (A/m), $\vect J_f$ serbest akım yoğunluğu (A/m$^2$) ve $t$ zamandır (s). $\nabla$ uzaysal türev operatörüdür. Bu denklemler malzeme bağıntıları ve sınır koşullarıyla birlikte çözülür.
+
+Manyetik kuazi-statik yaklaşımda yer değiştirme akımının manyetik alan üzerindeki etkisi incelenen bölgede iletim akımına kıyasla küçük kabul edilir; $\nabla\times\vect H\simeq\vect J_f$ olur. Buna karşın $\partial\vect B/\partial t$ atılmaz: endüklenen gerilimler, girdap akımları ve transformatör davranışı için gereklidir. Yüksek frekanslı ortak mod akımları ve sargılar arası kapasitif etkiler bu sadeleştirme ile bütünüyle temsil edilemez.
+
+\subsection{Malzeme bağıntıları}
+Vakumda $\vect B=\mu_0\vect H$, genel manyetik malzemede
+\[
+\vect B=\mu_0(\vect H+\vect M).
+\]
+$\vect M$ mıknatıslanma (A/m), $\mu_0$ boşluğun manyetik geçirgenliğidir; bu kitapta yaklaşık $4\pi10^{-7}$ H/m kullanılır. Doğrusal, izotropik, histerezissiz bir bölgede $\vect B=\mu\vect H$, $\mu=\mu_0\mu_r$ ve $\mu_r$ boyutsuz bağıl geçirgenliktir. Ferromanyetik malzemede $\mu_r$ tek bir sabit olmayabilir; yön, alan geçmişi, sıcaklık ve frekansa bağlılık önemlidir.
+
+\subsection{Sınır koşullarının fiziksel anlamı}
+İki ortamın arayüzünde $\vect n$ birinci ortamdan ikinciye yönelen birim normal olmak üzere
+\[
+\vect n\cdot(\vect B_2-\vect B_1)=0,\qquad
+\vect n\times(\vect H_2-\vect H_1)=\vect K_f.
+\]
+$\vect K_f$ serbest yüzey akım yoğunluğudur (A/m). Yüzey akımı yokken teğetsel $H$ süreklidir, normal $B$ ise her durumda süreklidir. Yüksek geçirgenlikli nüve ile hava arasındaki arayüzde bu koşullar alanın yönünü ve yoğunluğunu belirler. Alan çizgileri manyetik yük taşıyan parçacık yolları değildir; kapalı akı yüzeylerine ilişkin görselleştirmelerdir.
+
+\section{Akı, akı bağlanımı ve indüklenen gerilim}
+Bir yönlendirilmiş $S$ yüzeyinden geçen akı
+\[
+\Phi=\int_S\vect B\cdot\dd\vect A
+\]
+ile tanımlanır; $\Phi$ weber (Wb), $\dd\vect A$ m$^2$ cinsinden yönlü yüzey elemanıdır. Alan düzgün ve yüzeye dikse $\Phi=BA$. $N$ sarımın her biri aynı akıyı bağlıyorsa $\lambda=N\Phi$; genel durumda $\lambda=\sum_{k=1}^N\Phi_k$. Akı bağlanımı Wb-sarım ile ifade edilir; sarım sayısı boyutsuzdur.
+
+Sabit bir çevre için Faraday yasası $\oint\vect E\cdot\dd\vect l=-\dd\Phi/\dd t$ biçimindedir. Sargı terminalinde pasif işaret sözleşmesiyle, direnç ve bağlı akı dahil edildiğinde
+\[
+v=Ri+\frac{\dd\lambda}{\dd t}
+\]
+yazılır. Eksi işaretin kaybolduğu düşünülmemelidir: Faraday EMK'sının çevre yönü ile terminal gerilim düşümünün referans yönü farklıdır. Hareketli iletkende toplam EMK için $\vect E+\vect u\times\vect B$ integrali kullanılır; $\vect u$ yerel hızdır (m/s). Sabit geometri varsayımında bu ek hareket terimi yoktur.
+
+\begin{dimensionbox}{Weber ve volt-saniye}
+Faraday yasasında $\dd\lambda/\dd t$ V olduğundan Wb = V s. Endüktans H = Wb/A. Akı yoğunluğu T = Wb/m$^2$. $B$ ile $H$ birimleri farklıdır; aralarında malzeme bağıntısı olmadan sayısal eşitlik kurulamaz.
+\end{dimensionbox}
+
+\section{Manyetik devre eşdeğeri}
+Ampere yasasının kuazi-statik integral biçimi
+\[
+\oint_{\Gamma}\vect H\cdot\dd\vect l=Ni=\mathcal F
+\]
+olarak yazılır. $\Gamma$ kapalı yol, $\mathcal F$ manyetomotor kuvvet (A-sarım), $i$ sargı akımıdır (A). Ortalama alan şiddeti $H$ ve yol uzunluğu $\ell$ (m) için $\mathcal F\simeq H\ell$. Doğrusal malzemede $H=B/\mu=\Phi/(\mu A)$ olduğundan
+\[
+\mathcal F=\mathcal R_m\Phi,\qquad \mathcal R_m=\frac{\ell}{\mu A}.
+\]
+Relüktans $\mathcal R_m$ A/Wb veya H$^{-1}$ birimindedir. Birden fazla seri bölge için aynı akı varsayımıyla relüktanslar toplanır. Dallanmış bölgede akı sürekliliği ve ortak manyetomotor gerilim düşümü kullanılır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch03-core-gap}
+\caption{Tek hava aralıklı nüve ve toplu manyetik devre yaklaşımı. Geometri şematiktir; saçaklanma ve kaçak akı eşdeğerde ihmal edilmiştir.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Elektrik ve manyetik devre benzetmesinin sınırları.}
+\begin{tabularx}{\linewidth}{XXX}
+\toprule
+Elektriksel nicelik & Manyetik karşılık & Dikkat \\
+\midrule
+Gerilim (V) & MMK (A-sarım) & Birimleri farklıdır.\\
+Akım (A) & Akı (Wb) & Akı, madde taşınımı değildir.\\
+Direnç (ohm) & Relüktans (H$^{-1}$) & İdeal relüktans ısı tüketen direnç değildir.\\
+Düğüm akım dengesi & Akı sürekliliği & Kaçak yollar ayrıca gösterilmelidir.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{assumptionbox}
+Tek akı yolu, sabit nüve kesiti $A$, ortalama nüve uzunluğu $\ell_c$, toplam hava aralığı $g$, düzgün alan, kaçak ve saçaklanma yok. Nüve uzunluğu hava aralığını içermez. İlk hesapta malzeme doğrusal ve histerezissizdir. Gerçek geometrinin köşe, oluk ve dar kesitlerinde yerel $B$ ortalama değerden daha büyük olabilir.
+\end{assumptionbox}
+
+\begin{derivationbox}{Hava aralıklı nüvenin endüktansı}
+Nüve ve hava aynı akıyı taşıyorsa
+\[
+Ni=\Phi\left(\frac{\ell_c}{\mu_0\mu_r A}+\frac{g}{\mu_0 A}\right).
+\]
+Buradan
+\[
+B=\frac{\mu_0Ni}{g+\ell_c/\mu_r},\qquad
+L=\frac{\lambda}{i}=\frac{\mu_0N^2 A}{g+\ell_c/\mu_r}.
+\]
+$g\gg\ell_c/\mu_r$ ise hava aralığı baskındır; $L$ malzeme geçirgenliğindeki değişime daha az duyarlı olur. Hava aralığını büyütmek aynı akımda $B$ ve $L$ değerlerini düşürür, fakat belirli nüve akı yoğunluğuna erişmek için daha yüksek akım gerekir.
+\end{derivationbox}
+
+\begin{workedexamplebox}{Hava aralığı ve manyetomotor kuvvet bütçesi}
+$N=100$, $A=4$ cm$^2=4\cdot10^{-4}$ m$^2$, $\ell_c=0{,}2$ m, $\mu_r=2000$, $g=1$ mm olsun. $\ell_c/\mu_r=0{,}1$ mm; toplam etkin manyetik uzunluk 1,1 mm'dir. $L\simeq4{,}570$ mH, $i=5$ A için $B\simeq0{,}5712$ T, $\Phi\simeq0{,}2285$ mWb ve $\lambda\simeq0{,}02285$ Wb-sarım bulunur.
+Hava aralığının MMK payı $g/(g+\ell_c/\mu_r)=0{,}9091$; nüve payı 0,0909'dur. Aynı geometride hava aralığı sıfır kabul edilirse doğrusal model $L\simeq50{,}265$ mH ve 5 A'da $B\simeq6{,}283$ T öngörür. Bu son sayı tipik yumuşak ferromanyetik nüvede doğrusal modelin geçersizliğine işaret eder; fiziksel nüve verisi değildir.
+\end{workedexamplebox}
+
+\section{Doygunluk ve doğrusal olmayan çözüm}
+Malzemenin $B(H)$ karakteristiği eğriseldir. Doygunluğa yaklaşırken mıknatıslanmadaki artış sınırlanır ve diferansiyel geçirgenlik $\mu_d=\dd B/\dd H$ düşer. Sabit $\mu_r$ ile hesap yapmak yüksek akımda endüktansı ve enerji depolama kapasitesini yanlış tahmin edebilir.
+
+Aynı kesitli nüve ve aralık için doğrudan
+\[
+F(B)=\ell_c H_c(B)+\frac{gB}{\mu_0}-Ni=0
+\]
+çözülür. $H_c(B)$ nüvenin alan şiddeti bağıntısıdır (A/m). Monoton tek değerli bir eğride $F(B)$ monoton olur. Kök aralığı işaret değiştiriyorsa ikiye bölme güvenilir çözümdür; Newton yöntemi için
+\[
+B_{k+1}=B_k-\frac{F(B_k)}{\ell_c/\mu_d(B_k)+g/\mu_0}.
+\]
+Tablo tabanlı malzeme modelinde monoton interpolasyon kullanılmalı, üretici verisinin dışına yapılan ekstrapolasyon ayrıca işaretlenmelidir.
+
+\subsection{Sekant ve diferansiyel endüktans}
+Sabit geometride $\lambda(i)=NA B(i)$ için
+\[
+L_{\mathrm{sec}}=\frac{\lambda}{i},\qquad
+L_{\mathrm{diff}}=\frac{\dd\lambda}{\dd i}
+=\frac{N^2A}{\ell_c/\mu_d+g/\mu_0}.
+\]
+$L_{\mathrm{sec}}$ başlangıç noktasından çalışma noktasına çizilen doğrunun eğimi, $L_{\mathrm{diff}}$ yerel teğetin eğimidir. Sıfır akımda sekant oranı doğrudan tanımsızdır; histerezissiz sıfırdan geçen model için limit kullanılabilir. Dinamik sargı denkleminde sabit geometride $v-Ri=L_{\mathrm{diff}}\dot i$ yazılır. Bu nedenle doygunlukta akım eğimi beklenenden büyüyebilir ve doğrusal modele göre tasarlanmış akım çevriminin kazancı değişebilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch03-bh}
+\caption{Eğitim amaçlı iki eğimli $H(B)$ karakteristiği ve sekant/yerel eğim ayrımı; gerçek ölçülmüş malzeme eğrisi değildir.}
+\end{figure}
+
+Bu bölümün sayısal modelinde $|B|\leq B_k=1{,}2$ T için $\mu_d=2000\mu_0$, sonrasında $20\mu_0$ alınır. Pozitif dal:
+\[
+H_c(B)=
+\begin{cases}
+B/(2000\mu_0),&0\leq B\leq B_k,\\
+B_k/(2000\mu_0)+(B-B_k)/(20\mu_0),&B>B_k.
+\end{cases}
+\]
+Negatif dal tek simetriktir. Bu model keskin bir diz noktası içerir; gerçek malzemede geçiş daha yumuşak, geçirgenlik alan geçmişine bağımlı olabilir. Buradaki $20\mu_0$ sonsuz alana kadar fiziksel olarak doğru bir ekstrapolasyon değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch03-gap-sweep}
+\caption{Üç farklı hava aralığında aynı eğitim nüvesinin akım-akı yoğunluğu eğrileri. Diz akımı hava aralığıyla yükselir.}
+\end{figure}
+
+\section{Alan enerjisi ve eşenerjiye hazırlık}
+Tek değerli, tersinir manyetik malzemede ve sabit geometride, alan enerji yoğunluğu (J/m$^3$)
+\[
+w_m(B)=\int_0^B H(b)\,\dd b
+\]
+şeklindedir. Doğrusal malzemede $w_m=B^2/(2\mu)=\mu H^2/2$. Alanın toplam enerjisi $\int_V w_m\,\dd V$ olup düzgün nüve ve aralık için
+\[
+W_m=A\left[\ell_c\int_0^B H_c(b)\,\dd b+
+g\frac{B^2}{2\mu_0}\right].
+\]
+Sargı portundan kayıpsız ve sabit geometrili süreçte $W_m=\int_0^\lambda i(\lambda')\,\dd\lambda'$. Nitekim $i=(\ell_cH_c+gB/\mu_0)/N$ ve $\dd\lambda=NA\,\dd B$ yerine yazılırsa iki integral aynı olur. Bu eşitlik doğrusal olmayan manyetik devre modelini sayısal olarak denetlemek için kullanılır.
+
+Eşenerji $W'_m(i)=\int_0^i\lambda(i')\,\dd i'$ olup $W_m+W'_m=i\lambda$ bağıntısı geçerlidir. Doğrusal durumda ikisi de $Li^2/2$ iken doygunlukta birbirinden farklıdır. Konuma göre kuvvet türetirken hangi değişkenin sabit tutulduğu önemlidir; bu konu Bölüm 4'te ayrıntılandırılacaktır. Histerezisli süreçte tek değerli tersinir enerji bağıntısını bütün çevrime uygulamak doğru değildir.
+
+\section{Faraday yasası, volt-saniye ve nüve seçimi}
+Sargı direncindeki düşüm çıkarıldığında $v_L=v-Ri=NA\,\dd B/\dd t$. Sabit $v_L$ boyunca
+\[
+\Delta B=\frac{v_L\Delta t}{NA}.
+\]
+Birimler V s / m$^2$ = T verir. Periyodik kararlı durumda aynı akı yoğunluğuna dönülmesi için $\int_0^T v_L\,\dd t=0$ gereklidir. Sıfır ortalama terminal gerilimi tek başına yeterli değildir; direnç düşümü, DC akım ve diğer etkiler ayrıca değerlendirilir.
+
+Sinüzoidal akı yoğunluğu $B=B_p\sin(2\pi ft)$ ise indüklenen gerilim RMS değeri
+\[
+V_L=\frac{2\pi}{\sqrt2}fNA B_p\simeq4{,}44 fNA B_p.
+\]
+Simetrik bipolar kare gerilimde yarı periyot boyunca $-B_p$'den $+B_p$'ye gidildiğinden $V_L=4fNA B_p$ elde edilir; burada kare dalganın sabit büyüklüğü RMS'e eşittir. Bu iki katsayı birbirinin yerine kullanılamaz.
+
+\begin{workedexamplebox}{Anahtarlama süresinin akı salınımına etkisi}
+$N=20$, $A=100$ mm$^2=10^{-4}$ m$^2$, $v_L=24$ V ve $\Delta t=10$ mikro saniye için $\Delta B=0{,}12$ T olur. Başlangıç akı yoğunluğu 0,3 T ise pozitif darbe sonunda 0,42 T'ye ulaşılır. Bu hesabın bir malzemenin güvenli çalıştığını göstermesi için en kötü başlangıç akısı, sıfırlama süresi, sıcaklık, tolerans ve üretici kayıp verileri de bilinmelidir. Art arda dengesiz darbeler akı yürüyüşü (flux walking) oluşturabilir.
+\end{workedexamplebox}
+
+\section{Histerezis, girdap akımları ve çekirdek kayıpları}
+Ferromanyetik malzemelerin alan geçmişine bağımlı davranışı $B$--$H$ döngüsüyle gösterilir. Remanans $B_r$, uygulanan alan sıfıra döndüğünde kalan akı yoğunluğu; koersivite $H_c$ ise belirli döngüde akıyı veya mıknatıslanmayı sıfıra getirmek için gereken ters alan şiddetinin büyüklüğüdür. Burada koersivite ile önceki nüve fonksiyonu $H_c(B)$ bağlamla ayrılır. Kalıcı mıknatıs veri sayfalarında normal ve intrinsik koersivite ayrı tanımlanabilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch03-hysteresis}
+\caption{Şematik histerezis döngüsü. Kapalı çevrim alanı bir çevrimde hacim başına kayıp enerjisini temsil eder; çizim ölçüm verisi değildir.}
+\end{figure}
+
+Bir çevrimde hacim başına kayıp enerjisi, uygun döngü yönüyle
+\[
+w_h=\oint H\,\dd B
+\]
+olur; J/m$^3$ birimindedir. Çevrim tekrarı $f$ Hz ise ortalama kayıp yoğunluğu $p_h=f w_h$. Ölçüm yüksek frekansta yapıldığında döngü alanı dinamik girdap ve diğer kayıpları da içerebilir; bu alan ile ayrıca hesaplanan girdap kaybını iki kez toplamamak gerekir.
+
+\subsection{Klasik girdap akımı yaklaşımının türetilmesi}
+Kalınlığı $d$ (m) olan ince yalıtımlı sac, levha yüzeyine paralel ve kalınlık boyunca düzgün $B(t)$ ile uyarılsın. Merkezden kalınlık koordinatı $x$ için simetrik yaklaşık elektrik alan $E(x)=-x\dot B$ olur. Elektriksel özdirenç $\rho_e$ (ohm m) ile kayıp yoğunluğu $E^2/\rho_e$'dir. Kalınlık boyunca ortalama alınırsa
+\[
+p_e(t)=\frac1{d\rho_e}\int_{-d/2}^{d/2}x^2\dot B^2\,\dd x
+=\frac{d^2}{12\rho_e}\dot B^2.
+\]
+$B=B_p\sin(2\pi ft)$ için zaman ortalaması
+\[
+\overline p_e=\frac{\pi^2 d^2 f^2 B_p^2}{6\rho_e}
+\]
+W/m$^3$ olur. Bu ifade ince levha, zayıf deri etkisi, düzgün alan ve ideal yalıtılmış laminasyon varsayar. Gerçek sacda ek kayıplar, kesim gerilmesi, ek yerleri ve harmonikler hesaba katılmalıdır. Kalınlığı yarıya indirmek, diğer koşullar sabitken yalnız bu klasik kayıp bileşenini dörtte bire indirir.
+
+\begin{workedexamplebox}{Sac kalınlığının etkisi}
+Varsayımsal $\rho_e=5\cdot10^{-7}$ ohm m, $f=50$ Hz, $B_p=1$ T ve $d=0{,}35$ mm için klasik girdap kayıp yoğunluğu yaklaşık 1007,5 W/m$^3$ olur. Kalınlık 0,175 mm'ye düşürüldüğünde yaklaşık 251,9 W/m$^3$ bulunur. Bu sayılar toplam demir kaybı veya bir ticari sacın performansı değildir; histerezis ve ek kayıplar dahil değildir.
+\end{workedexamplebox}
+
+\subsection{Ampirik kayıp modelleri ve sıcaklık}
+Sinüzoidal uyarımda sık kullanılan ampirik model $p_v=k f^\alpha B_p^\beta$ biçimindedir. $p_v$ W/m$^3$, katsayı $k$ seçilen birim sistemine ve malzemeye bağlı, $\alpha,\beta$ deneyden belirlenen boyutsuz üslerdir. Bu katsayılar farklı malzemeler, sıcaklıklar ve frekans aralıkları arasında taşınamaz. PWM ile oluşan küçük döngüler, DC ön mıknatıslanma ve çok eksenli akı için üretici ölçümleri veya uygun dalga biçimi modeli gerekir. Malzeme seçimi yalnız doygunluk sınırına göre değil, kayıp, sıcaklık ve hacim bütçesine göre yapılır \cite{delftmagnetics,erickson2020}.
+
+\section{Manyetik malzeme aileleri}
+\begin{table}[H]
+\centering
+\caption{Malzeme seçimi için nitel mühendislik karşılaştırması; sayısal değerler kalite sınıfı ve veri sayfasına bağlıdır.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Malzeme & Tipik avantaj & Kritik sınırlama \\
+\midrule
+Elektrik çeliği & Makine nüvesi, yüksek akı kapasitesi & Frekans ve laminasyon kayıpları \\
+Ferrit & Yüksek özdirenç, yüksek frekans uygulamaları & Akı kapasitesi, kırılganlık, sıcaklık \\
+Toz nüve & Dağıtık hava aralığı, enerji depolama & Frekans ve DC bias altında kayıp \\
+Amorf/nanokristal & Belirli çalışma aralıklarında düşük kayıp & Üretim, mekanik şekil, maliyet \\
+NdFeB / SmCo & Kalıcı alan, yüksek enerji ürünü seçenekleri & Sıcaklık, ters alan ve demanyetizasyon \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Yumuşak manyetik malzeme kolay mıknatıslanıp terslenir; sert manyetik malzeme kalıcı mıknatıslanmayı korumak için seçilir. Kalıcı mıknatısın ikinci bölge çalışma noktası, yük doğrusu ve demanyetizasyon eğrisiyle belirlenir. Yaklaşık geri dönüş doğrusu $B=B_r+\mu_0\mu_{\rm rec}H$ şeklinde yazılabilir; yalnız belirtilen çalışma aralığında geçerlidir. $\mu_{\rm rec}$ boyutsuz geri dönüş geçirgenliğidir. Rotor sıcaklığı ve ters stator alanı mıknatısı eğrinin geri dönüşsüz bölgesine taşıyabilir. Yalnız oda sıcaklığında verilen $B_r$ ile motor tasarlamak yeterli değildir.
+
+\section{Kaçak akı, saçaklanma ve çok sargılı model}
+Kaçak akı, bütün amaçlanan sarımları bağlamayan akıdır. Hava aralığında saçaklanma alan çizgilerinin kesit dışına yayılmasıdır. Tek boyutlu modelin $A$ yerine etkin alan kullanılarak düzeltilmesi bazı geometrilerde yararlıdır; fakat yerel alan ve sargı girdap kayıplarını çözmez. Kaçak yollar ek relüktans dallarıyla yaklaşık modellenebilir.
+
+Doğrusal, sabit geometrili ve karşılıklı kuplajlı iki sargıda
+\[
+\begin{bmatrix}\lambda_1\\\lambda_2\end{bmatrix}=
+\begin{bmatrix}L_1&M\\M&L_2\end{bmatrix}
+\begin{bmatrix}i_1\\i_2\end{bmatrix}.
+\]
+$M$ karşılıklı endüktans (H), işareti sargı referanslarına bağlıdır. Enerji $W=\tfrac12\vect i^\trans\matr L\vect i$ olduğundan pasif kayıpsız modelde $\matr L$ pozitif yarı belirli olmalı, $|M|\leq\sqrt{L_1L_2}$ koşulu sağlanmalıdır. Kuplaj katsayısı $k=M/\sqrt{L_1L_2}$ işaretli tanımlanabilir. Doygunlukta sabit matris yerini akım ve konuma bağımlı akı haritalarına bırakır; enerji tutarlılığı Bölüm 4'te yeniden kullanılacaktır.
+
+\section{Sonlu elemanlar ve model doğrulaması}
+Manyetik devre hızlı bir ön tasarım aracıdır. Oluklu motor statoru, mıknatıs kenarları, rotor köprüleri ve üç boyutlu uç etkileri için alan çözümü gerekir. Manyetostatik vektör potansiyelinde $\vect B=\nabla\times\vect A_m$ alınarak $\nabla\cdot\vect B=0$ otomatik sağlanır; $\vect A_m$ manyetik vektör potansiyeldir (Wb/m). İzotropik tersinir malzemede $\nabla\times[\nu(B)\nabla\times\vect A_m]=\vect J_f$ kullanılır; $\nu=1/\mu$ relüktivitedir. Kalıcı mıknatıslar uygun mıknatıslanma/kaynak bağıntısıyla ayrıca temsil edilir. Girdap akımı ve zaman bağımlı alanlar için genişletilmiş denklem gerekir.
+
+Bir ağ inceltme çalışmasında yalnız maksimum $B$ değil, toplam akı bağlanımı, enerji ve sonraki bölümde moment gibi integral nicelikler izlenmelidir. Sınırların konumu, simetri varsayımları, malzeme tablosu ve sıcaklık kayıt altına alınmalıdır. Tek bir renkli alan resmi ağ yakınsamasının veya gerçek motor doğrulamasının kanıtı değildir.
+
+\section{Sayısal deney: hava aralığı ve doygunluk}
+\texttt{simulations/python/ch03-magnetics.py} betiği iki eğimli nüve modelini 0, 0,5 ve 1 mm hava aralığı için çözer. Her aralıkta 0--20 A arasında 0,05 A adımla 401 çalışma noktası vardır. Bisection yöntemiyle $B$, akı bağlanımı, sekant ve diferansiyel endüktans ile depolanan enerji hesaplanır. Kök artığı, negatif akım simetrisi ve enerji integrali denetlenir. 15 A'da bağımsız doğrusal parça integrali, alan enerji formülüyle karşılaştırılır. CSV toplam 1203 veri satırı içerir.
+
+\begin{table}[H]
+\centering
+\caption{Eğitim modelinin sayısal sonuçları. Ölçüm verisi değildir.}
+\begin{tabular}{rrrr}
+\toprule
+$g$ (mm)& Diz akımı (A)& $B$ @ 15 A (T)& $W_m$ (J)\\
+\midrule
+0&0,954930&1,376496&0,079238\\
+0,5&5,729578&1,310948&0,183508\\
+1&10,504226&1,251360&0,278299\\
+\bottomrule
+\end{tabular}
+\end{table}
+Görüldüğü gibi aynı akımda hava aralıklı nüvenin akı yoğunluğu daha düşüktür. Buna karşılık bu örnekte 15 A'da daha fazla enerji depolanır. Bu sonuç her geometri ve her akımda geçerli evrensel monotonluk değildir; burada karşılaştırılan nüveler doygunluk bölgelerindedir. Doğrusal bölgede sabit akımda daha küçük endüktans daha küçük depolanan enerji anlamına gelir. Sabit akı yoğunluğu ile sabit akım karşılaştırmaları ayrı yapılmalıdır.
+
+\section{Mühendislik denetimi ve bölüm özeti}
+\begin{itemize}
+\item Akı yoğunluğu, alan şiddeti, akı ve akı bağlanımı ayrı birimlerle tanımlandı mı?
+\item Hava aralığı, etkin kesit ve kaçak akı varsayımları açık mı?
+\item Nüve karakteristiği ve çalışma sıcaklığı belli mi?
+\item Sekant endüktans yerine diferansiyel endüktans gerektiren dinamik hesaplar ayrıldı mı?
+\item Volt-saniye dengesi, DC bias, akı yürüyüşü ve başlangıç koşulu incelendi mi?
+\item Histerezis, girdap, sargı ve mıknatıs kayıpları iki kez sayılmadan bütçelendi mi?
+\item Alan çözümü ve ölçüm doğrulaması için kabul ölçütleri var mı?
+\end{itemize}
+Manyetik devre, Maxwell denklemlerini toplu parametrelerle yaklaşık temsil eder. Hava aralığı hem MMK düşümünü hem enerji depolamasını etkiler. Doygunluk, doğrusal endüktans varsayımını bozar; dinamik model yerel türeve ihtiyaç duyar. Gerçek malzemelerde alan geçmişi ve kayıplar ayrıca değerlendirilir. Bu altyapı sonraki bölümde kuvvet ve momentin enerji ile türetilmesine temel oluşturur.
+
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item Relüktans neden elektriksel direnç gibi doğrudan ısı kaybına eşitlenemez?
+\item Hava aralığı büyüdüğünde aynı $B$ değerini korumak için akım neden artırılmalıdır?
+\item Doygunlukta akım denetleyicisinin gördüğü dinamik kazanç nasıl değişir?
+\item Sinüzoidal ve kare gerilim için volt-saniye katsayıları neden farklıdır?
+\item Histerezisli nüve için $\lambda(i)$ neden tek değerli bir fonksiyon olmayabilir?
+\end{enumerate}
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item $B=0{,}5$ T, $A=200$ mm$^2$, $N=50$. Akı ve bağlanım? \emph{Cevap:} 100 mikro Wb, 0,005 Wb-sarım.
+\item Önceki doğrusal nüve modelinde 1 mm aralık yerine 0,5 mm kullanılırsa endüktans? \emph{Cevap:} yaklaşık 8,378 mH.
+\item 20 sarım ve 100 mm$^2$ kesitli nüvede 12 V indüklenen gerilim 20 mikro saniye uygulanırsa $\Delta B$? \emph{Cevap:} 0,12 T.
+\item Klasik girdap kaybı modelinde frekans ikiye, kalınlık yarıya düşmeden ikiye çıkarsa (her ikisi iki katına çıkarsa) kayıp oranı? \emph{Cevap:} 16. Yalnız kalınlık yarıya ve frekans ikiye çıkarsa oran 1.
+\item $L_1=4$ mH ve $L_2=9$ mH için pasif modelde $|M|$ üst sınırı? \emph{Cevap:} 6 mH.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Python deneyindeki diz noktasını ve diferansiyel geçirgenliği değiştirin. Aynı akımda ve aynı akı yoğunluğunda ayrı enerji karşılaştırmaları yapın. Doygunluk öncesi/sonrası $L_{\rm diff}$ ve $L_{\rm sec}$ değerlerini çizdirin. Analitik volt-saniye hesabıyla akı salınımını kontrol edin. Üretici verisi bulunmadan eğitim eğrisini gerçek nüve tasarımı olarak sunmayın.
+\chapterbibliography
