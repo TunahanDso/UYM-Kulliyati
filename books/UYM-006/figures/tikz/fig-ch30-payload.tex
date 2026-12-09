@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={Noktasal yük [kg]},ylabel={Tork sınırı / kapasite},grid=major,legend pos=north west]
+\addplot[UYMBlue,thick] table[x=payload,y expr=\thisrow{cert_tau1}/8,col sep=comma]{simulations/data/ch30_payload.csv};
+\addplot[UYMGreen,thick] table[x=payload,y expr=\thisrow{cert_tau2}/2,col sep=comma]{simulations/data/ch30_payload.csv};
+\addplot[UYMRed,dashed,domain=0:.5]{1};
+\addplot[UYMAmber,dashed,domain=0:.5]{.8};
+\legend{Omuz,Dirsek,Kapasite,Rezerv hedefi}
+\end{axis}
+\end{tikzpicture}
