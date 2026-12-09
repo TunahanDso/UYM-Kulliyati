@@ -1,0 +1,14 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.017cm,y=.67cm,font=\small]
+\foreach \i/\t/\d in {1/100/1,2/200/1,3/200/0,4/300/1,5/400/0,6/500/1,7/500/0,8/600/0}{
+\draw[UYMBlue,thick] (0,-\i)--(\t,-\i);
+\ifnum\d=1 \fill[UYMRed] (\t,-\i) circle (2.5pt);
+\else \draw[UYMGreen,thick] (\t,-\i-.13)--(\t,-\i+.13);\fi
+\node[left] at (0,-\i) {\i};
+}
+\draw[-{Latex}] (0,-9)--(640,-9) node[right]{h};
+\foreach \t in {0,100,200,300,400,500,600}{\draw (\t,-9)--(\t,-9.12) node[below]{\t};}
+\end{tikzpicture}
+\caption{Sekiz öğeli ömür verisi. Kırmızı noktalar başarısızlık, yeşil çizgiler sağ sansürdür.}
+\end{figure}

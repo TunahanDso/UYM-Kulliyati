@@ -1,0 +1,14 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=62mm,xlabel={Zaman (h)},ylabel={Sağkalım},xmin=0,xmax=600,ymin=0,ymax=1.05,grid=major,legend pos=south west]
+\addplot[UYMBlue,very thick,const plot] coordinates {(0,1)(100,.875)(200,.75)(300,.6)(500,.4)(600,.4)};
+\addlegendentry{Kaplan--Meier}
+\addplot[UYMRed,thick,dashed,const plot] coordinates {(0,1)(100,.882497)(200,.765017)(300,.626343)(500,.448794)(600,.448794)};
+\addlegendentry{NA dönüşümü}
+\addplot[only marks,mark=+,UYMGreen,mark size=3pt] coordinates {(200,.75)(400,.6)(500,.4)(600,.4)};
+\addlegendentry{Sansür}
+\end{axis}
+\end{tikzpicture}
+\caption{Küçük veri kümesindeki iki parametrik olmayan sağkalım kestirimi.}
+\end{figure}

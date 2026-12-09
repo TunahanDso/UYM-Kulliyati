@@ -1,0 +1,230 @@
+\chapter{Sansürlü veri, kestirim ve güven aralıkları}
+\label{ch:censoring}
+\begin{chaptergoalbox}
+Okuyucu sağ, sol ve aralık sansürünü kesilmeden ayırabilecek; risk kümelerinden Kaplan--Meier ve Nelson--Aalen kestiricilerini türetebilecek; Greenwood varyansını ve log-log güven aralığını yorumlayabilecek; kısıtlı ortalama yaşam süresini hesaplayabilecek; üstel ve Weibull modellerinde sansürlü olabilirliği kurabilecek; Fisher bilgisi, profil olabilirliği ve bootstrap yöntemlerinin sınırlarını tartışabilecek; gerçek bir ömür deneyi için veri şeması tasarlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Bir deney bittiğinde bilgi bitmez}
+Yüzlerce motor, sensör veya güç dönüştürücüsü ömür deneyine alınabilir. Deney sona erdiğinde yalnızca bir kısmı başarısız olmuşsa diğerlerinin gerçek yaşam süresi bilinmez. Ancak bu öğelerin en az gözlem süresi boyunca çalıştığı bilinir. Bu bilgi yok sayılamaz; başarısızlık zamanı olarak da kaydedilemez.
+
+İlk başarısızlık zamanı \(T\) ve sağ sansür zamanı \(C\) için
+\[
+Y=\min(T,C),\qquad \delta=\mathbf1_{\{T\leq C\}}.
+\]
+Gözlem \((Y,\delta)\) çiftidir. \(\delta=0\) iken \(T>Y\) bilgisi vardır. Eşitlikte olayın öncelikli sayılması bu örneğin kayıt kuralıdır; yuvarlanmış zamanlarda gerçek sıralama ayrıca belirlenmelidir.
+
+\begin{table}[htbp]
+\centering
+\caption{Gözlem biçimleri ve yaşam süresi hakkında taşınan bilgi.}
+\begin{tabularx}{\linewidth}{p{30mm}XX}
+\toprule
+Tür & Bilgi & Parametrik olabilirlik katkısı\\
+\midrule
+Tam & \(T=t\) & \(f(t)\) yoğunluğu\\
+Sağ sansür & \(T>c\) & \(R(c)\)\\
+Sol sansür & \(T\leq c\) & \(F(c)\)\\
+Aralık sansürü & \(l<T\leq u\) & \(F(u)-F(l)\)\\
+Sol kesilme & Yalnız \(T>e\) olanlar örneğe girer & Gözlem katkısı \(R(e)\)'ye bölünür\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Kesilme (truncation), sansürden farklı olarak bazı öğelerin örnekleme hiç girememesidir. Örneğin yalnızca 1000 saat çalışmış motorların saha araştırmasına alınması, erken başarısızlıkları örnek dışında bırakır. Bu durumda koşullu olabilirlik veya gecikmeli girişli risk kümeleri gerekir.
+
+\input{figures/tikz/fig-ch08-censoring}
+
+Tip I deneyde bitiş zamanı önceden belirlenir; başarısızlık sayısı rastgeledir. Tip II deney belirli sayıda başarısızlık görülünce durdurulur; bitiş zamanı rastgeledir. Birden fazla bağımsız sansür zamanı olan saha verisinde farklı gözlem süreleri bulunabilir. Bu bölümün sayısal deneyinde ortak, sabit bir idari bitiş zamanı kullanılır.
+
+\begin{assumptionbox}
+Temel yöntemlerde bağımsız öğeler, ortak yaşam süresi dağılımı, doğru olay sınıflandırması ve bağımsız veya uygun koşullandırma altında bilgi taşımayan sansür varsayılır. Arızaya yaklaşan öğelerin testten özellikle çıkarılması bilgilendirici sansür yaratabilir. Bu durumda standart yöntemleri doğrudan kullanmak yanlı sonuç verebilir.
+\end{assumptionbox}
+
+\section{Kaplan--Meier ürün-limit kestiricisi}
+Sıralı farklı başarısızlık zamanları \(t_j\), hemen önce gözlem altında ve başarısız olmamış öğe sayısı \(n_j\), o anda başarısızlık sayısı \(d_j\) olsun. Bir olay zamanındaki koşullu sağkalım için doğal kestirim \(1-d_j/n_j\)'dir. Koşullu olasılıkların zincir kuralı kullanılırsa \cite{nist-km}
+\[
+\widehat R_{\rm KM}(t)=\prod_{t_j\leq t}\left(1-\frac{d_j}{n_j}\right).
+\]
+Sansür anında sağkalım düşmez; fakat sonraki risk kümesi küçülür. Aynı kayıt zamanında olay ve sansür varsa burada olaylar risk kümesinde sansürden önce işlenir. Bu yaklaşım eşit kayıt zamanında sansürlenen öğenin olay zamanına kadar risk altında olduğunu varsayar.
+
+\begin{workedexamplebox}{Sekiz öğeli sansürlü ömür deneyi}
+Tam başarısızlık zamanları 100, 200, 300, 500 saat; sansür zamanları 200, 400, 500, 600 saat olsun. Başlangıçta sekiz öğe vardır. İlk olayda sağkalım \(7/8\), ikinci olayda \(7/8\cdot6/7=0.75\), üçüncü olayda \(0.75\cdot4/5=0.60\), son olayda \(0.60\cdot2/3=0.40\) olur. 600 saatte sansürlenen son öğe bir başarısızlık değildir.
+\end{workedexamplebox}
+
+\begin{table}[htbp]
+\centering
+\caption{Küçük örnekte risk kümesi ve sağkalım hesabı.}
+\begin{tabular}{rrrrrr}
+\toprule
+Zaman (h)&Risk kümesi&Olay&Sansür&KM&Nelson--Aalen\\
+\midrule
+100&8&1&0&0.875&0.125000\\
+200&7&1&1&0.750&0.267857\\
+300&5&1&0&0.600&0.467857\\
+400&4&0&1&0.600&0.467857\\
+500&3&1&1&0.400&0.801190\\
+600&1&0&1&0.400&0.801190\\
+\bottomrule
+\end{tabular}
+\end{table}
+\input{figures/tikz/fig-ch08-km}
+
+\section{Nelson--Aalen birikimli hazard kestiricisi}
+Bir olay zamanındaki hazard artışı için \(d_j/n_j\) kullanılır:
+\[
+\widehat H_{\rm NA}(t)=\sum_{t_j\leq t}\frac{d_j}{n_j}.
+\]
+Bu kestirim üzerinden \(\widehat R_{\rm NA}(t)=e^{-\widehat H_{\rm NA}(t)}\) oluşturulabilir \cite{sas-survival}. Ancak KM ile tam olarak aynı değildir. \(-\log(1-x)=x+x^2/2+\cdots\) ve \(0\leq x<1\) için
+\[
+-\log\widehat R_{\rm KM}(t)\geq\widehat H_{\rm NA}(t).
+\]
+Bu nedenle \(\widehat R_{\rm KM}\leq\widehat R_{\rm NA}\). Küçük olay oranlarında fark azalır. Son risk kümesinin tamamı başarısız olursa KM sıfıra inerken NA dönüşümü pozitif kalabilir; eşitlik sınırı özellikle küçük örneklemde önemlidir.
+
+Küçük örnekte 500 saat için \(H_{\rm NA}=0.801190\) ve üstel dönüşüm yaklaşık 0.4488; KM 0.4'tür. Kestiricilerin farklı olması bir hesap hatası değildir. Basit sayım süreci yaklaşımında NA varyansı yaklaşık \(\sum_j d_j/n_j^2\) olarak yazılır; bağlar ve veri tasarımı için kullanılan varyans konvansiyonu belirtilmelidir.
+
+\section{Greenwood varyansı ve noktasal güven aralıkları}
+\(0<\widehat R<1\), her olayda \(n_j>d_j\) iken Greenwood kestirimi
+\[
+\widehat{\operatorname{Var}}(\widehat R(t))
+=\widehat R(t)^2\sum_{t_j\leq t}\frac{d_j}{n_j(n_j-d_j)}
+\]
+olur \cite{sas-survival}. Bu, koşullu sağkalım çarpımına delta yönteminin uygulanmasıyla elde edilen standart büyük örneklem yaklaşımıdır.
+
+\(G(t)\) toplamı ile \(g(R)=\log[-\log R]\) dönüşümünde
+\[
+\widehat{\operatorname{SE}}(g)=\frac{\sqrt{G}}{|\log\widehat R|}.
+\]
+\(q=g(\widehat R)\), \(w=z_{1-\alpha/2}\widehat{\operatorname{SE}}(g)\) için noktasal aralık
+\[
+[\exp(-e^{q+w}),\ \exp(-e^{q-w})]
+\]
+şeklindedir. Ters dönüşüm azalan olduğu için sınır sırası ters çevrilir. Bu yöntem sınırları 0 ve 1 arasında tutar, ancak küçük örneklemde nominal kapsam garanti değildir. Sağkalımın tam 0 veya 1 olduğu yerde dönüşüm tanımsızdır; özel sınır yöntemleri gerekir.
+
+Örnekte 500 saat için Greenwood standart hatası 0.203306, yüzde 95 log-log aralığı yaklaşık \([0.0660,0.7342]\)'dir. Sekiz öğeli bir deneyin ne kadar geniş belirsizlik taşıdığı açıktır. Bu aralık tek zaman noktası içindir; tüm sağkalım eğrisini eşzamanlı yüzde 95 güvenle kapsayan bant değildir.
+
+\section{Kısıtlı ortalama yaşam süresi}
+Son gözlemin sansür olduğu bir deneyde KM eğrisi pozitif kalabilir. Eğriyi sonsuza sabit uzatmak sonsuz ortalama üretir; sıfıra indirmek ise gerekçesiz varsayım olur. Kısıtlı ortalama yaşam süresi (restricted mean survival time, RMST)
+\[
+\operatorname{RMST}(\tau)=\mathbb E[\min(T,\tau)]
+=\int_0^\tau R(t)\dd t
+\]
+ile gözlem ufku içindeki ortalama sağkalım süresi hesaplanır.
+
+Küçük örnekte \(\tau=600\) saat için basamak alanları
+\[
+100+87.5+75+60+60+40=422.5\,\mathrm h
+\]
+olur. Bu değer tam MTTF değildir. İki tasarımın karşılaştırılmasında ortak ve önceden gerekçelendirilmiş \(\tau\) kullanılmalıdır. Gözlenebilir zaman aralığının ötesindeki RMST de ekstrapolasyon gerektirir.
+
+\section{Sansürlü olabilirlik fonksiyonu}
+Bağımsız, bilgi taşımayan sağ sansür altında parametreye bağlı ömür olabilirliği \cite{nist-censored-mle}
+\[
+L(\theta)=\prod_{i=1}^n f(y_i;\theta)^{\delta_i}R(y_i;\theta)^{1-\delta_i}.
+\]
+Sansür mekanizmasının parametreden bağımsız katkıları burada atılmıştır. \(f=hR\) ilişkisiyle
+\[
+\ell(\theta)=\sum_i\delta_i\log h(y_i;\theta)-\sum_iH(y_i;\theta).
+\]
+Her öğe birikimli hazard katkısı sağlar, yalnızca başarısız olan öğe log-hazard katkısı sağlar. Bu, sansürlü öğeleri silmenin neden yanlış olduğunu doğrudan gösterir.
+
+\subsection{Üstel model ve toplam maruziyet}
+\(r=\sum_i\delta_i\), \(W=\sum_i y_i\) için
+\[
+\ell(\lambda)=r\log\lambda-\lambda W,\qquad
+\widehat\lambda=\frac rW.
+\]
+\(r>0\) için ikinci türev \(-r/\lambda^2<0\)'dır. Küçük örnekte \(W=2800\) öğe-saat ve \(r=4\); \(\widehat\lambda=0.001428571\,\mathrm{h^{-1}}\), kestirilen üstel MTTF 700 saattir. Bu parametrik model sonucu, 422.5 saatlik RMST ile aynı büyüklük değildir.
+
+\(r=0\) olduğunda olabilirlik \(\lambda\to0\) sınırında en büyük olur; sonlu MTTF kestirimi elde edilmez. Bağımsız, önceden sabitlenmiş toplam maruziyette sıfır başarısızlık için tek taraflı üst hız sınırı
+\[
+\lambda_U=-\frac{\log\alpha}{W}
+\]
+olur. Burada deney tasarımı önemlidir; olay sayısına bağlı durdurma veya seçilmiş maruziyet için aynı formül koşulsuz aktarılmaz.
+
+\subsection{Weibull: profil olabilirliği}
+Bölüm 7'nin \(k,\eta\) parametreleri ile, \(t_0\) referans süre olmak üzere
+\[
+\ell(k,\eta)=r\log k-rk\log(\eta/t_0)
++(k-1)\sum_i\delta_i\log(y_i/t_0)
+-\sum_i(y_i/\eta)^k-r\log t_0.
+\]
+\(r>0\) için ölçek durağanlık denklemi
+\[
+\widehat\eta(k)=\left(\frac{\sum_i y_i^k}{r}\right)^{1/k}
+\]
+verir. Profil şekil denklemi
+\[
+s(k)=\frac1k+\frac1r\sum_i\delta_i\log(y_i/t_0)
+-\frac{\sum_i y_i^k\log(y_i/t_0)}{\sum_i y_i^k}=0.
+\]
+Ağırlıklar \(w_i(k)=y_i^k/\sum_j y_j^k\) ile
+\[
+s'(k)=-\frac1{k^2}-\operatorname{Var}_{w(k)}[\log(Y/t_0)]<0.
+\]
+Sonlu pozitif kök varsa tektir. Her veri kümesinde kök bulunacağı garanti değildir. Sıfır olay, tüm zamanların eşit olması veya olayların özel sınır durumları kestirimi bozabilir. Laboratuvar kökü sınırlandırılmış ikiye bölme ve log-sum-exp ile arar; sonlu kök bulunamadığında hata verir. NIST'in sansürlü Weibull örneği de model uyumu için sayısal olabilirlik yaklaşımı kullanır \cite{nist-weibull-mle}.
+
+\section{Fisher bilgisi, profil güven aralığı ve bootstrap}
+Parametre vektörü \(\theta\) için skor \(U=\nabla\ell\), gözlenen bilgi \(J=-\nabla^2\ell\) ve beklenen Fisher bilgisi \(I=\mathbb E[J]\)'dir. Düzenli ve büyük örneklem koşullarında
+\[
+\widehat{\operatorname{Cov}}(\widehat\theta)\approx J(\widehat\theta)^{-1}.
+\]
+Örneğin üstel modelde \(J_{\lambda\lambda}=r/\widehat\lambda^2\) ve yaklaşık standart hata \(\widehat\lambda/\sqrt r\)'dir. Az olayda veya sınır kestirimlerinde bu yaklaşım zayıftır. Pozitif parametrelerin logaritmik ölçeğinde aralık hesaplamak negatif sınır sorununu azaltabilir.
+
+Skaler hedef \(\psi=g(\theta)\) için delta yaklaşımı
+\[
+\operatorname{Var}(\widehat\psi)\approx
+\nabla g^\top J^{-1}\nabla g
+\]
+verir. Weibull B10 için \(c=-\log(0.9)\), \(\log B10=\log\eta+\log c/k\). Parametreler \((k,\log\eta)\) ise türev vektörü \((-\log c/k^2,1)^\top\)'dur.
+
+Profil olabilirliği yaklaşımında diğer parametreler her sabit hedef için yeniden eniyilenir. Düzenli iç nokta koşullarında yaklaşık yüzde 95 tek parametreli aralık
+\[
+2[\ell(\widehat\theta)-\ell_{\rm prof}(\psi)]\leq3.84146
+\]
+eşitsizliği ile kurulur. Bu eşik asimptotik ki-kare yaklaşımından gelir; küçük örnek ve sınır modellerinde kalibrasyon gerekir.
+
+Bootstrap yöntemi gözlenen \((Y,\delta)\) çiftlerini yeniden örnekleyerek kestirimin örnekleme dağılımını yaklaşık değerlendirir. Bağımsız ve aynı tasarım altında idari sansürlü öğeler için çiftleri birlikte örneklemek bilgi yapısını korur. Gruplu, bağımlı veya Tip II durdurmalı deneylerde uygun yeniden örnekleme düzeni farklı olabilir. Başarısız kestirimlerin gizlice atılması aralığı yanlı yapabilir; tekrar sayısı, başarısız tekrar ve aralık yöntemi raporlanmalıdır.
+
+\section{300 bileşenli sentetik ömür deneyi}
+Gerçek parametreleri bilinen bir simülasyon ile bilgi kaybının etkisini izole edelim. Weibull şekil \(1.8\), ölçek 10000 saat, bağımsız örnek sayısı 300, idari sansür 7000 saat, Python tohumu 8010'dur. Veride 121 başarısızlık ve 179 sağ sansür bulunur. Gerçek saha verisi değildir.
+
+\begin{table}[htbp]
+\centering
+\caption{Aynı gözlem kümesinde üç veri işleme yöntemi.}
+\begin{tabular}{lrrr}
+\toprule
+Yöntem & Şekil & Ölçek (h) & B10 (h)\\
+\midrule
+Üreten model & 1.8000 &10000.00&2864.46\\
+Sansürlü MLE &1.6119&10585.37&2620.54\\
+Sansürleri olay say &3.9400&6396.33&3613.08\\
+Sansürleri sil &2.3486&4604.76&1766.36\\
+\bottomrule
+\end{tabular}
+\end{table}
+Sansürlü MLE'nin 7000 saatlik sağkalımı 0.598434, KM kestirimi 0.596667'dir. Greenwood log-log aralığı yaklaşık \([0.53884,0.64969]\)'dur. RMST(7000) 5840.14 saattir. 300 çift-bootstrap tekrarında B10 için yüzde 95 ampirik yüzdelik aralığı \([2146.03,3165.34]\) saat elde edilmiştir. Tek deneyde doğru model parametresinin aralıkta kalması genel kapsam kanıtı değildir. 300 tekrar öğretim amaçlıdır; uç yüzdelik duyarlılığı için daha çok tekrar ve ayrı tohum kontrolü gerekir.
+
+\input{figures/tikz/fig-ch08-bias}
+İki yanlış veri işlemi ölçek parametresini düşürmüş olsa da B10 değerlerini farklı yönlere taşımıştır. Bu nedenle sansürü yanlış işlemenin bütün risk göstergelerini aynı yönde değiştireceği iddia edilemez.
+
+\section{Deney tasarımı ve veri kalitesi}
+Ömür çalışmasında seri numarası, parti, donanım/yazılım revizyonu, başlangıç, maruziyet birimi, yük, çevre, başarısızlık ölçütü, olay zamanı veya aralığı, sansür nedeni ve ölçüm kaynağı tutulmalıdır. Bakım sonrası yeniden başlayan ömürler ilk başarısızlık veri kümesine otomatik eklenemez. Sağkalım analizi bağımsız öğeler üzerine kurulmuştur; aynı cihazın tekrar kayıtları farklı bağımlılık yapısı yaratabilir.
+
+\input{figures/tikz/fig-ch08-pipeline}
+Farklı arıza mekanizmalarının birbirini engellediği rekabet eden risklerde diğer nedenleri sansür saymak, gözlenen nedenin gerçek kümülatif insidansını doğrudan vermez. Neden-özgül hazard ile toplam olay olasılığı ayrılmalıdır. Erken çıkış, eksik gözlem, sol kesilme ve zamanla değişen çalışma koşulları ayrı veri alanları ve modeller gerektirir.
+
+\section{Laboratuvar ve alıştırmalar}
+Python standart kütüphanesi ile risk kümeleri, KM, NA, Greenwood, log-log güven aralığı, RMST, üstel ve sansürlü Weibull MLE, üç veri işleme karşılaştırması ve 300 tekrar bootstrap gerçekleştirilir. Sayısal sonuçlar doğrulama dosyasında tutulur.
+\begin{enumerate}
+\item Sağ sansürlü bir öğenin olabilirliğe neden \(R(c)\) ile girdiğini türetin.
+\item 200 saatte biri olay biri sansür olan küçük örneğin risk kümesini açıklayın.
+\item Küçük örnekte 300 saatte KM ve NA değerlerini hesaplayın. 0.60 ve 0.467857.
+\item 500 saatte Greenwood toplamını ve standart hatayı hesaplayın.
+\item \(\tau=400\) saat için RMST değerini bulun. 322.5 saat.
+\item 5 başarısızlık ve 50000 öğe-saat için üstel MLE'yi hesaplayın. \(10^{-4}\,\mathrm{h^{-1}}\).
+\item Sıfır başarısızlık ve 100000 sabit öğe-saat için yüzde 95 üst hız sınırını bulun. \(2.995732\times10^{-5}\,\mathrm{h^{-1}}\).
+\item Weibull profil skorunun negatif türevini ağırlıklı varyans kullanarak türetin.
+\item B10 delta yöntemi türevlerini iki parametre ölçeğinde karşılaştırın.
+\item Deney bitişini 7000 yerine 3000 saat seçmenin olay sayısı ve parametre belirsizliği üzerindeki etkisini simüle edin.
+\item Bootstrap tekrar sayısını artırıp yüzdelik aralığın tohum duyarlılığını inceleyin.
+\item Arızaya yaklaşan cihazların testten çıkarıldığı bir senaryoda bağımsız sansür varsayımının neden bozulduğunu açıklayın.
+\end{enumerate}
+\chapterbibliography

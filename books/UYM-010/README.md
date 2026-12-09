@@ -1,6 +1,6 @@
 # UYM-010 — İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama
 
-**Durum:** 0.7.0 geliştirme baskısı; 7/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
+**Durum:** 0.8.0 geliştirme baskısı; 8/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Güvenlik problemini kurmak](chapters/01-guvenlik-problemi.tex)
@@ -37,3 +37,7 @@ Tüm sayısal örnekler eğitim amaçlıdır; gerçek ürünün uygunluk veya se
 - [Bölüm 7 — Üstel, Weibull ve diğer yaşam süresi dağılımları](chapters/07-yasam-suresi-dagilimlari.tex)
 - [Bölüm 7 laboratuvarı](simulations/python/ch07-distributions.py)
 - [Bölüm 7 doğrulama kaydı](validation/ch07.md)
+
+- [Bölüm 8 — Sansürlü veri, kestirim ve güven aralıkları](chapters/08-sansurlu-veri-kestirim.tex)
+- [Bölüm 8 laboratuvarı](simulations/python/ch08-censoring.py)
+- [Bölüm 8 doğrulama kaydı](validation/ch08.md)
