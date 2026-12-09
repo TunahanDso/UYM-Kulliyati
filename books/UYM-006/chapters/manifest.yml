@@ -108,7 +108,7 @@ chapters:
   - number: 27
     title: "Robot Yazılım Mimarisi, Model Sözleşmeleri ve Gerçek Zaman"
     part: 5
-    status: planned
+    status: draft
   - number: 28
     title: "Kalibrasyon, Parametre Tanılama ve Hata Bütçesi"
     part: 5
