@@ -10,3 +10,7 @@
 ## Bölüm 2 — bağımsız sayısal kontrol (2026-12-09)
 
 Python ile ayrı hesap: üçgen/trapez profil ve eşik, 48/56 N kuvvet, 0,08007/0,11269 N m toplam tork, korelasyonlu varyanslar, 567/635,04 iyi ürün/saat, 1,684923 s azami eksen süresi, 0,9212018 gerekli kullanılabilirlik. Kontroller geçti. Depodaki betiğin birebir çalıştırılması ve LaTeX derlemesi henüz doğrulanmadı.
+
+## Bölüm 3 — bağımsız sayısal kontrol (2026-12-09)
+
+Python ile ayrı hesaplar çalıştırıldı: risk maliyetleri 105000/84000 PB; EVPI 78000 PB, EVSI 49800 PB, net EVSI 29800 PB; Bayes art olasılıkları 0,913043/0,225806; sıfır başarısızlık örnek sayıları 299/149; kapasite 319,6/354,018 iyi ürün/vardiya; darboğaz hedefi 65,7463 s. Tüm bağımsız assertion kontrolleri geçti. Depodaki betiğin birebir yürütülmesi ve LaTeX derlemesi ayrıca bekliyor.
