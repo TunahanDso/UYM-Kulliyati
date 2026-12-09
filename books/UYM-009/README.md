@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.15.0; 15/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.16.0; 16/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -75,3 +75,7 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Bölüm 15 — VLAN, QoS, multicast ve ağ topolojileri](chapters/15-vlan-qos-multicast.tex)
 - [Bölüm 15 Python laboratuvarı](simulations/python/ch15-qos.py): `python3 books/UYM-009/simulations/python/ch15-qos.py`
 - [Bölüm 15 doğrulama kaydı](validation/ch15.md)
+
+- [Bölüm 16 — EtherCAT ve çevrimsel süreç verisi](chapters/16-ethercat-surec-verisi.tex)
+- [Bölüm 16 Python laboratuvarı](simulations/python/ch16-ethercat.py): `python3 books/UYM-009/simulations/python/ch16-ethercat.py`
+- [Bölüm 16 doğrulama kaydı](validation/ch16.md)
