@@ -13,8 +13,16 @@ on:
         required: false
         type: boolean
         default: false
+      publish:
+        required: false
+        type: boolean
+        default: false
     secrets:
       SCHOLAR_SUPABASE_PUBLISHER_KEY:
+        required: false
+      SCHOLAR_R2_ACCESS_KEY_ID:
+        required: false
+      SCHOLAR_R2_SECRET_ACCESS_KEY:
         required: false
 permissions:
   contents: read
@@ -75,3 +83,8 @@ jobs:
     with:
       books: ${{ matrix.batch }}
       publisher_sha: ${{ needs.discover.outputs.publisher_sha }}
+      publish: ${{ inputs.publish == true && inputs.incremental == true }}
+    secrets:
+      SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
+      SCHOLAR_R2_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+      SCHOLAR_R2_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
