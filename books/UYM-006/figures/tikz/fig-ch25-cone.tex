@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex]
+\draw[fill=UYMLightBlue,draw=UYMBlue](-1.5,2.5)--(0,0)--(1.5,2.5);
+\draw[UYMBlue](0,2.5)ellipse(1.5 and .35);
+\draw[->,thick](0,0)--(0,3.1)node[above]{$f_n$};
+\draw[->,UYMAmber,thick](0,0)--(.7,1.9)node[right]{$f$};
+\draw[dashed](0,1.9)--(.7,1.9);
+\node[left]at(-.1,1.9){$f_n$};\node[above]at(.43,1.9){$f_t$};
+\node[below]at(0,0){$\|f_t\|\le\mu f_n$};
+\end{tikzpicture}
