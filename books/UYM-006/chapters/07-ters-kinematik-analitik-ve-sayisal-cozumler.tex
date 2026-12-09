@@ -189,6 +189,18 @@ Deneyde aynı tohumlu 2R hedef/başlangıç çiftleri üzerinde Newton, SVD eşd
 \caption{Ortak hedef ve başlangıç için dört sayısal yöntemin hata geçmişi. Log ekseni için sıfır değerler yalnız çizimde alt sınıra taşınır.}
 \end{figure}
 
+Deney sonuçlarında 1500 analitik setten 1500 düzenli 6R hedefi ve 12000 aday elde edilmiştir. Maksimum 6R konum artığı \(6.14\times10^{-16}\) m, dönme matrisi eleman artığı \(7.17\times10^{-13}\) olmuştur. Sayısal çözücülerin 400 ortak örnekteki sonuçları:
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule Yöntem & Başarı & Durma & Bütçe doldu & Ort. iter.\\\midrule
+Newton &361&25&14&13.79\\
+Pseudoinverse &361&25&14&13.79\\
+DLS &394&0&6&16.37\\
+Uyarlamalı LM &400&0&0&10.78\\\bottomrule
+\end{tabular}
+\end{center}
+Tolerans \(10^{-8}\) m, bütçe 100 iterasyon ve adım üst sınırı 0.5 rad; sabit DLS sönümü 0.03, LM başlangıç sönümü 0.01. Başarı oranları bu örnek dağılımına özgüdür. Newton ve pseudoinverse için düzenli kare sistemde benzer adımlar beklenir. Tam uzanmış örnekte dört yöntem de durmuştur. İlk sınır testinde yuvarlama nedeniyle çift dal oluşmuş, kosinüsün birime dört makine epsilonu içindeki sapması düzeltilerek deney tekrar edilmiştir. Yakın sınırda çözümün gerçek ileri model artığı ayrıca kontrol edilmelidir. Eksen üzerindeki 6R hedefinde erişim koşulu sağlanmadan aile statüsü verilmemelidir; deney kodunun bu özel dalı yalnız aile adayını bildirir ve genel eksen üzeri erişim sınıflandırıcısı değildir.
+
 \section{Düşünme soruları ve uygulama}
 \begin{enumerate}
 \item 2R erişim halkasının iç ve dış sınırında çözüm dallarının neden birleştiğini gösterin. Eşit kol uzunluğu ve sıfır hedefi ayrı inceleyin.
