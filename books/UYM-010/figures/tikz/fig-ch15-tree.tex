@@ -1,0 +1,14 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=19mm,minimum height=8mm}]
+\node[b,fill=red!10] (t) at (0,2.5){Duruş işlevi kaybı};
+\node[b] (o) at (0,1.3){OR};
+\node[b] (c) at (-4,0){C};
+\node[b] (br) at (-2,0){B};
+\node[b] (a) at (.5,0){AND};
+\node[b] (d) at (3.5,0){AND};
+\node[b] (s) at (-.5,-1.5){S};
+\node[b,fill=orange!14] (v) at (1.5,-1.5){V};
+\node[b] (n) at (4.5,-1.5){N};
+\foreach \x in {c,br,a,d}{\draw (\x)--(o);}
+\draw (o)--(t);\draw (s)--(a);\draw (v)--(a);\draw (v)--(d);\draw (n)--(d);
+\end{tikzpicture}\caption{Üst olay ağacında V aynı temel olaydır; iki ayrı bağımsız olay değildir.}\end{figure}

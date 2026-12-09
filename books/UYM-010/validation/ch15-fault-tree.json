@@ -1,0 +1,78 @@
+{
+  "purpose": "conditional-on-demand illustrative independent basic event model; not field data",
+  "top": "Koruma talebinde duruş işlevinin seçilmiş nedenlerle başarısız olması",
+  "hazards": [
+    "H2",
+    "H4"
+  ],
+  "events": [
+    {
+      "id": "C",
+      "p": 0.0005,
+      "name": "Ortak altyapı nedeniyle koruma kaybı",
+      "modes": [],
+      "note": "Yeni açık ortak neden hipotezi"
+    },
+    {
+      "id": "B",
+      "p": 0.001,
+      "name": "Fren kapasitesi yok veya yetersiz",
+      "modes": [
+        "FM03",
+        "FM04"
+      ]
+    },
+    {
+      "id": "S",
+      "p": 0.02,
+      "name": "Geçersiz hız ölçümü",
+      "modes": [
+        "FM01",
+        "FM02"
+      ]
+    },
+    {
+      "id": "N",
+      "p": 0.01,
+      "name": "Haberleşme verisi geçersiz",
+      "modes": [
+        "FM06",
+        "FM07"
+      ]
+    },
+    {
+      "id": "V",
+      "p": 0.03,
+      "name": "Geçersiz bilgiye karşı koruyucu tepki yetersiz",
+      "modes": [],
+      "note": "Yeni açık koruma hipotezi"
+    }
+  ],
+  "tree": {
+    "op": "OR",
+    "args": [
+      "C",
+      "B",
+      {
+        "op": "AND",
+        "args": [
+          "S",
+          "V"
+        ]
+      },
+      {
+        "op": "AND",
+        "args": [
+          "N",
+          "V"
+        ]
+      }
+    ]
+  },
+  "assumptions": [
+    "Same demand and exposure context for all probabilities",
+    "Independent primitive residual events; common cause C represented once",
+    "Probabilities are new illustrative per-demand values, not chapter 14 first-failure probabilities",
+    "Other causes and systematic defects remain open"
+  ]
+}

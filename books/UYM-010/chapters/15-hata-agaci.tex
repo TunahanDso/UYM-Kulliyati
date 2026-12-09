@@ -1,0 +1,145 @@
+\chapter{Hata ağacı analizi (FTA)}
+\label{ch:fta}
+\begin{chaptergoalbox}
+Okuyucu üst olayı açık bağlamıyla tanımlayabilecek; AND, OR ve koşullandırılmış olayların mantığını kurabilecek; minimal kesim kümelerini Boolean cebriyle türetebilecek; örtüşen kesimleri içerme-dışlama ve ikili karar diyagramlarıyla nicelleştirebilecek; önem ölçütlerini hesaplayabilecek; dinamik davranış, ortak neden ve epistemik belirsizlik sınırlarını ayırabilecek; önceki FMEA ve HAZOP kayıtlarına izlenebilir bir hata ağacı bağlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Yukarıdan aşağıya tümdengelim}
+FMEA belirli bir işlev kaybının neye yol açtığını incelerken hata ağacı analizi (Fault Tree Analysis, FTA) belirli bir istenmeyen üst olayın hangi alt olay birleşimleriyle gerçekleşebileceğini araştırır. IEC 61025:2006'nın kamuya açık kapsamı yöntem, varsayım, olay ve sembolleri içerir \cite{iec61025-public}. NASA'nın tarihsel olasılıksal risk değerlendirme rehberi hata ağacı ve ikili karar diyagramlarını tamamlayıcı yöntemler olarak ele alır \cite{nasa-pra-fta}. Bu bölüm standardın tam metni üzerinden uygunluk iddiası değildir.
+
+Üst olay belirli bir sistem sınırı, işletim kipi, maruziyet, zaman ve başarısızlık ölçütü ile ifade edilmelidir. Genel bir sistem arızası ifadesi güvenli duruşun gerçekleşmemesi ile üretim kaybını ayırmaz. Örnekte üst olay, yatay taşıma ekseninde koruma talebi geldiğinde seçilmiş nedenlerle duruş işlevinin başarısız olmasıdır. İnsan yaralanması üst olayı değildir; maruziyet ve fiziksel sonuç için ek olay zinciri gerekir.
+
+\section{Olay türleri ve mantık kapıları}
+Temel olay, seçilmiş çözünürlükte daha fazla açılmayan olaydır. Ara olay bir kapının çıktısıdır. Geliştirilmemiş olayın daha ayrıntılı nedeni henüz açılmamıştır; olasılığı sıfır kabul edilmez. Koşul olayı ve işletim kipi, mantığın hangi bağlamda geçerli olduğunu gösterir. Transfer bağlantısı başka bir yerde tanımlanan alt ağacı yeniden kullanabilir. Aynı temel olay kimliği tekrar kullanıldığında aynı rastgele değişken temsil edilir.
+
+Boolean başarısızlık göstergelerinde \(X_i=1\) olayın gerçekleşmesidir. AND kapısı \(\bigwedge X_i\), OR kapısı \(\bigvee X_i\) ile tanımlanır. OR kapsayıcıdır: birden fazla giriş aynı anda gerçekleşebilir. NOT kapısı tamamlayıcı olay oluşturur; NOT içeren genel ağacın monoton olması gerekmez. Bu bölümün kesin kesim algoritması pozitif AND/OR ağaçlarıyla sınırlıdır.
+\input{figures/tikz/fig-ch15-gates}
+
+Bağımsız girişlerde \(P(\bigcap E_i)=\prod p_i\), \(P(\bigcup E_i)=1-\prod(1-p_i)\). Ancak kapı girdilerinin farklı adlar taşıması bağımsız olduklarını kanıtlamaz. Aynı temel olayı paylaşan iki ara olay genellikle bağımlıdır. Ayrıca AND kapısı olay sırası belirtmez; yalnız tanımlanan zaman ve bağlamda tüm girişlerin doğru olduğunu ifade eder.
+
+\section{Referans model ve veri sözleşmesi}
+Bölüm 14'teki FM03/FM04 fren kiplerine B, FM01/FM02 ölçüm kiplerine S, FM06/FM07 ağ kiplerine N bağlantıları kurulur. V geçersiz bilgiye karşı koruyucu tepkinin yetersizliği, C ortak altyapı nedeniyle seçilmiş duruş işlevinin kaybıdır. V ve C yeni açık hipotezlerdir. C, B, S, N ve V aynı talep koşulu altında bağımsız temel olaylar olarak varsayılmıştır. B, S ve N ortak neden dışında kalan etkileri temsil eder. C'nin tek başına üst olayı oluşturduğu da bu örneğin güçlü bir varsayımıdır; gerçek mimaride enerjinin kesilmesi güvenli duruş sağlayabilir.
+
+\begin{table}[htbp]\centering
+\caption{Aynı talep bağlamındaki sentetik temel olay olasılıkları.}
+\begin{tabularx}{\linewidth}{lXr}\toprule
+Olay&Tanım&\(p_i\)\\\midrule
+C&Ortak altyapı nedeniyle koruma kaybı&.0005\\
+B&Fren kapasitesi yok veya yetersiz&.001\\
+S&Geçersiz hız ölçümü&.02\\
+N&Geçersiz haberleşme bilgisi&.01\\
+V&Geçersiz bilgiye karşı koruyucu tepki yetersiz&.03\\\bottomrule
+\end{tabularx}
+\end{table}
+Bu olasılıklar Bölüm 14'ün ilk arıza olasılıklarından türetilmemiştir. Oradaki beta ağırlıkları sonuç koşullarını içerebilir; yeniden V ile çarpmak çift sayım oluşturabilir. Burada yeni eğitim verileri kullanılır. Görev saati başına arıza oranı, talep başına başarısızlık olasılığı ve bir anda kullanılamazlık aynı nicelik değildir.
+
+\section{Boolean indirgeme ve minimal kesim kümeleri}
+Üst olay
+\[
+T=C\vee B\vee(S\wedge V)\vee(N\wedge V)
+=C\vee B\vee[V\wedge(S\vee N)]
+\]
+olarak tanımlanır.
+\input{figures/tikz/fig-ch15-tree}
+Bir kesim kümesindeki tüm olaylar meydana geldiğinde üst olay meydana gelir. Hiçbir öz alt kümesi bunu sağlayamıyorsa minimaldir \cite{nasa-minimal-cuts}. Minimal, minimum sayıda öğe anlamına gelmez. Bu örnekte kesimler \(\{C\},\{B\},\{S,V\},\{N,V\}\)'dir. Tek öğeli kesimler tasarım incelemesinde özel dikkat gerektirir; gerçek sistemde tek noktalı başarısızlığın kabulü ayrıca değerlendirilir.
+
+Pozitif AND/OR ağaçlarında temel olayın kesim ailesi kendisini içeren tek kümedir. OR kapısında çocuk aileleri birleştirilir, AND kapısında ailelerin Kartezyen çarpımından küme birleşimleri alınır. Her adımda yinelenen kümeler ve başka bir kesimi kapsayan kümeler çıkarılabilir. Örneğin \(A\vee(A\wedge B)=A\) soğurma yasasıdır. \(A\wedge A=A\) olduğundan tekrar kullanılan olayın olasılığını karesini almak yanlış olur.
+
+Bir kesimin minimal olması, diğer kesimlerle ayrık olduğu anlamına gelmez. Dinamik sıra koşulları, NOT ve karşılıklı dışlayan durumlar varsa pozitif minimal kesim yöntemi doğrudan yeterli değildir; mantık ve olasılık modeli ayrı genişletilir.
+
+\section{Kesin hesap ve örtüşme hatası}
+\(E=S\wedge V,\ F=N\wedge V\) için \(P(E)=p_Sp_V\), \(P(F)=p_Np_V\), ancak
+\[
+P(E\cap F)=p_Sp_Np_V
+\]
+olur; \(p_V^2\) değildir. İçerme-dışlama ile
+\[
+P(E\cup F)=p_V(p_S+p_N-p_Sp_N).
+\]
+C ve B bu birleşimden bağımsızsa
+\begin{equation}
+Q_T=1-(1-p_C)(1-p_B)
+[1-p_V(p_S+p_N-p_Sp_N)].
+\label{eq:fta-exact}
+\end{equation}
+Örnekte kesin sonuç \(Q_T=0.002392159447\)'dir. İki alt dalı hatalı biçimde bağımsız saymak \(0.002397970720\) verir. Kesim olasılıklarını doğrudan toplamak \(0.0024\) üst sınırını verir.
+
+\begin{derivationbox}{İçerme-dışlama ve birleşim sınırı}
+Minimal kesim olayları \(K_j\) için
+\[
+P\left(\bigcup_jK_j\right)=
+\sum_jP(K_j)-\sum_{j<l}P(K_j\cap K_l)+\cdots.
+\]
+Bağımsız temel olaylar altında kesişimdeki olasılık çarpımı, kesimlerin küme birleşimindeki her temel olay için yalnız bir kez alınır. Boole eşitsizliği \(Q_T\leq\sum_jP(K_j)\) verir. İki terimli Bonferroni alt sınırı \(\sum_jP(K_j)-\sum_{j<l}P(K_j\cap K_l)\)'dir; negatifse sıfır ile iyileştirilebilir. Nadir olay yaklaşımının göreli hatası önceden evrensel bir sayı değildir.
+\end{derivationbox}
+\input{figures/tikz/fig-ch15-overlap}
+
+\section{İkili karar diyagramı ve Shannon açılımı}
+Bir Boolean işlevi \(f(x,\mathbf y)\) için Shannon ayrıştırması
+\[
+f=(\neg x\wedge f_{x=0})\vee(x\wedge f_{x=1})
+\]
+şeklindedir. Bu iki dal ayrık olduğundan, bağımsız temel olaylarda
+\[
+Q(f)=(1-p_x)Q(f_{x=0})+p_x Q(f_{x=1}).
+\]
+Bağımlı olaylarda alt problemlerin koşullu olasılıkları gerekir; sabit marjinal \(p_x\) ile aynı özyineleme geçerli olmayabilir.
+
+Sıralı ikili karar diyagramında (OBDD) tüm yollar aynı değişken sıralamasına uyar. Düşük ve yüksek çocukları eşit düğüm silinir; aynı değişken ve aynı çocuk çiftine sahip düğümler birleştirilir. Sonuç indirgenmiş sıralı BDD (ROBDD) olur. Sabit değişken sıralaması için temsil kanoniktir. Olasılık hesabı terminal 0 ve 1'den başlayarak memoization ile her erişilebilir düğümde bir kez yapılabilir. BDD'nin boyutu değişken sıralamasına bağlıdır ve en kötü durumda üstel olabilir.
+\input{figures/tikz/fig-ch15-bdd}
+Beş temel olayın 32 ataması sayıldığında ve iki ayrı değişken sıralamasıyla BDD kurulduğunda aynı kesin sonuç elde edilir. Bu küçük örnekte oluşturucu önce tam karar ağacını dolaşır, sonra indirger; büyük sistemler için verimli bir BDD paketi yerine geçmez.
+
+\section{Önem ölçütleri ve iyileştirme}
+Başarısızlık olasılığı \(Q\) için Birnbaum önemi
+\[
+I_i=Q(p_i=1)-Q(p_i=0)
+\]
+bağımsız temel olay ve çoklu doğrusal olasılık polinomu altında \(\partial Q/\partial p_i\)'ye eşittir. Fussell--Vesely ölçütünün bu bölümdeki tanımı \((Q-Q_{i=0})/Q\)'dur: olayın ideal olarak önlenmesiyle azaltılabilecek üst olay payı. Risk Achievement Worth \(RAW_i=Q_{i=1}/Q\), Risk Reduction Worth \(RRW_i=Q/Q_{i=0}\). Payda sıfırsa ilgili oran tanımsız veya sınırda sonsuzdur. Bu ölçütler aynı model, maruziyet ve koşullar içinde yorumlanır.
+\begin{table}[htbp]\centering
+\caption{Kesin olasılık üzerinden önem ölçütleri.}
+\begin{tabular}{lrrrr}\toprule
+Olay&Birnbaum&FV&RAW&RRW\\\midrule
+C&0.998107&0.208620&418.032&1.264\\
+B&0.998606&0.417450&418.032&1.717\\
+S&0.029655&0.247939&13.149&1.330\\
+N&0.029356&0.122717&13.149&1.140\\
+V&0.029755&0.373161&13.066&1.595\\
+\bottomrule\end{tabular}\end{table}
+FV değerlerini toplamak genel olarak bir olasılık bölüşümü vermez. Örneğin S ve V aynı kesimde yer aldığından azaltılabilir risk katkıları örtüşebilir. \(Q_{i=1}\) olayı kesin gerçekleşen bir karşıolgusal modeldir; gerçek saha arıza koşulunun gözlenmiş koşullu olasılığı ile bağımlılık halinde aynı olmayabilir. İyileştirme maliyeti ve sistematik kusur riski ayrı mühendislik girdileridir.
+
+\section{Zaman, talep ve gizli arızalar}
+Statik hata ağacındaki temel olasılık, belirlenen üst olayla aynı zamansal semantiğe sahip olmalıdır. Onarımsız bir öğenin görev sonunda başarısızlığı için \(q(t)=1-e^{-\lambda t}\) olabilir. Gizli ve periyodik test edilen bir öğe için talep anındaki kullanılamazlık başka bir model gerektirir. Bölüm 4'ün ideal kanıt testi örneği \(Q_{\rm avg}=1-(1-e^{-\lambda T})/(\lambda T)\) verir. Test yaşları eşzamanlı iki öğenin ortalama ortak kullanılamazlığı genel olarak ortalamaların çarpımı değildir. Ortak test yaşı \(u\) için \(\mathbb E[q_1(u)q_2(u)]\) hesaplanmalıdır.
+
+Örneğin iki özdeş, bağımsız arıza mekanizmalı ve eşzamanlı ideal testli öğe için küçük \(\lambda T\) sınırında
+\[
+\frac1T\int_0^T(1-e^{-\lambda u})^2\dd u
+\sim\frac{(\lambda T)^2}{3},
+\]
+oysa iki ortalama kullanılamazlığın çarpımı \((\lambda T)^2/4\)'tür. Ortak zaman bağlamı koşullu bağımsızlığı marjinal bağımsızlıktan ayırır. Bölüm 12'deki gizli çevre örneğiyle aynı matematiksel ilke söz konusudur.
+
+\section{Dinamik hata ağaçları ve ortak nedenler}
+Bir yedek kanala geçişin ancak önce birincil kanal arızalandığında gerçekleşmesi sıralama bilgisi taşır. PAND (priority AND), SPARE ve işlevsel bağımlılık kapıları gibi dinamik genişletmeler bu davranışları ifade etmek için kullanılır. Farklı dinamik FTA biçimlerinde eşzamanlı olay ve kapı semantiği değişebilir; kullanılacak formalizm açıkça belirtilmelidir. Statik AND, iki olayın hangi sırayla gerçekleştiğini belirlemez. Bölüm 10'un CTMC ve yarı-Markov süreçleri uygun bekleme ve geçiş varsayımlarıyla bu tür zaman bağımlılığını çözebilir.
+
+Ortak neden için C gibi açık bir temel olayın tüm etkilenen dallara aynı kimlikle eklenmesi mümkündür. Ancak bileşen oranları zaten ortak neden payını içeriyorsa C'yi tekrar eklemek çift sayımdır. Bölüm 12'nin ortak şok modeli bu ayrımı açıkça tanımlar. Sistematik yazılım kusuru FM10 gibi nicelleştirilmemiş olaylar ayrı bağlamda takip edilir; bu örnekte üst olay koruma talebiyle sınırlı olduğu için yeniden başlatma tehlikesi H3 açık ayrı ağaç konusu olarak kalır.
+
+\section{Belirsizlik ve doğrulama}
+FTA çıktısı, temel olay verilerinin ve yapısal modelin belirsizliğini taşır. Örneğin \(p_V\) için yalnız bir aralık biliniyorsa pozitif monoton ağaçta diğer değerler sabitken uç değerler doğrudan üst olay sınırını verir. Parametrelerin ortak dağılımı varsa birlikte örneklenir. Bağımsız arıza olayları ile onların olasılık parametrelerinin epistemik bağımsızlığı farklı iddialardır. İki modelin aynı sayısal sonucu vermesi yapısal yeterlilik kanıtı değildir.
+
+İncelemede üst olay tanımı, kapsam dışı olaylar, temel olay kimlikleri, maruziyet birimleri, ortak neden, mantık kapıları, cut set minimalitesi, bağımsızlık ve veri kökeni kontrol edilir. FMEA bağlantısının bulunması her kipin doğru temsil edildiğini kanıtlamaz. JSON modeli açık hipotezleri ve önceki bölüm bağlantılarını saklar. Laboratuvar kesin sayım, kesim indirgeme, içerme-dışlama, BDD ve önem ölçütlerini karşılaştırır.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Koruyucu duruş kaybı ile insan yaralanması için iki ayrı üst olay tanımlayın.
+\item \(A\vee AB\vee BC\) ifadesinin minimal kesimlerini çıkarın.
+\item Aynı temel olayın iki kapıda tekrar kullanılmasının bağımsızlık üzerindeki etkisini açıklayın.
+\item Referans örneği içerme-dışlama ile tekrar çözün.
+\item İki terimli Bonferroni alt sınırını hesaplayıp kesin sonuçla karşılaştırın.
+\item \(p_V=0\) ve \(p_V=1\) sınırlarında üst olay olasılığını bulun.
+\item BDD'yi C,B,S,N,V sıralamasından farklı bir sıralamayla kurun.
+\item Birnbaum önemini sonlu farkla doğrulayın.
+\item FV ölçütlerinin toplamının neden zorunlu olarak bir olmadığını açıklayın.
+\item Eşzamanlı kanıt testi örneğinde ortak ortalama kullanılamazlığın tam integralini türetin.
+\item Sıra bağımlı yedekleme için statik AND yerine durum geçiş modeli tasarlayın.
+\item H3 yeniden başlatma tehlikesi için FM10'u içeren ayrı, henüz nicelleştirilmemiş hata ağacı taslağı yazın.
+\end{enumerate}
+\chapterbibliography
