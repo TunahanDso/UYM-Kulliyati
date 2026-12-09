@@ -1,0 +1,5 @@
+task,period_ms,deadline_ms,wcet_budget_ms,blocking_budget_ms,source
+control,1,1,.22,.04,synthetic
+network,2,2,.30,.04,synthetic
+diagnostics,5,5,.65,.04,synthetic
+telemetry,10,10,.80,0,synthetic
