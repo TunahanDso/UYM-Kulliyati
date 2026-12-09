@@ -1,0 +1,5 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.4cm,xlabel={Zaman [s]},ylabel={Konum hata normu [mm]},grid=major]
+\addplot[UYMBlue,thick] table[x=t,y expr=1000*\thisrow{position_error},col sep=comma]{simulations/data/ch24_tracking.csv};
+\end{axis}
+\end{tikzpicture}
