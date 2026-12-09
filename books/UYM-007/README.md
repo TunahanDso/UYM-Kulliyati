@@ -39,3 +39,5 @@ Aktif dalga sensörleri laboratuvarı: `python3 books/UYM-007/simulations/active
 Olasılıksal kestirim laboratuvarı: `python3 books/UYM-007/simulations/estimation_lab.py` (NumPy). [Doğrulama kaydı](validation/part-03-estimation.md).
 
 Doğrusal olmayan kestirim laboratuvarı: `python3 books/UYM-007/simulations/nonlinear_particle_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-03-nonlinear-particle.md).
+
+Veri eşleme ve smoothing laboratuvarı: `python3 books/UYM-007/simulations/tracking_smoothing_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-03-tracking-smoothing.md).
