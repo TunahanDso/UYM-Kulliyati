@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\textwidth,height=6cm,ybar,bar width=7pt, ymin=0,ymax=500,xlabel={Hafta},ylabel={Adet},xtick={1,2,3,4},legend style={at={(.5,1.03)},anchor=south,legend columns=2,font=\small}]
+\addplot[fill=UYMBlue!60] coordinates {(1,220)(2,330)(3,440)(4,220)};\addlegendentry{Brüt ihtiyaç}
+\addplot[fill=UYMGreen!60] coordinates {(1,100)(2,100)(3,400)(4,300)};\addlegendentry{Planlanan teslim}
+\addplot[fill=gray!40] coordinates {(1,130)(2,100)(3,60)(4,140)};\addlegendentry{Dönem sonu stok}
+\end{axis}
+\end{tikzpicture}
+\caption{Dört haftalık sentetik MRP örneği; açık teslimat ikinci haftada 200 adettir.}
+\end{figure}
