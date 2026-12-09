@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex]
+\draw[fill=UYMLightBlue,draw=UYMBlue,rounded corners](-2,1.6)rectangle(2,2.4);
+\fill(0,2)circle(.06)node[above]{$B$};
+\draw[->,UYMBlue,thick](0,2)--(1.1,2)node[right]{$x_B$};\draw[->,UYMGreen,thick](0,2)--(0,3.1)node[above]{$z_B$};
+\foreach \x/\s in {-1.5/1,1.5/-1}{
+\draw[UYMBlue,line width=4pt](\x,1.7)--({\x+.5*\s},.85)--(\x,0);
+\fill(\x,1.7)circle(.07);\fill({\x+.5*\s},.85)circle(.07);
+\draw[->,UYMAmber,thick](\x,0)--(\x,.65)node[right]{$f$};}
+\draw[thick](-2.6,0)--(2.6,0);\node[below]at(0,0){Zemin ve temaslar};
+\end{tikzpicture}
