@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6.5cm,xmin=-180,xmax=180,xlabel={Güç açısı (derece)},ylabel={Aktif güç (pu)},grid=major,legend pos=north west,domain=-180:180,samples=361]
+\addplot[UYMBlue,thick]{1.2/1.1*sin(x)};\addlegendentry{Silindirik}
+\addplot[UYMRed,dashed,thick]{1.2/1.1*sin(x)+.5*(1/.7-1/1.1)*sin(2*x)};\addlegendentry{Çıkık kutuplu}
+\addplot[UYMGray,dotted,forget plot]{.5*(1/.7-1/1.1)*sin(2*x)};
+\end{axis}
+\end{tikzpicture}
