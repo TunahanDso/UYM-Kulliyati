@@ -22,6 +22,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          gh auth setup-git
           python scholar/publishing/discover_books.py > discovery.json
           python - <<'PY'
           import json, pathlib, subprocess
