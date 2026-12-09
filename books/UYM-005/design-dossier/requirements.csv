@@ -1,0 +1,8 @@
+id,parent,requirement,unit,comparison,threshold,conditions,method,owner,baseline,status
+M-01,,Round-trip route,m,eq,2000,synthetic steady two legs,analysis,unassigned,v1,MODEL_PASS
+M-02,M-01,Total duration,s,le,3000,32 enumerated scenarios,analysis,unassigned,v1,MODEL_PASS
+E-01,M-01,Chemical energy,Wh,le,85,32 enumerated scenarios,analysis,unassigned,v1,MODEL_PASS
+E-02,E-01,Battery discharge current,A,le,6,32 enumerated scenarios,analysis,unassigned,v1,MODEL_PASS
+E-03,E-01,Terminal voltage,V,ge,40,32 enumerated scenarios,analysis,unassigned,v1,MODEL_PASS
+C-01,M-01,Dynamic tracking,TBD,TBD,TBD,real plant limits,HIL and physical,unassigned,TBD,PENDING
+S-01,,Fault response,TBD,TBD,TBD,risk assessment,physical,unassigned,TBD,PENDING
