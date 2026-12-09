@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=.075cm,y=1cm,every node/.style={font=\scriptsize}]
+\foreach \a/\b/\t/\c in {0/30/Veri yaşı/UYMGray,30/50/Denetim/UYMBlue,50/75/Hesap/UYMBlue,75/100/Devir/UYMAmber,100/180/Eyleyici/UYMGreen,180/200/Pay/UYMGray}{
+\fill[\c!25] (\a,0) rectangle (\b,.8);
+\draw[\c] (\a,0) rectangle (\b,.8);
+\node[rotate=90] at ({(\a+\b)/2},.4) {\t};
+}
+\draw[->] (0,-.3)--(211,-.3) node[right]{ms};
+\foreach \x in {0,30,50,75,100,180,200}{\draw (\x,-.25)--(\x,-.35) node[below]{\x};}
+\draw[<->,UYMRed] (0,1)--node[above]{Toplam ayrılan üst sınır} (200,1);
+\end{tikzpicture}

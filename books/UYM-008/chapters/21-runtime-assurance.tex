@@ -1,0 +1,163 @@
+\chapter{Runtime assurance ve bağımsız denetim}
+\label{ch:008-rta}
+\begin{chaptergoalbox}
+Okuyucu çalışma zamanı güvence mimarisinde gelişmiş kontrolcü, güvenilir geri dönüş kontrolcüsü ve karar modülünün sorumluluklarını ayırabilmeli; kurtarılabilir küme ile geçiş gecikmesini birlikte modelleyebilmeli; Simplex mimarisinin koşullu güvenlik argümanını türetebilmeli; örnekleme, watchdog ve komut geçerlilik süresini fiziksel tehlike sınırlarıyla ilişkilendirebilmeli; tek komut sahibi, dönem, sıra ve devralma sözleşmesini oluşturabilmeli; ortak nedenli arızaları tanıyabilmeli ve sonlu bir çalışma zamanı güvence modelini bağımsız referansla sınayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Güvenilirliğin çalışma zamanında korunması}
+Bölüm \ref{ch:008-safe-sets}'de güvenli kümeler ve hareket kalkanları türetildi. Ancak bir güvenlik eşitsizliğinin yazılımda hesaplanması, fiziksel eyleyicinin bu sonuca uyacağını tek başına göstermez. Denetim görevi zamanında çalışmayabilir; haberleşme kesilebilir; gelişmiş kontrolcü kendi komutunu sürdürmeye çalışabilir veya geri dönüş kontrolcüsünün ihtiyaç duyduğu sensör arızalanabilir. Güvence argümanı fiziksel model kadar yürütme altyapısını da kapsamalıdır.
+
+Runtime Assurance (RTA), çalışma sırasında sistem davranışını denetleyerek belirlenmiş güvenlik özelliklerini korumaya yönelik mimari ve yöntem ailesidir \cite{hobbs2023}. Simplex yaklaşımı karmaşık ve performans odaklı kontrolcü ile daha sınırlı, yüksek güvence düzeyli bir geri dönüş kontrolcüsünü ayırır \cite{simplex1996}. Buradaki yüksek güvence bir bileşenin kısa kodlu olmasından değil, açık varsayımları ve bağımsız doğrulama kanıtlarından gelir. Bir sinir ağı, MPC veya davranış ağacı gelişmiş kontrolcü olabilir; PID olması geri dönüş kontrolcüsünün otomatik olarak güvenli olduğunu göstermez.
+
+\section{Simplex bileşenleri ve güven sınırı}
+Gelişmiş kontrolcü (advanced controller, AC) normal görev performansı için $u_A$ üretir. Geri dönüş kontrolcüsü (backup controller, BC) tanımlı kurtarma alanında güvenli hareketi sağlayan $u_B=\kappa_B(x)$ üretir. Karar modülü (decision module, DM), güncel durum bilgisi, model, komut ve yetki koşullarını değerlendirir. Son komut seçici (arbiter), yalnız izinli kaynaktan gelen kontrolü fiziksel çıkışa aktarır. Bu son yetki mekanizması, AC'nin doğrudan eyleyiciye yazamamasını sağlamalıdır.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch21-simplex.tex}}
+\caption{Simplex türü çalışma zamanı güvence mimarisi. Kesikli sınır güvenilir karar ve çıkış katmanının kapsamını gösterir; ortak bağımlılıklar ayrıca incelenmelidir.}
+\label{fig:008-rta-simplex}
+\end{figure}
+
+RTA tek bir algoritma değildir. Anahtarlamalı yöntemlerde AC komutu tümüyle BC komutuyla değiştirilebilir; sürekli güvenlik filtresinde nominal komuta minimum düzeltme uygulanabilir. Bazı yaklaşımlar gelecekteki nominal adımı ve ardından geri dönüş politikasını öngörerek kabul kararı verir. Bütün bu yöntemler güvenilir durum bilgisine, doğrulanmış fiziksel kapasiteye ve zamanında uygulanabilir çıkışa ihtiyaç duyar.
+
+\section{Kurtarma kümesi ve güvence teoremi}
+$S$ izinli durum kümesi, $K_B\subseteq S$ geri dönüş kontrolcüsü altında sağlam ileri değişmez küme olsun. Tam durum bilgili ayrık sistem $x^+=F(x,u,w)$ için
+\[
+x\in K_B\ \Longrightarrow\
+F(x,\kappa_B(x),w)\in K_B,\quad\forall w\in W
+\]
+varsayılır. Gerçek durum $x$, denetleyiciye bir belirsizlik kümesi $X_k$ olarak ulaşabilir. AC komutunun bir adım izinli olması için yeterli koşul
+\[
+X_k\subseteq K_B,\qquad
+\{F(x,u_A,w):x\in X_k,w\in W\}\subseteq K_B
+\]
+şeklindedir. Sürekli sistemde yalnız örnek sonunu değil, aradaki durum tüpünün $S$ içinde kalmasını da denetlemek gerekir. Ayrık modelin sürekli sistem için doğru kapsama sağladığı ayrıca kanıtlanmalıdır.
+
+\begin{derivationbox}{İndüksiyonla güvenli anahtarlama}
+Başlangıç $x_0\in K_B$ olsun. Her çevrimde AC komutu izinli ise onun bütün mümkün ardılları $K_B$ içindedir. İzinli değilse $\kappa_B$ uygulanır; değişmezlik varsayımı nedeniyle bütün ardıllar yine $K_B$ içindedir. Böylece indüksiyonla her $k$ için $x_k\in K_B\subseteq S$ elde edilir. Bu argümanda seçilen komutun zamanında ve doğru biçimde gerçekleşmesi bir varsayımdır. DM yanlış durum kullanırsa, çıkış gecikirse veya BC kapasitesi kaybolursa indüksiyon adımı artık kurulamaz.
+\end{derivationbox}
+
+BC yalnız bir terminal değişmez küme $C$'yi koruyorsa, kurtarma alanı daha geniş olabilir: $C$'ye sonlu zamanda güvenli biçimde ulaşan durumların kümesi. Bu durumda geri dönüş sırasında hangi politika adımının kullanılacağı, bozucu altında ilerleme ve terminal kümeye varış ayrı kanıt gerektirir. Bir kurtarma yolu planının varlığı, bu yolu izleyecek fiziksel kontrolcünün varlığının yerine geçmez.
+
+\section{Gecikmeli devralma ve önden müdahale}
+AC'nin komutunun reddedilmesi ile BC'nin fiziksel etkisinin başlaması arasında gecikme vardır. Algı yaşı, DM periyodu, hesaplama süresi, haberleşme, çıkış seçicisi, eyleyici cevabı ve saat hatası birlikte ele alınır. Doğrulanmış üst sınırlar için örnek toplam
+\[
+L_{\max}=L_{\rm age}+L_{\rm tick}+L_{\rm compute}
++L_{\rm bus}+L_{\rm actuator}+L_{\rm clock}
+\]
+olarak kurulabilir. Bazı süreler paralel gerçekleşiyorsa daha sıkı bir kritik yol hesabı yapılabilir; doğrulanmamış ortalamaları toplamak sert üst sınır oluşturmaz.
+
+Devralma süresince eski komutun veya tanımlanmış herhangi bir komutun kalabileceği küme $U_{\rm lag}$ olsun. Müdahale için yeterli rezerv, $L_{\max}$ boyunca bütün olası hareket tüpünün $S$ içinde, son durum kümesinin $K_B$ içinde kalmasını gerektirir. AC'ye izin vermek, yalnız o anki kurtarma kabiliyetini değil, bir sonraki denetimde hâlâ devralabilme kabiliyetini de gerektirir. Bu nedenle monitor eşiği fiziksel güvenlik sınırından daha erken yerleştirilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch21-timing.tex}}
+\caption{Algılama, karar, devralma ve fiziksel cevap zamanları. Gösterilen gecikme bileşenleri örnektir.}
+\label{fig:008-rta-timing}
+\end{figure}
+
+\section{Çözümlü örnek: gecikme altında frenleme}
+Bölüm \ref{ch:008-safe-sets}'deki sabit engel modelinde $v\geq0$ yaklaşma hızı, $d$ net ayrım ve $b>0$ doğrulanmış etkin fren büyüklüğü olsun. Devralma gecikmesi boyunca net en kötü hızlanma $a_L\geq0$ ve gecikme $L$ ise
+\[
+v_L=v+a_LL,\qquad D_L=vL+\tfrac12a_LL^2.
+\]
+Geri dönüş freninin başlamasından sonra gerekli mesafe $v_L^2/(2b)$ olduğundan
+\begin{equation}
+d_{\rm req}(v,L)=vL+\tfrac12 a_LL^2+
+\frac{(v+a_LL)^2}{2b}
+\label{eq:008-rta-delay}
+\end{equation}
+elde edilir. Bu formül gecikme süresince hızlanmaya devam edebilen sistem için, sabit hız gecikmesi modelinden daha muhafazakârdır. Sabit engel, tek eksen, doğrulanmış ivme sınırları ve duruşu koruyabilme varsayımları geçerlidir.
+
+Örneğin $v=2$ m/s, $a_L=0.5$ m/s$^2$, $b=1$ m/s$^2$, $L=0.2$ s için $D_L=0.41$ m, $v_L=2.1$ m/s, fren rezervi 2.205 m ve toplam 2.615 m olur. Gecikmesiz fren mesafesi 2 m'dir. Net 2.5 m ayrım, gecikmesiz modelde yeterli görünse de bu devralma senaryosu için yetersizdir. Net ayrımın içinde ayrıca sensör ve gövde paylarının ayrılmış olduğu varsayılır.
+
+\begin{derivationbox}{İzinli azami devralma süresi}
+Denklem \ref{eq:008-rta-delay} açılırsa
+\[
+d_{\rm req}=\frac{v^2}{2b}
++v(1+a_L/b)L+\frac{a_L}{2}(1+a_L/b)L^2.
+\]
+$d\geq v^2/(2b)$ için $M=d-v^2/(2b)$, $c=v(1+a_L/b)$ ve $q=a_L(1+a_L/b)/2$ tanımlansın. $q>0$ iken
+\[
+L_{\rm allow}=\frac{2M}{c+\sqrt{c^2+4qM}}
+\]
+olur; $M=c=0$ özel halinde sonuç sıfırdır. $q=0,c>0$ için $L_{\rm allow}=M/c$; $q=c=0$ durumunda bu ideal modelde gecikme ayrımı azaltmaz. $M<0$ ise gecikmesiz kurtarma garantisi bile yoktur. Yukarıdaki 2.5 m örneğinde azami gecikme yaklaşık 0.16333 s'dir. Gecikme bütçesi bu değeri aşarsa daha erken müdahale veya farklı güvenli politika gerekir.
+\end{derivationbox}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch21-delay.tex}
+\caption{Gecikmeye bağlı güvenli devralma mesafesi: $v=2$ m/s, $a_L=0.5$ m/s$^2$, $b=1$ m/s$^2$.}
+\label{fig:008-rta-delay}
+\end{figure}
+
+\section{Watchdog ve tazelik denetimi}
+Watchdog, bir görev veya işlemci beklenen ilerlemeyi göstermediğinde tanımlı tepkiyi tetikleyen mekanizmadır. Periyodik heartbeat mesajı yalnız mesajın üretilebildiğini gösterebilir; kontrol döngüsünün geçerli ölçüm işlediğini veya doğru komut ürettiğini ispatlamaz. Bu nedenle kalp atışı ile sağlık, ilerleme ve çıktı geçerliliği ayrı işaretler olmalıdır. Örneğin kontrol döngüsü sayacı, son kabul edilmiş ölçüm zamanı, son çıkış teyidi ve hata durumları izlenebilir. Sayaç artması tek başına hesaplamanın doğruluğuna kanıt değildir.
+
+Bir heartbeat zaman aşımı $T_{\rm wd}$, algılama ve fiziksel müdahalenin kalan süreleriyle birlikte kullanılmalıdır. Son geçerli ilerleme anından itibaren en geç $T_{\rm wd}+L_{\rm check}+L_{\rm switch}+L_{\rm actuator}$ içinde geri dönüş etkisi gerekiyorsa bu toplam durum-bağımlı $L_{\rm allow}$ sınırını aşmamalıdır. Çok kısa timeout gereksiz devralma, çok uzun timeout fiziksel rezerv kaybı yaratabilir. Watchdog reseti, eyleyicinin reset esnasında güvenli kaldığını veya yeniden başlatmada eski komutun tekrar uygulanmayacağını garanti etmez.
+
+Zaman denetimi monoton yerel saatle yapılmalıdır. Farklı saat alanları arasında ölçüm zamanı karşılaştırılacaksa doğrulanmış senkronizasyon hata sınırı gerekir. Duvar saati ayarlamasıyla timeout sayacının geriye gitmesine izin verilmemelidir. Mesaj kaybı, gecikme, sıra dışı geliş ve tekrar gönderim ayrı hata senaryolarıdır.
+
+\section{Komut sahipliği, dönem ve geçerlilik}
+Komut sözleşmesi en az kaynak kimliği, yetki dönemi (epoch), sıra numarası, üretim zamanı, son geçerlilik anı, kontrol değeri ve sağlık/model sürümü taşır. Çıkış seçicisi yalnız güncel sahipten ve güncel dönemden gelen, daha önce kabul edilenden büyük sıra numaralı, tazelik şartını sağlayan komutları kabul eder. Sıra numarası oturum sınırında sıfırlanabilir; bu durumda eski oturumla karışmayan yeni dönem gerekir. Sayaç taşması ve yeniden başlatma ayrıca tasarlanmalıdır.
+
+AC'den BC'ye devralma sırasında önce AC yetkisi iptal edilir, dönem değiştirilir, yeni sahibi belirleyen işlem çıkış katmanında atomik olarak gerçekleşir. Kuyrukta bekleyen eski AC mesajı bu noktadan sonra kabul edilmez. Bu işlemden fiziksel BC etkisine kadar önceki çıkışın ne yaptığı doğrulanmış gecikme modeline dahil edilir. Yazılımda iki ayrı boolean izin değişkeni güncellemek, kısa süreli iki sahip veya sahipsiz çıkış oluşmasını önlemeyebilir. Dağıtık sistemde ağın diğer tarafındaki eski sahibi bilgilendirmek tek başına fiziksel engelleme değildir; son geçerli kabul kapısı eyleyiciye yakın ve yetkili olmalıdır.
+
+\section{Geri dönüşten normal çalışmaya geçiş}
+Örnek kipler NORMAL, BACKUP, RECOVERY ve LOCKOUT olsun. AC'nin bir sonraki komutunun güvensiz olduğu durumda BACKUP seçilir; belirsiz durum, kritik sensör kaybı veya BC'nin geçersizliği ayrı acil davranış gerektirebilir. BACKUP'tan NORMAL'e dönmek için yalnız bir güvenli örnek yeterli değildir. Histerezis eşiği, ardışık geçerli sağlık gözlemleri, taze durum ve yeni dönemle yetkilendirme gerekebilir. Histerezis, normal yetkinin tekrar verilmesini geciktirebilir; tehlike nedeniyle normal yetkinin iptalini geciktirmemelidir.
+
+Bir AC yazılım arızası sonrası eski kontrolcü iç durumunun güvenli olduğu varsayılmamalıdır. Referans, integral durumları, kestirim geçmişi ve tahsis haritası yeniden eşitlenebilir. Geçiş sırasında komut sıçraması eyleyici değişim hızı sınırlarını aşmamalıdır; ancak bumpless transfer uğruna emniyet müdahalesi geciktirilmemelidir. Geri dönüş koşulları tekrar arıza, manuel devir ve operatör onayı senaryolarıyla doğrulanmalıdır.
+
+\section{Bağımsızlık ve ortak nedenli arızalar}
+Aynı işlemcide çalışan ayrı süreçler mantıksal ayrım sağlayabilir; işlemci kilitlenmesi, ortak bellek bozulması, işletim sistemi zamanlama arızası veya güç kaybına karşı bağımsızlık sağlamayabilir. Sistem düzeyinde Simplex çalışmaları bu bağımlılıkların donanım ve yazılım birlikte tasarlanarak azaltılmasını ele alır \cite{bak2009}. Ayrı mikrodenetleyici, bağımsız zaman tabanı, denetlenen haberleşme kanalı ve fiziksel çıkış kapısı örnek tasarım araçlarıdır. Ortak besleme, ortak sensör, aynı yazılım kütüphanesi veya aynı yanlış fiziksel model iki kanalı birlikte etkileyebilir.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek bağımsızlık analizi; önlemler tek başına güvence kanıtı değildir.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Arıza & Ortak bağımlılık & İncelenecek tasarım\\
+\midrule
+AC kilitlenmesi & CPU ve zamanlayıcı & Ayrı yürütme, watchdog\\
+Yanlış konum & Ortak kestirim & Bağımsız ölçüm veya hata sınırı\\
+Besleme kaybı & Ortak güç hattı & Enerji rezervi, çıkış davranışı\\
+Yanlış eyleyici modeli & Ortak kalibrasyon & Bağımsız test, artık denetimi\\
+Eski komut & Ortak ağ ve kuyruk & Dönem, süre ve çıkış kapısı\\
+BC arızası & Ortak yazılım veya donanım & Sağlık denetimi, alternatif davranış\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Fail-safe davranış, arızadan sonra tanımlanmış güvenli duruma yönelmeyi amaçlar. Fail-operational davranış, belirtilen arızalara rağmen belirli işlevi sürdürmeyi hedefler. İki özellik platforma ve tehlikeye bağlıdır; hareketli gemi, havadaki araç ve yerdeki robot aynı güç kesme politikasını kullanamaz. Örneğin akıntıda itkisiz kalmak güvenli konum tutmayı sağlamayabilir. Güvenli geri dönüş işlevinin kendi tehlike analizi yapılmalıdır.
+
+\section{Laboratuvar: gecikmeli sonlu Simplex oyunu}
+\texttt{simulations/python/ch21-rta.py} sonlu ayrık model kullanır. $d=0,\ldots,30$ kalan mesafe, $v=0,\ldots,4$ yaklaşma hızı, $u=-2,-1,0,1$ komut ve $w=0,1$ bozucu olsun. Önce $v^+=\operatorname{clip}_{[0,4]}(v+u+w)$, sonra $d^+=d-v^+$ hesaplanır. Bu, bir saniyelik soyut geçiş oyunudur; sürekli ivmeli hareketin tam fiziksel integrali değildir. BC komutu $-2$ olduğundan en kötü bozucuda hız adım başına bir azalır. Kurtarma çekirdeği $d\geq v(v-1)/2$ olur.
+
+Devralma gecikmesi $j=0,1,2,3$ adım için, gecikmede bütün komutlar ve bozucular mümkün kabul edilir. En kötü komut ve bozucu ile hız $v_i=\min(4,v+2i)$ olur. Gerekli rezerv
+\[
+D_j(v)=\sum_{i=1}^j v_i+\frac{v_j(v_j-1)}2,\qquad v_0=v
+\]
+olarak hesaplanır. Bağımsız referans, her gecikme adımındaki bütün kontrol ve bozucu kombinasyonlarını dallandırarak son durumun BC çekirdeğinde kaldığını sınar. Beş hız, 31 mesafe ve dört gecikme için 620 başlangıç koşulu vardır. AC adımı ancak her bozucu ardılı aynı gecikme rezervini koruyorsa kabul edilir. Kabul ve reddin ardından uygulanacak devralma ve BC hareketi, bütün dal sonuçlarıyla sınanır. Başlangıç gecikme rezervinin dışında ise güvence verilmez.
+
+Ayrıca soyut komut kapısı için güncel sahip, dönem, sıra, geçerlilik ve sağlık koşulları bütün ikili birleşimlerde sınanır. Bu deney atomik işlem, gerçek ağ veya donanım ayrımı sağlamaz; kabul mantığının doğruluk tablosudur. Eski dönem, tekrarlanan sıra ve son geçerlilik anının sınır davranışı ayrı test edilir.
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Normal kontrolcü ile geri dönüş politikasının fiziksel yetkisini ayır.
+\item Geri dönüş alanını model ve bozucu sınırlarıyla birlikte doğrula.
+\item Geçiş gecikmesi boyunca ve sonrasında kurtarılabilirliği denetle.
+\item Watchdog, ölçüm tazeliği ve çıkış teyidini farklı kanıtlar olarak değerlendir.
+\item Tek sahip, atomik dönem değişimi ve fiziksel kabul kapısı tasarla.
+\item Ortak nedenli arızaları ve geri dönüş kontrolcüsünün kendi arızasını kapsa.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Denklem \ref{eq:008-rta-delay}'de $a_L=0$ durumunun sabit hızlı gecikme modeline indirgendiğini gösteriniz.
+\item $v=1.5$ m/s, $b=0.8$ m/s$^2$, $a_L=0.4$ m/s$^2$, $d=2$ m için izinli azami devralma süresini hesaplayınız.
+\item Bir watchdog timeout'u 100 ms, denetim periyodu 20 ms ve fiziksel cevap 80 ms ise hangi varsayımlarla 200 ms üst sınır elde edilir?
+\item İki komut kaynağı arasında atomik olmayan geçişin karşı örnek olay sırasını çiziniz.
+\item Laboratuvarın gecikme sırasında eski komutun sabit tutulduğu daha dar modeliyle bütün komutların mümkün olduğu modeli karşılaştırınız.
+\item Ayrı Linux bilgisayarı ve mikrodenetleyiciden oluşan otonomi sisteminde güç, saat, sensör, haberleşme ve çıkış bağımsızlığı için arıza enjeksiyon test planı oluşturunuz.
+\end{enumerate}
