@@ -1,0 +1,119 @@
+\chapter{Öznitelikler, betimleyiciler ve eşleme}
+\label{ch:007-features}
+\begin{chaptergoalbox}
+Okuyucu öznitelik tespitini betimleme ve eşleme işlemlerinden ayırabilmeli; yapı tensöründen Harris ve Shi--Tomasi ölçütlerini türetebilmeli; FAST, SIFT ve ORB'nin çalışma varsayımlarını karşılaştırabilmeli; betimleyici uzaklığından geometrik doğrulamaya kadar güvenilir eşleme zinciri kurabilmelidir.
+\end{chaptergoalbox}
+
+\section{Neden görüntüdeki her pikseli takip etmiyoruz?}
+İki farklı görüntü arasında ortak fiziksel noktaları bulmak kamera hareketi, stereo, haritalama ve endüstriyel kayıt için gereklidir. Her piksel aynı ayırt ediciliğe sahip değildir. Düz beyaz duvarda yerel hareket ölçülemeyebilir; tek uzun kenar üzerinde kenara paralel hareket belirsiz kalabilir. Köşeler, blob'lar ve ayırt edici dokular iki boyutlu konum hakkında daha fazla bilgi taşıyabilir. Bir öznitelik, görüntüdeki konum, ölçek, yön ve kalite gibi alanlara sahip ölçümdür. Betimleyici bu nokta çevresindeki görünümün karşılaştırılabilir temsilidir. Eşleme iki betimleyici arasında aday ilişki üretir; aday ilişki gerçek fiziksel eşitlik değildir.
+
+\section{Yerel öteleme ve yapı tensörü}
+Bir pencere içinde küçük $\delta=[\delta u,\delta v]^\trans$ ötelemesi için
+\[
+E(\delta)=\sum_p w(p)[I(p+\delta)-I(p)]^2
+\simeq\delta^\trans M\delta,\quad
+M=\sum_p w(p)\nabla I(p)\nabla I(p)^\trans.
+\]
+Ağırlıklar negatif değilse $M$ simetrik pozitif yarı tanımlıdır. Özdeğerler $\lambda_1\ge\lambda_2\ge0$ yerel değişimin iki asal doğrultudaki büyüklüğüdür. İkisi küçükse düz bölge, yalnız biri büyükse kenar, ikisi büyükse köşe benzeri iyi koşullu bölge elde edilir. Bu yorum küçük hareket, yerel yoğunluk sabitliği ve örnekleme varsayımlarına dayanır. Bir pencerenin tekrarlanan desen içermesi, yüksek özdeğerlere rağmen global eşlemeyi belirsiz kılabilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.85]
+\foreach \x/\lab in {0/Düz,4/Kenar,8/Köşe}{
+\draw[gray,fill=gray!10] (\x,0) rectangle ++(2.8,2.8);
+\node[below] at ({\x+1.4},0){\lab};}
+\fill[UYMBlue!55] (4,0) rectangle (5.4,2.8);
+\fill[UYMBlue!55] (8,0) rectangle (9.4,1.4);
+\draw[UYMRed,thick] (1.4,1.4) circle(.12);
+\draw[UYMRed,thick] (5.4,1.4) ellipse (.8 and .18);
+\draw[UYMRed,thick] (9.4,1.4) circle(.65);
+\end{tikzpicture}
+\caption{Düz, kenar ve köşe pencerelerinde farklı yönlerdeki görüntü değişimi; kırmızı çizimler kavramsaldır.}
+\end{figure}
+
+\section{Harris ve Shi--Tomasi}
+Harris köşe cevabı
+\[
+R_H=\det M-k(\operatorname{tr}M)^2
+=\lambda_1\lambda_2-k(\lambda_1+\lambda_2)^2
+\]
+biçimindedir. $k$ boyutsuz ayar parametresidir; 0,04--0,06 sık kullanılan başlangıç aralığıdır. Shi--Tomasi ölçütü doğrudan $\min(\lambda_1,\lambda_2)$ değerini kullanır. Yoğunluk $I'=aI+b$ olursa ideal türev $a\nabla I$, tensör $a^2M$, Harris cevabı $a^4R_H$ olur; sabit mutlak eşik kontrast değişiminden etkilenir. Rotasyon altında ideal izotropik pencere ve türev modelinde tensör ortogonal benzerlik dönüşümü geçirir ve özdeğerler korunur. Ayrık ızgara, pencere ve ölçek bu ideal özelliği yaklaşık kılar.
+
+\begin{workedexamplebox}{Kenar ile köşe ayrımı}
+Normalize edilmiş tensör özdeğerleri $(100,2)$ ve $(60,50)$ olsun. $k=0,04$ için birinci Harris cevabı $200-0,04(102)^2=-216,16$, ikincisi $3000-0,04(110)^2=2516$ olur. Shi--Tomasi ölçütleri 2 ve 50'dir. İkinci pencere iki doğrultuda da yerel hareket hakkında daha fazla bilgi taşır. Bu değerler belirli bir kameranın tespit eşiği değildir.
+\end{workedexamplebox}
+
+\section{Alt piksel iyileştirme ve konum kovaryansı}
+Köşe yanıtının yerel kuadratik yaklaşımında $r(p+\delta)\simeq r(p)+g^\trans\delta+\tfrac12\delta^\trans H\delta$ olur. Durağan nokta $\delta=-H^{-1}g$ ile bulunabilir; maksimum olması için Hessian negatif tanımlı olmalı ve adım yerel güven bölgesini aşmamalıdır. Bu, yoğunluk eşlemesiyle konum iyileştirmeden farklı bir cevaba dayalı yaklaşımdır. Yerel doğrusal fotometrik eşlemede bağımsız eşit varyanslı artıklar için konum kovaryansı yaklaşık $\sigma_r^2(J^\trans J)^{-1}$ olur. Düşük özdeğerli yapı tensörü büyük konum belirsizliği demektir. Filtrelenmiş görüntünün korelasyonu ve iki görüntüdeki gürültü bu sade kovaryansı değiştirir.
+
+\section{FAST ve ikili karşılaştırma}
+FAST detektörü merkez piksel çevresindeki bir çember üzerinde yeterli uzunlukta bitişik daha parlak veya daha koyu örnek dizisi arar. Yaygın çember 16 örnek ve 3 piksel yarıçap kullanır; bitişik örnek sayısı varyanta bağlıdır. Hızlı erken eleme ve öğrenilmiş test sırası işlem yükünü azaltabilir. FAST tek başına ölçek ve yön normalizasyonu veya betimleyici sağlamaz. Maksimum olmayan bastırma ve piramit kullanımıyla nokta yoğunluğu düzenlenebilir. Eşik yoğunluk ölçeği ve gürültüye bağlıdır; düşük ışıkta düşük eşik yanlış noktaları artırabilir.
+
+BRIEF tipi betimleyici, yerel yama içindeki nokta çiftlerinin yoğunluk karşılaştırmalarından bit dizisi oluşturur:
+\[
+b_i=\mathbf1_{I(p_i)<I(q_i)},\quad i=1,\ldots,B.
+\]
+Karşılaştırmalar monoton yoğunluk dönüşümüne ideal durumda dayanıklıdır; gürültü ve örnekleme yakın yoğunluklu çiftlerin bitini değiştirebilir. Yama rotasyonu veya ölçeği değişirse aynı çiftler farklı fiziksel konumları ölçebilir. Yumuşatma, örnek deseni ve yön normalizasyonu bu nedenle önemlidir.
+
+\section{Ölçek uzayı ve SIFT}
+Gauss ölçek uzayı $L(x,y,\sigma)=G_\sigma*I$ ile tanımlanır. Laplacian of Gaussian cevabında $\sigma^2\nabla^2L$ ölçek normalizasyonu sağlar. Isı denklemi özdeşliğinden $\partial L/\partial\sigma=\sigma\nabla^2L$ elde edilir. Yakın ölçekler için
+\[
+L(x,y,k\sigma)-L(x,y,\sigma)
+\simeq(k-1)\sigma^2\nabla^2L.
+\]
+Difference of Gaussians (DoG) böylece ölçek normalize Laplacian'a yaklaşık bir hesap sağlar. SIFT uzay ve ölçek komşuluğunda yerel ekstremum arar, düşük kontrastlı ve kenar benzeri adayları eler, konum/ölçeği iyileştirir ve gradyan histogramından baskın yön belirler \cite{lowe2004}.
+
+Klasik SIFT betimleyicisi yön normalizasyonlu yama üzerinde 4x4 hücre ve hücre başına 8 yön bölmesiyle 128 bileşen oluşturur. Uzaysal ve açısal enterpolasyon, ağırlıklandırma, normalizasyon ve büyük bileşenlerin sınırlandırılması ayırt edicilik ve dayanıklılık sağlar. Ölçek ve düzlem içi rotasyona dayanıklılık tasarım hedefidir; güçlü perspektif, örtülme, doygunluk ve hareket bulanıklığında kusursuz değişmezlik yoktur.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.8,>=Latex]
+\foreach \s/\x in {1/0,.76/3.1,.55/5.6,.38/7.7}{
+\draw[UYMBlue,fill=UYMLightBlue] (\x,0) rectangle ++({2.5*\s},{2.5*\s});
+\draw[UYMGreen,thick] ({\x+1.25*\s},{1.25*\s}) circle({.65*\s});
+\draw[UYMRed,->] ({\x+1.25*\s},{1.25*\s})--++({.45*\s},{.3*\s});
+}
+\node[below] at (1.25,0){Ölçek 1};
+\node[below] at (4.05,0){Ölçek 2};
+\node[below] at (6.25,0){Ölçek 3};
+\node[below] at (8.17,0){Ölçek 4};
+\end{tikzpicture}
+\caption{Çok ölçekli öznitelik aramasının kavramsal piramit gösterimi.}
+\end{figure}
+
+\section{ORB: yönlendirilmiş FAST ve döndürülmüş BRIEF}
+ORB, FAST tabanlı nokta tespitini çok ölçekli piramitle ve yönlendirilmiş ikili betimleyiciyle birleştirir. Yoğunluk momentleri $m_{pq}=\sum x^py^q I(x,y)$ ile merkezden ağırlık merkezine vektör belirlenebilir; $\theta=\operatorname{atan2}(m_{01},m_{10})$ yön kestirimi olarak kullanılır. Momentlerin küçük olması durumunda yön kararsız olabilir. BRIEF örnek çiftlerinin bu açıyla döndürülmesi düzlem içi rotasyona dayanıklılığı artırır. ORB'nin seçilmiş bit testleri, varyans ve korelasyon özelliklerini gözetir \cite{rublee2011}.
+
+SIFT kayan nokta betimleyicilerinde L2 uzaklığı yaygındır; ORB ikili dizilerinde Hamming uzaklığı kullanılır. $B$ bitlik iki dizinin Hamming uzaklığı XOR sonrası bir bit sayısıdır. ORB'nin çoklu-seçimli bit kodlama varyantlarında uygun Hamming2 benzeri metrik gerekebilir. İkili temsil daha küçük bellek ve hızlı karşılaştırma sağlayabilir; belirli donanımda hız üstünlüğü ancak ölçümle gösterilir.
+
+\section{Betimleyici eşleme, oran testi ve karşılıklılık}
+Bir sorgu betimleyicisi için en küçük uzaklık $d_1$ ve ikinci en küçük $d_2$ olsun. Lowe oran testi $d_1/d_2<\tau$ ile en iyi adayın diğerinden yeterince ayırt edici olmasını ister. $d_2=0$ ise oran tanımsızdır; eşit kusursuz adaylar belirsizlik göstergesidir. Karelenmiş L2 uzaklıkları kullanılırsa eşik de karesiyle uygulanmalıdır. Karşılıklı en yakın komşu testi, A'nın B'yi ve B'nin A'yı en iyi aday seçmesini ister. Oran ve karşılıklılık farklı kısıtlardır ve birlikte de kullanılabilir \cite{opencv_match}.
+
+\begin{workedexamplebox}{Ayırt edici ve belirsiz adaylar}
+L2 uzaklıkları 0,36 ve 0,60 ise oran 0,60'tır; 0,75 eşikte kabul edilir. 0,36 ve 0,39 ise oran yaklaşık 0,923'tür ve reddedilir. İlk adayın mutlak uzaklığı aynı olmasına rağmen ikinci durum daha belirsizdir. Bu eşik olasılık veya geometrik doğruluk garantisi değildir.
+\end{workedexamplebox}
+
+\section{Arama maliyeti ve aday yönetimi}
+$N$ sorgu, $M$ referans ve $D$ boyutlu betimleyici için brute-force hesap yaklaşık $O(NMD)$ ölçeğindedir. Bit dizilerinde word düzeyinde XOR ve popcount maliyeti azaltabilir. Yaklaşık komşu araması indeks kurma ve sorgu maliyetini azaltabilir, ancak gerçek ilk veya ikinci komşuyu kaçırabilir; oran testi sonucu değişebilir. Veri tipi, metrik ve indeksin uyumlu olması gerekir. Gerçek zamanlı sistemlerde nokta sayısı, uzaysal dağılım, piramit seviyesi ve descriptor belleği belirlenir. Tüm noktaları yüksek dokulu küçük bölgeden seçmek poz kestirimini geometrik olarak zayıflatabilir. Izgara tabanlı kota ve görüntü kapsamı ölçümleri yardımcı olabilir.
+
+\section{Geometrik doğrulama ve yanlış model}
+Betimleyici eşlemesi görünüm tabanlı adaydır. Fiziksel eşleme, uygun geometrik modelle sınanmalıdır. Düzlemsel sahne veya saf dönme için homografi; genel iki görünüş için temel/essential matris; bilinen üç boyutlu referanslar için PnP kullanılabilir. RANSAC ve robust kayıplar Bölüm \ref{ch:007-ls}'deki varsayımlarla uygulanır. Yeterli iç nokta, doğru modelin kanıtı değildir: tekrarlanan cephe veya baskın düzlem yanlış geometrik hipotez üretebilir. Kamera kalibrasyonu, cheirality, parallax ve uzaysal dağılım sonraki bölümlerde ele alınacaktır. Bir eşleme, aynı fiziksel noktayı temsil eden kimlik, görüntü koordinatı, zaman, kovaryans ve kullanılan kalibrasyon sürümüyle taşınmalıdır.
+
+\section{Sentetik deney ve kalite hedefi}
+Eşlik eden deney 640x480 boyutlu sentetik daire ve yazı dokusunu 12 derece rotasyon, 0,95 ölçek ve (13,-8) piksel öteleme eklenmiş bilinen afin dönüşümle değiştirir. OpenCV 4.13.0, tek iş parçacığı ve sabit tohum kullanılır. SIFT ve ORB, 1200 hedef öznitelik bütçesi ve 0,75 oran eşiğiyle ayrı çalıştırılır. SIFT için 454 adaydan 389'u, ORB için 355 adaydan 284'ü gerçek afin dönüşüm altında en fazla 3 piksel konum hatasına sahiptir. Doğruluk oranları yaklaşık yüzde 85,68 ve yüzde 80,00'dır. Bütün adayların medyan konum hatası sırasıyla 0,133 ve 1,215 pikseldir. SIFT bu deneyde önceden seçilen katı yüzde 80'den büyük doğruluk hedefini geçerken ORB tam sınırda kalır ve hedefi karşılamaz. Bu sonucu gizlemek veya sonradan eşiği değiştirmek yerine açıkça raporlamak gerekir. Bu tek sentetik sahne genel yöntem sıralaması veya gerçek kamera performansı değildir. Tekrarlı daire desenleri yanlış eşleme için özellikle zor bir örnek oluşturabilir.
+
+\section{Kontrol listesi ve laboratuvar}
+\begin{itemize}
+\item Nokta tespiti, betimleyici ve eşleme farklı ölçüm aşamaları olarak kaydediliyor mu?
+\item Uzaklık metriği ve oran testi descriptor türüyle uyumlu mu?
+\item Tekrarlanan desen, az doku, bulanıklık ve görüntü sınırları sınandı mı?
+\item Geometrik doğrulama modeli sahne ve hareketle uyumlu mu?
+\item Konum hatası, eşleme doğruluğu, kapsama ve işlem zamanı ayrı ölçülüyor mu?
+\end{itemize}
+\section{Sorular ve uygulama}
+\begin{enumerate}
+\item Yapı tensörü özdeğerleri $(12,12)$ ve $(40,0)$ olan iki pencereyi Harris ve Shi--Tomasi ile karşılaştırın.
+\item 256 bit ikili descriptor çiftinde 30 farklı bit varsa normalize Hamming uzaklığını bulun.
+\item Aynı sentetik dokuda rotasyon, ölçek, bulanıklık ve oran eşiğini ayrı değiştirin; gerçek dönüşümle doğruluk ve eşleme sayısı eğrileri oluşturun.
+\item Eşleşmeleri görüntü ızgarasında dağılım açısından ölçün ve sonraki homografi kestirimine etkisini inceleyin.
+\end{enumerate}
