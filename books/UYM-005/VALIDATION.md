@@ -257,3 +257,27 @@ Ayrı klasik tek makine-sonsuz bara örneğinde H=3 s, f=50 Hz, Pm=0,8 pu, Pmax=
 Dalga biçimi deneyi: 3600 orta nokta açısı, 5 A tepe faz akımı. Ppm/Epk trapez-altı adım için 10 A, sinüs-sinüs için 7,5 A sabit. Sinüs-altı adım minimum 7,503775892407742, maksimum 8,6602507402643, ortalama 8,269934480979384 A; tepe-tepe/ortalama 0,13984087183718533. Analitik uç değerlerin tam örneklenmemesi nedeniyle örneklenmiş dalgalanma ideal sürekli açı oranından biraz düşüktür. Eşit tepe akım karşılaştırması eşit RMS akım/kayıp değildir. İki CSV toplam 4201 veri satırı.
 
 PASS: dq equilibrium, load response, energy, refinement and ideal commutation. Model sabit dq gerilimli bitki, gerçek FOC kapalı çevrimi değil. BLDC akım referansları ideal ve süreksiz; komütasyon geçici akımı, gerçek Hall kodu, inverter, doyum, termal demanyetizasyon ve fiziksel donanım testi yok. Tam PDF derlemesi, görsel kabul ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 17 — relüktans, adım motoru ve lineer aktüatör
+
+2026-12-09. ch17-reluctance-step-linear.py yerel Python 3 ortamında çalıştırıldı; aynı hesap kodu çalışma dalına eklendi. SRM sentetik doygun tek faz haritası 4 akım × 361 açı = 1444 örnek. Koenerjinin akım ve mekanik açı türevleri merkezi sonlu farkla karşılaştırıldı; iki türev için 1e-8 mutlak eşik. Stepper ideal sabit genlikli akım vektörü, z=50, Th=0,5 Nm, J=2e-5 kg m², B=0,002, TL=0,1 Nm. Yük altında başlangıç dengesi; tek tam adım 80 ms'de veya 16 mikro-adım 5 ms aralıkla. Aynı son komut zamanı ancak farklı hareket profilleri. Voice-coil ideal sabit K=8 N/A, 12 V, R=2 ohm, L=3 mH, m=0,4 kg, b=5 N s/m, işaretli dış kuvvet 2 N. 50 ve 25 mikro s RK4 adımları. Toplam 64800 RK4 adımı, dört CSV toplam 2527 veri satırı.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| SRM moment türev maksimum farkı (Nm) | 7,32141014481158e-11 |
+| SRM 10 A tepe momenti (Nm) | 0,6964101764848023 |
+| Tam adım tepe mutlak elektriksel gecikme (rad) | 1,7721542475852274 |
+| 16 mikro-adım tepe mutlak elektriksel gecikme (rad) | 0,3889330972693412 |
+| Tam adım son mekanik açı (rad) | 0,02738155842548652 |
+| Tam adım son hız (rad/s) | -0,006100501207815306 |
+| Mikro-adım son mekanik açı (rad) | 0,02738783556465321 |
+| Mikro-adım son hız (rad/s) | 4,366807970397598e-5 |
+| Tam adım en büyük açı inceltme farkı (rad) | 1,3226121524378964e-8 |
+| Mikro-adım en büyük açı inceltme farkı (rad) | 2,652104564605795e-9 |
+| Lineer son akım (A) | 1,0270270270271742 |
+| Lineer son hız (m/s) | 1,2432432432432081 |
+| Lineer son konum (m) | 0,7321723886047429 |
+| Lineer en büyük mutlak enerji artığı (J) | 1,572364183299868e-9 |
+| Lineer en büyük hız inceltme farkı (m/s) | 5,817777232186572e-10 |
+
+PASS: coenergy partial derivatives, stepper equilibrium, linear energy and convergence. Stepper son konum toleransı geçti ancak tam adımın son hızı sıfır olmadığından tam yerleşme kabulü değildir. SRM tek faz sentetik harita gerçek çok fazlı komütasyon veya FEM değil; stepper ideal akım, detent ve statik sürtünme yok; voice-coil sınırsız strok varsayımı gerçek donanım değildir. PDF derlemesi, görsel kabul, donanım doğrulaması ve bağımsız akademik inceleme bekliyor.
