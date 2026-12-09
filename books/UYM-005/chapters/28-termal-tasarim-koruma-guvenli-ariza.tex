@@ -1,0 +1,178 @@
+\chapter{Termal Tasarım, Koruma ve Güvenli Arıza Davranışı}
+\label{chap:drive-protection}
+\begin{chaptergoalbox}
+Okuyucu güç yarıiletkenlerinin kayıplarını termal ağlara aktarabilecek; kararlı ve geçici bağlantı sıcaklığını, tekrarlı görev çevrimini ve soğutma belirsizliğini hesaplayabilecek; aşırı akım, kısa devre, aşırı gerilim ve aşırı sıcaklık korumalarının farklı zaman ölçeklerini ayırabilecek; enerji izolasyonu ile moment engelleme arasındaki farkı açıklayabilecek; arıza analizi, kilitli durum yönetimi ve bağımsız güvenlik fonksiyonlarına ilişkin izlenebilir bir doğrulama planı oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{Güvenilir tahrik için fiziksel ve işlevsel sınırlar}
+Bir sürücünün normal durumda doğru moment üretmesi, arıza durumunda güvenli olacağını göstermez. Bölüm 5--6 yarıiletken kayıplarını, Bölüm 18 makine termal karakterizasyonunu, Bölüm 24 rejeneratif enerjiyi ve Bölüm 27 fiziksel güç dağıtımını ele aldı. Bu bölümde bu modeller kabul sınırlarıyla birleştirilir. IEC 61800-5-1:2022 elektriksel, termal, yangın, mekanik ve enerji tehlikeleriyle ilgili sürücü güvenlik kapsamını; IEC 61800-5-2:2016+AMD1:2026 birleştirilmiş sürümü ise güvenlikle ilgili tahrik sistemlerinin işlevsel güvenlik kapsamında geliştirilmesi, entegrasyonu ve doğrulanmasını ele alır \cite{iec51-28,iec52-28}. İkinci standardın güncel birleştirilmiş sürümü 30 Ekim 2026 tarihlidir. Burada yalnız açık kapsam ve sürüm bilgileri kullanılmıştır; normatif limitler veya sertifikasyon şartları tam metin okunmuş gibi aktarılmayacaktır. Ürün ve tesis için uygulanabilir gereksinimler yetkin mühendislerce belirlenmelidir.
+
+Tehlike, arıza ve risk farklıdır. Bir MOSFET'in kısa devre arızası bir hata mekanizması; beklenmedik hareket veya yangın olası tehlike; bunun belirli kullanım koşulundaki olasılığı ve sonuç şiddeti risk analizinin girdisidir. Cihazın korunması ile insanın korunması da aynı kabul değildir. Normal akım sınırlayıcı motoru koruyabilir fakat tek hata altında insan güvenliğini sağlayan bir güvenlik fonksiyonu olmayabilir.
+
+\section{Yarıiletken kayıplarından sıcaklığa}
+Bölüm 5'in MOSFET iletim kaybı yaklaşık $P_{\rm cond}=\langle i^2 R_{\rm DS(on)}(T_j)\rangle$; anahtarlama kaybı $P_{\rm sw}=f_s(E_{\rm on}+E_{\rm off})$ uygun çalışma noktası ve dalga şekli için hesaplanır. Diyot iletimi, ters toparlanma, sürücü ve kapasitif kayıplar çift sayılmadan eklenir. Toplam kayıp profilinin hangi kısmı hangi yongada oluştuğu belirlenmelidir. Örneğin altı anahtarlı köprüde toplam 60 W kayıp, her yonganın kesin 10 W harcadığı anlamına gelmez: modülasyon, akım yönü ve anahtarların termal bağlaşımı farklıdır.
+
+Kararlı tek kaynak, tek seri ısı yolu varsayımında
+\[
+T_j=T_a+P(R_{\theta jc}+R_{\theta cs}+R_{\theta sa}).
+\]
+$j,c,s,a$ sırasıyla bağlantı, kılıf, soğutucu ve ortam; direnç K/W. Bu zincir paralel PCB ve hava yolları yokken veya bunlar eşdeğer modele dahil edilmişken geçerlidir. Veri sayfasındaki $R_{\theta JA}$ belirli test kartı ve çevre koşullarına aittir; ayrıca kılıf-soğutucu zincirine eklenmez. Termal arayüz malzemesi (TIM) kalınlığı $t$, iletkenliği $k$, alanı $A$ için ideal $R=t/(kA)$; temas dirençleri, boşluklar ve sıkıştırma gerçek değeri değiştirir. Elektriksel izolasyon gerektiren TIM seçiminde yalnız ısı iletkenliği yeterli değildir.
+
+\begin{workedexamplebox}{Ortak soğutucu üzerindeki iki yonga}
+Aynı soğutucuda 12 W ve 8 W harcayan iki yonga, ortak $R_{\theta sa}=1,2$ K/W ve her yonga için ayrı $R_{\theta jc}+R_{\theta cs}=0,7$ K/W varsayılsın. 40 derece C ortamda soğutucu 64 derece C; yonga sıcaklıkları 72,4 ve 69,6 derece C. Soğutucunun her noktasının aynı sıcaklıkta olduğu varsayılmıştır. Gerçek termal yayılma direnci ve yongalar arası bağlaşım ölçülmeden bu iki değer ürün kabulü değildir.
+\end{workedexamplebox}
+
+Birden fazla kaynağın kararlı lineer termal modeli $\Delta\vect T=\matr R_\theta\vect P$ biçimindedir. Köşegen kendi kendine ısınma, köşegen dışı elemanlar karşılıklı ısı aktarımıdır. Pasif fiziksel ağda sıcaklık artışı negatif güç üretimi gibi yorumlanamaz; modelin sınır koşulları açık olmalıdır.
+
+\section{Geçici termal empedans ve RC ağları}
+Isı kapasitesi $C_\theta$ J/K; sıcaklık farkı gerilim, ısı akışı güç akımına benzetilebilir. Tek düğüm için
+\[
+C_\theta\dot x=P-x/R_\theta,\qquad x=T-T_a,\quad
+\tau=R_\theta C_\theta.
+\]
+Sabit güç basamağında $x(t)=x(0)e^{-t/\tau}+PR_\theta(1-e^{-t/\tau})$. Çok kısa darbede $\Delta T\simeq E/C_\theta$; uzun darbede $PR_\theta$. Bu kısa darbe yaklaşımı yalnız seçilen düğümün kapasitesi fiziksel ısı yayılma zaman ölçeğini temsil ediyorsa geçerlidir.
+
+Üreticinin geçici termal empedans eğrisi $Z_\theta(t)$, belirli sınır koşulunda birim güç basamağına sıcaklık cevabıdır. Foster biçiminde $Z_\theta(t)=\sum_k R_k(1-e^{-t/\tau_k})$. Parçalı sabit güç basamakları $\Delta P_k$ için lineer ve zaman değişmez modelde $\Delta T(t)=\sum_{t_k\le t}\Delta P_k Z_\theta(t-t_k)$. Foster dalları doğrudan fiziksel yonga, kılıf ve soğutucu düğümleri olmayabilir; kılıf sıcaklığı değişirken model sınırının uygun olması gerekir. Cauer merdiveni ısının ardışık düğümlerden geçmesini temsil eder; iki modelin parametreleri birbirine eşit değildir. Veri sayfasında verilen normalize empedans eğrisi mutlak K/W değerine doğru referans dirençle dönüştürülür. Bölüm 5 ve 18'deki termal parametreleri doğrudan her pakete uygulamak doğru değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch28-thermal-network}
+\caption{Yonga ve soğutucu düğümlerinden oluşan sentetik iki kapasiteli termal ağ. Isı kaynağı yongaya, ortamla alışveriş soğutucuya bağlıdır.}
+\end{figure}
+
+İki düğümlü örnek, $x_j=T_j-T_a,x_s=T_s-T_a$:
+\[
+C_j\dot x_j=P-(x_j-x_s)/R_j,\qquad
+C_s\dot x_s=(x_j-x_s)/R_j-x_s/R_a.
+\]
+Toplam ısı muhasebesi
+\[
+\int_0^t P\dd t-\int_0^t x_s/R_a\dd t
+=C_j[x_j(t)-x_j(0)]+C_s[x_s(t)-x_s(0)].
+\]
+Bu doğrusal duyulur ısı modeli, mutlak termodinamik iç enerjinin tamamı değil ortam referansına göre değişimidir. Termal kapasiteyle sıcaklık farkının çarpımı joule birimindedir.
+
+\section{Görev çevrimi, marj ve termal geri besleme}
+Bölüm 25'in tekrarlı görevinde periyodik sıcaklık, ilk soğuk çevrim sıcaklığından farklıydı. Sabit ortam ve lineer ağ için periyodik rejimde ortalama sıcaklık türevi sıfır; ortalama yonga sıcaklığı tek ısı yolunda $T_a+\bar P(R_j+R_a)$. Tepe sıcaklık bu ortalamadan büyüktür ve darbe sürelerine bağlıdır. Örneğin 10 s çevrimde 2 s boyunca 30 W, kalan 8 s boyunca 4 W için ortalama 9,2 W. $R_j+R_a=2,5$ K/W ve 40 derece C ortamda ortalama yonga 63 derece C; yalnız ortalamaya bakmak geçici tepeyi saklar.
+
+Sıcaklığa bağlı kayıp $P=P_0+\gamma x$ ile tek düğümün kutbu $(\gamma-1/R_\theta)/C_\theta$ olur. $\gamma R_\theta<1$ ve uygun pozitif kayıp modeli için kararlı nokta $x=P_0 R_\theta/(1-\gamma R_\theta)$. $\gamma R_\theta\ge1$ halinde bu yerel doğrusal model kararlı pozitif çalışma noktası vermez. Fiziksel sistemin gerçek doyumu, koruma ve sıcaklığa göre değişen kayıplar başka dinamikler oluşturur; doğrusal hesap termal kaçak sınırını kesin ölçmez. Çok düğümlü modelde termal ve kayıp Jacobianlarıyla özdeğer analizi gerekir.
+
+Soğutucu seçiminde $T_{j,\rm design}$ cihazın mutlak maksimum değerinden ayrı bir tasarım hedefidir. Üretim toleransı, fan debisi, hava filtresi kirlenmesi, rakım, muhafaza, montaj yönü, komşu kaynaklar ve sıcaklık ölçüm hatası marj bütçesine eklenir. İdeal seri modelde
+\[
+R_{\theta sa}\le (T_{j,\rm design}-T_{a,\max})/P
+-R_{\theta jc}-R_{\theta cs}.
+\]
+Sağ taraf negatifse daha büyük soğutucu tek başına çözüm değildir. Kayıp azaltma, paket değiştirme, daha düşük güç veya başka termal mimari gerekir. Akışkan soğutmada $\dot Q=\dot m c_p(T_{\rm out}-T_{\rm in})$ kararlı enerji bilançosu sağlar; akış durması, yerel sıcak nokta, kaçak ve pompa kaybı ayrı ele alınır. Fan/pompa çalışıyor bilgisi gerçek ısı taşıma kapasitesi ölçümü değildir.
+
+Sıcaklık sensörü genellikle doğrudan yonga birleşimini ölçmez. Gecikme ve konum farkı nedeniyle sensör eşiği ile gerçek yonga sıcaklık sınırı aynı sayı olamaz. Yumuşak güç azaltma (derating), durdurma eşiği ve tekrar etkinleştirme histerezisi farklı katmanlardır. Kayıp kestirimi ve termal gözlemci sensörü tamamlayabilir; aynı model hatasına bağlı iki yazılım kanalı bağımsız güvenlik sağlamaz. Isıl çevrimlerin genliği ve ortalama sıcaklığı lehim ve bağ teli yorulmasını etkileyebilir; tek maksimum sıcaklık ile ömür garantisi verilmez.
+
+\section{Koruma katmanları ve farklı zaman ölçekleri}
+Normal çalışma sınırlandırması akım, moment ve güç referanslarını kısıtlar. Hızlı donanım koruması, yazılım görevine yetişme zorunluluğu olmadan anahtarlama iznini kesebilir. Sigorta/kesici ve kontaktör ise enerji kaynağının arıza davranışını sınırlandırmak için ayrı işlevler taşır. Bu katmanlar birbirinin otomatik ikamesi değildir. Bir anahtarın kısa devresi, kapı komutu kapalı olsa bile iletimi sürdürebilir; koruma yolu seçilirken güç elemanının olası arıza biçimi hesaba katılır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch28-protection}
+\caption{Normal regülasyon, hızlı trip ve enerji izolasyonunun ayrı işlevleri. Oklar işlevsel mimariyi gösterir, güvenlik sertifikalı bir donanım devresi değildir.}
+\end{figure}
+
+Bir arıza tespiti için toplam gecikme bütçesi
+\[
+t_{\rm total}=t_{\rm sense}+t_{\rm filter}+t_{\rm decision}
++t_{\rm propagation}+t_{\rm actuation}.
+\]
+Sabit düşük endüktanslı bir hata yolunda ilk yaklaşım $di/dt=V/L$; akım yükseliş ölçeği $\Delta i\simeq Vt_{\rm total}/L$. Gerçekte kaynak empedansı, doygunluk, yarıiletken davranışı ve bağlantı değişir. Bu bağıntı kısa devreyi fiziksel olarak deneme veya güvenli gecikme seçme talimatı değildir. Hata başlangıcından güvenli enerji kesilmesine kadar olan davranış, gerçek cihazın SOA, kısa devre dayanımı (varsa) ve üretici verilerine göre doğrulanır. Her MOSFET veya IGBT için aynı kısa devre dayanım süresi geçerli değildir.
+
+Hızlı aşırı akım karşılaştırıcısı, gate sürücünün desatürasyon algılaması, düşük besleme gerilimi kilidi (UVLO) ve kontrollü kapama farklı fiziksel mekanizmalardır. Blanking geçici gürültü nedeniyle yanlış trip'i azaltabilir fakat gerçek arıza algılamasını geciktirir. Çok hızlı kapama parazitik $Ldi/dt$ gerilim sıçramasını artırabilir; kapama yolu ve cihazın güvenli çalışma alanı birlikte doğrulanır. MCU ADC akım limiti ve donanım karşılaştırıcısının ortak şönt/yükselteç arızasına duyarlılığı ayrıca değerlendirilir.
+
+\section{Sigorta, kesici, kontaktör ve artık enerji}
+Bir sigortanın nominal akımı, açma süresi ve kesme kapasitesi aynı özellik değildir. Zamana bağlı akım ve termal etki için $I^2t=\int i^2\dd t$ A$^2$s birimindedir; bu değer tek başına enerji (J) değildir. Sabit dirençli bir iletkende enerji $RI^2t$ olur. Sigorta seçimi ön ark ve toplam kesme $I^2t$, DC gerilim sınıfı, beklenen arıza akımı, sıcaklık, tekrar darbeleri ve üretici koordinasyon verileriyle yapılır. DC arkının söndürülmesi AC kesmeden farklı olabilir. Sigortanın kabloyu koruması, hızlı güç yarıiletkeninin arıza hasarını önleyeceği anlamına gelmez. Kontaktörün yük altında kesme kapasitesi ve kaynak kontağının yapışması ayrı hata konularıdır. Gerilim yokluğu yalnız kontaktör komutundan çıkarılamaz.
+
+Bara kondansatörü kaynak ayrıldıktan sonra enerji taşır. İdeal sabit boşaltma direnci için $V(t)=V_0 e^{-t/(RC)}$, hedef $0<V_f<V_0$ için $t=RC\ln(V_0/V_f)$. İlk direnç gücü $V_0^2/R$, toplam harcanan enerji $C(V_0^2-V_f^2)/2$. Örnek olarak 20 mF, 48 V ve 100 ohm modelinde zaman sabiti 2 s, 12 V'a ulaşma 2,773 s, ilk güç 23,04 W, harcanan enerji 21,6 J. 12 V yalnız hesap hedefidir, güvenli temas eşiği iddiası değildir. Direnç arızası, başka enerji kaynakları, dönen mıknatıslı makine ve ölçüm belirsizliği nedeniyle hesaplanan bekleme süresi fiziksel gerilim yokluğu kanıtı sayılmaz. Enerji izolasyonu ve güvenli çalışma prosedürü ilgili tesis kurallarına bağlıdır.
+
+\section{Güvenli duruş, moment engelleme ve yük tutma}
+Güvenlikle ilgili tahrik fonksiyonlarının seçimi risk analizine bağlıdır. STO (Safe Torque Off) tahrikin moment üretebilecek enerji uygulamasını engelleme amacını taşır; mekanik hareketi anında durdurma veya elektriksel izolasyon değildir. SS1 (Safe Stop 1) kontrollü duruşun ardından moment engellemeye geçiş kavramıdır. Güvenli sınırlı hız ve güvenli fren kontrolü farklı güvenlik alt fonksiyonlarıdır. Burada bu terimler kavramsal olarak kullanılmıştır; IEC 61800-5-2'nin ayrıntılı normatif alt fonksiyon gereksinimleri, güvenilirlik hesabı ve test maddeleri bu bölümde uygulanmış değildir \cite{iec52-28}.
+
+Düşey yük, yüksek atalet, harici tahrik, rüzgar veya akıntı gibi etkenler moment kesildiğinde de hareket yaratabilir. Örneğin vinç ekseninde elektromanyetik moment kaybolunca yükün tutulması için uygun bağımsız mekanik çözüm gerekir. Rejeneratif frenleme de elektriksel alıcı kaybolduğunda sınırlanabilir. Duruş mesafesi yalnız yazılımın sıfır moment komutuna göre hesaplanmaz. Sabit yavaşlama $a>0$ ve reaksiyon boyunca sabit hız $v_0$ varsayımıyla
+\[
+d_{\rm stop}=v_0t_{\rm reaction}+v_0^2/(2a).
+\]
+Gerçek dış kuvvet, fren gecikmesi, hız değişimi, tutunma ve fren kapasitesi bu basit modeli değiştirir. Örnek $v_0=1$ m/s, reaksiyon 0,08 s, $a=2$ m/s$^2$ için 0,33 m; bu bir güvenli mesafe standardı değildir.
+
+\section{Arıza durum makinesi ve yeniden başlatma}
+Normal sürücü durumları enerjisiz, başlangıç, öz denetim, hazır, etkin, kontrollü duruş ve arıza kilitli olarak ayrılabilir. Her geçiş için ön koşul, çıkış davranışı, zaman aşımı ve arıza önceliği belirlenir. Hata ortadan kalktığında otomatik hareketin başlaması ayrı bir tehlike olabilir. Reset, arıza kilidini kaldırma; enable, hareket izni talebi; hareket komutu ise hedef referansı olarak ayrılır. Güvenli yeniden başlatmada bağımsız izin koşulları, güvenilir duruş bilgisi, komut tazeliği ve gerektiğinde operatör onayı doğrulanır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch28-state}
+\caption{Laboratuvardaki üç durumlu soyut gözetici. FAULT durumundan RUN'a doğrudan geçiş yoktur.}
+\end{figure}
+
+Watchdog, işlemci görevlerinin beklenen zaman penceresinde ilerlemesini izleyebilir; yalnız sabit aralıkla bir bit değiştiren görev tüm kontrol yolunun doğru çalıştığını kanıtlamaz. Bağımsız saat, bağımsız donanım izin kesme yolu ve güvenilir arıza bildirimleri sistem tasarımına bağlıdır. Heartbeat mesajı geldiğinde sensörlerin güncel olduğunu varsaymak doğru değildir. Veri sıra numarası, zaman damgası, tutarlılık ve arıza durumu ayrı taşınır. Arıza kaydı, ilk hata ile sonraki ikincil hataları ayırmalı; kritik yola bloklayan yazma eklememelidir.
+
+\section{FMEA, hata ağacı ve izlenebilir kabul}
+FMEA (Failure Modes and Effects Analysis) bileşen veya işlev hata biçiminden başlayarak yerel ve sistem etkisini, tespit mekanizmasını ve azaltıcı önlemi kaydeder. Hata ağacı ise üst düzey istenmeyen olaydan geriye doğru neden birleşimlerini inceler. Örneğin beklenmedik moment; yanlış referans, rotor açı hatası, gate arızası veya yeniden başlatma hatası yollarından doğabilir. İki kanalın bağımsız olduğu varsayımı ortak güç, saat, sensör ve yazılım kaynakları analiz edilmeden kullanılamaz. Nicel risk veya SIL/PL iddiası için gerçek mimari, güvenilirlik verileri, tanılama kapsamı ve sistematik hata süreçleri gerekir; basit FMEA tablosu yeterli değildir.
+
+\begin{table}[H]
+\centering
+\caption{Örnek hata analizi; tepkiler uygulama risk analizinde doğrulanacak tasarım hedefleridir.}
+\small
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Hata & Sistem etkisi & Algılama & Ayrı doğrulama\\
+\midrule
+Akım kanalı donması & Yanlış moment & Örnek yaşı, tutarlılık & Donanım trip bağımsızlığı\\
+Fan kaybı & Sıcaklık artışı & Isı ve debi gözetimi & Derating/duruş süresi\\
+Enerji alıcısı kaybı & Bara yükselmesi & Bara, BMS geçerliliği & Alternatif fren yolu\\
+Rotor açı kaybı & Hatalı dq yönü & Kestirim geçerliliği & Yükün güvenli durumu\\
+Kontak yapışması & İzolasyon kaybı & Uygun geri bildirim & Enerji kesme analizi\\
+MCU donması & Eski PWM komutu & Bağımsız watchdog & Donanımsal izin kesme\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Her kabul şartının kimliği, tehlike bağlantısı, test başlangıç durumu, enjekte edilen hata, beklenen çıktı, maksimum kabul süresi, ölçüm kanalı ve sonuç kaydı bulunmalıdır. Normal, sınır ve birleşik hata koşulları ayrı değerlendirilir. Gerçek arıza enerjili donanımda zorlanmadan önce simülasyon, düşük enerjili düzenek ve kontrollü HIL gibi aşamalı yöntemler kullanılır. Tehlikeli testler yalnız uygun tesis, uzman gözetimi ve yetkilendirilmiş prosedürle gerçekleştirilir.
+
+\section{Sayısal laboratuvar: termal çevrim ve arıza mantığı}
+\texttt{simulations/python/ch28-protection.py} iki bağımsız deney içerir. Termal model $T_a=40$ derece C, $R_j=0,5$ K/W, $R_a=2$ K/W, $C_j=2$ J/K, $C_s=20$ J/K. Her 10 s çevrimde 2 s 30 W, 8 s 4 W. 200 çevrim, 20 ve 10 ms RK4 zaman adımları; toplam 300000 entegrasyon adımı. Her adımda sabit güç kullanılır ve geçişler adım sınırına denk gelir. Son çevrimde sıcaklık tepe, ısı muhasebesi artığı ve başlangıç/son sıcaklık farkı hesaplanır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch28-cycle}
+\caption{İnce çözümün son çevriminden yonga ve soğutucu sıcaklığı. Veriler sentetiktir.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Termal model doğrulama sonuçları.}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Ölçüt & Sonuç\\
+\midrule
+Ortalama kayıp & 9,2 W\\
+Analitik ortalama yonga sıcaklığı & 63 derece C\\
+Sayısal periyodik tepe yonga sıcaklığı & 71,3705218 derece C\\
+İnce adım çevrim kapanış farkı & 0 K (kayan nokta çözünürlüğünde)\\
+Maksimum son çevrim ısı artığı & $6,12656\cdot10^{-8}$ J\\
+Tepe sıcaklık inceltme farkı & $4,87968\cdot10^{-9}$ K\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Isı artığı başlangıçtan itibaren biriken giriş/çıkış integrallerinden son çevrimde hesaplanmıştır; çok uzun entegrasyondaki yuvarlama farkı dahil, eşik $10^{-7}$ J. Sıcaklık inceltme eşiği $10^{-4}$ K. Tek soğutucu ve sabit kayıp modeli gerçek yonga sıcaklığı veya çalışma ömrü doğrulaması değildir.
+
+İkinci deney üç durum (\texttt{READY,RUN,FAULT}) ve yedi Boole giriş (donanım trip, geçerli ölçüm, watchdog, aşırı sıcaklık, durmuş bilgisi, reset, enable) için $3\cdot2^7=384$ geçişi tüketici biçimde sınar. Hata herhangi bir trip, geçersiz ölçüm, watchdog kaybı veya aşırı sıcaklıkla belirlenir. Hata durumunda geçiş FAULT ve gate izni false; kilit ancak hata yok, duruş onaylı, reset etkin ve enable pasifken READY'ye geçer. Reset ile doğrudan RUN'a geçilmez. Ardışık altı örnek ayrıca trip, ısrarlı enable, enable ile reset reddi, enable kaldırılarak reset ve yeni enable koşullarını sınar. Bütün testler geçti; iki CSV 484 veri satırı. Bu yalnız soyut mantığın sonlu giriş kombinasyonlarını doğrular. Fiziksel gate inhibit devresi, girişlerin bağımsızlığı ve tazeliği, kenar algılama, zamanlayıcı, güvenli duruş ve arıza gecikmesi modelde yoktur. READY durumunda enable seviyesiyle başlayan örnek gözetici, gerçek güvenli yeniden başlatma protokolü değildir; kalıcı enable, güç çevrimi veya durum bozulması için yeni komut kenarı ve ayrı izin mekanizması gerekir. Test sonuçlarından güvenlik bütünlüğü veya donanım sertifikasyonu çıkarılamaz.
+
+\begin{wrongmodelbox}{PWM kapalıysa bütün tehlikeler bitmiş değildir}
+Dönen motor enerji üretebilir; yük dış kuvvetle hareket edebilir; bara kondansatörü şarjlı kalabilir; arızalı anahtar iletimde kalabilir. Moment engelleme, hareketin güvenli durması ve elektriksel izolasyon ayrı gereksinimlerdir.
+\end{wrongmodelbox}
+
+\section{Alıştırmalar ve uygulama çalışması}
+\begin{enumerate}
+\item 35 derece C ortam, 15 W kayıp ve 3 K/W toplam termal dirençte ideal kararlı yonga sıcaklığı? \emph{Cevap:} 80 derece C.
+\item 2 J/K tek düğüme çok kısa 10 J ısı darbesi için adyabatik sıcaklık artışı? \emph{Cevap:} yaklaşık 5 K.
+\item 100 A sabit akım 2 ms sürerse $I^2t$? \emph{Cevap:} 20 A$^2$s.
+\item 10 mF bara 48 V iken depolanan enerji? \emph{Cevap:} 11,52 J.
+\item Termal modelde $\gamma=0,2$ W/K ve $R_\theta=3$ K/W için yerel kararlı nokta koşulu? \emph{Cevap:} $\gamma R_\theta=0,6<1$.
+\item Arıza temizlenmiş ancak enable hâlâ etkin: örnek FAULT kilidi resetle kalkar mı? \emph{Cevap:} hayır.
+\end{enumerate}
+Betiğe fan kaybını temsil eden zamana bağlı $R_a$ ve sıcaklığa bağlı kayıp ekleyin; enerji muhasebesini koruyun. Gözeticiye zaman damgası, yeni enable kenarı, kontrollü duruş zaman aşımı ve güvenilir bağımsız izin modeli ekleyin; geçiş dizilerini ve birleşik hata testlerini ayrı raporlayın. Gerçek hedef için önce güvenlik gereksinimlerinin izlenebilir dosyasını oluşturun; bu eğitim betiğini güvenlik firmware'i olarak kullanmayın. Bölüm 29'da parametre tanılama ve SIL/HIL kabul zinciri ele alınacaktır.
+\chapterbibliography
