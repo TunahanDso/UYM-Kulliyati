@@ -1,0 +1,164 @@
+\chapter{Yerel planlama, hareketli engeller ve etkileşim}
+\label{ch:008-local-planning}
+\begin{chaptergoalbox}
+Okuyucu küresel yol ile yerel hareket kararını ayırabilmeli; göreli hareket üzerinden en yakın yaklaşım ve ilk temas zamanını türetebilmeli; sonlu ufuklu hız engelini ve karşılıklı kaçınma varsayımlarını açıklayabilmeli; Dynamic Window Approach için erişilebilir hız kümesini kurabilmeli; tepki gecikmesi, frenleme ve hareketli engel tahminiyle adayları sınayabilmeli; yerel çıkmazları, belirsiz tahminleri ve boş uygulanabilir küme durumlarını üst düzey yürütücüye doğru aktarabilmelidir.
+\end{chaptergoalbox}
+
+\section{Küresel ve yerel planlama arasındaki sözleşme}
+Bölüm \ref{ch:008-graph-search} ve \ref{ch:008-sampling}'de küresel geometrik yollar, Bölüm \ref{ch:008-trajectory}'da zaman ölçeklendirmesi ele alındı. Küresel plan robotu hedefe taşıyacak bir koridor veya yol üretirken yerel planlayıcı güncel durum, kısa zaman ufku, çevre gözlemleri ve fiziksel sınırlar altında komut ya da kısa yörünge üretir. Bir insanın koridora girmesi, komşu robotun yön değiştirmesi veya deniz aracının sürüklenmesi, küresel planın tümü değişmeden yerel tepki gerektirebilir.
+
+Yerel planlayıcı yalnız en yakın engelden uzaklaşan bir kural değildir. Küresel hedefe ilerleme, yerel hareket uygulanabilirliği, çevre tahmini, terminal koşulu ve fiziksel yetki birlikte değerlendirilir. Küresel planın eski sürümünden veya poz kestiriminin geçersiz çerçevesinden gelen hedef, yerel planlayıcının iyi bir çözüm üretmesi için yeterli değildir. Bölüm \ref{ch:008-recovery}'deki görev kimliği ve yetki dönemi burada da geçerlidir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch17-loop.tex}}
+\caption{Küresel hedef, güncel algı, yerel aday üretimi ve bağımsız komut denetimi. Geri besleme, tahmin ve yürütmenin tekrar değerlendirilmesini sağlar.}
+\label{fig:008-local-loop}
+\end{figure}
+
+\section{Göreli hareket ve en yakın yaklaşım}
+Düzlemde iki disk gövdenin merkezleri $\mathbf x_A,\mathbf x_B$ metre, hızları $\mathbf v_A,\mathbf v_B$ m/s olsun. Göreli konum $\mathbf p=\mathbf x_B-\mathbf x_A$, göreli yaklaşım hızı $\mathbf u=\mathbf v_A-\mathbf v_B$ olarak tanımlansın. Sabit hız varsayımı altında merkezler arası vektör $\mathbf p-t\mathbf u$ olur. Birleşik geometrik yarıçap $R=r_A+r_B+m$ metre, $m$ modelde ayrılmış ek paydır. Temas dahil çarpışma koşulu
+\[
+\|\mathbf p-t\mathbf u\|^2\leq R^2
+\]
+şeklindedir. Burada zaman saniye, uzaklık karesi m$^2$ birimindedir. Bu model ani hızlanma, gövde dönüşü ve ölçüm hatasını kendiliğinden içermez.
+
+\begin{derivationbox}{CPA ve sonlu ufuk}
+Closest Point of Approach (CPA), iki merkezin en yakın yaklaşımını ifade eder. $D(t)=\|\mathbf p-t\mathbf u\|^2$ fonksiyonunun türevi $-2\mathbf u^\top(\mathbf p-t\mathbf u)$ olur. $\|\mathbf u\|>0$ için sınırsız minimum zamanı
+\[
+t_{\rm cpa}=\frac{\mathbf p^\top\mathbf u}{\|\mathbf u\|^2}
+\]
+olarak bulunur. $H\geq0$ saniyelik tahmin ufkunda $t_*=\max(0,\min(H,t_{\rm cpa}))$ ve $d_*=\|\mathbf p-t_*\mathbf u\|$ olur. Sıfır göreli hızda uzaklık sabittir. Negatif CPA zamanı, en yakın yaklaşımın sabit hız modelinde geçmişte kaldığını gösterir; gelecekteki minimum sıfır anındadır. Sonlu ufukta çarpışma ancak $d_*\leq R$ olduğunda vardır.
+\end{derivationbox}
+
+CPA zamanı ilk temas zamanı değildir. Bir disk sınırına yaklaşan robot, minimum merkez uzaklığına ulaşmadan önce çarpışabilir. Deniz araçlarında DCPA ve TCPA (distance/time to closest point of approach) yararlı göstergelerdir; bunlar manevra uygulanabilirliğini veya karşı tarafın niyetini tek başına belirlemez.
+
+\section{Çarpışmaya kalan süre}
+Time to Collision (TTC) sabit göreli hız modeliyle gelecekteki ilk temas zamanı olarak tanımlansın. Başlangıçta çakışma veya temas varsa TTC sıfırdır. Aksi halde
+\[
+a=\|\mathbf u\|^2,\quad b=\mathbf p^\top\mathbf u,\quad c=\|\mathbf p\|^2-R^2
+\]
+ile $at^2-2bt+c=0$ çözülür. $a$ m$^2$/s$^2$, $b$ m$^2$/s, $c$ m$^2$ birimindedir. $a=0$, $b\leq0$ veya $b^2-ac<0$ ise gelecek temas yoktur ve TTC sonsuz alınır. Diğer durumda ilk temas
+\begin{equation}
+t_{\rm hit}=\frac{b-\sqrt{b^2-ac}}{a}
+=\frac{c}{b+\sqrt{b^2-ac}}
+\label{eq:008-ttc}
+\end{equation}
+olur. İkinci biçim, birbirine yakın büyük sayıların çıkarılmasından kaynaklanan sayısal kaybı azaltır. Sonlu aritmetikte diskriminant ve sınır temasları için ölçeğe uygun tolerans gerekir. Tolerans seçimi ve modelin fiziksel belirsizlik payı aynı kavram değildir.
+
+\begin{workedexamplebox}{Karşılıklı yaklaşan iki robot}
+$\mathbf p=(4,0)$ m, $\mathbf v_A=(1,0)$ m/s ve $\mathbf v_B=(-0.5,0)$ m/s, $R=0.8$ m olsun. $\mathbf u=(1.5,0)$ m/s olur. CPA zamanı $4/1.5=2.6667$ s; ilk temas $(4-0.8)/1.5=2.1333$ s'dir. Üç saniyelik ufuk çarpışma içerir. A robotunun hızını $(0.5,0)$ m/s olarak değiştirmek ideal anlık hız modelinde TTC'yi 3.2 s'ye taşır. Bu aday üç saniyelik ufuk için geçerlidir; üç saniye sonrasında çarpışmayacağı anlamına gelmez.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch17-ttc.tex}
+\caption{Örnek karşılıklı yaklaşmada merkez uzaklığı, birleşik yarıçap ve ilk temas. Hızlar değiştirilmediği varsayılır.}
+\label{fig:008-local-ttc}
+\end{figure}
+
+\section{Hız engelleri ve geometrik kaçınma}
+Velocity Obstacle (VO), belirli engel hareketi altında robotun hangi hızlarının çarpışma üreteceğini ifade eder \cite{fiorini1998}. Sonlu $H>0$ ufku için A'nın B nedeniyle yasak hız kümesi
+\[
+VO^H_{A|B}=\{\mathbf v:\exists t\in(0,H],\
+\|\mathbf p-t(\mathbf v-\mathbf v_B)\|\leq R\}
+\]
+olarak yazılır. Başlangıçta ayrı diskler varsayılmıştır. Geometrik olarak göreli hız uzayında $\mathbf p/t$ merkezli, $R/t$ yarıçaplı disklerin birleşimidir; mutlak hız uzayında $\mathbf v_B$ kadar ötelenir. Sınırsız ufukta koni kenarlarının yarı açısı $\arcsin(R/\|\mathbf p\|)$ olur. Sonlu ufuk yakın hız bölgesini keser; çok küçük yaklaşma hızı çarpışmayı ufuk dışına taşıyabilir.
+
+Bir robotun tercih edilen hızı $\mathbf v_{\rm pref}$ olsun. Hız sınırları $\mathcal V$ ve birden fazla engel için VO kümeleri kullanılarak
+\[
+\min_{\mathbf v}\|\mathbf v-\mathbf v_{\rm pref}\|^2,\qquad
+\mathbf v\in\mathcal V\setminus\bigcup_j VO^H_{A|j}
+\]
+problemi kurulabilir. Maliyet (m/s)$^2$ birimindedir. Yasak sınır dahil çıkarıldığında uygulanabilir küme açık olabilir ve minimum her zaman elde edilmeyebilir. Pratikte muhafazakâr pozitif açıklık payı, kapalı kısıtlar veya sonlu aday kümesi kullanılır. Düzlemsel anlık hız uzayı holonomik modeldir; nonholonomik araçta her hız yönü erişilebilir değildir. Hız adayına geçiş süresinde meydana gelen hareket ayrıca sınanmalıdır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch17-vo.tex}
+\caption{Sınırsız ve sonlu ufuklu göreli hız engeli. Sonlu ufuk, temasın belirlenen süre içinde gerçekleşmesini gerektirir.}
+\label{fig:008-local-vo}
+\end{figure}
+
+\section{RVO ve ORCA: karşılıklı sorumluluğun sınırı}
+İki ajan birbirini kaçınma algoritması kullanan hareketli engel olarak ele alıyorsa tek taraflı kaçınma, karşılıklı salınım veya gereksiz manevra üretebilir. Reciprocal Velocity Obstacles (RVO), karşılıklı tepki varsayımıyla kaçınma yükünü paylaşmayı amaçlar. Optimal Reciprocal Collision Avoidance (ORCA), ikili hız engelinden türetilen yeterli yarı düzlem koşullarını birleştirir \cite{vandenberg2011}.
+
+$\mathbf u_c$ mevcut göreli hızdan sonlu ufuklu VO sınırının en yakın noktasına düzeltme vektörü, $\mathbf n$ o noktadaki dış normal olsun. $\mathbf u_c$, göreli yaklaşım hızı $\mathbf u$ ile karıştırılmamalıdır. İdeal iki işbirlikçi ajan için A'nın hız kısıtı
+\[
+(\mathbf v-\mathbf v_A-\tfrac12\mathbf u_c)^\top\mathbf n\geq0
+\]
+şeklinde bir yarı düzlem olarak ifade edilebilir. B'nin tamamlayıcı kısıtı, göreli hareket düzeltmesinin diğer yarısını sağlar. Birden fazla komşu için yarı düzlemlerin ve hız sınırının kesişiminden tercih edilen hıza yakın çözüm aranır. Geometrik sınır teması ve sayısal tolerans için ayrıca pozitif pay kullanılmalıdır.
+
+ORCA'nın ideal modelindeki karşılıklı sorumluluk, bir insanın veya işbirliği yapmayan aracın aynı kuralı izleyeceği anlamına gelmez. Algı gecikmesi, farklı tahmin ufukları, eyleyici sınırlamaları ve ortak çarpışma bölgeleri sonuçları değiştirebilir. Karşı taraf tepki vermeyecekse yarım düzeltmenin yeterli olduğu varsayılmamalıdır. Uygulanabilir yarı düzlem kesişimi boş olabilir. Algoritmanın bir hız döndürmesi, fiziksel güvenlik ve görev ilerlemesinin garanti edilmesiyle aynı değildir.
+
+\section{Dynamic Window Approach}
+Dynamic Window Approach (DWA), kısa zamanda erişilebilir hızlar arasından çarpışma ve hedef ölçütlerine uygun komut seçer \cite{fox1997}. Diferansiyel sürüş veya unicycle modelinde aday $z=(v,\omega)$ olsun. Mevcut hızlar $v_k,\omega_k$, kontrol adımı $\Delta t$ saniye, ileri ivme $A_v$, fren büyüklüğü $B_v$ m/s$^2$ ve simetrik açısal ivme sınırı $A_\omega$ rad/s$^2$ için
+\[
+v_k-B_v\Delta t\leq v\leq v_k+A_v\Delta t,\qquad
+|\omega-\omega_k|\leq A_\omega\Delta t
+\]
+erişim penceresi elde edilir. Ters hareket için fiziksel hızlanma ve fren semantiği ayrıca tanımlanmalıdır. Bu pencere bağımsız ivme varsayımıyla kurulmuştur. Bölüm \ref{ch:008-trajectory}'daki birleşik tekerlek sınırı ile kesişim alınır. Gerçek tork veya sürtünme kısıtları pencereyi daha da küçültebilir.
+
+Sabit $v,\omega$ komutu altındaki ideal düzlemsel hareket $\omega\ne0$ için
+\begin{align}
+x(t)&=x_0+\frac v\omega[\sin(\psi_0+\omega t)-\sin\psi_0],\\
+y(t)&=y_0-\frac v\omega[\cos(\psi_0+\omega t)-\cos\psi_0],\\
+\psi(t)&=\psi_0+\omega t
+\end{align}
+olur. $\omega=0$ için düz hareket limiti kullanılır. Çok küçük $\omega$ değerlerinde sayısal olarak kararlı seri veya sinc gösterimi tercih edilebilir. Aday hıza ulaşma geçişi bu sabit komut eğrisinde yoktur; mevcut durumdan yeni hıza ivme sınırlı geçiş veya doğrulanmış hata zarfı eklenmelidir.
+
+Klasik DWA'nın önemli bir parçası kabul edilebilir hızların frenlenebilme koşuluyla sınırlandırılmasıdır. Statik engel boyunca çarpışmasız yay mesafesi $d$ ise basit $v^2/(2B_v)\leq d$ ilişkisi kullanılabilir. Gecikme ve hata payı varsa bu eşitsizlik genişletilir. Dinamik engelde yalnız geometrik yay mesafesinden fren güvenliği çıkarmak yeterli değildir.
+
+\section{Frenleme ile hareketli engelin birleşik etkisi}
+Bölüm \ref{ch:008-timing}'deki gecikme ve önceki fren mesafesi modeli burada göreli hareketle genişletilir. Tek eksende robot başlangıçta $v\geq0$ m/s hızla ilerlesin; engel robot yönünde $w\geq0$ m/s sabit hızla yaklaşsın. Tepki gecikmesi $\tau$ saniye, robotun doğrulanmış fren büyüklüğü $B>0$ m/s$^2$ olsun. Gecikmede hızın sabit kaldığı ve sonra robotun durana kadar sabit $B$ ile frenlediği varsayılır. Duruşa kadar süre $\tau+v/B$ olur. İlk merkez ayrımı $d_0$, temas sınırı $R$ ise
+\begin{equation}
+d_0\geq R+(v+w)\tau+\frac{v^2}{2B}+\frac{wv}{B}
+\label{eq:008-moving-stop}
+\end{equation}
+duruş anına kadar temas etmemek için sınır eşitliğinde temas izni veren koşuldur. Temas yasaksa kesin eşitsizlik veya pozitif ek pay kullanılır. Yaklaşan engelin duruş sonrasında ilerlemesi devam edebilir; bu bağıntı sonsuz ufuklu güvenlik garantisi değildir.
+
+$v=1.2$, $w=0.5$ m/s, $\tau=0.2$ s, $B=1$ m/s$^2$, $R=0.8$ m olsun. Gecikme kapanması 0.34 m, robot fren yolu 0.72 m, engelin fren süresindeki ilerlemesi 0.60 m ve gereken merkez ayrımı 2.46 m'dir. $d_0=2.5$ m olduğunda duruş anında sınırın üzerinde yalnız 0.04 m pay kalır. Engel ilerlemeyi sürdürürse bu pay 0.08 s içinde tükenir. Bu örnek durmanın her ortamda güvenli geri çekilme olmadığını gösterir.
+
+\section{Hareket tahmini ve belirsizlik}
+Hareketli engel için konum ve hız kestirimi Bölüm \ref{ch:008-localization}'daki filtrelerle üretilebilir. Sabit hız öngörüsü $\hat{\mathbf x}_B(t)=\hat{\mathbf x}_{B,0}+t\hat{\mathbf v}_{B,0}$ biçimindedir. Doğrulanmış başlangıç konum hata sınırı $\epsilon_p$ m, hız hata sınırı $\epsilon_v$ m/s ve bilinmeyen ivme büyüklüğü sınırı $\bar a$ m/s$^2$ ise
+\[
+\epsilon(t)\leq \epsilon_p+t\epsilon_v+\tfrac12\bar a t^2
+\]
+muhafazakâr öngörü hata zarfı verir. Ölçüm yaşı mevcut tahmin zamanına eklenmelidir. Robotun kendi izleme ve konum hataları da bağımsız üst sınırlarla birleştirilebilir. Örneğin 0.10 m konum, 0.15 m/s hız ve 0.4 m/s$^2$ ivme hata sınırı ile üç saniyede zarf 2.35 m olur. Bu artış, uzun ufkun daha fazla tahmin bilgisi kadar daha fazla belirsizlik de getirdiğini gösterir.
+
+Çok kipli tahminlerde bir yayanın sola, sağa veya düz devam etmesi ayrı hipotezler oluşturabilir. Ortalama yörünge gerçekte hiçbir hipoteze uymayabilir. Sert kısıtlar için doğrulanmış bütün olası işgal bölgeleri, performans tercihleri için kalibre edilmiş olasılık dağılımları değerlendirilebilir. Bölüm \ref{ch:008-risk}'teki risk ölçütleri fiziksel izin kümesinin yerine geçmez. Bilinmeyen hareket niyeti, sıfır hız tahminiyle örtülmemelidir.
+
+\section{Aday değerlendirme, çıkmazlar ve etkileşim}
+Örnek aday kümesi $\mathcal U_{\rm adm}$, erişilebilirlik, sürekli çarpışma, frenleme ve veri tazeliği koşullarını karşılayan kontrol dizilerinden oluşsun. Normalleştirilmiş takip hatası $e_p$, hedef ilerleme eksikliği $e_g$, komut değişimi $e_u$ ile
+\[
+J=\lambda_p e_p^2+\lambda_g e_g^2+\lambda_u e_u^2
+\]
+gibi boyutsuz bir amaç fonksiyonu kurulabilir. Mesafe, hız ve açısal hız için ölçeklerin ayrı belgelenmesi gerekir. Fiziksel olarak reddedilen adaylara büyük fakat sonlu ceza verip yine de seçilebilir bırakmak, sert kısıtı tercih maliyetine dönüştürür. Önce filtreleme, sonra puanlama uygulanmalıdır.
+
+Yerel planlayıcı bir U biçimli engelde yerel minimuma veya dar geçitte karşılıklı beklemeye düşebilir. Salınım denetimi, taraf seçimi histerezisi, geçiş önceliği ve küresel yeniden planlama tetikleyicileri ilerlemeyi destekler. Bunlar güncel fiziksel tehlikeyi geciktirmemelidir. Birden fazla robot için öncelik politikası, iletişim kaybı ve aynı anda verilen çelişkili komutlar ayrıca ele alınır. İnsanla paylaşılan alanda sosyal mesafe tercihi ile fiziksel güvenlik şartı farklıdır.
+
+Boş izinli aday kümesi durumunda sonuç NO\_ADMISSIBLE\_CONTROL olmalıdır; en az kötü puanlı yasak aday seçilmemelidir. Yürütücü önceden doğrulanmış platforma özgü geri çekilme davranışını değerlendirmelidir. Duruş, yerinde bekleme, geri çekilme veya operatöre devir her ortamda eşdeğer değildir. Denizde akıntı altında sıfır itki, sabit pozisyon anlamına gelmez.
+
+\section{Laboratuvar ve doğrulama}
+\texttt{simulations/python/ch17-local-planning.py} sabit hızlı disk modelinde sonlu ufuk çarpışması için iki ayrı yöntem içerir: kırpılmış en yakın yaklaşım ve ilk temas kökü. Göreli konum ve hızın her bileşeni $-2,-1,0,1,2$ değerlerinden, birleşik yarıçap 0.5, 1 ve 1.5 m; ufuk 0, 1 ve 3 s değerlerinden seçilir. Toplam $5^4\cdot3^2=5625$ kombinasyon vardır. Başlangıç teması, uzaklaşma, sıfır hız, teğet temas ve ufuk sınırı ayrı örneklerdir.
+
+Aday hız deneyinde önceki karşılıklı yaklaşma örneği kullanılır. Adaylar $(1,0)$, $(0.5,0)$, $(1,0.6)$, $(0,0)$ m/s, tercih $(1,0)$ m/s, ufuk 3 s'dir. İlk aday çarpışmalıdır; kalanlar arasındaki en düşük karesel tercih maliyeti $(0.5,0)$ için 0.25 (m/s)$^2$ olur. Bu deney erişilebilirlik geçişini modellemeyen holonomik anlık hız seçicisidir; tam DWA veya ORCA uygulaması değildir. Tek eksenli frenleme bağıntısı da analitik ve parçalı konum hesabıyla karşılaştırılır.
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Göreli konum ve hız işaretlerini, zaman referansını ve gövde payını açık tanımla.
+\item CPA ile ilk temas zamanını ayır; başlangıç çakışmasını ayrıca ele al.
+\item Adayı hem erişilebilir hız hem sürekli çarpışma koşuluyla sınayınız.
+\item Karşılıklı kaçınmanın işbirliği ve hareket modeli varsayımlarını belgeleyiniz.
+\item Frenlemeyi gecikme ve hareketli engelle birlikte hesaplayınız; ufuk sonunu unutmayınız.
+\item Boş aday kümesi, eski veri ve yerel çıkmazı açık üst düzey sonuçlara dönüştürünüz.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item $\mathbf p=(3,2)$ m, $\mathbf u=(1,0.5)$ m/s ve $R=0.6$ m için CPA ve TTC hesaplayınız.
+\item Aynı konumda iki araç ters yönlerde hareket ediyorsa başlangıç çakışma koşulunun neden önce denetlendiğini açıklayınız.
+\item Mevcut $v=0.6$ m/s, $\omega=0.4$ rad/s, $\Delta t=0.1$ s, $A_v=0.8$, $B_v=1.2$, $A_\omega=2$ için erişim penceresini bulunuz.
+\item Örnekte $w=0.8$ m/s olursa duruşa kadar gerekli ayrımı yeniden hesaplayınız.
+\item Bir koridorda iki işbirlikçi robotun karşılıklı salınım veya duraksama senaryosunu tasarlayınız. Güvenlik ve ilerleme ölçütlerini ayırınız.
+\item Laboratuvara ivme sınırlı komut geçişi ve zamana göre genişleyen disk ekleyiniz. Ufuk sonu güvenliği için hangi ek varsayımlara ihtiyaç duyulduğunu açıklayınız.
+\end{enumerate}

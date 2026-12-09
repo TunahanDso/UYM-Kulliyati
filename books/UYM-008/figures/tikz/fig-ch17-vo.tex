@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=1.55cm,y=1.55cm,every node/.style={font=\small}]
+\draw[->] (-.4,0)--(4.4,0) node[right] {$u_x$};
+\draw[->] (0,-1.5)--(0,1.5) node[above] {$u_y$};
+\pgfmathsetmacro{\a}{asin(.8/4)}
+\pgfmathsetmacro{\xt}{4/3*cos(\a)*cos(\a)}
+\pgfmathsetmacro{\yt}{4/3*cos(\a)*sin(\a)}
+\fill[UYMRed!10] (0,0)--(4.1,{4.1*tan(\a)})--(4.1,{-4.1*tan(\a)})--cycle;
+\fill[UYMRed!40] (\xt,\yt) arc ({90+\a}:{270-\a}:.2666667)--(4.1,{-4.1*tan(\a)})--(4.1,{4.1*tan(\a)})--cycle;
+\draw[UYMRed,dashed] (0,0)--(4.1,{4.1*tan(\a)});
+\draw[UYMRed,dashed] (0,0)--(4.1,{-4.1*tan(\a)});
+\draw[UYMRed,thick] (\xt,\yt) arc ({90+\a}:{270-\a}:.2666667);
+\draw[UYMRed,thick] (\xt,\yt)--(4.1,{4.1*tan(\a)});
+\draw[UYMRed,thick] (\xt,-\yt)--(4.1,{-4.1*tan(\a)});
+\fill[UYMBlue] (1,0) circle (2pt) node[below,font=\scriptsize] {Ufuk dışı};
+\fill[UYMRed] (1.5,0) circle (2pt) node[above,font=\scriptsize] {Yasak};
+\node[font=\scriptsize,align=center] at (3,1.1) {Açık: sonsuz ufuk\\Koyu: 3 s ufuk};
+\end{tikzpicture}
