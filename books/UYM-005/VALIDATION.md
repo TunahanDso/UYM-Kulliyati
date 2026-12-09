@@ -135,3 +135,21 @@ Flyback: 1,2 A tepe, 4,32 W, 9,295160031 V, delta=0,387298335, akı salınımı 
 Maksimum çözünürlük farkı (sekiz ölçüt, göreli): 7,2578400477207694e-6; eşik 0,005. Güç dengesi iki çözünürlükte 0,002 göreli toleransla geçti. İdeal PFC bara 78,90739145173873–81,07788585232146 V; 2,170494400582726 Vpp. 2 J rejenerasyon 80 V/2200 mikro F barayı 90,65418808958479 V'a yükseltti; enerji değişimi doğrulandı.
 
 PFC sonucu analitik enerji modeli, kapalı çevrim PFC simülasyonu değil. Kaynak direnci toplu sentetik parametre. Donanım, gerçek şebeke, mevzuat uyumu, tam PDF ve bağımsız inceleme bu testin kapsamında değildir.
+
+## Bölüm 10 — SVPWM vektör sentezi ve zamanlayıcı kuantalanması
+
+2026-12-09. Yerel Python 3 ortamında ch10-inverters.py çalıştırıldı; aynı hesap kodu Git dalına eklendi. Dört genlik oranı × 720 açı = 2880 referans. Her referansta sektör bekleme süresi, merkezlenmiş duty eşdeğerliği, nominal yedi parçalı dizinin komşu durumları, süre toplamı, duty aralığı, vektör sentezi ve 2000 kademeli kuantalanma sınırı denetlendi. Aşırı modülasyon örneği (0,60 Vdc, 30 derece) reddedildi. 2880 satırlı CSV üretildi.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Maksimum ideal vektör hatası | 2,9134418374455476e-14 V |
+| Maksimum kuantalanmış vektör hatası | 0,015493846256939899 V |
+| Kuantalanma üst sınırı | 0,024 V |
+| Örnek T1/Ts | 0,4330127018922193 |
+| Örnek T2/Ts | 0,4330127018922193 |
+| Örnek T0/Ts | 0,1339745962155614 |
+| Örnek da / db / dc | 0,9330127018922193 / 0,5 / 0,0669872981077807 |
+| SPWM hat temel RMS sınırı | 29,393876913398135 V |
+| SVPWM hat temel RMS sınırı | 33,94112549695428 V |
+
+Çalıştırma çıktısı: PASS: dwell, duty equivalence, sequence adjacency, timer error and overmodulation rejection. Nominal yedi parçalı durum komşuluğu, sıfır süreli parçaların kaldırılmasından sonraki fiziksel geçişleri veya minimum darbeyi kanıtlamaz. Test periyot ortalama sentezidir, motor akımı veya geçici anahtarlama integrasyonu değildir. Donanım, sürücü gecikmesi, EMI, PDF derlemesi ve bağımsız akademik kabul bekliyor.
