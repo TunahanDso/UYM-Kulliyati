@@ -1,0 +1,13 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=12mm},width=.86\linewidth,height=48mm,xmin=200,xmax=1400,grid=major]
+\nextgroupplot[ylabel={Maliyet (birim/h)}]
+\addplot[UYMBlue,very thick,mark=*] coordinates {(200,1.177853231)(250,1.035909726)(305,0.951006210)(350,0.913124322)(400,0.891576627)(460,0.884151108)(500,0.886709485)(600,0.909255913)(800,0.985696912)(1000,1.068688094)(1200,1.140648467)(1400,1.195766319)};
+\addplot[UYMRed,dashed] coordinates {(200,1.284484)(1400,1.284484)};
+\nextgroupplot[xlabel={Değiştirme yaşı (h)},ylabel={Kullanılabilirlik}]
+\addplot[UYMGreen,very thick,mark=*] coordinates {(200,0.971809265)(250,0.973501384)(305,0.973960322)(350,0.973723826)(400,0.973073320)(460,0.971959391)(500,0.971089753)(600,0.968681218)(800,0.963662622)(1000,0.959142339)(1200,0.955496516)(1400,0.952805461)};
+\addplot[UYMRed,dashed] coordinates {(200,.948621)(1400,.948621)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Örnek bakım politikası: seçili hesap noktaları ve arızaya kadar çalışma (kesikli). Optimumlar 5 saatlik ızgaraya aittir.}
+\end{figure}
