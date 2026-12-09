@@ -367,3 +367,16 @@ AW örnek tabanlı iki eksen 0,15 A bandına son kalıcı giriş: yaklaşık 32,
 | CSV satırı | 162 |
 
 Gerilim ve akım toleransı 1e-9; inceltme farkı eşiği 0,003 Nm. Dirençsiz MTPA ve uygulanabilir MTPV analitik karşılaştırmaları geçti. 0,02 A/V etkin kısıt yakınlığı eşiğinde Rs=0 için I/IV/V örnekleri 5/8/68, Rs=0,3 için 3/1/77. PASS: current/voltage feasibility, nested grid, polar challenge, analytic MTPA/MTPV. Maksimum moment hesabı kararlı pozitif motor bölgesi; termal ve mekanik kısıt, demanyetizasyon, doyum, negatif moment, gerçek evirici, kapalı çevrim alan zayıflatma deneyi ve donanım ölçümü yok. 45 A ve yüksek hız değerleri ürün ayarı değildir. Tam PDF derlemesi ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 23 — rotor kestirimi, EMK gözlemcisi, PLL ve anizotropi
+
+2026-12-09. ch23-rotor.py yerel Python 3 ortamında çalıştırıldı; aynı hesap kaynak kodu çalışma dalına eklendi. Analitik sentetik SPMSM işaretleri: Rs=0,3 ohm, L=1,5 mH, psi=0,045 Wb-sarım; iq=3 A, id=0, başlangıç elektriksel açı 0,4 rad, sabit pozitif yön. Gerilim gürültüsü 0,08 V, akım gürültüsü 0,005 A (eksen başına Gaussian standart sapma), tohum 23. Ts=50 mikro s, gözlemci çift kutbu -2500 rad/s, PLL wn=100 rad/s, zeta=0,9. EMK normu >0,5 V iken PLL güncellenir. 0,8 s × 4 koşul = 64000 örnek; son 0,4 s üzerinde geçerli örnek oranı ve sarılmış RMS açı hatası.
+
+| Elektriksel hız (rad/s) | Geçerli oran | RMS açı hatası (derece) |
+|---:|---:|---:|
+| 0 | 0 | Tanımsız |
+| 5 | 0 | Tanımsız |
+| 50 | 1 | 2,1449702957243884 |
+| 200 | 1 | 8,581475430878049 |
+
+İdeal ters endüktans matrisi: Ld=1,2 mH, Lq=2 mH, 361 açı. Modulo pi maksimum hata 8,881784197001252e-16 rad; N/S yönü belirlenmez. Beş CSV toplam 1001 satır. PASS: observer confidence gate, moving-angle tracking and modulo-pi saliency. Sonuçlar sentetik giriş/çıkış işaretleri, doğru parametreler ve sabit hız içindir; gerçek kapalı çevrim motor, negatif hız ve ivmelenme, bağımsız kilit tespiti, SMO/EKF zaman alanı testi, aktif HFI ve donanım ölçümü yoktur. 0,5 V kapısı örnek tasarım seçimidir, evrensel veya güvenlik eşiği değil. Tam PDF derlemesi, görsel ve bağımsız akademik kabul bekliyor.
