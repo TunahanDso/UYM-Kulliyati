@@ -49,13 +49,20 @@ def plan(book, folder):
             candidates=[name for name in ("PLAN.md","book-plan.md") if (folder/name).exists()]
             if len(candidates)!=1: raise ValueError("missing or ambiguous chapter plan")
             rows=[]
-            for line in read_source(folder,candidates[0]).splitlines():
+            plan_text=read_source(folder,candidates[0])
+            for line in plan_text.splitlines():
                 if not line.startswith("|"): continue
                 cells=[x.strip() for x in line.strip("|").split("|")]
                 if len(cells)==3 and cells[0].isdigit(): i=0
                 elif len(cells)==4 and cells[1].isdigit(): i=1
                 else: continue
                 rows.append((int(cells[i]),cells[i+1],normalize_status(cells[i+2])))
+            if not rows:
+                # Numbered legacy plans have no status column. Only actual included source may count as draft.
+                tex=read_source(folder,"main.tex")
+                tex="\n".join(re.split(r"(?<!\\)%",line,maxsplit=1)[0] for line in tex.splitlines())
+                included={int(n) for n in re.findall(r"\\(?:input|include)\{chapters/(\d{2})-[A-Za-z0-9_-]+(?:\.tex)?\}",tex)}
+                rows=[(int(n),t.strip(),"draft" if int(n) in included else "planned") for n,t in re.findall(r"^(\d+)\.\s+(.+)$",plan_text,re.M)]
     if not isinstance(title,str) or not 1<=len(title.strip())<=270: raise ValueError("invalid book title")
     if not 1<=len(rows)<=100 or any(type(n) is not int or n!=i or not isinstance(t,str) or not 1<=len(t.strip())<=300 for i,(n,t,s) in enumerate(rows,1)):
         raise ValueError("editorial plan is incomplete or not consecutive")
@@ -63,7 +70,7 @@ def plan(book, folder):
 
 def inspect(book, folder):
     title, rows=plan(book,folder)
-    tex=(folder/"main.tex").read_text(encoding="utf-8")
+    tex=read_source(folder,"main.tex")
     # Strip ordinary comments before extracting explicit chapter includes.
     tex="\n".join(re.split(r"(?<!\\)%",line,maxsplit=1)[0] for line in tex.splitlines())
     includes=re.findall(r"\\(?:input|include)\{(chapters/(\d{2})-[A-Za-z0-9_-]+)(?:\.tex)?\}",tex)
