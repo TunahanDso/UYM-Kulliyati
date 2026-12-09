@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum width=2.6cm,minimum height=1cm}]
+\node[blk] (elec) at (0,0) {Elektrik\\$L_a\dot i_a=v_a-R_ai_a-e_a$};
+\node[blk] (mech) at (5.5,0) {Mekanik\\$J\dot\omega_m=T_e-B\omega_m-T_\ell$};
+\draw[->,UYMGreen,thick] (elec.east)--node[above] {$T_e=K_\Phi i_a$}(mech.west);
+\draw[->,UYMRed,thick] (mech.south)--(5.5,-1.6)--node[below] {$e_a=K_\Phi\omega_m$}(0,-1.6)--(elec.south);
+\draw[->] (-2.7,0) node[left] {$v_a$}--(elec.west);
+\draw[->] (mech.north)--++(0,.9) node[above] {$\omega_m$};
+\draw[->] (8.5,0) node[right] {$T_\ell$}--(mech.east);
+\end{tikzpicture}
