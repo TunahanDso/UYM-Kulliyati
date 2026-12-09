@@ -56,3 +56,7 @@ python tools/run-regression.py --baseline 186553b741de7612f7748e991f8586d19c6c41
 ```
 
 Bkz. [2026-12-09 regresyon kaydı](audits/2026-12-09-regression.md). Bu koşu PDF derlemesi veya akademik kabul değildir.
+
+## Kaynak ön denetimi
+
+`python tools/check-source.py` sabit LaTeX dosya ağacını ve kaynakça/etiket tutarlılığını denetler. [Ön denetim kaydı](audits/2026-12-09-source-preflight.md) tamamlanan ve bekleyen kontrolleri ayırır. Tam PDF derlemesi ve akademik yayın onayı bekliyor.
