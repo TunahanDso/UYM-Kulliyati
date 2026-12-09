@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,node distance=6mm,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=3.1cm,minimum height=12mm}]
+\node[blk] (a) {Anahtarlamalı\\$q\in\{0,1\}$};
+\node[blk,right=of a] (b) {Ortalama\\$d\in[0,1]$};
+\node[blk,right=of b] (c) {Küçük işaret\\$\hat x,\hat d$};
+\node[blk,below=of c] (d) {Transfer fonksiyonu\\ve döngü tasarımı};
+\node[blk,left=of d] (e) {Örneklenmiş\\doyumlu kontrol};
+\node[blk,left=of e] (f) {Anahtarlamalı\\model ile sınama};
+\draw[->,thick] (a)--(b);\draw[->,thick] (b)--(c);\draw[->,thick] (c)--(d);
+\draw[->,thick] (d)--(e);\draw[->,thick] (e)--(f);
+\draw[->,dashed,UYMRed] (f)--(a);
+\end{tikzpicture}
