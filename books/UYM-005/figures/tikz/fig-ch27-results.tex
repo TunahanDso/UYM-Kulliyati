@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.5cm},width=.86\linewidth,height=5.1cm,grid=major]
+\nextgroupplot[xlabel={Zaman (ns)},ylabel={Kapasitör gerilimi (V)},xmin=0,xmax=600,ymin=0,ymax=100,domain=0:600,samples=301,legend pos=north east]
+\addplot[UYMBlue,thick]{48*(1-exp(-.05*.05*x)*(cos(deg(.05*sqrt(1-.05^2)*x))+.05/sqrt(1-.05^2)*sin(deg(.05*sqrt(1-.05^2)*x))))};\addlegendentry{1 ohm}
+\addplot[UYMRed,dashed,thick]{48*(1-exp(-.5*.05*x)*(cos(deg(.05*sqrt(1-.5^2)*x))+.5/sqrt(1-.5^2)*sin(deg(.05*sqrt(1-.5^2)*x))))};\addlegendentry{10 ohm}
+\addplot[UYMGreen,thick]{48*(1-(1+.05*x)*exp(-.05*x))};\addlegendentry{20 ohm}
+\nextgroupplot[xmode=log,xlabel={Frekans (Hz)},ylabel={Gerilim kazancı (dB)},xmin=100,xmax=1000000,domain=100:1000000,samples=201,legend pos=south west]
+\addplot[UYMBlue,thick]{-10*ln((1+.05/10-1e-10*(2*pi*x)^2)^2+((.05*1e-5+1e-5/10)*2*pi*x)^2)/ln(10)};\addlegendentry{0,05 ohm}
+\addplot[UYMGreen,dashed,thick]{-10*ln((1+1/10-1e-10*(2*pi*x)^2)^2+((1e-5+1e-5/10)*2*pi*x)^2)/ln(10)};\addlegendentry{1 ohm}
+\end{groupplot}
+\end{tikzpicture}
