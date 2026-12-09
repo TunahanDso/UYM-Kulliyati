@@ -1,0 +1,7 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=30mm,minimum height=10mm,align=center,font=\small}]
+\node[n](a)at(0,1.4){$q,\dot q,\ddot q$};\node[n](b)at(0,-1.4){$q,\dot q,\tau$};
+\node[n](c)at(3.8,1.4){Ters dinamik};\node[n](d)at(3.8,-1.4){İleri dinamik};
+\node[n](e)at(7.5,1.4){$\tau$};\node[n](f)at(7.5,-1.4){$\ddot q$};
+\draw[->,thick](a)--(c);\draw[->,thick](c)--(e);\draw[->,thick](b)--(d);\draw[->,thick](d)--(f);
+\node at(3.8,0){Ortak $M,b,G$};
+\end{tikzpicture}
