@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tauri::{State, Manager};
 mod workspace;
+mod cloud_backup;
 use tokio::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -332,6 +333,88 @@ async fn save_markup(handle:tauri::AppHandle,app:State<'_,App>,book_id:String,re
     let db=workspace_db(&handle)?;
     workspace::markup_save(&db,&s.account,&book_id,&release,page,&marks).map_err(|_|"Sayfa işaretleri kaydedilemedi.".into())
 }
+// Explicit Cloud backup actions. Payload and bearer tokens stay in native Rust.
+#[derive(Deserialize)]
+struct CloudRow { revision:u64, updated_at:String, payload:Option<cloud_backup::Backup> }
+#[derive(Serialize)]
+struct CloudPreview { summary:cloud_backup::Summary, digest:String }
+#[derive(Serialize)]
+struct CloudRemote { revision:u64, updated_at:String, backup:Option<CloudPreview> }
+#[derive(Serialize)]
+struct CloudOverview { local:CloudPreview, remote:Option<CloudRemote> }
+fn cloud_preview(b:&cloud_backup::Backup)->Result<CloudPreview,String>{
+    let summary=b.validate()?;
+    let raw=serde_json::to_vec(b).map_err(|_|"Yedek kodlanamadı.")?;
+    Ok(CloudPreview{summary,digest:format!("{:x}",Sha256::digest(raw))})
+}
+fn cloud_session<'a>(slot:&'a Option<Session>,email:&str)->Result<&'a Session,String>{
+    let s=slot.as_ref().ok_or(EXPIRED)?;
+    if s.email!=email{return Err("Hesap değişti. İşlemi yeniden başlat.".into())}
+    Ok(s)
+}
+async fn cloud_body<T:serde::de::DeserializeOwned>(mut r:Response,limit:usize)->Result<T,String>{
+    if r.content_length().is_some_and(|n|n>limit as u64){return Err("Bulut yanıtı boyut sınırını aştı.".into())}
+    let mut raw=Vec::new();
+    while let Some(chunk)=r.chunk().await.map_err(|_|"Bulut yanıtı okunamadı.")?{
+        if chunk.len()>limit.saturating_sub(raw.len()){return Err("Bulut yanıtı boyut sınırını aştı.".into())}
+        raw.extend_from_slice(&chunk);
+    }
+    serde_json::from_slice(&raw).map_err(|_|"Bulut yanıtı geçersiz.".into())
+}
+async fn cloud_get(app:&App,s:&Session)->Result<Option<CloudRow>,String>{
+    let r=app.http.get(format!("{AUTH}/rest/v1/scholar_cloud_backup"))
+        .query(&[("select","revision,updated_at,payload"),("user_id",&format!("eq.{}",s.account)),("limit","1")])
+        .header("apikey",&app.key).bearer_auth(&s.access).send().await.map_err(|_|"Bulut sunucusuna ulaşılamadı.")?;
+    if r.status().as_u16()==404{return Err("Scholar Cloud sunucu kurulumu henüz etkin değil.".into())}
+    let mut rows:Vec<CloudRow>=cloud_body(status(r)?,2_200_000).await?;
+    if rows.len()>1||rows.iter().any(|r|r.revision==0||r.revision>=9_007_199_254_740_991||r.updated_at.len()>64){return Err("Bulut sürüm bilgisi geçersiz.".into())}
+    Ok(rows.pop())
+}
+async fn cloud_put(app:&App,s:&Session,expected:u64,payload:Option<&cloud_backup::Backup>)->Result<u64,String>{
+    if expected>=9_007_199_254_740_990{return Err("Bulut sürümü geçersiz.".into())}
+    let r=app.http.post(format!("{AUTH}/rest/v1/rpc/scholar_cloud_put"))
+        .header("apikey",&app.key).bearer_auth(&s.access).json(&json!({"p_expected":expected,"p_payload":payload}))
+        .send().await.map_err(|_|"Bulut sonucu doğrulanamadı; tekrar işlem yapmadan önce yenile.")?;
+    let rev:Option<u64>=cloud_body(status(r)?,128).await?;
+    match rev{Some(n) if n==expected+1=>Ok(n),None=>Err("Başka bir cihaz yedeği değiştirdi. Yenile ve tekrar incele.".into()),_=>Err("Bulut sonucu doğrulanamadı; yeniden kontrol et.".into())}
+}
+#[tauri::command]
+async fn cloud_overview(handle:tauri::AppHandle,app:State<'_,App>,email:String)->Result<CloudOverview,String>{
+    let mut guard=app.session.lock().await;renew(&app,&mut guard).await?;
+    let s=cloud_session(&guard,&email)?;
+    let local={let db=workspace_db(&handle)?;cloud_preview(&cloud_backup::export(&db,&s.account)?)?};
+    let remote=match cloud_get(&app,s).await?{
+        Some(r)=>Some(CloudRemote{revision:r.revision,updated_at:r.updated_at,backup:r.payload.as_ref().map(cloud_preview).transpose()?}),
+        None=>None
+    };
+    Ok(CloudOverview{local,remote})
+}
+#[tauri::command]
+async fn cloud_upload(handle:tauri::AppHandle,app:State<'_,App>,email:String,expected:u64,digest:String)->Result<u64,String>{
+    let mut guard=app.session.lock().await;renew(&app,&mut guard).await?;
+    let s=cloud_session(&guard,&email)?;
+    let backup={let db=workspace_db(&handle)?;cloud_backup::export(&db,&s.account)?};
+    if cloud_preview(&backup)?.digest!=digest{return Err("Yerel çalışma alanı değişti. Yedeği yeniden incele.".into())}
+    cloud_put(&app,s,expected,Some(&backup)).await
+}
+#[tauri::command]
+async fn cloud_restore(handle:tauri::AppHandle,app:State<'_,App>,email:String,expected:u64,digest:String)->Result<cloud_backup::Summary,String>{
+    let mut guard=app.session.lock().await;renew(&app,&mut guard).await?;
+    let s=cloud_session(&guard,&email)?;
+    let remote=cloud_get(&app,s).await?.ok_or("Bulut yedeği bulunamadı.")?;
+    if remote.revision!=expected{return Err("Bulut yedeği değişti. Yeniden incele.".into())}
+    let b=remote.payload.ok_or("Bulut yedeği silinmiş.")?;
+    if cloud_preview(&b)?.digest!=digest{return Err("Bulut içeriği değişti. Yeniden incele.".into())}
+    let db=workspace_db(&handle)?;
+    cloud_backup::restore_empty(&db,&s.account,&b)
+}
+#[tauri::command]
+async fn cloud_clear(app:State<'_,App>,email:String,expected:u64)->Result<u64,String>{
+    if expected==0{return Err("Silinecek yedek yok.".into())}
+    let mut guard=app.session.lock().await;renew(&app,&mut guard).await?;
+    let s=cloud_session(&guard,&email)?;
+    cloud_put(&app,s,expected,None).await
+}
 #[tauri::command]
 async fn logout(app:State<'_,App>)->Result<(),String>{
     let mut guard=app.session.lock().await;
@@ -374,7 +457,7 @@ fn main(){
     let mut builder=tauri::Builder::default();
     if updater_enabled(){builder=builder.plugin(tauri_plugin_updater::Builder::new().build());}
     builder.manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,check_update,install_update,load_markup,save_markup,logout])
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,check_update,install_update,load_markup,save_markup,cloud_overview,cloud_upload,cloud_restore,cloud_clear,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]
