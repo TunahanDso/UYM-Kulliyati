@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum width=2.8cm,minimum height=10mm}]
+\node[blk] (s) at (0,0) {Kaynak\\doğrultucu};
+\node[blk] (b) at (4,0) {DC bara\\$E=\frac12 CV^2$};
+\node[blk] (m) at (8,0) {Evirici\\motor};
+\node[blk] (d) at (4,-2) {Enerji emici\\fren / geri besleme};
+\draw[->,UYMBlue,thick] (s)--(b);
+\draw[<->,UYMGreen,thick] (b)--(m);
+\draw[->,UYMRed,thick] (b)--(d);
+\node[above] at (6,0) {Rejenerasyon};
+\end{tikzpicture}
