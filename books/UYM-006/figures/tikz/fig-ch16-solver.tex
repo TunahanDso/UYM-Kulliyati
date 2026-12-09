@@ -1,0 +1,5 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=65mm,minimum height=10mm,align=center,font=\small}]
+\node[n](a)at(0,0){Geometri ve temas adayları};\node[n](b)at(0,-1.5){Serbest dinamik $M,r$};\node[n](c)at(0,-3){Kısıt/impuls çözümü};\node[n](d)at(0,-4.5){Durum güncellemesi};\node[n](e)at(0,-6){Artık, enerji, limit denetimi};
+\foreach \p/\q in {a/b,b/c,c/d,d/e}{\draw[->,thick](\p)--(\q);}
+\draw[->,UYMAmber,thick](e.east)--++(1,0)|-(a.east);
+\end{tikzpicture}
