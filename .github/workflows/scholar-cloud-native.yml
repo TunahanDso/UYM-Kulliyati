@@ -1,0 +1,35 @@
+name: Scholar native backup contract
+on:
+  push:
+    branches: ['work/scholar-cloud-foundation']
+    paths:
+      - 'scholar/desktop/src-tauri/src/cloud_backup.rs'
+      - 'scholar/desktop/src-tauri/src/workspace.rs'
+      - '.github/workflows/scholar-cloud-native.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test isolated Rust and SQLite workspace contract
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/scholar-backup-contract/src
+          cp scholar/desktop/src-tauri/src/{workspace,cloud_backup}.rs /tmp/scholar-backup-contract/src/
+          cat > /tmp/scholar-backup-contract/Cargo.toml <<'TOML'
+          [package]
+          name = "scholar-backup-contract"
+          version = "0.1.0"
+          edition = "2021"
+          [dependencies]
+          rusqlite = { version = "0.32", features = ["bundled"] }
+          serde = { version = "1", features = ["derive"] }
+          serde_json = "1"
+          TOML
+          printf 'mod workspace;\nmod cloud_backup;\n' > /tmp/scholar-backup-contract/src/lib.rs
+          cargo test --manifest-path /tmp/scholar-backup-contract/Cargo.toml
