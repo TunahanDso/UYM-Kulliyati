@@ -1,0 +1,137 @@
+\chapter{Parçacık filtreleri ve çok kipli dağılımlar}
+\label{ch:007-pf}
+\begin{chaptergoalbox}
+Okuyucu Monte Carlo integral yaklaşımını ve önem örneklemesini açıklayabilmeli; dinamik Bayes filtresinden ağırlık güncellemesini türetebilmeli; etkin örnek sayısı, yeniden örnekleme ve parçacık yoksullaşmasını değerlendirebilmeli; çok kipli konumlandırma problemini parçacıklarla temsil edip deneysel doğrulama yapabilmelidir.
+\end{chaptergoalbox}
+
+\section{Birden fazla fiziksel açıklamayı korumak}
+Bir robotun tek bir referans noktaya uzaklığı biliniyorsa olası konumlar bir çember üzerinde yer alabilir. Koridorun iki benzer bölümünde aynı LiDAR ölçümü üretilebilir. GNSS'siz deniz aracında bir sonar yankısı birden çok harita bölgesiyle uyumlu olabilir. Bu durumlarda tek ortalama ve kovaryans, olası konumların geometrisini kaybedebilir. Parçacık filtresi, durum dağılımını örneklerle temsil ederek farklı hipotezleri birlikte taşıyabilir \cite{arulampalam2002,thrun2005}.
+
+\section{Monte Carlo yaklaşımı}
+$p(x)$ dağılımından bağımsız $N$ örnek $x^{(i)}$ alınırsa integrallenebilir $g$ için
+\[
+E_p[g(X)]\simeq\frac1N\sum_{i=1}^Ng(x^{(i)}).
+\]
+Sonlu varyans ve bağımsızlık altında ortalamanın standart hatası $\sigma_g/\sqrt N$ ölçeğindedir. Bu sonuç her dağılım özelliğinin aynı hızla güvenilir kestirildiği anlamına gelmez. Nadir olay, yüksek boyut veya çok dar kiplerde örneklerin destek kapsamı belirleyici olur. Parçacıklar yeniden örnekleme sonrası bağımlı hale gelebilir; bağımsız örnek formülü doğrudan bütün zamanlara uygulanamaz.
+
+\section{Önem örneklemesi}
+Hedef yoğunluk $\pi(x)$ doğrudan örneklenemiyor, öneri $q(x)$ örneklenebiliyorsa
+\[
+E_\pi[g(X)]=\int g(x)\frac{\pi(x)}{q(x)}q(x)\dd x.
+\]
+$q(x)>0$ olması gereken bölge, hedefin ilgili desteğini kapsamalıdır. Normalize edilmemiş hedef $\widetilde\pi(x)$ ile önem ağırlığı $\widetilde w_i=\widetilde\pi(x_i)/q(x_i)$, normalize ağırlık $w_i=\widetilde w_i/\sum_j\widetilde w_j$ olur. Kestirim $\sum_iw_ig(x_i)$ ile yapılır. Sonlu örnekte kendinden normalize kestirim yanlı olabilir, ancak uygun koşullarda tutarlıdır. Önerinin hedefin önemli bölgelerine düşük olasılık vermesi yüksek ağırlık varyansı oluşturur.
+
+\section{Ardışık önem örneklemesinin türetilmesi}
+Dinamik model ve ölçüm olabilirliği Bölüm \ref{ch:007-bayes}'teki Markov varsayımlarını sağlasın. Yol sonsalı
+\[
+p(x_{0:k}\mid z_{1:k})\propto
+p(z_k\mid x_k)p(x_k\mid x_{k-1},u_k)
+p(x_{0:k-1}\mid z_{1:k-1})
+\]
+şeklinde ayrışır. Öneri dağılımı $q(x_{0:k}\mid z_{1:k})=
+q(x_k\mid x_{0:k-1},z_{1:k})q(x_{0:k-1}\mid z_{1:k-1})$ ise oran alınarak
+\[
+\widetilde w_k^{(i)}=w_{k-1}^{(i)}
+\frac{p(z_k\mid x_k^{(i)})p(x_k^{(i)}\mid x_{k-1}^{(i)},u_k)}
+{q(x_k^{(i)}\mid x_{0:k-1}^{(i)},z_{1:k})}
+\]
+elde edilir. Bootstrap parçacık filtresinde öneri geçiş modelidir; geçiş yoğunluğu sadeleşir ve ağırlık $w_{k-1}^{(i)}p(z_k\mid x_k^{(i)})$ ile orantılıdır. Bu sadeleşme yalnız öneri ve gerçek model aynı seçildiğinde geçerlidir.
+
+\section{Bootstrap filtre algoritması}
+Başlangıçta $x_0^{(i)}\sim p(x_0)$, $w_0^{(i)}=1/N$ seçilir. Her fiziksel ölçüm zamanında parçacıklar süreç modeliyle ilerletilir, olabilirlikleri hesaplanır, ağırlıklar normalize edilir. İlgili kestirim ve dağılım bilgisi çıkarılır. Etkin örnek sayısı düşükse yeniden örnekleme yapılır. Ölçüm yoksa yalnız öngörü uygulanır; olmayan ölçümün olabilirliği uydurulmaz.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=29mm,minimum height=14mm,align=center}]
+\node[block] (p) {Parçacıklar\\ve ağırlıklar};
+\node[block,right=of p] (q) {Süreç\\örnekleme};
+\node[block,right=of q] (w) {Ölçüm\\ağırlığı};
+\node[block,below=of w] (e) {ESS ve\\kestirim};
+\node[block,left=of e] (s) {Gerekirse\\yeniden örnekle};
+\draw[-{Latex}] (p)--(q);
+\draw[-{Latex}] (q)--(w);
+\draw[-{Latex}] (w)--(e);
+\draw[-{Latex}] (e)--(s);
+\draw[-{Latex}] (s.west)-|(p.south);
+\end{tikzpicture}
+\caption{Bootstrap parçacık filtresinin öngörü, önem ağırlığı ve yeniden örnekleme döngüsü.}
+\end{figure}
+
+\section{Log ağırlıklar ve sıfır destek}
+Gauss ölçüm modelinde log olabilirlik
+\[
+\log p(z\mid x)=-\tfrac12\left[r^\trans R^{-1}r+\ln\det R+m\ln(2\pi)\right]
+\]
+olur. Çok küçük olasılıkların art arda çarpılması kayan nokta alt taşması yaratır. Log ağırlıklar toplanır; en büyük sonlu değer çıkarılır, üstel alınır ve toplamla normalize edilir. Bütün log ağırlıklar $-\infty$ ise veri ve model destekleri uyuşmuyor olabilir. Bu durumda ölçümü reddetme, yeni hipotez oluşturma veya yeniden başlatma gibi açık politika gerekir. Sessizce eşit ağırlığa dönmek gözlemin başarılı işlendiğini göstermez.
+
+\section{Etkin örnek sayısı ve ağırlık yozlaşması}
+Normalize ağırlıklar için yaygın sezgisel etkin örnek sayısı
+\[
+N_{\rm eff}=\frac1{\sum_i w_i^2}
+\]
+olur. Cauchy--Schwarz eşitsizliğinden $1\le N_{\rm eff}\le N$ elde edilir. Eşit ağırlıkta $N$, tek baskın ağırlıkta 1 bulunur. Bu değer fiziksel gözlenebilirlik veya farklı konum hipotezlerinin sayısı değildir. Bütün parçacıklar aynı konumda ve eşit ağırlıktaysa ESS yine $N$ olabilir. Bu nedenle ESS ile birlikte benzersiz parçacık/ata sayısı, kip kütleleri ve uzaysal kapsama izlenir.
+
+\begin{workedexamplebox}{Dört parçacığın ağırlık kalitesi}
+Ağırlıklar $(0,7;0,1;0,1;0,1)$ ise kareler toplamı 0,52 ve ESS yaklaşık 1,9231 olur. Eşit ağırlıkta ESS 4'tür. $N/2$ eşik seçilmişse birinci durumda yeniden örnekleme yapılır. Eşik görev, süreç gürültüsü ve hesap bütçesine göre ayarlanır; evrensel optimum değildir.
+\end{workedexamplebox}
+
+\section{Yeniden örnekleme yöntemleri}
+Kümülatif ağırlık $C_i=\sum_{j\le i}w_j$ olsun. Multinomial yöntemde $N$ bağımsız düzgün $[0,1)$ sayı üretilir ve her biri $C$ içinde ilk büyük eşik ile eşlenir. Stratified yöntemde her $[j/N,(j+1)/N)$ aralığında bağımsız örnek kullanılır. Systematic yöntemde tek $u_0\sim U(0,1/N)$ ve $u_j=u_0+j/N$ seçilir. Residual yöntemde önce $\lfloor Nw_i\rfloor$ kopya deterministik ayrılır, kalan kopyalar kesirli ağırlıklarla örneklenir.
+
+Systematic yöntem sıralı kümülatif taramayla doğrusal zamanlı gerçekleştirilebilir. Örneklerin sıralaması bazı varyans özelliklerini etkileyebilir. Stratified ve residual yöntemler belirli karşılaştırmalarda multinomial varyansı azaltır; systematic için tüm fonksiyon ve sıralamalarda genel üstünlük garantisi verilmemelidir. Yeniden örnekleme sonunda ağırlıklar $1/N$ yapılır. Ölçümden önce ağırlıkları eşitlemek bilgi kaybıdır.
+
+\section{Parçacık yoksullaşması ve öneri seçimi}
+Yeniden örnekleme yüksek ağırlıklı parçacıkları çoğaltırken düşük ağırlıklı hipotezleri silebilir. Süreç gürültüsü düşük olduğunda kopyalar birbirine yakın kalır; dağılım desteği daralır. Roughening (küçük yapay yayma) veya MCMC rejuvenation kullanılabilir, ancak rastgele gürültü eklemek hedef dağılımı otomatik olarak korumaz. Öneri dağılımını ölçümle yönlendirmek dar olabilirlik altında daha verimli olabilir; önem oranı doğru hesaplanmalıdır.
+
+Durum boyutu büyüdükçe anlamlı posterior bölgelerini yeterli örnekle kapsamak zorlaşır. Rao--Blackwellized filtre, bazı değişkenlerin koşullu dağılımını analitik çözüp yalnız kalanları örnekleyerek boyutu azaltabilir. Örneğin ayrık veri eşleme hipotezleri örneklenirken koşullu doğrusal durum Kalman filtresiyle taşınabilir. Yöntem ayrıştırılabilir model ve uygun koşullu hesap gerektirir.
+
+\section{Çok kipli ölçüm örneği}
+Bir boyutta $x\sim\mathcal N(0,4)$ m ve $z=x^2+v$ olsun; ölçümün birimi metre kare, $v$ standart sapması 0,3 metre kare olsun. $z=4$ metre kare gözlemi yaklaşık $x=\pm2$ m çözümlerini destekler. Sonsal
+\[
+p(x\mid z)\propto\exp\left(-\frac{x^2}{8}
+-\frac{(4-x^2)^2}{2(0,3)^2}\right)
+\]
+olur. Dağılım simetrik olduğundan ortalama sıfırdır. Modlar sıfıra yakın değildir: türevden $x=0$ veya $x^2=4-0,09/8$ elde edilir; ikinci seçenek yaklaşık $\pm1,9972$ m'dir. Tek ortalama konum, iki ayrı fiziksel hipotezin hiçbirini doğru temsil etmeyebilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,domain=-3:3,samples=240,xlabel={Konum (m)},ylabel={Normalize edilmemiş yoğunluk},legend pos=north west]
+\addplot[UYMBlue,thick] {exp(-x^2/8)};
+\addlegendentry{Önsel}
+\addplot[UYMGreen,very thick] {exp(-x^2/8-(4-x^2)^2/.18)};
+\addlegendentry{Sonsal, ölçekli değil}
+\end{axis}
+\end{tikzpicture}
+\caption{Kare ölçümünden sonra iki simetrik konum kipi. Eğriler yoğunluk normalizasyonu yapılmadan çizilmiştir.}
+\end{figure}
+
+İkinci bir bağımsız işaretli konum ölçümü, iki kipin ağırlığını farklılaştırabilir. Örneğin $z_2=1,9$ m, $\sigma=0,5$ m olduğunda pozitif kip baskın hale gelir. Parçacık filtresinin amacı önceki aşamada negatif kipi keyfi olarak yok etmeden bu yeni bilgiyi kullanabilmektir. Tek Gauss EKF, simetrik başlangıçta kare ölçümü Jacobianı sıfır olduğundan ilk ölçüme tepki vermeyebilir.
+
+\section{Robot konumlandırmasında hareket ve olabilirlik}
+Düzlemsel diferansiyel sürüş robotunun parçacığı $[x,y,\psi]$ ile temsil edilsin. Bölüm \ref{ch:007-encoders}'deki tekerlek artımları örneklenmiş mekanik hata ve kayma modeliyle ilerletilebilir. Her parçacık için harita referanslarından öngörülen menzil/yön hesaplanır. Basit bağımsız ölçüm modeli log olabilirlikleri toplar. Aynı LiDAR taramasındaki yakın ışınlar ortak yüzey ve poz hatalarına bağlı olabilir; yüzlerce ışını bağımsız çarpmak aşırı dar posterior üretebilir. Alt örnekleme, korelasyon modeli ve robust ölçüm karışımı görev bazında sınanmalıdır.
+
+Karışım olabilirliği $p(z\mid x)=\gamma p_{\rm hit}(z\mid x)+(1-\gamma)p_{\rm clutter}(z)$ ile beklenmeyen geri dönüşlere sıfır olmayan olasılık verilebilir. Bileşenlerin ölçüm uzayında normalize olması gerekir. Clutter yoğunluğu sonsuz aralıkta sabit olamaz; fiziksel menzil desteği tanımlanmalıdır. Ölçüm modeli harita ve sensör kalibrasyonu kadar güvenilirdir.
+
+\section{Kestirim, çok kipli raporlama ve güvenlik}
+Öklid ortalaması $\mu=\sum_iw_ix_i$ ve kovaryans $\sum_iw_i(x_i-\mu)(x_i-\mu)^\trans$ dağılımın özetidir. Yönelim için dairesel ortalama $\operatorname{atan2}(\sum_iw_i\sin\psi_i,\sum_iw_i\cos\psi_i)$ kullanılabilir; sonuç vektörü normu sıfıra yakınsa tek yön ortalaması belirsizdir. Çok kipli konumlandırmada küme bazlı ortalama, kütle, kovaryans ve alternatif hipotezler raporlanabilir. En yüksek ağırlıklı tek parçacığı otomatik MAP saymak örnekleme yoğunluğuna ve öneriye bağlı olarak hatalıdır. Görev kararı için hipotezleri ayıracak aktif gözlem veya güvenli bekleme gerekebilir.
+
+\section{Sayısal ve gerçek zamanlı uygulama}
+Parçacık başına model hesabı maliyeti $C$ ise öngörü/güncelleme yaklaşık $O(NC)$ ölçeğindedir. Harita sorguları, veri yerleşimi ve vektörleştirme gerçek süreyi etkiler. Yeniden örnekleme için rastgele sayı üreticisi ve tohum yönetimi, replay sırasında aynı deneyin tekrarlanmasına yardımcı olur. Farklı donanım, paralel toplama sırası ve kayan nokta farkları bit düzeyinde eşitliği bozabilir. Gerçek zaman gereksiniminde yalnız ortalama süre değil üst yüzdelikler ve en kötü gözlenen yük raporlanmalıdır.
+
+\section{Doğrulama ve kontrol listesi}
+\begin{itemize}
+\item Öneri hedefin önemli desteğini kapsıyor mu?
+\item Önem oranı ve log normalizasyonu doğru mu?
+\item ESS ve yeniden örnekleme eşiği görevle uyumlu mu?
+\item Benzersiz atalar ve kip kütleleri korunuyor mu?
+\item Çok kipli çıktı tek ortalama ile yanlış yorumlanıyor mu?
+\item Farklı tohumlar, örnek sayıları ve kayıp ölçümler test edildi mi?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item ESS değerini $(0,4;0,3;0,2;0,1)$ ağırlıkları için hesaplayın.
+\item Systematic yeniden örnekleme için sabit $u_0$ ile dört parçacığın indekslerini elle çıkarın.
+\item Kare ölçümü örneğinde iki kipi sayısal integral ve parçacık yöntemiyle karşılaştırın.
+\item Parçacık sayısını 100, 1000 ve 10000 seçerek farklı tohumlarda kip kaybı, ESS ve hesap maliyetini karşılaştırın. Sonuçların tek koşuya dayanmadığını gösterin.
+\end{enumerate}

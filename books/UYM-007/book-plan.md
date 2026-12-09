@@ -1,6 +1,6 @@
 # UYM-007 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.6.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
+Geliştirme baskısı 0.7.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -19,8 +19,8 @@ Geliştirme baskısı 0.6.0. Hedef: ölçüm fiziğini, kestirimi ve makine gör
 | III. Olasılıksal kestirim | 13 | Bayes çıkarımı ve ölçüm olabilirliği | İlk taslak |
 | III | 14 | En küçük kareler, ağırlıklandırma ve robust kayıp | İlk taslak |
 | III | 15 | Kalman, bilgi filtresi ve sayısal kararlılık | İlk taslak |
-| III | 16 | EKF, UKF ve hata-durum kestirimi | Planlandı |
-| III | 17 | Parçacık filtreleri ve çok kipli dağılımlar | Planlandı |
+| III | 16 | EKF, UKF ve hata-durum kestirimi | İlk taslak |
+| III | 17 | Parçacık filtreleri ve çok kipli dağılımlar | İlk taslak |
 | III | 18 | Veri eşleme, kapılama ve çoklu hedef izleme | Planlandı |
 | III | 19 | Faktör grafikleri, smoothing ve artımlı optimizasyon | Planlandı |
 | IV. Görü geometrisi | 20 | Optik, kamera modeli ve görüntü oluşumu | Planlandı |

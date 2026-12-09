@@ -1,0 +1,223 @@
+\chapter{EKF, UKF ve hata-durum kestirimi}
+\label{ch:007-nonlinear}
+\begin{chaptergoalbox}
+Okuyucu doğrusal olmayan durum ve ölçüm modellerini fiziksel değişkenlerden kurabilmeli; EKF ve UKF'nin moment yaklaşımlarını türetebilmeli; yönelim hatasını Lie cebirinde taşıyabilmeli; hata-durum IMU modelinin Jacobianlarını ve kovaryans sıfırlamasını açıklayabilmeli; doğrusal olmayan filtrelerin tutarlılık sınırlarını deneyle araştırabilmelidir.
+\end{chaptergoalbox}
+
+\section{Doğrusal olmayan kestirim neden ayrı bir problemdir?}
+Bir radarın menzil gözlemi Öklid normu, kamera gözlemi perspektif bölme, IMU'nun dünya ivmesi ise yönelim matrisi ile özgül kuvvetin çarpımıdır. Bu dönüşümler Gauss dağılımını genel olarak Gauss dağılımında bırakmaz. Örneğin $X\sim\mathcal N(0,1)$ için $Y=X^2$ negatif olmayan ve sağa çarpık bir rastgele değişkendir. $E[Y]=1$, $\operatorname{Var}(Y)=2$ olmasına rağmen $h(E[X])=0$ olur. Ortalama değerlerin fiziksel fonksiyondan geçirilmesi, dönüşmüş dağılımın ortalamasını genel olarak vermez.
+
+Doğrusal olmayan filtreler tam sonsal dağılım yerine seçilmiş temsiller ve yaklaşımlar kullanır. EKF yerel birinci mertebe lineerleştirme, UKF belirli sigma noktalarıyla moment yaklaşımı, parçacık filtresi ağırlıklı örnekler kullanır. Bunlardan hiçbiri bütün problemler için otomatik olarak en iyi değildir. Gözlenebilirlik, dağılımın biçimi, işlem süresi ve model doğruluğu birlikte değerlendirilir.
+
+\section{Durum ve ölçüm modeli}
+Öklid uzayında eklemeli gürültülü ayrık model
+\[
+x_k=f_k(x_{k-1},u_k)+w_k,\qquad z_k=h_k(x_k)+v_k
+\]
+olsun. $w_k\sim\mathcal N(0,Q_k)$, $v_k\sim\mathcal N(0,R_k)$ bağımsız kabul edilsin. Gürültü eklemeli değilse süreç $f(x,u,w)$ ve ölçüm $h(x,v)$ biçiminde kurulur; gürültü Jacobianları veya artırılmış sigma noktaları gerekir. $Q_k$ gerçek zaman aralığına ve seçilen fiziksel gürültü modeline bağlıdır. Durum değişkeninin manifold üzerinde bulunduğu durumda toplama, çıkarma ve ortalama tanımlarının da değiştirilmesi gerekir.
+
+\section{Genişletilmiş Kalman filtresi (EKF)}
+Önceki kestirim $\widehat x^+_{k-1}$ çevresinde Taylor açılımı yapalım:
+\[
+f(x,u)\simeq f(\widehat x^+,u)+F(x-\widehat x^+),\qquad
+F=\left.\frac{\partial f}{\partial x}\right|_{\widehat x^+,u}.
+\]
+Birinci mertebe hata yayılımı ve eklemeli gürültü ile
+\[
+\widehat x^-_k=f(\widehat x^+_{k-1},u_k),\qquad
+P^-_k=F_kP^+_{k-1}F_k^\trans+Q_k.
+\]
+Ölçüm lineerleştirmesi öngörü çevresinde yapılır:
+\[
+H_k=\left.\frac{\partial h_k}{\partial x}\right|_{\widehat x_k^-},\qquad
+\nu_k=z_k-h_k(\widehat x_k^-).
+\]
+Bölüm \ref{ch:007-kf}'deki kazanç ve Joseph güncellemesi bu yerel modelle uygulanır:
+\[
+S=HP^-H^\trans+R,\quad K=P^-H^\trans S^{-1},\quad
+\widehat x^+=\widehat x^-+K\nu.
+\]
+Burada $\nu=z-H\widehat x^-$ yazmak genel olarak yanlıştır. $H$ fiziksel ölçüm fonksiyonunun kendisi değil, yerel türevidir. Açısal artıklarda uygun sarma işlemi uygulanmalıdır.
+
+\begin{derivationbox}{EKF'nin ihmal ettiği terim}
+Skaler $h$ iki kez türevlenebilir olsun. $X=\mu+\delta$, $E[\delta]=0$, $E[\delta^2]=P$ için
+\[
+E[h(X)]\simeq h(\mu)+\frac12h''(\mu)P.
+\]
+EKF ölçüm öngörüsünde ilk terimi kullanır. İkinci terim büyük olduğunda yenilikte sistematik fark oluşabilir. Çok boyutlu durumda her ölçüm bileşeninin Hessianı ile kovaryansın çarpım izi aynı rolü oynar. Belirsizliğin küçük olması tek başına yeterli değildir; fonksiyonun yerel eğriliği de önemlidir.
+\end{derivationbox}
+
+\section{Menzil ve yön gözleminde Jacobian}
+Düzlemsel robot durumu $x=[p_x,p_y,\psi]^\trans$, sabit işaret noktası $l=[l_x,l_y]^\trans$ olsun. $d_x=l_x-p_x$, $d_y=l_y-p_y$, $r=\sqrt{d_x^2+d_y^2}$ ile ölçüm
+\[
+h(x)=\begin{bmatrix}r\\\operatorname{atan2}(d_y,d_x)-\psi\end{bmatrix}
+\]
+şeklindedir; ikinci bileşen radyan cinsinden sarılır. $r>0$ için
+\[
+H=\begin{bmatrix}
+-d_x/r&-d_y/r&0\\
+d_y/r^2&-d_x/r^2&-1
+\end{bmatrix}.
+\]
+İlk satırın konum türevleri boyutsuz, ikinci satırın konum türevleri rad/m ölçeğindedir. $r\to0$ iken yön tanımı tekilleşir. Küçük bir sabit ekleyerek tekilliği gizlemek fiziksel ölçüm modelini geçerli yapmaz; yakın menzil politikası, alternatif ölçüm veya açık geçersizlik gerekir.
+
+\begin{workedexamplebox}{Tek ölçüm, iki konum bileşeni}
+Robotun öngörü konumu $(0,0)$ m, işaret noktası $(3,4)$ m, $\psi=0$ olsun. Menzil 5 m, yön yaklaşık 0,927295 rad'dır. Menzil türevi $[-0,6;-0,8;0]$, yön türevi $[0,16;-0,12;-1]$ olur. Menzil ölçümü yalnız radyal doğrultuyu birinci mertebede gözler; konumun teğetsel bileşeni ve yönelim başka gözlemler veya önsel bilgi gerektirir.
+\end{workedexamplebox}
+
+\section{İteratif EKF ve yeniden lineerleştirme}
+Büyük yenilik durumunda tek lineerleştirme yetersiz kalabilir. Sabit önsel $\mu^-,P^-$ altında sonsal MAP problemi
+\[
+J(x)=\tfrac12\|x-\mu^-\|_{(P^-)^{-1}}^2+
+\tfrac12\|z-h(x)\|_{R^{-1}}^2
+\]
+olarak yazılabilir; $\|a\|_W^2=a^\trans Wa$. İteratif EKF, ölçüm fonksiyonunu yeni aday çevresinde yeniden lineerleştirerek Gauss--Newton tipi adımlar üretir. Her iterasyonda aynı gözlemi bağımsız yeni ölçüm gibi kovaryansa eklemek bilgi çift sayımıdır. Önsel sabit tutulmalı, yakınsama sonrasında uygun yerel kovaryans çıkarılmalıdır. Büyük artıkta robust kayıp veya güven bölgesi de düşünülebilir; bu seçimler posterior yaklaşımını değiştirir.
+
+\section{Sigma noktaları ve unscented dönüşüm}
+$\mu\in\mathbb R^n$, $P$ pozitif tanımlı olsun. Ölçeklenmiş unscented dönüşümde $\lambda=\alpha^2(n+\kappa)-n$, $c=n+\lambda>0$ ve $LL^\trans=cP$ seçilir. Sigma noktaları
+\[
+\chi_0=\mu,\quad \chi_i=\mu+L_{:,i},\quad
+\chi_{i+n}=\mu-L_{:,i},\quad i=1,\ldots,n
+\]
+olur. Ağırlıklar
+\[
+W^{(m)}_0=\lambda/c,\quad W^{(c)}_0=\lambda/c+1-\alpha^2+\beta,\quad
+W^{(m)}_i=W^{(c)}_i=1/(2c)\ (i>0)
+\]
+şeklindedir. Bu ağırlıklar örnek noktaların olasılık kütleleri olarak yorumlanmamalıdır; negatif ağırlık mümkün olabilir. $\beta=2$ Gauss önsel için yaygın seçenektir; $\alpha,\kappa$ ölçek ve sayısal kararlılıkla birlikte belirlenir \cite{julier2004}.
+
+Dönüşmüş noktalar $y_i=h(\chi_i)$ ise
+\[
+\bar y=\sum_i W^{(m)}_iy_i,\quad
+P_{yy}=\sum_i W^{(c)}_i(y_i-\bar y)(y_i-\bar y)^\trans,\quad
+P_{xy}=\sum_i W^{(c)}_i(\chi_i-\mu)(y_i-\bar y)^\trans.
+\]
+Bu yaklaşım fonksiyonun türevini istemez, fakat doğru yüksek mertebeli momentleri her durumda garanti etmez. Cholesky başarısızlığı, aşırı negatif ağırlık, açısal süreksizlik ve kötü ölçeklendirme açıkça ele alınmalıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[->] (-.2,0)--(5,0) node[right]{$x$};
+\draw[->] (2.4,-.3)--(2.4,4) node[above]{$h(x)$};
+\draw[UYMBlue,thick,domain=-1.7:1.7,samples=81] plot ({2.4+\x},{\x*\x});
+\foreach \x in {-1,0,1}{
+\fill[UYMGreen] ({2.4+\x},0) circle(2.6pt);
+\draw[dashed,gray] ({2.4+\x},0)--({2.4+\x},{\x*\x});
+\fill[UYMRed] ({2.4+\x},{\x*\x}) circle(2.4pt);}
+\node at (4,3.4){$h(x)=x^2$};
+\node[below] at (2.4,0){$\mu$};
+\end{tikzpicture}
+\caption{Sigma noktaları doğrusal olmayan fonksiyonun eğriliğini örnekler; EKF yalnız merkezdeki türevi kullanır.}
+\end{figure}
+
+\section{UKF öngörü ve ölçüm döngüsü}
+Önceki sonsaldan üretilen sigma noktaları $f$ ile ilerletilir, ağırlıklı ortalama ve kovaryans hesaplanır; eklemeli bağımsız süreç gürültüsü $Q$ kovaryansa eklenir. Ölçüm güncellemesi için bu yeni öngörü dağılımından sigma noktaları yeniden oluşturulabilir. Böylece süreç gürültüsünün ölçüm dönüşümüne etkisi de temsil edilir. $h$ ile dönüşen noktalar üzerinden $\bar z$, $S=P_{zz}+R$ ve $P_{xz}$ bulunur:
+\[
+K=P_{xz}S^{-1},\qquad
+\widehat x^+=\widehat x^-+K(z-\bar z),\qquad
+P^+=P^- - KSK^\trans.
+\]
+Çapraz kovaryans sigma noktalarının aynı eşlenik çiftlerinden hesaplanmalıdır. Sayısal olarak kovaryans simetrisi ve özdeğerleri izlenir; karekök UKF alternatifidir. Negatif kovaryansı sürekli kırpmak model veya algoritma hatasını gizleyebilir.
+
+\begin{workedexamplebox}{Kare ölçümünün karşı örneği}
+$X\sim\mathcal N(0,1)$, $h(x)=x^2$ için EKF $H=0$ bulur; öngörülen ölçüm 0 ve yerel ölçüm varyansı 0'dır (ölçüm gürültüsü hariç). Ölçeklenmiş UT'de $n=1,\alpha=1,\kappa=0,\beta=2$ ile noktalar $0,\pm1$, ortalama ağırlıkları $0,1/2,1/2$ olur. Dönüşmüş ortalama 1 ve kovaryans ağırlıkları ile varyans 2 elde edilir. Ancak $P_{xy}=0$ olduğundan UKF de bu simetrik gözlemden işaret seçemez. Ölçüm $z\simeq4$ olduğunda gerçek sonsal iki kipli olabilir. Doğru momentler, doğru dağılım biçimi garantisi değildir.
+\end{workedexamplebox}
+
+\section{Manifold üzerinde nominal durum ve hata durumu}
+Atalet navigasyonunda yönelim üç boyutlu Öklid vektörü değildir. Birim quaternion dört bileşenle temsil edilse de üç serbestlik derecesi taşır. Bu nedenle nominal durum $\widehat x=(\widehat p,\widehat v,\widehat R,\widehat b_a,\widehat b_g)$, küçük hata $\delta x=[\delta p^\trans,\delta v^\trans,\delta\theta^\trans,\delta b_a^\trans,\delta b_g^\trans]^\trans$ olarak ayrılabilir. Toplam hata boyutu 15'tir. Bölüm \ref{ch:007-frames}'teki sağ pertürbasyon seçimiyle
+\[
+R_{\rm true}=\widehat R\exp([\delta\theta]_\times).
+\]
+Konum ve hız dünya çerçevesinde, yönelim hatası nominal gövdeye bağlı yerel çerçevede, biaslar sensör eksenlerinde ifade edilir. Bu karışık çerçeve seçimi Jacobianların açık tanımını gerektirir.
+
+\section{IMU nominal ve hata dinamiği}
+Bölüm \ref{ch:007-imu}'deki yerel Dünya yaklaşımında nominal model
+\[
+\dot{\widehat p}=\widehat v,\quad
+\dot{\widehat v}=\widehat R(\widetilde f-\widehat b_a)+g,\quad
+\dot{\widehat R}=\widehat R[\widetilde\omega-\widehat b_g]_\times
+\]
+olsun. Nominal biaslar aralık boyunca sabit, gerçek biaslar rassal yürüyüş kabul edilsin. $\widehat f=\widetilde f-\widehat b_a$, $\widehat\omega=\widetilde\omega-\widehat b_g$ ile birinci mertebe hata dinamiği
+\begin{align}
+\delta\dot p&=\delta v,\\
+\delta\dot v&=-\widehat R[\widehat f]_\times\delta\theta-\widehat R\delta b_a-\widehat Rn_a,\\
+\delta\dot\theta&=-[\widehat\omega]_\times\delta\theta-\delta b_g-n_g,\\
+\delta\dot b_a&=n_{ba},\quad \delta\dot b_g=n_{bg}.
+\end{align}
+İkinci denklem, $\exp([\delta\theta]_\times)\widehat f\simeq\widehat f-[\widehat f]_\times\delta\theta$ özdeşliğinden çıkar. Üçüncü denklem sağ hata tanımında gerçek ve nominal dönüş türevlerinin karşılaştırılmasıyla elde edilir. Sol hata kullanılırsa bu bloklar aynı biçimde kopyalanamaz.
+
+\[
+F_c=\begin{bmatrix}
+0&I&0&0&0\\
+0&0&-\widehat R[\widehat f]_\times&-\widehat R&0\\
+0&0&-[\widehat\omega]_\times&0&-I\\
+0&0&0&0&0\\
+0&0&0&0&0
+\end{bmatrix},\quad
+G_c=\begin{bmatrix}
+0&0&0&0\\
+-\widehat R&0&0&0\\
+0&-I&0&0\\
+0&0&I&0\\
+0&0&0&I
+\end{bmatrix}.
+\]
+Her blok üçe üçtür. Gürültü sırası $[n_a,n_g,n_{ba},n_{bg}]$ olarak tanımlanmıştır. Aralık boyunca donmuş lineer modelde $\Phi=\exp(F_c\Delta t)$ ve
+\[
+Q_d=\int_0^{\Delta t}e^{F_c\tau}G_cQ_cG_c^\trans e^{F_c^\trans\tau}\dd\tau
+\]
+kullanılır. Küçük aralıkta $\Phi\simeq I+F_c\Delta t$, $Q_d\simeq G_cQ_cG_c^\trans\Delta t$ yaklaşımı mümkündür; konum-hız çapraz terimleri için daha yüksek mertebe veya kesin ayrıklaştırma gerekebilir.
+
+\section{Hata enjeksiyonu ve kovaryans reseti}
+Bir dış ölçüm, sıfır ortalamalı hata önselini güncelleyerek $\widehat{\delta x}$ ve $P_\delta^+$ üretir. Nominal durum
+\[
+\widehat p\leftarrow\widehat p+\widehat{\delta p},\quad
+\widehat v\leftarrow\widehat v+\widehat{\delta v},\quad
+\widehat R\leftarrow\widehat R\exp([\widehat{\delta\theta}]_\times)
+\]
+ve biaslar uygun toplama ile düzeltilir. Hata ortalaması yeniden sıfırlanır. Ancak yeni yönelim çevresindeki hata koordinatları eskisiyle özdeş değildir:
+\[
+\exp([\delta\theta_{\rm new}]_\times)=
+\exp(-[\widehat{\delta\theta}]_\times)\exp([\delta\theta_{\rm old}]_\times).
+\]
+Küçük düzeltme çevresinde reset Jacobianının yönelim bloğu yaklaşık $J_r(\widehat{\delta\theta})\simeq I-\tfrac12[\widehat{\delta\theta}]_\times$ olur. Tam sağ Jacobian
+\[
+J_r(a)=I-\frac{1-\cos\theta}{\theta^2}[a]_\times+
+\frac{\theta-\sin\theta}{\theta^3}[a]_\times^2,\qquad \theta=\|a\|
+\]
+ile yazılır. Bu notasyonda eski hata vektörünün düzeltme çevresindeki eklemeli küçük değişimi yeni hata koordinatlarına taşınır. Reset matrisi $G_{\rm reset}$ diğer toplamsal bloklarda kimlik ise $P\leftarrow G_{\rm reset}P_\delta^+G_{\rm reset}^\trans$ uygulanır. Yalnız yönelim köşegenini değiştirmek çapraz kovaryansları yanlış bırakır \cite{sola2017}.
+
+\section{Gözlenebilirlik ve filtre seçimi}
+Hareketsiz tek IMU, yerçekimi doğrultusundan roll/pitch hakkında bilgi taşıyabilir; mutlak yaw genel durumda gözlenmez. Kamera-IMU sistemlerinde hareket geometrisi ve referans seçimine bağlı gözlenmeyen doğrultular bulunabilir. Tutarsız lineerleştirme bu doğrultularda yapay bilgi birikimi yaratabilir. First-estimate Jacobian ve invariant hata yaklaşımları bu sorunları hedefleyen yöntemlerdir; doğru uygulanmaları seçilen sistemin simetri ve gözlenebilirlik yapısına bağlıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Yöntem seçimi için mühendislik karşılaştırması}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Yöntem & Güçlü taraf & Sınır\\
+\midrule
+EKF & Küçük hata, analitik türev, düşük hesap yükü & Eğrilik ve kötü başlangıç\\
+UKF & Türevsiz moment yaklaşımı & Sigma noktası maliyeti, tek kipli temsil\\
+ESKF & Yönelim geometrisi ve küçük hata koordinatları & Hata konvansiyonu, enjeksiyon ve reset\\
+Parçacık & Çok kipli dağılımı koruyabilir & Örnek sayısı, boyut ve yozlaşma\\
+\bottomrule
+\end{tabularx}
+\end{table}
+ESKF bir hata koordinatı mimarisidir; güncellemede EKF gibi yerel yöntem kullanılabilir. Bu nedenle tabloda yöntemler tümüyle birbirini dışlayan sınıflar değildir.
+
+\section{Kontrol listesi ve laboratuvar}
+\begin{itemize}
+\item Analitik Jacobianlar merkezî fark veya otomatik türevle karşılaştırıldı mı?
+\item Açı artıkları ve manifold hata tarafı açıkça tanımlı mı?
+\item Sigma noktaları süreç gürültüsünü doğru temsil ediyor mu?
+\item Hata enjeksiyonu, reset ve çapraz kovaryans dönüşümü test edildi mi?
+\item Tutarlılık, farklı başlangıçlar ve gözlenmeyen doğrultularla sınandı mı?
+\end{itemize}
+\section{Sorular ve uygulama}
+\begin{enumerate}
+\item Kare ölçümü örneğinde önsel ortalama sıfır değilse EKF ve UT ölçüm ortalamasını karşılaştırın.
+\item Menzil-yön Jacobianını farklı robot konumları için merkezî farkla doğrulayın.
+\item Hata dinamiğinde ivme biası ve tilt hatasının hız kovaryansına etkisini açıklayın.
+\item Sağ Jacobian resetini SO(3) üstel ve logaritma haritalarıyla sayısal sınayın. Düzeltme büyüdükçe küçük açı yaklaşımının hatasını ölçün.
+\end{enumerate}
