@@ -1,0 +1,202 @@
+\chapter{Müşteri İhtiyacı, Kullanım Senaryoları ve Ürün Gereksinimleri}
+\label{ch:requirements}
+\begin{chaptergoalbox}
+Okuyucu paydaş ihtiyaçlarını çözüm dayatmadan tanımlayabilecek; normal ve olağan dışı kullanım senaryolarını ayırabilecek; ölçülebilir, izlenebilir gereksinimler yazabilecek; hareket süresi, kuvvet, tork, güç ve hata bütçelerini fiziksel temelden türetebilecek; doğrulama ile geçerlemeyi ayırabilecek ve değişikliklerin etkisini yönetebilecektir.
+\end{chaptergoalbox}
+
+\section{İhtiyaç, gereksinim ve çözüm arasındaki ayrım}
+Bir müşterinin daha hızlı bir eksen istediğini söylemesi ilk bakışta bir tasarım girdisi gibi görünür. Oysa bu ifade hedeflenen iyileşmenin nerede olduğunu göstermez. Müşterinin gerçekte yaşadığı sorun düşük üretim kapasitesi, uzun ayar süresi, makinenin sık durması veya ürün yerleştirme hatası olabilir. Motorun hızını artırmak bu sorunların bazılarında hiçbir fayda sağlamaz, hatta titreşim ve aşınmayı artırabilir.
+
+\begin{definitionbox}{İhtiyaç, gereksinim, çözüm}
+İhtiyaç (need), paydaşın elde etmek istediği sonuç veya gidermek istediği problemdir. Gereksinim (requirement), bu sonucun elde edilmesi için sistemin sağlaması gereken ölçülebilir davranış, özellik veya kısıttır. Çözüm (solution), gereksinimi gerçekleştirmek için seçilen tasarım ve uygulama biçimidir.
+\end{definitionbox}
+Operatörün saatte daha fazla parça işleyebilmesi ihtiyaçtır. Eksenin belirtilen yük altında 240 mm hareketi 1,8 s içinde tamamlaması gereksinim olabilir. 750 W servo motor kullanılması ise genellikle çözüm kararıdır. Müşterinin mevcut motor envanteri veya standardize sürücü arayüzü nedeniyle belirli motor zorunluysa dış tasarım kısıtı olarak gereksinime dönüşebilir; gerekçesi kaydedilmelidir.
+
+Gereksinimlerin üst düzey hedeflere ve alt düzey tasarım ile doğrulama kayıtlarına iki yönlü bağlanması gereksinim yönetiminin temelidir \cite{nasa-se-design,nasa-se-appendix,incose2023}. İzlenebilirlik grafiği bir hedefin neden konulduğunu, tasarımın hangi parçasını etkilediğini ve hangi kanıtla kapatılacağını görünür kılar.
+\input{figures/tikz/fig-ch02-traceability}
+
+\section{Paydaş analizi ve ihtiyaçların keşfi}
+Ürünü satın alan kişi ile onu kullanan, kuran, üreten ve bakımını yapan kişi aynı olmayabilir. Satın alma edinim maliyetine, üretim mühendisi çevrim süresine, operatör kullanım kolaylığına, bakım ekibi arıza giderme süresine, entegratör arayüz kararlılığına öncelik verebilir. Emniyet sorumlusu tehlikelerin kontrolüne ilişkin kabul edilebilir kanıtı arar.
+\begin{table}[htbp]\centering\small
+\caption{Servo ekseni için örnek paydaş ve ihtiyaç envanteri}
+\begin{tabularx}{\textwidth}{p{.22\textwidth}XX}
+\toprule
+Paydaş & İhtiyaç & Araştırılacak ölçüt\\
+\midrule
+Operatör & Düşük bekleme ve kolay hata giderme & Görev süresi, hata mesajı anlaşılırlığı\\
+Üretim yönetimi & Kesintisiz kapasite & İyi parça/saat, duruş süresi\\
+Bakım & Hızlı ve doğru müdahale & Tanılama, değişim ve yeniden kalibrasyon süresi\\
+Entegratör & Tutarlı bağlantı ve kontrol & Arayüz sözleşmesi, zamanlama, sürüm uyumu\\
+Kalite & Tutarlı ürün ve izlenebilirlik & Kabul verileri, lot ve seri numarası\\
+Emniyet & Tehlikelerin kontrolü & Risk analizi ve doğrulanmış koruma tedbirleri\\
+\bottomrule
+\end{tabularx}
+\end{table}
+İhtiyaç görüşmesinin amacı önce kullanımın gerçek bağlamını anlamaktır. Operatörü vardiyada gözlemlemek, arıza kayıtlarını incelemek, mevcut hareket mesafelerini ölçmek ve bakım ekibinin kullandığı yedek parçaları öğrenmek önemlidir. Talep edilen çözüm ile altında yatan ihtiyaç ayrı kaydedilir. Daha büyük motor talebi mevcut eksenin aşırı yükle durduğunu düşündürebilir; asıl neden sıkışan kızak, agresif ivme profili, düşük besleme gerilimi veya yanlış akım sınırı olabilir.
+
+\subsection{Önceliklendirme ve uygulanabilir tasarım bölgesi}
+Zorunlu gereksinimler, tercih edilen özellikler ve araştırılan beklentiler ayrılır. Tasarım vektörü $\vect{z}$ için önce uygulanabilir bölge:
+\[
+\mathcal{F}=\{\vect{z}:g_i(\vect{z})\leq0,\ h_j(\vect{z})=0\}.
+\]
+$g_i$ eşitsizlik, $h_j$ eşitlik kısıtlarıdır; birimleri temsil ettikleri fiziksel veya ekonomik niceliğe bağlıdır. Tercih puanı yalnız uygulanabilir tasarımlar arasında hesaplanır:
+\[
+J(\vect{z})=\sum_{k=1}^{m}w_k s_k(\vect{z}),\quad
+w_k\geq0,\quad\sum_{k=1}^{m}w_k=1.
+\]
+$s_k$ boyutsuz, ortak yön ve ölçeğe normalize edilmiş tercih puanı; $w_k$ boyutsuz ağırlıktır. Örneğin iki uygulanabilir tasarımın maliyet ve verim puanları sırasıyla $(0{,}9,0{,}5)$ ve $(0{,}6,0{,}9)$ olsun. Maliyet ağırlığı $w$ için ilk puan $0{,}5+0{,}4w$, ikinci $0{,}9-0{,}3w$ olur. Sıralama $w=4/7$ noktasında değişir. Ağırlık seçimi teknik gerçek değil, gerekçelendirilmesi gereken paydaş kararıdır.
+\begin{warningbox}{Güvenliği puanla telafi etmek}
+Maliyet, hız ve estetik puanlarının yüksek olması emniyet gereksiniminin ihlalini telafi etmez. Uygulanabilirlik elemesi ile tercih sıralaması birbirinden ayrılmalıdır.
+\end{warningbox}
+
+\section{Kullanım konsepti ve senaryo modeli}
+Kullanım konsepti (concept of operations, ConOps), ürünün kim tarafından, nerede, hangi sırayla, hangi dış sistemlerle ve hangi koşullarda kullanılacağını açıklar. Servo ekseninin kurulumu, enerjilendirilmesi, referanslanması, üretim komutu, bekleme, durdurma, arıza, bakım, tekrar başlatma ve yaşam sonu ayrı senaryolardır.
+
+Senaryo kaydı kimlik, aktör, başlangıç durumu, tetikleyici, ön koşullar, ana akış, alternatif akış, başarısızlık akışı, son durum, zaman ve çevre sınırları içermelidir. Senaryo belirli bir yazılım sınıfının nasıl yazılacağını değil, dışarıdan beklenen davranışı anlatır.
+
+\subsection{Normal görev senaryosu SC-01}
+Üretim hücresi parçayı 30 mm konumundan 270 mm konumuna taşır. Eksen yatay kurulmuştur ve 5 kg nominal faydalı yük taşır. Hücre denetleyicisi hareket komutu gönderir. Eksen komutun geçerliliğini kontrol eder, hareketi başlatır, hedef bölgeye ulaşır, tanımlı yerleşme koşulunu sağlar ve tamamlanma bilgisini hücreye iletir. Ön koşullar: referanslamanın geçerli olması, hareket yetkisi, uygun besleme ve ilgili koruma tedbirlerinin aktifliği. Hedefe ulaşıldığı mesajı komutun alındığı mesajdan ayrılmalıdır; aksi halde üst sistem taşıma bitmeden sonraki işlemi başlatabilir.
+
+\subsection{Olağan dışı senaryolar}
+İletişim kesilmesi, sensör tutarsızlığı, güç kaybı, sürücü arızası, aşırı yük veya beklenmeyen operatör müdahalesi ayrı senaryolardır. Her biri için arıza tespiti, izin verilen durum geçişi, yeniden başlatma şartı ve kayıt davranışı tanımlanır. Güvenli durumun enerjinin kesilmesiyle her zaman elde edileceği varsayılmaz. Dikey bir eksende yükün düşmesini önlemek için farklı koruma tedbirleri gerekebilir.
+\input{figures/tikz/fig-ch02-operating-states}
+Diyagram işlevsel kavramdır; sertifikalı güvenlik mimarisi veya gerçek makine risk analizinin yerine geçmez.
+
+\section{Görev süresinden fiziksel performansa geçiş}
+Önceki bölümde tanımlanan doğrusal servo ekseninde hareket mesafesi $d=0{,}24$ m, hız sınırı $v=0{,}20$ m/s, ivme sınırı $a=1{,}0$ m/s$^2$ olsun. Hız profili simetrik, başlangıç ve bitiş hızı sıfırdır. Jerk sınırı, kontrol gecikmesi ve aktüatör dinamiği ilk modelde ihmal edilir.
+\begin{derivationbox}{Üçgen ve trapez hız profilleri}
+Hızlanma süresi $t_a=v/a$ (s), mesafesi $d_a=v^2/(2a)$ (m). Yavaşlama simetrikse iki geçişin toplam mesafesi $v^2/a$ olur. Eğer $d\geq v^2/a$ ise sabit hızlı bölüm vardır:
+\[
+t_c=\frac{d-v^2/a}{v},\qquad
+t_m=2t_a+t_c=\frac{d}{v}+\frac{v}{a}.
+\]
+Eğer $d<v^2/a$ ise hız sınırına ulaşmadan yavaşlama gerekir. Tepe hızı $v_p=\sqrt{ad}$ ve toplam süre $t_m=2\sqrt{d/a}$:
+\[
+t_m(d)=
+\begin{cases}
+2\sqrt{d/a},&0\leq d<v^2/a,\\
+d/v+v/a,&d\geq v^2/a.
+\end{cases}
+\]
+$t_m$ saniye, $d$ metre, $v$ m/s, $a$ m/s$^2$ cinsindedir. Eşikte iki sonuç da $2v/a$ değerini verir.
+\end{derivationbox}
+Örnek hareket için eşik 0,04 m'dir; trapez profil geçerlidir. Hızlanma 0,2 s, sabit hız 1,0 s, yavaşlama 0,2 s; ideal hareket 1,4 s. Komut işleme 0,05 s, dinamik yerleşme 0,20 s ve tamamlanma bildirimi 0,05 s ayrılırsa toplam 1,70 s, 1,80 s hedefe karşı marj 0,10 s olur.
+\input{figures/tikz/fig-ch02-motion-profile}
+\begin{validitybox}{Hareket ile görev süresi}
+Trapez hız profili sonsuz jerk geçişleri içerir. Gerçek servo jerk sınırı, titreşim, akım sınırı, iletişim jitter'ı ve mekanik esneklik nedeniyle ideal süreyi sağlayamayabilir. 1,70 s hesaplanmış bütçedir, ölçüm değildir. Önceki bölümün statik doğruluk testi için 2 s bekleme, burada 0,20 s dinamik yerleşme hedefinden ayrı test koşuludur.
+\end{validitybox}
+
+\subsection{Gereksinimden aktüatör yüküne}
+Hareketli toplam kütle $m=8$ kg (5 kg faydalı yük ve 3 kg mekanik yapı), karşı kuvvet $F_f=25$ N, dış bozucu kuvvet $F_d=15$ N olsun. Yatay eksende ivme yönünde gerekli itki:
+\[
+F_{\mathrm{req}}=ma+F_f+F_d=48\ \mathrm{N}.
+\]
+Vidalı mil ilerlemesi $p=0{,}005$ m/devir ve mekanik verim $\eta=0{,}85$ ise doğrusal yükten doğan motor torku:
+\[
+T_{\mathrm{load}}=\frac{F_{\mathrm{req}}p}{2\pi\eta}
+\approx0{,}04494\ \mathrm{N\,m}.
+\]
+Motor açısal hızı $\omega=2\pi v/p\approx251{,}33$ rad/s veya 2400 devir/dakikadır. Doğrusal yük gücü $P_{\mathrm{lin}}=F_{\mathrm{req}}v=9{,}6$ W, bu yük için mil gücü $P_{\mathrm{shaft}}=P_{\mathrm{lin}}/\eta\approx11{,}29$ W. İvme ve azami hızın aynı anda kabulü muhafazakâr anlık yük zarfıdır.
+
+Motor seçimi tamamlanmaz. Motor ve vidanın eşdeğer dönel ataleti $J_{\mathrm{rot}}$ (kg m$^2$), açısal ivme $\dot\omega=2\pi a/p$ (rad/s$^2$), doğrusal yük modeline dahil edilmemiş dönel kayıplar $T_{\mathrm{loss}}$ (N m) hesaba katılır:
+\[
+T_{\mathrm{motor}}=T_{\mathrm{load}}+J_{\mathrm{rot}}\dot\omega+T_{\mathrm{loss}}.
+\]
+$J_{\mathrm{rot}}=2\times10^{-5}$ kg m$^2$ ve $T_{\mathrm{loss}}=0{,}01$ N m ile toplam tork yaklaşık 0,0801 N m. Bu değer yalnız seçilen yük durumuna aittir; frenleme, ters yön, RMS tork, termal denge ve kritik mil hızı ayrıca incelenmelidir. Doğrusal kütle $ma$ içinde bulunduğu için dönel atalet hesabına ikinci kez eklenmemelidir.
+
+\section{Performans bütçeleri ve gereksinim ayrıştırması}
+Sistem seviyesinde 0,10 mm konum hata hedefi mekanik, sensör, kontrol ve kalibrasyona ayrılır.
+\begin{table}[htbp]\centering\small
+\caption{Statik konum hatası için örnek tahsisler}
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+Katkı & Üst sınır (mm) & Standart sapma (mm)\\
+\midrule
+Mil ve mekanik geometri & 0,030 & 0,010\\
+Sensör ve dönüştürme & 0,015 & 0,005\\
+Termal artık hata & 0,020 & 0,007\\
+Kontrol ve yerleşme & 0,020 & 0,007\\
+Kalibrasyon artık hatası & 0,010 & 0,003\\
+\midrule
+Toplam sınır & 0,095 & ---\\
+\bottomrule
+\end{tabularx}
+\end{table}
+En kötü durumda her katkı $e_i$ (mm) için doğrulanmış mutlak sınır $b_i$ (mm) varsa üçgen eşitsizliği:
+\[
+|e_{\mathrm{total}}|=\left|\sum_i e_i\right|\leq\sum_i b_i=0{,}095\ \mathrm{mm}.
+\]
+0,10 mm sistem hedefi için 0,005 mm tasarım marjı kalır. Yöntem bağımsızlık gerektirmez; sınırların tüm ilgili koşullarda geçerli olması gerekir.
+
+İstatistiksel yaklaşımda $\sigma_i$ (mm) standart sapma, $\rho_{ij}$ boyutsuz korelasyon katsayısı:
+\[
+\sigma_{\mathrm{total}}^2=\sum_i\sigma_i^2+
+2\sum_{i<j}\rho_{ij}\sigma_i\sigma_j.
+\]
+Korelasyon yoksa örnek değerlerle varyans $0{,}000232$ mm$^2$, standart sapma yaklaşık 0,01523 mm. Mekanik ve termal katkılar arasında $\rho=0{,}6$ ve diğerleri sıfırsa varyansa 0,000084 mm$^2$ eklenir; standart sapma 0,01778 mm. Ortalama sapmalar, sistematik hatalar, dağılım ve ortak davranış bilinmeden mutlak hata garantisi çıkarılamaz. Ölçüm cihazı belirsizliği ayrıca kabul kararında değerlendirilmelidir.
+\begin{wrongmodelbox}{Karekök toplamı her zaman daha gerçekçi değildir}
+Veri sayfasındaki maksimum hataları standart sapma kabul edip karekök toplamıyla birleştirmek gerekçesizdir. Mutlak sınır, standart sapma, genişletilmiş belirsizlik ve sistematik sapma ayrılmalıdır.
+\end{wrongmodelbox}
+
+\section{Gereksinim kartı ve kabul ölçütleri}
+Bir gereksinimin kimliği, öznesi, davranışı, koşulu, ölçülebilir sınırı, birimi, kaynağı, gerekçesi, sorumlusu ve doğrulama yöntemi bulunmalıdır. Bütün bilgileri tek cümleye sığdırmak gerekmez. Cümle ile bağlı test protokolü birlikte yönetilebilir \cite{nasa-se-appendix}.
+\begin{table}[htbp]\centering\small
+\caption{Örnek REQ-02A hareket süresi gereksinimi}
+\begin{tabularx}{\textwidth}{p{.25\textwidth}X}
+\toprule
+Alan & Değer\\
+\midrule
+Kimlik / revizyon & REQ-02A / A (öneri)\\
+Kaynak & SC-01, hücre kapasitesi ihtiyacı\\
+Özne & Doğrusal servo ekseni ve komut arayüzü\\
+Koşul & Yatay montaj, 5 kg faydalı yük, 20--25~$^\circ$C, 30--270 mm hedef değişimi\\
+Gereksinim & Geçerli hareket komutundan tamamlanma bildiriminin çıkışına kadar süre 1,80 s'yi aşmamalıdır.\\
+Bağlı kriter & Bildirim yalnız dinamik yerleşme kriteri sağlandığında verilir.\\
+Yöntem & Ortak zaman referansına bağlı yüklü hareket testi.\\
+Karar kuralı & Ölçülen en büyük süre artı genişletilmiş ölçüm belirsizliği en fazla 1,80 s.\\
+Durum & Öneri; müşteri onayı ve fiziksel test bekliyor.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Ayrı REQ-02B gereksinimi örneğin gerçek konumun hedef çevresinde $\pm0{,}10$ mm bandında kesintisiz en az 0,10 s kalmasını şart koşabilir. Bandın dışına çıkılırsa süre yeniden başlatılır. Tek bir anlık örneğin hedefi kesmesi yerleşme olarak yorumlanmaz. Örnekleme frekansı, ara örneklerdeki davranış ve ölçüm belirsizliği ayrıca tanımlanmalıdır. Bu değerler onaylı müşteri spesifikasyonu değildir.
+
+\section{Doğrulama, geçerleme ve izlenebilirlik}
+Doğrulama (verification), ürünün tanımlı gereksinimleri karşılayıp karşılamadığını araştırır. Geçerleme (validation), ortaya çıkan ürünün gerçek kullanım ihtiyacını karşılayıp karşılamadığını araştırır. Gereksinimlerin kendisi de paydaş beklentileri ve uygulanabilirlik yönünden geçerlenmelidir \cite{nasa-se-design}.
+
+\subsection{Hücre seviyesinde nicel geçerleme}
+Seri yürütülen görev için eksen görev süresi $t_m$, diğer işler toplamı $t_o$, planlı süre $H$ (s), kullanılabilirlik $A$ ve iyi ürün oranı $y$ (boyutsuz) olsun:
+\[
+Q=\frac{HAy}{t_m+t_o}.
+\]
+$Q$ beklenen iyi ürün adedidir. Paralel istasyonlar, blokaj ve aç kalma ihmal edilir. $H=3600$ s, $A=0{,}90$, $y=0{,}98$, $t_o=3{,}2$ s ve eski $t_m=2{,}4$ s için $Q=567$ iyi ürün/saat. Yeni $t_m=1{,}8$ s ile $Q=635{,}04$ iyi ürün/saat olur. Eksen süresi yüzde 25 azalmış, hücre kapasitesi yüzde 12 artmıştır. Müşteri hedefi 650 iyi ürün/saat ise eksen gereksiniminin sağlanması yeterli değildir. Diğer varsayımlar sabitken toplam süre en fazla $3600Ay/650\approx4{,}885$ s, eksen süresi en fazla 1,685 s olmalıdır. Alternatif olarak diğer işlem süreleri, kullanılabilirlik veya verim iyileştirilebilir.
+\begin{principlebox}{Gereksinim hedefe geri bağlanmalıdır}
+Alt sistem hedefi üst düzey kapasite ihtiyacından türetiliyorsa değişiklik halinde üst model yeniden hesaplanmalıdır. Aksi halde bütün alt sistemleri doğrulanmış fakat müşteri açısından yetersiz bir makine ortaya çıkabilir.
+\end{principlebox}
+
+\section{Gereksinim değişikliği ve karar kaydı}
+Onaylanan gereksinim tabanı (baseline), değişikliklerin kontrollü yapılması anlamına gelir. Müşteri görev süresini 1,80 s'den 1,50 s'ye indirirse ideal hareket 1,40 s ve diğer süre bütçesi 0,30 s iken toplam 1,70 s'dir. Sayı değiştirmek teknik çözüm üretmez. Değişiklik talebinde kaynak, gerekçe, etkilenen gereksinimler, mimari bileşenler, testler, riskler, maliyet ve zaman etkisi, alternatifler, onay ve geçerlilik başlangıcı bulunmalıdır. Motor hızı, ivme, hareket mesafesi ve paralel iş akışı seçenekleri; tork, kritik hız, titreşim, sıcaklık, güvenlik ve servis etkileri ile birlikte değerlendirilir.
+
+\section{Yeniden üretilebilir uygulama}
+Bölümle verilen Python betiği üçgen/trapez profil, kuvvet, tork, hata bütçeleri ve hücre kapasitesini hesaplar. CSV matrisi örnek gereksinimleri test yöntemleriyle eşler. Veriler sentetik öğretim girdileridir, fiziksel test sonuçları değildir.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+İhtiyaç çözümden önce anlaşılır. Gereksinimler kullanım senaryolarına bağlanır ve ölçülebilir davranış olarak tanımlanır. Görev süresinin fiziksel ve zamanlama bütçelerine ayrıştırılması aktüatör, kontrol ve üretim kararlarını yönlendirir. Doğrulama ve geçerleme farklı kanıtlar gerektirir.
+\begin{itemize}
+\item Önemli paydaşlar ve kullanım koşulları tanımlandı mı?
+\item Normal görev ve arıza senaryoları ayrı incelendi mi?
+\item Her gereksinimin kaynağı, birimi, sınırı ve kabul yöntemi var mı?
+\item Tahsisler fiziksel olarak tutarlı mı?
+\item Hata bütçesinde sınırlar, sapmalar ve korelasyon ayrıldı mı?
+\item Doğrulama üst düzey müşteri ihtiyacına geri bağlandı mı?
+\item Sürümler ve geçersizleşen testler izleniyor mu?
+\end{itemize}
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item $d=0{,}01$ m, $v=0{,}20$ m/s ve $a=1{,}0$ m/s$^2$ için profil türünü, tepe hızı ve süreyi hesaplayınız.
+\item 8 kg hareketli kütle için ivme 2 m/s$^2$ olursa diğer kuvvetler sabitken yük ve motor torku nasıl değişir?
+\item Mekanik ve termal katkılar arasındaki korelasyonu $-0{,}6$ alarak bütçeyi yeniden hesaplayınız. Bu varsayım hangi deneyle desteklenebilir?
+\item 650 iyi ürün/saat hedefi için eksen süresi 1,80 s iken gerekli kullanılabilirliği bulunuz.
+\item Bir bakım veya arıza senaryosu yazınız. Üç gereksinim ve kabul yöntemi oluşturunuz. Emniyet fonksiyonlarını risk analizi gerektiren açık işler olarak işaretleyiniz.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 1. üçgen profil, 0,10 m/s, 0,20 s; 2. 56 N, yük torku 0,05243 N m, toplam tork yaklaşık 0,11270 N m; 3. yaklaşık 0,01217 mm; 4. yaklaşık yüzde 92,12.
+\chapterbibliography
