@@ -180,7 +180,7 @@ F_i=f_i+F_{i+1},\quad
 N_i=n_i+N_{i+1}+(p_{i+1}-p_i)\times F_{i+1},
 \quad \tau_i=z_i^\trans N_i+J_{r,i}\ddot q_i.
 \]
-Son mafsalda çocuk yerine noktasal yük kullanılır. Dış süreç wrench'i varsa gerekli tork hesabında doğru işaretle çıkarılır. Kuvvetin aynı orijinde toplanması, moment kolunun iki kez eklenmemesi önemlidir. Eşdeğer rotor torku bu sade modelde yalnız ilgili mafsala eklenir. Bu yöntem seri sabit taban için dünya vektörlerini kullanır; dallı ve prizmatik ağaçların tam genellemesi Bölüm 14'te verilmiştir.
+Son mafsal başlangıcı \(F_6=f_6+f_p,\ N_6=n_6+n_p\) olarak kurulur; yukarıdaki çocuk taşıması yalnız \(i=5,\ldots,1\) için uygulanır. Son mafsal torku da aynı projeksiyonla hesaplanır. Dış süreç wrench'i varsa gerekli tork hesabında doğru işaretle çıkarılır. Kuvvetin aynı orijinde toplanması, moment kolunun iki kez eklenmemesi önemlidir. Eşdeğer rotor torku bu sade modelde yalnız ilgili mafsala eklenir. Bu yöntem seri sabit taban için dünya vektörlerini kullanır; dallı ve prizmatik ağaçların tam genellemesi Bölüm 14'te verilmiştir.
 
 \begin{figure}[htbp]
 \centering\input{figures/tikz/fig-ch31-dynamics}
@@ -219,7 +219,7 @@ TCP noktasal yükü için aynı doğrusal ivme sınırı son mafsal ve takım uz
 \bar N_i=\bar n_i+\bar N_{i+1}+d_{i+1}\bar F_{i+1},
 \quad \bar\tau_i=\bar N_i+J_{r,i}\bar a_i .
 \]
-Son mafsalda \(d_{i+1}\) takım ofseti olarak kullanılır. Vektör normu skaler projeksiyonun üst sınırıdır. Bu işlem bütün nominal referans çevrimi için bir yeter koşul üretir; hesaplanan üst sınırın fiziksel kapasitenin altında olması gerekir. Gevşeklik, moment vektörünün eksene projeksiyonu ve ters yönlü katkıların iptalinin dikkate alınmamasından gelir. Örneğin bileğin son ekseni boyunca takım noktasal yükü doğrudan moment üretmeyebilir, fakat bu kaba sınır onu diğer momentlerle birlikte sayar. Sınırın kapasiteyi aşması gerçek torkun kapasiteyi aştığı anlamına gelmez.
+Son mafsalda \(\bar F_6=\bar f_6+\bar f_p,\ \bar N_6=\bar n_6+\bar n_p\); takım momenti zaten taşındığı için tekrar takım ofseti eklenmez. Geri rekürsiyon \(i=5,\ldots,1\) için uygulanır. Vektör normu skaler projeksiyonun üst sınırıdır. Bu işlem bütün nominal referans çevrimi için bir yeter koşul üretir; hesaplanan üst sınırın fiziksel kapasitenin altında olması gerekir. Gevşeklik, moment vektörünün eksene projeksiyonu ve ters yönlü katkıların iptalinin dikkate alınmamasından gelir. Örneğin bileğin son ekseni boyunca takım noktasal yükü doğrudan moment üretmeyebilir, fakat bu kaba sınır onu diğer momentlerle birlikte sayar. Sınırın kapasiteyi aşması gerçek torkun kapasiteyi aştığı anlamına gelmez.
 
 Daha sıkı sertifika, konfigürasyon aralıklarını bölerek trigonometrik interval sınırları, otomatik türevle Lipschitz tork sınırı veya doğrulanmış optimizasyon kullanabilir. Sadece örnek sıklığını artırmak, örnek arası tepe torku ispatlamaz. Üst sınırın gevşekliği nedeniyle önce yöntemin sıkılaştırılması veya tasarım kapasitesi artışı karşılaştırılmalıdır. Gerçek fiziksel model için yük belirsizliği, sürtünme, kablo kuvvetleri ve hata düzeltme torkları da sınırlandırılmadıkça nominal sertifika fiziksel garanti değildir.
 
