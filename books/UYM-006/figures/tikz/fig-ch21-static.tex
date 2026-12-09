@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={Çevre rijitliği [N/m]},ylabel={Statik kuvvet [N]},grid=major,legend pos=south east]
+\addplot[UYMBlue,thick,domain=0:6000,samples=150]{9*x/(300+x)};
+\addplot[UYMAmber,dashed,domain=0:6000]{6};
+\legend{Empedans,Karşılaştırma hedefi}
+\end{axis}
+\end{tikzpicture}
