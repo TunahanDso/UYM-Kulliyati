@@ -18,7 +18,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 | 05 | Güç yarıiletkenleri: diyot, MOSFET, IGBT, SiC ve GaN | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 06 | Anahtarlama kayıpları, kapı sürücüleri ve koruma | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 07 | Buck, boost ve buck-boost dönüştürücüler | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 08 | İzole DC-DC dönüştürücüler ve manyetik tasarım | Planlandı |
+| 08 | İzole DC-DC dönüştürücüler ve manyetik tasarım | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 09 | Doğrultucular, aktif PFC ve DC bara | Planlandı |
 | 10 | Tek ve üç fazlı eviriciler, PWM ve SVPWM | Planlandı |
 | 11 | Dönüştürücü dinamiği, ortalama modeller ve denetim | Planlandı |
