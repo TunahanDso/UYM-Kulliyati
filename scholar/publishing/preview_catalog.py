@@ -13,7 +13,7 @@ BOOK_ID = re.compile(r"UYM-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})")
 def normalize_status(s):
     s = str(s).strip().casefold().replace("\u0307","")
     if s in ("planned","planlandı"): return "planned"
-    if s == "draft" or s.startswith(("taslak","ilk taslak")): return "draft"
+    if s in ("draft","done") or s.startswith(("taslak","ilk taslak")): return "draft"
     raise ValueError("unknown editorial status: "+s)
 
 def read_source(folder, name, limit=262144):
