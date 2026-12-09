@@ -25,10 +25,10 @@ jobs:
       - name: Check trusted candidate unit test identity
         env:
           GH_TOKEN: ${{ github.token }}
-          PIN: 5ae47b232821965507a776fd6cb39e1c44288132
+          PIN: bc841ad4389bed828da005d883c4299fca3fc9a6
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48331455647" > ci.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48341058581" > ci.json
           python - <<'PY'
           import os,json
           d=json.load(open("ci.json"))
@@ -37,9 +37,9 @@ jobs:
           PY
   release:
     needs: gate
-    uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-universal-build.yml@5ae47b232821965507a776fd6cb39e1c44288132
+    uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-universal-build.yml@bc841ad4389bed828da005d883c4299fca3fc9a6
     with:
-      publisher_ref: 5ae47b232821965507a776fd6cb39e1c44288132
+      publisher_ref: bc841ad4389bed828da005d883c4299fca3fc9a6
       target_book: UYM-008
       incremental: true
       publish: true
