@@ -8,6 +8,17 @@ on:
       publisher_sha:
         required: true
         type: string
+      publish:
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      SCHOLAR_SUPABASE_PUBLISHER_KEY:
+        required: false
+      SCHOLAR_R2_ACCESS_KEY_ID:
+        required: false
+      SCHOLAR_R2_SECRET_ACCESS_KEY:
+        required: false
 permissions:
   contents: read
   actions: read
@@ -138,3 +149,75 @@ jobs:
           path: verification.json
           if-no-files-found: error
           retention-days: 14
+  publish:
+    needs: verify
+    if: ${{ inputs.publish && !cancelled() }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(inputs.books) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.publisher_sha }}
+      - name: Install publisher dependencies
+        run: python -m pip install -r scholar/publishing/requirements.txt
+      - name: Bind verified artifact to current source and run
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ matrix.book }}
+          SOURCE: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          python scholar/publishing/discover_books.py > latest.json
+          if ! python -c 'import json,os,sys; sys.exit(not any(x["book"]==os.environ["BOOK"] and x["sha"]==os.environ["SOURCE"] for x in json.load(open("latest.json"))["include"]))'; then
+            echo "Source changed; leave active release untouched"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > artifacts.json
+          python - <<'PY'
+          import json,os,re
+          rows=[a for p in json.load(open("artifacts.json")) for a in p["artifacts"]]
+          def pick(prefix,limit):
+              name=prefix+os.environ["BOOK"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]
+              m=[a for a in rows if a["name"]==name and not a["expired"]]
+              if len(m)!=1:raise SystemExit("Missing or ambiguous artifact: "+name)
+              a=m[0]
+              if not re.fullmatch(r"sha256:[a-f0-9]{64}",a.get("digest","")) or not 0<a["size_in_bytes"]<=limit:raise SystemExit("Invalid artifact metadata")
+              return {"id":int(a["id"]),"digest":a["digest"]}
+          d={"candidate":pick("preview-",41943040),"verification":pick("verified-",65536)}
+          json.dump(d,open("selected.json","w"))
+          PY
+          for kind in candidate verification; do
+            id=$(python -c 'import json,sys;print(json.load(open("selected.json"))[sys.argv[1]]["id"])' "$kind")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$kind.zip"
+          done
+          python - <<'PY'
+          import hashlib,json,os,zipfile
+          d=json.load(open("selected.json"))
+          raw=open("verification.zip","rb").read()
+          if len(raw)>65536 or "sha256:"+hashlib.sha256(raw).hexdigest()!=d["verification"]["digest"]:raise SystemExit("Invalid verification archive")
+          with zipfile.ZipFile("verification.zip") as z:
+              if z.namelist()!=["verification.json"] or z.getinfo("verification.json").file_size>65536:raise SystemExit("Invalid verification file")
+              r=json.loads(z.read("verification.json"))
+          if (r.get("candidate_id"),r.get("candidate_digest"),r.get("run_id"),r.get("run_attempt"))!=(d["candidate"]["id"],d["candidate"]["digest"],int(os.environ["GITHUB_RUN_ID"]),int(os.environ["GITHUB_RUN_ATTEMPT"])):raise SystemExit("Artifact provenance mismatch")
+          json.dump(r,open("verification.json","w"))
+          PY
+          python scholar/publishing/publish_verified.py prepare --archive candidate.zip --receipt verification.json --book "$BOOK" --source "$SOURCE" --version "0.1.$GITHUB_RUN_ID" --folder candidate
+          echo "current=true" >> "$GITHUB_OUTPUT"
+      - name: Activate verified preview or plan
+        if: steps.prepare.outputs.current == 'true'
+        env:
+          BOOK: ${{ matrix.book }}
+          SOURCE: ${{ matrix.sha }}
+          SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
+          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
+          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
+        run: python scholar/publishing/publish_verified.py publish --receipt verification.json --book "$BOOK" --source "$SOURCE" --version "0.1.$GITHUB_RUN_ID" --folder candidate
