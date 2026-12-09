@@ -230,3 +230,17 @@ button,textarea,input,select{font:inherit}textarea:focus-visible,select:focus-vi
 .reader[data-reading-mode=live] .reader-region-hotspot:hover::after,.reader[data-reading-mode=live] .reader-region-hotspot:focus-visible::after{opacity:1}
 .reader-scroll{overflow-anchor:none;scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){.reader-mode-thumb{transition:none!important}}
+
+/* 0.3.4 — calm material focus surface */
+.reader-region-dialog{width:min(840px,92vw);max-width:92vw;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:15px;box-shadow:0 20px 76px #0004}
+.reader-region-dialog::backdrop{background:#08111d66;backdrop-filter:blur(2px)}
+.reader-region-dialog.reader-region-formula{width:min(690px,90vw)}
+.reader-region-window>header{padding:14px 17px;align-items:flex-start;background:transparent}
+.reader-region-window>header small{line-height:1.5;overflow-wrap:anywhere}
+.reader-region-scroll{display:grid;place-items:center;padding:clamp(14px,2vw,24px);background:transparent;overflow:auto}
+.reader-region-scroll canvas{display:block;width:100%;height:auto;object-fit:contain;max-height:70dvh;max-width:100%;border-radius:6px;box-shadow:none}
+.reader-region-formula .reader-region-scroll canvas{width:min(100%,650px)}
+:root[data-motion=on] .reader-region-dialog[open]{animation:none}
+:root[data-motion=on] .reader-region-dialog[open]::backdrop{animation:region-backdrop-in .24s ease-out}
+@keyframes region-backdrop-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.reader-region-dialog[open]::backdrop{animation:none!important}}

@@ -1,5 +1,5 @@
 import type {PDFPageProxy} from "pdfjs-dist";
-export type BoxRegion={x:number;y:number;w:number;h:number;kind?:"box"|"formula"|"graph"|"figure";label?:string};
+export type BoxRegion={x:number;y:number;w:number;h:number;kind?:"box"|"formula"|"graph"|"figure";label?:string;description?:string};
 export type PixelPage={width:number;height:number;data:Uint8ClampedArray};
 /** Conservative detection of full-width coloured editorial header + tinted body. Normalized coordinates. */
 export function detectEditorialBoxes({width:w,height:h,data}:PixelPage):BoxRegion[]{
@@ -53,8 +53,11 @@ export function animatePageTurn(frame:HTMLElement,old:HTMLCanvasElement,directio
 
 /** Read native PDF text coordinates. Equation number and caption detection is conservative.
  * It does not reconstruct LaTeX or infer missing plot data. */
-export async function scanNativeMaterials(page:PDFPageProxy):Promise<BoxRegion[]>{
- const viewport=page.getViewport({scale:1}),content=await page.getTextContent();
+/** Legacy compatibility: text supplies identity and context, rendered pixels supply geometry.
+ * No caption-only figure is advertised as a figure. All crop coordinates are normalized. */
+export async function scanNativeMaterials(page:PDFPageProxy,canvas?:HTMLCanvasElement):Promise<BoxRegion[]>{
+ const viewport=page.getViewport({scale:1}),content=await page.getTextContent(),W=viewport.width,H=viewport.height;
+ if(viewport.rotation%360!==0)return [];
  const tokens:{x:number;y:number;w:number;h:number;text:string}[]=[];
  for(const item of content.items){
   if(!("str" in item)||!item.str.trim())continue;
@@ -68,21 +71,42 @@ export async function scanNativeMaterials(page:PDFPageProxy):Promise<BoxRegion[]
  for(const t of tokens){const row=rows[rows.length-1];if(row&&Math.abs(t.y-row[0].y)<Math.max(3,Math.min(t.h,row[0].h)*.45))row.push(t);else rows.push([t])}
  const lines=rows.map(row=>{row.sort((a,b)=>a.x-b.x);const x=Math.min(...row.map(t=>t.x)),y=Math.min(...row.map(t=>t.y)),right=Math.max(...row.map(t=>t.x+t.w)),bottom=Math.max(...row.map(t=>t.y+t.h));return {x,y,right,bottom,text:row.map(t=>t.text).join(" ").trim(),row}});
  const out:BoxRegion[]=[];
- const push=(kind:BoxRegion["kind"],label:string,x:number,y:number,right:number,bottom:number)=>{const l=Math.max(0,x-5),t=Math.max(0,y-5),rr=Math.min(viewport.width,right+5),bb=Math.min(viewport.height,bottom+5);if(rr>l&&bb>t)out.push({kind,label,x:l/viewport.width,y:t/viewport.height,w:(rr-l)/viewport.width,h:(bb-t)/viewport.height})};
+ let pixels:ImageData|undefined;
+ if(canvas?.width&&canvas.height){try{const a=document.createElement("canvas");a.width=Math.min(640,canvas.width);a.height=Math.round(canvas.height*a.width/canvas.width);if(a.height<=1800){const c=a.getContext("2d",{willReadFrequently:true});if(c){c.drawImage(canvas,0,0,a.width,a.height);pixels=c.getImageData(0,0,a.width,a.height)}}}catch{}}
+ // Rows containing actual ink, excluding the outer page margin. Used to expand fractions and diagrams.
+ const ink=(y:number,x1:number,x2:number)=>{if(!pixels)return 0;const p=pixels,py=Math.max(0,Math.min(p.height-1,Math.round(y/H*p.height)));let n=0;for(let x=Math.max(0,Math.floor(x1/W*p.width));x<Math.min(p.width,Math.ceil(x2/W*p.width));x++){const i=(py*p.width+x)*4;if(Math.min(p.data[i],p.data[i+1],p.data[i+2])<205)n++}return n};
+ const push=(kind:BoxRegion["kind"],label:string,description:string|undefined,x:number,y:number,right:number,bottom:number)=>{const l=Math.max(0,x-7),t=Math.max(0,y-7),rr=Math.min(W,right+7),bb=Math.min(H,bottom+7);if(rr>l&&bb>t)out.push({kind,label,description,x:l/W,y:t/H,w:(rr-l)/W,h:(bb-t)/H})};
+ const prose=(l:typeof lines[number])=>l.text.length>=12&&/[A-Za-zÇĞİÖŞÜçğıöşü]{4}/.test(l.text)&&!/^\(?\d+(?:\.\d+)+\)?\s*$/.test(l.text)&&l.x<W*.36;
  for(let i=0;i<lines.length;i++){
   const l=lines[i],eq=l.text.match(/\(\s*\d+(?:\s*\.\s*\d+){1,3}\s*\)\s*$/);
-  // Require a right-aligned equation number and a distinct expression on the same row.
-  if(eq&&l.right>viewport.width*.72&&l.row.length>=2&&l.text.slice(0,eq.index).trim().length>=2&&l.x>viewport.width*.16){
-   push("formula","Denklem "+eq[0].replace(/\s/g,""),l.x,l.y,l.right,l.bottom);
+  if(eq&&l.right>W*.72&&l.row.length>=2&&l.text.slice(0,eq.index).trim().length>=2&&l.x>W*.16){
+   const number=eq[0].replace(/\s/g,"");
+   const above=lines.slice(0,i).reverse().find(p=>p.bottom<l.y-1&&prose(p)&&l.y-p.bottom<H*.12);
+   const below=lines.slice(i+1).find(p=>p.y>l.bottom+1&&prose(p)&&p.y-l.bottom<H*.12);
+   const context=above&&above.text.length<=180?above.text:undefined;
+   // Include adjacent math glyphs (limits, numerator and denominator), bounded by nearby prose.
+   const upper=Math.max(0,above?above.bottom+2:l.y-35),lower=Math.min(H,below?below.y-2:l.bottom+35);
+   let top=Math.max(upper,l.y-15),bottom=Math.min(lower,l.bottom+15),left=Math.max(W*.08,l.x-15);
+   for(const t of tokens){if(t.x>W*.16&&t.x<W*.84&&t.y>=upper&&t.y+t.h<=lower&&Math.abs(t.y-l.y)<42){top=Math.min(top,t.y);bottom=Math.max(bottom,t.y+t.h);left=Math.min(left,t.x)}}
+   if(pixels){for(let y=Math.floor(Math.max(upper,l.y-40));y<Math.min(lower,l.bottom+40);y++){if(ink(y,left,Math.min(W*.88,l.right))>0){top=Math.min(top,y);bottom=Math.max(bottom,y+1)}}}
+   push("formula","Denklem "+number,context,left,top,l.right,bottom);
    continue;
   }
-  const cap=l.text.match(/^(Şekil|Grafik|Figure)\s+\d+(?:[.\-]\d+)*\s*[:.\-]?/i);
-  if(!cap)continue;
-  const label=l.text.slice(0,150),prev=lines[i-1],gap=prev?l.y-prev.bottom:0;
-  // Only include a preceding graphical area when an actual vertical text gap is present.
-  // Otherwise expose the caption alone; manual area selection remains available.
-  const top=gap>viewport.height*.065&&gap<viewport.height*.62?prev.bottom+5:l.y;
-  push(/^grafik/i.test(cap[1])?"graph":"figure",label+(top===l.y?" (başlık)":""),top===l.y?l.x:viewport.width*.1,top,top===l.y?l.right:viewport.width*.9,l.bottom);
+  // Require the colon after the number: prose references such as "Şekil 3.1'de" are not captions.
+  const cap=l.text.match(/^(Şekil|Grafik|Figure|Graph)\s+(\d+(?:[.\-]\d+)*)\s*:\s*(.*)$/i);
+  if(!cap||!pixels)continue;
+  // Walk upward from caption through dense diagram rows, including internal labels,
+  // stopping at a real blank separation or a previous prose line. Fail closed if not a graphic.
+  let top=l.y,first=false,blank=0,inkRows=0,wideRows=0;
+  const limit=Math.max(H*.065,l.y-H*.65),x1=W*.09,x2=W*.91;
+  for(let y=Math.floor(l.y-3);y>=limit;y--){
+   const n=ink(y,x1,x2);
+   if(n>=2){first=true;blank=0;top=y;inkRows++;if(n>=Math.max(12,pixels.width*.13))wideRows++}
+   else{blank++;if(first&&blank>Math.max(10,H*.018))break;if(!first&&blank>H*.065)break}
+  }
+  if(inkRows<Math.max(12,H*.035)||wideRows<3||l.y-top<H*.045)continue;
+  const kind=/^(grafik|graph)$/i.test(cap[1])?"graph":"figure";
+  push(kind,cap[1]+" "+cap[2],cap[3].slice(0,180)||undefined,x1,top,x2,l.bottom);
   if(out.length>=45)break;
  }
  return out;

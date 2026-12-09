@@ -288,6 +288,45 @@ async fn read_book(app:State<'_,App>, book_id:String)->Result<tauri::ipc::Respon
     payload.extend_from_slice(&bytes);
     Ok(tauri::ipc::Response::new(payload))
 }
+#[tauri::command]
+async fn read_living_package(app:State<'_,App>,book_id:String,release:String)->Result<Option<serde_json::Value>,String>{
+    if !valid_book(&book_id)||!valid_release(&release){return Err("Geçersiz kitap paketi.".into());}
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let mut r=app.http.get(format!("{API}/v1/books/{book_id}/living/{release}")).bearer_auth(&s.access).send().await.map_err(|_|"Kitap paketi alınamadı.".to_string())?;
+    if r.status().as_u16()==404{return Ok(None);}
+    if !r.status().is_success()||r.headers().get("x-scholar-release").and_then(|v|v.to_str().ok())!=Some(release.as_str()){return Err("Kitap paketi erişilemedi.".into());}
+    let hash=r.headers().get("x-scholar-sha256").and_then(|v|v.to_str().ok()).filter(|x|valid_release(x)).ok_or("Paket doğrulama bilgisi eksik.")?.to_owned();
+    let size=r.content_length().filter(|n|*n>0&&*n<=2*1024*1024).ok_or("Paket boyutu geçersiz.")?;
+    let mut data=Vec::with_capacity(size as usize);
+    while let Some(chunk)=r.chunk().await.map_err(|_|"Paket aktarımı kesildi.")?{
+        if (data.len() as u64).saturating_add(chunk.len() as u64)>size{return Err("Paket boyutu geçersiz.".into());}
+        data.extend_from_slice(&chunk);
+    }
+    if data.len() as u64!=size||format!("{:x}",Sha256::digest(&data))!=hash{return Err("Paket bütünlük denetimi başarısız.".into());}
+    let m:serde_json::Value=serde_json::from_slice(&data).map_err(|_|"Paket okunamadı.")?;
+    if m.get("book_id").and_then(|x|x.as_str())!=Some(book_id.as_str())||m.get("pdf_sha256").and_then(|x|x.as_str())!=Some(release.as_str())||m.get("schema_version").and_then(|x|x.as_u64())!=Some(1){return Err("Paket sürümü eşleşmiyor.".into());}
+    Ok(Some(m))
+}
+#[tauri::command]
+async fn read_living_asset(app:State<'_,App>,book_id:String,release:String,sha:String)->Result<tauri::ipc::Response,String>{
+    if !valid_book(&book_id)||!valid_release(&release)||!valid_release(&sha){return Err("Geçersiz kaynak kimliği.".into());}
+    let mut guard=app.session.lock().await;
+    renew(&app,&mut guard).await?;
+    let s=guard.as_ref().ok_or(EXPIRED)?;
+    let mut r=send(app.http.get(format!("{API}/v1/books/{book_id}/living/{release}/assets/{sha}")).bearer_auth(&s.access)).await?;
+    let size=r.content_length().filter(|n|*n>0&&*n<=MAX_PDF).ok_or("Kaynak boyutu geçersiz.")?;
+    if r.headers().get("x-scholar-release").and_then(|v|v.to_str().ok())!=Some(release.as_str())||r.headers().get("x-scholar-sha256").and_then(|v|v.to_str().ok())!=Some(sha.as_str()){return Err("Kaynak sürümü geçersiz.".into());}
+    let mut data=Vec::with_capacity(size as usize);
+    while let Some(chunk)=r.chunk().await.map_err(|_|"Kaynak aktarımı kesildi.")?{
+        if (data.len() as u64).saturating_add(chunk.len() as u64)>size{return Err("Kaynak boyutu geçersiz.".into());}
+        data.extend_from_slice(&chunk);
+    }
+    if data.len() as u64!=size||format!("{:x}",Sha256::digest(&data))!=sha{return Err("Kaynak bütünlük denetimi başarısız.".into());}
+    Ok(tauri::ipc::Response::new(data))
+}
+
 fn valid_release(r:&str)->bool {r.len()==64&&r.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
 fn workspace_db(handle:&tauri::AppHandle)->Result<rusqlite::Connection,String>{
     let root=handle.path().app_local_data_dir().map_err(|_|"Yerel veri konumu bulunamadı.".to_string())?;
@@ -440,7 +479,7 @@ fn main(){
     let mut builder=tauri::Builder::default();
     if updater_enabled(){builder=builder.plugin(tauri_plugin_updater::Builder::new().build());}
     builder.manage(App{http,key,session:Mutex::new(None)})
-        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,check_update,install_update,load_markup,save_markup,logout])
+        .invoke_handler(tauri::generate_handler![login,signup,confirm_signup,request_recovery,complete_recovery,save_profile,refresh_library,read_book,read_living_package,read_living_asset,load_study,save_study,load_plans,change_plan,load_notebook,load_page_notes,save_notebook,delete_notebook,check_update,install_update,load_markup,save_markup,logout])
         .run(tauri::generate_context!()).expect("Scholar desktop");
 }
 #[cfg(test)]

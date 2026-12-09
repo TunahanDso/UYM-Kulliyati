@@ -267,7 +267,7 @@ export default function Reader({book,close,onExpired,timer,audioAsset}:Props){
         const target=canvas.getContext("2d",{alpha:false});if(!target)throw Error("Canvas unavailable");target.drawImage(buffer,0,0);buffer.width=0;buffer.height=0;
         if(prior!==page){const el=scrollRef.current;if(el){el.scrollTop=intent?.landing==="bottom"?el.scrollHeight:0;el.scrollLeft=0;}}
         if(active){completeCanvas.current=true;try{setRegions(scanEditorialCanvas(canvas))}catch{setRegions([])}
-          void scanNativeMaterials(p).then(native=>{if(active)setRegions(old=>[...old,...native.filter(n=>!old.some(b=>n.x+n.w/2>=b.x&&n.x+n.w/2<=b.x+b.w&&n.y+n.h/2>=b.y&&n.y+n.h/2<=b.y+b.h))])}).catch(()=>{});
+          void scanNativeMaterials(p,canvas).then(native=>{if(active)setRegions(old=>[...old,...native.filter(n=>!old.some(b=>n.x+n.w/2>=b.x&&n.x+n.w/2<=b.x+b.w&&n.y+n.h/2>=b.y&&n.y+n.h/2<=b.y+b.h))])}).catch(()=>{});
           if(lastAnimatedPage.current!==page){lastAnimatedPage.current=page;if(previous&&canvas.parentElement&&motionAllowed())turnCleanup.current=animatePageTurn(canvas.parentElement,previous,page>prior?1:-1);else if(intent?.source!=="wheel"&&motionAllowed())canvas.animate([{opacity:.84},{opacity:1}],{duration:160,easing:"ease-out"});}}
         if(pageIntent.current?.page===page)pageIntent.current=null;
       }catch(e){if(active){completeCanvas.current=false;const c=canvasRef.current;if(c){c.width=0;c.height=0;}setError(errorText(e));}}

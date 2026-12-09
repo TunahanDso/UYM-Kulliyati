@@ -47,6 +47,45 @@ export function releaseKey(row, id) {
   if (row.object_key!==key) throw new HttpError(503,"invalid_release");
   return key;
 }
+const PACKAGE_SHA=/^[a-f0-9]{64}$/;
+const PACKAGE_MEDIA=new Set(["application/json","application/pdf","application/octet-stream","text/plain","text/csv","image/png","image/jpeg","image/webp","image/svg+xml","model/gltf-binary","audio/mpeg","audio/ogg","audio/mp4","audio/wav"]);
+export function validLivingManifest(m,row){
+ if(!m||m.schema_version!==1||m.book_id!==row.book_id||m.version!==row.version||m.source_commit!==row.source_commit||m.pdf_sha256!==row.sha256||!Number.isSafeInteger(m.pages)||m.pages<1||!Array.isArray(m.elements)||!Array.isArray(m.assets)||m.assets.length>10000||m.elements.length>20000)return false;
+ const assets=new Map(),ids=new Set();
+ for(const a of m.assets){
+  if(!a||typeof a.id!=="string"||ids.has(a.id)||!PACKAGE_SHA.test(a.sha256)||!Number.isSafeInteger(a.bytes)||a.bytes<1||a.bytes>33554432||!PACKAGE_MEDIA.has(a.media_type)||!["figure","graph","experiment","data","model","audio","content"].includes(a.role)||typeof a.name!=="string"||a.name.length>300)return false;
+  ids.add(a.id);const previous=assets.get(a.sha256);if(previous&&(previous.bytes!==a.bytes||previous.media_type!==a.media_type))return false;assets.set(a.sha256,a);
+ }
+ const seen=new Set();
+ for(const e of m.elements){
+  if(!e||typeof e.id!=="string"||seen.has(e.id)||!["formula","figure","graph","box"].includes(e.kind)||!Number.isSafeInteger(e.page)||e.page<1||e.page>m.pages||typeof e.title!=="string"||e.title.length<1||e.title.length>200||typeof e.description!=="string"||e.description.length>500||!Array.isArray(e.rect)||e.rect.length!==4||!e.rect.every(Number.isFinite))return false;
+  const [x,y,w,h]=e.rect;if(x<0||y<0||w<=0||h<=0||x+w>1.00000001||y+h>1.00000001)return false;
+  if(e.kind==="formula"){if(typeof e.latex!=="string"||!e.latex.trim()||e.latex.length>16000)return false;}
+  else if(!["image/png","image/jpeg","image/webp"].includes(assets.get(e.asset_sha256)?.media_type))return false;
+  seen.add(e.id);
+ }
+ return true;
+}
+async function sha256Hex(bytes){return [...new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function livingPackage(env,row,release,asset){
+ if(release!==row.sha256)return json(409,{error:"release_changed"});
+ const prefix="books/"+row.book_id+"/living/"+release+"/v1/";
+ const object=await env.BOOKS.get(prefix+"manifest.json");
+ if(!object)return json(404,{error:"living_package_not_found"});
+ if(!object.body||object.size<1||object.size>2097152||!PACKAGE_SHA.test(object.customMetadata?.sha256??""))throw new HttpError(503,"invalid_living_package");
+ const bytes=await object.arrayBuffer();
+ if(bytes.byteLength!==object.size||await sha256Hex(bytes)!==object.customMetadata.sha256)throw new HttpError(503,"invalid_living_package");
+ const m=JSON.parse(new TextDecoder().decode(bytes));
+ if(!validLivingManifest(m,row))throw new HttpError(503,"invalid_living_package");
+ if(!asset)return new Response(bytes,{status:200,headers:headers({"Content-Type":"application/json; charset=utf-8","Content-Length":String(bytes.byteLength),"X-Scholar-Release":release,"X-Scholar-Sha256":object.customMetadata.sha256})});
+ const a=m.assets.find(x=>x.sha256===asset);
+ if(!a)return json(404,{error:"asset_not_found"});
+ const b=await env.BOOKS.get(prefix+"blobs/"+asset);
+ if(!b?.body||b.size!==a.bytes||b.customMetadata?.sha256!==asset)throw new HttpError(503,"asset_unavailable");
+ // Arbitrary HTML/SVG/code is never rendered inline by this endpoint.
+ return new Response(b.body,{status:200,headers:headers({"Content-Type":a.media_type,"Content-Length":String(a.bytes),"Content-Disposition":"attachment","Content-Security-Policy":"default-src 'none'; sandbox","X-Scholar-Release":release,"X-Scholar-Sha256":asset})});
+}
+
 export async function handle(request,env,transport=(input,init)=>globalThis.fetch(input,init)) {
   const url = new URL(request.url);
   if (url.pathname==="/health"&&request.method==="GET") return json(200,{status:"ok",service:"uym-scholar",environment:"staging"});
@@ -72,8 +111,9 @@ export async function handle(request,env,transport=(input,init)=>globalThis.fetc
     return json(200,{status:"ready",environment:"staging"});
   }
   const match=/^\/v1\/books\/(UYM-\d{3})\/pdf$/.exec(url.pathname);
+  const pack=/^\/v1\/books\/(UYM-\d{3})\/living\/([a-f0-9]{64})(?:\/assets\/([a-f0-9]{64}))?$/.exec(url.pathname);
   const catalog=url.pathname==="/v1/books";
-  if (!catalog && (!match||!BOOK.test(match[1]))) return json(404,{error:"not_found"});
+  if (!catalog && (!(match||pack)||!BOOK.test((match||pack)[1]))) return json(404,{error:"not_found"});
   if (request.method!=="GET"&&!(match&&request.method==="HEAD")) return json(405,{error:"method_not_allowed"},{Allow:catalog?"GET":"GET, HEAD"});
   const bearer=request.headers.get("Authorization");
   if (!bearer || !/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(bearer)||bearer.length>8192)
@@ -91,12 +131,13 @@ export async function handle(request,env,transport=(input,init)=>globalThis.fetc
     }
     const allowed=await upstream(env,bearer,"/rest/v1/rpc/scholar_has_library_access","POST",transport);
     if (allowed!==true) throw new HttpError(403,"membership_required");
-    const id=match[1];
-    const rows=await upstream(env,bearer,"/rest/v1/scholar_releases?select=book_id,version,sha256,bytes,object_key,active&book_id=eq."+id+"&active=eq.true&limit=2","GET",transport);
+    const id=(match||pack)[1];
+    const rows=await upstream(env,bearer,"/rest/v1/scholar_releases?select=book_id,version,sha256,bytes,object_key,active,source_commit&book_id=eq."+id+"&active=eq.true&limit=2","GET",transport);
     if (!Array.isArray(rows)) throw new HttpError(503,"invalid_release");
     if (!rows.length) throw new HttpError(404,"release_not_found");
     if (rows.length!==1) throw new HttpError(503,"invalid_release");
     const row=rows[0], key=releaseKey(row,id);
+    if(pack)return await livingPackage(env,row,pack[2],pack[3]);
     const meta=await env.BOOKS.head(key);
     if (!meta || meta.size!==row.bytes || meta.customMetadata?.sha256!==row.sha256)
       throw new HttpError(503,"artifact_unavailable");
