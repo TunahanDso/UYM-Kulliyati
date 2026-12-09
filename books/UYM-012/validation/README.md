@@ -8,7 +8,8 @@
 - Bölüm 4: ürün ailesi, mantıksal varyant kuralları, arayüz kayıtları, fiziksel ölçekleme ve maliyet modelleri eklendi. Euler yükü ve dikey eksen torku bağımsız Python hesabıyla kontrol edildi; gerçek ürün onayı değildir.
 - Bölüm 5: DFM/DFA, frezeleme, takım sehimi, montaj grafiği ve proses maliyet analizi. Dört şekil ve iki CSV kaydı eklendi.
 - Bölüm 6: geometrik toleranslar, geçmeler, kovaryans, Monte Carlo, tolerans tahsisi ve ölçüm belirsizliği. Beş şekil ve iki CSV kaydı eklendi.
-- Kitap planı: 28 bölüm; mevcut kaynak: 6 bölüm. Önizleme hazır olarak işaretlenmemiştir.
+- Bölüm 7: malzeme indisleri, braket taraması, yorulma, yüzey ve yaşam döngüsü maliyeti. Dört şekil ve iki CSV kaydı eklendi.
+- Kitap planı: 28 bölüm; mevcut kaynak: 7 bölüm. Önizleme hazır olarak işaretlenmemiştir.
 
 ## Bölüm 2 — bağımsız sayısal kontrol (2026-12-09)
 
@@ -25,3 +26,7 @@ Yerel Python betiği başarıyla çalıştı: 4774,648 dev/dak, 763,944 mm/dak i
 ## Bölüm 6 — sayısal kontrol (2026-12-09)
 
 Yerel Python çalıştırması başarılı. Git blob eşleşmesi: doğrulandı. Her model için 200000 örnek: bağımsız normal ortalama 0,2999984 mm, std 0,0372586 mm, uygunluk 0,99996; korelasyonlu normal ortalama 0,3000003 mm, std 0,0292319 mm, uygunluk 1,0; bağımsız düzgün model ortalama 0,2997588 mm, std 0,0645260 mm, uygunluk 0,98873. Analitik bağımsız normal uygunluk 0,9999430059. Kabul bandı 0,1607857931--0,4392142069 mm. Tüm assertion kontrolleri geçti. Sentetik modeller; gerçek üretim verisi veya uygunluk onayı değildir. Standartların resmî katalog açıklamaları kullanıldı, normatif tam metin incelemesi ve LaTeX derlemesi bekliyor.
+
+## Bölüm 7 — bağımsız sayısal kontrol
+
+Yerel Python ile üç adayın rijitlik ve dayanım boyutları hesaplandı; S/A/T için gerekli kenarlar 17,72664/23,41364/20,65166 mm ve kütleler 0,296008/0,177616/0,226723 kg. Üçü de 30 mm zarf içinde; rijitlik etkin kısıt. K_I=9,416385 MPa sqrt(m), iskonto edilmiş maliyetler 266,684329/274,605560 PB. Bunlar sentetik girdilerle bağımsız hesap kontrolüdür. Depodaki betiğin birebir çalıştırılması ve LaTeX derlemesi henüz doğrulanmadı.
