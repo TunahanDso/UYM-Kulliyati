@@ -1,0 +1,21 @@
+name: UYM-004 event publication
+on:
+  push:
+    branches: ['work/uym-004-embedded-architecture']
+    paths:
+      - 'books/UYM-004/**'
+      - 'tex/**'
+      - 'latexmkrc'
+      - '.github/workflows/scholar-book-publish.yml'
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: scholar-event-UYM-004
+  cancel-in-progress: true
+jobs:
+  preview:
+    uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-book-event.yml@10e0c3f421dab4ce24b8a9fb956cc440c1608050
+    secrets:
+      R2_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+      R2_SECRET: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
