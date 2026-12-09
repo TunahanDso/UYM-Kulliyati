@@ -1,5 +1,5 @@
 import {useEffect,useState,useRef,useCallback} from "react";
-import {invoke} from "@tauri-apps/api/core";
+import {invoke} from "./platform";
 import {CalendarDays,ChevronLeft,ChevronRight,Clock,Play,Pause,RotateCcw,Bell,Check,Trash2,BookOpen} from "lucide-react";
 export type Plan={id:number;title:string;due_ms:number;reminder:boolean;done:boolean;notified:boolean};
 const fmt=(ms:number)=>new Date(ms).toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"});
