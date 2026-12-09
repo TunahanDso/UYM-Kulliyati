@@ -1,0 +1,220 @@
+\chapter{Senkron Makineler ve Uyarma Sistemleri}
+\label{chap:synchronous-machines}
+\begin{chaptergoalbox}
+Okuyucu senkron makinenin rotor alanı ile stator döner alanı arasındaki bağlaşımı açıklayabilecek; silindirik ve çıkık kutuplu makinelerin fazör denklemlerini, aktif ve reaktif güç bağıntılarını türetebilecek; uyarma değişimi, V eğrileri, yetenek diyagramı ve salınım denklemini yorumlayabilecek; eşit alan ölçütü ile klasik tek makine--sonsuz bara modelinde geçici kararlılığı sınayabilecek; kararlı fazör modeli ile geçici elektromanyetik modelin kapsamını ayırabilecektir.
+\end{chaptergoalbox}
+
+\section{Senkronizmanın fiziksel anlamı}
+Bölüm 13'teki temel alanın hızı $\omega_s=\omega_e/p$ iken, senkron makinede rotor alanının temel ekseni kararlı durumda aynı hızla döner. Rotor alanı DC uyartım sargısı, kalıcı mıknatıs veya anizotropik relüktans üzerinden stator alanıyla etkileşebilir. Bu bölümde ağırlık DC uyartımlı senkron makinededir. PMSM ve BLDC Bölüm 16'da, senkron relüktans Bölüm 17'de ayrıntılandırılır. İndüksiyon makinesinin moment oluşturmak için kararlı kaymaya ihtiyaç duymasından farklı olarak, senkron makine kararlı yük altında alanlar arasında sabit bir elektriksel açı farkıyla moment taşır. Sabit açı farkı sıfır moment anlamına gelmez.
+
+Stator, çoğunlukla dengeli üç faz sargısı ve sac nüveden oluşur. Rotor uyartım sargısının DC akımı rotor koordinatında yaklaşık sabit manyetik alan oluşturur. Silindirik (yuvarlak) rotorda hava aralığı geometrisi daha düzgündür; yüksek mekanik hızlara uygun turboalternatörlerde sık görülür. Çıkık kutuplu rotorda kutup ekseni ve kutuplar arasındaki eksende manyetik relüktans farklıdır; düşük hızlı ve çok kutuplu hidroelektrik makineleri tipik örnektir. Bu sınıflandırma tek başına bir makinenin hız veya güç sınırını belirlemez. Rotor mekanik gerilmesi, soğutma, yalıtım, yataklar ve uyartım sistemi ayrıca tasarlanır \cite{syncbasic15,salient15}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch15-rotors}
+\caption{Silindirik ve çıkık kutuplu rotorun kavramsal kesitleri. d ekseni rotor alanına paralel, q ekseni elektriksel olarak 90 derece öndedir. Çizim iki kutuplu temsil olup gerçek sargı düzeni değildir.}
+\end{figure}
+
+\section{Uyartım akısı, faz EMK'sı ve işaretler}
+Bölüm 13'ün sinüzoidal sargı modelinde faz rotor akı bağlanımı $\lambda_{f,a}=\psi_f\cos\theta_r$ ve $\dot\theta_r=p\omega_m$. Temel iç EMK RMS büyüklüğü $E=\omega_e\psi_f/\sqrt2$; lineer uyartım bölgesinde $\psi_f\simeq M_f i_f$. $M_f$ rotor uyartım akımından stator faz tepe bağlanımına dönüştüren etkin katsayıdır. Doyumda bu lineerlik kaybolur. Açık devre karakteristiği, sabit hızda $E(i_f)$ ilişkisinin deneysel karşılığıdır.
+
+Kararlı fazör analizinde faz gerilimi $\underline V=V\angle0$, iç EMK $\underline E=E\angle\delta$, stator akımı $\underline I$ makineden şebekeye doğru pozitif tanımlanacaktır. $\delta$ iç EMK'nın terminal gerilimine göre elektriksel açısıdır; rotorun çıplak mekanik açısı değildir. Üç faz terminal güçleri
+\[
+P=3\Re(\underline V\underline I^*),\qquad Q=3\Im(\underline V\underline I^*)
+\]
+olup pozitif değerler şebekeye verilen aktif ve reaktif gücü gösterir. Motor çalışmasında $P<0$ mümkündür. Bölüm 14'ün pasif giriş güç işaretiyle fark bu tanımdan kaynaklanır. İleride dq motor denklemlerinde akım tekrar makineye doğru pozitif alınacağından dönüşüm açıkça yapılmalıdır.
+
+\section{Silindirik rotor: faz başına senkron reaktans}
+Senkron reaktans $X_s=\omega_e L_s$ stator kaçak akısı ve temel endüvi reaksiyonu etkilerinin basit toplu modelidir. Sabit parametreli dengeli faz modelinde
+\[
+\underline E=\underline V+(R_a+jX_s)\underline I .
+\]
+Burada $E,V,I$ faz RMS büyüklükleri, $R_a$ faz direnci, $X_s$ ohm cinsinden reaktanstır. Gerçek doyum altında tek bir $X_s$ tüm çalışma noktalarını temsil etmeyebilir. $R_a$ ihmal edilirse
+\[
+\underline I=\frac{E e^{j\delta}-V}{jX_s}
+=\frac{E\sin\delta}{X_s}-j\frac{E\cos\delta-V}{X_s}.
+\]
+Dolayısıyla
+\[
+\boxed{P=\frac{3VE}{X_s}\sin\delta},\qquad
+\boxed{Q=\frac{3V}{X_s}(E\cos\delta-V)}.
+\]
+Dirençli modelde stator bakır kaybı $3R_a|I|^2$ ve iç EMK portunun aktif gücü terminal gücünden bu miktar kadar büyüktür. İdeal $R_a=0$ modelinde elektromanyetik dönüşüm gücü terminal aktif gücüne eşittir. Jeneratör yönünde makineye uygulanan mil momenti, kayıpsız kararlı durumda $P/\omega_s$; rotor üzerinde elektriksel karşı moment bunun ters işaretlisidir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch15-phasor}
+\caption{Dirençsiz silindirik rotor jeneratör fazörü. $jX_s I=E-V$; örnek ileri iç EMK açısı pozitif aktif güce karşılık gelir.}
+\end{figure}
+
+$P_{\max}=3VE/X_s$. İdeal sonsuz bara ve sabit uyartım için $|\delta|<\pi/2$ bölgesinde $\dd P/\dd\delta=P_{\max}\cos\delta>0$. Bu pozitif senkronlayıcı güç eğimi klasik rotor açı dinamiğinde geri çağırıcı etki sağlar. Güç sınırı yalnız açısal denge sınırıdır; akım, sıcaklık veya mekanik sınır daha önce gelebilir.
+
+\section{Birim değer (per-unit) sistemi}
+Büyük ve küçük güç sınıflarını aynı boyutsuz ölçekte ifade etmek için üç faz görünür güç bazı $S_b$, hat RMS gerilim bazı $V_{LL,b}$ seçilebilir:
+\[
+V_{{\rm ph},b}=V_{LL,b}/\sqrt3,\quad
+I_b=S_b/(\sqrt3 V_{LL,b}),\quad Z_b=V_{LL,b}^2/S_b.
+\]
+Her fiziksel büyüklük kendi bazına bölünür. Üç faz toplam güç bazı ile faz gerilim ve akım bazları tutarlı olduğunda $S_{\rm pu}=V_{\rm pu}I_{\rm pu}^*$; fiziksel formüldeki 3 katsayısı baza dahil edilir. Aynı denkleme yeniden 3 eklemek hatalıdır. Örneğin 10 kVA, 400 V hat RMS bazında $I_b=14{,}4338$ A, $Z_b=16$ ohm. $X_s=1{,}1$ pu, 17,6 ohm'a karşılık gelir. Bu örnek makine etiketi veya nominal kapasite beyanı değildir.
+
+\section{Çıkık kutup ve iki reaksiyon modeli}
+Rotor d ekseni alan sargısı yönünde, q ekseni elektriksel olarak 90 derece önde olsun. d ekseninde mıknatıslanma yolu genellikle daha düşük relüktanslıdır, dolayısıyla klasik çıkık kutuplu uyartımlı makinede $X_d>X_q$ sık görülür; başka rotor topolojilerinde bu sıralama değişebilir. Sabit doğrusal endüktanslar ve sıfır direnç altında, iç EMK q ekseninde pozitif ve $\delta$ açısında. Gerilim ve dışarı doğru akımın bu eksenlere izdüşümleri
+\[
+v_d=V\sin\delta,\quad v_q=V\cos\delta,\quad
+i_d=(E-v_q)/X_d,\quad i_q=v_d/X_q.
+\]
+Bu bölümün RMS fazör bileşenleri $I=e^{j\delta}(i_q-ji_d)$ ilişkisiyle tanımlıdır; sonraki bölümlerdeki tepe dq akımlarıyla sayısal olarak aynı değildir. Üç faz güç $P=3(v_di_d+v_qi_q)$, $Q=3(v_qi_d-v_di_q)$.
+
+\begin{derivationbox}{Çıkık kutuplu makinenin güç--açı bağıntısı}
+Yerine koyup $\sin(2\delta)=2\sin\delta\cos\delta$ kullanılırsa
+\[
+P=\frac{3VE}{X_d}\sin\delta+
+\frac{3V^2}{2}\left(\frac1{X_q}-\frac1{X_d}\right)\sin2\delta,
+\]
+\[
+Q=\frac{3VE}{X_d}\cos\delta-
+3V^2\left(\frac{\cos^2\delta}{X_d}+
+\frac{\sin^2\delta}{X_q}\right).
+\]
+İlk aktif güç terimi uyartım alanıyla, ikinci terim d--q manyetik anizotropiyle ilişkilidir. $X_d=X_q$ sınırında silindirik rotor denklemleri geri elde edilir. $E=0$ iken anizotropi terimi sıfır olmayabilir; ancak gerçek senkron relüktans makinesinde parametreler ve uygun sürüş ayrı tanımlanmalıdır. Ekstremum $\dd P/\dd\delta=0$ koşulundan bulunur, genel olarak 90 derece değildir \cite{salient15}.
+\end{derivationbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch15-power-angle}
+\caption{Aynı $E=1{,}2$, $V=1$, $X_d=1{,}1$ pu için silindirik ve çıkık kutuplu güç--açı eğrileri.}
+\end{figure}
+
+\begin{workedexamplebox}{Çıkık kutuplu makine, 30 derece yük açısı}
+$V=1$, $E=1{,}2$, $X_d=1{,}1$, $X_q=0{,}7$ pu ve $\delta=30^\circ$. Uyartım terimi 0,545455 pu, relüktans terimi 0,224942 pu, toplam $P=0{,}770396$ pu. $Q=-0{,}094206$ pu, $|I|=0{,}776135$ pu. Aynı iç EMK ve açıdaki yuvarlak rotor $P=0{,}545455$ pu verir. Bu karşılaştırma eşit akım, eşit kayıp veya eşit makine boyutu karşılaştırması değildir.
+\end{workedexamplebox}
+
+\section{Uyartım sistemleri ve gerilim denetimi}
+Bilezikli uyartımda sabit bir DC kaynak rotor alanına fırçalar ve kayar bilezikler üzerinden bağlanır. Fırçasız uyartımda mil üzerine yerleştirilmiş yardımcı AC uyartıcı ve dönen doğrultucu rotor alanına DC sağlar; pilot kalıcı mıknatıslı jeneratör bazı mimarilerde uyartıcı beslemesini sağlayabilir. Statik uyartımda güç elektroniği dönüştürücüsü alan gerilimini düzenler. Her mimari alan akımının ne hızla artırılıp azaltılabildiğini, alan enerjisinin nasıl boşaltıldığını ve arıza davranışını değiştirir.
+
+Alan devresinin en basit lineer modeli
+\[
+v_f=R_fi_f+L_f\dot i_f,\quad
+W_f=\tfrac12L_fi_f^2,\quad \tau_f=L_f/R_f.
+\]
+Gerçek alan bağlanımı stator akımı ve doyumla değişebilir. Alan gerilimi üst sınırı yükselme hızını, negatif alan gerilimi veya enerji boşaltma yolu alanın azaltılma hızını etkiler. Dönen diyotlu bir uyartıcı ile iki yönlü alan dönüştürücüsünün alan bastırma yeteneği aynı değildir. Açık alan devresi ve enerji depolayan sargıların geçici gerilimleri uygun koruma gerektirir.
+
+Otomatik gerilim regülatörü (AVR) terminal gerilimi, reaktif güç veya uygun dış referans üzerinden uyartım komutu oluşturur. Sonsuz bara modelinde terminal gerilimi sabit varsayıldığı için uyartım esasen Q'yu değiştirir; izole sistemde terminal gerilimi ve yük birlikte değişir. Türbin veya motorun hız/güç regülatörü mekanik portu yönetir. Şebekeye bağlı kararlı makinede uyartım ve mekanik güç kanalları yaklaşık Q ve P ile ilişkilendirilir; geçici olaylar, zayıf şebeke ve sınırlandırmalar bu ayrımı bozar. AVR ile güç sistemi dengeleyicisinin (PSS) hedefleri aynı değildir; PSS elektromekanik salınımlara sönüm katkısı için tasarlanır. Aşırı/düşük uyartım ve stator akım sınırları kontrol döngülerine koordineli uygulanmalıdır.
+
+\section{V eğrileri ve yetenek diyagramı}
+Silindirik, kayıpsız ve sabit terminal gerilimi modelinde sabit $P$ için
+\[
+E\sin\delta=\frac{PX_s}{3V},\qquad
+Q=\frac{3V}{X_s}\left[\sqrt{E^2-\left(\frac{PX_s}{3V}\right)^2}-V\right]
+\]
+ifadesi pozitif senkronlayıcı eğimli (cosinüs pozitif) dal için geçerlidir. $|I|=\sqrt{P^2+Q^2}/(3V)$; sabit aktif güçte minimum akım $Q=0$ koşulunda oluşur:
+\[
+E_{\rm unity}=\sqrt{V^2+\left(\frac{PX_s}{3V}\right)^2}.
+\]
+Daha düşük uyartımda jeneratör Q emer, daha yüksek uyartımda Q verir. Motor pasif işaretinde aşırı uyartılmış senkron motorun kapasitif davranması aynı fiziksel ilişkiye karşılık gelir. Sıfır aktif güç yakınında senkron kompanzatör reaktif güç sağlayabilir veya emebilir; gerçek makine kayıplarını karşılamak için küçük aktif güç tüketir. İç EMK--alan akımı dönüşümü doyumla değiştiği için $|I|(E)$ grafiği doğrudan ölçülmüş $|I|(i_f)$ V eğrisi değildir \cite{capability15}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch15-v-curves}
+\caption{Üç sabit aktif güçte ideal stator akımı--iç EMK V eğrileri. Bazları tutarlı pu sisteminde hesaplanmıştır.}
+\end{figure}
+
+Yetenek diyagramının ideal stator akımı sınırı $P^2+Q^2\le (3VI_{\max})^2$; sabit uyarma sınırı, kayıpsız yuvarlak rotor için
+\[
+P^2+(Q+3V^2/X_s)^2\le(3VE_{\max}/X_s)^2.
+\]
+İki dairenin kesişimi yalnız ilk geometrik kısıtları verir. Düşük uyartımda uç bölgesi ısınması, kararlılık, alan akım limiti, soğutma, türbin güç sınırı ve terminal gerilim aralığı gerçek yetenek diyagramını keser. Çıkık kutuplu makine için ikinci daire genellikle aynı biçimde uygulanmaz. Katalog veya üretici test eğrileri ideal dairelerle değiştirilmemelidir.
+
+\section{Senkron motorun kalkışı, senkronlama ve geçici reaktanslar}
+Sabit frekanslı şebekeye durgun rotorun doğrudan bağlanması rotor alanı ile stator alanının hız farkı nedeniyle sürekli işaret değiştiren moment doğurabilir. Klasik senkron motor bu nedenle her durumda kendiliğinden kalkmaz. Damper çubukları asenkron kalkış ve salınım sönümüne katkı verebilir; yardımcı makine veya değişken frekanslı sürücü de farklı kalkış yollarıdır. Eviriciyle sürülen senkron motorda rotor konumu ve alan yönü bilinerek frekans/akım rampası uygulanabilir. Kafes, uyartım ve sürücü mimarisiyle uyumlu olmayan genel bir kalkış reçetesi yoktur.
+
+Şebekeye senkronlanan jeneratörde faz sırası, gerilim büyüklüğü, frekans ve faz farkı uygun sınırlar içinde olmalıdır. Bu koşulların denetlenmesi otomatik senkronlayıcı, bağımsız senkron kontrolü ve koruma düzenleriyle gerçekleştirilir; burada canlı şebeke bağlama talimatı verilmemektedir.
+
+Stator akımındaki ani değişiklikler rotor alan ve damper devrelerinin akı bağlanımlarını bir anda değiştiremez. Bu yüzden senkron reaktans $X_d$, geçici $X'_d$ ve alt geçici $X''_d$ farklı zaman ölçeklerini temsil eder; tipik lineer makinelerde $X''_d<X'_d<X_d$ görülür. Bunlar bir anahtarlama anında keyfi değiştirilecek sabit dirençler değildir. Tam dinamik model rotor sargı ve damper akı durumlarını, zaman sabitlerini ve gerekirse doyumu içerir. Kısa devre ilk akımı, DC ofseti ve koruma açma davranışı bu basit kararlı $X_s$ modelinden güvenilir biçimde çıkmaz.
+
+\section{Rotor açı dinamiği: salınım denklemi}
+Sonsuz bara sabit gerilim ve frekanslı ideal dış referans olsun. Jeneratör mekanik giriş gücü $P_m$, elektrik çıkış gücü $P_e(\delta)$, rotor ataleti $J$; küçük bağıl hız sapmasında güç--moment dönüşümü senkron hızla yaklaşık yapılır. $\delta$ elektriksel güç açısı ve $\dot\delta=p(\omega_m-\omega_s)$.
+\[
+J\dot\omega_m\simeq(P_m-P_e)/\omega_s.
+\]
+Atalet sabiti $H=J\omega_s^2/(2S_b)$ (s), güçler pu ve $\omega_b=2\pi f_b$ elektriksel temel açısal frekans olmak üzere
+\[
+M\ddot\delta+D_\delta\dot\delta=P_m-P_e(\delta),
+\qquad M=2H/\omega_b.
+\]
+$D_\delta$ bu sözleşmede pu/(rad/s) ölçeğinde fenomenolojik sönümdür. Baz frekansı mekanik frekansla karıştırılmaz. Salınım modeli sabit iç EMK, sabit mekanik güç ve klasik rotor açısı yaklaşımıdır \cite{swing15}. Denge $P_e(\delta_0)=P_m$. Küçük sapmada
+\[
+M\Delta\ddot\delta+D_\delta\Delta\dot\delta+
+K_s\Delta\delta=0,\quad K_s=P'_e(\delta_0).
+\]
+$K_s>0,D_\delta>0$ için ikinci derece yerel asimptotik kararlılık; $D_\delta=0$ için ideal sönümsüz salınım, $\omega_n=\sqrt{K_s/M}$. Negatif eğimde bir gerçek pozitif özdeğer oluşur. Bu yerel koşul büyük bozuculara dayanıklılığı kanıtlamaz.
+
+\section{Eşit alan ölçütü ve enerji bariyeri}
+Klasik sönümsüz tek makine modelinde $P_e=P_{\max}\sin\delta$. Salınım denklemini $\dot\delta$ ile çarpıp integrasyonla genelleştirilmiş enerji
+\[
+\mathcal H=\frac12M\dot\delta^2-P_m\delta-P_{\max}\cos\delta
+\]
+sabit olur. Bu güç-açı integrali ölçeğinde normalize enerji fonksiyonudur; doğrudan fiziksel joule değildir. $P_m<P_{\max}$ ve pozitif güç için kararlı küçük açı $\delta_0=\arcsin(P_m/P_{\max})$, ileri yöndeki kararsız denge $\delta_u=\pi-\delta_0$.
+
+Bir bozucu sırasında ideal elektrik güç aktarımı sıfıra insin, arıza sonrası aynı $P_{\max}$ geri gelsin. Arıza süresince sabit ivme $\ddot\delta=P_m/M$. Temizleme açısı $\delta_c$, hız $\dot\delta_c>0$ iken hızlandırma alanı $P_m(\delta_c-\delta_0)$; mevcut frenleme alanı
+\[
+\int_{\delta_c}^{\delta_u}(P_{\max}\sin\delta-P_m)\,\dd\delta.
+\]
+Kritik durumda eşitlikten
+\[
+\cos\delta_{c,\rm crit}=\cos\delta_u+
+(P_m/P_{\max})(\delta_u-\delta_0),
+\quad t_{\rm crit}=\sqrt{2M(\delta_{c,\rm crit}-\delta_0)/P_m}.
+\]
+Bu kapalı biçim yalnız sıfır arıza aktarımı, aynı arıza öncesi/sonrası sinüs eğrisi, sıfır başlangıç bağıl hız ve sönümsüz model içindir. Hat açılması, farklı arıza güç eğrisi, AVR ve çok makineli sistemde yeni model gerekir \cite{equalarea15}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch15-equal-area}
+\caption{Kritik açıda hızlandırıcı ve frenleyici alanların eşitliği; sentetik klasik model.}
+\end{figure}
+
+\section{Yeniden üretilebilir sayısal laboratuvar}
+\texttt{simulations/python/ch15-synchronous.py} yalnız Python standart kütüphanesi kullanır. 722 güç--açı noktası (iki rotor tipi, -180--180 derece), 354 erişilebilir V eğrisi noktası (0; 0,4; 0,8 pu aktif güç) ve üç analitik birim PF minimumu denetlenir. Fazör ile iki eksen güç denklemleri arasındaki karmaşık fark $10^{-12}$ pu sınırında kalır.
+
+Salınım deneyi ayrı sentetik parametreler kullanır: $H=3$ s, $f_b=50$ Hz, $P_m=0{,}8$, $P_{\max}=1{,}5$ pu, $D_\delta=0$. Arıza sırasında sıfır aktarım için tam analitik çözüm, temizleme sonrasında 4 saniye boyunca RK4 ile 1 ve 0,5 ms adımlar uygulanır. İki temizleme süresi (kritik değerin 0,8 ve 1,2 katı) ve iki çözünürlükte toplam 24000 RK4 adımı. Kararlılık sınıflandırması ileri enerji bariyerinin aşılıp aşılmamasıyla yapılır; sönüm olmadığı için kararlı koşulun dengeye yerleşmesi beklenmez.
+
+\begin{table}[H]
+\centering
+\caption{Klasik salınım modelinde analitik sınırlar ve sayısal sonuçlar.}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Ölçüt & Değer\\
+\midrule
+Başlangıç güç açısı & 32,230953 derece\\
+İleri kararsız denge & 147,769047 derece\\
+Kritik temizleme açısı & 76,728110 derece\\
+Kritik temizleme süresi & 192,564183 ms\\
+Erken temizleme & 154,051347 ms; tepe açı 1,675120 rad; bariyer aşılmadı\\
+Geç temizleme & 231,077020 ms; bariyer aşıldı\\
+En büyük enerji fonksiyonu artığı & $6{,}303\cdot10^{-7}$ normalize birim\\
+En büyük adım inceltme farkı & $7{,}267\cdot10^{-8}$ rad\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch15-swing}
+\caption{Erken ve geç temizleme sonrasında rotor güç açısı; ilk 0,5 s temizleme sonrası seyreltilmiş sayısal örnekler.}
+\end{figure}
+
+Dört CSV dosyasının toplamı 1878 veri satırıdır. Geç temizlemede matematiksel model senkron kaybından sonra açıyı sarmadan entegre etmeye devam eder; büyük hız sapmasında klasik güç--moment yaklaşımı geçerliliğini kaybeder. Bu devam sayısal tutarlılık göstergesidir, gerçek rotorun hız veya arıza sonrası hareket tahmini değildir. 192,56 ms değeri gerçek bir şebeke koruması için ayar önerisi değildir. Fiziksel kısa devre, alan geçicisi, gerilim regülatörü, koruma ve şebeke empedansı bu deneyde modellenmemiştir.
+
+\section{Mühendislik çalışmaları ve kısa cevaplar}
+Senkron makine tasarımı uyartım, termal sınır, elektriksel kararlılık, mekanik atalet ve kontrolü birlikte ele almalıdır. Fazör modeli denge analizi; dq akı modeli elektromanyetik geçici analiz; salınım modeli güç açısı analizi için kullanılır. Birinin geçerliliği diğerinin otomatik kabulü değildir.
+\begin{enumerate}
+\item Dört kutup ve 60 Hz için senkron mekanik hız? \emph{Cevap:} 1800 rpm.
+\item 1 pu terminal ve 1,2 pu iç EMK, 1 pu reaktans, 30 derece açı: $P,Q$? \emph{Cevap:} 0,6 pu ve yaklaşık 0,03923 pu.
+\item Sabit aktif güçte minimum stator akımı hangi koşulda? \emph{Cevap:} ideal sabit V modelinde Q=0.
+\item 2 MW baz ve H=3 s için nominal rotor kinetik enerjisi? \emph{Cevap:} 6 MJ.
+\item Sönümsüz küçük işaret modeli pozitif senkronlayıcı eğimde neden asimptotik kararlı değildir? \emph{Cevap:} enerji kaybı olmadığından salınım genliği sönmez.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Betiğin $X_q$ değerini değiştirip güç--açı ekstremumlarını türevden çözün. V eğrisinde erişilemeyen aktif güç/uyartım noktalarını işaretleyin ve akım sınırını ekleyin. Salınım deneyini farklı H ve mekanik güç değerleriyle tekrarlayıp kritik sürenin ölçeklenmesini inceleyin. Sonra arıza sonrası aktarım katsayısını değiştirerek eşit alan integralini yeniden kurun. Gerçek cihaz veya koruma kabulü için ayrı elektromanyetik model ve uzman laboratuvar gerekir.
+\chapterbibliography
