@@ -84,7 +84,7 @@ chapters:
   - number: 21
     title: "Kuvvet, Empedans ve Admitans Kontrolü"
     part: 4
-    status: planned
+    status: draft
   - number: 22
     title: "Artıklık, Çok Amaçlı Optimizasyon ve Kısıtlı Kontrol"
     part: 4
