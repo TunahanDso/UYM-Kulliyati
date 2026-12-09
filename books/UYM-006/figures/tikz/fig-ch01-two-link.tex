@@ -1,0 +1,17 @@
+\begin{tikzpicture}[scale=1.15,>=Latex]
+\coordinate (O) at (0,0);
+\coordinate (A) at (30:3.2);
+\coordinate (B) at ($(A)+(75:2.4)$);
+\draw[->] (-.35,0)--(5.8,0) node[right] {$x$};
+\draw[->] (0,-.35)--(0,4.5) node[above] {$y$};
+\draw[UYMBlue,line width=7pt,line cap=round] (O)--(A)--(B);
+\draw[UYMGreen,thick,dashed] (A)--++(30:1.9);
+\draw[UYMGray,dashed] (B)--(B|-O) (B)--(B-|O);
+\foreach \p in {O,A,B}{\fill[white,draw=UYMBlue,thick] (\p) circle (.11);}
+\draw[->,UYMAmber] (.8,0) arc (0:30:.8) node[midway,right] {$q_1$};
+\draw[->,UYMAmber] ($(A)+(30:.85)$) arc (30:75:.85) node[midway,right] {$q_2$};
+\node[above left] at ($(O)!.48!(A)$) {$L_1$};
+\node[left] at ($(A)!.55!(B)$) {$L_2$};
+\node[above right] at (B) {$p=(x,y)$};
+\node[below left] at (O) {$O$};
+\end{tikzpicture}
