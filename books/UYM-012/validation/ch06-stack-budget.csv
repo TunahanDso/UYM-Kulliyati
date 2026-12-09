@@ -1,0 +1,4 @@
+dimension,nominal_mm,half_tolerance_mm,sensitivity,assumed_sigma_mm
+A,50.00,0.08,1,0.0266666667
+B,20.00,0.05,-1,0.0166666667
+C,29.70,0.06,-1,0.0200000000
