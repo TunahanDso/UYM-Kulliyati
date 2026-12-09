@@ -1,0 +1,4 @@
+# Scalable catalog rollout
+Desktop editorial records are fetched in stable keyset pages of 50, bounded to 999 records and 64 MB total. Each page is validated for canonical IDs, chapter data, strictly increasing order and cursor advance. On a page failure the previous complete in-session catalogue remains available. Reader ID checks accept canonical UYM-001..999; PDF access still depends on release RLS, delivery authorization and byte/hash verification.
+Progress is displayed using floor rather than round so 8/41 cannot show 20% prematurely.
+Do not deploy staged ID constraints until the new desktop is released and the actual delivery Worker and editorial endpoint have been verified for 051..999. Retired IDs remain reserved; registry membership and entitlement checks are not removed. Test an authorized 051 publication in a non-production setting before expanding live releases.

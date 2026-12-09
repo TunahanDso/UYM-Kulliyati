@@ -71,17 +71,32 @@ fn valid_editorial(b:&EditorialBook)->bool{
     }
 }
 async fn editorial_catalog(app:&App,s:&Session)->Result<Vec<EditorialBook>,String>{
-    let mut response=send(app.http.get(format!("{AUTH}/rest/v1/scholar_editorial_catalog?select=book_id,title,source_commit,chapters,observed_at,preview_version,preview_source_commit,preview_pages,preview_chapters&order=book_id&limit=50"))
-       .header("apikey",&app.key).bearer_auth(&s.access)).await?;
-    let mut raw=Vec::new();const LIMIT:usize=4_000_000;
-    if response.content_length().is_some_and(|n|n>LIMIT as u64){return Err("Katalog boyutu geçersiz.".into())}
-    while let Some(chunk)=response.chunk().await.map_err(|_|"Katalog okunamadı.")?{
-        if chunk.len()>LIMIT.saturating_sub(raw.len()){return Err("Katalog boyutu geçersiz.".into())}
-        raw.extend_from_slice(&chunk);
+    const PAGE:usize=50;
+    const LIMIT:usize=4_000_000;
+    const TOTAL_LIMIT:usize=64_000_000;
+    let mut all:Vec<EditorialBook>=Vec::new();
+    let mut cursor=String::from("UYM-000");
+    let mut total_bytes=0usize;
+    loop {
+        let url=format!("{AUTH}/rest/v1/scholar_editorial_catalog?select=book_id,title,source_commit,chapters,observed_at,preview_version,preview_source_commit,preview_pages,preview_chapters&order=book_id&limit={PAGE}&book_id=gt.{cursor}");
+        let mut response=send(app.http.get(url).header("apikey",&app.key).bearer_auth(&s.access)).await?;
+        let mut raw=Vec::new();
+        if response.content_length().is_some_and(|n|n>LIMIT as u64){return Err("Katalog boyutu geçersiz.".into())}
+        while let Some(chunk)=response.chunk().await.map_err(|_|"Katalog okunamadı.")?{
+            if chunk.len()>LIMIT.saturating_sub(raw.len())||chunk.len()>TOTAL_LIMIT.saturating_sub(total_bytes){return Err("Katalog boyutu geçersiz.".into())}
+            total_bytes+=chunk.len();
+            raw.extend_from_slice(&chunk);
+        }
+        let rows:Vec<EditorialBook>=serde_json::from_slice(&raw).map_err(|_|"Katalog biçimi geçersiz.")?;
+        if !valid_editorial_page(&rows,&cursor)||all.len()+rows.len()>999{return Err("Katalog içeriği geçersiz.".into())}
+        let done=rows.len()<PAGE;
+        if let Some(last)=rows.last(){cursor=last.book_id.clone();}
+        all.extend(rows);
+        if done{return Ok(all)}
     }
-    let rows:Vec<EditorialBook>=serde_json::from_slice(&raw).map_err(|_|"Katalog biçimi geçersiz.")?;
-    if rows.len()>50||!rows.iter().all(valid_editorial)||rows.windows(2).any(|w|w[0].book_id>=w[1].book_id){return Err("Katalog içeriği geçersiz.".into())}
-    Ok(rows)
+}
+fn valid_editorial_page(rows:&[EditorialBook],cursor:&str)->bool{
+    rows.len()<=50&&rows.iter().all(valid_editorial)&&rows.first().is_none_or(|b|b.book_id.as_str()>cursor)&&rows.windows(2).all(|w|w[0].book_id<w[1].book_id)
 }
 #[derive(Serialize,Deserialize)]
 struct NewsItem {event_key:String,category:String,title:String,body:String,book_id:Option<String>,created_at:String}
@@ -254,7 +269,7 @@ struct ReleaseIdentity { sha256: String, bytes: u64, version: String }
 const MAX_PDF: u64 = 32 * 1024 * 1024;
 fn valid_book(id:&str)->bool {
     let Some(digits)=id.strip_prefix("UYM-") else {return false;};
-    digits.len()==3 && digits.bytes().all(|b|b.is_ascii_digit()) && digits.parse::<u32>().is_ok_and(|n|(1..=50).contains(&n))
+    digits.len()==3 && digits.bytes().all(|b|b.is_ascii_digit()) && digits.parse::<u32>().is_ok_and(|n|(1..=999).contains(&n))
 }
 #[tauri::command]
 async fn read_book(app:State<'_,App>, book_id:String)->Result<tauri::ipc::Response,String>{
@@ -446,7 +461,7 @@ fn main(){
 #[cfg(test)]
 mod tests{
     use super::*;
-    #[test]fn book_validation(){for b in ["UYM-001","UYM-050"]{assert!(valid_book(b));}for b in ["UYM-000","UYM-051","../x","UYM-1","UYM-001?x"]{assert!(!valid_book(b));}}
+    #[test]fn book_validation(){for b in ["UYM-001","UYM-050","UYM-051","UYM-168","UYM-999"]{assert!(valid_book(b));}for b in ["UYM-000","UYM-1000","../x","UYM-1","UYM-001?x","UYM-１２３"]{assert!(!valid_book(b));}}
     #[test]fn session_expiry(){
         let s=Session::from_login(Login{access_token:"a".into(),refresh_token:"b".into(),expires_in:3600,user:AuthUser{id:"00000000-0000-0000-0000-000000000001".into()}},"a@std.yildiz.edu.tr".into()).unwrap();
         assert!(s.renew_at>Instant::now()+Duration::from_secs(3500));

@@ -18,7 +18,7 @@ export function mergeCatalog(published:Published[],editorial:EditorialBook[],pla
  return [...all.values()].sort((a,b)=>a.book_id.localeCompare(b.book_id)).map(b=>{const m=drafts.get(b.book_id);const available=live.has(b.book_id);return {...b,title:live.get(b.book_id)?.title??m?.title??b.title,editorial:m&&(!available||m.preview_version)?"Geliştiriliyor":b.editorial,available,live:m,plan:plans.get(b.book_id)}});
 }
 const preview=(b:CatalogBook)=>b.available&&!!b.live?.preview_version;
-function counts(b:CatalogBook){const total=b.live?.chapters.length??totalChapters[b.book_id]??0;const draft=b.live?.chapters.filter(c=>c.status==="draft").length??authoredChapters[b.book_id]??0;return {total,draft,percent:total?Math.round(draft/total*100):null}}
+function counts(b:CatalogBook){const total=b.live?.chapters.length??totalChapters[b.book_id]??0;const draft=b.live?.chapters.filter(c=>c.status==="draft").length??authoredChapters[b.book_id]??0;return {total,draft,percent:total?Math.floor(draft/total*100):null}}
 function state(b:CatalogBook){return preview(b)?"Geliştirme baskısı":b.available?(b.editorial.startsWith("Tamamlandı")||b.live&&!b.live.preview_version?"Yayında":"PDF mevcut"):b.editorial.startsWith("Tamamlandı")?"Yayın bekliyor":b.editorial==="Geliştiriliyor"?"Geliştiriliyor":"Planlandı"}
 export default function Catalog({published,editorial,planned,planOnline,online,member,query,select}:{published:Published[];editorial:EditorialBook[];planned:LivePlan[];planOnline:boolean;online:boolean;member:boolean;query:string;select:(b:CatalogBook)=>void}){
  const [filter,setFilter]=useState<"all"|"published"|"waiting"|"planned"|"developing">("all");

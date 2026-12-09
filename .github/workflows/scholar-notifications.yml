@@ -1,7 +1,7 @@
 name: Scholar notification center
 on:
   push:
-    branches: ['work/scholar-notification-center', 'work/scholar-live-catalog', 'work/scholar-scope-168']
+    branches: ['work/scholar-notification-center', 'work/scholar-live-catalog', 'work/scholar-scope-168', 'work/scholar-scalable-catalog']
     paths: ['scholar/desktop/**', '.github/workflows/scholar-notifications.yml']
   pull_request:
     branches: ['release/scholar']
