@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=6cm,axis equal image,xlabel={$x$ [m]},ylabel={$y$ [m]},grid=major,legend pos=south west]
+\addplot[UYMGray,dashed,thick] table[x=xd,y=yd,col sep=comma]{simulations/data/ch29_nominal.csv};
+\addplot[UYMBlue] table[x=x,y=y,col sep=comma]{simulations/data/ch29_nominal.csv};
+\addplot[UYMAmber,thick] table[x=x,y=y,col sep=comma]{simulations/data/ch29_delay.csv};
+\addplot[UYMRed,thick] table[x=x,y=y,col sep=comma]{simulations/data/ch29_mismatch.csv};
+\addplot[only marks,mark=*,UYMGreen] coordinates {(.45,.25)};
+\legend{Referans,Nominal,Gecikme,Sapma,Hedef}
+\end{axis}
+\end{tikzpicture}
