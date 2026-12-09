@@ -1,0 +1,157 @@
+\chapter{Endüstriyel görsel kalite kontrolü ve metrolojik kabul}
+\label{ch:007-metrology-lab}
+\begin{chaptergoalbox}
+Okuyucu bir görsel kalite kontrol istasyonunun ölçülen büyüklüğünü tanımlayabilmeli; optik örnekleme, aydınlatma, alt piksel sınır ve kalibrasyon ilişkisini kurabilmeli; korelasyonlu belirsizlik bütçesi hesaplayabilmeli; tolerans sınırında koruma bandı ve kararsız bölgeyle uygunluk kararı verebilmelidir.
+\end{chaptergoalbox}
+
+\section{Görüntüden fiziksel ölçüm ve uygunluk kararına}
+Bir üretim hattında kameranın amacı yalnız güzel görüntü veya doğru sınıf etiketi üretmek değildir. Parçanın çizimde tanımlanmış özelliğinin fiziksel ölçümünü yapmalı, belirsizliği belirlemeli ve tanımlı uygunluk kuralını uygulamalıdır. Örneğin 20 mm nominal genişlik, görüntüdeki iki rastgele parlaklık kenarı arasındaki mesafe ile otomatik olarak eşdeğer değildir. Çizimdeki ölçüm datumları, yüzey şekli, çapak, kenar yuvarlatma, sıcaklık, parça konumu ve ölçüm yönü tanımlanmalıdır. Önce measurand, yani ölçülmek istenen büyüklük tanımlanır; sonra görüntü ve fiziksel referans arasındaki ölçüm fonksiyonu kurulur. JCGM 100 belirsizliğin ifade edilmesi için genel altyapı, JCGM 106 ise uygunluk kararında belirsizliğin rolü için rehberlik sağlar \cite{jcgm100,jcgm106}.
+
+\section{Örnek istasyonun gereksinimleri}
+Öğretici örnekte nominal genişlik 20,000 mm ve tolerans aralığı $[19,900;20,100]$ mm olan opak düzlemsel parça seçilmiştir. Geometrik ölçek nominal 0,04 mm/piksel, iki kenar arasında yaklaşık 500 piksel vardır. Bu değerler gerçek üretim tezgahından alınmamıştır. İstasyonun görevi genişliği ölçmek, belirsizliği raporlamak ve kabul, ret veya yeniden ölçüm kararı üretmektir. Yüzey çatlağı tespiti ve üç boyutlu şekil ölçümü farklı görevlerdir; aynı genişlik kabulü tüm parçanın kusursuzluğunu kanıtlamaz.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[fill=UYMGray!25] (2.5,5) rectangle (5.5,5.65);
+\node at (4,5.32){Kamera};
+\draw[fill=UYMLightBlue] (3.2,4.3) rectangle (4.8,4.9);
+\node[right] at (4.8,4.6){Optik};
+\draw[dashed,UYMBlue] (3.2,4.3)--(1.5,2.1);
+\draw[dashed,UYMBlue] (4.8,4.3)--(6.5,2.1);
+\draw[fill=UYMGray] (2,2.1) rectangle (6,2.55);
+\draw[<->,thick] (2,2.85)--(6,2.85) node[midway,above]{$d$};
+\draw[fill=UYMGreen!20] (1,1.35) rectangle (7,1.65);
+\foreach \x in {1.4,2.2,3,3.8,4.6,5.4,6.2}{\draw[->,UYMGreen] (\x,1.7)--(\x,2);}
+\node[below] at (4,1.35){Arka aydınlatma};
+\node[align=left] at (9.1,3.1){Tetikleme\\Parça kimliği\\Kalibrasyon\\Ölçüm ve karar};
+\end{tikzpicture}
+\caption{Genişlik ölçümü için kavramsal transmisyon aydınlatmalı istasyon.}
+\end{figure}
+
+\section{Optik ve mekanik tasarım}
+Arka aydınlatma opak parçanın siluetini belirginleştirebilir. Yüzey çizikleri için eğik, karanlık alan veya koaksiyel aydınlatma gerekebilir. Aydınlatma seçimi kusurun fiziksel kontrast mekanizmasına göre yapılır. Telecentrik optik, uygun çalışma mesafesi ve telecentriklik aralığında nesne derinliğinden kaynaklanan büyütme değişimini azaltabilir; sınırsız alan derinliği veya sıfır distorsiyon sağlamaz. Normal perspektif lens kullanılırsa düzlem dışı konum değişimi büyütme hatası üretir. Kalibrasyon hedefi ölçülen parçanın fiziksel düzlemiyle uyumlu olmalıdır.
+
+İdeal perspektif modelinde aynı fiziksel genişlik için görüntü genişliği $w=f d/Z$ olur. Kalibrasyon derinliği $Z_0$ ile ölçüm $d_{\rm est}=wZ_0/f=dZ_0/Z$ çıkar. $Z=Z_0+\Delta Z$ ve küçük $\Delta Z$ için bağıl hata yaklaşık $-\Delta Z/Z_0$ olur.
+
+\begin{workedexamplebox}{Derinlik konumunun genişlik hatasına etkisi}
+20 mm parça ve 400 mm kalibrasyon mesafesi için 2 mm düzlem dışı sapma yaklaşık $-20\cdot2/400=-0,1$ mm genişlik hatası doğurur. Bu, örnek toleransın yarı genişliği kadardır. Alt piksel çözünürlük iyileştirilse bile mekanik parça konumu kontrol edilmiyorsa ölçüm doğru olmayabilir.
+\end{workedexamplebox}
+
+Hareketli hat üzerinde pozlama süresi $t_e$ ve nesne hızı $v$ için hareket bulanıklığı fiziksel olarak yaklaşık $vt_e$ olur. 0,5 m/s hız ve 100 mikro saniye pozlama 0,05 mm veya 0,04 mm/piksel ölçekte 1,25 piksel yer değiştirme üretir. Strobe, global shutter ve tetik konumu kontrollü olmalıdır. Rolling shutter satır zamanı, hareket yönüne göre geometriyi deforme edebilir. Pozlama ve aydınlatma seçimi foton gürültüsü ve hareket bulanıklığı arasında denge kurar.
+
+\section{Kenar konumu ve alt piksel ölçümü}
+İdeal bir parlaklık basamağı optik PSF ve piksel entegrasyonu ile yumuşar. Tek boyutlu öğretici model $I(u)=b+A\Phi((u-u_0)/\sigma)$ olsun; $\Phi$ standart normal CDF'dir. $u_0$ kenar konumu, $A$ kontrast, $b$ ofset ve $\sigma$ piksel cinsinden blur ölçeğidir. Ölçülen örnekler üzerinde bu model robust veya ağırlıklı en küçük karelerle uyarlanabilir. Konum türevi
+\[
+\frac{\partial I}{\partial u_0}=-\frac{A}{\sigma}\phi((u-u_0)/\sigma)
+\]
+olur. Bağımsız eşit yoğunluk varyansı $\sigma_I^2$ ve diğer parametreler biliniyorsa yerel bilgi $\sum (\partial I/\partial u_0)^2/\sigma_I^2$'dir. Parametrelerin birlikte kestirilmesi, asimetrik PSF, doygunluk, piksel korelasyonu ve yüzey yansıması bu basit bilgi hesabını değiştirir. Alt piksel çıktı, fiziksel doğruluğun otomatik olarak pikselden daha iyi olduğunu göstermez; bias ve belirsizlik referansla sınanmalıdır.
+
+Birçok tarama çizgisinde bulunan kenarlar fiziksel datum doğrultusuna göre doğrusal veya uygun geometrik modelle birleştirilebilir. İki paralel çizgiye ortak birim normal $n$ ile $n^\trans p=c_1,c_2$ uyarlanırsa düzlemdeki genişlik $|c_2-c_1|$ olur. Bağımsız iki görüntü sütununun farkı, parça dönmüşse fiziksel dik genişliği yanlış temsil edebilir. Düzlem homografisi, lens distorsiyonu ve ölçüm doğrultusu doğru sırada uygulanmalıdır.
+
+\section{Kalibrasyon ve ölçüm fonksiyonu}
+İzlenebilir uzunluk referansıyla piksel ölçeği $s$ mm/piksel kestirilsin. Basit doğrusal modelde genişlik
+\[
+d=s(u_R-u_L)+b
+\]
+olarak hesaplanır. $b$ kalibrasyon sonrası kalan toplamsal düzeltme/hata bileşenidir. Referans ölçüleri farklı görüntü konumları, yönler ve çalışma sıcaklıklarında alınmalıdır. Kalibrasyon verisi, bağımsız kabul örneklerinin yerine kullanılamaz. Düzlem boyunca ölçek değişiyorsa tek global $s$ yeterli değildir. Bölgesel kalibrasyon veya distorsiyondan arındırılmış metrik düzlem dönüşümü gerekir. Referans boyutun izlenebilirliği ve sıcaklık düzeltmesi belirsizlik bütçesine eklenmelidir.
+
+Ölçüm sıcaklığı $T$ ve referans sıcaklığı $T_0$ için doğrusal termal genleşme modeli $d(T)=d(T_0)[1+\alpha(T-T_0)]$ küçük değişimlerde kullanılabilir. Malzeme katsayısı ve sıcaklık dağılımı bilinmeden her parçaya aynı düzeltme uygulanamaz. Örneğin varsayımsal $12\cdot10^{-6}$/K katsayılı 20 mm uzunlukta 10 K fark 0,0024 mm değişim oluşturur. Bu değer küçük görünse de mikrometre düzeyinde hedeflerde önemlidir.
+
+\section{Korelasyonlu belirsizlik bütçesi}
+Giriş vektörü $q=[s,u_L,u_R,b]^\trans$ için
+\[
+J=[u_R-u_L,\ -s,\ s,\ 1],\qquad u_d^2=JP_qJ^\trans.
+\]
+Ölçek, kenar çifti ve kalan düzeltme birbirinden bağımsız, iki kenar arasında korelasyon $\rho$ olsun. Her kenarın standart belirsizliği $u_e$ ise
+\[
+u_d^2=(u_R-u_L)^2u_s^2+2s^2u_e^2(1-\rho)+u_b^2.
+\]
+Pozitif ortak kenar kayması genişlik farkında kısmen iptal olabilir. Negatif korelasyon fark hatasını büyütür. Kenar kovaryansının işareti fiziksel süreçten veya deneyden belirlenmelidir; belirsizliği küçültmek için keyfi korelasyon eklenmemelidir.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek standart belirsizlik bileşenleri}
+\begin{tabular}{lrr}
+\toprule
+Kaynak & Girdi & Genişliğe katkı (mm)\\
+\midrule
+Ölçek &$u_s=0,00002$ mm/px &0,010000\\
+Kenar çifti &$u_e=0,15$ px, $\rho=0,4$ &0,006573\\
+Kalan düzeltme &$u_b=0,008$ mm &0,008000\\
+\midrule
+Birleşik &&0,014394\\
+Genişletilmiş ($k=2$)&&0,028789\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$U=ku_d$ genişletilmiş belirsizlik, seçilen kapsama modeliyle ilişkilidir. $k=2$ her dağılımda kesin yüzde 95 kapsam sağlamaz. Küçük örnek sayısı, serbestlik derecesi, asimetri ve nonlinear model için başka kapsama hesabı gerekebilir. Bu örnekte Gaussian girişler ve küçük çarpımsal hata Monte Carlo ile karşılaştırılmıştır.
+
+\section{Tekrarlı ölçüm ve ortak kalibrasyon}
+Bir parçayı $n$ kez ölçmek bağımsız kenar ve artık gürültüsünü azaltabilir. Ancak aynı kalibrasyon ölçeği bütün ölçümlerde ortak hata taşır. Ortak ölçek belirsizliği ve bağımsız diğer bileşenler altında
+\[
+u_{\bar d}^2=w^2u_s^2+\frac{2s^2u_e^2(1-\rho)+u_b^2}{n}.
+\]
+25 tekrarda örnek birleşik belirsizlik 0,010212 mm olur; 0,014394/5=0,002879 mm varsayımı yanlıştır. Kalibrasyon bileşeni tekrar sayısıyla ortadan kalkmaz. Artık düzeltme bileşeni de gerçekte ortak bias ise bağımsız kabul edilemez; burada bağımsız bileşen olarak tanımlanmıştır. Tekrarlanabilirlik aynı koşullarda, yeniden üretilebilirlik operatör, cihaz, gün veya istasyon değişimlerinde incelenir. Gage R\&R çalışması parça, operatör ve tekrar etkilerini ayırabilir; izlenebilir sistematik kalibrasyon belirsizliğini tek başına kapsamaz.
+
+\section{Uygunluk, koruma bandı ve risk}
+Tolerans aralığı $[L,H]$ ve ölçüm $y$ olsun. Basit kabul $L\le y\le H$ kuralıdır. Belirsizlik dikkate alındığında bir öğretici üç durumlu kural
+\[
+\begin{array}{ll}
+\text{Kabul:}&y-U\ge L,\quad y+U\le H,\\
+\text{Ret:}&y+U<L\ \text{veya}\ y-U>H,\\
+\text{Kararsız:}&\text{diğer durumlar}
+\end{array}
+\]
+olabilir. Bu kural, ölçüm aralığı tamamen tolerans içinde ise kabul eder; tamamen dışında ise ret verir. Koruma bandı kabul bölgesini daraltır. JCGM 106 uygunluk riskinde belirsizlik ve karar kuralının önemini ele alır \cite{jcgm106}. Buradaki simetrik $k=2$ üç durum kuralı tek zorunlu endüstriyel kural değildir. Ürün sözleşmesi, yanlış kabul ve yanlış ret maliyeti, dağılım ve kabul riski önceden belirlenmelidir. Kararsız parça otomatik iyi ürün sayılmamalı; yeniden ölçüm, karantina veya bağımsız metotla karar sözleşmesi bulunmalıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=38cm,y=1cm]
+\fill[UYMRed!20] (0,0) rectangle (.031211,0.6);
+\fill[UYMAmber!25] (.031211,0) rectangle (.088789,.6);
+\fill[UYMGreen!25] (.088789,0) rectangle (.231211,.6);
+\fill[UYMAmber!25] (.231211,0) rectangle (.288789,.6);
+\fill[UYMRed!20] (.288789,0) rectangle (.32,.6);
+\draw (0,0) rectangle (.32,.6);
+\foreach \x in {.06,.26}{\draw[dashed,thick] (\x,-.2)--(\x,.9);}
+\node[above] at (.06,.9){$L$};
+\node[above] at (.26,.9){$H$};
+\node at (.16,.3){Kabul};
+\node[below] at (.06,0){Kararsız};
+\node[below] at (.26,0){Kararsız};
+\node[rotate=90] at (.015,.3){\scriptsize Ret};
+\node[rotate=90] at (.305,.3){\scriptsize Ret};
+\end{tikzpicture}
+\caption{Örnek 19,9--20,1 mm tolerans ve 0,028789 mm koruma bandı.}
+\end{figure}
+
+\section{Monte Carlo doğrulaması ve karar maliyeti}
+200000 bağımsız sentetik hata örneği üretilir. Ölçek $s'\sim\mathcal N(0,04;0,00002^2)$, korelasyonlu kenar hataları ve bağımsız 0,008 mm standart sapmalı artık ile nominal 500 px genişlik için $e=s'(500+e_R-e_L)+b-20$ hesaplanır. Birinci mertebe standart belirsizlik 0,014394443 mm, deneysel standart sapma 0,014413027 mm ve $|e|\le U$ kapsamı 0,9544'tür. İki standart belirsizlikle tanımlanan sınır, bu örnekte yaklaşık beklenen kapsamı vermiştir. Hesap gerçek kamera görüntüsü ve fiziksel referans ölçümü içermez.
+
+Sınır dışı 20,105 mm gerçek genişliğe aynı nominal hata örnekleri eklenerek bir sınır durumu incelenir. Hata dağılımının bu küçük nominal genişlik farkında değişmediği varsayılmıştır. Basit kabul oranı 0,36368, koruma bantlı kabul 0,00946, kesin ret 0,04915, kararsız 0,94139 olur. Bunlar sabit tek sınır dışı gerçek boyuta koşullu oranlardır; üretim popülasyonu genel yanlış kabul riski değildir. Koruma bandı yanlış kabulü azaltırken çok sayıda kararsız parça oluşturur. İstasyon kapasitesi ve yeniden ölçüm maliyeti karar kuralıyla birlikte tasarlanmalıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=.9\linewidth,height=6cm,ymin=0,ymax=100,ylabel={Koşullu oran (\%)},symbolic x coords={Basit,Korumali,Ret,Kararsiz},xtick=data,xticklabels={Basit kabul,Korumalı kabul,Ret,Kararsız},x tick label style={rotate=15,anchor=east},bar width=20pt]
+\addplot[fill=UYMBlue!70] coordinates {(Basit,36.368)(Korumali,.946)(Ret,4.915)(Kararsiz,94.139)};
+\end{axis}
+\end{tikzpicture}
+\caption{20,105 mm sabit sınır dışı parça için karar oranları. İlk sütun ayrı basit kuralı, diğer üçü korumalı kuralı gösterir.}
+\end{figure}
+
+\section{Gerçek istasyon kabulü ve izlenebilir veri}
+Önce kalibrasyon artefaktları, ölçüm tekrarı, lens distorsiyonu, sıcaklık, pozisyon ve yön değişimi sınanır. Sonra tolerans içi, sınırda ve dışı referans parçalar bağımsız doğrulanmış metotla ölçülür. Referans belirsizliği kabul analizi içinde değerlendirilir. Parça sırası rastgeleleştirilir; aynı parçanın çoklu görüntülerini bağımsız ürün olarak raporlamak yanlış olur. Hatalı karar oranları, karar verilemeyen parça oranı, çevrim zamanı, tetik kaçırma, yanlış parça kimliği ve yeniden ölçüm kapasitesi raporlanır. Ürün ölçüm sonucu, referans ve kalibrasyon kimliği, ham/işlenmiş görüntü, model sürümü, sıcaklık, zaman, belirsizlik, karar kuralı ve operatör müdahalesi ile ilişkilendirilir.
+
+Ölçüm başarısızlığında PLC'ye son geçerli ölçüm yeni parça sonucu olarak verilmemelidir. Parça kimliği, tetik sırası ve karar mesajı doğrulanır. Hat hızı ile işleme süresi uyuşmuyorsa kuyrukta bekleyen yanlış parça sonucunun sonraki ürüne uygulanması önlenir. Kontrollü bekletme veya ayırma davranışı fiziksel mekanizmanın doğrulanmış sözleşmesine göre yapılır. Yapay zekâ kusur sınıflandırması ve geometrik genişlik ölçümü farklı kabul kanallarıdır; biri diğerinin fiziksel tolerans kararını otomatik olarak geçersiz kılmaz.
+
+\section{Kontrol listesi ve laboratuvar çalışmaları}
+\begin{enumerate}
+\item Aynı 20 mm parça için farklı çalışma derinliği ve pozlama süresinin hata bütçesini hesaplayın.
+\item Kenar korelasyonunu $-0,5$, 0 ve 0,8 seçerek birleşik belirsizliği karşılaştırın.
+\item 25 tekrarın ortak ölçek ve bağımsız gürültüye etkisini türetin; ortak artık biası ekleyin.
+\item Gerçek boyutu tolerans sınırının her iki yanında tarayın; yanlış kabul, yanlış ret ve kararsız oranlarını eğri olarak raporlayın.
+\item Bağımsız referans parçalarla gerçek istasyon kabul matrisi, veri sözleşmesi ve karar politikasını tasarlayın.
+\end{enumerate}
