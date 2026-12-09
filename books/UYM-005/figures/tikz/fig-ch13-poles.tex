@@ -2,7 +2,7 @@
 \draw[very thick,UYMGray] (0,0) circle (2.5);
 \draw[UYMGray] (0,0) circle (1.9);
 \foreach \ang/\lab/\col in {0/N/UYMBlue,90/S/UYMRed,180/N/UYMBlue,270/S/UYMRed}{
-\fill[\col!18] (\ang-27:2.46) arc (\ang-27:\ang+27:2.46)--(\ang+27:1.95) arc (\ang+27:\ang-27:1.95)--cycle;
+\fill[\col!18] ({\ang-27}:2.46) arc[start angle={\ang-27},end angle={\ang+27},radius=2.46]--({\ang+27}:1.95) arc[start angle={\ang+27},end angle={\ang-27},radius=1.95]--cycle;
 \node[\col,font=\bfseries] at (\ang:2.2) {\lab};
 }
 \draw[fill=UYMGray!12] (0,0) circle (1.55);
