@@ -1,0 +1,259 @@
+\chapter{Artıklık, Çok Amaçlı Optimizasyon ve Kısıtlı Kontrol}
+\label{chap:redundant-constrained-control}
+\begin{chaptergoalbox}
+Okuyucu görev rankı ile mekanik serbestlik derecesini ayıracak; ağırlıklı ters ve null uzay çözümünü türetecek; ikincil hedefleri birincil göreve zarar vermeden uygulayacak; KKT koşulları, konveks QP ve kesin görev önceliğini kuracak; konum, hız, ivme ve tork sınırlarını ortak optimizasyona aktaracak; fizibil olmayan görevleri açıkça teşhis edecek ve küçük boyutlu çözücüleri 3R kinematik ve ortak 2R dinamik örnekleriyle doğrulayacaktır.
+\end{chaptergoalbox}
+
+\section{Bir hareket, birden fazla amaç}
+Bir robotun TCP konumu belirli olsa bile eklemlerinin nasıl yerleşeceği tek olmayabilir. Yedi eksenli bir manipülatör, altı boyutlu poz görevini gerçekleştirirken kalan serbestliği eklem sınırından uzaklaşmak, kablo bükülmesini azaltmak veya çevreye uygun duruş bulmak için kullanabilir. Bununla birlikte artık serbestlik, her ek görevin gerçekleştirilebileceğini garanti etmez. Birincil görev, ikincil hedefler ve fiziksel sınırlar birbiriyle çatışabilir. Bu bölüm Bölüm 7--9'un Jacobian, tekillik ve ters kinematik sonuçlarını Bölüm 19--21'in kontrol mimarileriyle birleştirir \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Kinematik deneyde 3R düzlemsel robot, önceki 0.4 ve 0.3 m bağlantılara 0.15 m üçüncü bağlantı eklenerek kullanılır; yalnız TCP'nin iki konum bileşeni görevlendirilir. Dinamik deney ortak yüksüz 2R JSON modelini korur. 3R için kütle veya aktüatör modeli oluşturulmaz. Kinematik simülasyonda hız komutu kusursuz gerçekleştirilir; süreksiz komutlar için ivme veya jerk sınırlaması yoktur. QP deneyleri küçük boyutlu etkin küme taramasıdır; genel gerçek zamanlı HQP ve fiziksel güvenlik kabulü değildir.
+\end{assumptionbox}
+
+\section{Görev rankı ve artık serbestlik}
+\(q\in\R^n,\ x=f(q)\in\R^m\), \(J=\partial f/\partial q\), \(r=\operatorname{rank}J\). İzinli anlık görev hızları \(\operatorname{im}J\) içinde, görevi değiştirmeyen eklem hızları \(\ker J\) içindedir. Rank-nullity teoremi:
+\[
+\dim\ker J=n-r.
+\]
+Tam satır rankında \(r=m\) ve \(n>m\) ise görev için \(n-m\) anlık artık doğrultu vardır. Tekillikte rank düşmesi null boyutunu artırabilir fakat aynı anda görev uzayında ulaşılabilir yönleri azaltır. Bu durum ek bir kullanışlı mekanik eklem kazanılması değildir. Ayrıca kısıtların aktif hale gelmesi, örneğin eklem sınırında sadece içeri doğru hızların izinli olması, null uzaydaki uygulanabilir hareketleri daraltabilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch22-redundancy}
+\caption{Düzlemsel 3R robotta iki boyutlu konum görevi, üçüncü eklemle artık serbestlik oluşturur.}
+\end{figure}
+
+Düzenli bir görev seviyesinin \(f(q)=x_0\) yerel çözüm kümesi, örtük fonksiyon teoremi altında \(n-m\) boyutlu bir manifolddur. Null hız bu manifoldun teğetidir; sonlu adımda doğrusal teğet üzerinde kalmak gerçek görevin tam sabit kalmasını garanti etmez. Taylor açılımında
+\[
+f(q+h v)=f(q)+hJv+\tfrac12h^2 D^2f(q)[v,v]+O(h^3).
+\]
+\(Jv=0\) olsa bile ikinci mertebe hata oluşabilir. Her adımda Jacobianın güncellenmesi ve görev hatasının geri beslenmesi gereklidir.
+
+\section{Ağırlıklı ters ve null uzay çözümü}
+Tam satır ranklı \(J\) için \(Jv=y\) eşitliğini sağlayan hızlar arasından referans duruş hızı \(v_0\)'a en yakın çözümü seçelim:
+\[
+\min_v \tfrac12(v-v_0)^\trans W(v-v_0),\qquad Jv=y,\quad W\succ0.
+\]
+Lagrange fonksiyonu \(L=\frac12(v-v_0)^\trans W(v-v_0)+\lambda^\trans(Jv-y)\).
+Durağanlık \(W(v-v_0)+J^\trans\lambda=0\).
+\[
+JW^{-1}J^\trans\lambda=Jv_0-y,\qquad
+J_W^\#=W^{-1}J^\trans(JW^{-1}J^\trans)^{-1}.
+\]
+Sonuç
+\[
+v=J_W^\#y+(I-J_W^\#J)v_0.
+\]
+\(N_W=I-J_W^\#J\) için \(JN_W=0,\ N_W^2=N_W,\ N_W^\trans W=WN_W\). Euclid ağırlığı \(W=I\) olduğunda Moore--Penrose tersi elde edilir; genel ağırlıkta projektör Öklid anlamında simetrik olmak zorunda değildir. \(W=M\) seçimi Bölüm 20'nin dinamik olarak tutarlı hız tersine karşılık gelir. Torkta dual projektör \(N_W^\trans\) kullanımı, seçilen metrik ve fiziksel görevle gerekçelendirilmelidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch22-null}
+\caption{Birincil görev eşitliğinin çözüm doğrusu üzerinde ikincil tercih ve kutu sınırları.}
+\end{figure}
+
+\subsection{Sönümlü ters kesin null projektörü değildir}
+\(J_\lambda^\#=J^\trans(JJ^\trans+\lambda^2I)^{-1}\), \(N_\lambda=I-J_\lambda^\#J\). O zaman
+\[
+JN_\lambda=\lambda^2(JJ^\trans+\lambda^2I)^{-1}J,
+\]
+genel olarak sıfır değildir. Dolayısıyla sönümlü tersle hesaplanan ikincil hız birincil göreve sızabilir. DLS, tekilliğe yakın görev hızını yumuşatır; kesin öncelik özdeşliğinin yerine geçmez. Gerçek rank seçimi, SVD kesme eşiği veya görev gevşetmesi açıkça raporlanmalıdır.
+
+\section{İkincil amaçlar ve gradyan projeksiyonu}
+Bir duruş maliyeti \(H(q)\) tanımlansın. \(v_0=-kW^{-1}\nabla H\) ve birincil görev sıfır hız ise
+\[
+\dot H=-k\nabla H^\trans N_W W^{-1}\nabla H\le0.
+\]
+Çünkü \(N_WW^{-1}\) simetrik pozitif yarı tanımlıdır. Hareketli birincil görevde ek \(\nabla H^\trans J_W^\# y\) terimi vardır; toplam maliyetin mutlaka azalması beklenmez. İkincil hedefler arasında:
+\begin{itemize}
+\item Duruş: \(H_q=\frac12(q-q_{\rm ref})^\trans W_q(q-q_{\rm ref})\).
+\item Eklem merkezleme: her eklem aralığıyla normalize edilmiş uzaklık.
+\item Sınır bariyeri: iç bölgede \(-\sum_i \log((q_i-l_i)/(u_i-l_i))-\log((u_i-q_i)/(u_i-l_i))\), her log argümanı boyutsuz.
+\item Manipüle edilebilirlik: düzenli bölgede \(-\frac12\log\det(\bar J\bar J^\trans)\), boyutsuzlaştırılmış Jacobian kullanılarak.
+\end{itemize}
+Bariyer gradyanının büyük olması sert eklem limitini garanti etmez. Aktüatör ve hız sınırları nedeniyle istenen kaçınma hareketi gerçekleşmeyebilir. Tekilliğe yakın determinantın logaritması tanımsız veya kötü koşullu olabilir; düzenlileştirilmiş maliyetin gerçek tekillik ölçütüyle farkı açıklanmalıdır. Birden fazla amaç aynı gradyanda toplanırsa kazançlar birimleri ve öncelikleri belirler; ağırlık seçimi fiziksel güvenlik koşulunun yerine geçmez.
+
+\section{Kesin öncelik ve ağırlıklı amaç arasındaki fark}
+İki görev \(J_1v=y_1,\ J_2v=y_2\). Önce \(v_1=J_1^\dagger y_1\), \(N_1=I-J_1^\dagger J_1\) ile \(v=v_1+N_1z\).
+\[
+z=(J_2N_1)^\dagger(y_2-J_2v_1),\quad
+v_2=v_1+N_1z.
+\]
+Birincil görev gerçekleştirilebiliyorsa korunur; ikincil görev yalnız kalan doğrultularda en küçük kareler anlamında gerçekleştirilir. \(J_2N_1\) rankı düşük olabilir. Daha çok görevde önceki görevlerin ortak null uzayı kullanılmalıdır; projektörleri herhangi bir sırada çarpmak genel olarak ortogonal ortak projektör üretmez. Kısıtlı durumda null çözümün uygulanabilirliği ayrıca kontrol edilir.
+
+Ağırlıklı amaç ise
+\[
+\min_v \tfrac12\|J_1v-y_1\|_{W_1}^2+
+\tfrac12\|J_2v-y_2\|_{W_2}^2+\tfrac12\lambda^2\|v\|^2
+\]
+biçimindedir. Sonlu ağırlıklar birincil hatayı ikincil kazanımla takas edebilir. Çok büyük ağırlıklar sayısal koşullanmayı bozabilir; kesin leksikografik öncelik değildir.
+
+\begin{workedexamplebox}{Tek değişkenli çatışma}
+\(v=1\) birincil, \(v=-1\) ikincil hedef olsun. \(w_1(v-1)^2+w_2(v+1)^2\) minimumu \(v=(w_1-w_2)/(w_1+w_2)\). \(w_1=100,w_2=1\) iken \(v=99/101\), tam 1 değildir. Kesin öncelik çözümü \(v=1\); ikincil hata zorunlu olarak 2'dir.
+\end{workedexamplebox}
+
+\section{Konveks kuadratik programlama}
+Standart QP:
+\[
+\min_z\ \tfrac12z^\trans Hz+f^\trans z,\qquad Az=b,\quad Gz\le h.
+\]
+\(H=H^\trans\succeq0\) ile amaç konveks, doğrusal eşitlik ve eşitsizlikler konveks fizibil küme oluşturur. \(H\succ0\) ve boş olmayan kapalı fizibil küme için tek minimum vardır. Yarı tanımlı durumda amaç alt sınırsız olabilir veya birden fazla optimum bulunabilir. Fizibil kümenin boş olması, çözücünün sayısal hatası veya zaman aşımı ile aynı olay değildir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch22-qp}
+\caption{Konveks QP'de amaç fonksiyonu seviye eğrileri ve sınır üzerindeki uygulanabilir optimum.}
+\end{figure}
+
+\(L=\frac12z^\trans Hz+f^\trans z+\lambda^\trans(Az-b)+\mu^\trans(Gz-h)\).
+KKT koşulları:
+\[
+Hz+f+A^\trans\lambda+G^\trans\mu=0,\quad Az=b,\quad Gz\le h,
+\]
+\[
+\mu\ge0,\qquad \mu_i(G_iz-h_i)=0 .
+\]
+Konveks QP için bu koşullar optimalite açısından yeterlidir; uygun kısıt düzenliliği altında gerekli de olur. Eşitlik çarpanları serbest işaretli, eşitsizlik çarpanları negatif olmayan değerlerdir. Aktif kısıt, mutlaka pozitif çarpan taşımaz; dejenere sınır durumunda sıfır çarpanla aktif olabilir.
+
+Aktif küme \(I\) biliniyorsa \(E=[A;G_I]\), \(d=[b;h_I]\) ile
+\[
+\begin{bmatrix}H&E^\trans\\ E&0\end{bmatrix}
+\begin{bmatrix}z\\\eta\end{bmatrix}
+=\begin{bmatrix}-f\\d\end{bmatrix}.
+\]
+Bağımsız etkin satırlar ve pozitif tanımlı \(H\) altında bu sistem terslenebilir. Çözümde hem pasif kısıt fizibilitesi hem etkin eşitsizlik çarpanlarının işareti denetlenir. Bağımlı satırlar, kötü koşullanma ve neredeyse eşit sınırlar özel tolerans ister.
+
+\section{Hız seviyesinde kısıtlı görev QP'si}
+Görev hızı \(y=\dot x_d+K_x(x_d-x)\), ikincil duruş hızı \(v_0\). 
+\[
+\min_v \tfrac12\|Jv-y\|^2+\tfrac12\lambda^2\|v-v_0\|^2
+\]
+için \(H=J^\trans J+\lambda^2I,\ f=-J^\trans y-\lambda^2 v_0\). \(\lambda>0\) kesin konvekslik sağlar. Birimleri karışık görevlerde önce ağırlıklar/ölçekler seçilir. Bu bölümün 3R testi iki doğrusal konum bileşeni ve üç dönel eklemle sınırlıdır; sayısal \(\lambda=.04\) değeri görev hızına göre m/rad ölçeğindedir.
+
+Hız sınırı \(v_i^-\le v_i\le v_i^+\). Euler konum güncellemesi \(q^+=q+hv\) ise
+\[
+\max(v_i^-,(q_i^--q_i)/h)\le v_i\le
+\min(v_i^+,(q_i^+-q_i)/h).
+\]
+Bu bir adımlık konum fizibilitesidir. Sabit tutulan kusursuz hız altında eklem doğrusal ilerlediğinden iki uç arasındaki skaler aralık korunur. Gerçek ivme sınırlı eklem, mevcut hızı anında değiştiremez; fren mesafesi ve alt seviye dinamikler dikkate alınmazsa bu formül güvenlik garantisi değildir.
+
+Kinematik hız tamponu için örneğin üst sınıra yaklaşırken \(v\le k(q_{\max}-q)\) biçiminde velocity damper kullanılabilir. Alt sınır için \(v\ge-k(q-q_{\min})\). Ayrık uygulamada \(kh\le1\) koşulu ideal Euler altında tek adımda sınır aşımını engeller; fiziksel gecikme, ölçüm belirsizliği ve ivme kısıtı ayrıca gerekir.
+
+\subsection{Sonradan kırpma neden aynı çözüm değildir?}
+\(\hat v=-H^{-1}f\) sınırsız çözüm olsun. Kutuya bileşen bazlı kırpma Öklid projeksiyonudur; QP optimumu \(H\) metriğindeki projeksiyondur. \(H\) çapraz elemanlıysa bir bileşenin sınırlanması diğer bileşenlerin optimal değerini değiştirebilir.
+\begin{workedexamplebox}{İki değişkenli analitik negatif kontrol}
+\(H=\left[\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right]\), \(\hat v=(2,0)\), \(-1\le v_i\le1\).
+Amaç \(\frac12(v-\hat v)^\trans H(v-\hat v)\). Kırpma \((1,0)\) için maliyet 1. Birinci bileşen 1 iken ikinci bileşenin türev koşulu \(-1+2v_2=0\) verir. QP çözümü \((1,.5)\), maliyet .75; birinci üst sınır çarpanı 1.5 pozitiftir. İki çözüm de fizibil, ancak kırpma optimum değildir.
+\end{workedexamplebox}
+
+Küçük boyutlu kutu QP'sinde her koordinat serbest, alt sınırda veya üst sınırda olabilir. \(3^n\) desen taranır. Sabit etkin bileşenler için \(H_{FF}v_F=-f_F-H_{FA}v_A\); sonra tüm sınırlar ve gradyan işaretleri kontrol edilir. Serbestte \(g_i=0\), altta \(g_i\ge0\), üstte \(g_i\le0\), \(g=Hv+f\). Alt ve üst sınır eşitse koordinat sabittir ve tek taraflı gradyan testi uygulanmaz. Bu bölüm 3R için 27 desen tarar; yüksek eksenli robotta üstel tarama uygun değildir. Aktif küme güncellemesi, iç nokta veya operatör bölme yöntemleri gibi ölçeklenebilir çözücüler gerekir.
+
+\section{Kesin görev fizibilitesi: 3R için bir boyutlu çözüm}
+\(L=(.4,.3,.15)\) m, \(a_i=\sum_{k=1}^i q_k\).
+\[
+p(q)=\sum_{i=1}^3 L_i(\cos a_i,\sin a_i)^\trans,\qquad
+J_{:,j}=\sum_{i=j}^3 L_i(-\sin a_i,\cos a_i)^\trans.
+\]
+İki satır bağımsızsa \(n=(J_{1,:}\times J_{2,:})/\|J_{1,:}\times J_{2,:}\|\), \(v_p=J^\dagger y\). Tam görev sağlayan tüm hızlar \(v=v_p+\alpha n\). Her koordinat kutu koşulu \(\ell_i\le v_{p,i}+\alpha n_i\le u_i\) bir aralık verir. \(n_i>0\) ise \((\ell_i-v_{p,i})/n_i\le\alpha\le(u_i-v_{p,i})/n_i\), negatifse uçlar yer değiştirir, sıfırsa \(v_{p,i}\) doğrudan sınanır. Tüm aralıkların kesişimi \([\alpha_-,\alpha_+]\) boşsa görev eşitliği fizibil değildir.
+
+Öklid duruş tercihi \(v_0\) için
+\[
+\alpha^*=\operatorname{clip}(n^\trans(v_0-v_p),\alpha_-,\alpha_+).
+\]
+Böylece birincil görev tam korunarak ikincil tercih en iyi şekilde uygulanır. Bu yöntem yalnız null boyutu bir olan düzenli örnek için geliştirilmiştir. Fizibil değilse deney kodu ağırlıklı QP'ye döner ve durumu sayar. Bu geri dönüş kesin minimum birincil hatalı leksikografik HQP değildir; sonlu düzenlileştirme ikincil amaçla takas yapabilir.
+
+\section{Hiyerarşik QP ve görev gevşetme}
+Sert sınırlar \(z\in\mathcal F\), birinci görev artığı \(r_1=J_1z-y_1\). İlk düzey
+\[
+\min_{z\in\mathcal F}\tfrac12\|r_1\|^2_{W_1}
+\]
+çözülür. \(W_1\succ0\) ve konveks fizibil kümede optimal artık vektörü tektir: iki farklı optimal artık varsa ortalama fizibil çözümün sıkı konveks artık maliyeti daha düşük olur. Elde edilen \(r_1^*\) ile ikinci düzey
+\[
+\min_{z\in\mathcal F,\ J_1z-y_1=r_1^*}
+\tfrac12\|J_2z-y_2\|_{W_2}^2 .
+\]
+Daha fazla düzey için önceki optimum artıklar korunur. Bu ideal leksikografik kurulumda ilk düzeye eklenen \(\epsilon\|z\|^2\) gibi düzenlileştirme, optimum artık üzerinde değişiklik yaratabilir; yöntem ve toleransların etkisi belgelenmelidir. Eşitsizlik biçimli yumuşak görevler için slack değişkenleri \(s\ge0,\ Gz\le h+s\) ve ilgili öncelik maliyetleri tanımlanabilir. Gerçek güvenlik kısıtını sessizce gevşetmek uygun değildir; hangi şartın sert, hangisinin yumuşak olduğu sistem sözleşmesinde belirlenmelidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch22-hierarchy}
+\caption{Sert kısıtlar altında leksikografik görev düzeyleri.}
+\end{figure}
+
+\section{İvme ve tork seviyesinde kısıtlı optimizasyon}
+Bölüm 20'nin sanal ivmesi \(\nu\) fiziksel tork sınırına uymayabilir. Gerçek modelin tahmini \(M,b=C\dot q+G\) için
+\[
+\min_a \tfrac12(a-\nu)^\trans W_a(a-\nu),\quad
+\tau_{\min}\le Ma+b\le\tau_{\max}.
+\]
+Ayrıca \(a_{\min}\le a\le a_{\max}\). Sabit ivmeli adımda
+\[
+v^+=v+ha,\qquad q^+=q+hv+\tfrac12h^2a .
+\]
+Bunlar hız ve uç konum için \(a\) üzerinde doğrusal eşitsizlikler verir. Konumun iç ekstremumu \(t=-v_i/a_i\) aralıkta bulunuyorsa ayrıca kontrol edilmelidir. Sınır dışına hareket eden bir robotta frenlenebilirlik koşulu, sabit yavaşlama idealinde \(v^2/(2a_{\rm brake})\) mesafesiyle başlar; jerk, gecikme ve tork bağımlılığı daha uzun fren yolu gerektirebilir.
+
+Görev ivmesi \(Ja+\dot Jv\) olduğundan hareket hedefi \(\|Ja+\dot Jv-\nu_x\|^2\) ile tanımlanabilir. Temas varsa \(Ma+b=\tau+J_c^\trans\lambda\), \(J_ca+\dot J_cv=0\), normal reaksiyon pozitif ve sürtünme konisi koşulları birlikte uygulanabilir. Dairesel Coulomb konisi ikinci mertebe koni kısıtı, çokyüzlü yaklaşık koni doğrusal eşitsizlikler oluşturur. Temas modu bilinmiyorsa tamamlayıcılık ve hibrit dinamikler problemi sıradan sabit modlu konveks QP'nin dışına çıkarabilir.
+
+Ortak 2R deneyinde \(W_a=I\), \(|a_i|\le2\) rad/s$^2$, \(|\tau_1|\le8,|\tau_2|\le2\) Nm seçilir. Yalnız bu iki limit ailesi uygulanır. İki boyutlu QP'de optimum ya sınırsız çözüm, bir sınır doğrusu üzerinde ya da iki bağımsız sınırın kesişimindedir. \(G_Ia=h_I\) için
+\[
+\mu=(G_IG_I^\trans)^{-1}(G_I\nu-h_I),\qquad
+a=\nu-G_I^\trans\mu.
+\]
+Tüm eşitsizlikler ve \(\mu\ge0\) sınanır. En düşük amaçlı aday seçilir. Bu küçük boyutlu referans çözücü, genel aktif küme algoritmasının üretim performansını temsil etmez.
+
+\section{Fizibilite, ölçekleme ve gerçek zaman sözleşmesi}
+Optimizasyon girdilerinde metre, radyan, N ve Nm ölçekleri farklıdır. \(z=D_z\bar z\), görev artıklarında pozitif ölçekler kullanılarak değişkenler boyutsuzlaştırılabilir. Büyük ceza katsayıları, kötü koşullanmış KKT ve toleranslar nedeniyle küçük eşitlik hatası büyük fiziksel sonuç doğurabilir. Kısıt artıkları orijinal fiziksel birimlerine geri çevrilerek raporlanmalıdır. Kabul yalnız çözücünün başarı bayrağına bağlı olmamalıdır: primal fizibilite, dual işaret, durağanlık, tamamlayıcılık, komut sonluluğu, model sürümü ve zaman bütçesi birlikte değerlendirilir.
+
+Boş fizibil küme durumunda bir önceki komutu otomatik tutmak güvenli olmayabilir; yeni durum eski komutun kısıtlarını değiştirmiş olabilir. Güvenlik katmanının bağımsız frenleme ve güvenli durum politikası bulunmalıdır. Solver zaman aşımı ile gerçek fizibil olmama ayrılmalıdır. Sıcak başlangıç eski aktif kümeyi kullanabilir, ancak yeni kısıt ve temas kimlikleri doğrulanmalıdır. Kontrol periyodu boyunca model ve ölçümler donmuş kabul edildiğinde elde edilen anlık optimum, bütün gelecek yörüngenin optimumu değildir. Ufuklu MPC, dinamik kısıtları birden fazla adımda ele alır; doğrusal olmayan robotta yeniden doğrusallaştırma ve güvenilirlik ayrıca gerekir.
+
+\section{Deneyler: rastgele kısıtlar ve kesin öncelik}
+6022 tohumuyla 1800 rastgele 3R adayından satır çapraz çarpım normu .008 altında kalan bir örnek dışlanmıştır. 1799 düzenli örnek değerlendirilmiştir. Hız hedefi iki bileşende \([-.5,.5]\) m/s, ikincil tercih her eklemde \([-1.3,1.3]\) rad/s aralığındadır. Eklem sınırı \([-2,2]\) rad, hız sınırı 1 rad/s ve öngörü adımı .1 s olarak seçilmiştir. Bunlar eğitim parametreleridir. Tam görev çözümü 950 örnekte fizibil, 849 örnekte fizibil değildir. 27 desenli kutu QP her kabul edilen örnekte çözüm vermiştir. Kırpma çözümüyle aynı kuadratik amaç karşılaştırıldığında 1179 örnekte QP maliyeti \(10^{-8}\)'den büyük miktarda daha düşüktür. QP'nin daha küçük maliyeti tek başına TCP hatasının her örnekte daha küçük olduğunu göstermez; amaç duruş düzenlileştirmesini de içerir.
+
+Aynı döngüde 1799 bağımsız 2R dinamik poz/hız örneği ve rastgele sanal ivmeler üzerinde tork/ivme QP'si sınanmıştır. Seçilen örneklerin tamamı fizibildir; bu genel fizibilite garantisi değildir. Ayrı bir boş kutu negatif kontrolünde çözücü null sonucu döndürmüştür.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Maksimum sayısal artık\\\midrule
+3R Jacobian merkezi farkı (m/s)&$9.382\times10^{-11}$\\
+Null doğrultu görev artığı&$2.567\times10^{-16}$\\
+Kesin görev eşitliği (m/s)&$2.809\times10^{-15}$\\
+Kesin görev sınır ihlali (rad/s)&$2.221\times10^{-16}$\\
+Kutu QP sınır ihlali&0\\
+Kutu QP KKT artığı&$1.249\times10^{-16}$\\
+QP'nin kırpmaya karşı maliyet artışı&0\\
+2R ivme/tork eşitsizlik ihlali&0\\
+2R ivme QP durağanlık artığı&0\\\bottomrule
+\end{tabularx}
+\end{center}
+Dokuz metrik \(10^{-7}\) sayısal eşiğinden geçmiştir. Karma ivme ve tork eşitsizlikleri tek fiziksel birimli artık değildir. Sıfır raporu seçilen aritmetik ve testlerde pozitif ihlal görülmediğini ifade eder.
+
+\section{3R kapalı çevrim kinematik takip}
+Başlangıç \(q_0=(.2,.8,-1.2)\) rad; TCP \(p_0=(.701127,.302109)\) m. Hedef \(p_f=p_0+(-.18,.12)\) m. Kübik zaman yasasıyla 2.5 s düz TCP referansı, toplam 4 s simülasyon, \(h=.01\) s. Görev geri besleme kazancı 4 s$^{-1}$, duruş tercihi \(v_0=-1.5q\), hız sınırı .65 rad/s, konum sınırı \([-1.6,1.6]\) rad. Üç yöntem aynı geri besleme ve duruş tercihini kullanır: sınırsız düzenlileştirilmiş çözüm ve kırpma; kutu QP; mümkünse kesin görev ve null aralık çözümü, mümkün değilse QP geri dönüşü.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule TCP hata (mm)&Kırpma&Kutu QP&Kesin öncelik\\\midrule
+RMS&6.5114&3.6394&.10384\\
+Tepe&12.6597&5.7155&.20244\\
+Son&2.6239&2.6236&.001070\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch22-error}
+\caption{Üç kinematik yöntemin TCP takip hata normu.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch22-speed}
+\caption{Kesin görev öncelikli çözümde eklem hızları ve eğitim sınırları.}
+\end{figure}
+Kesin öncelik bu yörüngede hiçbir örnekte QP geri dönüşüne ihtiyaç duymamış, anlık görev hız artığı yaklaşık \(2.013\times10^{-16}\) m/s kalmıştır. Sonlu Euler entegrasyonu ve hareketli referans nedeniyle TCP konum hatası sıfır değildir. Üç yöntem de örneklenen konum sınırlarını korumuştur. Kesin önceliğin son duruş normu 1.2281 rad, diğer iki yöntemin 1.2185 rad civarındadır; daha iyi birincil takip için ikincil amaçta küçük takas oluşmuştur. Bu tek yol, genel görev önceliği performans garantisi değildir. Gerçek dinamik 3R, çarpışma, fiziksel hız takibi ve sert ivme sınırı uygulanmamıştır. 201 CSV zaman örneği saklanmıştır. Deney V8 ortamında gerçekleştirilmiş, Node.js dosya kabuğu, PDF ve bağımsız teknik/görsel kabul doğrulanmamıştır.
+
+\section{Uygulama soruları}
+\begin{enumerate}
+\item Rank-nullity ile 7R robotun tam poz görevi ve yalnız konum görevindeki null boyutunu bulun. Tekillikteki farkı açıklayın.
+\item Ağırlıklı tersin Lagrange türetimini ve \(N_W^\trans W=WN_W\) eşitliğini ispatlayın.
+\item Sönümlü null uzayın birincil göreve sızıntısını tekil değerler cinsinden hesaplayın.
+\item İki görev için kesin öncelik ve sonlu ağırlık farkını analitik bir örnekle gösterin.
+\item KKT koşullarını kutu QP gradyan işareti koşullarına indirgeyin.
+\item 3R null aralık çözümünde sıfır veya negatif null bileşeninin nasıl işleneceğini açıklayın.
+\item 2R ivme QP'sine bir adımlık hız sınırları ekleyin; boş fizibil küme örneği üretin.
+\item İki görevli leksikografik QP'de ilk optimum artığı koruyarak ikinci amaç çözümünü yazın.
+\item Kinematik takip deneyini hedefi daha uzak seçerek yeniden yürütün; geri dönüş sayısını, sınırları ve görev artıklarını raporlayın.
+\item Gerçek zaman çözücüsünün zaman aşımı, model hatası, primal ihlal ve güvenli frenlemeye ilişkin bağımsız kabul matrisi hazırlayın.
+\end{enumerate}
+\chapterbibliography
