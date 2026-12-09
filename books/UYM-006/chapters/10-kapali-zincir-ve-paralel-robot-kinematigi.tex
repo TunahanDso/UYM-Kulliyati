@@ -177,6 +177,32 @@ Stewart & Altı bacak normu & Yerel doğrusal olmayan çözüm\\\bottomrule
 \section{Sayısal deney ve kapsam}
 Deney dört çubuk ve beş çubuk montaj adaylarının uzunluk kapanmasını, hız eşlemesini ve dört çubuk ivmesini sınar. Delta ters çözümü küre kesişimiyle karşılaştırılır, hız kısıtı merkezi farkla doğrulanır. Stewart platformunda bacak Jacobianı poz pertürbasyonuyla karşılaştırılır; yerel Newton ileri çözücüsü, bilinen bir poz çevresinden başlayan deneylerde değerlendirilir. Güç eşitliği iki paralel modelde sınanır. Geometrik erişilemezlik ve teğet çemberler özel durumlardır. Test edilen her model ideal eğitim geometrisidir, gerçek robot üretim ve güvenlik kabulü değildir.
 
+\subsection{Deney geometrileri ve ölçülen sonuçlar}
+Dört çubuk için \(a=0.20,b=0.45,c=0.40,d=0.50\) m; beş çubuk için sabit mafsallar \((\pm0.20,0)\) m, üst ve alt kollar 0.25 ve 0.35 m seçilmiştir. Delta geometrisi önceki simetrik örnekle aynıdır. Stewart taban yarıçapı 0.35 m, platform yarıçapı 0.22 m; bağlantı açıları derece olarak tabanda \((15,75,135,195,255,315)\), platformda \((35,55,155,175,275,295)\) şeklindedir. Nominal platform merkezi \((0,0,0.45)\) m'dir. Yerel Newton deneyi hedef poz çevresinde her dönme bileşeninde en fazla 0.025 rad, her öteleme bileşeninde en fazla 0.008 m başlangıç pertürbasyonu kullanır. Bu yakın başlangıç dağılımı uzak pozlardan yakınsama garantisi değildir.
+
+1000 tohumlu set ve dört çubukta 2000 montaj dalı sınanmıştır. Stewart için 200 yerel FK denemesinin tamamı \(10^{-11}\) m bacak uzunluğu normu toleransına ulaşmış, ortalama Newton adımı üç olmuştur. Merkezi fark adımı \(10^{-5}\) s. Maksimum artıklar:
+\begin{center}
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Test & Maksimum artık\\\midrule
+Dört çubuk kapanması (m)&\(2.23\times10^{-16}\)\\
+Dört çubuk hız (rad/s)&\(7.26\times10^{-11}\)\\
+Dört çubuk ivme (rad/s$^2$)&\(2.63\times10^{-10}\)\\
+Beş çubuk konum (m)&\(2.59\times10^{-16}\)\\
+Delta küre kesişimi (m)&\(2.48\times10^{-16}\)\\
+Delta eklem hızı (rad/s)&\(6.67\times10^{-11}\)\\
+Stewart bacak hızı (m/s)&\(1.19\times10^{-11}\)\\
+Stewart güç (W)&\(8.89\times10^{-16}\)\\
+Stewart FK uzunluk normu (m)&\(6.85\times10^{-14}\)\\
+Stewart FK konum normu (m)&\(3.82\times10^{-14}\)\\
+Stewart FK dönme elemanı&\(7.43\times10^{-14}\)\\\bottomrule
+\end{tabularx}
+\end{center}
+Grafikte girişin 0--360 derece taramasında iki montaj dalının kısıt determinantı görülür. Bu seçilen dört çubuk geometrisi, tüm giriş turunda iki ayrı düzenli dal üretir; tekil geometriyi temsil etmek için teğet çember özel testi ayrıdır.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch10-fourbar-sweep}
+\caption{361 giriş örneğinde bağımlı hız matrisinin determinantı. Montaj dallarının işaretleri farklıdır.}
+\end{figure}
+
 \section{Düşünme soruları ve uygulama}
 \begin{enumerate}
 \item Dört çubuk çember kesişimini türetin; çakışık merkez, teğet ve ayrık çember koşullarını ayırın.
