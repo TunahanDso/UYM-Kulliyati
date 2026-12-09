@@ -1,0 +1,242 @@
+\chapter{Relüktans Makineleri, Adım Motorları ve Lineer Motorlar}
+\label{chap:reluctance-step-linear}
+\begin{chaptergoalbox}
+Okuyucu relüktans momentinin enerji kökenini, senkron ve anahtarlamalı relüktans makinelerinin farkını, doygun akı haritalarının kullanımını, adım motorlarında kararlı konum ve mikro-adım çözünürlüğünü, rezonans ve senkron kaybını, lineer elektromanyetik kuvvetin geometrik türetimini ve doğru eyleyici seçimi için elektriksel, mekanik ve termal sınırları açıklayabilecektir.
+\end{chaptergoalbox}
+
+\section{Ortak fizik: manyetik enerjinin konuma bağımlılığı}
+Bölüm 4'te elde edilen koenerji ilkesi, rotor veya hareketli elemanın konumu değiştikçe manyetik devrenin akı bağlanımının değiştiği bütün elektromanyetik eyleyicileri kapsar. Tek sargı, akım $i$, mekanik açı $\theta$ ve tek değerli, histerezissiz bağlanım $\lambda(i,\theta)$ için
+\[
+W'(i,\theta)=\int_0^i\lambda(u,\theta)\,\dd u,\qquad
+T_e=\left.\frac{\partial W'}{\partial\theta}\right|_i.
+\]
+Bu integral, sıfır akım koenerjisinin konumdan bağımsız seçilebildiği mıknatıssız sistem içindir. Kalıcı mıknatısla oluşan sıfır akım konum enerjisi ayrıca modellenebilir. Doğrusal $\lambda=L(\theta)i$ halinde $T_e=i^2 L'(\theta)/2$ elde edilir. Pozitif moment, seçilen açı yönünde endüktans artışıyla ilişkilidir; rotorun her koşulda en düşük relüktans noktasına anında gitmesi anlamına gelmez. Atalet, dış yük ve komütasyon belirleyicidir.
+
+Birden çok sargıda $\vect\lambda=\matr L(\theta)\vect i$, simetrik endüktans matrisi ile $W'=\vect i^\trans\matr L\vect i/2$ ve $T_e=\vect i^\trans(\partial\matr L/\partial\theta)\vect i/2$. Karşılıklı endüktanslar önemliyse faz momentlerinin bağımsız toplamı doğru olmayabilir. Doğrusal olmayan durumda konservatif manyetik model için $\partial\lambda_j/\partial i_k=\partial\lambda_k/\partial i_j$ karşılıklılık koşulu, ortak koenerji fonksiyonunun varlığını destekler. Histerezisli bir harita tek değerli akı-akım fonksiyonuyla tüm kayıpları açıklamaz.
+
+\section{Senkron relüktans makinesi (SynRM)}
+SynRM statorunda üç fazlı dağıtılmış veya uygun yoğunlaştırılmış sargılar, rotorda ise akı bariyerleri ve yön bağımlı manyetik geçirgenlik bulunur. Klasik saf SynRM'de rotor mıknatısı ve uyartım sargısı yoktur; PM destekli SynRM farklı bir tasarım ailesidir. Asenkron makineden farklı olarak temel rotor momenti sürekli rotor akımına ihtiyaç duymaz. Rotorun düşük relüktanslı d ekseni ile yüksek relüktanslı q ekseni farklı endüktans oluşturur; tipik saf SynRM'de $L_d>L_q$. Bu, Bölüm 16'daki yaygın IPMSM örneğinin $L_q>L_d$ sıralamasından farklıdır. Eksen seçimi değiştirilirse dönüşüm ve moment işareti de tutarlı değiştirilmelidir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch17-topologies}
+\caption{SynRM akı bariyerleri ve 6/4 SRM kutuplarının kavramsal kesitleri. Üretim geometrisi veya FEM sonucu değildir.}
+\end{figure}
+
+Bölüm 16'nın genlik değişmez dq modelinde $\psi_f=0$ alınırsa
+\[
+v_d=R_si_d+L_d\dot i_d-\omega_e L_q i_q,\quad
+v_q=R_si_q+L_q\dot i_q+\omega_e L_d i_d,
+\qquad
+T_e=\tfrac32p(L_d-L_q)i_di_q.
+\]
+$i_d=I\cos\gamma,\ i_q=I\sin\gamma$ ile
+\[
+T_e=\tfrac34p(L_d-L_q)I^2\sin2\gamma.
+\]
+Sabit tepe akım büyüklüğü, doğrusal ve gerilim sınırı olmayan modelde pozitif maksimum moment $\gamma=45^\circ$ ve $i_d=i_q=I/\sqrt2$ noktasındadır. Doyum, özellikle d ekseni endüktansını akımla değiştirebilir. Çapraz doyum nedeniyle $\psi_d(i_d,i_q)$ ve $\psi_q(i_d,i_q)$ haritalarına ihtiyaç duyulur. Sabit akımda 45 derece kuralı gerçek makinenin evrensel MTPA komutu değildir \cite{synrmlut17}.
+
+\begin{workedexamplebox}{Sabit akımda SynRM}
+$p=2$, $L_d=12$ mH, $L_q=4$ mH, $I=10$ A (tepe vektör) olsun. İdeal optimumda $i_d=i_q=7{,}071$ A, $T_e=1{,}2$ N m. $i_d=0$ veya $i_q=0$ olduğunda bu modelde moment sıfırdır. $R_s=0{,}4$ ohm için bakır kaybı $1{,}5R_sI^2=60$ W. Yalnız relüktans momentinin var olması yüksek güç faktörü veya yüksek verimi garanti etmez.
+\end{workedexamplebox}
+
+Gerilim sınırında, direnç ihmalinde $(L_di_d)^2+(L_qi_q)^2\le(V_{\rm lim}/|\omega_e|)^2$. Akım çemberiyle kesişim hızla küçülür. Saf SynRM'de mıknatıs kaynaklı sabit geri EMK yoktur, ancak akımla kurulan akı hareket gerilimi üretir. Yüksek hızdaki mekanik rotor köprülerinin gerilmesi, akı bariyeri geometrisi ve nüve kayıpları ayrıca kontrol edilir.
+
+\section{Anahtarlamalı relüktans makinesi (SRM)}
+SRM hem statorunda hem rotorunda çıkık kutuplar bulunan, fazları rotor konumuna göre ayrı ayrı uyartılan bir makinedir. Örneğin 6/4 topolojide altı stator kutbu ve dört rotor kutbu bulunur; karşılıklı stator kutupları bir fazı oluşturabilir. Faz sırası, kutup sayısı ve sargı düzeni gerçek komütasyon tablosunu belirler. SynRM'nin sürekli döner dq akım alanı ile SRM'nin ayrı faz akı darbeleri aynı kontrol mimarisi değildir.
+
+Bir fazın hizalı konumunda relüktans genellikle düşük, endüktans yüksek; hizasız konumunda relüktans yüksek, endüktans düşüktür. Motor yönünde pozitif moment için akımın yükselen endüktans bölgesinde bulunması istenir. Düşen endüktans bölgesine taşan akım negatif moment oluşturabilir. Akımın polaritesini değiştirmek tek başına doğrusal tek faz relüktans momentinin işaretini değiştirmez, çünkü moment $i^2$ ile ilişkilidir.
+
+\begin{derivationbox}{Doyumlu akı haritası ve dinamik denklem}
+Bir faz için $v=Ri+\dd\lambda/\dd t$. Akı haritasını zincir kuralıyla açarsak
+\[
+v=Ri+L_{\rm diff}(i,\theta)\dot i+
+\omega_m\left.\frac{\partial\lambda}{\partial\theta}\right|_i,\qquad
+L_{\rm diff}=\frac{\partial\lambda}{\partial i}.
+\]
+Akım durumlu çözümde $L_{\rm diff}>0$ gerekir. Akı durumlu çözüm $\dot\lambda=v-Ri$ ve $i=i(\lambda,\theta)$ ters haritasını kullanır. $L_{\rm sec}=\lambda/i$ sekant endüktansı, $L_{\rm diff}$ ise diferansiyel endüktanstır; doygun bölgede eşit değildir.
+
+Eğitim amaçlı düzgün doygun harita:
+\[
+a(\theta)=\tfrac12[1+\cos(N_r\theta)],\quad
+\lambda=L_u i+\Delta L I_s\tanh(i/I_s)a(\theta).
+\]
+$N_r$ rotor kutup sayısı, $I_s$ doyum ölçeği, $L_u>0,\Delta L>0$. Koenerji ve moment
+\[
+W'=\tfrac12L_ui^2+\Delta L I_s^2\ln\cosh(i/I_s)a(\theta),
+\]
+\[
+T_e=-\tfrac12N_r\Delta L I_s^2\ln\cosh(i/I_s)\sin(N_r\theta).
+\]
+Küçük $i$ için $\ln\cosh(i/I_s)\simeq i^2/(2I_s^2)$, dolayısıyla doğrusal moment geri elde edilir. Büyük akımda artışın karesel yasadan ayrıldığı görülür. Bu sentetik harita ölçüm veya FEM ile tanılanmış değildir.
+\end{derivationbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch17-srm-map}
+\caption{Sentetik 6 kutuplu rotor için tek faz akı bağlanımı ve koenerji momenti. 60 mekanik derecelik rotor kutup periyodu gösterilir.}
+\end{figure}
+
+Sayısal haritalar gerçek makinede akım, rotor açısı ve gerekirse sıcaklık eksenlerinde elde edilir. Periyodik açı sınırının sürekliliği, düşük akım limiti, pozitif diferansiyel endüktans, veri interpolasyonu ve çapraz faz bağlaşımı kontrol edilmelidir. Bağımsız akı ve moment tabloları ölçüm belirsizliği nedeniyle enerji tutarsızlığı taşıyabilir. Koenerjiden moment üretmek bir tutarlılık yolu, ölçülen momentle karşılaştırmak ise ayrı doğrulamadır \cite{srmmap17,srmfem17}.
+
+\section{SRM sürücüsü ve moment paylaşımı}
+Asimetrik yarım köprüde faz başına iki anahtar ve iki serbest dolaşım diyodu kullanılabilir. Uygun iletim durumlarında faza pozitif bara gerilimi, yaklaşık sıfır gerilim veya negatif bara gerilimi uygulanarak akım yükseltilir, dolaştırılır ve akı enerjisi baraya döndürülür. Bunlar ideal topolojik gerilim durumlarıdır; gerçek anahtar komutları akım işareti, sürücü koruması ve cihaz davranışına göre belirlenir. Tek yönlü faz akımı, iki yönlü elektrik gücü olasılığını ortadan kaldırmaz. Negatif faz gerilimi akımın daha hızlı azalmasına yardım eder.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch17-srm-drive}
+\caption{Faz moment paylaşımı, akım referansı ve konum tabanlı SRM sürüşünün işlevsel mimarisi.}
+\end{figure}
+
+Düşük hızda histerezis veya PWM akım kontrolü; yüksek hızda gerilim sınırı nedeniyle tek darbe ve açı zamanlama stratejileri kullanılabilir. Açma ve kapama açıları yalnız statik moment eğrisinden değil, akımın yükselme ve düşme sürelerinden belirlenir. Fazlar arasında örtüşme moment çukurunu azaltabilir, ancak bakır kaybı ve radyal kuvvet dağılımı değişir. Moment paylaşım fonksiyonu $T_k^*(\theta)$ ile $\sum_k T_k^*=T^*$ hedeflenebilir. Her fazın $T_k(i,\theta)$ haritası terslenirken sıfıra yakın moment eğimi, doyum ve akım sınırı denetlenir. SRM'nin radyal kuvvetleri stator titreşim modlarını uyartabilir; ortalama momentin düzgün olması akustik kabul anlamına gelmez.
+
+\section{Adım motorları: ayrık konumların elektromanyetik kökeni}
+Değişken relüktanslı adım motorunda rotor dişleri etkin stator alanıyla hizalanır. Kalıcı mıknatıslı ve hibrit adım motorlarında mıknatıs akısı da moment üretimine katılır. Hibrit rotor genellikle eksenel mıknatıs ve birbirine göre kaydırılmış dişli rotor parçaları kullanır; çok sayıda kararlı konum oluşabilir. İki fazlı ideal sinüzoidal hibrit modelde $z$ mekanik tur başına elektriksel periyot sayısı olsun; bu parametre doğrudan her motorun stator kutup sayısı değildir.
+
+Akım vektörü $i_a=I\cos\phi$, $i_b=I\sin\phi$, rotor elektriksel açısı $z\theta$. İdeal iki fazlı mıknatıs bağlanımları $\lambda_{fa}=\psi\cos(z\theta)$, $\lambda_{fb}=\psi\sin(z\theta)$. Koenerji türeviyle
+\[
+T_e=z\psi I\sin(\phi-z\theta)=T_h\sin\delta,\quad
+\delta=\phi-z\theta,\quad T_h=z\psi I.
+\]
+$T_h$ ideal akım büyüklüğündeki elektromanyetik tepe momentidir; katalog holding torque ölçüm koşulları ayrıca dikkate alınır. Faz komutu 90 elektriksel derece değişirse ideal tam adım $\pi/(2z)$ mekanik rad. $z=50$ için 1,8 derece, tur başına 200 tam adım.
+
+\section{Tam adım, yarım adım ve mikro-adımlama}
+İki fazlı bipolar sürücüde H-köprüler sargı akımlarını iki işarette düzenler. Tek faz uyartımlı tam adım ve iki faz uyartımlı tam adım farklı vektör dizileridir. Her fazın tepe akımı aynı tutulup iki faz aynı anda tam akımla sürülürse vektör büyüklüğü $\sqrt2$ katına çıkar; bu kıyas eşit bakır kaybı değildir. Sabit vektör genlikli mikro-adımlamada her tam adım $n_\mu$ alt komuta bölünür:
+\[
+\Delta\phi=\frac{\pi}{2n_\mu},\qquad
+\Delta\theta_{\rm cmd}=\frac{\pi}{2zn_\mu}.
+\]
+Akım genlikleri sinüs ve kosinüs tablolarından üretilir. DAC/PWM çözünürlüğü, akım sensörü ofseti ve sürücünün decay modu gerçek akım vektörünü etkiler. Gerilim sınırlı yüksek hızda ideal sinüs akımları elde edilemeyebilir \cite{step82217,step130717}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch17-microstep}
+\caption{Sabit genlikli iki faz mikro-adım akım vektörü ve 16 eşit alt adımın ilk çeyrekteki referansları.}
+\end{figure}
+
+\begin{workedexamplebox}{Çözünürlük ile doğruluk arasındaki fark}
+1,8 derece tam adımlı motor, 16 mikro-adımda nominal 0,1125 derece komut çözünürlüğüne (3200 komut/tur) ulaşır. Fakat yüksüz rotor henüz hareket etmeden bir mikro-adım uygulandığında ideal başlangıç momenti $T_h\sin[\pi/(2n_\mu)]$ olur. $T_h=0{,}5$ N m için 16'da 0,04901 N m, 256'da 0,003068 N m. Statik sürtünme ve detent momenti bu artışı aşarsa bir komut hemen gözlenebilir hareket oluşturmayabilir. Bu değerler mikro-adım konumunda tutulabilecek toplam yük momenti değil, başlangıçtaki ilave moment hesabıdır.
+\end{workedexamplebox}
+
+\section{Yük açısı, sertlik, rezonans ve adım kaybı}
+Mekanik denklem $J\ddot\theta+B\dot\theta=T_h\sin(\phi-z\theta)-T_L$. Sabit komut ve sabit dış yük için $|T_L|<T_h$ olduğunda kararlı dal $\delta_0=\arcsin(T_L/T_h)$ ve $\theta_0=(\phi-\delta_0)/z$. Yük açısının oluşturduğu konum hatası mikro-adım çözünürlüğünden bağımsız olabilir. Küçük sapmada
+\[
+J\Delta\ddot\theta+B\Delta\dot\theta+
+zT_h\cos\delta_0\,\Delta\theta=0,
+\quad \omega_n=\sqrt{zT_h\cos\delta_0/J}.
+\]
+$k_\theta=zT_h\cos\delta_0$ N m/rad elektromanyetik sertliktir. Sönüm oranı $B/(2\sqrt{Jk_\theta})$. Yük tepe momente yaklaştıkça sertlik azalır. Büyük adım komutları doğrusal bölgenin dışına çıkabilir; $\delta=\pi/2$ sınırının anlık aşılması tek başına adım kaybı ispatı değildir, ancak yerel geri çağırıcı eğim işaret değiştirir. Hareketli komutta bağıl açı dinamiği, hız ve enerji bariyerleri birlikte incelenir.
+
+Açık çevrim step/direction sinyali gerçek rotor konumunu doğrulamaz. Kalkış ve duruşta hızlanma rampası, yük ataleti, sürtünme, sürücü akım kapasitesi ve moment--hız eğrileri dikkate alınmalıdır. Pull-in ve pull-out sınırları farklı deney koşullarını ifade eder; katalogdaki tutma momenti yüksek hızda garanti değildir. Mikro-adımlama komut sıçramasını küçültüp bazı rezonansları azaltabilir, fakat mekanik rezonansı tamamen ortadan kaldırmaz \cite{stepmicro17}. Enkoderli kapalı çevrim stepper, gerçek konum hatası ve arıza durumunu izleyebilir; sürücü akım ve gerilim sınırlarını aşamaz.
+
+\section{Lineer motor: dönel geometriden ötelenmeye}
+Dönel motorun elektromanyetik alanını doğrusal bir iz boyunca açma sezgisi, ilerleyen alanlı lineer makineleri anlamaya yardım eder. Fakat sonlu ray, uç etkileri, hava aralığı değişimi, normal çekim kuvveti ve hareketli kablo düzeni ayrı tasarım konularıdır. Lineer asenkron motor (LIM) iletken reaksiyon rayında indüklenen akımlarla, lineer senkron motor (LSM) mıknatıs veya relüktans alanıyla, voice-coil ise yaklaşık sabit alan içindeki akım taşıyan iletkenle kuvvet üretir. Solenoid çoğunlukla sınırlı strokta konuma bağlı relüktans kuvveti oluşturur; sürekli ilerleyen alanlı LSM değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch17-linear}
+\caption{Lineer senkron makinede kutup adımı, hareket yönü ve hava aralığı; altta eşdeğer mekanik port.}
+\end{figure}
+
+Kutup adımı $\tau_p$ komşu N--S kutupları arasındaki mesafe (m); elektriksel uzay dalga boyu $2\tau_p$. Elektriksel dalga sayısı $k_e=\pi/\tau_p$ (rad/m), hareket konumu $x$, elektriksel açı $\theta_e=k_ex+\theta_0$. İlerleyen alanın hızı
+\[
+v_s=\omega_e/k_e=2\tau_p f_e.
+\]
+LIM için $s=(v_s-v)/v_s$ ($v_s\ne0$); ideal hava aralığı güç/kuvvet ilişkisi $F_e=P_{\rm ag}/v_s$ ve $P_{\rm conv}=F_e v$ asenkron dönel modelin ötelenmiş karşılığıdır. Uç etkileri, enine kenar etkileri ve reaksiyon rayı özellikleri basit faz devresinin parametrelerini değiştirebilir.
+
+\begin{derivationbox}{Lineer PMSM kuvveti}
+Genlik değişmez dq dönüşümü ve sinüzoidal akı modeliyle
+\[
+\omega_e=k_ev,\quad
+v_d=R_si_d+\dot\psi_d-k_ev\psi_q,\quad
+v_q=R_si_q+\dot\psi_q+k_ev\psi_d.
+\]
+Enerji dönüşüm terimi $(3/2)k_ev(\psi_di_q-\psi_qi_d)$ olduğundan
+\[
+F_e=\tfrac32 k_e[\psi_f i_q+(L_d-L_q)i_di_q].
+\]
+Bu formülde $p$ yerine geometrik $k_e$ gelir; birim N'dur, N m değildir. $m\dot v=F_e-bv-F_L,\ \dot x=v$. Kuvvet denklemi sıfır hızda da koenerji türeviyle geçerlidir. İdeal düz ray ve sabit parametreler varsayılmıştır \cite{linearpm17}.
+\end{derivationbox}
+
+Örneğin $\tau_p=30$ mm, $f_e=50$ Hz için $v_s=3$ m/s. İzotropik $\psi_f=0{,}06$ Wb-sarım ve $i_q=4$ A için kuvvet yaklaşık 37,70 N. Bu teğetsel kuvvettir; normal mıknatıs çekim kuvveti ve ray/yatak kapasitesi ayrı değerlendirilir.
+
+\section{Voice-coil, doğrudan tahrik ve vida tahriki}
+Sabit alanlı ideal tek sargı voice-coil modelinde $F_e=K i$, hareket EMK'sı $e=Kv$; SI'da N/A ile V/(m/s) sayısal eşitliği güç korunumu sağlar. 
+\[
+L\dot i=u-Ri-Kv,\quad m\dot v=Ki-bv-F_L,\quad \dot x=v.
+\]
+Sabit $K$ aktif strok boyunca yaklaşık geçerlidir. Gerçek voice-coil sonlu strok, konuma bağlı alan, kablo kuvveti ve sıcaklık sınırlarına sahiptir. Modelin $x$ integratörü sonsuza kadar fiziksel hareket edebileceğini göstermez.
+\[
+ui=Ri^2+bv^2+F_Lv+
+\frac{\dd}{\dd t}\left(\tfrac12Li^2+\tfrac12mv^2\right).
+\]
+Sabit karşı yük kuvveti işaretli mekanik porttur; her zaman harekete ters Coulomb sürtünmesi gibi modellenmemelidir.
+
+Alternatif döner motor--vida aktarımında vida ilerlemesi $\ell$ (m/tur), ideal $v=\ell\omega/(2\pi)$, motor yönü aktarım verimi $\eta$ ile $F=2\pi\eta T/\ell$. Yük kütlesinin motora indirgenmiş ataleti ideal kinematikle $J_{\rm ref}=m(\ell/2\pi)^2$. Vida, redüktör ve yatak ataletleri ayrıca eklenir. Geri sürüş verimi ve kendi kendine kilitlenme aynı ileri verim katsayısından doğrudan çıkarılmaz. Doğrudan lineer tahrik dişli boşluğunu azaltabilir, fakat kılavuz, ölçüm, soğutma ve enerji kesilmesinde düşey yük tutma ihtiyacını kaldırmaz.
+
+\begin{table}[H]
+\centering
+\caption{Eyleyici seçiminin nitel karşılaştırması. Gerçek ürün verileri ve görev profili belirleyicidir.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Mimari & Temel avantaj & Başlıca denetim konusu\\
+\midrule
+SynRM & Mıknatıssız senkron rotor & Akı haritası, güç faktörü\\
+SRM & Basit mıknatıssız rotor & Faz komütasyonu, radyal kuvvet\\
+Hibrit stepper & Ayrık konum komutu & Rezonans, adım kaybı, ısınma\\
+Lineer PMSM & Doğrudan uzun strok kuvvet & Uç etkisi, ray, konum sensörü\\
+Voice-coil & Basit akım--kuvvet bağı & Sonlu strok, termal akım\\
+Motor ve vida & Mekanik kuvvet büyütme & Boşluk, sürtünme, vida sınırı\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Yeniden üretilebilir sayısal laboratuvar}
+\texttt{simulations/python/ch17-reluctance-step-linear.py} üç bağımsız sentetik deney içerir. SRM haritasında $L_u=2$ mH, $\Delta L=8$ mH, $I_s=4$ A, $N_r=6$; 1, 3, 6, 10 A ve kutup periyodunda 361 açı taranır. Koenerjinin hem akım hem açı türevleri merkezi sonlu fark ile karşılaştırılır. Bu 6 rotor kutuplu tek faz örneği, önceki 6/4 çok fazlı topoloji çiziminin geometrik modeli değildir.
+
+Adım motorunda $z=50$, $T_h=0{,}5$ N m, $J=2\cdot10^{-5}$ kg m$^2$, $B=0{,}002$ N m s/rad ve $T_L=0{,}1$ N m. Başlangıçta yük altında kararlı konum. Bir tam adım 80 ms sonunda uygulanır veya 16 mikro-adım 5 ms aralıklarla aynı son komuta ulaşır. Simülasyon 240 ms sürer, ideal akım genliği sabit ve geçişler anidir. 50 ve 25 mikro s RK4 adımları kullanılır. Mikro-adım yolu daha erken harekete başlar; aynı son komut zamanı ile karşılaştırma yapılır, aynı anlık hareket profili değildir.
+
+Lineer modelde $u=12$ V, $R=2$ ohm, $L=3$ mH, $K=8$ N/A, $m=0{,}4$ kg, $b=5$ N s/m, $F_L=2$ N. Başlangıç duruş ve sıfır akım. 0,6 s simülasyon; ideal sınırsız ray, sabit işaretli dış kuvvet ve ideal iki yönlü elektrik portu. Analitik denge $v_\infty=(Ku/R-F_L)/(b+K^2/R)=1{,}243243$ m/s, $i_\infty=1{,}027027$ A. Duruşta konum dengesine değil, sabit hıza yaklaşılır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch17-step-response}
+\caption{Tam adım ve 16 mikro-adım için aynı son komuta ulaşan iki ayrı hareket profilinin konum cevabı.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Yerel Python deneyinin sonuçları.}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Ölçüt & Sonuç\\
+\midrule
+SRM örnekleri & 1444\\
+SRM en büyük moment türev farkı & $7{,}32141\cdot10^{-11}$ N m\\
+SRM 10 A tepe momenti & 0,696410 N m\\
+Tam adım en büyük elektriksel gecikme & 1,772154 rad\\
+16 mikro-adım en büyük gecikme & 0,388933 rad\\
+Tam / mikro-adım son mekanik açı & 0,02738156 / 0,02738784 rad\\
+Lineer son hız & 1,243243 m/s\\
+Lineer son konum & 0,732172 m\\
+Lineer maksimum enerji artığı & $1{,}57236\cdot10^{-9}$ J\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Toplam 64800 RK4 adımı ve dört CSV'de 2527 satır. Adım motoru son konumu analitik dengeye $10^{-5}$ rad içinde yaklaştı; tam adımın son hızı sıfır değildir ($-0{,}00610$ rad/s), dolayısıyla bu test tam yerleşme süresini kabul etmez. Mikro-adımın tepe elektriksel gecikmesi yaklaşık yüzde 78 azaldı; bu belirli komut zamanlaması, yük ve ideal akım modeli içindir. SRM'de gerçek çok fazlı komütasyon, stepper'da sargı akım dinamiği ve sürtünme eşiği, lineer modelde sonlu ray ve fiziksel uç durdurucu dahil edilmemiştir.
+
+\section{Mühendislik denetimi ve alıştırmalar}
+\begin{wrongmodelbox}{Çözünürlük, doğruluk ve kuvvet aynı özellik değildir}
+3200 adım/tur komut gönderebilmek 3200 eşit ve doğru rotor konumu ölçüldüğünü göstermez. Aynı biçimde bir lineer motorun tepe kuvveti, bütün strok boyunca sürekli kuvveti değildir. Ölçüm, tolerans, hareket profili, ısıl durum ve güç katı ayrı kabul ölçütleri taşır.
+\end{wrongmodelbox}
+\begin{enumerate}
+\item $L_d-L_q=8$ mH, $p=2$, $i_d=i_q=5$ A saf SynRM momenti? \emph{Cevap:} 0,6 N m.
+\item SRM'de $i=3$ A, $\partial L/\partial\theta=0{,}02$ H/rad: moment? \emph{Cevap:} 0,09 N m.
+\item 1,8 derece adım ve 32 mikro-adım: nominal mekanik artım? \emph{Cevap:} 0,05625 derece.
+\item $T_L/T_h=0{,}2$, $z=50$: statik yük açısı ve mekanik hata? \emph{Cevap:} 0,201358 rad elektriksel, 0,00402716 rad mekanik.
+\item 25 mm kutup adımı, 80 Hz lineer senkron hız? \emph{Cevap:} 4 m/s.
+\item 5 mm/tur vida, 0,5 N m motor, ideal yüzde 90 ileri verim: kuvvet? \emph{Cevap:} yaklaşık 565,49 N.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+SRM doyum ölçeğini değiştirerek doğrusal ve doygun moment tahminini karşılaştırın. Adım motorunda farklı atalet, sönüm ve komut aralıklarıyla tepe yük açısını, son konumu ve son hızı ayrı raporlayın; statik sürtünme için ayrı olay modeli ekleyin. Lineer aktüatörün sonlu strokuna yazılım sınırı ve fiziksel durdurucu modeli ekleyin. Gerçek donanımda akım sınırlaması, kılavuz yükleri ve bağımsız güvenlik sistemi olmadan sayısal sonuçları güvenlik kabulü olarak kullanmayın.
+\chapterbibliography
