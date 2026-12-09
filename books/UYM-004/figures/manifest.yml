@@ -284,3 +284,19 @@ figures:
     chapter: 26
     source: chapters/ch26/03-yasam.tex
     status: draft
+  - id: fig:ch27-probes
+    chapter: 27
+    source: chapters/ch27/01-debug.tex
+    status: draft
+  - id: fig:ch27-buffer
+    chapter: 27
+    source: chapters/ch27/02-trace.tex
+    status: draft
+  - id: fig:ch27-uncertainty
+    chapter: 27
+    source: chapters/ch27/03-olcum.tex
+    status: draft
+  - id: fig:ch27-results
+    chapter: 27
+    source: chapters/ch27/04-laboratuvar.tex
+    status: draft

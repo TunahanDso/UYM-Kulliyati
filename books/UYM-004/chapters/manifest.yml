@@ -108,7 +108,7 @@ chapters:
   - number: 27
     title: "Debug, Trace ve Ölçüm Mühendisliği"
     part: 6
-    status: planned
+    status: draft
   - number: 28
     title: "Birim Testi, SIL, PIL, HIL ve CI"
     part: 6

@@ -1,0 +1,41 @@
+\begin{chaptergoalbox}
+Debug ve sürekli gözlem araçlarını ayırmak; gerçek zamanlı ölçümün fiziksel ve yazılımsal etkilerini bütçelemek; kayıplı iz ile geçerli zaman kanıtını ayırt etmek; belirsizlik altında kabul, ret ve kararsızlık kararları üretmek.
+\end{chaptergoalbox}
+
+\section{Gözlem bir mühendislik sözleşmesidir}
+Bir firmware'in log mesajı üretmesi, aktüatörün fiziksel olarak o anda değiştiğini göstermez. Bölüm 9'da ADC örnekleme anı ve PWM preload/update ayrılmış, Bölüm 16'da zaman bütçesi ve iz sözleşmesi kurulmuştu. Şimdi her gözlem için ölçülen büyüklüğü, gözlem noktasını, zaman alanını, belirsizliği ve test koşullarını tanımlayacağız. Başarılı bir gözlem yalnız belirli çalışma koşullarında geçerli bir kanıttır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Araç & Güçlü tarafı & Sınırı\\\midrule
+SWD/JTAG debug & Register, RAM, breakpoint & Durdurma ve erişim yan etkileri\\
+DWT cycle counter & Çekirdek çevrimleri & Clock ve implementasyon bağımlı\\
+ITM/SWO & Olay izi ve yazılım tanılama & Trace portu ve taşıma kapasitesi\\
+ETM & Destek varsa komut akışı izi & Donanım ve probe desteği\\
+GPIO + logic analyzer & Dijital kenar ve faz ölçümü & Pin, örnekleme ve probe gecikmesi\\
+Osiloskop & Analog sinyal, ripple, geçiş & Bant genişliği ve prob yüklemesi\\
+Linux trace & Scheduler, IRQ ve süreç olayları & Ayrı clock alanı ve ölçüm maliyeti\\\bottomrule
+\end{tabularx}
+\end{center}
+Cortex-M debug özellikleri çekirdek ve SoC uygulamasına göre değişir. DWT, ITM ve trace çıkışının bulunması ve kullanılabilir olması hedefte doğrulanmalıdır \cite{cmsis27}. Debugger üzerinden read-to-clear register okunursa ölçüm işlemi olayın kendisini değiştirebilir. Bölüm 7'nin register yan etkileri debugger register penceresine de uygulanır. Bir watchpoint veya breakpoint işlemciyi durdurabilir; timer, DMA ve güç katının aynı anda duracağı varsayılmaz. Freeze bitleri, watchdog, debug reset ve fiziksel inhibit ayrı koşullardır. Enerjili motor üzerinde kontrolsüz halt yapılmamalıdır.
+
+\subsection{Çevrim sayacı ve GPIO ölçümü}
+168 MHz sabit çekirdek clock'u varsayımında 1008 çevrim 6 mikrosaniyedir. 32 bit cycle counter yaklaşık \(2^{32}/168000000=25.5653\) saniyede sarar. Modüler fark yalnız bilinen süre sınırında anlamlıdır. Clock frekansı değişirse tek sabit dönüştürme katsayısı geçerli olmaz. Sayaç durabilir veya debug/uyku davranışı farklı olabilir. Ölçüm öncesi ve sonrası sayaç okumalarının gecikmesi kalibre edilir.
+
+GPIO yüksek ve düşük kenarları arasındaki süre, kodun iki işaretleme noktası arasındaki süreyi temsil eder; fonksiyonun tüm gerçek etkilerini değil. GPIO store, bus arbitration ve pin sürücü gecikmesi ölçüme eklenebilir. ADC örneklemesi veya PWM fiziksel etkinleşmesi mümkünse donanım tetik ve gerçek pin sinyaliyle gözlenir. Timer compare olayının yazılım kaydı, fiziksel PWM çıkışının kendisi değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum height=10mm}]
+\node[st](t) at (0,0){Timer/ADC\\donanım};
+\node[st](m) at (4,0){MCU\\kontrol};
+\node[st](p) at (8,0){PWM/gate\\fiziksel çıkış};
+\node[st](l) at (4,-2.2){Logic analyzer\\ortak zaman};
+\node[st](s) at (8,-2.2){Osiloskop\\gerilim/akım};
+\draw[->](t)--(m);\draw[->](m)--(p);
+\draw[->](t)--(l);\draw[->](m)--(l);\draw[->](p)--(l);\draw[->](p)--(s);
+\end{tikzpicture}
+\caption{Yazılım izini fiziksel tetik ve çıkışlarla eşleme. Ölçüm cihazlarının clock ve gecikmeleri ayrıca değerlendirilir.}\label{fig:ch27-probes}
+\end{figure}
+
+\subsection{Ölçümün gözlenen sisteme etkisi}
+Örnek 20 kHz döngüde altı iz olayının her biri 24 CPU çevrimi sürse toplam 144 çevrim, 168 MHz'de yaklaşık 0.857 mikrosaniye ek maliyet oluşur. Eğer bu altı işlem 6 mikrosaniyelik kontrol bütçesine dahilse geriye yaklaşık 5.143 mikrosaniye kalır. 24 çevrim ölçülmüş maliyet değildir; kuyruk doluluğu, atomik işlemler, kesme girişimi ve bus contention gerçek maliyeti değiştirebilir. Trace'i kapatınca zaman ihlali ortadan kalkıyorsa bu gözlemci etkisinin işareti olabilir; izli ve izsiz sürümlerin ikisi de test edilmelidir. Bloklayan printf veya semihosting hızlı kontrol yoluna konmamalıdır.

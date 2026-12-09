@@ -1,6 +1,6 @@
 # UYM-004 — Modern Gömülü Sistem Mimarisi
 
-**Durum:** Aktif geliştirme; 26/30 bölüm taslağı; Kısım I–IV içerik taslağı tamamlandı.
+**Durum:** Aktif geliştirme; 27/30 bölüm taslağı; Kısım I–V içerik taslağı tamamlandı.
 
 UYM-001'in sistem mimarisi, UYM-002'nin fiziksel modelleri ve UYM-003'ün kontrol/kestirim zinciri bu kitapta gerçek yürütme sözleşmelerine dönüşür. Final vaka 300 mm servo için MCU + Linux hibrit kontrol platformudur. C ve Rust kaynakları aşamalı eklenir.
 
@@ -53,3 +53,5 @@ A/B boot ve güç kesintisi: [Bölüm 24 deneyleri](validation/ch24.md).
 Güven zinciri, anti-rollback ve HMAC: [Bölüm 25 deneyleri](validation/ch25.md).
 
 Kalıcı konfigürasyon, şema ve aşınma: [Bölüm 26 deneyleri](validation/ch26.md).
+
+Debug, trace ve belirsizlikli zaman kabulü: [Bölüm 27 deneyleri](validation/ch27.md).
