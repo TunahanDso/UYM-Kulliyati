@@ -19,7 +19,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 | 06 | Anahtarlama kayıpları, kapı sürücüleri ve koruma | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 07 | Buck, boost ve buck-boost dönüştürücüler | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 08 | İzole DC-DC dönüştürücüler ve manyetik tasarım | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 09 | Doğrultucular, aktif PFC ve DC bara | Planlandı |
+| 09 | Doğrultucular, aktif PFC ve DC bara | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 10 | Tek ve üç fazlı eviriciler, PWM ve SVPWM | Planlandı |
 | 11 | Dönüştürücü dinamiği, ortalama modeller ve denetim | Planlandı |
 
