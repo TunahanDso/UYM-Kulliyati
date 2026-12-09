@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex]
+\draw[->](0,0)--(10,0)node[right]{$t$};
+\foreach \x/\l/\s in {0/s/Ölçüm,2/r/Teslim,3/b/Başlangıç,6/c/Komut,9/a/Eylem}{
+\draw[thick](\x,-.13)--(\x,.13);\node[above,font=\small]at(\x,.2){\s};\node[below]at(\x,-.12){$t_\l$};}
+\draw[<->,UYMBlue](0,-.9)--(2,-.9)node[midway,below,font=\small]{Ağ};
+\draw[<->,UYMGreen](3,-.9)--(6,-.9)node[midway,below,font=\small]{Hesap};
+\draw[<->,UYMAmber](6,-.9)--(9,-.9)node[midway,below,font=\small]{Sürücü};
+\draw[<->,thick](0,-1.8)--(9,-1.8)node[midway,below]{Uçtan uca};
+\end{tikzpicture}
