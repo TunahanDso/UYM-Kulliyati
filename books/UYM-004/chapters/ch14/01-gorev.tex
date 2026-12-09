@@ -1,0 +1,35 @@
+\begin{chaptergoalbox}
+Görev, iş, kesme ve bağlam kavramlarını ayırmak; bir RTOS'un fiziksel zaman sözleşmesini nasıl taşıdığını açıklamak; sabit öncelikli zamanlamada yanıt sürelerini hesaplamak; 20 kHz servo çevrimini analitik ve yeniden üretilebilir deneylerle sınamak.
+\end{chaptergoalbox}
+
+\section{İşletim sistemi zamanı yaratmaz}
+Önceki bölümde ana döngünün hazır bir ADC çerçevesine ne zaman ulaşacağını, araya giren bölünemez işlerin belirlediğini gördük. RTOS aynı işlemciyi birden fazla yürütme bağlamına tahsis eder. Bir görev beklerken diğerinin ilerlemesini, yüksek öncelikli hazır bir görevin düşük öncelikli bir görevi kesebilmesini ve belirli olaylarla uyanılmasını sağlar. Fakat işlemci çevrimleri, veri yolu bant genişliği ve fiziksel PWM aktarım anı değişmez. Gerçek zamanlı olmak hızlı olmak değil, tanımlanmış zamanda gerekli işi tamamlayabilmektir \cite{buttazzo2011,liu14}.
+
+Bir görev (task), tekrar eden yürütme sözleşmesidir; her serbest bırakılmasında oluşan iş (job), bunun tek bir örneğidir. İşin serbest bırakılma anı \(r_{i,k}\), ilk işlemci kullanımı \(s_{i,k}\), tamamlanması \(f_{i,k}\) olsun. Yanıt süresi \(R_{i,k}=f_{i,k}-r_{i,k}\), bekleme ve kesilmeler dahil geçen zamandır. İşlemci üzerinde harcanan süre ise bunlardan farklıdır. Görevin göreli son zamanı \(D_i\) ise mutlak son zamanı \(r_{i,k}+D_i\) olur. Başarı ölçütü her gerekli iş için \(R_{i,k}\le D_i\) bağıntısıdır. Bir işin zamanında bitmesi, çıktısının doğru fiziksel çerçeveye ait olduğunu ayrıca ispatlamaz.
+
+\subsection{Görev durumları ve bağlam}
+Hazır görev yürütülebilir fakat işlemcinin sahibi olmayabilir. Yürüyen görev işlemciyi kullanmaktadır. Bloke görev bir zaman, veri veya kaynak olayı beklemektedir. Askıya alma, olay beklemesinden ayrı bir yönetim kararıdır; görevin açıkça yeniden etkinleştirilmesi gerekir. Tek çekirdekli modelde aynı anda bir görev yürür; kesme sırasında görev yürütmesi durur. Bağlam, mimariye bağlı olarak program sayacı, yığın göstergesi, kayıtlar ve durum bilgilerini içerir. Çekirdek değişim için bu bilgileri saklayıp geri yükler. FPU bağlamı, ayrıcalık seviyeleri, MPU ve önbellek davranışı maliyeti değiştirebilir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=29mm,minimum height=9mm}]
+\node[st](ready) at (0,0){Hazır};
+\node[st](run) at (6,0){Yürüyen};
+\node[st](block) at (3,-2.3){Bloke};
+\draw[->](ready) to[bend left=17] node[above]{seçim}(run);
+\draw[->](run) to[bend left=17] node[below]{kesilme}(ready);
+\draw[->](run)--node[right]{bekle}(block);
+\draw[->](block)--node[left]{olay}(ready);
+\end{tikzpicture}
+\caption{Temel görev durumları. Askıya alma ve görev yaşam döngüsü ayrı yönetim geçişleridir.}\label{fig:ch14-states}
+\end{figure}
+
+\subsection{Kesme ile görev arasındaki sözleşme}
+Kesme, çevrebirimi olayını tanımlar, gereken donanım bayrağını temizler, tamamlanmış tamponun tanıtıcısını güvenli biçimde yayımlar ve görev uyandırır. Büyük matris işlemi, biçimleme veya belirsiz süreli kilit bekleme normalde kesme dışına taşınır. Bu karar kesme gecikmesini azaltabilir, fakat görev uyanma gecikmesi ekler. Donanımın en üst kesme önceliğine sahip olması ile çekirdeğin en üst görev önceliği farklı kavramlardır.
+
+FreeRTOS'ta kesmeden kullanılabilen API ailesi ayrıdır. Örneğin görev bildirimi ve portun uygun kesme çıkışı mekanizması, daha yüksek öncelikli bir görevin hazır hale gelmesine tepki verebilir \cite{freertos14}. Her donanım kesme önceliğinin bu API'yi çağırması geçerli değildir; seçilen portun kesme önceliği tavanı ve sayıların yönü doğrulanmalıdır. Bildirim bir çerçevenin kendisi değildir: sayma, birleştirme ve taşma davranışları bilinmeli; sıra, örnek zamanı ve tampon sahipliği ayrı veri sözleşmesinde korunmalıdır.
+
+\subsection{Periyot, tick ve fiziksel faz}
+Göreli gecikme ile uyumak, önceki işin bitişindeki sapmayı sonraki çevrime taşır. Mutlak periyodik uyanma \(r_k=r_0+kT\) birikimli sürüklenmeyi önler, ancak kaçmış işler için bir politika gerektirir. 1 ms çekirdek tick'i 50 mikrosaniyelik fiziksel çevrimin kaynağı yapılamaz; 20 kHz PWM/ADC zinciri donanım timer'ına bağlanmalıdır. Tick kullanmayan bekleme modları da uyandırma gecikmesini sıfırlamaz. Fiziksel zaman damgası ile çekirdek tick sayacı ayrı saatlerse ölçek, taşma ve senkronizasyon sözleşmesi gerekir.
+
+\subsection{Kooperatif ve kesmeli yürütmenin seçimi}
+Kooperatif yürütme az durum ve düşük altyapı maliyeti sağlayabilir; her dilimin dönüş süresi açık olmalıdır. Kesmeli sabit öncelik hızlı görevin düşük öncelikli işi yarıda kesmesine izin verir, ancak paylaşılan kaynak ve kritik bölge maliyetleri ortaya çıkar. Eşit öncelikli zaman dilimleme adalet için yararlı olabilir; sert deadline taşıyan farklı işler için eşit öncelik ve dilim uzunluğu ayrıca analiz edilir. Çok çekirdekli görev göçü, ortak veri yolu ve cache etkileri bu bölümün tek çekirdekli modeline dahil değildir.

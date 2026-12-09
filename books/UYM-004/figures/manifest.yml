@@ -116,3 +116,15 @@ figures:
     chapter: 13
     source: chapters/ch13/02-gecis.tex
     status: draft
+  - id: fig:ch14-states
+    chapter: 14
+    source: chapters/ch14/01-gorev.tex
+    status: draft
+  - id: fig:ch14-servo
+    chapter: 14
+    source: chapters/ch14/03-servo.tex
+    status: draft
+  - id: fig:ch14-block
+    chapter: 14
+    source: chapters/ch14/04-deney.tex
+    status: draft

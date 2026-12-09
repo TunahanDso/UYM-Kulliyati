@@ -56,6 +56,8 @@ jobs:
           python3 books/UYM-004/simulations/python/ch08_phase.py
           python3 books/UYM-004/simulations/python/ch09_interfaces.py
           python3 books/UYM-004/simulations/python/ch10_dma.py
+          python3 books/UYM-004/simulations/python/ch14_rtos.py
+          git diff --exit-code -- books/UYM-004/data/ch14_block_sweep.csv
       - name: Cross compile Cortex-M4 and verify ELF
         run: |
           if ! command -v clang || ! command -v ld.lld; then

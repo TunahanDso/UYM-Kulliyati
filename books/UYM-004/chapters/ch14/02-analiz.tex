@@ -1,0 +1,31 @@
+\section{Zamanlama modelleri ve sınanabilir hesaplar}
+Bir görev için \(T_i\) asgari serbest bırakılma aralığı, \(C_i\) güvenli yürütme üst sınırı, \(D_i\) göreli son zaman, \(B_i\) düşük öncelikli kaynak veya kesilemeyen bölgeden doğan engelleme üst sınırıdır. Periyodik işlerde \(T_i\) periyottur; sporadik işlerde iki salım arasındaki en küçük süredir. Ortalama olay aralığı sporadik sınır yerine kullanılamaz.
+
+\subsection{Kullanım ve yeterlilik}
+Tek işlemcide, bütün işler işlemci üzerinde tamamlanacaksa uzun vadeli gerekli koşullardan biri
+\[
+ U=\sum_i\frac{C_i}{T_i}\leq 1
+\]
+olmasıdır. Bu, kısa zaman pencerelerindeki yoğunluğu veya engellemeyi sınamaz. Rate-monotonic (RM), daha kısa periyoda daha yüksek sabit öncelik verir. Liu--Layland sınırı, bağımsız, kesilebilir, periyodik, \(D_i=T_i\) olan ve ihmal edilen çekirdek maliyetlerine sahip görevler için yeterlidir \cite{liu14}:
+\[
+ U\leq n(2^{1/n}-1),\qquad
+ \lim_{n\to\infty}n(2^{1/n}-1)=\ln2.
+\]
+Sınırın aşılması başarısızlığın ispatı değildir. Harmonik periyotların ideal örneklerinde RM daha yüksek kullanımla başarılı olabilir. Deadline-monotonic (DM), kısa göreli deadline'a daha yüksek öncelik verir; bağımsız, kesilebilir, kısıtlı deadline'lı (\(D_i\le T_i\)) tek işlemci modelinde kullanışlıdır. EDF, hazır işler arasından mutlak deadline'ı en erken olanı seçer; bağımsız, kesilebilir, örtük deadline'lı ideal tek işlemci modelinde \(U\le1\) yeterlidir. Bu sonuçlar engelleme, çoklu işlemci, kaynak protokolleri ve maliyetler eklendiğinde koşulsuz genellenemez.
+
+\subsection{Sabit öncelikli yanıt süresinin türetilmesi}
+\(hp(i)\), görev \(i\)'den daha yüksek öncelikli işlerin kümesi olsun. Bir \(w\) uzunluğundaki yanıt penceresinde görev \(h\)'nin en çok \(\lceil w/T_h\rceil\) adet işi girişim yapar (eşzamanlı kritik an ve sıfır salım jitter'ı varsayımı). Toplam gereken işlemci zamanı kendi işi, engelleme ve girişim toplamıdır:
+\[
+ w_i^{(0)}=C_i+B_i,\qquad
+ w_i^{(k+1)}=C_i+B_i+
+ \sum_{h\in hp(i)}\left\lceil\frac{w_i^{(k)}}{T_h}\right\rceil C_h.
+\]
+Dizi pozitif ve azalmayandır. Sabit noktaya ulaşınca aday yanıt üst sınırı elde edilir; \(w>D_i\) ise bu model deadline için güvence vermez. Engellemenin gerçekten tek bir \(B_i\) ile sınırlandığı ayrı olarak gösterilmelidir. Bu bağıntı kısıtlı deadline, tek çekirdek, sabit öncelik, tam kesilebilir işler (hesaplanmış engelleme hariç), bağımsız salımlar ve güvenli yürütme üst sınırları kabul eder. Kendi kendini askıya alan işler ve genel \(D_i>T_i\) durumu ek analiz ister.
+
+Salım jitter'ı \(J_h\) için uygun bir girişim üst sınırı \(\lceil(w+J_h)/T_h\rceil C_h\) olabilir; jitter tanımı ve taşıma etkisi modelle uyumlu olmalıdır. Eğer fiziksel tetikten görevin hazır olmasına kadar olan gecikme \(J_i\) ise son zaman fiziksel tetikten ölçüldüğünde bu gecikme de eklenir. Aynı ISR maliyetini hem salım gecikmesi hem girişim terimine iki defa katmamak, kullanılan üst sınırın muhasebesini açık tutmak gerekir.
+
+\subsection{Çözümlü karşı örnek}
+Bir hızlı görev \(T=50\), \(C=9\), \(D=31\) mikrosaniye; bağımsız üst öncelikli kesme \(T=50\), \(C=4\) mikrosaniye olsun. Alt işin kesilemeyen bölgesi \(B=24\) mikrosaniye ise kullanım sadece \(13/50=0.26\) olsa bile başlangıç iterasyonu \(9+24=33>31\) olur. Kesme dahil ilk genişletme \(37\) mikrosaniyedir. Kritik anda böyle bir engelleme gerçekleşebiliyorsa kısa deadline kaçabilir; ölçülen ortalama CPU yükü bunu göstermez.
+
+\subsection{Bellek bütçesi zaman bütçesinden ayrı değildir}
+Her görev yığın ister; yığın sözcük sayısını bayt sanmak sık hatadır. Örnek olarak 32 bit sözcüklü dört görev için 256, 512, 384 ve 512 sözcük toplamı \(1664\times4=6656\) bayttır. TCB, kuyruklar, ISR yığını, hizalama, DMA tamponları ve statik veri bu değere dahil değildir. Yığın yüksek su işareti yalnız gözlenen yürütme yollarının kanıtıdır. ISR iç içe geçmesi, derin çağrılar ve FPU bağlamı ayrıca değerlendirilir. Sabit tahsis, başlangıçtan sonra heap kullanımını önleyebilir; taşmayı veya yanlış sahipliği kendiliğinden önlemez.

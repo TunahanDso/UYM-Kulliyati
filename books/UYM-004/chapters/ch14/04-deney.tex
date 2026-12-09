@@ -1,0 +1,38 @@
+\section{Yeniden üretilebilir zamanlama laboratuvarı}
+Ekteki Python programı yalnız standart kütüphane kullanır. Görevler öncelik sırasıyla tanımlanır, tamsayı mikrosaniye aritmetiği ile yanıt süresi sabit noktası aranır; deadline aşımı halinde başarısız analiz durumu raporlanır. CSV, engelleme bütçesini 0--30 mikrosaniye aralığında tarar. Aynı görevlerin kullanım oranı değişmediği halde akım deadline'ının hangi engelleme değerinde artık doğrulanamadığı görülebilir. Deney dosyası kitap kökünden
+\begin{lstlisting}
+python3 simulations/python/ch14_rtos.py
+\end{lstlisting}
+komutuyla çalışır. Birim regresyonları nominal tablodaki beş yanıtı, eşitlik sınırını, ilk başarısız engellemeyi, uzun engellemeyi ve tavan bölmesi davranışını denetler.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=0.22cm,y=0.12cm]
+\draw[->](0,0)--(33,0) node[right]{\(B~(\mu s)\)};
+\draw[->](0,0)--(0,48) node[above]{\(R~(\mu s)\)};
+\foreach \x in {0,10,18,24,30}{\draw(\x,0)--(\x,-1) node[below]{\x};}
+\foreach \y in {13,31,43}{\draw(0,\y)--(-.5,\y) node[left]{\y};}
+\draw[dashed](0,31)--(31,31);
+\draw[very thick,UYMBlue](0,13)--(30,43);
+\fill[UYMBlue](18,31) circle (2pt);
+\fill[UYMBlue](24,37) circle (2pt);
+\node[anchor=west] at (1,34){Deadline};
+\end{tikzpicture}
+\caption{Akım görevi için \(R=13+B\), bu aralıkta tek üst kesme varsayımıyla. \(B=18\) eşitlik sınırıdır; pozitif tasarım payı gerekirse daha düşük bütçe seçilir.}\label{fig:ch14-block}
+\end{figure}
+
+Yanıt analizi bir deadline aşımında erken kesilebilir. CSV'deki başarısız satırın değeri gerçek yanıt ölçümü değil, iterasyonun reddetmeye yeterli alt adımıdır. Grafik özel tek kesmeli bu örneğin kapalı formunu gösterir. Diğer görevler için güvence, üst öncelikli görevlerin de kendi sözleşmelerini yerine getirdiği ve hatadan sonraki politikanın ayrı ele alındığı nominal senaryoya aittir.
+
+\subsection{Ölçüm planı ve kabul}
+Timer çıkışı, DMA hazır olma, görev başlangıcı, preload yazımı ve gerçek PWM aktarımı ayrı izlenir. Uygun GPIO izleri veya çekirdeğin döngü sayacı ile her aralık ölçülür. Ölçüm sisteminin çözünürlüğü ve iz ekleme maliyeti belirlenir. En uzun ağ paketi, eşzamanlı IRQ, yığın baskısı ve kuyruk dolması ayrı deney senaryolarıdır. Ölçülmüş maksimum, tek başına ispatlanmış WCET değildir; donanım/derleyici konfigürasyonu ve kapsanmayan yollar belirtilir. Nominal analitik model EMB-004 ve EMB-006 için tasarım kanıtıdır; gerçek kart kabulünü veya fonksiyonel güvenlik sertifikasını karşılamaz.
+
+\subsection{Çözümlü sorular}
+\paragraph{1. Ek girişim.} Bağımsız kesmenin \(C\)'si 4 yerine 7 olursa \(R=9+3+7=19~\mu\mathrm{s}\), bitiş fazı 36 ve pay 12 olur. Kesme maliyeti hem bu iş hem alt öncelikli görevler için yeniden hesaplanır.
+
+\paragraph{2. Pay hedefi.} Akım görevi için en az 5 mikrosaniye bitiş payı isteniyorsa \(13+B\le31-5\), yani \(B\le13~\mu\mathrm{s}\). Fiziksel başlangıç sınırı da ayrı denetlenir.
+
+\paragraph{3. Çerçeve birikmesi.} İki bildirim ile tek son çerçeve varsa kayıp çerçeve geri getirilemez. Sıra ihlali kaydedilir, hareket engellenir ve açık yetkilendirme sözleşmesi korunur. Bir sonraki çevrimin başarılı olması önceki ihlali kendiliğinden silmez.
+
+\paragraph{4. Tick seçimi.} 1 kHz tick kullanırken 20 kHz akım işini her tick başına 20 kez çağırmak eşdeğer değildir; örnekleme ve PWM fazları fiziksel olarak kayar. Donanım tetik ve olay güdümlü uyanma gerekir.
+
+\section{Bölüm özeti}
+RTOS, görevler arası yürütme ve bekleme ilişkisini yönetir; fiziksel deadline'ı donanım ile birlikte taşımalıdır. CPU kullanım oranı gerekli bir kapasite göstergesidir, yanıt süresi ise girişim ve engellemeyi hesaba katar. Paylaşılan kaynak protokolü \(B_i\)'nin ne kadar olacağını belirler. Bir sonraki bölümde atomiklik, bellek görünürlüğü, mutex, öncelik terslenmesi ve kaynak sahipliği ile bu sınırın nasıl oluşturulacağını inceleyeceğiz.

@@ -32,3 +32,5 @@ Ch11: EMB-004/006 için 29 µs örnek yaşı sınırı, beklenen çerçeve kimli
 Ch12: EMB-004/006 için C11 ile aynı ADC/zaman sözleşmesi ve Rust sahiplik modeli. İki geçersiz devir örneği derleme testlerinde sınanır. Gerçek DMA tamamlanması ve kart zamanlaması ayrıca ölçülür.
 
 Ch13: EMB-001/003/004/006 için hazır veri, hata ve son başlatma zamanı tek adımlı yürütme modelinde sınanır. [204 faz/olay vakası ve devir/kurtarma izleri](../validation/ch13.md).
+
+Ch14: EMB-004/006 için tek çekirdek sabit öncelikli nominal yanıt süreleri ve 31 engelleme bütçesi [analitik regresyonu](../validation/ch14.md). Hedef RTOS portu ve fiziksel zaman kabulü açık.

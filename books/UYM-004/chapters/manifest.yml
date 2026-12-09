@@ -56,7 +56,7 @@ chapters:
   - number: 14
     title: "RTOS, Görevler ve Zamanlama"
     part: 3
-    status: planned
+    status: draft
   - number: 15
     title: "Eşzamanlılık, Atomiklik ve Öncelik Terslenmesi"
     part: 3
