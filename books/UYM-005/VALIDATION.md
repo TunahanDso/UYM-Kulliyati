@@ -85,3 +85,18 @@ Yerel Python 3 ortamında ch06-switching.py kaynak metni çalıştırıldı. Ayn
 | 20 | 1,584 | 0,108 | 1,692 | -6 |
 
 Bootstrap düşümü: 0,22454545454545452 V; ideal LC rezonansı: 59313545,28476475 Hz; parazitik endüktans enerjisi: 1,35e-6 J. Yük bütçesi ve LC bağıntısı doğrulandı. Gerçek dalga şekilleri, cihaz verileri, yüksek gerilimli test ve PDF görsel kabulü kapsam dışındadır.
+
+## Bölüm 07 — ideal anahtarlamalı CCM/DCM dönüştürücüler
+
+Yerel Python 3 ortamında ch07-converters.py kaynak metni çalıştırıldı (1500 periyot/koşul). Aynı kaynak metni Git dalına eklendi. Üç topoloji × iki yük × iki çözünürlük = 12 koşul; toplam 2.700.000 orta nokta integrasyon adımı. CSV 12 veri satırı. Son 20 periyot ölçüm penceresi. Analitik kazanç, akımın pozitif minimumu veya sıfır aralığı, ortalama giriş-çıkış güç dengesi ve çözünürlük karşılaştırması kontrolleri geçti.
+
+| Topoloji | Yük (ohm) | Mod | Analitik M | Sayısal M (200 adım/periyot) |
+|---|---:|---|---:|---:|
+| Buck | 10 | CCM | 0,4 | 0,4000000573270511 |
+| Buck | 200 | DCM | 0,8 | 0,8000489151351174 |
+| Boost | 10 | CCM | 1,6666666667 | 1,6665178743317142 |
+| Boost | 200 | DCM | 2,3574175621 | 2,3574178119562457 |
+| Buck-boost | 10 | CCM | 0,6666666667 | 0,6665199570054589 |
+| Buck-boost | 200 | DCM | 1,7888543820 | 1,7888596861741295 |
+
+Maksimum göreli kazanç hatası: 0,00022036051418039548; maksimum göreli güç farkı: 0,000013736696850896735; maksimum çözünürlükler arası göreli kazanç farkı: 0,00000029608752694088025. Eşikler sırasıyla 0,015; 0,025; 0,005. DCM sıfır akım olayı başlangıç eğimiyle yaklaşık bölünür; başlangıç durumları analitik çalışma noktasına yakın seçilir. Fiziksel donanım, başlangıç geçicisi, gerçek kayıp ve kapalı çevrim kontrol kabulü değildir. PDF derlemesi ve görsel inceleme bu testin kapsamında değildir.
