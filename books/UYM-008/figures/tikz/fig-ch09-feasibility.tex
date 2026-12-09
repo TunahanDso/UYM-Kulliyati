@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=.52cm,y=.35cm,every node/.style={font=\small}]
+\fill[gray!15] (0,0) rectangle (12,15);
+\fill[orange!30] (4,10) rectangle (8,15);
+\fill[UYMBlue!30] (8,7) rectangle (12,15);
+\draw[->] (0,0)--(12.8,0) node[right] {dk};
+\draw[->] (0,0)--(0,15.8) node[above] {Wh};
+\foreach \x in {0,4,8,12}{\draw (\x,0)--(\x,-.2) node[below] {\x};}
+\foreach \y in {0,7,10,15}{\draw (0,\y)--(-.15,\y) node[left] {\y};}
+\node[font=\scriptsize] at (6,12.5) {Doğrudan};
+\node[font=\scriptsize] at (10,11) {Ara istasyon};
+\node[font=\scriptsize] at (6,3) {Plan yok};
+\end{tikzpicture}

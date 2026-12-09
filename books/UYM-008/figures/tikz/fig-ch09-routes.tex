@@ -1,0 +1,10 @@
+\begin{tikzpicture}[every node/.style={font=\small},n/.style={draw=UYMBlue,fill=UYMLightBlue,circle,minimum size=12mm}]
+\node[n] (s) at (0,0) {$S$};
+\node[n] (h) at (3,2) {$H$};
+\node[n] (l) at (6,0) {$L$};
+\draw[-{Latex},thick,orange!80!black] (s)--node[below]{8 Wh, 2 dk}(l);
+\draw[-{Latex},thick,UYMBlue] (s)--node[above left]{3 Wh, 3 dk}(h);
+\draw[-{Latex},thick,UYMBlue] (h)--node[above right]{2 Wh, 3 dk}(l);
+\node[below=4mm of s,align=center,font=\scriptsize] {Pick\\1 Wh, 1 dk};
+\node[below=4mm of l,align=center,font=\scriptsize] {Drop\\1 Wh, 1 dk};
+\end{tikzpicture}
