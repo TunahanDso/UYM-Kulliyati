@@ -1,0 +1,5 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum height=11mm}]
+\node[n](v)at(0,1){Görev hızı\\$v_c$};\node[n](i)at(3.5,1){$J^\dagger$ veya DLS};\node[n](q)at(7,1){Eklem hızı\\$\dot q_c$};
+\node[n](f)at(0,-1){Sanal kuvvet\\$F_c$};\node[n](j)at(3.5,-1){$J^\trans$};\node[n](t)at(7,-1){Eklem torku\\$\tau_c$};
+\foreach \a/\b in {v/i,i/q,f/j,j/t}{\draw[->,thick](\a)--(\b);}
+\end{tikzpicture}
