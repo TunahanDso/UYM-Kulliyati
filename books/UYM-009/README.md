@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.8.0; 8/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.9.0; 9/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -44,3 +44,7 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Rust SPI zamanlama örneği](code/rust/ch08_spi_timing.rs)
 - [C# I2C birleşik işlem örneği](code/csharp/Ch08I2cCombined.cs)
 - [Bölüm 8 doğrulama kaydı](validation/ch08.md)
+
+- [Bölüm 9 — CAN fiziksel katmanı ve arbitraj](chapters/09-can-fiziksel-arbitraj.tex)
+- [Bölüm 9 Python laboratuvarı](simulations/python/ch09-can.py): `python3 books/UYM-009/simulations/python/ch09-can.py`
+- [Bölüm 9 doğrulama kaydı](validation/ch09.md)
