@@ -17,3 +17,5 @@ Depo kökünden: `make build BOOK=UYM-007`. Ortak pdfLaTeX/biber altyapısı kul
 Sayısal örnek denetimi: `python3 books/UYM-007/simulations/measurement_lab.py`.
 
 Yeni laboratuvar: `python3 books/UYM-007/simulations/timing_geometry_calibration.py`.
+
+Enkoder/IMU laboratuvarı: `python3 books/UYM-007/simulations/sensor_lab.py`. [Doğrulama kaydı](validation/part-02.md).
