@@ -1,0 +1,137 @@
+\chapter{İnsan-otonomi etkileşimi ve yetki devri}
+\label{ch:008-human-autonomy}
+\begin{chaptergoalbox}
+Okuyucu insanın görev hedefi, denetim, karar ve fiziksel komut zincirindeki rollerini ayırabilmeli; durumsal farkındalık ve uygun güven kavramlarını mühendislik gereksinimlerine çevirebilmeli; manuel, paylaşımlı ve gözetimli kontrolün yetki sınırlarını kurabilmeli; insan tepki süresiyle fiziksel kurtarma son tarihini birbirine karıştırmamalı; devir isteği, alındı teyidi, hazır olma ve atomik yetkilendirmeyi ayrı olaylar olarak modelleyebilmeli; iletişim kaybında normal yetkiyi geri çekebilmeli; sonlu devir protokolünü karşı örneklerle doğrulayabilmelidir.
+\end{chaptergoalbox}
+
+\section{İnsan otonom sistemin dışında değildir}
+Otonom robotun sensör, karar ve eyleyici zincirini kurmak, operasyonun bütün sorumluluğunu makineye devretmek anlamına gelmez. İnsan görev tanımlayabilir, çevreyi yorumlayabilir, hedefi değiştirebilir, karar önerisini kabul edebilir veya kontrolü devralabilir. Bu rollerin her biri farklı bilgiye, zamana ve yetkiye ihtiyaç duyar. İnsan-otonomi etkileşimi (human-autonomy interaction), yalnız ekran tasarımını değil, insan ile otomasyon arasındaki iş bölümünü ve bu ilişkinin kapalı çevrim fiziksel sonucunu kapsar.
+
+Parasuraman, Sheridan ve Wickens otomasyonu bilgi edinme, analiz, karar ve eylem uygulama işlevleri bakımından ayırır \cite{parasuraman2000}. Bir robot sensör verisini otomatik işleyip bütün rota seçimlerini insana bırakabilir; başka bir robot görevi kendi planlayıp yalnız istisnalarda insana danışabilir. Tek bir otonomi seviyesi etiketi bu farklılığı anlatmaya yetmez. Bir görevin dört işlevi için ayrı otomasyon düzeyleri, karar sahibi ve yetki sınırları belirtilmelidir.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek işlevsel iş bölümü; evrensel otonomi seviye standardı değildir.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+İşlev & Makine & İnsan\\
+\midrule
+Algı & Ölçüm, füzyon, kalite & Belirsiz gözlemi yorumlama\\
+Analiz & Tehlike ve seçenek hesabı & Bağlam, operasyon amacı\\
+Karar & İzinli görev adayları & Hedef seçimi veya onay\\
+Uygulama & Fiziksel kontrol, kısıtlar & Yetkili manuel komut\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bölüm \ref{ch:008-rta}'daki bağımsız güvence katmanı insan komutları için de geçerlidir. Operatörün normal kontrol yetkisine sahip olması fiziksel güvenlik sınırlarını değiştirme yetkisine sahip olması demek değildir. Güvenlik sınırı değiştiren bakım veya test kipi ayrı prosedür, tehlike analizi ve fiziksel koşullar gerektirir.
+
+\section{Durumsal farkındalık ve doğru zihinsel model}
+Operatörün mevcut fiziksel durumu algılaması, bu durumun görev açısından anlamını kavraması ve gelecekteki etkisini öngörebilmesi gerekir. Örneğin ekranda 8 N itki talebi görülürken eyleyici yalnız 5 N üretiyorsa, talebin gerçekleşmiş kuvvet gibi gösterilmesi yanlış zihinsel model oluşturur. Bölüm \ref{ch:008-tracking}'de tanımlanan tahsis artığı ve sağlık bilgisi operatör arayüzünde ayrı gösterilmelidir.
+
+Göstergenin üç bileşeni birbirinden ayrılmalıdır: fiziksel ölçüm veya kestirim, otomasyonun mevcut kararı ve bu kararın gerekçesi. Örneğin bir araç yavaşladığında operatör yalnız hızın azaldığını değil, bunun hareketli engel, düşük enerji, arızalı motor veya güvenlik kalkanı müdahalesinden hangisi nedeniyle gerçekleştiğini anlayabilmelidir. Gerekçe metni fiziksel ölçüm gibi sunulmamalıdır. Bilgi güvenilir değilse UNKNOWN veya eski veri işareti kullanılmalı; son bilinen değer taze veri görünümünde bırakılmamalıdır.
+
+Güvenin yüksek olması tek başına olumlu sonuç değildir. Uygun güven, operatörün otomasyonun gerçek yetenek ve sınırlarıyla uyumlu biçimde ona dayanmasını ifade eder \cite{lee2004}. Aşırı güven, insanın yanlış öneriyi denetlemeden kabul etmesine; yetersiz güven, doğru otomasyonun gereksiz iptaline neden olabilir. Amaç ikna edici bir kullanıcı arayüzü üretmek değil, gözlenebilir kanıtlarla uygun güveni desteklemektir.
+
+\section{Komut türleri ve kontrol otoritesi}
+İnsan komutu görev düzeyinde hedef, hareket düzeyinde hız veya eyleyici düzeyinde doğrudan kontrol talebi olabilir. Bunların zaman ölçeği ve yetki etkisi farklıdır. Hedef seçimi birkaç saniyede bir güncellenebilirken manuel hız komutu kısa bir geçerlilik süresi gerektirebilir. Kontrol seviyesi açıkça belirtilmediğinde eski görev isteği manuel komuta veya manuel istek eyleyici kuvvetine yanlış yorumlanabilir.
+
+Paylaşımlı kontrolde insan ve otomasyon aynı amaç için katkı üretebilir. Örnek bir normalleştirilmiş birleşim
+\[
+u_{\rm mix}=\lambda u_H+(1-\lambda)u_A,\qquad 0\leq\lambda\leq1
+\]
+şeklindedir. $u_H$ insan, $u_A$ otomasyon komutu, $\lambda$ insan katkısının ağırlığıdır. Komutların aynı koordinat, birim ve anlamda olması gerekir. İzinli komut kümesi dışbükey ise iki izinli komutun dışbükey birleşimi de o kümededir. Dışbükey olmayan fiziksel güvenlik kümesinde bu sonuç geçerli değildir.
+
+\begin{workedexamplebox}{İki izinli kaçış yönünün güvensiz ortalaması}
+Bir robotun önündeki engel nedeniyle yalnız $u_y\leq-0.5$ veya $u_y\geq0.5$ m/s yanal hızlarına izin verildiği basit anlık model düşünelim. İnsan $u_H=(1,-1)$, otomasyon $u_A=(1,1)$ m/s komutlarını üretirse ikisi ayrı ayrı izinlidir. Eşit karışım $(1,0)$ m/s olur ve izinli kümenin dışında kalır. Çatışan manevralarda ağırlıklı ortalama bağımsız güvenlik denetiminin yerine geçemez.
+\end{workedexamplebox}
+
+\section{Yetki devri bir mesaj değil işlemdir}
+Manuel kontrol isteği, isteğin alındığına ilişkin haberleşme teyidi, operatörün durumu kavradığına ilişkin hazır olma beyanı ve fiziksel çıkışın yeni kaynağa geçirilmesi farklı olaylardır. Bir ACK paketinin gelmesi, operatörün hazır olduğunu veya yeni komutların gerçekten eyleyiciyi kontrol ettiğini göstermez.
+
+Devir protokolü örneğin şu bilgileri içerir: istek kimliği, mevcut ve hedef sahip, istek zamanı, geçerlilik sonu, durum ve görev sürümü, bağlantı sağlığı, operatör hazır olma koşulu, geçişte izinli kontrol zarfı, yeni dönem ve fiziksel çıkış teyidi. Tekrarlanan veya geç gelen ACK önceki isteğe ait olabilir; kimlik eşleşmesi olmadan kabul edilmemelidir. Hazır olma, bu modelde insanın aktif onayı ve geçerli arayüz/komut bilgisi anlamına gelir; gerçek bilişsel hazırlığın kesin ölçümü değildir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch23-handover.tex}}
+\caption{Örnek yetki devri işlemi. Alındı teyidi ve hazır olma ayrı olaylar, devir kararı ve fiziksel teyit ayrı adımlardır.}
+\label{fig:008-human-handover}
+\end{figure}
+
+Devir tamamlanana kadar mevcut güvenli sahip çıkış yetkisini koruyabilir. Mevcut kontrolcünün geçersizliği veya güvenlik sınırının yaklaşması durumunda ise normal devir beklenmeden Bölüm \ref{ch:008-rta}'daki geri dönüş politikası çalıştırılır. AC ve insan komutlarının ayrı ağ kanallarından gelmesi, her iki kaynağın eşzamanlı yetkili olmasını gerektirmez.
+
+\section{İnsan tepki süresi ve fiziksel son tarih}
+Otonom sistemin operatöre devralma talebi göndermesi, insanın belirli bir sürede doğru müdahale edeceğini garanti etmez. Algılama, dikkat yöneltme, durumu anlama, seçenek seçme, fiziksel kumandaya erişme, komut aktarımı ve eyleyici cevabı farklı gecikmelerdir. İnsan tepki süresi dağılımı görev, deneyim, yorgunluk, dikkat ve çevreye bağlıdır; tek bir ortalama güvenli üst sınır sayılamaz.
+
+$T_{\rm safe}$ fiziksel modelden elde edilmiş son müdahale zamanı, $T_{\rm tech}$ algı ve komut altyapısının doğrulanmış gecikme üst sınırı, $T_B$ geri dönüş için ayrılan süre ve $m_t$ zaman payı olsun. İnsan için ayrılabilir süre
+\[
+T_H=T_{\rm safe}-T_{\rm tech}-T_B-m_t
+\]
+olarak tanımlanabilir. Bu bütçe bileşenleri seri gerçekleşen örnek bir tasarıma aittir; birbirleriyle örtüşüyorsa kritik yol ayrı hesaplanır. $T_H\leq0$ ise normal manuel devir beklenmemelidir. $T_H>0$ olması da operatörün hazır olacağını garanti etmez.
+
+\begin{workedexamplebox}{Devir bütçesi ve zaman aşımı}
+Önceden doğrulanmış kurtarma son tarihi 4.0 s, teknik gecikme 0.35 s, bağımsız geri dönüş rezervi 0.9 s ve ek zaman payı 0.25 s olsun. İnsan onayına ayrılabilir süre 2.5 s'dir. İstek zamanından 2.5 s sonra onay yoksa bekleme sonlandırılır ve ayrılmış geri dönüş bütçesi korunur. 2.5 s insanın garantili tepki süresi değildir; bu senaryo için tasarlanmış son bekleme sınırıdır. Gerçek fiziksel son tarih yeni algıyla küçülürse timeout da kısaltılmalıdır.
+\end{workedexamplebox}
+
+Bir deneyde ölçülen $T_H^{\rm obs}$ insan tepki süresinin kümülatif dağılımı $F(t)=P(T_H^{\rm obs}\leq t)$ olsun. Sadece zamanında tepki verme olasılığı $F(T_H)$ ile modellenebilir. Doğru komut ve fiziksel başarı ayrıca ölçülmelidir. $P(\text{zamanında ve doğru})=P(\text{zamanında})P(\text{doğru}\mid\text{zamanında})$ ilişkisinde bağımsızlık varsayımı gerekmez. Ancak bu olasılığın yüksek olması sert fiziksel güvenlik kanıtı değildir. Deney örnekleri görev ve kullanıcı grubu açısından temsil edici olmalı, gecikmiş ve cevapsız denemeler dışlanmamalıdır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch23-budget.tex}
+\caption{Örnek 4 s son tarih bütçesi. Operatör için ayrılan süre, fiziksel geri dönüş rezervini tüketmemelidir.}
+\label{fig:008-human-budget}
+\end{figure}
+
+\section{Uzaktan kontrol ve bağlantı kaybı}
+Teleoperasyonda operatörün gördüğü görüntü ve telemetri fiziksel durumdan gecikmelidir. Ölçüm yaşı $a$ saniye ve doğrulanmış azami göreli hız $\bar v$ m/s ise, konum belirsizliğinin yalnız gecikmeden gelen bileşeni $\bar v a$ m ile sınırlandırılabilir. İvme sınırı da kullanılırsa mevcut hızdan daha sıkı bir zarf türetilebilir. Görüntü güncelleme hızı, görüntünün uçtan uca gecikmesi ile aynı değildir.
+
+Manuel komuta zaman sınırlı yetki (lease) verilmesi, son kumanda paketinin bağlantı koptuktan sonra süresiz uygulanmasını önlemeye yardım eder. Yetki süresi fiziksel geri dönüş rezervine göre belirlenmelidir. Paket yenilemesi eski kontrol dönemini canlandıramaz. Sunucunun yeni paketi kabul etmesi fiziksel çıkış kapısının da kabul ettiğini ispatlamaz. Bölüm \ref{ch:008-rta}'daki yerel yetki kapısı, sıra ve dönem denetimi korunur. Geri dönüş davranışının durmak, konum tutmak veya başka bir manevra olması platforma bağlıdır; yalnız ağ hatası oluştuğu için bütün motorları kapatmak evrensel bir güvenlik kuralı değildir.
+
+\section{Alarm tasarımı ve açıklanabilir karar}
+Her durum değişimi alarm değildir. Bilgilendirme, dikkat gerektiren uyarı ve acil müdahale talebi ayrı sınıflar olmalıdır. Bir fiziksel tehlike için gösterge en az olay kimliği, zaman, mevcut yetki, tehlike gerekçesi, etkilenen işlev, kalan müdahale süresi (geçerli ise) ve otomasyonun mevcut eylemini taşır. Bir alarmın susturulması, tehlikenin ortadan kalkması veya kontrolün devralınması değildir.
+
+Alarm yorgunluğu, yinelenen veya anlamsız alarmlar nedeniyle operatör dikkatinin azalması problemidir. Aynı nedenden türeyen uyarıların gruplandırılması, olay önceliklendirmesi ve bilgi yükü denetimi yararlı olabilir. Ancak yeni bir tehlike veya artan şiddet, eski alarmın tekrarı olarak gizlenmemelidir. Kritik fiziksel sınırın aşılmasında güvenlik tepkisi insanın alarmı okumasına bağlı olmamalıdır.
+
+\section{Sonlu yetki protokolü}
+Eğitim modelinde AUTO, PENDING, MANUAL, BACKUP ve LOCKOUT durumları bulunur. AUTO ve PENDING'de normal sahip AC, MANUAL'de insan, BACKUP'ta doğrulanmış geri dönüş kontrolcüsü, LOCKOUT'ta normal sahip yoktur. PENDING yeni insan yetkisi oluşturmaz. Acil durdurma veya geri dönüş katmanının geçersizliği LOCKOUT'a geçişi zorunlu kılar; bu durumun fiziksel çıkış davranışı ayrı platform şartıdır. LOCKOUT sıfır kuvvetin mutlaka güvenli olduğu iddiası değildir.
+
+Sekiz ikili girdi kullanılır: stop, backup\_ok, normal\_ok, request, ack, ready, fresh ve rearm. Stop veya backup\_ok yanlış olduğunda kilitlenme önceliklidir. AUTO için normal\_ok ve fresh şartları sağlanırsa request PENDING'e taşır. PENDING'de normal\_ok veya fresh kaybı BACKUP'a; ack ve ready birlikte sağlanması MANUAL'e taşır. Fresh, bu durumda eşleşen devir isteğinin son tarih içinde olması ve bağlantının geçerli olması anlamına gelir. PENDING'de request tekrar gelmesi bekleme son tarihini uzatmaz. MANUAL'de fresh veya normal\_ok kaybı BACKUP'a geçer. BACKUP'tan AUTO'ya yalnız rearm, normal\_ok ve fresh ile dönülür. LOCKOUT'tan yalnız aynı üç şartla BACKUP'a geçilebilir; doğrudan normal yetki verilmez.
+
+Bu soyut modelde normal\_ok o andaki ve hedef normal kaynağın ortak geçerlilik şartını kapsar. Gerçek sistemde AC ve insan için ayrı sağlık, yetki ve komut geçerliliği şartları gerekir. Ack ve ready, aynı aktif istekle ilişkili, doğrulanmış ve süre dolmadan alınmış bilgiler olarak girdi yapılır; ham paketler doğrudan bu bayraklara dönüştürülemez. Olaylar tek bir tutarlı snapshot üzerinden değerlendirilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch23-state.tex}}
+\caption{Örnek yetki durum makinesi. Her durumdan acil kilitlenme geçişi vardır. Geçiş öncelikleri metinde tanımlanmıştır.}
+\label{fig:008-human-state}
+\end{figure}
+
+\section{Yetki ve gözlenebilir kabul ölçütleri}
+Sahip değiştiğinde dönem artırılır ve yeni dönemde sıra kontrolü başlatılır. Aynı kaynak korunurken AUTO ile PENDING geçişi fiziksel sahip değişimi değildir. ACK alındığında eski AC yetkisinin hemen kaldırılması ve insanın henüz hazır olmaması kontrol boşluğu yaratabilir. Tersine, insanın önce yetkilendirilip AC'nin sonra iptal edilmesi çift yetki yaratabilir. Tek atomik çıkış kaydı her iki problemi önlemeyi amaçlar; bunun gerçek donanımda doğrulanması gerekir.
+
+İnsan-otonomi deneylerinde tamamlanma süresi, devir talebinden fiziksel teyide süre, zaman aşımı oranı, yanlış yetki algısı, yanlış komut kabulü, gereksiz devralma, güvenlik ihlali ve görev başarısı ayrı raporlanmalıdır. Kullanıcı memnuniyeti veya ortalama tepki süresi tek başına yeterli değildir. Arıza enjeksiyonu, donmuş telemetri, geç ACK, bağlantı kaybı, eski dönem ve aynı anda acil olay senaryoları deney planında bulunmalıdır.
+
+\section{Laboratuvar ve bağımsız doğrulama}
+\texttt{simulations/python/ch23-handover.py} beş kip ve sekiz ikili girdinin tüm $5\cdot2^8=1280$ kombinasyonunu tarar. Öncelikli durum geçiş fonksiyonu, bağımsız tablo tabanlı referansla karşılaştırılır. Her acil koşulda LOCKOUT, her manuel yetki başlangıcında önceki PENDING ve geçerli hazır olma koşulları, her yetki kaybında normal komut reddi ve LOCKOUT'tan doğrudan AUTO veya MANUAL'e geçememe özellikleri denetlenir. Ayrıca ACK'yi hazır olma yerine kullanan mutasyonun yanlış geçiş ürettiği karşı örnek kaydedilir.
+
+Komut kabulü için sahip, dönem, artan sıra ve son geçerlilik zamanı denetlenir. Modelin atomik geçişi fiziksel çıkışın atomik uygulanmış olduğunu ispatlamaz. İnsan bilişsel hazırlığı, iletişim gecikmesi dağılımı, gerçek ekran ergonomisi ve platformun geri dönüş davranışı ayrı deneyler gerektirir.
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Görev onayı, komut kaynağı ve güvenlik yetkisini ayır.
+\item Ölçülen durum, istenen komut ve gerçekleşen etkiyi ayrı göster.
+\item İnsan tepki süresini fiziksel güvenlik üst sınırı olarak varsayma.
+\item ACK, hazır olma, atomik devir ve fiziksel teyidi ayrı işle.
+\item Eski veya yetkisiz komutları çıkış katmanında reddet.
+\item Geri dönüş, bağlantı kaybı ve yeniden yetkilendirme koşullarını test et.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Algı, analiz, karar ve uygulama işlevlerini bir depo robotu için insan ve makine arasında dağıtınız.
+\item İki komutun ayrı ayrı güvenli olduğu fakat ortalamalarının güvenli olmadığı başka bir fiziksel örnek kurunuz.
+\item Son müdahale zamanı 3 s, teknik gecikme 0.6 s, geri dönüş rezervi 1 s ve zaman payı 0.3 s iken insan için ayrılabilir süreyi hesaplayınız.
+\item Devir isteği sona erdikten sonra gelen geç ACK için bir olay dizisi oluşturunuz.
+\item Manuel komutun ağ kaybında uygulanmaya devam ettiği hatalı bir sistemin tehlikelerini analiz ediniz.
+\item Bir suüstü robotunun kontrol istasyonunu tasarlayınız: görev, sağlık, enerji, konum kalitesi, yetki sahibi ve güvenlik müdahalesi hangi ayrı göstergelerle izlenmelidir?
+\end{enumerate}
