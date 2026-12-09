@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=.8cm,y=.8cm,every node/.style={font=\scriptsize}]
+\foreach \k/\name in {0/PRM,1/RRT,2/RRT-Connect}{
+\pgfmathsetlengthmacro{\shiftx}{\k*4.2cm}
+\begin{scope}[xshift=\shiftx]
+\draw[gray] (0,0) rectangle (4.5,4);
+\fill[UYMRed!40] (2.25,2) circle (.75);
+\ifcase\k
+\draw[UYMBlue] (.4,.4)--(.8,2)--(1,3.4)--(3,3.5)--(4,3.6)--(4,1)--(2.4,.4)--(.4,.4);
+\draw[UYMBlue] (.8,2)--(2.4,.4);
+\foreach \x/\y in {.4/.4,.8/2,1/3.4,3/3.5,4/3.6,4/1,2.4/.4}{\fill[UYMBlue] (\x,\y) circle (2pt);}
+\or
+\draw[UYMBlue] (.4,.4)--(.8,1)--(.8,2)--(1,3.4)--(2,3.5)--(3,3.5)--(4,3.6);
+\draw[UYMBlue] (.8,1)--(2.4,.4)--(3.6,.7);
+\draw[UYMBlue] (.8,2)--(.4,2.8);
+\or
+\draw[UYMBlue,thick] (.4,.4)--(.8,1)--(.8,2)--(1,3.4)--(2,3.5);
+\draw[UYMGreen,thick] (4,3.6)--(3.4,3.5)--(2.8,3.5)--(2,3.5);
+\draw[UYMGreen] (3.4,3.5)--(3.7,2.5);
+\fi
+\fill[UYMGreen] (.4,.4) circle (3pt);
+\fill[UYMRed] (4,3.6) circle (3pt);
+\node[below] at (2.25,0) {\name};
+\end{scope}}
+\end{tikzpicture}

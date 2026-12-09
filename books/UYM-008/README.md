@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.14.0; 14/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.15.0; 15/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -62,3 +62,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 14 — Graf arama: Dijkstra, A* ve artımlı arama](chapters/14-graf-arama.tex)
 - [Bölüm 14 laboratuvarı](simulations/python/ch14-graph-search.py): `python3 books/UYM-008/simulations/python/ch14-graph-search.py`
 - [Bölüm 14 doğrulama kaydı](validation/ch14.md)
+
+- [Bölüm 15 — Örnekleme tabanlı planlama ve çarpışma denetimi](chapters/15-ornekleme-carpisma.tex)
+- [Bölüm 15 laboratuvarı](simulations/python/ch15-sampling.py): `python3 books/UYM-008/simulations/python/ch15-sampling.py`
+- [Bölüm 15 doğrulama kaydı](validation/ch15.md)

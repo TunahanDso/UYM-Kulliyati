@@ -1,0 +1,169 @@
+\chapter{Örnekleme tabanlı planlama ve çarpışma denetimi}
+\label{ch:008-sampling}
+\begin{chaptergoalbox}
+Okuyucu yapılandırma uzayını fiziksel çalışma uzayından ayırabilmeli; çarpışmasız yapılandırma ve sürekli yol koşullarını tanımlayabilmeli; PRM, RRT, RRT-Connect ve RRT* algoritmalarının farklı amaçlarını açıklayabilmeli; olasılıksal tamlık ile asimptotik optimalliği sonlu zaman garantisinden ayırabilmeli; doğru yerel bağlantı ve çarpışma denetimi tasarlayabilmeli; sonlu örnekleme bütçesi altında tekrarlanabilir deneyleri bağımsız geometrik doğrulayıcıyla değerlendirebilmelidir.
+\end{chaptergoalbox}
+
+\section{Grafın hazır olmadığı hareket uzayları}
+Bölüm \ref{ch:008-graph-search}'de düğüm ve kenarların hazır olduğu sonlu grafları inceledik. Bir robot kolunun yedi eklemi, serbest uçan bir aracın üç konum ve üç yönelim bileşeni veya bir mobil manipülatörün birleşik hareketi için bütün olası durumları düzenli bir ızgaraya bölmek çok pahalı olabilir. Her boyutta 20 değer içeren bir ayrıklaştırma altı boyutta $20^6=64\,000\,000$ düğüm üretir; yedi boyutta sayı 1.28 milyardır. Her düğümün yalnız 32 bayt veri taşıdığı varsayımında yedi boyutlu örnek 40.96 GB ham bellek gerektirir. Kenarlar ve ek veri yapıları bu hesaba dahil değildir.
+
+Örnekleme tabanlı hareket planlaması, sürekli uzayın tamamını önceden ayrıklaştırmak yerine seçilen yapılandırmalar ve doğrulanmış yerel bağlantılar üzerinden arama yapar \cite{lavalle2006,kavraki1996}. Bu yaklaşım boyutluluk problemini ortadan kaldırmaz; zor bölgeleri bulmak ve çarpışma sorguları yapmak hâlâ pahalı olabilir. Ancak örtük bir hareket grafını gerektiğinde oluşturmak mümkün hale gelir.
+
+\section{Yapılandırma uzayı ve topoloji}
+Bir robotun geometrisini belirlemek için gerekli bağımsız değişkenlerin tamamına yapılandırma (configuration) denir. $q\in\mathcal C$ robot yapılandırması, $\mathcal C$ yapılandırma uzayı olsun. Düzlemde noktasal robot için $\mathcal C\subseteq\mathbb R^2$ yeterli olabilir. Yönelimli rijit robot için $\mathcal C\subseteq SE(2)$, yani iki konum bileşeni ve periyodik yönelim kullanılır. Bir dönel eklem fiziksel olarak tam tur yapabiliyorsa açı $S^1$ üzerinde yaşar; mekanik sınırlı bir eklem için sonlu açı aralığı gerekir. Üç boyutlu rijit gövde $SE(3)$ üzerinde temsil edilir.
+
+Çalışma uzayı $\mathcal W$ metre cinsinden fiziksel geometrinin bulunduğu uzaydır. Robotun $q$ yapılandırmasında kapladığı hacim $\mathcal R(q)\subseteq\mathcal W$, engellerin kapladığı birleşik hacim $\mathcal O\subseteq\mathcal W$ olsun. Çarpışmalı yapılandırmalar
+\[
+\mathcal C_{\rm obs}=\{q\in\mathcal C:\mathcal R(q)\cap\mathcal O\ne\varnothing\}
+\]
+ve serbest yapılandırmalar
+\[
+\mathcal C_{\rm free}=\mathcal C\setminus\mathcal C_{\rm obs}
+\]
+olarak tanımlanır. Eklemlerin sınırları, öz çarpışma, erişim yasakları ve başka geometrik şartlar da izinli uzayı küçültebilir. İki farklı yapılandırma çalışma uzayında aynı uç efektör noktasını üretebilir, ancak gövdeleri farklı engellerle çarpışabilir. Bu nedenle uç efektör noktası tek başına yeterli durum temsili değildir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch15-config.tex}}
+\caption{Çalışma uzayındaki sonlu robot gövdesinin yapılandırma uzayında noktasal robot ve genişletilmiş engelle temsil edilmesi.}
+\label{fig:008-config-space}
+\end{figure}
+
+\section{Sürekli yol ve yerel bağlantı}
+Başlangıç $q_s$, hedef $q_g$ olsun. Geometrik planlama, sürekli
+\[
+\gamma:[0,1]\to\mathcal C_{\rm free},\qquad
+\gamma(0)=q_s,\quad\gamma(1)=q_g
+\]
+yolunu bulmayı amaçlar. Buradaki parametre boyutsuzdur; fiziksel zaman değildir. Bir yolun sürekli ve çarpışmasız olması, belirli hız ve ivmeyle yürütülebileceğini garanti etmez. Kinematik ve dinamik uygulanabilirlik Bölüm 16'nın konusudur.
+
+Örnekleyici yeni $q$ değerleri önerir. Yerel planlayıcı iki yapılandırmayı bağlamayı dener. Öklid uzayında doğru parçası kullanılabilir; periyodik açı için en kısa açısal fark, kinematik kısıtlar için uygun hareket ilkeli gerekir. Uzaklık metriği, en yakın komşu araması ile yerel bağlantının anlamını belirler. Örneğin düzlemsel robot için
+\[
+d(q_1,q_2)=\sqrt{\|\mathbf p_1-\mathbf p_2\|^2+
+\ell^2\operatorname{wrap}(\psi_1-\psi_2)^2}
+\]
+metre biriminde bir ölçü olabilir. $\ell>0$ metre/radyan ölçeğidir; dönüş ve öteleme arasındaki göreli ağırlığı belirler. Bu metrik fiziksel minimum hareket süresiyle aynı olmak zorunda değildir. Açı farkının sarılması, 179 derece ve -179 dereceyi gereksiz uzak kabul etmeyi önler.
+
+\section{Çarpışma geometrisi ve güvenlik payı}
+Yalnız iki uç noktayı test etmek, aradaki kenarın geçerli olduğunu kanıtlamaz. Dairesel robot yarıçapı $r_b$, birleşik doğrulanmış geometrik hata payı $m$ metre olsun. Dairesel engelin merkezi $\mathbf o$, yarıçapı $r_o$ ise merkez hareketi için yasak disk yarıçapı $R=r_o+r_b+m$ olur. Bu, diskler için Minkowski toplamının tam sonucudur. Dikdörtgen engeli her eksende $r_b+m$ kadar büyütmek ise yuvarlatılmış gerçek Minkowski toplamını dıştan kapsayan muhafazakâr bir dikdörtgen üretir.
+
+\begin{derivationbox}{Doğru parçasının diske en yakın noktası}
+Kenar uçları $\mathbf a,\mathbf b\in\mathbb R^2$, $\mathbf d=\mathbf b-\mathbf a$ olsun. Doğru parçası $\mathbf x(t)=\mathbf a+t\mathbf d$, $0\leq t\leq1$ ile tanımlanır. Merkeze karesel uzaklık
+\[
+D(t)=\|\mathbf a+t\mathbf d-\mathbf o\|^2
+\]
+fonksiyonunun türevi $2\mathbf d^\top(\mathbf a+t\mathbf d-\mathbf o)$ olur. $\|\mathbf d\|>0$ için sınırsız minimum
+\[
+t_0=\frac{(\mathbf o-\mathbf a)^\top\mathbf d}{\|\mathbf d\|^2}
+\]
+ve parça üzerindeki minimum $t^*=\max(0,\min(1,t_0))$ noktasındadır. $\mathbf a=\mathbf b$ durumunda doğrudan nokta uzaklığı hesaplanır. Kenarın diske çarpışması, temas dahil
+\[
+\|\mathbf a+t^*\mathbf d-\mathbf o\|^2\leq R^2
+\]
+koşuluyla belirlenir. Bu denetim ideal aritmetikte tüm doğru parçasını kapsar; sonlu hassasiyet için sınır yakınında muhafazakâr tolerans ayrıca gerekir.
+\end{derivationbox}
+
+\begin{workedexamplebox}{Uçları serbest olan çarpışmalı kenar}
+Robot merkezi $(0,0)$ ile $(4,0)$ m arasında hareket etsin. Engel merkezi $(2,0.3)$ m, engel yarıçapı 0.2 m, robot yarıçapı 0.15 m ve hata payı 0.05 m olsun. Genişletilmiş yarıçap $R=0.40$ m'dir. En yakın parametre $t^*=0.5$ ve uzaklık 0.30 m olur. Her iki uç yaklaşık 2.022 m uzaklıkta olsa bile kenar 0.10 m geometrik açıklık açığıyla çarpışır. Yalnız uç kontrolü yanlış kabul üretir.
+\end{workedexamplebox}
+
+\section{Ayrık çarpışma kontrolünün çözünürlüğü}
+Bir kenar üzerinde sabit adımlarla yapılandırma test etmek yaygın bir yöntemdir. Ancak iki test noktası arasında ince bir engel bulunabilir. Uzaklık fonksiyonu $d_{\mathcal O}(\mathbf x)=\inf_{\mathbf y\in\mathcal O}\|\mathbf x-\mathbf y\|$ metre cinsindendir ve Öklid uzayında 1-Lipschitz özelliğine sahiptir:
+\[
+|d_{\mathcal O}(\mathbf x)-d_{\mathcal O}(\mathbf z)|\leq\|\mathbf x-\mathbf z\|.
+\]
+Doğru parçası üzerindeki örnekler arasındaki en büyük uzaklık $\delta$ ise, uçlar dahil örneklerin her biri engelden $R+\delta/2$ değerinden kesin olarak daha uzaktaysa tüm parça $R$ sınırının dışında kalır. Çünkü her parça noktası en yakın örnekten en fazla $\delta/2$ uzaktadır. Bu koşul doğrulanmış statik geometri ve noktasal merkez için yeterlidir; dönerek hareket eden gövde için yapılandırma değişiminin gövde noktalarına etkisi sınırlandırılmalıdır.
+
+Robot kolunda bir eklemin açısal değişimi uç noktada büyük hareket oluşturabilir. Çarpışma kontrolünde sabit açısal adımın yeterli olduğu varsayılmamalıdır. Sürekli çarpışma denetimi, süpürülen hacim veya konservatif ilerleme yöntemleri, örneklenmemiş ara hareketi ele almaya çalışır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch15-edge.tex}
+\caption{Uç nokta ve ara örnek kontrolünün kaçırabileceği bir disk çarpışması; doğru parçasına en yakın nokta tam geometrik sorguyu verir.}
+\label{fig:008-sampling-edge}
+\end{figure}
+
+\section{PRM: çok sorgulu yol haritaları}
+Probabilistic Roadmap (PRM), serbest yapılandırma örneklerinden bir graf kurar \cite{kavraki1996}. Öğrenme aşamasında serbest örnekler alınır, yakın komşular seçilir ve yerel planlayıcıyla geçerli kenarlar oluşturulur. Sorgu aşamasında başlangıç ve hedef grafa bağlanır; Bölüm \ref{ch:008-graph-search}'deki Dijkstra veya A* ile rota bulunabilir. Bu yapı aynı statik çevrede çok sayıda farklı başlangıç-hedef sorgusuna uygundur.
+
+Komşuluk kuralı sabit yarıçap, en yakın $k$ komşu veya örnek sayısına göre değişen bir bağlantı politikası olabilir. Çok az bağlantı grafı parçalı bırakır; çok fazla bağlantı çarpışma sorgularını ve belleği artırır. Boyutu yüksek uzaylarda en yakın komşu veri yapılarının performansı da kötüleşebilir. Dinamik engel geldiğinde yalnız düğümleri silmek yetmez; değişiklikten etkilenen kenarlar yeniden doğrulanmalıdır. Tembel PRM yaklaşımında kenarların çarpışma sorguları ancak aday yol üzerinde gerektiğinde gerçekleştirilebilir. Doğrulanmamış kenar fiziksel hareket izni vermez.
+
+\section{RRT: tek sorgulu keşif ağacı}
+Rapidly-exploring Random Tree (RRT) başlangıçtan bir ağaç büyütür \cite{lavalle2006}. Her yinelemede $q_{\rm rand}$ örneklenir; mevcut ağaçtan en yakın $q_{\rm near}$ seçilir; yerel ilerleme fonksiyonu $\operatorname{Steer}$ ile yeni aday üretilir. Öklid uzayında azami adım $\eta$ metre için
+\[
+q_{\rm new}=q_{\rm near}+
+\min\left(1,\frac{\eta}{\|q_{\rm rand}-q_{\rm near}\|}\right)
+(q_{\rm rand}-q_{\rm near})
+\]
+kullanılabilir. Sıfır uzaklıkta yeni düğüm eklenmez. Kenar geçerliyse ağaç genişler. Hedef bölgesine ulaşıldığında ya da hedefe geçerli bir yerel bağlantı bulunduğunda öncüller üzerinden yol çıkarılır.
+
+RRT'nin örnekleme dağılımı ağaç düğümlerinin Voronoi bölgeleri üzerinden keşfi etkiler. Büyük keşfedilmemiş bölgelerin yakınındaki düğümlerin seçilme olasılığı artabilir. Ancak engeller ve yerel bağlantı kısıtları bu etkiyi değiştirir. Hedef yanlılığı (goal bias), belirli bir olasılıkla doğrudan hedef örneklemek için kullanılabilir. Yalnız hedefi örneklemek keşfi ortadan kaldırabileceğinden geçişi kapalı durumlarda başarısız olur.
+
+\section{RRT-Connect ve iki yönlü genişleme}
+RRT-Connect başlangıç ve hedeften iki ağaç büyütür \cite{kuffner2000}. Bir ağaç yeni örneğe doğru genişler; diğeri yeni düğüme mümkün olduğu kadar art arda bağlantı adımları dener. Yerel ilerleme sonucu TRAPPED, ADVANCED veya REACHED gibi durumlarla ifade edilebilir. İki ağaç birleştiğinde yol oluşturulur. Bu yaklaşım geometrik ve tersine çevrilebilir bağlantı modellerinde hızlı ilk çözüm verebilir.
+
+Tek yönlü dinamikler, akıntı, tek yönlü yollar veya geri hareket edemeyen araçlarda hedeften büyütülen ağacın kenarlarını ters çevirmek geçerli olmayabilir. İki yönlü arama için ters dinamik veya uygun geri erişilebilirlik modeli gerekir. Geometrik RRT-Connect algoritmasını fiziksel olarak tersinir olmayan sisteme doğrudan uygulamak hatalıdır.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch15-methods.tex}}
+\caption{PRM, RRT ve RRT-Connect bağlantı yapıları. Şekil algoritma performansı değil, temsil farkını gösterir.}
+\label{fig:008-sampling-methods}
+\end{figure}
+
+\section{RRT*: maliyet iyileştirme ve yeniden bağlama}
+Standart RRT ilk uygulanabilir yolu bulmayı hedefler; örnek sayısı arttığında optimal yol maliyetine yakınsama garantisi genel olarak yoktur. RRT* yeni düğüm için yakın komşular arasından başlangıç maliyeti ile yeni kenar maliyetinin toplamını en aza indiren geçerli ebeveyni seçer:
+\[
+u^*\in\arg\min_{u\in N(q_{\rm new})}
+\{J(u)+c(u,q_{\rm new})\}.
+\]
+Yalnız çarpışmasız bağlantılar adaydır. Ardından yakın düğümler için yeni düğüm üzerinden daha ucuz geçerli yol varsa yeniden bağlama (rewiring) yapılır. Ebeveyn değişiminden etkilenen alt ağacın maliyetleri güncellenmelidir; eski maliyetleri saklamak sonraki karşılaştırmaları hatalı hale getirir. Pozitif kenar maliyetleri, tutarlı ağaç maliyeti ve çevrim engelleme kuralları korunmalıdır.
+
+Klasik RRT* bağlantı yarıçapı, uygun düzenlilik koşulları altında
+\[
+r_n=\min\left\{\eta,\gamma\left(\frac{\log n}{n}\right)^{1/d}\right\}
+\]
+biçiminde seçilebilir. Burada $n$ düğüm sayısı, $d$ yapılandırma uzayının boyutu ve $\gamma$ uygun ölçek ile yeterince büyük bağlantı sabitidir. Normalleştirilmiş Öklid koordinatlarında yarıçap ve $\gamma$ aynı uzaklık birimine sahiptir. Bu formül tek başına yakınsama garantisi vermez; örnekleme, serbest uzay, optimum yola yaklaşılabilirlik ve yerel planlayıcı varsayımları gerekir \cite{karaman2011}. RRT* sonlu sürede optimum çözümü kesin bulacak bir algoritma değildir.
+
+\section{Olasılıksal tamlık, asimptotik optimallik ve dar geçit}
+Olasılıksal tamlık, uygun varsayımlar altında çözüm mevcutsa örnekleme sayısı sonsuza giderken çözüm bulma olasılığının bire yaklaşmasını ifade eder. Asimptotik optimallik ise bulunan en iyi yol maliyetinin uygun koşullarda optimum değere neredeyse kesin yakınsamasıdır. Birincisi herhangi bir uygulanabilir yol, ikincisi maliyet kalitesiyle ilgilidir. İkisi de 100 ms veya 10000 örnek içinde çözüm garantisi vermez.
+
+Basit bir dar geçit modelinde gerekli bir bölgede tek bağımsız örnek bulunma olasılığı $p$ olsun. $N$ bağımsız örnekte bölgenin en az bir kez örneklenme olasılığı
+\[
+P_{\rm visit}=1-(1-p)^N
+\]
+olur. $p=0.005$ için yüzde 95 ziyaret olasılığına ulaşmak amacıyla
+\[
+N\geq \left\lceil\frac{\log(0.05)}{\log(0.995)}\right\rceil=598
+\]
+örnek gerekir. Bu yalnız bölgeye bir örnek düşmesi olasılığıdır. Bölgeye giriş ve çıkış bağlantılarının bulunması, çarpışmasız yolun kurulması ve diğer gerekli bölgelerin örneklenmesi ayrıca gerekir. Gerçek RRT örneklerinin kabul edilen düğümleri bağımsız ve eş dağılımlı olmayabilir.
+
+\section{Plan kalitesi ve yol sonrası işleme}
+Ağaç veya yol haritası sonucu gereksiz zikzaklar içerebilir. Shortcut smoothing, yol üzerindeki iki düğümü geçerli yerel bağlantıyla birleştirerek ara düğümleri kaldırmayı dener. Üçgen eşitsizliğine uyan Öklid uzunluğunda doğrudan parça daha uzun olamaz. Ancak kinematik maliyet, enerji, yön kısıtı veya zaman bağımlı engel varsa geometrik kısalma fiziksel maliyet azalması anlamına gelmez. Her yeni kenar yeniden denetlenmelidir. Eğri yumuşatma da çarpışmasız çokgen yolun engellere taşmasına neden olabilir. Yol sonrası işlem yalnız doğrulanmış geçerlilik koşullarını koruyorsa kabul edilir.
+
+\section{Laboratuvar: RRT ve bağımsız geometri denetimi}
+\texttt{simulations/python/ch15-sampling.py} dosyası 10 m x 6 m dikdörtgen çalışma bölgesinde, merkezleri $(4,2)$ ve $(6,4)$ m olan iki disk engeli kullanır. Disklerin fiziksel yarıçapı 1.1 m, robot yarıçapı 0.2 m, hata payı 0.1 m'dir; yapılandırma uzayı disk yarıçapı 1.4 m olur. Robot merkezi sınırdan en az 0.3 m uzakta kalır. Başlangıç $(1,1)$, hedef $(9,5)$ m, azami RRT adımı 0.6 m, hedef yanlılığı 0.1 ve örnek bütçesi 300'dür. Sonuç arama sırasında hedefe bağlanabilen bir düğüm bulunursa yol, aksi halde BUDGET\_EXHAUSTED durumudur.
+
+Üretim algoritması doğru parçası izdüşümüne dayalı disk kontrolü kullanır. Bağımsız doğrulayıcı, doğru parçası boyunca disk denkleminin ikinci derece polinomunu ve gerçek köklerini inceler. Temas çarpışma olarak kabul edilir; sıfır uzunluklu kenar ayrı ele alınır. Her yolun başlangıcı, hedefi, tüm düğümleri, kenarları ve maliyeti yeniden doğrulanır. 1--40 tohumları için deterministik doğrusal eşlenik üreteç kullanılır; bu sayıların gerçek rastgele ve bağımsız saha deneylerini temsil ettiği iddia edilmez. Geometrik kenar kontrolü ayrıca 7 x 7 test noktası ve üç disk üzerinde tüm sıralı uç çiftleriyle sınanır.
+
+Örnek bütçesinin tükenmesi çözümün matematiksel olarak bulunmadığı anlamına gelmez. Harita geçerliliği, hareket kısıtları ve fiziksel güvenlik de ayrı koşullardır. PRM, RRT-Connect ve RRT* burada kuramsal olarak ele alınır; laboratuvar çalışan geometrik RRT ve bağımsız kenar kontrolüne odaklanır.
+
+\section{Mühendislik kontrol listesi}
+\begin{itemize}
+\item Yapılandırma uzayının topolojisini, sınırlarını ve ölçü birimlerini tanımla.
+\item Çarpışmasız uçlar ile çarpışmasız sürekli kenarı birbirinden ayır.
+\item Gövde, harita belirsizliği ve güvenlik payını ayrı modelle.
+\item Örnekleme, komşuluk ve yerel bağlantı politikalarını kaydet.
+\item Rastgele tohum, örnek bütçesi, başarı durumu ve yol maliyetini raporla.
+\item Yumuşatılmış yolu ve yeni kenarları yeniden doğrula; fiziksel komut yetkisini ayrı tut.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Dairesel engel için en yakın nokta parametresinin neden $[0,1]$ aralığına kırpılması gerektiğini açıklayınız.
+\item 0.1 m örnek aralığında Lipschitz temelli ek açıklık payını hesaplayınız.
+\item Yedi eklemli robotta açısal metrik ve çalışma uzayı mesafesi neden farklı olabilir?
+\item Dar geçit örnekleme olasılığı 0.001 ise yüzde 99 ziyaret olasılığı için gereken örnek sayısını bulunuz.
+\item RRT* yeniden bağlama sonrasında alt ağaç maliyetleri güncellenmezse oluşan karşı örneği kurunuz.
+\item Laboratuvarı PRM ve RRT-Connect ile genişletiniz; aynı ortamda başarı, yol uzunluğu, çarpışma sorgusu ve hesaplama bütçesi ölçülerini ayrı raporlayınız.
+\end{enumerate}
