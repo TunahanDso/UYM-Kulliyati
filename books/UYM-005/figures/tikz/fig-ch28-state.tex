@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=2.4cm,minimum height=1cm}]
+\node[st] (a) at (0,0) {READY};
+\node[st] (b) at (7,0) {RUN};
+\node[st,draw=UYMRed,fill=UYMRed!10] (f) at (3.5,-3) {FAULT};
+\draw[->] (a) to[bend left=18] node[above,font=\scriptsize]{Enable, reset yok, sağlıklı} (b);
+\draw[->] (b) to[bend left=18] node[below,font=\scriptsize]{Enable yok veya reset} (a);
+\draw[->,UYMRed] (a) --node[left,font=\scriptsize]{Hata}(f);
+\draw[->,UYMRed] (b) --node[right,font=\scriptsize]{Hata}(f);
+\draw[->,UYMGreen] (f.west) to[bend left=32] node[left,align=center,font=\scriptsize]{Sağlıklı, durmuş,\\reset, enable yok} (a.south west);
+\draw[->,UYMRed] (f) to[loop below] node[below,font=\scriptsize]{Kilit korunur} (f);
+\end{tikzpicture}
