@@ -1,0 +1,33 @@
+\begin{tikzpicture}[font=\small,>=Latex]
+% Horizontal diode points in the positive x direction; rotation sets direction.
+\newcommand{\chsevenD}[2]{\begin{scope}[shift={(#1)},rotate=#2]\draw (-.45,0)--(-.2,0) (.2,0)--(.45,0);\draw[fill=black] (-.2,-.18)--(-.2,.18)--(.2,0)--cycle;\draw[thick] (.2,-.22)--(.2,.22);\end{scope}}
+\newcommand{\chsevenL}[1]{\begin{scope}[shift={(#1)}]\foreach \x in {0,.3,.6,.9}{\draw (\x,0) arc (180:0:.15);}\end{scope}}
+\newcommand{\chsevenS}[1]{\begin{scope}[shift={(#1)}]\draw (0,0) circle (.045) (.8,0) circle (.045);\draw (0,0)--(.72,.35);\end{scope}}
+\newcommand{\chsevenOut}[2]{\draw (7,0)--(7,-.8) (6.7,-.8)--(7.3,-.8) (6.7,-1)--(7.3,-1) (7,-1)--(7,-2);\draw (8.5,0)--(8.5,-.5) (8.2,-.5) rectangle (8.8,-1.5) (8.5,-1.5)--(8.5,-2);\draw (7,0)--(8.5,0) (7,-2)--(8.5,-2);\node[right] at (8.9,-1) {$R$};\node[left] at (6.8,-.9) {$C$};\node[UYMRed,right] at (8.5,0) {#1};\node[UYMRed,right] at (8.5,-2) {#2};}
+\begin{scope}
+\node[anchor=west,font=\bfseries] at (0,.65) {Buck};
+\draw (0,0) node[left] {$+V_g$}--(1,0);\chsevenS{1,0}
+\draw (1.8,0)--(4,0);\chsevenL{4,0}\draw (5.2,0)--(7,0);
+\draw (3,0)--(3,-.55) (3,-1.45)--(3,-2);\chsevenD{3,-1}{90}
+\draw (0,-2) node[left]{0}--(7,-2);\chsevenOut{$+v$}{$0$}
+\node at (1.4,.5) {$S$};\node at (4.6,.5) {$L$};
+\end{scope}
+\begin{scope}[shift={(0,-3.4)}]
+\node[anchor=west,font=\bfseries] at (0,.65) {Boost};
+\draw (0,0) node[left] {$+V_g$}--(1,0);\chsevenL{1,0}
+\draw (2.2,0)--(4.55,0) (5.45,0)--(7,0);\chsevenD{5,0}{0}
+\draw (3.5,0)--(3.5,-.6) (3.5,-1.4)--(3.5,-2);
+\begin{scope}[shift={(3.5,-.6)},rotate=-90]\chsevenS{0,0}\end{scope}
+\draw (0,-2) node[left]{0}--(7,-2);\chsevenOut{$+v$}{$0$}
+\node at (1.6,.5) {$L$};\node[right] at (3.8,-1) {$S$};
+\end{scope}
+\begin{scope}[shift={(0,-6.8)}]
+\node[anchor=west,font=\bfseries] at (0,.65) {Tersleyen buck-boost};
+\draw (0,0) node[left] {$+V_g$}--(1,0);\chsevenS{1,0}
+\draw (1.8,0)--(4.55,0) (5.45,0)--(7,0);\chsevenD{5,0}{180}
+\draw (3.5,0)--(3.5,-.4) (3.5,-1.6)--(3.5,-2);
+\begin{scope}[shift={(3.5,-.4)},rotate=-90]\chsevenL{0,0}\end{scope}
+\draw (0,-2) node[left]{0}--(7,-2);\chsevenOut{$-v$}{$0$}
+\node at (1.4,.5) {$S$};\node[right] at (3.8,-1) {$L$};
+\end{scope}
+\end{tikzpicture}
