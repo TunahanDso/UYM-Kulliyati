@@ -1,0 +1,147 @@
+\chapter{Kamera-IMU, LiDAR-IMU ve GNSS-INS entegrasyonu}
+\label{ch:007-integrated-inertial}
+\begin{chaptergoalbox}
+Okuyucu ortak atalet durumundan görsel, geometrik ve uydu gözlem faktörleri türetebilmeli; IMU önintegrasyonunun fiziksel anlamını, kaldıraç kolu ve tarama zamanının etkisini açıklayabilmeli; mutlak ve göreli konum bilgisini ayırabilmeli; entegrasyonun gözlenebilirlik ve sağlık sınırlarını belirleyebilmelidir.
+\end{chaptergoalbox}
+
+\section{Ortak navigasyon durumu}
+Önceki bölümlerde her sensör ayrı fiziksel gözlem modeliyle ele alındı. Burada ortak hareket durumu üzerinden birleştirme yapılacaktır. Dünya çerçevesi $W$ yerel ve sabit, gövde çerçevesi $B$ IMU merkezinde olsun. $R_{WB}$ gövdeden dünyaya dönüşüm, $p_W,v_W$ IMU merkezinin dünya konumu ve hızı, $b_a,b_g$ ivmeölçer ve jiroskop biaslarıdır. Nominal durum $(R_{WB},p_W,v_W,b_a,b_g)$, hata-durum ise Bölüm 16'daki 15 boyutlu temsil ile taşınabilir. Yerel küçük alan ve kısa süre için dünyanın dönmesi ve navigasyon çerçevesi taşınma hızı ihmal edilirse
+\begin{align}
+\dot R_{WB}&=R_{WB}[\omega_m-b_g-n_g]_\times,\\
+\dot v_W&=g_W+R_{WB}(a_m-b_a-n_a),\\
+\dot p_W&=v_W.
+\end{align}
+$a_m$ özgül kuvvettir; yerçekimi doğrudan ivmeölçer çıktısına eşit değildir. Bias rassal yürüyüşü ayrı süreç gürültüsü ile modellenir. Uzun menzil veya yüksek hassasiyetli INS uygulamasında Coriolis, Dünya dönmesi, yerçekimi ve referans elipsoidi modeli yeniden değerlendirilmelidir. Bu bölüm yerel robotik navigasyon modelini esas alır.
+
+\section{Sensör çerçevesi ve kaldıraç kolu}
+Sensörden gövdeye sabit dönüşüm $T_{BS}=(R_{BS},r_{BS})$ olsun. Sensör dünya pozu $T_{WS}=T_{WB}T_{BS}$, merkezi $p_S=p_W+R_{WB}r_{BS}$ olur. Gövde açısal hızı $\omega_B$ ile
+\[
+v_S=v_W+R_{WB}(\omega_B\times r_{BS}).
+\]
+Bu fark özellikle GNSS anten hızında ve gövde merkezinden uzaktaki sensörlerde önemlidir. Sabit montaj için ivme
+\[
+a_S=\dot v_W+R_{WB}\{\dot\omega_B\times r_{BS}+
+\omega_B\times(\omega_B\times r_{BS})\}.
+\]
+Dönüş ve merkezkaç terimlerinin birimleri metre/saniye karedir. Montaj esniyorsa sabit ekstrinsik varsayımı bozulur. Sağ yönelim pertürbasyonu $R'=R\exp([\delta\theta]_\times)$ altında konum Jacobianı $[I,-R[r_{BS}]_\times]$ olur. Sol pertürbasyon kullanılırsa bu blok farklılaşır. Kovaryans ve düzeltme aynı hata konvansiyonunda tutulmalıdır.
+
+\begin{workedexamplebox}{GNSS anteni ile IMU merkezi}
+Anten gövde X ekseninde 0,8 m ileride, gövde açısal hızı Z yönünde 0,5 rad/s ve $R_{WB}=I$ olsun. Kaldıraç kaynaklı hız $(0;0,4;0)$ m/s'dir. Robotun IMU merkezi sabit olsa bile anten hareket eder. Anten Doppler hızını doğrudan IMU merkezi hızı kabul eden filtre, dönmeyi doğrusal hareket olarak yorumlayabilir.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[rounded corners,fill=UYMLightBlue] (0,0) rectangle (7,3);
+\fill[UYMBlue] (2,1.2) circle(3pt) node[below]{IMU};
+\fill[UYMGreen] (5.8,2.4) circle(3pt) node[above]{GNSS anteni};
+\draw[->,thick,UYMRed] (2,1.2)--(5.8,2.4) node[midway,above]{$r_{BA}$};
+\draw[->,thick] (2,1.2)--(3.5,1.2) node[right]{$x_B$};
+\draw[->,thick] (2,1.2)--(2,2.5) node[above]{$y_B$};
+\draw[->,UYMGreen,thick] (5.8,2.4)--(5.3,3.5) node[above]{$R(\omega\times r)$};
+\draw[->,UYMBlue] (.5,1.5) arc(160:50:1);
+\node at (.8,2.7){$\omega_B$};
+\end{tikzpicture}
+\caption{Gövde merkezi ve uzaktaki sensörün rijit hareketi; şema ölçekli değildir.}
+\end{figure}
+
+\section{IMU önintegrasyonu: çok hızlı ölçümden keyframe faktörüne}
+Kamera keyframe'leri arasında yüzlerce IMU örneği bulunabilir. Her optimizasyon adımında tüm örnekleri dünya pozuyla tekrar integre etmek pahalıdır. Biasın referans değeri sabit tutulduğunda başlangıç gövde koordinatında göreli hareket ölçüleri biriktirilebilir \cite{forster2017}. $i,j$ arası süre $\Delta t_{ij}$ için
+\begin{align}
+\Delta R_{ij}&=R_i^\trans R_j,\\
+\Delta v_{ij}&=R_i^\trans(v_j-v_i-g_W\Delta t_{ij}),\\
+\Delta p_{ij}&=R_i^\trans(p_j-p_i-v_i\Delta t_{ij}-\tfrac12g_W\Delta t_{ij}^2).
+\end{align}
+Bunlar ideal fiziksel ilişkiler olup ölçülen önintegrasyon büyüklükleri hatalıdır. Başlangıçta $\Delta R=I,\Delta v=\Delta p=0$. Sıfırıncı mertebe tutulan bias düzeltilmiş $\omega_k,a_k$ ve adım $h_k$ ile öğretici ayrık güncelleme
+\begin{align}
+\Delta p_{k+1}&=\Delta p_k+\Delta v_k h_k+
+\tfrac12\Delta R_k a_k h_k^2,\\
+\Delta v_{k+1}&=\Delta v_k+\Delta R_k a_k h_k,\\
+\Delta R_{k+1}&=\Delta R_k\exp([\omega_k h_k]_\times).
+\end{align}
+Öteleme güncellemesi eski hız ve rotasyonu kullanır. Büyük açısal hareket, titreşim ve uzun adımda orta nokta, daha yüksek mertebe integrasyon ve coning/sculling düzeltmeleri gerekebilir. Önintegrasyon, nominal bias referansını, örnek sınırlarını, $\Delta t$, ortak kovaryans ve bias Jacobianlarını saklamalıdır. Örneğin bias değişiminde $\Delta v(b)\simeq\Delta v(\bar b)+J_{v,b}(b-\bar b)$; rotasyon düzeltmesi grup üzerinde yapılmalıdır. Büyük bias farkı halinde ham örneklerden yeniden integrasyon gerekir.
+
+Faktör artıkları
+\begin{align}
+r_R&=\operatorname{Log}(\widehat{\Delta R}_{ij}^{-1}R_i^\trans R_j)^\vee,\\
+r_v&=R_i^\trans(v_j-v_i-g_W\Delta t)-\widehat{\Delta v}_{ij},\\
+r_p&=R_i^\trans(p_j-p_i-v_i\Delta t-\tfrac12g_W\Delta t^2)-\widehat{\Delta p}_{ij}
+\end{align}
+olarak kurulabilir. Bias referans düzeltmeleri üst işaretli önintegrasyonlarda içerilmiş kabul edilir. Üç artık bağımsız değildir; aynı ivmeölçer ve jiroskop örnekleri onları ortak etkiler. Ortak kovaryansın bloklarını atmak aşırı güven yaratabilir. Bias rassal yürüyüş faktörleri ve onların önintegrasyon gürültüsüyle ilişki modeli kullanılan yönteme göre tutarlı olmalıdır. Bu türetim tam önintegrasyon kovaryans algoritmasının yerine geçmez.
+
+\section{Görsel-atalet odometrisi}
+Kamera pozunun $T_{WC}=T_{WB}T_{BC}$ olduğu bilinir. Dünya işaret noktası $P_l$ için ölçüm
+\[
+z_{kl}=\pi_K(T_{CW,k}P_l)+n_{kl},\qquad T_{CW,k}=T_{WC,k}^{-1}.
+\]
+Distorsiyon, rolling shutter ve kamera zaman ofseti projeksiyon zincirine eklenebilir. Bu artık ile IMU önintegrasyon artıkları aynı keyframe durumlarını bağlar. Monoküler görsel hareketin ölçek belirsizliği atalet ölçümleriyle uygun hareket altında azalabilir. Sabit hız, yetersiz ivme ve zayıf dönme uyarımı bias, yerçekimi ve ölçeğin ayrımını zorlaştırabilir. Mutlak GNSS veya harita önseli yoksa dünya başlangıç konumu ve yerçekimi ekseni çevresindeki global yaw genel olarak gauge freedom taşır. Bu doğrultulara yapay ölçüm bilgisi eklenmemelidir.
+
+Filtre tabanlı multi-state constraint yaklaşımında birkaç kamera pozu klonlanır. İşaret noktası $P_l$ geçici nuisance değişken olarak kalabilir. Beyazlatılmış yerel artık $r=H_x\delta x+H_l\delta l+n$ olsun. $H_l$'nin sol nullspace'ini taşıyan ortonormal $N$ ile $N^\trans H_l=0$ olduğundan
+\[
+N^\trans r=N^\trans H_x\delta x+N^\trans n
+\]
+elde edilir. Böylece işaret noktası güncellemede açık durum olmadan çoklu görüş bilgisi sağlar. Rütbe ve beyazlatma sırası önemlidir; nullspace izdüşümü ölçülmeyen geometriyi oluşturmaz. Optimizasyon tabanlı sliding window ise poz, hız, bias ve işaret noktalarını ortak solve eder, eski durumları Bölüm 19'daki marjinalizasyonla eler. İki mimari arasında seçim doğruluk, kaynak ve gecikme ihtiyacına bağlıdır.
+
+\section{LiDAR-IMU: hareketli tarama ve deskew}
+Dönen veya sırayla ölçen bir LiDAR taraması tek anda oluşmaz. Nokta $p_{L,i}$ fiziksel zaman $t_i$'de ölçülmüş, referans zaman $t_r$ seçilmiş olsun. Aynı statik dünya noktasını referans LiDAR çerçevesine taşımak için
+\[
+p_{L_r,i}=T_{WL}(t_r)^{-1}T_{WL}(t_i)p_{L,i}.
+\]
+$T_{WL}(t)=T_{WB}(t)T_{BL}$ kullanılır. Atalet entegrasyonu veya sürekli zamanlı yörünge ara pozları sağlar. Poz zamanları arasında yalnız öteleme interpolasyonu yapmak dönme kaynaklı deformasyonu düzeltemez. Rotasyon SO(3) üzerinde enterpole edilir. Dinamik nesne, yanlış nokta zamanı veya hatalı ekstrinsik modelinde deskew tam düzeltme sağlamaz.
+
+\begin{workedexamplebox}{Tarama süresinde dönüş}
+Sabit $1,2$ rad/s yaw hızında 100 ms tarama, 0,12 rad dönüş içerir. Yatay uzaklığı $\sqrt{104}$ m olan statik noktanın başlangıç çerçevesine göre düzeltilmemiş uç sapması $2\sqrt{104}\sin(0,06)\simeq1,223$ m olur. Küçük konum gürültüsüne sahip LiDAR, zaman hatası nedeniyle metre düzeyinde geometrik deformasyon üretebilir.
+\end{workedexamplebox}
+
+Yerel harita noktası $q$ ve normal $n$ ile kayıt faktörü $r=n^\trans(T_{WB}(t_i)T_{BL}p_{L,i}-q)$ olabilir. Poz, ekstrinsik ve zaman Jacobianları birlikte değerlendirilebilir. Deskew için kullanılan IMU ile kayıt sonucunu üreten IMU önseli ortak bilgi taşır. Bu sonucu ayrı ve bağımsız kesin pose ölçümü gibi tekrar işlemek uygun olmayabilir. Tightly coupled LIO mimarisi ham geometrik artık ve atalet faktörlerini ortak optimize edebilir. LIO-SAM bu yaklaşımın smoothing ve mapping temelli akademik örneklerinden biridir \cite{shan2020lio}. Bu bölüm herhangi bir hazır paketin saha performansını garanti etmez.
+
+\section{GNSS-INS: gevşek ve sıkı bağlı mimariler}
+Gevşek bağlı sistem, GNSS alıcısının PVT (position, velocity, time) çözümünü INS durumuna gözlem olarak aktarır. Konum modeli $z_p=p_W+R_{WB}r_{BA}+n_p$, hız modeli $z_v=v_W+R_{WB}(\omega_B\times r_{BA})+n_v$ olur. GNSS çözümünün ECEF, ENU, NED ve yükseklik tanımı Bölüm 9 ile uyumlu olmalıdır. Alıcı konum ve hız kovaryansları çapraz korelasyon taşıyabilir; yalnız üç bağımsız standart sapma kullanmak yeterli değildir. GNSS çözümü zaten IMU destekli ise aynı IMU'yu üst filtrede bağımsız saymak çift sayım riski taşır.
+
+Sıkı bağlı sistemde tekil uydu gözlemleri doğrudan ortak duruma bağlanabilir. ECEF anten konumu $p_A$, uydu konumu $s_j$, alıcı saat biası metre cinsinden $b_c$ için sade kod ölçüm modeli
+\[
+\rho_j=\|p_A-s_j\|+b_c-c\,\delta t_{s,j}+I_j+T_j+\epsilon_j
+\]
+olur. Uydu saat düzeltmesi, iyonosfer $I_j$, troposfer $T_j$, yayın zamanı ve Dünya dönmesi etkisi uygun uydu modelinden gelir. Anten konum türevi $(p_A-s_j)^\trans/\|p_A-s_j\|$, saat bias türevi birdir. Hız ölçümünde uydu ve anten göreli hızı, saat drift'i kullanılır. Faz ölçümünde dalga boyu ve ambiguity durumları gerekir. RTK fix/float durumunu tek sabit kovaryans ile temsil etmek doğru değildir. Sıkı bağlı mimari, tek başına GNSS çözümüne yetersiz uydu sayısında bile kısmi uydu bilgisini kullanabilir; yeterli gözlenebilirlik veya bütünlük otomatik garanti edilmez.
+
+\section{Gözlenebilirlik, yeniden başlatma ve iki çerçeveli poz}
+Yerel odometri düzgün ve sürekli hareket üretebilir, GNSS veya döngü kapanışı ise global poz hatasını düzeltebilir. Kontrol için kullanılan odom çerçevesinin anlık sıçramaması ile global harita koordinatının doğruluğu farklı gereksinimlerdir. $T_{MB}=T_{MO}T_{OB}$ ayrımı ile yerel odometri $O$ ve global harita $M$ bağlanabilir. Global düzeltme $T_{MO}$ üzerinde yapılabilir; kontrolcü hangi çerçevede çalıştığını bilmelidir. Harita güncellemelerini fiziksel hız olarak yorumlamamalıdır.
+
+Görsel iz kaybı, LiDAR geometrik dejenerasyonu ve GNSS NLOS her biri farklı gözlenebilir altuzayı etkiler. IMU tek başına ilerlerken bias belirsizliği büyür. Ölçüm dönüşünde büyük yenilik, hem gerçek drift hem yanlış eşleme kaynaklı olabilir. Yeniden edinim için geniş fakat sınırlandırılmış hipotez kapısı, bağımsız geometrik doğrulama ve kontrollü poz düzeltme gerekir. Reset işleminde kovaryans ve durum geçerlilik sözleşmesi korunmalıdır. Son geçerli GNSS veya LiDAR pozu tekrar yeni veri olarak kullanılmamalıdır.
+
+\section{Mimari ve doğrulama planı}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=29mm,align=center,minimum height=13mm}]
+\node[block] (a) {IMU\\Önintegrasyon};
+\node[block,right=of a] (b) {Kamera\\Reprojection};
+\node[block,right=of b] (c) {LiDAR\\Deskew/kayıt};
+\node[block,below=of a] (d) {GNSS\\PVT veya ham};
+\node[draw=UYMGreen,rounded corners,fill=UYMGreen!12,text width=35mm,align=center,minimum height=17mm,below=of b] (e) {Ortak durum\\kestirimi};
+\node[block,below=of c] (f) {Sağlık\\ve zaman};
+\draw[-{Latex}] (a)--(e);\draw[-{Latex}] (b)--(e);\draw[-{Latex}] (c)--(e);\draw[-{Latex}] (d)--(e);\draw[-{Latex}] (f)--(e);
+\node[block,below=of e] (g) {Poz, hız, bias\\kovaryans};
+\draw[-{Latex}] (e)--(g);
+\end{tikzpicture}
+\caption{Ortak navigasyon durumuna bağlanan sensör faktörlerinin kavramsal yapısı.}
+\end{figure}
+Bir entegrasyon kabulünde statik veriyle bias ve zaman, kontrollü eksen dönüşleriyle ekstrinsik, bilinen yörüngeyle poz ve hız, zayıf geometrilerle gözlenebilirlik, GNSS kaybıyla drift ve yeniden edinim sınanmalıdır. ATE/RPE yanında NIS/NEES, kayıp süreleri, poz düzeltme büyüklüğü ve son kullanım zamanına kadar gecikme ölçülmelidir. Aynı veriyle kalibre ve kabul yapılmamalıdır. Kayıp sensör durumunda kovaryansın fiziksel olarak artması beklenir; yapay sabit varyans kabul edilmez.
+
+Eşlik eden integration\_replay\_lab.py, kaldıraç kolu hızını sonlu farkla ve saf dönme deskew modelini 201 zaman örneğiyle sınar. Hız Jacobianı değil, hız denkleminin sayısal türevi karşılaştırılır. En büyük hız bileşeni farkı $1,001\cdot10^{-7}$ m/s; ham tarama sapması 1,223031 m ve ideal deskew sonrası en büyük sapma $3,689\cdot10^{-15}$ m bulunmuştur. Tam VIO, LIO, GNSS-INS ve önintegrasyon kovaryans uygulaması bu deney kapsamında değildir.
+
+\section{Kontrol listesi ve uygulama}
+\begin{itemize}
+\item IMU özgül kuvveti ve dünya yerçekimi işareti uyumlu mu?
+\item Ekstrinsik yönü, kaldıraç kolu ve poz pertürbasyonu belgeli mi?
+\item IMU önintegrasyon kovaryansı ve bias referansı korunuyor mu?
+\item Her LiDAR noktası ve kamera satırı fiziksel zamanıyla işleniyor mu?
+\item GNSS anten konumu, saat durumu ve ortak IMU bilgisi hesaba katılıyor mu?
+\item Global düzeltme, yerel kontrol pozu ve yeniden edinim ayrı ele alınıyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item Sabit açısal hız ve kaldıraç kolu için anten hızını ve merkezkaç ivmesini hesaplayın.
+\item Sıfır açısal hız ve sabit özgül kuvvet altında önintegrasyonun kapalı formunu bulun.
+\item Deskew deneyine doğrusal hız, zaman ofseti ve ekstrinsik hata ekleyerek kalan sapmayı ölçün.
+\item GNSS yokluğu, düzlem LiDAR sahnesi ve saf kamera dönüşü senaryolarında hangi durum doğrultularının başka ölçüm gerektirdiğini raporlayın.
+\end{enumerate}

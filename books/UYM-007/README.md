@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.14.0; 31/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.15.0; 33/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)
@@ -34,6 +34,8 @@
 - [Bölüm 29](chapters/29-nesne-tespiti-segmentasyon-derinlik.tex)
 - [Bölüm 30](chapters/30-ogrenmeli-kalibrasyon-ve-ood.tex)
 - [Bölüm 31](chapters/31-erken-gec-ve-hibrit-fuzyon.tex)
+- [Bölüm 32](chapters/32-kamera-lidar-gnss-ins.tex)
+- [Bölüm 33](chapters/33-zaman-tampon-ve-replay.tex)
 - [Kısım I doğrulama kaydı](validation/part-01.md)
 - [Doğrulama kaydı](validation/foundations.md)
 
@@ -65,3 +67,5 @@ Optik akış ve nokta bulutu laboratuvarı: `python3 books/UYM-007/simulations/f
 Kayıt ve algılama ölçütleri laboratuvarı: `python3 books/UYM-007/simulations/registration_metrics_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-05-registration-metrics.md).
 
 Güven kalibrasyonu ve korelasyonlu füzyon laboratuvarı: `python3 books/UYM-007/simulations/calibration_fusion_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-05-06-calibration-fusion.md).
+
+Atalet entegrasyonu ve replay laboratuvarı: `python3 books/UYM-007/simulations/integration_replay_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-06-integration-replay.md).
