@@ -18,6 +18,7 @@ export function MarkupLayer({marks,tool,color,width,disabled,change}:Props){
  const active=useRef<Gesture|null>(null),emitted=useRef<Mark[]|null>(null),svg=useRef<SVGSVGElement>(null),input=useRef<HTMLTextAreaElement>(null),menuRef=useRef<HTMLDivElement>(null);
  const [gesture,setGesture]=useState<Gesture|null>(null),[selected,setSelected]=useState<number[]>([]),[menu,setMenu]=useState<Point|null>(null),[edit,setEdit]=useState<Edit|null>(null);
  const editRef=useRef<Edit|null>(null);
+ const marksRef=useRef(marks);marksRef.current=marks;
  function setEditor(e:Edit|null){editRef.current=e;setEdit(e)}
  function commit(next:Mark[],keep=false){emitted.current=next;change(next);if(!keep)setSelected([])}
  useEffect(()=>{if(marks!==emitted.current){setSelected([]);setMenu(null);setEditor(null);active.current=null;setGesture(null)}},[marks]);
@@ -30,8 +31,9 @@ export function MarkupLayer({marks,tool,color,width,disabled,change}:Props){
   const d=editRef.current;if(!d)return;setEditor(null);
   if(!save||!d.mark.text.trim())return;
   const m={...d.mark,text:d.mark.text.trim()};
-  const next=d.index===null?[...marks,m]:marks.map((old,i)=>i===d.index?m:old);
-  commit(next,true);setSelected([d.index??marks.length]);
+  const current=marksRef.current;
+  const next=d.index===null?[...current,m]:current.map((old,i)=>i===d.index?m:old);
+  commit(next,true);setSelected([d.index??current.length]);
  }
  function down(e:PE<SVGSVGElement>){
   if(disabled||active.current||e.ctrlKey||e.button!==0&&e.button!==2)return;
@@ -67,7 +69,8 @@ export function MarkupLayer({marks,tool,color,width,disabled,change}:Props){
  function changeStyle(c?:string,w?:number){commit(marks.map((m,i)=>!selected.includes(i)?m:m.kind==="ink"?{...m,color:c??m.color,width:w??m.width}:{...m,color:c??m.color,size:w===undefined?m.size:clamp(w*4,10,36)}),true)}
  const shown=gesture?.kind==="move"?moveGroup(marks,gesture.indices??[],gesture.current.x-gesture.start.x,gesture.current.y-gesture.start.y):gesture?.kind==="resize"?resized(gesture):marks;
  const shownBounds=groupBounds(shown,selected);
- const canEdit=selected.length===1&&marks[selected[0]]?.kind!=="ink";
+ const canEdit=selected.length===1&&!!marks[selected[0]]&&marks[selected[0]].kind!=="ink";
+ const styleSize=selected.length===1?marks[selected[0]]?.kind==="ink"?clamp(marks[selected[0]].width,1,8):marks[selected[0]]?clamp(marks[selected[0]].size/4,1,8):width:width;
  return <div style={{position:"absolute",inset:0,pointerEvents:disabled?"none":"auto"}} onContextMenu={e=>{if(!disabled)e.preventDefault()}}>
  <svg ref={svg} tabIndex={0} className={"markup-layer "+(disabled?"passive":"active")} style={{cursor:disabled?"default":gesture?.kind==="move"?"grabbing":selected.length?"move":tool==="text"?"crosshair":tool==="read"?"default":undefined,outline:"none"}} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Sayfa işaretleme katmanı; sağ tuşla alan seçin" onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onLostPointerCapture={cancel} onClick={e=>e.stopPropagation()} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="Delete"&&selected.length){e.preventDefault();e.stopPropagation();remove()}if(e.key==="Escape"){e.stopPropagation();cancel();setSelected([]);setMenu(null)}}}>
  {shown.map((m,i)=>edit?.index===i?null:drawMark(m,i))}
@@ -75,7 +78,7 @@ export function MarkupLayer({marks,tool,color,width,disabled,change}:Props){
  {shownBounds&&!edit&&outline(shownBounds,false)}
  {shownBounds&&selected.length===1&&shown[selected[0]]?.kind==="textbox"&&!edit&&<rect x={(shownBounds.x+shownBounds.w)*1000-5} y={(shownBounds.y+shownBounds.h)*1000-5} width={10} height={10} fill="#2463eb"/>}
  {gesture&&(gesture.kind==="select"||gesture.kind==="box")&&outline(rect(gesture.start,gesture.current))}
- {edit&&<foreignObject x={edit.mark.box.x*1000} y={edit.mark.box.y*1000} width={edit.mark.box.w*1000} height={edit.mark.box.h*1000} onPointerDown={e=>e.stopPropagation()} onPointerMove={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
+ {edit&&<foreignObject x={edit.mark.box.x*1000} y={edit.mark.box.y*1000} width={edit.mark.box.w*1000} height={edit.mark.box.h*1000} onPointerDown={e=>e.stopPropagation()} onPointerMove={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
  <textarea ref={input} aria-label="Sayfa üzerindeki metin kutusu" placeholder="Buraya yaz…" maxLength={1000} value={edit.mark.text} onChange={e=>setEditor({...edit,mark:{...edit.mark,text:e.target.value}})} onBlur={()=>finishEdit(true)} onKeyDown={e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();finishEdit(false);svg.current?.focus()}else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();finishEdit(true);svg.current?.focus()}}} style={{display:"block",width:"100%",height:"100%",boxSizing:"border-box",padding:0,resize:"none",border:"1.5px solid #2463eb",outline:"none",background:"rgba(255,255,255,.94)",color:edit.mark.color,fontSize:edit.mark.size,lineHeight:1.2,overflowWrap:"anywhere",fontFamily:"inherit"}}/>
  </foreignObject>}
  </svg>
@@ -83,7 +86,7 @@ export function MarkupLayer({marks,tool,color,width,disabled,change}:Props){
  <strong className="small">{selected.length} işaret seçildi</strong>
  {canEdit&&<button className="compact-button" onClick={editText}><Type size={15}/> Metni düzenle</button>}
  <div className="markup-colors">{colors.map(c=><button key={c} title={"Seçili işaretlerin rengini değiştir: "+c} aria-label={"Renk "+c} style={{background:c}} onClick={()=>changeStyle(c)}/>)}</div>
- <label className="small">Kalınlık / yazı boyutu <input type="range" min={1} max={8} defaultValue={width} onPointerUp={e=>changeStyle(undefined,Number(e.currentTarget.value))} onKeyUp={e=>changeStyle(undefined,Number(e.currentTarget.value))}/></label>
+ <label className="small">Kalınlık / yazı boyutu <input type="range" min={1} max={8} key={selected.join(",")+":"+styleSize} defaultValue={styleSize} onPointerUp={e=>changeStyle(undefined,Number(e.currentTarget.value))} onKeyUp={e=>changeStyle(undefined,Number(e.currentTarget.value))}/></label>
  <button className="compact-button" onClick={()=>{setMenu(null);svg.current?.focus()}}>Taşı (sol tuşla sürükle)</button>
  <button className="compact-button" onClick={remove}><Trash2 size={15}/> Seçileni sil</button>
  <button className="compact-button" onClick={()=>{setSelected([]);setMenu(null)}}>Seçimi kaldır</button>
