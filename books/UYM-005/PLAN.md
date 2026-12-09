@@ -41,7 +41,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 |---|---|---|
 | 19 | Clarke ve Park dönüşümleri ile dq modelleri | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 20 | Akım kontrolü ve alan yönlendirmeli kontrol (FOC) | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 21 | Hız, konum ve moment çevrimleri | Planlandı |
+| 21 | Hız, konum ve moment çevrimleri | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 22 | Alan zayıflatma, MTPA ve gerilim sınırları | Planlandı |
 | 23 | Sensörlü ve sensörsüz rotor kestirimi | Planlandı |
 | 24 | Rejeneratif frenleme ve dört bölgeli çalışma | Planlandı |
