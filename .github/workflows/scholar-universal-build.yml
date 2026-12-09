@@ -9,6 +9,13 @@ on:
       publisher_ref:
         required: true
         type: string
+      incremental:
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      SCHOLAR_SUPABASE_PUBLISHER_KEY:
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -27,14 +34,28 @@ jobs:
         with:
           ref: ${{ inputs.publisher_ref || github.sha }}
           persist-credentials: false
+      - name: Discover all sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scholar/publishing/discover_books.py > discovery.json
+      - name: Install planner dependencies
+        if: inputs.incremental == true
+        run: python -m pip install -r scholar/publishing/requirements.txt
+      - name: Select changed or missing releases
+        if: inputs.incremental == true
+        env:
+          SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
+        run: python scholar/publishing/incremental_plan.py --discovery discovery.json --output pending.json
       - id: discover
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python scholar/publishing/discover_books.py > discovery.json
           python - <<'PY'
-          import os,json,subprocess
-          items=json.load(open("discovery.json"))["include"]
+          import os,json,subprocess,pathlib
+          source=pathlib.Path("pending.json") if pathlib.Path("pending.json").exists() else pathlib.Path("discovery.json")
+          plan=json.loads(source.read_text())
+          items=plan["include"]
+          print("Selected",len(items),"books; skipped",len(plan.get("skipped",[])))
           batches=[json.dumps({"include":items[i:i+200]},separators=(",",":")) for i in range(0,len(items),200)]
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
               f.write("batches="+json.dumps(batches,separators=(",",":"))+"\n")
