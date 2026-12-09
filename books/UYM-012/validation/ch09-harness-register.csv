@@ -1,0 +1,6 @@
+id,branch,nominal_current_A,example_length_oneway_m,verification,status
+HAR-01,48 V power,4,3,voltage drop plus ampacity and protection,OPEN
+HAR-02,sensor,,,pin mapping and noise with motion,OPEN
+HAR-03,network,,,protocol-specific continuity and signal test,OPEN
+HAR-04,bonding,,,applicable protective and EMC verification,OPEN
+HAR-05,service,,,keying and access and identification,OPEN
