@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=42mm,minimum height=12mm,font=\small}]
+\node[b](a){İşlev ve kısıtlar};
+\node[b,right=of a](b){Malzeme ve şekil};
+\node[b,below=of b](c){Proses ve yüzey};
+\node[b,below=of a](d){Maliyet ve doğrulama};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(a);
+\end{tikzpicture}
+\caption{Malzeme, geometri ve prosesin birlikte seçilmesi.}
+\end{figure}
