@@ -1,5 +1,5 @@
 import {createRemoteJWKSet,jwtVerify} from "npm:jose@5.10.0";
-const REPO="TunahanDso/UYM-Kulliyati",PIN="bc841ad4389bed828da005d883c4299fca3fc9a6",ISSUER="https://token.actions.githubusercontent.com",AUD="urn:uym-scholar:preview-ci:v2";
+const REPO="TunahanDso/UYM-Kulliyati",PIN="7aff108467fa18485443db23d2a93658755c02ee",ISSUER="https://token.actions.githubusercontent.com",AUD="urn:uym-scholar:preview-ci:v2";
 const remote=createRemoteJWKSet(new URL(ISSUER+"/.well-known/jwks"),{timeoutDuration:5000,cooldownDuration:30000});
 const reply=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});
 const BOOK=/^UYM-(?!000)[0-9]{3}$/,SHA=/^[a-f0-9]{40}$/,HASH=/^[a-f0-9]{64}$/,RUN=/^[1-9][0-9]{0,19}$/;
