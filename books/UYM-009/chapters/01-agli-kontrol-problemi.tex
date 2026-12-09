@@ -1,0 +1,174 @@
+\chapter{Ağlı kontrol problemini kurmak}
+\label{ch:uym009-networked-control}
+\begin{chaptergoalbox}
+Okuyucu, fiziksel süreç ile haberleşme ağı arasındaki etkileşimi modelleyebilecek; bant genişliği, gecikme, jitter ve veri tazeliğini ayrı gereksinimlere dönüştürebilecek; basit bir gecikmeli sistemin kararlılık sınırını türetebilecek ve dağıtık bir servo hücresinin ilk haberleşme bütçesini hazırlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Bilginin fiziksel eyleme dönüşmesi}
+Bir enkoder ölçümü milin açısı hakkında bilgi taşır. Ancak bu bilgi kontrolcüye ulaşana kadar mil dönmeye devam eder. Kontrolcü açısından ölçüm, okunduğu anda geçerli olan bir geçmiş durumun temsilidir. Aktüatöre gönderilen komut da benzer şekilde hesaplandığı anda değil, uygulanabildiği anda fiziksel etki yaratır. Haberleşme kanalı bu iki zaman arasında yer alır.
+
+Merkezi sistemde aynı işlemci ölçüm ve kontrolü yürütebilir; dağıtık sistemde ise birden fazla bağımsız işlemci, ayrı saatler ve bellekler ile çalışır. Dağıtıklık yalnızca kablonun varlığı değildir. Bir cihaz diğerinin belleğini doğrudan gözlemleyemez ve karşı tarafın son aldığı komutu kesin olarak bilemeyebilir. Ağlı kontrol sistemlerine ilişkin temel literatür, örnekleme, iletim hızı, gecikme ve paket kaybını ortak problem olarak ele alır \cite{hespanha2007}.
+
+\begin{definitionbox}{Ağlı kontrol sistemi}
+Kapalı çevrim davranışının en az bir bilgi akışı, kusursuz ve anlık kabul edilemeyen bir haberleşme kanalı üzerinden gerçekleşiyorsa sistem ağlı kontrol sistemi (networked control system, NCS) olarak modellenebilir.
+\end{definitionbox}
+
+Dağıtık kontrol sisteminin (distributed control system, DCS) anlamı daha geniştir: karar ve kontrol görevleri farklı düğümlere dağıtılır. Bir DCS içinde yerel kapalı çevrimler ağdan bağımsız çalışabilir. NCS ile DCS örtüşebilir fakat eş anlamlı değildir. Örneğin sıcaklık kontrolcülerinin yerel çevrimleri bağımsız çalışırken SCADA yalnızca set değerlerini iletebilir. Bu durumda her yerel çevrim ağ gecikmesine doğrudan bağlı değildir; üst seviye koordinasyon bağlıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,every node/.style={font=\small},block/.style={draw=UYMBlue,rounded corners,align=center,minimum height=10mm,minimum width=21mm}]
+\node[block] (p) {Fiziksel\\süreç};
+\node[block,right=of p] (s) {Sensör\\örnekleme};
+\node[block,right=of s,fill=UYMLightBlue] (n) {Ölçüm\\ağı};
+\node[block,right=of n] (c) {Kontrolcü};
+\node[block,below=12mm of c,fill=UYMLightBlue] (a) {Komut\\ağı};
+\node[block,left=of a] (u) {Aktüatör\\tutucu};
+\draw[-{Latex}] (p)--(s);
+\draw[-{Latex}] (s)--node[above]{$y_k$}(n);
+\draw[-{Latex}] (n)--(c);
+\draw[-{Latex}] (c)--(a);
+\draw[-{Latex}] (a)--(u);
+\draw[-{Latex}] (u.west)-| (p.south);
+\end{tikzpicture}
+\caption{Ölçüm ve komut yolları ayrı gecikme, kayıp ve hata davranışlarına sahiptir.}
+\label{fig:uym009-loop}
+\end{figure}
+
+\section{Bir mesajın dört sözleşmesi}
+Bir mesajın bit dizisi doğru olabilir fakat fiziksel olarak yanlış yorumlanabilir. Örneğin bir hız komutunda 1000 değerinin birimi motor devri/dakika mı, miliradyan/saniye mi? Bir mesaj ancak dört sözleşme birlikte yerine geldiğinde kullanılabilir: fiziksel sözleşme (elektriksel bağlantı ve sinyal), biçim sözleşmesi (çerçeve, uzunluk, kodlama), anlam sözleşmesi (birim, koordinat, ölçek ve yetki), zaman sözleşmesi (kaynak zamanı, son geçerlilik anı ve güncelleme hızı).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Sözleşme & Başarısızlık örneği & Tasarım kontrolü\\
+\midrule
+Fiziksel & Yansıma veya ortak mod taşması & Osiloskop, hat topolojisi\\
+Biçim & Hatalı uzunluk, bozuk çerçeve & Ayrıştırıcı ve CRC kontrolü\\
+Anlam & Derece yerine radyan & Şema, birim ve aralık denetimi\\
+Zaman & Eski hız komutu & Kaynak zamanı, sıra numarası, zaman aşımı\\
+\bottomrule
+\end{tabularx}
+\caption{Haberleşme hatası yalnızca bozulmuş bit anlamına gelmez.}
+\end{table}
+
+Bir taşıma protokolünün güvenilirliği ile bir kontrol komutunun güvenli uygulanması ayrı kavramlardır. TCP sıralı güvenilir bayt akışı sunar, ancak uygulamaya belirli bir son teslim süresi garanti etmez \cite{rfc9293}. UDP datagram hizmetinde teslim ve sıralama garantisi yoktur \cite{rfc768}. Bu özellikler tek başına hangi protokolün bir kontrol sistemine uygun olduğunu belirlemez. Uygulama sözleşmesi, ağ topolojisi, yük, hata davranışı ve zaman bütçesi birlikte değerlendirilmelidir.
+
+\section{Gecikmenin ayrıştırılması}
+Bir ölçümün üretildiği fiziksel an $s_k$, kontrol komutunun uygulanma anı $a_k$ olsun. Aynı ideal zaman ekseninde uçtan uca tepki gecikmesi
+\begin{equation}
+D_k=a_k-s_k
+\end{equation}
+olarak tanımlanır. Her terim saniye cinsindendir. Gecikme bir örnek için aşağıdaki bileşenlere ayrılabilir:
+\begin{equation}
+D_k=d_{\mathrm{acq}}+d_{\mathrm{enc}}+d_{\mathrm{net,m}}
++d_{\mathrm{comp}}+d_{\mathrm{net,u}}+d_{\mathrm{apply}}.
+\end{equation}
+Burada ölçüm edinimi, kodlama, ölçüm ağı, hesaplama, komut ağı ve uygulama gecikmeleri birbirini takip eden aşamalardır. Paralel çalışan aşamalar varsa sürelerin doğrudan toplanması yerine kritik yol hesaplanır. Bir ağ yolu için her bağlantıda serileştirme $L/R$, yayılım $\ell/v$, kuyruklama ve iletim elemanlarının işleme gecikmesi ayrı değerlendirilir. $L$ bit sayısı, $R$ bit/s cinsinden hat hızı, $\ell$ metre cinsinden yol uzunluğu, $v$ m/s cinsinden yayılım hızıdır.
+
+\begin{workedexamplebox}{Serileştirme ve yayılım}
+Eğitim modeli olarak 800 bitlik bir çerçeve, 100 Mbit/s hat ve 100 m kablo kabul edelim. Yayılım hızı $2\cdot10^8$ m/s olsun. Serileştirme $800/10^8=8\,\mu$s, yayılım $100/(2\cdot10^8)=0.5\,\mu$s olur. Kuyruk ve cihaz gecikmeleri ihmal edilen tek bağlantıda son bitin varış süresi $8.5\,\mu$s'dir. Bu sonuç, fiziksel katman hızından hareketle çok atlamalı ağın toplam gecikmesinin bilinemeyeceğini gösterir.
+\end{workedexamplebox}
+
+\section{Veri tazeliği ve saatler}
+Alıcıdaki en güncel geçerli bilginin üretim anı $g(t)$ olsun. Bilgi yaşı (age of information) $\Delta(t)=t-g(t)$ ile tanımlanır. Bu büyüklük paket gecikmesinden farklıdır: hiç yeni paket gelmezse son alınan paketin iletim gecikmesi değişmezken bilgi yaşı artmaya devam eder. Yeniden sıralanmış eski bir paketin kabul edilmesi bilgi yaşını yapay olarak artırabilir; alıcı kaynak zamanı veya uygun sıra numarası ile geçerlilik denetimi yapmalıdır.
+
+Yerel saatlerin $C_i(t)=\alpha_i t+\beta_i$ biçiminde modellendiğini varsayalım. $\alpha_i$ boyutsuz hız oranı, $\beta_i$ saniye cinsinden başlangıç farkıdır. Farklı saatlerin zaman damgalarını doğrudan çıkarmak, gerçek gecikmeye saat hatası ekler. Senkronizasyon belirsizliği $\varepsilon$ ile sınırlanabiliyorsa ölçülen yaş $\widehat{\Delta}$ için güvenli bir üst sınır $\widehat{\Delta}+\varepsilon$ olur. Bu sınırın geçerli olabilmesi için zaman damgası üretim noktası ve senkronizasyon varsayımları doğrulanmalıdır.
+
+\section{Ağ gecikmesinin kararlılığa etkisi}
+Sürekli zamanlı bir süreçte
+\begin{equation}
+\dot x(t)=Ax(t)+Bu(t),\qquad y(t)=Cx(t)
+\end{equation}
+olsun. $x$ durum, $u$ giriş, $y$ çıkış vektörüdür; matrislerin birimleri seçilen fiziksel durumlara bağlıdır. Sabit örnekleme periyodu $T>0$ ve sıfırıncı derece tutucu altında, giriş bir örnek boyunca sabitse
+\begin{equation}
+x_{k+1}=A_d x_k+B_d u_k,\quad
+A_d=e^{AT},\quad B_d=\int_0^T e^{A\tau}B\,\dd\tau.
+\end{equation}
+Bu modelde ağ gecikmesi henüz yoktur. Tam bir örnek gecikmesi ve durum geri beslemesi $u_k=-Kx_{k-1}$ için
+\begin{equation}
+\begin{bmatrix}x_{k+1}\\x_k\end{bmatrix}
+=\begin{bmatrix}A_d&-B_dK\\I&0\end{bmatrix}
+\begin{bmatrix}x_k\\x_{k-1}\end{bmatrix}.
+\end{equation}
+Artırılmış durum matrisinin özdeğerleri birim çemberin kesin içinde olmalıdır. Bu sonuç sabit, tam örnek gecikmesi varsayımına bağlıdır; değişken gecikme ve kayıp için ayrı model gerekir.
+
+\begin{workedexamplebox}{Bir örnek gecikmesi kararlı kontrolü bozabilir}
+Boyutsuz skaler ayrık model $x_{k+1}=1.2x_k+u_k$ ve $u_k=-1.1x_k$ olsun. Ağ yokken kapalı çevrim kutbu $1.2-1.1=0.1$ olduğundan asimptotik kararlıdır. Bir örnek gecikmesinde $x_{k+1}=1.2x_k-1.1x_{k-1}$ ve karakteristik polinom $\lambda^2-1.2\lambda+1.1=0$ olur. Kökler $0.6\pm j\sqrt{0.74}$, büyüklükleri $\sqrt{1.1}\simeq1.049$ olur. Dolayısıyla aynı kontrolcü gecikmeli durumda kararsızdır.
+
+Kazanç $0.6$ seçilirse gecikmeli polinom $\lambda^2-1.2\lambda+0.6=0$ olur ve karmaşık kök büyüklüğü $\sqrt{0.6}<1$ elde edilir. Bu kazancın gerçek sistem için en iyi seçim olduğu sonucu çıkmaz; performans, bozucu etkiler ve giriş kısıtları ayrıca incelenmelidir.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\linewidth,height=5.8cm,xlabel={Örnek $k$},ylabel={$x_k$},legend pos=north west,grid=major]
+\addplot[UYMBlue,thick,domain=0:12,samples=13,only marks,mark=*] {0.1^x};
+\addlegendentry{Gecikmesiz}
+\addplot[UYMRed,thick,mark=square*] coordinates {(0,1)(1,0.1)(2,-0.98)(3,-1.286)(4,-0.4652)(5,0.85536)(6,1.538152)(7,0.9058864)(8,-0.60490352)(9,-1.721357264)(10,-1.4002348448)(11,0.21321117664)(12,1.796111741248)};
+\addlegendentry{Bir örnek gecikmeli}
+\end{axis}
+\end{tikzpicture}
+\caption{Başlangıç koşulları $x_{-1}=x_0=1$. Noktalar ayrık zaman örnekleridir; aradaki çizgiler yalnızca görsel kılavuzdur.}
+\end{figure}
+
+\section{Ortak referans vaka: dört eksenli servo hücresi}
+Dört servo sürücünün yerel akım ve hız çevrimlerini kendi donanımında gerçekleştirdiği, merkezi koordinasyon kontrolcüsünün konum komutlarını ağ üzerinden gönderdiği bir üretim hücresi tasarlayalım. Bu ayrım ağ kaybında yerel regülasyonun sürmesini sağlayabilir; ancak güvenli hareketin sürdüğü anlamına gelmez. Komut kaybı politikası risk analizine göre belirlenmelidir.
+
+İlk bütçede çevrim periyodu 1 ms, her eksen için komut ve durum mesajları ayrı ayrı 100 baytlık varsayımsal hat yükü taşısın. Bu sayı tüm ilgili başlık ve zaman işgali karşılıklarını kapsayan soyut bir model girdisidir, herhangi bir Ethernet standardının gerçek çerçeve uzunluğu değildir. Toplam çevrimsel işgali
+\begin{equation}
+R_{\mathrm{cyclic}}=4\cdot 2\cdot100\cdot8\cdot1000=6.4\,\mathrm{Mbit/s}
+\end{equation}
+olarak buluruz. Ortak 100 Mbit/s seri kaynak varsayımında ortalama yük oranı 0.064'tür. Tam çift yönlü anahtarlamalı bir ağda her portun ve yönün ayrı bütçelenmesi gerekir; bu hesap o topolojinin gerçek yük dağılımını vermez.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\linewidth}{Xr}
+\toprule
+Aşama & Varsayılan üst bütçe ($\mu$s)\\
+\midrule
+Ölçüm edinimi ve kodlama & 80\\
+Ölçüm ağı & 150\\
+Koordinasyon hesabı & 100\\
+Komut ağı & 150\\
+Yerel uygulama & 120\\
+\midrule
+Toplam & 600\\
+Çevrim sonuna kalan pay & 400\\
+\bottomrule
+\end{tabularx}
+\caption{Örnek tasarım tahsisi; ölçülmüş en kötü durum garantisi değildir.}
+\end{table}
+
+\begin{warningbox}{Düşük ortalama yük, deterministik gecikme değildir}
+Yüzde 6.4 ortalama yükte dahi çevrim başlangıcında eşzamanlı mesajlar, öncelik terslenmesi, kuyruk taşması veya uzun düşük öncelikli çerçeve sebebiyle deadline ihlali olabilir. Her bağlantının trafik zarfı, en kötü durum hizmet süresi ve hata halinde davranışı bilinmelidir.
+\end{warningbox}
+
+\section{Hata modeli ve kabul ölçütleri}
+İlk tasarımda mesaj kaybı, tekrarlanma, yeniden sıralanma, bozulma, saat kayması ve cihaz yeniden başlatma ayrı hata sınıflarıdır. Uygulama geçerli bir mesajı hiç alamadığında bunun gönderici arızası mı yoksa ağ arızası mı olduğunu kesin olarak ayırt edemeyebilir. Timeout bu belirsizlik altında bir karar mekanizmasıdır, kesin arıza teşhisi değildir. Son komutu tutmak yalnızca sınırlı süre ve güvenli olduğu kanıtlanan süreçlerde uygundur. Durdurma komutunun kayıp ağ üzerinden iletilebilmesi güvenlik varsayımı yapılamaz; yerel güvenli durum mekanizması ve gerekli bağımsız güvenlik işlevleri risk analizinden türetilmelidir.
+
+Örnek kabul matrisi: normal çevrimde $D_k\leq600\,\mu$s hedefi, ölçüm ve komutların kaynak zamanlarının izlenmesi, eski ve tekrar paketlerin reddedilmesi, ardışık kayıplarda tanımlı yerel geçiş ve yeniden başlatmada yeni oturumun ayırt edilmesi. Sayısal eşikler eğitim vakasıdır. Deneyde gözlenen maksimum, kanıtlanmış matematiksel üst sınır değildir. Ölçümler tepe yükleri ve arızaları kapsamalı, ölçüm noktası ve saat hata bütçesi raporlanmalıdır.
+
+\section{Sayısal laboratuvar}
+Eşlik eden Python betiği standart kütüphane ile skaler kapalı çevrim modelinin gecikmesiz, gecikmeli ve değiştirilmiş kazançlı durumlarını simüle eder. Her örnek için CSV üretilir. Kök büyüklükleri bağımsız olarak karakteristik polinomdan hesaplanır; ilk örnekler ve teorik kararlılık sınıfları otomatik denetlenir. Bu laboratuvar doğrusal sabit gecikmeli modeli test eder, gerçek ağın zamanlama davranışını doğrulamaz.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Ağ ve kontrol çevrimi ortak bir zaman ekseninde tanımlandı mı?
+\item Fiziksel, biçimsel, anlamsal ve zamansal sözleşmeler yazıldı mı?
+\item Ölçüm yaşı, paket gecikmesi ve saat belirsizliği ayrı mı?
+\item Gecikmenin kontrol kararlılığı üzerindeki etkisi test edildi mi?
+\item Ortalama hat yükü yerine en kötü durum analizi planlandı mı?
+\item Timeout ve yerel güvenli geçiş risk analizine bağlandı mı?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item $x_{k+1}=1.2x_k+u_k$ modelinde bir örnek gecikmeli geri besleme için Jury koşullarını kullanarak pozitif kazancın kararlılık aralığını bulun. İpucu: monik ikinci dereceden polinom için $1+a_1+a_2>0$, $1-a_1+a_2>0$, $1-a_2>0$. Sonuç $0.2<K<1$ olmalıdır.
+\item Dört eksen yerine on iki eksen, 2 kHz çevrim ve 150 bayt varsayımsal hat yükü kullanılırsa aynı seri kaynakta ortalama trafik ne olur? Sonucu hat kapasitesi ve tepe yükü açısından yorumlayın.
+\item Bir ölçüm 2 ms önce üretildiyse ve saat belirsizliği 300 $\mu$s ise geçerlilik üst sınırını hesaplayın. Son geçerlilik eşiği 2.1 ms olan komutu uygulamak güvenli kabul edilebilir mi?
+\item Laboratuvardaki gecikmeyi iki örneğe çıkarıp artırılmış durum matrisini türetin. Kazanç değişiminin performans ve kararlılığa etkisini raporlayın.
+\end{enumerate}
+\chapterbibliography
