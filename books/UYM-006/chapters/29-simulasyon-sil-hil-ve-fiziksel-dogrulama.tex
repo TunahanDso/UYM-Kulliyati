@@ -1,0 +1,273 @@
+\chapter{Simülasyon, SIL, HIL ve Fiziksel Doğrulama}
+\label{chap:validation}
+\begin{chaptergoalbox}
+Okuyucu modelin matematiksel ve sayısal doğrulanmasını fiziksel geçerlemeden ayıracak; model-, yazılım- ve donanım-döngüde test ortamlarının sınırlarını tanımlayacak; sayısal adım yakınsaması, enerji ve kısıt artıkları, bağımsız test oracle'ı, deterministik yeniden oynatma ve hata enjeksiyonunu kullanacak; ortak 2R manipülatörü kapalı çevrimde simüle edecek; ölçüm gecikmesi ve model sapmasının görev performansına etkisini değerlendirecek; izlenebilir bir fiziksel kabul planı ve kanıt paketi oluşturacaktır.
+\end{chaptergoalbox}
+
+\section{Modelin çalışması ile robotun doğrulanması arasındaki fark}
+Bir robot simülasyonunun ekranda istenen hareketi göstermesi, fiziksel bir robotun aynı hareketi güvenle yapacağını göstermez. Model denklemlerinin doğru yazılması, denklemlerin doğru sayısal çözülmesi, kontrol yazılımının gereksinime uygun çalışması ve fiziksel dünyanın seçilen modele uygun olması farklı sorulardır. Bu bölüm önceki yirmi sekiz bölümün sonuçlarını, özellikle Bölüm 13--16 dinamik modellerini, Bölüm 17--23 hareket ve kontrol yöntemlerini ve Bölüm 27--28 yürütme/kalibrasyon sözleşmelerini, bir mühendislik doğrulama zincirinde birleştirir \cite{lynch2017,siciliano2009,featherstone2008}.
+
+Doğrulama (verification) burada uygulanmış model ve yazılımın tanımlanmış gereksinim ve denklemlerle tutarlılığı; geçerleme (validation) modelin veya sistemin amaçlanan fiziksel kullanım için yeterliliği anlamında kullanılır. Bu ayrım, bir deneyin hangi iddiayı desteklediğini açık tutmak içindir. Örneğin bir Jacobianın merkezi farkla eşleşmesi uygulama doğrulamasıdır. Aynı Jacobianın gerçek robot hareketini doğru öngördüğünü göstermek bağımsız fiziksel ölçüm gerektirir. Bir güvenlik kısıtının yazılımda hiç aşılmaması, mekanik robotun insanla etkileşim güvenliğinin kanıtı değildir.
+
+\begin{assumptionbox}
+Bu bölümün yürütülen deneyleri ortak \texttt{UYM-006-2R-ideal-v1} JSON modelinin çevrimdışı, tek iş parçacıklı, ideal tork kaynaklı yazılım referansıdır. Kontrol ve bitki aynı matematiksel model ailesini paylaşır. Ayrı model sapması senaryosunda bitkiye .15 kg noktasal TCP yükü ile yumuşatılmış Coulomb ve viskoz sürtünme eklenir. Gerçek üretim kontrol yazılımı, işlemci, sürücü, ağ veya fiziksel robot döngüde değildir. Sensör kaybı koşulunda komut yetkisi kesildiği anda deney sonlandırılır; sonrasındaki mekanik hareket ve güvenli duruş hesaplanmaz. Eğitim tork sınırları fiziksel donanım değerleri değildir.
+\end{assumptionbox}
+
+\section{Gereksinimden kanıta: izlenebilirlik}
+Bir kabul testi bir gereksinimin tekrar söylenmesi değil, önceden belirlenmiş bir ölçüm, uyarım, sınır ve karar kuralıdır. Ortak vaka gereksinimleri Bölüm 1'de tanımlanmıştı. Geometrik uzunluklar ve çerçeve işaretleri model sözleşmesine, hedef \((.45,.25)\) m ve 2 mm konum hatası hedefi takip testine, \(\pm\pi\) konum ve 1 rad/s hız aralıkları hareket sınır testlerine bağlanır. Bunlar başlangıç eğitim gereksinimleridir; fiziksel ürün şartnamesi değildir.
+
+Bir test kaydı şu alanlara sahip olmalıdır: gereksinim kimliği, model ve kod sürümü, test girişleri, ön koşullar, ölçüm noktası, birimler, test oracle'ı, tolerans, karar kuralı, gözlenen sonuç, kapsam dışı koşullar ve ham kayıt yolu. Bir gereksinim birden fazla testle desteklenebilir; bir test birden fazla gereksinime kanıt sağlayabilir. Ancak başarısız veya hiç çalıştırılmamış test bir başarı hücresine dönüştürülmemelidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch29-ladder}
+\caption{Modelden fiziksel kabul aşamasına artan gerçekçilik ve yeni hata kaynakları.}
+\end{figure}
+
+\section{Model-in-the-loop, SIL, PIL ve HIL}
+Bu kitapta kullanılan aşama tanımları aşağıdaki operasyonel ayrımdır; endüstriyel süreçlerde isimler ve sınırlar kuruluşlara göre değişebilir.
+
+\begin{description}
+\item[Model-in-the-loop (MIL).] Kontrol yasası ve bitki, matematiksel model veya prototip model ortamında birlikte değerlendirilir. İlk kararlılık, performans ve tasarım denemeleri burada yapılır.
+\item[Software-in-the-loop (SIL).] Test edilen kontrol yazılımı çalıştırılır, donanım ve çevre yazılımsal bitkiyle temsil edilir. Gerçek üründe kullanılacak kod, arayüz ve durum makineleri test kapsamına girdiğinde üretim SIL kanıtı oluşur. Bu bölümün küçük JavaScript deneyi bağımsız eğitim yazılımı referansıdır; ürün kodunun SIL kabulü değildir.
+\item[Processor-in-the-loop (PIL).] Kontrol algoritması hedef işlemcide çalışır, çevre ve bitki modelle sağlanır. Sayısal temsil, derleyici, hesap süresi ve hedef işlemciye özgü davranışlar incelenebilir.
+\item[Hardware-in-the-loop (HIL).] Gerçek kontrol donanımı, gerçek veya emüle edilmiş elektriksel/iletişimsel arayüzleri üzerinden gerçek zamanlı bitki simülatörüne bağlanır. I/O seviyeleri, zamanlama ve sürücü davranışı test sınırına göre kapsanır.
+\item[Fiziksel kabul.] Gerçek mekanizma, sensör, aktüatör, çevre ve güvenlik sistemi kullanılır. Test alanı, yük, ölçüm belirsizliği ve risk azaltımı ayrı tanımlanır.
+\end{description}
+
+Bu aşamalar birbirlerinin yerine geçmez. PIL veya HIL gerçekleştirilmeden bir çevrimdışı simülasyona HIL adı vermek, donanım kanıtı olmayan bir iddiadır. HIL'de fiziksel motor yerine elektronik yük veya bitki emülatörü kullanılmışsa gerçek mekanik rezonans ve sürtünme yalnız modelin yeterliliği kadar temsil edilir. Donanımın döngüye alınması bütün gerçek dünya etkilerinin kapsandığı anlamına gelmez.
+
+\section{Bağımsız bitki ve kontrol yazılımı}
+Kontrolör \(\hat M,\hat b,\hat G\) modelinden komut üretir; test bitkisi \(M_p,b_p,G_p\) kullanır:
+\[
+M_p(q)\ddot q+b_p(q,\dot q)+G_p(q)+\tau_f
+=\tau_{\rm act}+J^\trans f_{\rm ext}.
+\]
+Nominal durumda bitki ve kontrol modeli aynı olabilir. Bu durum cebirsel ve sayısal tutarlılık için yararlıdır, ancak aynı kod hatasının iki tarafta iptal olmasına açıktır. Örneğin yanlış yerçekimi işareti hem kontrol hem bitki tarafında aynı kullanılırsa mükemmel nominal takip elde edilebilir. Bu nedenle ayrı türetim, basit analitik özel durum, bağımsız dinamik algoritma (Bölüm 13 Lagrange ve Bölüm 14 Newton--Euler) veya ölçüm tabanlı oracle eklenmelidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch29-loop}
+\caption{Kontrol modeli, sürücü modeli, test bitkisi ve bağımsız kabul oracle'ının ayrılması.}
+\end{figure}
+
+Bir oracle, test edilen çıktının doğru veya yanlış olmasına ilişkin bağımsız beklentidir. Analitik IK sonucu, enerji özdeşliği, bilinen çözüm, bağımsız uygulama ve ölçülen referans farklı oracle türleridir. Yalnız aynı fonksiyonu ikinci kez çağırıp eşitlik aramak deterministik tekrar testi olabilir, doğruluk testi değildir. Test sonuçlarının karşılaştırıldığı model sürümü ve varsayımlar izlenmelidir. Örneğin temaslı ve temassız modelin aynı enerjiyi koruması beklenmez; Bölüm 16'daki plastik darbe enerji kaybı bu ayrımı gerektirir.
+
+\section{Sayısal integrasyon ve örneklemeli kontrol}
+Sürekli bitki \(\dot x=f(x,u,t)\), kontrol periyodu \(T_c\), fizik integrasyon adımı \(h\). Sıfırıncı mertebe komut tutma altında
+\[
+u(t)=u_k,\quad t\in[kT_c,(k+1)T_c).
+\]
+Fizik integratörü bu aralık içinde daha küçük alt adımlar kullanabilir. \(T_c/h\) tamsayı değilse komut geçişinde adım bölme veya olay zamanına hizalama gerekir. Kontrol komutundaki süreksizlikten geçip tek adımla farklı komutları karıştırmak seçilen ayrık modele aykırıdır.
+
+Dördüncü mertebe Runge--Kutta, sabit tutulan \(u_k\) için
+\[
+\begin{split}
+k_1&=f(x_n,u_k,t_n),\\
+k_2&=f(x_n+hk_1/2,u_k,t_n+h/2),\\
+k_3&=f(x_n+hk_2/2,u_k,t_n+h/2),\\
+k_4&=f(x_n+hk_3,u_k,t_n+h),\\
+x_{n+1}&=x_n+h(k_1+2k_2+2k_3+k_4)/6 .
+\end{split}
+\]
+Düzgün bitki ve uygun stabilite koşullarında global hata \(O(h^4)\) mertebesindedir. Kontrol geçişleri, temas, impuls, sürtünme süreksizlikleri ve sert dinamikler bu davranışı değiştirebilir. RK4 enerji koruyan genel bir integratör değildir. Konservatif veya uzun süreli sistemlerde Bölüm 13'te tartışılan simplektik yöntemler; sert sistemlerde uygun örtük yöntemler; hibrit temaslarda olay yakalama ve reset haritaları gerekebilir.
+
+\subsection{Adım yakınsaması ve hata ayrıştırması}
+Sabit kontrol periyodu, aynı başlangıç ve aynı zaman etiketli olaylar altında \(h,h/2,h/4\) ile yürütülen çözümler ortak zaman noktalarında karşılaştırılır. İdeal asimptotik bölgede \(\|x_h-x_{h/2}\|/\|x_{h/2}-x_{h/4}\|\simeq2^p\) beklenebilir. \(p\) yöntemin gözlenen mertebesidir; ortak ince referansa karşı iki farkın oranı doğrudan aynı formül değildir. Kayan nokta tabanı, kontrol olayları ve hata iptali ölçümü etkiler. Farkın küçük olması iki çözümün de yanlış fiziksel modele yakın olabileceğini ortadan kaldırmaz. Kontrol periyodu da değiştirilirse hem ayrık kontrol hem integrasyon hatası değişir; bunlar ayrı deney faktörleri olmalıdır.
+
+Pozisyon rad, hız rad/s gibi farklı birimlerin bulunduğu durum vektörlerinde norm karşılaştırmasından önce karakteristik ölçekler seçilmelidir. Bu bölümde küçük sayısal adım farkını raporlamak için ham dört bileşenli karma norm kullanılır; fiziksel kabul sınırı olarak yorumlanmaz.
+
+\section{Performans ve kısıt ölçütleri}
+Referans \(q_d(t)\), gerçek \(q(t)\); TCP referansı \(p_d(t)=f_{\rm FK}(q_d(t))\), gerçek \(p(t)=f_{\rm FK}(q(t))\). Örnek konum hatası
+\[
+e_p(t)=\|p(t)-p_d(t)\|_2,\quad
+e_{\rm RMS}=\sqrt{\frac1N\sum_{k=0}^{N-1} e_p(t_k)^2}.
+\]
+Son hedef hatası \(\|p(T)-p_{\rm goal}\|\), hareket boyunca tepe hata \(\max_k e_p(t_k)\), ilk tolerans giriş zamanı, tolerans içinde kalma süresi ve son hız farklı metriklerdir. İlk tolerans girişi tek başına settling time değildir; sonrasında tolerans dışına çıkış olabilir. Son hedef hatası küçükken hareket boyunca büyük yol hatası mümkündür. Bölüm 23'teki engel yakınında bu fark özellikle önemlidir.
+
+Eklem sınırı ihlali \(g_q=\max_{i,k}(q_{i,k}-q_{i,\max},q_{i,\min}-q_{i,k},0)\); benzer hız ve tork göstergeleri ayrı birimlerde tutulur. Bir doyum sayacı, nominal komutun uygulanabilir komuttan kaç örnekte farklı olduğunu gösterir. Tork kutusu sınırına uymak konum ve hız sınırlarına uymayı garanti etmez. Örneklerden elde edilen maksimum, sürekli zaman maksimumunun alt tahmini olabilir; sürekli güvence için Bölüm 17--18 analitik sınırları ve Bölüm 23 hareket sertifikaları gibi ek kanıt gerekir.
+
+Fiziksel testte referans ölçüm belirsizliği, saat hizalaması ve ölçüm cihazının çözünürlüğü metriklere dahil edilir. Başarı kriteri önceden tanımlanmalıdır; sonuç görüldükten sonra eşik değiştirmek kabulün anlamını azaltır. Bir test beklenen başarısızlığı tespit ederse testin kendisi geçebilir, fakat test edilen robot gereksinimi başarısızdır. Bu iki durum raporda ayrı tutulur.
+
+\section{Sensör, aktüatör ve çevre modelleri}
+Sensör ölçümü \(y_k=h_s(x(t_s))+\epsilon_k+b_k\) ve teslim zamanı \(t_r=t_s+\ell_k\). Gürültü \(\epsilon_k\), bias \(b_k\), kuantalama, doygunluk, gecikme, saat drift'i ve paket kaybı ayrı etkiler taşır. Zamana bağlı bias için random walk gibi modeller seçilebilir; bunların parametreleri fiziksel ölçüm veya açık eğitim varsayımı olmalıdır. Sabit gecikme, değişken gecikme ve sıra dışı paket aynı olay değildir. Ölçüm üretilmediğinde son değeri güncel zaman etiketiyle tekrar yayımlamak yanlış tazelik iddiası oluşturur.
+
+Aktüatör modeli \(\tau_{\rm act}=\mathcal A(\tau_{\rm cmd},x_{\rm act},V_{\rm bus},T_{\rm motor})\). İdeal kaynakta \(\tau_{\rm act}=\tau_{\rm cmd}\), gerçek sistemde tork gecikmesi, hız bağımlı tork sınırı, akım, termal sınır, dişli boşluğu ve esneklik önemlidir. Birinci mertebe örnek aktüatör dinamiği \(\dot\tau_{\rm act}=(\tau_{\rm cmd}-\tau_{\rm act})/T_a\); \(T_a\) ölçülmüş veya gerekçelendirilmiş olmalıdır. Bu bölümün deneyinde böyle bir sürücü modeli yoktur. Ortak 2R ideal modelindeki hariç tutulan terimler özellikle belirtilir; gelişmiş model gerçek veriye dayanmadıkça daha fazla parametre eklemek kendiliğinden doğruluk sağlamaz.
+
+Çevre etkileri temas, yük, yerçekimi, akıntı, rüzgâr veya bozucu wrench olarak platforma uygun modelden gelir. Bölüm 26'nın bağıl hız örneği, aynı sensör çıktısının yanlış çevre modeline verilmesi halinde sistematik hata doğabileceğini göstermişti. Hata enjeksiyonu testinde yalnız bir sensörün arızası değil, ortak zaman kaynağı, güç kaybı veya model sürümü uyuşmazlığı gibi ortak nedenler de değerlendirilmelidir.
+
+\section{Ortak 2R vaka: hedef ve referans üretimi}
+Bölüm 1'de belirlenen hedef \(p_f=(.45,.25)\) m. Ortak model uzunlukları \(a=.4,b=.3\) m. Başlangıç \(q_0=(-.6,1)\) rad, hız sıfır. Pozitif dirsek dalı seçilir:
+\[
+q_{f,2}=\arccos\frac{\|p_f\|^2-a^2-b^2}{2ab},\quad
+q_{f,1}=\operatorname{atan2}(p_{f,y},p_{f,x})-
+\operatorname{atan2}(b\sin q_{f,2},a+b\cos q_{f,2}).
+\]
+Sonuç \(q_f=(-.11363523415,1.50825556500)\) rad. Bu dal eğitim örneğinde seçilmiştir, diğer IK dalının çarpışma veya fiziksel uygulanabilirliği karşılaştırılmamıştır.
+
+Hareket süresi \(T_m=2.5\) s. \(u=\operatorname{clip}(t/T_m,0,1)\), \(s=10u^3-15u^4+6u^5\):
+\[
+q_d=q_0+(q_f-q_0)s,\quad
+\dot q_d=(q_f-q_0)\dot s,\quad
+\ddot q_d=(q_f-q_0)\ddot s .
+\]
+Sonraki 1.5 s sabit hedef tutulur. Uçlarda hız ve ivme sıfırdır, jerk genel olarak sıfır değildir. Bölüm 17'nin analitik tepe hız çarpanı \(15/(8T_m)\) ile referans hızları en fazla yaklaşık .364774 ve .381192 rad/s; her ikisi 1 rad/s eğitim sınırından küçüktür. Bu yalnız referansın hız kabulüdür, gerçek izleme hızının kabulü ayrı ölçülür. Doğrusal eklem yolu TCP'de doğrusal çizgi değildir. Çarpışma geometrisi bu vaka deneyine dahil edilmemiştir.
+
+\section{Kapalı çevrim kontrol ve sapma modeli}
+Bölüm 20'nin ideal hesaplanmış tork yaklaşımı
+\[
+a_c=\ddot q_d+K_d(\dot q_d-\dot q_m)+K_p(q_d-q_m),
+\quad
+\tau_0=\hat M(q_m)a_c+\hat b(q_m,\dot q_m)+\hat G(q_m).
+\]
+\(K_p=36I\ {\rm s}^{-2}\), \(K_d=12I\ {\rm s}^{-1}\). Nominal bitki, gecikmesiz sürekli ölçüm ve doyumsuz ideal uygulamada hata denklemi \(\ddot e+12\dot e+36e=0\) olur, tekrarlı kutup \(-6\ {\rm s}^{-1}\). Bu sürekli ideal sonuç örneklemeli ve gecikmeli kontrolün otomatik kararlılık ispatı değildir. Komut her 10 ms hesaplanır, \(\tau_i=\operatorname{clip}(\tau_{0,i},-\bar\tau_i,\bar\tau_i)\), \(\bar\tau=(8,2)\) Nm eğitim sınırıdır. Fizik adımı 1 ms RK4; zaman olayları tamsayı mikrosaniye üzerinden planlanır.
+
+Model sapması deneyinde bitkiye TCP noktasal yük \(m_p=.15\) kg eklenir. Uç konumunun Jacobianı \(J_p\) için \(\Delta M=m_pJ_p^\trans J_p\). Ortak modelin \(A,D,B,P,Q\) birleşimlerini Bölüm 28 ile tutarlı biçimde
+\[
+\Delta A=m_p(a^2+b^2),\quad
+\Delta D=m_pb^2,\quad\Delta B=m_pab,
+\quad\Delta P=m_pa,\quad\Delta Q=m_pb
+\]
+olarak değiştirmek eşdeğerdir. Yerçekimi ve Coriolis terimleri de aynı değişimle güncellenir. Ek sürtünme
+\[
+\tau_{f,i}=.035\dot q_i+.025\tanh(\dot q_i/.01)
+\]
+(Nm; hız rad/s). Bu düzgünleştirilmiş örnek model statik tutunmayı tam temsil etmez. Kontrolör orijinal nominal modeli kullanmaya devam eder. Yük ve sürtünme birlikte değiştirilmiştir; tek başlarına katkıları bu deneyden ayrıştırılmaz. Tork ve takip hatası açısından negatif kontrol amaçlanmıştır, fiziksel tanılama veya sağlam kontrol kabulü değil.
+
+\section{Dört çevrimdışı senaryo ve olay sırası}
+Dört koşul aynı başlangıç ve referansla yürütülür.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule Senaryo&Koşul\\\midrule
+Nominal&İdeal bitki ve gecikmesiz kontrol ölçümü\\
+Gecikme&30 ms eski ölçüm, güncel referans, nominal bitki\\
+Model sapması&.15 kg TCP yükü ve sürtünme, nominal kontrol modeli\\
+Sensör kaybı&1.50--1.75 s aralığında kontrol ölçüm üretimi yok\\\bottomrule
+\end{tabularx}
+\end{center}
+Her kontrol anında durum örneği alınır (kayıp hariç), gecikmeli koşulda geçmiş kayıt seçilir, geçerli ölçüm varsa komut hesaplanır ve üretimden itibaren 20 ms lease ile tutulur. İlk 30 ms'de gecikme geçmişi olmadığı için başlangıç ölçümü kullanılır. Ölçüm seçimi kontrol anında en fazla 30 ms yaşa izin verir; lease boyunca kaynak yaşı için ayrı üst sınır uygulanmaz. Bu, Bölüm 27'de tartışılan uçtan uca tazelik eksikliğinin aynısıdır. Gerçek gecikme dağılımı, ağ ve sensör zaman senkronizasyonu simüle edilmemiştir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch29-timing}
+\caption{10 ms kontrol periyodu ile 1 ms bitki alt adımının olay hizalaması.}
+\end{figure}
+
+Sensör kaybında son komut 1.49 s'de üretilir. 1.50 s ve 1.51 s kontrol ölçümü yoktur; yeni komut üretilmez. 1.51 s'de lease sona erer. Kod bu anda \texttt{enabled=0} olay satırını kaydeder ve integrasyonu sonlandırır. O satırdaki sıfır komut yetkisiz çıkışı belirtir, bitkiye sıfır tork uygulanarak durulduğunu göstermez. Yeniden arm, fiziksel frenleme ve yük tutma mekanizması bu deneyde uygulanmaz. Bu sınır özellikle önemlidir: düşey manipülatörde tork kesme düşmeye yol açabilir.
+
+\section{Kapalı çevrim sonuçları}
+Nominal, gecikme ve model sapması koşulları 4 s; sensör kaybı koşulu 1.51 s'ye kadar çalıştırılmıştır. 1 ms adımda tüm etkin örnekler üzerinden hesaplanan metrikler:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule Ölçüt&Nominal&Gecikme&Sapma\\\midrule
+RMS TCP hata (mm)&.638693&8.317020&111.511347\\
+Tepe TCP hata (mm)&1.306639&16.415864&167.368293\\
+4 s son TCP hata (mm)&.000116&.001171&65.350466\\
+Tepe $|\dot q_1|$ (rad/s)&.364640&.364197&.415927\\
+Tepe $|\dot q_2|$ (rad/s)&.385851&.414079&.807855\\
+Tepe $|\tau_1|$ (Nm)&5.893522&5.872572&7.355389\\
+Tepe $|\tau_2|$ (Nm)&1.106210&1.108752&1.687425\\
+Doyumlu kontrol örneği&0&0&0\\\bottomrule
+\end{tabularx}
+\end{center}
+Nominal koşulda tepe örneklenmiş takip hatası 2 mm altında, son hedef hatası da 2 mm altında ve gözlenen hızlar 1 rad/s altında kalmıştır. Gecikme koşulunda 4 s son hedef hatası küçük olmasına rağmen hareket boyunca 16.42 mm tepe hata görülmüştür. Ortak vaka gereksiniminin 2 mm hedef konum sınırının yanı sıra, bu bölümde ayrıca 2 mm örneklenmiş yol takip eşiği eğitim amaçlı değerlendirilmiştir. Gecikmeli koşul son hedef ölçütünü geçerken yol takip ölçütünü geçmez. Model sapması her iki konum ölçütünü de geçmez. Üç koşulda hız ve tork sınırlarının örneklerde aşılmaması, model sapmalı hedef başarısızlığını ortadan kaldırmaz.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch29-errors}
+\caption{Nominal, gecikmeli ve model sapmalı bitkilerin TCP takip hataları.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch29-path}
+\caption{TCP referans eğrisi ve üç bitkinin dünya düzlemindeki hareket izleri.}
+\end{figure}
+
+2.5 s ve sonrası ilk 2 mm hedef tolerans giriş zamanı nominal ve gecikmeli koşullarda 2.5 s'dir. Bu metrik, daha sonra tolerans dışına çıkmama koşulunu tek başına içermez. Model sapmasında tolerans girişi görülmemiştir. Son nominal hatanın çok küçük olması ideal matematiksel bitkinin yerçekimi telafisi ve uzun hedef tutma süresiyle uyumludur; ölçülebilir fiziksel robot hassasiyeti iddiası değildir.
+
+Sensör kaybında 150 komut üretilmiş, iki kontrol örneği reddedilmiştir. 1.51 s'deki kesme anında \(q=(-.265365,1.355415)\) rad, \(\dot q=(.333938,.354258)\) rad/s. Robot hareket halindedir. Bu sonuç komut yetkisi kesme testinin geçmesi ile güvenli fiziksel duruşun geçmesi arasındaki farkı doğrudan gösterir. Son etkin örneğin takip hatası 1.260970 mm'dir; kesme satırının metriklere dahil edilmediği kaydedilmiştir. Bu kesilmiş deney için 4 s hedef kabulü değerlendirilmez.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch29-loss}
+\caption{Sensör kaybında komut yetkisi kesilmesi; deney kesme anından sonra fiziksel hareket üretmez.}
+\end{figure}
+
+\section{Sayısal yakınsama ve yeniden oynatma sonuçları}
+Nominal kontrol periyodu 10 ms sabit tutulmuş, fizik adımları 2, 1 ve .5 ms olarak seçilmiştir. Ortak 20 ms zaman örneklerindeki dört bileşenli ham durum farkı normunun maksimumu:
+\[
+\max_k\|x_{2{\rm ms}}-x_{.5{\rm ms}}\|=1.95859\times10^{-10},
+\]
+\[
+\max_k\|x_{1{\rm ms}}-x_{.5{\rm ms}}\|=1.15090\times10^{-11}.
+\]
+Adım küçülmesi ince referansa yakınlığı artırmıştır. Bu değerler karma rad ve rad/s bileşenleriyle hesaplanmış sayısal regresyon ölçütüdür; fiziksel doğruluk sınırı değildir. Kontrol ve bitki nominal modeli aynı olduğundan küçük integrasyon farkı model doğruluğu için bağımsız kanıt değildir. Başka bitki veya temas modlarında yakınsama tekrar sınanmalıdır.
+
+Nominal 1 ms deney ikinci kez aynı V8 ortamında çalıştırılmış, CSV metin izi birebir eşleşmiştir. Bu deterministik yeniden oynatma yalnız aynı runtime ve aynı işlem sırası için doğrulanmıştır. Başka CPU, derleyici, paralel hesaplama veya kayan nokta ayarı altında bit düzeyinde eşitlik iddiası yoktur. Dört ana senaryonun CSV dosyalarında 201+201+201+77=680 veri satırı vardır. Adım yakınsaması iç örnekleri ve tekrar karşılaştırması raporda korunur, ayrı CSV olarak yazılmaz.
+
+\section{HIL tasarımı: gerçek zamanlı bitki ve I/O sınırı}
+HIL'de hedef kontrol kartı, bitki simülatörünün gerçek veya emüle edilmiş ölçümlerini alır, kendi saatinde hesap yapar ve aktüatör çıktısı simülatöre döner. Bitki adım süresi \(h_p\), hesap ve I/O süresinin uygun üst sınırı \(C_p\) ile
+\[
+C_p+C_{\rm I/O}+C_{\rm sync}\le h_p
+\]
+gibi bir süre bütçesi tanımlanabilir. Bu yeterli bir toplam bütçe ifadesidir; gerçek scheduler, jitter ve iletişim olaylarının üst sınırları ayrıca analiz edilir. Simülatör deadline kaçırırsa bu olay test edilen kontrolörün başarısızlığıyla karıştırılmamalıdır. Geçerliliğini yitiren HIL koşusu ayrı durum koduyla işaretlenmelidir. Simülasyon saatinin sessizce duvar saatinin gerisine düşürülmesi gerçek kartın zaman algısıyla tutarsızlık üretir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch29-hil}
+\caption{Önerilen HIL test sınırı: gerçek kontrol kartı ve gerçek zamanlı simülatör. Bu mimari kurulmuş bir test sehpası değildir.}
+\end{figure}
+
+Arayüz seçimi hedef donanıma bağlıdır: enkoder darbeleri, analog sensör, seri haberleşme, CAN veya başka saha veri yolu. Elektrik seviyesi, referans toprak, galvanik izolasyon, sinyal yönü ve bağlantı hataları güvenli test donanımıyla ele alınır. Emülatörün gerçek motor enerjisini üretmesi gerekmez; sürücü donanımı da döngüdeyse güç ve yük emülasyonu ayrı risk analizi ister. Fiziksel robotun bağlı olmadığı doğrulanmadan tehlikeli komut enjeksiyonu yapılmamalıdır. Burada HIL bağlantı planı kavramsaldır, belirli kart veya güç devresi onayı değildir.
+
+\section{Hata enjeksiyonu ve kapsam matrisi}
+Testler yalnız nominal hareketten oluşmamalıdır. Önce beklenen hata davranışı ve kabul ölçütü tanımlanır. Örneğin hatalı çerçeve paketi reddedilmeli, sıra numarası ilerlememeli; geç komut lease yenilememeli; başarısız çözücü fiziksel olarak uygulanamaz komut üretmemelidir. Bölüm 27'nin ayrı sanal yürütücü testleri bu sözleşmelerin bir kısmını doğrulamıştır, ancak fiziksel robotun güvenli tepkisini kanıtlamamıştır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule Test faktörü & Beklenen kanıt & Bu bölüm durumu\\\midrule
+Adım küçültme&Ortak örneklerde yakınsama&Çalıştırıldı\\
+Sabit ölçüm gecikmesi&Yol ve hedef metriği ayrımı&Çalıştırıldı\\
+Yük ve sürtünme&Model sapmasıyla negatif kontrol&Çalıştırıldı\\
+Sensör kaybı&Lease bitiminde yetki kesme&Çalıştırıldı\\
+Aktüatör gecikmesi/arızası&Gerçekleşen komut, tork ve duruş&Planlandı\\
+Saat drift'i ve sıra kaybı&Zaman/epoch sözleşmesi&Bu bölümde yok\\
+Çarpışma ve temas&Geometri, darbe ve kuvvet kabulü&Bu deneyde yok\\
+Gerçek zaman HIL&Deadline, I/O ve donanım davranışı&Kurulmadı\\
+Fiziksel güvenli duruş&Bağımsız mekanik ölçüm&Yapılmadı\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Rastgele testlerde tohum, dağılım, örnek sayısı ve kabul kuralı saklanır. Parametre taramasının fiziksel olarak mümkün kombinasyonları koruması gerekir; örneğin bağlantı ataleti ve kütlesini bağımsız rastgele seçip fiziksel geçersiz model üretmek ancak ayrı negatif test amacıyla kullanılmalıdır. Monte Carlo örneklerinde hiç hata görülmemesi sıfır risk anlamına gelmez. Bağımsız Bernoulli denemeleri ve sabit hata olasılığı varsayımı altında sıfır hata gözlenen \(N\) denemede tek taraflı yüzde 95 üst sınır \(1-.05^{1/N}\simeq3/N\) olur. Korelasyonlu zaman örneklerini bağımsız deneme saymak bu hesabı geçersiz kılar. Nadir fiziksel arıza ve güvenlik olayları için ayrıca uygun kapsam ve risk değerlendirmesi gerekir.
+
+\section{Fiziksel kabul planı ve kanıt paketi}
+Gerçek robot doğrulaması kontrollü test ortamında, yetkili prosedürlerle ve bağımsız risk azaltımıyla kademeli yürütülür. İlk adım mekanik montaj, ölçüm zinciri ve model kimliği doğrulamasıdır. Enerji verilmeden bağlantı, hareket sınırı ve mekanik tutma elemanları incelenir. Sonraki kontrollü düşük enerjili testlerde sürücü işareti, enkoder yönü, limit durumu ve aktüatör davranışı ölçülür. Yüksek enerji ve geniş çalışma alanı aşamalarına geçiş, önceki kabul koşulları ve risk değerlendirmesine bağlıdır. Bu sıralama herhangi bir makine için tek başına yeterli emniyet prosedürü değildir.
+
+Model geçerlemede statik tork ve geometri ölçümü, farklı yük ve hızlarda dinamik takip, sıcaklık ve tekrar edilebilirlik gözlemi yapılabilir. Bölüm 28'in kalibrasyon verisi ile bağımsız doğrulama verisi ayrımı korunur. Ölçülen TCP konumu, eklem açısı, zaman ve tork referansı uygun kalibrasyon belirsizliğiyle saklanır. Fiziksel durma mesafesi, duruş türü, yük tutma ve güç kaybı davranışı ayrıca ölçülür; yazılım lease süresiyle eşit kabul edilmez.
+
+Kanıt paketi model parametreleri ve içerik kimliği, kaynak commit, derleyici/runtime sürümü, test senaryosu, ölçüm cihazı kimliği, kalibrasyon kaydı, ham veri, analiz kodu, tolerans ve kabul sonucu içermelidir. Kayıtlar üretim konfigürasyonuyla ilişkilendirilir. Bir model değişikliği veya firmware güncellemesinden sonra hangi testlerin tekrar gerektiği etki analiziyle belirlenir. Başarılı testlerin yanı sıra başarısız ve bilinmeyen sonuçlar da saklanır.
+
+\section{Ortak vaka gereksinimleri için ara kabul}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule Gereksinim&Bu bölümün kanıtı\\\midrule
+ROB-GEO-01&Ortak JSON ve analitik FK; fiziksel ölçüm yok\\
+ROB-FRM-01&Kitap içi sağ elli çerçeve; fiziksel polarite doğrulanmadı\\
+ROB-TRK-01&Nominal ve gecikmeli son hedef geçer; model sapması başarısız\\
+ROB-LIM-01&Gözlenen hızlar 1 rad/s altında; sürekli limit sertifikası yok\\
+ROB-DYN-01&Nominal bitki/denetleyici ve önceki cebirsel testler; fiziksel doğrulama yok\\
+ROB-SAFE-01&Lease kesme olayı gözlendi; çarpışma ve fiziksel duruş doğrulanmadı\\\bottomrule
+\end{tabularx}
+\end{center}
+Örnek yol takip eşiği nominal koşulda geçilmiş, gecikme ve model sapmasında geçilmemiştir. Bir sonraki bölümde uçtan uca 2R tasarımında gereksinim, mekanik kapasite, algılama, kontrol, doğrulama ve kabulü ortak bir tasarım kararıyla birleştirecektir.
+
+Bu bölümün V8 deneyleri başarıyla çalıştırılmıştır. İlk yürütmedeki eksik karekök fonksiyonu bağlamı düzeltilmiş, tüm deneyler baştan yürütülmüştür. Node.js dosya katmanı, gerçek ürün SIL, PIL, HIL, fiziksel sensör/aktüatör, çarpışma denetimi, güvenli duruş, PDF derlemesi ve bağımsız teknik/görsel kabul henüz doğrulanmamıştır.
+
+\section{Mühendislik uygulamaları}
+\begin{enumerate}
+\item Bir robot yazılım hatasının nominal bitki ve kontrol modelinde aynı şekilde bulunmasının nasıl yanlış pozitif doğrulama üretebileceğini örnekleyin.
+\item MIL, SIL, PIL, HIL ve fiziksel kabul için ayrı giriş, çıkış ve kanıt sınırları belirleyin.
+\item Ortak 2R referansının tepe hız ve ivmesini analitik olarak hesaplayın. Kontrol periyodunu değiştirirken fizik adımını sabit tutarak yeni bir deney tasarlayın.
+\item RK4 adım yakınsaması için \(h,h/2,h/4\) farklarını aynı zamanlarda hesaplayın. Ortak ince referansa göre fark ve ardışık fark oranını ayırın.
+\item TCP noktasal yükünün \(\Delta M=m_pJ^\trans J\) ifadesinden dört temel dinamik birleşime etkisini türetin.
+\item Model sapması deneyini yalnız yük ve yalnız sürtünme koşullarıyla genişletin. Hataların doğrusal olarak toplanıp toplanmadığını inceleyin.
+\item Gecikmeli kontrol için son hedef, tepe yol hatası ve toleransta kalma süresini ayrı değerlendirin. Ölçüm yaşına bağlı lease sınırı tasarlayın.
+\item Sensör kaybı sonrasındaki gerçek güvenli duruşu test etmek için bitki, sürücü, mekanik fren ve bağımsız ölçüm gereksinimlerini belirleyin.
+\item HIL simülatörü ve kontrol kartı için ayrı deadline ve veri yaşına ilişkin kabul kriterleri oluşturun.
+\item Sıfır hata görülen rastgele deneyin istatistiksel üst sınırını türetin ve zaman örneklerinin bağımsızlık sorununu açıklayın.
+\item Ortak vaka gereksinimlerine ait test kayıtlarını fiziksel ölçüm ve model sürümü ile ilişkilendiren kabul matrisi hazırlayın.
+\end{enumerate}
+\chapterbibliography
