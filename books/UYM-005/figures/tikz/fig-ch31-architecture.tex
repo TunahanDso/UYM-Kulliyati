@@ -1,0 +1,14 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.7cm,minimum height=1.15cm}]
+\node[blk] (a) at (0,0) {Görev\\rota ve süre};
+\node[blk] (b) at (4,0) {Enerji yöneticisi\\rezerv ve limit};
+\node[blk] (c) at (8,0) {Kılavuzlama\\$F_x^*,M_z^*$};
+\node[blk] (d) at (8,-2.4) {İtki tahsisi\\akım ve moment};
+\node[blk] (e) at (4,-2.4) {Çift motor\\ve sürücüler};
+\node[blk] (f) at (0,-1.9) {Kara: tekerlek\\ve zemin};
+\node[blk] (g) at (0,-4) {Deniz: pervane\\ve gövde};
+\node[blk,draw=UYMGreen] (h) at (4,-4.5) {Batarya\\$V,I,E$};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);
+\draw[->] (e)--(f);\draw[->] (e.west)--++(-.55,0)|-(g.east);
+\draw[->,UYMGreen,thick] (h)--(e);
+\draw[->,UYMGreen,dashed] (h.east)--++(.65,0)|-(b.east);
+\end{tikzpicture}
