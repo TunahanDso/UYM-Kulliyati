@@ -1,5 +1,5 @@
 book: UYM-011
-version: '0.3'
+version: '0.4'
 chapters:
   - number: '01'
     title: "Sistem düşüncesi ve model merkezli mühendislik"
@@ -19,7 +19,8 @@ chapters:
   - number: '04'
     title: "Yaşam döngüsü, konfigürasyon ve dijital iz"
     part: 1
-    status: planned
+    status: draft
+    file: chapters/04-yasam-dongusu.tex
   - number: '05'
     title: "İşlevsel ayrıştırma ve mantıksal mimari"
     part: 2

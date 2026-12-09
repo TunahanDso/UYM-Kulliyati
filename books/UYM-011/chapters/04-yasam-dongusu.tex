@@ -1,0 +1,233 @@
+\chapter{Yaşam Döngüsü, Konfigürasyon Yönetimi ve Dijital İz}
+\label{ch:digital-thread}
+\begin{chaptergoalbox}
+Yaşam döngüsü ile geliştirme yöntemini ayırmak; konfigürasyon öğelerini ve onaylı temel çizgileri tanımlamak; fiziksel varlık kimliğiyle model sürümünü ilişkilendirmek; dijital iz ve veri kökeni grafikleri kurmak; değişiklik etkisini hesaplamak; test kanıtının yeni bir konfigürasyonda yeniden kullanılabilirliğini değerlendirmek.
+\end{chaptergoalbox}
+
+\section{Yaşam döngüsü bir dosya arşivi değildir}
+Bir servo ekseni tasarlanır, prototipi üretilir, test edilir, işletilir, bakıma alınır ve hizmetten çıkarılır. Bu faaliyetlerde farklı ekipler farklı bilgi üretir. Tasarım modelindeki atalet, üretimde ölçülen atalet ve bakım sonrası değişen atalet farklı kayıtlar olabilir. Bunları tek bir değişkenin üzerine yazmak, sistemin geçmişini ve önceki kararların gerekçesini kaybettirir.
+
+Yaşam döngüsü, varlığın ihtiyaçtan hizmetten çıkarmaya uzanan varoluş sürecidir. Geliştirme yöntemi ise bu süreçteki işlerin nasıl düzenlendiğini belirler. V modeli, yinelemeli geliştirme veya artımlı teslimat, yaşam döngüsünün tamamıyla özdeş değildir. Bir projede tasarım ve doğrulama döngüleri tekrar edebilir; fiziksel ürün işletimdeyken yeni yazılım sürümleri geliştirilebilir. NASA konfigürasyon ve teknik veri yönetimi süreçleri yaşam döngüsü boyunca birbirini tamamlar \cite{nasaCM,nasaDM}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=6mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=65mm,minimum height=11mm}]
+\node[b] (need) {İhtiyaç ve gereksinimler};
+\node[b,below=of need] (arch) {Mimari ve tasarım};
+\node[b,below=of arch] (prod) {Üretim ve entegrasyon};
+\node[b,below=of prod] (test) {Doğrulama ve kabul};
+\node[b,below=of test] (ops) {Operasyon ve bakım};
+\node[b,below=of ops] (ret) {Hizmetten çıkarma};
+\draw[->] (need)--(arch);
+\draw[->] (arch)--(prod);
+\draw[->] (prod)--(test);
+\draw[->] (test)--(ops);
+\draw[->] (ops)--(ret);
+\draw[UYMGreen,very thick] ([xshift=14mm]need.east)--([xshift=14mm]ret.east) node[midway,right,font=\small]{Dijital iz};
+\foreach \n in {need,arch,prod,test,ops,ret}{
+\draw[UYMGreen,->] (\n.east)--++(14mm,0);}
+\draw[->,dashed] (ops.west)--++(-9mm,0)|-(arch.west);
+\end{tikzpicture}
+\caption{Yaşam döngüsü boyunca bilgi ilişkileri. Operasyon geri beslemesi tasarım değişikliğini tetikleyebilir; değişiklik denetimli olarak yürütülür.}
+\end{figure}
+
+\section{Konfigürasyon öğesi ve temel çizgi}
+\begin{definitionbox}{Konfigürasyon öğesi (CI)}
+Kimliği, özellikleri ve değişiklikleri sistematik denetime tabi tutulan fiziksel veya sayısal öğedir. Bir motor, gömülü yazılım, kalibrasyon dosyası, matematiksel model, arayüz şeması veya test prosedürü konfigürasyon öğesi olabilir.
+\end{definitionbox}
+Her dosyanın aynı ayrıntıda denetlenmesi gerekmez. CI seçimi risk, bağımlılık, tedarik sorumluluğu ve kabul ölçütlerine göre yapılır. Çok kaba seçim değişiklik etkisini gizler; gereksiz ince ayrıntı ise denetim maliyetini artırır.
+
+Temel çizgi (baseline), belirli bir aşamadaki onaylı konfigürasyon referansıdır. Rastgele bir Git etiketi veya dosya kopyası onaylı temel çizgi olmak zorunda değildir. İşlevsel temel çizgi sistem düzeyi davranış ve kabul ölçütlerini, tahsis edilmiş temel çizgi alt sistem gereksinimlerini ve arayüzleri, ürün temel çizgisi ise gerçekleştirilen ürünün tanımını merkezine alabilir. Projeye göre içerik ve onay zamanı değişir \cite{nasaCM}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{33mm}XX}
+\toprule
+Kavram & Sorduğu soru & Servo örneği\\
+\midrule
+Kimlik & Hangi öğe? & CI-MOTOR-01\\
+Revizyon & Hangi tanım? & Mekanik çizim revizyonu 3\\
+Seri numarası & Hangi fiziksel örnek? & AX-017\\
+Temel çizgi & Hangi onaylı bileşim? & BL-02\\
+Etkinlik koşulu & Nerede ve ne zaman geçerli? & AX-017, bakım sonrası\\
+Kanıt & Hangi koşulda ne sınandı? & T-01, BL-02, yük profili A\\
+\bottomrule
+\end{tabularx}
+\caption{Konfigürasyon kimliği, revizyonu ve fiziksel varlık kimliği birbirinden ayrılır.}
+\end{table}
+
+\subsection{Konfigürasyon yönetiminin işlevleri}
+Konfigürasyon planlaması hangi öğelerin, hangi yetkiler ve araçlarla yönetileceğini belirler. Kimliklendirme, öğeleri ve temel çizgileri tanımlar. Değişiklik denetimi, öneri, etki değerlendirmesi, yetkili karar ve uygulamayı düzenler. Durum muhasebesi, öğelerin güncel ve tarihsel durumlarını izler. Denetimler, belgelenen konfigürasyon ile gerçekleştirilen konfigürasyonun tutarlılığını inceler. Bu işlevler NASA yaklaşımındaki konfigürasyon yönetimi bileşenleriyle ilişkilidir \cite{nasaCM}.
+
+\section{Tasarlanan, üretilen ve bakımı yapılan sistem}
+As-designed, as-built ve as-maintained görünümleri aynı varlığın farklı yaşam döngüsü bilgilerini temsil eder. Tasarlanan sistem nominal tolerans ve bileşen tanımları içerir. Üretilen sistem gerçek seri numarası, ölçüm ve montaj kayıtlarını taşır. Bakımı yapılan sistem değişen bileşenleri, kalibrasyonları ve işletim geçmişini içerir. Ayrıca as-operated görünümü, belirli zaman diliminde geçerli çalışma koşullarını ve etkin ayarları temsil edebilir.
+
+Bir eksenin üretim çiziminde $J=0.020$ kg\,m$^2$ iken ölçümden $J=0.021$ kg\,m$^2$ kestirilmiş olabilir. Bakım sonrası yük değiştirilince yeni kestirim $J=0.025$ kg\,m$^2$ olabilir. Nominal çizim değeri ile ölçülmüş parametreyi aynı alanın üzerine yazarak değiştirmek yerine kaynak, tarih, belirsizlik ve varlık kimliğiyle ayrı kayıtlar tutulur.
+
+\begin{principlebox}{Varlık kimliği ile model kimliği ayrıdır}
+Bir model sürümü birden fazla fiziksel varlık için kullanılabilir; aynı varlık farklı amaçlar için birden fazla model taşıyabilir. Model sürümü, parametre seti, kalibrasyon ve işletim geçerliliği açıkça eşlenmeden dijital ikiz sonuçları varlıklar arasında taşınmamalıdır.
+\end{principlebox}
+
+\section{Dijital iz ve dijital ikiz}
+Dijital iz (digital thread), yaşam döngüsü boyunca ilgili mühendislik verileri ve kararların erişilebilir, ilişkilendirilebilir ve izlenebilir kalmasını destekler. NIST'in üretim odaklı dijital iz çalışmaları tasarım, üretim ve kalite bilgisinin birlikte kullanılmasını araştırır \cite{nistThread}. Dijital ikiz ise belirli bir gerçek varlığa ilişkin kullanım amacını ve veriyle güncellenen sayısal temsili öne çıkarır.
+
+Dijital iz her şeyi tek bir veri tabanına kopyalamak anlamına gelmez. CAD, PLM, gereksinim deposu, Git, ölçüm arşivi ve telemetri farklı otoritelere sahip olabilir. Kalıcı kimlikler, anlamlı bağlantılar, erişim denetimi, sürüm ve veri kökeni üzerinden bütünleştirilirler. Bağlantının kırılmaması için hedef öğe sürümü ve çözümleme mekanizması korunmalıdır.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{26mm}XX}
+\toprule
+Boyut & Dijital iz & Dijital ikiz\\
+\midrule
+Amaç & Bilgi sürekliliği & Belirli varlık veya süreç temsili\\
+Temel öğeler & Gereksinim, karar, revizyon, kanıt & Model, durum, veri ve senkronizasyon\\
+Zaman & Yaşam döngüsü geçmişi & Kullanım amacına göre güncellenme\\
+Risk & Kopuk veya yanlış referans & Eskimiş, yanlış veya uygunsuz model\\
+\bottomrule
+\end{tabularx}
+\caption{Öğretici ayrım; iki yaklaşım birbirini tamamlar.}
+\end{table}
+
+\section{Veri kökeni: varlık, faaliyet ve sorumluluk}
+W3C PROV veri modeli varlık (entity), faaliyet (activity) ve sorumluluk taşıyan aktör (agent) kavramlarıyla veri kökeninin ifade edilmesine olanak verir \cite{provDM}. Bir simülasyon çıktısı bir varlık; simülasyon çalıştırması bir faaliyet; yetkili mühendis veya yazılım hizmeti bir aktör olarak modellenebilir. Bir faaliyet girdileri kullanır, çıktılar üretir ve sorumluluk ilişkileriyle aktörlere bağlanır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=8mm,
+e/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=33mm,minimum height=12mm},
+a/.style={draw=UYMGreen,fill=green!5,ellipse,align=center,text width=30mm,minimum height=12mm}]
+\node[e] (model) {Model sürümü\\M-01:r2};
+\node[e,below=of model] (params) {Parametreler\\P-01:r3};
+\node[a,right=of model,yshift=-10mm] (run) {Simülasyon\\RUN-042};
+\node[e,right=of run] (out) {Sonuç ve kanıt\\E-042};
+\node[e,below=of run] (agent) {Sorumlu\\mühendis / CI};
+\draw[->] (model)--(run);
+\draw[->] (params)--(run);
+\draw[->] (run)--(out);
+\draw[->,dashed] (agent)--(run);
+\end{tikzpicture}
+\caption{PROV kavramlarından esinlenen yönlü veri akışı. Oklar öğretici akış gösterimidir, PROV ilişkilerinin resmî sözdizimi değildir.}
+\end{figure}
+
+Bir kanıt kaydının bağlamı örneğin
+\[
+K=(r,m,p,d,s,t,a)
+\]
+ile ifade edilebilir. Burada $r$ gereksinim revizyonu, $m$ model sürümü, $p$ parametre seti, $d$ veri seti, $s$ çözücü ve ortam, $t$ test prosedürü, $a$ ise fiziksel varlık veya temsil edilen varlık kümesidir. Bu gösterim bir standart değil, eğitim amaçlı bir kanıt kimliği şablonudur. Çalıştırmanın gerçek zamanı, girişlerin özetleri ve sonuç dosyasının kimliği de kayıt altına alınır.
+
+\subsection{İçerik özeti ve güven sınırı}
+Bir içerik özeti $h=H(B)$, dosyanın bayt dizisi $B$ üzerinden hesaplanır. İçerik değişikliğini belirlemeye yardımcı olur; tek başına yazarı, doğruluğu veya yetkilendirmeyi kanıtlamaz. Güvenilen bir temel çizgi, korunan kayıt veya imza ile ilişkilendirilmelidir. İki eşdeğer JSON nesnesi farklı boşluk veya anahtar sırası nedeniyle farklı bayt özetleri üretebilir. Semantik eşitlik ile bayt eşitliği ayrıdır. Kanonikleştirme uygulanıyorsa algoritma, sürümü ve sayı gösterim kuralları belirtilmelidir.
+
+\section{Değişiklik yönetimi ve etki yayılımı}
+Bir değişiklik isteği önce problemi ve kapsamı belirtir. Ardından etkilenen öğeler, risk, alternatifler, doğrulama gereksinimleri ve geçiş planı değerlendirilir. Yetkili onaydan sonra uygulama, yeniden doğrulama ve temel çizgi güncellemesi yürütülür. Acil değişikliklerde bile kayıt ve daha sonra denetim yükümlülüğü ortadan kalkmaz.
+
+Bağımlılık grafiği $G=(V,E)$ olsun. $(u,v)\in E$ kenarı, $v$ öğesinin $u$ öğesine bağlı olduğu anlamına gelsin. Bir değişiklik kümesi $S\subseteq V$ için inceleme kümesi en küçük sabit nokta olarak
+\[
+I_0=S,\qquad I_{k+1}=I_k\cup\{v:(u,v)\in E,\ u\in I_k\}
+\]
+ile elde edilir. Sonlu grafikte eklenen her düğüm bir kez kuyruğa alınırsa algoritma $O(|V|+|E|)$ üst zaman karmaşıklığıyla tamamlanır. Düğüm sayısı etkilerin büyüklüğünü ölçmez; kritik güvenlik ilişkileri ve zayıf belge bağımlılıkları ayrı değerlendirilmelidir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=28mm,minimum height=10mm}]
+\node[b,fill=red!7] (j) {Atalet\\P-J};
+\node[b,right=of j] (m) {Dinamik\\model};
+\node[b,right=of m] (c) {Denetleyici\\tasarımı};
+\node[b,below=of m] (t) {Performans\\testi};
+\node[b,below=of c] (ev) {Kabul\\kanıtı};
+\node[b,below=of j] (un) {Renk\\tanımı};
+\draw[->] (j)--(m);
+\draw[->] (m)--(c);
+\draw[->] (m)--(t);
+\draw[->] (c)--(t);
+\draw[->] (t)--(ev);
+\end{tikzpicture}
+\caption{Atalet değişikliğinin olası etkileri. Renk tanımı bu örnek bağımlılık grafiğinde etkilenmez.}
+\end{figure}
+
+Grafikte eksik bir kenar yanlış olumsuz, gereksiz kenar yanlış olumlu etki bildirimi yaratabilir. Otomatik etki analizi mühendislik incelemesinin yerine değil, kapsamını belirlemeye yardım eder.
+
+\section{Bütünleşik örnek: yük değişikliği ve kanıt geçerliliği}
+Bölüm 2'de sabit net torkla hedef hıza ulaşma şartı incelenmişti. Bu bölümde ayrı bir aday konfigürasyon C-A tanımlayalım: net tork $0.14$ Nm, $b=0.04$ Nm\,s/rad, $J=0.020$ kg\,m$^2$. Hedef $T=0.5$ s içinde $2$ rad/s olsun. Bu örnek R-01'i sessizce değiştirmez; farklı bir aday tasarımın ayrı analizidir.
+
+\begin{workedexamplebox}{Bakım sonrası konfigürasyon C-B}
+Yük değişimi sonrası eşdeğer atalet $0.025$ kg\,m$^2$ olsun. Başlangıç hızı sıfırdır ve diğer parametreler değişmemiş varsayılır.
+\[
+\omega_A(0.5)=3.5(1-e^{-1})\simeq2.21242\ {\rm rad/s},
+\]
+\[
+\omega_B(0.5)=3.5(1-e^{-0.8})\simeq1.92735\ {\rm rad/s}.
+\]
+İlk aday konfigürasyon ideal modelde hedefi sağlar; ikinci aday sağlamaz. Yeni konfigürasyonun aynı süreyi sağlayabilmesi için gereken ideal net tork
+\[
+\tau_B=\frac{0.08}{1-e^{-0.8}}\simeq0.14528\ {\rm Nm}.
+\]
+Eski sonuç değiştirilmez; C-A konfigürasyonuna ait tarihsel kanıt olarak korunur. C-B için yeni analiz ve gereken fiziksel testler planlanır.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.91\linewidth,height=6cm,xlabel={Zaman (s)},ylabel={Açısal hız (rad/s)},xmin=0,xmax=1.2,ymin=0,ymax=3.5,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick,domain=0:1.2,samples=80]{3.5*(1-exp(-2*x))};
+\addlegendentry{C-A: $J=0.020$}
+\addplot[UYMRed,dashed,domain=0:1.2,samples=80]{3.5*(1-exp(-1.6*x))};
+\addlegendentry{C-B: $J=0.025$}
+\addplot[UYMGreen,dotted,domain=0:1.2]{2};
+\addlegendentry{Hedef}
+\addplot[UYMGray,densely dashed] coordinates {(0.5,0) (0.5,3.5)};
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı net tork ve iki farklı atalet için analitik cevaplar. Bakım sonrası konfigürasyon süre şartını sağlamaz.}
+\end{figure}
+
+\subsection{Yerel duyarlılık ve değişiklik bütçesi}
+Sabit torkta hızın atalet duyarlılığı
+\[
+\frac{\partial\omega(T)}{\partial J}
+=-\frac{\tau T}{J^2}e^{-bT/J}
+\]
+olur. C-A için bu değer yaklaşık $-64.379$ (rad/s)/(kg\,m$^2$)'dir. $\Delta J=0.005$ kg\,m$^2$ ile birinci dereceden hız değişimi $-0.3219$ rad/s bulunur. Tam model farkı yaklaşık $-0.2851$ rad/s'dir. Doğrusallaştırma yerel etki tahmini sağlayabilir fakat kabul sınırına yakın durumda tam model yeniden çalıştırılmalıdır. Duyarlılık, doğrulama yükümlülüğünün yerine geçmez.
+
+\section{Kanıtın yeniden kullanılması}
+Bir testin eski sürümde geçmesi yeni sürüm için otomatik geçerlik sağlamaz. Yeniden kullanım kararı gereksinim, yöntem, işletim zarfı, uygulama ve ilgili bağımlılıkların değişip değişmediğini değerlendirir. Katı bir eğitim politikası olarak kanıt bağlamı $K$ ile aday bağlam $K'$ tam eşleşmiyorsa otomatik kabul yapılmayabilir. Bu yöntem konservatiftir; gerçek projede bağımsız bir değişiklik incelemesiyle eşdeğerlik veya kapsama gerekçesi oluşturulabilir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{XX}
+\toprule
+Değişiklik & Önerilen değerlendirme\\
+\midrule
+Dokümanın yalnızca yazım hatası & Teknik anlam ve atıflar etkilenmiş mi?\\
+Atalet parametresi & Dinamik model ve performans kanıtı yeniden değerlendirilmeli\\
+Sensör kalibrasyonu & Ölçüm belirsizliği ve kayıt bağlamı yeniden incelenmeli\\
+Çözücü toleransı & Sayısal yakınsama ve sonuç hassasiyeti incelenmeli\\
+İşletim zarfının genişlemesi & Önceki veriler yeni zarfı kapsıyor mu?\\
+\bottomrule
+\end{tabularx}
+\caption{Kanıt yeniden kullanımına ilişkin örnek değerlendirmeler.}
+\end{table}
+
+\section{Dijital ikizde zaman ve etkinlik koşulu}
+Model sürümünün depoya kaydedildiği zaman ile fiziksel varlık üzerinde etkin olduğu zaman farklı olabilir. Bu nedenle geçerlilik zamanı (valid time) ile kayıt zamanı (transaction time) ayrımı yararlıdır. Bir motor 12.00'de değiştirilip 14.00'te sisteme kaydedilmişse 13.00 telemetrisi yeni fiziksel konfigürasyona ait olabilir; saat 13.00'te çalışan bilgi sistemi ise henüz değişiklikten habersizdir. Geç gelen bilgi geçmiş kayıtları yorumlamak için kullanılır, ancak o anda mevcut olmayan bilginin geçmiş karar sırasında bilindiği varsayılmaz.
+
+Kalibrasyonun etkinlik aralığı çakışıyorsa model seçimi belirsiz olabilir. Aralıklar örneğin $[t_{\rm from},t_{\rm to})$ biçiminde yarı açık tanımlanabilir. Her varlık ve kullanım amacı için uygun konfigürasyonun tekil seçilmesi veya belirsizliğin açıkça işaretlenmesi gerekir. Zamanlar ortak referans ve tanımlı saat belirsizliğiyle kullanılmalıdır.
+
+\section{Uygulama: iz grafiği ve kanıt manifestosu}
+Ek Python uygulaması bağımlılık yayılımını hesaplar, içerik özeti üretir ve kanıt bağlamının tam eşleşmesini denetler. Örnek JSON belgesi iki sentetik varlık konfigürasyonunun analitik sonuçlarını ve ilgili öğe kimliklerini taşır. Gerçek onay yetkileri, imzalar, PLM entegrasyonu ve erişim politikaları bu küçük uygulamanın dışında kalır. Uygulama, emniyet kabulü veya kurumsal konfigürasyon yönetimi aracı olarak kullanılmamalıdır.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Aynı tasarım modelini kullanan iki servo ekseninde farklı kalibrasyonların nasıl kaydedileceğini gösterin.
+\item Şekildeki grafiğe denetleyici yazılım sürümü ekleyin ve hangi testlerin etkileneceğini belirleyin.
+\item C-B için net tork 0.15 Nm ise 0.5 s anındaki hızı hesaplayın.
+\item C-A için hedef hız 2 rad/s iken tork 0.14 Nm ile izin verilen en büyük ataleti türetin.
+\item Model dosyasının özeti aynı kaldığı halde test kanıtını geçersiz kılabilecek üç koşul yazın.
+\item Geçerlilik zamanı ve kayıt zamanı ayrımı kullanarak geriye dönük bir bakım düzeltmesi tasarlayın.
+\end{enumerate}
+\subsection*{Seçili çözümler}
+Üçüncü soruda $3.75(1-e^{-0.8})\simeq2.06502$ rad/s bulunur. Dördüncü soruda $J_{\max}=-0.02/\ln(1-0.08/0.14)\simeq0.02360$ kg\,m$^2$ olur. Beşinci soruda parametre seti, çözücü veya veri seti değişikliği örnek verilebilir.
+
+\section{Kısım I değerlendirmesi}
+İlk dört bölümde sistem sınırı ve amaç, gereksinim türetimi, model semantiği ve yaşam döngüsü boyunca bilgi sürekliliği kurulmuştur. Birlikte ele alındıklarında mimari modellerin neden yalnızca bileşen çizimlerinden ibaret olamayacağını gösterirler. Kısım II, işlevlerin mantıksal mimariye dönüştürülmesiyle başlayacak, fiziksel mimari ve SysML modelleme yöntemlerine ilerleyecektir.
+\chapterbibliography

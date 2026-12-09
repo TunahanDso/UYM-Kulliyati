@@ -1,0 +1,67 @@
+{
+  "scope": "synthetic educational example",
+  "nodes": [
+    "P-J",
+    "M-DYN",
+    "C-CTRL",
+    "T-PERF",
+    "E-ACCEPT",
+    "COLOR"
+  ],
+  "edges": [
+    [
+      "P-J",
+      "M-DYN"
+    ],
+    [
+      "M-DYN",
+      "C-CTRL"
+    ],
+    [
+      "M-DYN",
+      "T-PERF"
+    ],
+    [
+      "C-CTRL",
+      "T-PERF"
+    ],
+    [
+      "T-PERF",
+      "E-ACCEPT"
+    ]
+  ],
+  "context_A": {
+    "requirement": "REQ-CAND:r1",
+    "model": "M-DYN:r1",
+    "parameters": "P-A:r1",
+    "dataset": "synthetic-zero-init:r1",
+    "solver": "analytic:r1",
+    "test": "T-PERF:r1",
+    "asset": "AX-017"
+  },
+  "context_B": {
+    "requirement": "REQ-CAND:r1",
+    "model": "M-DYN:r1",
+    "parameters": "P-B:r1",
+    "dataset": "synthetic-zero-init:r1",
+    "solver": "analytic:r1",
+    "test": "T-PERF:r1",
+    "asset": "AX-017"
+  },
+  "configurations": [
+    {
+      "id": "C-A",
+      "asset": "AX-017",
+      "J_kg_m2": 0.02,
+      "b_Nm_s_rad": 0.04,
+      "net_torque_Nm": 0.14
+    },
+    {
+      "id": "C-B",
+      "asset": "AX-017",
+      "J_kg_m2": 0.025,
+      "b_Nm_s_rad": 0.04,
+      "net_torque_Nm": 0.14
+    }
+  ]
+}
