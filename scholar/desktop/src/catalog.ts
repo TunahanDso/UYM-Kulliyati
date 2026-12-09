@@ -258,9 +258,9 @@ export const contents:Record<string,string[]>={
 "UYM-004":["Fiziksel Sistemden Gömülü Mimariye","İşlemci, Bellek ve Donanım Kaynakları","Mikrodenetleyici, MPU, SoC ve Platform Seçimi","Gereksinimler, Arayüzler ve Mimari Kararlar","Reset, Boot Zinciri ve Başlangıç Kodu","Bellek Haritası, Linker ve Çalışma Zamanı","Register, MMIO ve Donanım Soyutlama","Kesme, Timer ve Zaman Tabanı","ADC, DAC, PWM ve Enkoder Arabirimleri","DMA, Veri Yolları ve Bellek Tutarlılığı","C ile Güvenilir Firmware Tasarımı","Rust ile Donanıma Yakın Güvenli Tasarım","Bare-Metal Döngüler ve Durum Makineleri","RTOS, Görevler ve Zamanlama","Eşzamanlılık, Atomiklik ve Öncelik Terslenmesi","Zaman Bütçesi, WCET ve Jitter","Sensör Sürücüleri, Kalibrasyon ve Zaman Damgası","Aktüatör Sürücüleri ve Kontrol Döngüsü","Gömülü Sayısal Hesap ve Durum Kestirimi","Haberleşme, Mesajlar ve Veri Sözleşmeleri","MCU–Linux Ayrımı ve Hibrit Sistemler","Watchdog, Hata Yönetimi ve Güvenli Durumlar","Güç Yönetimi, Reset ve Brownout","Bootloader, Güncelleme ve Geri Dönüş","Gömülü Güvenlik ve Güven Zinciri","Konfigürasyon, Kalıcı Bellek ve Sürümleme","Debug, Trace ve Ölçüm Mühendisliği","Birim Testi, SIL, PIL, HIL ve CI","Kart Üstü Entegrasyon, Üretim ve Kabul","Hibrit Servo Denetleyicisinin Uçtan Uca Tasarımı"]
 };
 
-// Snapshot from UYM-004 branch 9245060c; drafts are not released content.
-export const chapterStatus:Record<string,string[]>={"UYM-004":["draft","draft","draft","draft","draft","draft","draft","draft","draft","draft","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned"]};
-export const authoredChapters:Record<string,number>={"UYM-001":12,"UYM-002":23,"UYM-003":28,"UYM-004":10};
+// Snapshot from UYM-004 branch af7c8787; drafts are not released content.
+export const chapterStatus:Record<string,string[]>={"UYM-004":["draft","draft","draft","draft","draft","draft","draft","draft","draft","draft","draft","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned","planned"]};
+export const authoredChapters:Record<string,number>={"UYM-001":12,"UYM-002":23,"UYM-003":28,"UYM-004":11};
 export const totalChapters:Record<string,number>={"UYM-001":12,"UYM-002":23,"UYM-003":28,"UYM-004":30};
 
 // Proposed editorial outlines; not approved chapter manifests or released text.
