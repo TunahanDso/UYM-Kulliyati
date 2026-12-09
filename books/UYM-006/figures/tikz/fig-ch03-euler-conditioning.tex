@@ -1,0 +1,5 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.82\linewidth,height=6cm,xlabel={Pitch $\theta$ [derece]},ylabel={$\kappa_2(E)$},grid=major,xmin=0,xmax=90]
+\addplot[UYMBlue,thick] table[x=pitch_deg,y=condition,col sep=comma]{simulations/data/ch03_euler_condition.csv};
+\end{semilogyaxis}
+\end{tikzpicture}
