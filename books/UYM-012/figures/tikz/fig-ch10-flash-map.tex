@@ -1,0 +1,14 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=0.0055cm,font=\small]
+\foreach \a/\b/\c in {0/128/gray,128/896/UYMBlue,896/1664/UYMGreen,1664/1792/orange,1792/2048/gray}{
+\draw[fill=\c!35] (\a,0) rectangle (\b,1);
+}
+\node at (512,.5){A: 768};
+\node at (1280,.5){B: 768};
+\draw (64,1)--(64,1.5) node[above]{Boot: 128};
+\draw (1728,1)--(1728,1.5) node[above]{Ayar: 128};
+\draw (1920,0)--(1920,-.5) node[below]{Kayıt: 256};
+\node at (1024,-1){Toplam 2048 KiB};
+\end{tikzpicture}
+\caption{Örnek flash bölümlendirmesi; gerçek silme sektörü ve yürütme adresleriyle uyum kontrolü gerekir.}
+\end{figure}
