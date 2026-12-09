@@ -316,3 +316,18 @@ PASS: thermal fixed point, map bounds, energy, convergence, instability guard. T
 | dq gerilim (V) | 1,0892584612065548e-9 |
 
 +30 elektriksel derece kestirilen-gerçek açı hatası, kestirilen id=0, iq=5 A: gerçek id=-2,5 A, iq=4,330127018922194 A, IPMSM momenti 1,2210958193360588 Nm (ofsetsiz 1,35 Nm). PASS: inverse, power, sequences, rotating derivative and angle error. Test çift duyarlıklı matematiksel dönüşüm ve bağımsız sayısal türev içindir; dinamik bitki entegrasyonu, FOC, sabit nokta, MCU zamanlama, gerçek donanım ve tam PDF derlemesi doğrulanmadı.
+
+## Bölüm 20 — örneklemeli akım kontrolü ve anti-windup
+
+2026-12-09. ch20-foc.py yerel Python 3 ortamında çalıştırıldı ve aynı kaynak çalışma dalına eklendi. Sentetik IPMSM: Rs=0,3 ohm, Ld=1,2 mH, Lq=2 mH, psi=0,045 Wb-sarım; Ts=100 mikro s, wc=1000 rad/s, Kp=(1,2;2) V/A, Ki=300 V/(A s), Kaw=1000 1/s. Elektriksel hız 240/520/240 rad/s, gerilim sınırı 48/sqrt(3)/18/48/sqrt(3) V; orta stres aralığı 100–200 ms. q referansı 0/5/12/3 A, d referansı sıfır. İdeal dış hız portu, örnek içinde sabit dq gerilimi, kusursuz ölçüm. 3 konfigürasyon × 2 alt adım çözünürlüğü × 3000 kontrol örneği; 108000 RK4 alt adımı, 900 CSV veri satırı.
+
+| Ölçüt | AW (FF+AW) | NoAW (FF) | NoFF (ikisi yok) |
+|---|---:|---:|---:|
+| Doymuş kontrol örneği | 1000 | 1708 | 1710 |
+| 10–100 ms maksimum mutlak id (A) | 0,033737295062193 | 0,033737295062193 | 1,372353395019978 |
+| 200–300 ms q hata mutlak integrali (A s) | 0,120719451463020 | 1,879680925548209 | 1,852567556401151 |
+| 200–300 ms maksimum mutlak q hatası (A) | 13,69771840938615 | 31,23695040238911 | 31,24484561196589 |
+| Son iq (A) | 2,999994787205628 | 3,339883605126022 | 3,098064800814043 |
+| Ortak CSV örneklerinde maksimum inceltme farkı (A) | 1,617171507817261e-9 | 1,6812894410023205e-9 | 1,4061305453338946e-9 |
+
+AW örnek tabanlı iki eksen 0,15 A bandına son kalıcı giriş: yaklaşık 32,2 ms (kayıt süresi içinde). Diğer koşullarda kayıt sonuna kadar ortak bant korunmadı. PASS: voltage bound, tracking, anti-windup comparison, decoupling and refinement. Gerilim sınırı gerçek akım sınırı değildir; stres senaryosunda büyük akımlar ve negatif iq oluşabilir. Dinamik mekanik hız, PWM, uygulama gecikmesi, bara enerjisi, akım/termal koruma, doyum, gerçek sensör, RFOC zaman alanı deneyi kapsam dışıdır. Kaynaklar imperix ve MathWorks açık web dokümantasyonu üzerinden incelendi. Tam PDF derlemesi, görsel kabul ve bağımsız akademik inceleme yapılmadı.
