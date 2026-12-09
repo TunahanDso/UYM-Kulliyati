@@ -1,0 +1,291 @@
+\chapter{Elektrik Devreleri, AC Güç ve Harmonikler}
+\label{chap:ac-power}
+
+\begin{chaptergoalbox}
+Okuyucu bu bölümde Kirchhoff denklemlerini enerji dengesiyle bağlayacak; RLC devresinin zaman ve frekans alanı modellerini kuracak; RMS fazör sözleşmesiyle aktif, reaktif ve görünür gücü hesaplayacak; dengeli üç fazlı güç ile dengesiz yükleri ayıracak; Fourier katsayılarından THD ve gerçek güç faktörünü hesaplayacak; PWM ve doğrultucu dalga şekillerinin akım, ısınma, ölçüm ve filtre tasarımı üzerindeki sonuçlarını inceleyecektir.
+\end{chaptergoalbox}
+
+\section{Devreyi enerji taşıyan bir ağ olarak okumak}
+Bir eviricinin çıkışında görülen 24 V ortalama gerilim, motor fazının 24 V sabit gerilimle beslendiği anlamına gelmez. Anahtarlar, depolama elemanları, bağlantı empedansları ve geri elektromotor kuvveti birlikte akım dalga biçimini belirler. Devre teorisi yalnız bileşenlerin bağlanma biçimini değil, fiziksel enerji aktarımının hangi büyüklüklerle sınırlanacağını açıklar. Bu bölümde işaret sözleşmesi Bölüm~\ref{chap:energy-boundaries} ile aynıdır.
+
+\subsection{Kirchhoff yasalarının kapsamı}
+Bir düğümde referans yönleriyle işaretlenmiş akımlar için $\sum_k i_k=0$; kapalı bir çevrede işaretli uç gerilimleri için $\sum_k v_k=0$ yazılır. Burada $i_k$ amper, $v_k$ volt cinsindendir. İlk denklem, toplu eleman modelinde ideal düğümün yük biriktirmediğini; ikincisi, devre elemanlarında temsil edilen elektromotor kuvvetler dahil olmak üzere çevrenin gerilim dengesini ifade eder. Düğümde parazitik kapasite ihmal edilemiyorsa bu kapasite ayrı dal olarak modele eklenir. Çevreyi kesen değişken manyetik akı göz ardı edilemezse indüklenen gerilim de modelde temsil edilmelidir.
+
+\begin{validitybox}{Toplu parametre modeli}
+Devrenin karakteristik boyutu, incelenen en hızlı elektromanyetik değişimin yayılma uzunluğuna göre küçük olmalıdır. Anahtarlama kenarının yükselme süresi, yalnız anahtarlama frekansı değil, kablo ve PCB davranışını belirler. Dağıtık hat, karşılıklı endüktans ve parazitik kapasiteler gerektiğinde UYM-028 kapsamında ayrıntılandırılacaktır.
+\end{validitybox}
+
+\section{RLC devresinin zaman alanı modeli}
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch02-rlc}
+\caption{Seri RLC eğitim devresi. Akım yönü ve pasif elemanların gerilim referansları.}
+\label{fig:ch02-rlc}
+\end{figure}
+
+Gerilim kaynağı $v_s(t)$, direnç $R>0$, endüktans $L>0$ ve kapasite $C>0$ seri bağlı olsun. $i$ çevre akımı, $v_c$ kapasite gerilimi olmak üzere
+\begin{align}
+v_s&=Ri+L\dot i+v_c,\\
+C\dot v_c&=i.
+\end{align}
+$R$ ohm, $L$ H, $C$ F cinsindendir. Durum vektörünü $\vect{x}=[i,v_c]^\trans$ seçersek
+\[
+\dot{\vect{x}}=
+\begin{bmatrix}-R/L&-1/L\\1/C&0\end{bmatrix}\vect{x}
++\begin{bmatrix}1/L\\0\end{bmatrix}v_s.
+\]
+Başlangıç akımı ve kapasite gerilimi, ideal sonlu uyarımlar altında süreklidir; başlangıç enerjisini belirlerler.
+
+\begin{derivationbox}{Enerji ve transfer fonksiyonu}
+Çevre denklemini $i$ ile çarpıp $i=C\dot v_c$ kullanırsak
+\[
+v_si=Ri^2+\frac{\dd}{\dd t}
+\left(\frac{Li^2}{2}+\frac{Cv_c^2}{2}\right).
+\]
+Kayıpsız LC alt ağı enerjiyi elektrik alanı ve manyetik alan arasında değiş tokuş eder; direnç bu enerjiyi ısıya dönüştürür. Sıfır başlangıç koşulları altında Laplace değişkeni $s$ (s$^{-1}$) kullanılarak
+\[
+\frac{V_c(s)}{V_s(s)}=\frac{1}{LCs^2+RCs+1},\qquad
+\frac{I(s)}{V_s(s)}=\frac{Cs}{LCs^2+RCs+1}.
+\]
+Paydanın standart biçimi $s^2+2\zeta\omega_0s+\omega_0^2$ ile karşılaştırıldığında
+\[
+\omega_0=\frac1{\sqrt{LC}},\qquad
+\zeta=\frac{R}{2}\sqrt{\frac CL}.
+\]
+$\omega_0$ doğal açısal frekans (rad/s), $\zeta$ boyutsuz sönüm oranıdır. Bu doğal frekans, her çıkışın genlik tepesinin aynı frekansta bulunduğu anlamına gelmez.
+\end{derivationbox}
+
+\section{Sinüzoidal kararlı durum ve fazör sözleşmesi}
+Bir sinüzoidal gerilim
+\[
+v(t)=\sqrt2 V\cos(\omega t+\alpha)
+\]
+biçiminde yazıldığında $V$ RMS gerilim (V), $\omega=2\pi f$ (rad/s), $f$ Hz ve $\alpha$ faz (rad) olarak tanımlıdır. RMS fazör $\underline V=Ve^{j\alpha}$, $j^2=-1$ ile gösterilir; anlık dalga şekli $\sqrt2\operatorname{Re}\{\underline V e^{j\omega t}\}$ olarak geri elde edilir. Türev sinüzoidal kararlı durumda $j\omega$ çarpımına dönüşür. Buna göre
+\[
+Z_R=R,\qquad Z_L=j\omega L,\qquad Z_C=\frac{1}{j\omega C}.
+\]
+Empedanslar ohm cinsindendir. Endüktans akımının gerilime göre 90 derece geride, kapasite akımının 90 derece ileride olması bu ideal tek frekans modelinin sonucudur. Geçici durum, DC bileşen ve farklı frekanslar tek bir fazöre sıkıştırılamaz.
+
+Seri RLC devresinde
+\[
+Z=R+jX,\quad X=\omega L-\frac1{\omega C},\quad
+\underline I=\frac{\underline V_s}{Z}.
+\]
+$\omega_0=1/\sqrt{LC}$ için $X=0$ olur. Gerilim kaynağının RMS genliği sabit tutulursa seri devrenin akım genliği maksimuma ulaşır. Bu, endüktör ve kondansatör uç gerilimlerinin sıfır olduğu anlamına gelmez; büyüklükleri eşit, fazları ters olabilir.
+
+\begin{workedexamplebox}{Rezonansta bileşen gerilimi}
+$R=2$ ohm, $L=10$ mH, $C=100$ mikrofarad, kaynak RMS gerilimi 10 V olsun. $\omega_0=1000$ rad/s, $f_0=159{,}15$ Hz ve $I=5$ A elde edilir. Endüktör gerilimi $\omega_0LI=50$ V RMS, kapasite gerilimi $I/(\omega_0 C)=50$ V RMS'tir. Kaynak yalnız 10 V RMS olmasına rağmen iki reaktif elemanın her biri 50 V RMS görür. Direnç kaybı 50 W'tır. Gerçek elemanların ESR, akım ve sıcaklık sınırları bu ideal hesapta yoktur.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=.9\linewidth,height=6.5cm,xlabel={Frekans (Hz)},ylabel={Akım RMS (A)},xmin=10,xmax=2000,ymin=0,grid=major,samples=220,legend pos=north east]
+\addplot[UYMBlue,thick,domain=10:2000]{10/sqrt(4+(2*pi*x*.01-1/(2*pi*x*.0001))^2)};
+\addlegendentry{$R=2$ ohm}
+\addplot[UYMGreen,dashed,thick,domain=10:2000]{10/sqrt(25+(2*pi*x*.01-1/(2*pi*x*.0001))^2)};
+\addlegendentry{$R=5$ ohm}
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Seri RLC akım cevabı: daha büyük direnç, akım tepesini düşürür ve rezonansı daha az keskin hale getirir.}
+\end{figure}
+
+\section{Aktif, reaktif ve görünür güç}
+Gerilimi referans seçerek $v=\sqrt2 V\cos\omega t$ ve $i=\sqrt2 I\cos(\omega t-\varphi)$ yazalım. $\varphi>0$ akımın geride olduğu anlamına gelir. Çarpım-toplam özdeşliğiyle
+\begin{align}
+p(t)&=VI[\cos\varphi+\cos(2\omega t-\varphi)]\\
+&=P(1+\cos2\omega t)+Q\sin2\omega t.
+\end{align}
+Burada aktif güç $P=VI\cos\varphi$ W, reaktif güç $Q=VI\sin\varphi$ var, görünür güç $S=VI$ VA'dır. RMS fazörler ile karmaşık güç
+\[
+\underline{\mathcal S}=\underline V\underline I^*=P+jQ
+\]
+olarak tanımlanır. Yıldız karmaşık eşleniği belirtir. Sinüzoidal tek frekansta $S^2=P^2+Q^2$. İdeal endüktif yükte $P=0$, $Q>0$; kapasitede $P=0$, $Q<0$. Anlık güç sıfır değildir: enerji kaynağa gidip gelebilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch02-power-triangle}
+\caption{Sinüzoidal, endüktif yük için karmaşık güç üçgeni. Harmonikli durumda bu üçgen tek başına yeterli değildir.}
+\end{figure}
+
+\begin{workedexamplebox}{RL yükünde aktif ve reaktif güç}
+48 V RMS, 50 Hz sinüzoidal kaynak; $R=6$ ohm, $L=25{,}465$ mH seçelim. Endüktif reaktans yaklaşık 8 ohm, empedans büyüklüğü 10 ohm, akım 4,8 A ve $\cos\varphi=0{,}6$ olur.
+\[
+P=138{,}24\ \mathrm W,\quad Q=184{,}32\ \mathrm{var},\quad S=230{,}4\ \mathrm{VA}.
+\]
+$P=RI^2$ bağımsız denetimi de 138,24 W verir. Kaynağın 230,4 VA taşıması, yükün 230,4 W sürekli iş veya ısı ürettiği anlamına gelmez. İdeal endüktansın bir periyotta net enerji tüketimi sıfırdır.
+\end{workedexamplebox}
+
+\section{Dengeli üç fazlı sistemler}
+Üç fazlı gerilimlerin RMS büyüklüğü $V_f$ ve faz sırası $a,b,c$ olsun:
+\[
+\underline V_a=V_f,\quad \underline V_b=V_fe^{-j2\pi/3},
+\quad\underline V_c=V_fe^{j2\pi/3}.
+\]
+Dengeli faz empedanslarıyla akımlar da aynı büyüklükte ve 120 derece aralıklıdır. Yıldız bağlantıda hat akımı faz akımına eşittir. Hatlar arası gerilim $\underline V_{ab}=\underline V_a-\underline V_b$ olduğundan $V_{LL}=\sqrt3V_f$; pozitif faz sırasında $\underline V_{ab}$, $\underline V_a$'dan 30 derece ileridedir. Üçgen bağlantıda faz gerilimi hat gerilimine eşittir; dengeli durumda $I_L=\sqrt3 I_f$.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch02-threephase}
+\caption{Dengeli yıldız sistemde faz gerilimleri ve $\underline V_{ab}$ vektörü. Şekil RMS fazör geometrisini gösterir.}
+\end{figure}
+
+\begin{derivationbox}{Sabit toplam anlık gücün kökeni}
+Fazların açılarını $\theta_k\in\{0,-2\pi/3,2\pi/3\}$ alalım. Her fazda
+\[
+p_k=V_fI_f[\cos\varphi+\cos(2\omega t+2\theta_k-\varphi)].
+\]
+İkinci terimlerin toplamı sıfırdır, çünkü üç eşit fazörün 120 derece aralıklı toplamı sıfırdır. Böylece
+\[
+p_{abc}=3V_fI_f\cos\varphi
+=\sqrt3V_{LL}I_L\cos\varphi.
+\]
+Aynı şekilde $Q_{abc}=\sqrt3V_{LL}I_L\sin\varphi$ elde edilir. Sabit toplam güç sonucu dengeli sinüzoidal kararlı durum içindir; PWM, negatif sıra, harmonik ve faz kaybı bu sonucu değiştirebilir \cite{mitpolyphase}.
+\end{derivationbox}
+
+\subsection{Dengesizlik ve nötr akımı}
+Nötrlü yıldız sistemde $\underline I_N=-(\underline I_a+\underline I_b+\underline I_c)$ (tüm akımlar düğümden çıkan yönde). Nötr yoksa yük yıldız noktası kaynak nötrüne eşit olmak zorunda değildir. Faz admitansları $Y_a,Y_b,Y_c$ (siemens) ile kayan yıldız noktası gerilimi
+\[
+\underline V_n=\frac{Y_a\underline V_a+Y_b\underline V_b+Y_c\underline V_c}{Y_a+Y_b+Y_c}
+\]
+olur; payda sıfır değilse geçerlidir. Faz akımı $\underline I_k=Y_k(\underline V_k-\underline V_n)$ üzerinden hesaplanır. Eşit olmayan empedanslarda dengeli hat gücü formülünü doğrudan uygulamak yanlıştır. Asenkron makinelerde negatif sıra alanı rotor kayıplarını ve moment dalgalanmasını artırabilir; ayrıntılı makine modeli sonraki kısımdadır.
+
+\begin{workedexamplebox}{Dengeli motor beslemesinde güç}
+Hat gerilimi 48 V RMS, hat akımı 12 A RMS, yer değiştirme güç faktörü 0,8 olan dengeli sinüzoidal üç fazlı yükte
+\[
+S=\sqrt3(48)(12)=997{,}66\ \mathrm{VA},\quad
+P=798{,}13\ \mathrm W,\quad Q=598{,}60\ \mathrm{var}.
+\]
+Motor verimi varsayımsal olarak 0,88 ise mil çıkış gücü 702,35 W'tır. Bu güç hesabının yapılabilmesi için 48 V değerinin DC bara değil, gerçek hatlar arası AC RMS gerilim olduğu bilinmelidir. Aynı sayıların DC baradan alınması bu sonucu geçersiz kılar.
+\end{workedexamplebox}
+
+\section{Fourier açılımı ve harmoniklerin fiziksel anlamı}
+Periyodu $T$ ve temel açısal frekansı $\omega_1=2\pi/T$ olan kare integrallenebilir akımın Fourier açılımını RMS bileşenlerle yazalım:
+\[
+i(t)=I_0+\sqrt2\sum_{h=1}^{\infty}I_h\cos(h\omega_1t+\alpha_h).
+\]
+$I_0$ DC akım (A), $I_h$ harmonik RMS akımı (A), $\alpha_h$ faz ve $h$ pozitif tam sayı harmonik sırasıdır. Bir periyotta farklı frekansların iç çarpımı sıfır olduğundan Parseval eşitliği
+\[
+I_{\rm rms}^2=I_0^2+\sum_{h=1}^{\infty}I_h^2
+\]
+sonucunu verir. Akım THD'si temel bileşen sıfır değilse
+\[
+\mathrm{THD}_I=\frac{\sqrt{\sum_{h=2}^{\infty}I_h^2}}{I_1}
+\]
+olarak tanımlanır; DC dahil değildir. Ölçülen THD'nin hangi harmonik sırasına veya bant genişliğine kadar hesaplandığı raporlanmalıdır. Temel bileşen çok küçükse oran büyük olabilir ve mutlak harmonik akımlar ayrıca sunulmalıdır.
+
+Gerilim de harmonikliyse $V_0,V_h,\beta_h$ benzer tanımlarla
+\[
+P=V_0I_0+\sum_{h=1}^{\infty}V_h I_h\cos(\beta_h-\alpha_h).
+\]
+Her harmonik, yalnız aynı frekanstaki gerilim bileşeniyle ortalama güç aktarır. Gerçek güç faktörü $\mathrm{PF}=P/(V_{\rm rms}I_{\rm rms})$ olarak işaretli tanımlanabilir; bazı cihazlar büyüklük ve güç yönünü ayrı verir. Saf sinüzoidal gerilim, sıfır DC akım ve bozulmuş akım için
+\[
+\mathrm{PF}=\frac{\cos\varphi_1}{\sqrt{1+\mathrm{THD}_I^2}},
+\qquad\varphi_1=\beta_1-\alpha_1.
+\]
+Bu özel bağıntı genel harmonikli gerilim için kullanılmaz \cite{mit6622pf}. Harmonikli durumda $P$, temel reaktif güç $Q_1$ ve $S$ arasında klasik sinüzoidal üçgenin kapanması beklenmemelidir.
+
+\begin{workedexamplebox}{Faz kayması küçükken güç faktörü neden düşer?}
+48 V RMS sinüzoidal gerilim, temel akım 10 A RMS ve 30 derece geride; üçüncü harmonik 4 A RMS, beşinci harmonik 3 A RMS olsun. DC bileşen yoktur.
+\[
+I_{\rm rms}=\sqrt{100+16+9}=11{,}1803\ \mathrm A,\quad
+\mathrm{THD}_I=0{,}5=50\%.
+\]
+$P=48(10)\cos30^\circ=415{,}69$ W; $Q_1=240$ var; $S=536{,}66$ VA ve gerçek güç faktörü 0,7746 olur. Yer değiştirme faktörü ise 0,8660'dır. Sabit dirençte harmonikler bakır kaybını yalnız temel akıma göre yüzde 25 artırır. Temel faz kaymasının sıfırlanması tek başına harmonikleri yok etmez.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch02-harmonics}
+\caption{Çözümlü örneğin temel ve bozulmuş akım dalgaları ile RMS harmonik spektrumu. Harmonik fazları çizim için sıfır seçilmiştir.}
+\end{figure}
+
+\section{Anahtarlamalı dalga şekilleri ve elektriksel filtreleme}
+Yarım köprü, tam köprü ve çok fazlı evirici farklı uç gerilimleri üretir. İlk sezgi için ideal iki seviyeli, simetrik ve yüzde 50 görev oranlı bipolar kare dalgayı ele alalım:
+\[
+v(t)=V_d\,\mathrm{sgn}(\sin\omega_1t)=
+\frac{4V_d}{\pi}\left(\sin\omega_1t+\frac13\sin3\omega_1t+\frac15\sin5\omega_1t+\cdots\right).
+\]
+$V_d$ dalganın pozitif ve negatif tepe büyüklüğüdür; her evirici için doğrudan bara gerilimine eşit değildir. Temel RMS $4V_d/(\pi\sqrt2)$, toplam RMS $V_d$ ve sonsuz bant THD'si $\sqrt{\pi^2/8-1}\simeq48{,}34\%$ olur. Sonlu bantta Fourier toplamı daha düşük harmonik enerji verir. Keskin kenarlardaki ideal süreksizlik gerçek yarıiletkenlerde sonlu geçiş süresiyle yer değiştirir.
+
+Doğrusal RL yükü için her harmonik akım RMS büyüklüğü
+\[
+I_h=\frac{V_h}{\sqrt{R^2+(h\omega_1L)^2}},
+\quad \varphi_h=\tan^{-1}(h\omega_1L/R).
+\]
+Yük endüktansı yüksek frekanslı akım bileşenlerini zayıflatır. Ancak bu, anahtarlama kenarlarının yalıtım, ortak mod akımı ve rulman akımı açısından güvenli olduğunu göstermez. Evirici çıkışında diferansiyel mod akım filtresi ile ortak mod davranışı farklı problemlerdir.
+
+\subsection{Filtre tasarımında rezonans ve sönüm}
+Seri RL veya LC filtre, yalnız kesim frekansı üzerinden seçilmemelidir. LC filtrede yük empedansı, kaynak empedansı, parazitik elemanlar ve aktif kontrol çevrimi birlikte rezonansı belirler. Bir açık çevrim transfer fonksiyonundaki iyi zayıflatma, kapalı çevrim kararlılığını garanti etmez. Tasarım, tolerans aralığı ve frekansa bağlı yük modeli üzerinde tekrar edilmelidir. Gerçek güç elektroniği tasarımında akım dalgalanması, tepe akımı, endüktör doygunluğu ve termal kayıp birlikte kontrol edilir \cite{erickson2020}.
+
+\section{Ölçüm zinciri, örnekleme ve spektral hata}
+Eşzamanlı $N$ örnekli gerilim ve akım kaydı için
+\[
+\widehat P=\frac1N\sum_{n=0}^{N-1}v_ni_n,\qquad
+\widehat I_{\rm rms}=\sqrt{\frac1N\sum_{n=0}^{N-1}i_n^2}.
+\]
+Eşit örnek aralıkları varsayılır. Ölçüm penceresi tam periyotları kapsıyorsa ve spektral bileşenler örnekleme sınırı içinde ise harmonikler ayrılabilir. Örnekleme frekansı $f_s$ için Nyquist sınırı $f_s/2$'dir; bant dışı bileşenler analog anti-alias filtresiyle bastırılmadığında yanlış frekanslara katlanır. Anahtarlama kenarlarının zengin spektrumu nedeniyle yalnız temel frekansa göre seçilen örnekleme hızı yetersiz kalabilir.
+
+Gerilim ve akım kanallarının gecikme farkı $\Delta t$ ise frekans $f$ için faz hatası büyüklüğü $2\pi f|\Delta t|$ olur. 50 Hz'de 100 mikro saniye yaklaşık 1,8 derece; 20 kHz'de 1 mikro saniye 7,2 derece eder. Düşük güç faktörlü ölçümlerde küçük faz hatası, aktif güç değerinde büyük bağıl hataya dönüşebilir. ADC'nin PWM ile eşzamanlanması, kontrol için yararlı olabilir; ancak tek bir PWM noktasından alınan ölçümün bütün dalga biçiminin gerçek RMS değeri olduğu varsayılamaz.
+
+\begin{warningbox}{FFT kutusu bir ölçüm standardı değildir}
+Tam periyot içermeyen kayıt spektral sızıntı oluşturur. Pencereleme, genlik ve güç düzeltmeleri gerektirir; interharmonikler tam sayı harmoniklerden ayrılır. Ölçüm bant genişliği, pencere süresi ve harmonik gruplandırması açıklanmadan cihazın verdiği THD sayısı başka cihazlarla karşılaştırılmamalıdır. Uygunluk testi için ilgili ürün ve ölçüm standardının geçerli sürümü ayrıca belirlenir.
+\end{warningbox}
+
+\section{Yeniden üretilebilir sayısal deney}
+\texttt{simulations/python/ch02-ac-power.py} betiği 50 Hz temel frekans, tam bir periyotta 4096 eşit aralıklı örnek ve önceki harmonikli akım örneğini kullanır. Sayısal RMS, eşzamanlı ortalama güç ve ortogonal Fourier izdüşümüyle bulunan harmonik genlikleri analitik değerlerle karşılaştırılır. Ayrıca dengeli üç fazın anlık güç toplamı, DC bileşeni olan dalgada Parseval, kare dalganın sonlu harmonik toplamı ve yanlış frekansta örneklemenin alias sonucu sınanır. Çıktılar standart kütüphane ile CSV'ye yazılır; bunlar cihazdan ölçülmüş veriler değildir.
+
+\section{Saha uygulaması: düşük gerilimli üç fazlı motor sürücüsü}
+Tasarım ekibi bir sürücüyü seçerken önce besleme portu ile motor portunu ayrı tanımlamalıdır. Kaynak akımı, bara kondansatörünün RMS dalgalanma akımı, yarıiletkenin iletim akımı ve motor faz akımı aynı değişken değildir. Sürücünün VA ve W kapasitesi, anahtarlama kayıpları, motor sargı kaybı ve kablo gerilim düşümü farklı çalışma koşullarında denetlenir.
+
+Bir motorun temel akımı 10 A RMS ve harmonik toplamı 5 A RMS ise toplam 11,18 A RMS elde edilir. Faz başına sabit 0,2 ohm direnç ve aynı RMS değerlerinin üç faz için geçerli olduğu varsayımı altında toplam bakır kaybı $3(0{,}2)(125)=75$ W olur; yalnız temel bileşenle 60 W hesaplanırdı. Frekansa bağlı deri ve yakınlık etkileri, demir kaybı ve rotor harmonik kayıpları dahil edilmediğinden bu bir alt modeldir, tam termal kabul hesabı değildir.
+
+\section{Yanlış model denetimi ve bölüm özeti}
+\begin{table}[H]
+\centering
+\caption{AC güç ve harmonik analizinde sık yapılan hatalar.}
+\begin{tabularx}{\linewidth}{XX}
+\toprule
+Hatalı yaklaşım & Mühendislik düzeltmesi \\
+\midrule
+Tepe değeri RMS fazör olarak kullanmak & Sinüs için $\sqrt2$ dönüşümünü ve fazör sözleşmesini belirt.\\
+Her dalgada $\mathrm{PF}=\cos\varphi$ demek & Eşzamanlı $P/(VI)$ hesabı ve harmonik ölçümü kullan.\\
+DC bara gerilimini hat RMS gerilimi sanmak & Topoloji, modülasyon ve ölçüm portunu ayır.\\
+Her üç fazlı yükte dengeli güç formülü & Faz güçlerini ayrı topla; nötr koşulunu denetle.\\
+Küçük THD'nin tüm EMC sorunlarını çözdüğünü sanmak & Bant genişliği, ortak mod ve yüksek frekans etkilerini ayrı incele.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+RLC devreleri, enerji depolama ve sönüm mekanizmalarını bir araya getirir. Fazör yöntemi aynı frekanstaki sinüzoidal kararlı durum için güçlüdür. Çok frekanslı dalgalarda Fourier bileşenleri ile toplam RMS ve ortalama güç ayrı hesaplanmalıdır. Dengeli üç fazın sabit toplam gücü, elektrik makinelerinde döner alan ve moment oluşumu için önemli bir altyapıdır.
+
+\subsection{Mühendislik kontrol listesi}
+\begin{itemize}
+\item Gerilimler faz mı hat mı, tepe mi RMS mi, DC mi AC mi?
+\item Akımın temel, harmonik, DC ve tepe değerleri ayrı mı?
+\item Faz sırası, nötr bağlantısı ve yük dengesi kayıtlı mı?
+\item Güç faktörü tanımı ve gerilim bozulması belirtilmiş mi?
+\item Rezonans, bileşen toleransı ve akım sınırları birlikte denetlendi mi?
+\item Ölçüm bant genişliği, örnekleme, kanal gecikmesi ve pencere uzunluğu belirlendi mi?
+\end{itemize}
+
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item Rezonansta kaynak gerilimi küçükken kapasite gerilimi nasıl büyük olabilir?
+\item Dengeli üç fazlı bir yükte her fazın anlık gücü değişirken toplam güç neden sabittir?
+\item Üçüncü harmonik akımlar aynı fazda ise dört telli yıldız sistemde nötr akımı nasıl değişir?
+\item Gerilim sinüzoidal değilse yalnız temel akımın güç üretmesi varsayımı neden bozulur?
+\end{enumerate}
+
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 24 V RMS, 60 Hz kaynak ve 10 ohm saf direnç. $I$, $P$, $Q$? \emph{Cevap:} 2,4 A, 57,6 W, 0 var.
+\item 8 A temel, 6 A toplam harmonik RMS, DC yok. THD ve toplam RMS? \emph{Cevap:} yüzde 75, 10 A.
+\item Dengeli yıldızda 36 V hat RMS, 6 A hat RMS, $\cos\varphi=0{,}9$. Aktif güç? \emph{Cevap:} yaklaşık 336,71 W.
+\item $f_s=10$ kHz ve 7 kHz sinyal. İdeal örnek dizisinde görülen alias frekansı? \emph{Cevap:} 3 kHz.
+\item 0,5 A DC, 3 A temel ve 4 A üçüncü harmonik RMS. Toplam RMS ve THD? \emph{Cevap:} $\sqrt{25{,}25}=5{,}025$ A; yüzde 133,33.
+\end{enumerate}
+
+\subsection{Uygulama çalışması}
+Betiğin temel akımını ve üçüncü/beşinci harmoniklerini değiştirin. Gerilim saf sinüsken aktif gücün değişmediği fakat RMS akımın değiştiği koşulları gösterin. Gerilime beşinci harmonik ekleyin ve aynı frekanstaki akımla güç etkileşimini hesaplayın. RLC örneğinde direnci 2 ohmdan 5 ohma çıkararak rezonans tepe akımını yeniden hesaplayın. Her sonuç için varsayımlarınızı, ölçüm penceresini ve birimlerinizi raporlayın. Çalışma yalnız sayısal model üzerinde gerçekleştirilir.
+
+\chapterbibliography
