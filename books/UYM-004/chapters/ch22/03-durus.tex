@@ -1,0 +1,38 @@
+\section{Güvenli duruma geçiş ve fiziksel mesafe}
+Bölüm 21'de komut gözetiminin nominal en geç algılama zamanı 20900 mikrosaniye, 100 mikrosaniye saat eşleme payı, 50 mikrosaniye tick jitter ve 150 mikrosaniye inhibit gecikmesiyle varsayımsal toplam 21200 mikrosaniye bulunmuştu. Bu bir fiziksel duruş süresi değildir. Elektriksel tork kesildikten sonra mekanik yük hareket etmeye devam edebilir; bir düşey eksende enerji kesilmesi düşmeye yol açabilir.
+
+Örnek yatay eksende başlangıç hızı \(v_0\), algılama ve tepki gecikmesi \(t_d\), garantilenmiş sabit fren ivmesi büyüklüğü \(a_b>0\) olsun. Gecikme süresince hız sabit varsayılırsa
+\[
+ d_{\rm delay}=v_0t_d,\quad d_{\rm brake}=\frac{v_0^2}{2a_b},
+ \quad d_{\rm total}=v_0t_d+\frac{v_0^2}{2a_b}.
+\]
+Ortak vaka için \(v_0=0.6~\mathrm{m/s}\), örnek \(a_b=5~\mathrm{m/s^2}\) ve \(t_d=21.2~\mathrm{ms}\) seçilirse gecikme mesafesi 12.72 mm, fren mesafesi 36 mm, toplam 48.72 mm'dir. Toplam süre \(21.2+120=141.2\) ms olur. 5 m/s kare önceki normal hareket ivme hedefiydi; burada yalnız varsayımsal fren alt sınırı olarak alınmıştır, gerçek garantisi yoktur.
+
+Gecikme süresince \(a_+\ge0\) kadar hızlanma mümkünse muhafazakâr genişletme
+\[
+ d_{\rm total}\le v_0t_d+\tfrac12a_+t_d^2+
+ \frac{(v_0+a_+t_d)^2}{2a_b}
+\]
+şeklindedir; bu eşitsizlik belirtilen ivme üst/alt sınırları ve tek yönlü hareket varsayımlarına bağlıdır. Hız artışı, eğim, frenleme kapasitesi, yük, sürtünme, jerk ve enerji depolama gerçek risk modelinde dikkate alınır. Jerk sınırlı duruşta sabit ivmenin anında oluşması varsayımı geçerli değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=6cm,xlabel={Başlangıç hızı (mm/s)},ylabel={Duruş mesafesi (mm)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=speed_mm_s,y=distance_mm,col sep=comma]{data/ch22_stopping.csv};
+\addlegendentry{Gecikme ve fren}
+\addplot[UYMAmber,dashed,thick] table[x=speed_mm_s,y=brake_mm,col sep=comma]{data/ch22_stopping.csv};
+\addlegendentry{Yalnız fren}
+\end{axis}
+\end{tikzpicture}
+\caption{21.2 ms varsayımsal tepki gecikmesi ve sabit 5 m/s kare fren ivmesi ile ideal mesafe modeli.}\label{fig:ch22-stop}
+\end{figure}
+
+\subsection{Güvenli duruş mesafesinden hız sınırına}
+Erişilebilir mesafe \(d_{\max}\) verildiğinde ve gecikmede hız sabit kabul edildiğinde,
+\[
+ v_{\max}=-a_bt_d+\sqrt{(a_bt_d)^2+2a_bd_{\max}}
+\]
+elde edilir. Bu kök negatif olmayan çözümdür. 30 mm kalan mesafe, 5 m/s kare fren ve 21.2 ms gecikmede yaklaşık 0.452 m/s bulunur. Normal 0.6 m/s hareket sınırı bu konumda uygun olmayabilir. Gerçek sınır için belirsizlik, referans konum hatası, fiziksel limitler ve fren kapasitesi payı gerekir.
+
+\subsection{Enerji ve bağımsız koruma}
+35 kg kütle, 0.6 m/s hızda ideal doğrusal kinetik enerji \(mv^2/2=6.3\) J'dür. Motor, vida ve diğer dönen elemanların enerjisi bu sayıya dahil değildir. Frenleme enerjisinin ısı, bara geri beslemesi veya mekanik fren üzerinde ne olacağı belirlenmelidir. Fiziksel çıkışı engelleyen bir gate yolu ile kontrollü mekanik duruş aynı işlev değildir. Güvenli tork kesme, güvenli fren veya başka bir güvenlik işlevi seçilmişse ilgili normatif gereksinimler ve doğrulama ayrı ele alınır; bu kitap herhangi bir sertifika ya da güvenlik bütünlük seviyesi iddiasında bulunmaz.

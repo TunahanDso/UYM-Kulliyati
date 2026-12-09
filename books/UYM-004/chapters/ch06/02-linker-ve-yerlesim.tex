@@ -1,0 +1,30 @@
+\section{VMA, LMA ve section sözleşmeleri}
+VMA (virtual memory address) section'ın yürütme sırasındaki adresi; LMA (load memory address) imgenin başlangıç verisinin yükleme adresidir. MCU'da MMU olmasa da linker VMA terimini kullanır. Kodun flash'tan yürütüldüğü örnekte .text için ikisi aynıdır. .data için VMA RAM, LMA flash'tır. GNU linker script dilindeki MEMORY, SECTIONS, AT ve LOADADDR kavramları bu ayrımı tanımlar \cite{gnuld}. NOLOAD section'ları başlangıç imgesine içerik olarak konmaz; RAM'de adres alanı tüketirler. ELF segmentlerinin fiziksel yükleme adresleri ayrıca denetlenmelidir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+\foreach \y/\h/\t/\c in {0/.6/Boot 32 KiB/UYMGray, .6/2.1/Slot A 192 KiB/UYMBlue,2.7/2.1/Slot B 192 KiB/UYMBlue,4.8/.6/Metadata 16 KiB/UYMAmber,5.4/1/Rezerv 80 KiB/UYMGray}{
+\draw[fill=\c!20] (0,\y) rectangle (4.3,\y+\h);
+\node at (2.15,\y+.5*\h) {\t};}
+\draw[fill=UYMGreen!20] (7,0) rectangle (11.3,4.8);
+\draw[fill=UYMAmber!20] (7,4.8) rectangle (11.3,6.4);
+\node[align=center] at (9.15,2.4) {RAM: data, bss,\\noinit, DMA,\\boş alan};
+\node at (9.15,5.6) {Stack 16 KiB};
+\node[above] at (2.15,6.4) {Flash 512 KiB};
+\node[above] at (9.15,6.4) {RAM 128 KiB};
+\end{tikzpicture}
+\caption{Örnek flash ve RAM bölümlendirmesi (şematik, ölçekli değildir).}
+\label{fig:ch06-map}
+\end{figure}
+\section{Hizalama, padding ve sınır denetimi}
+\(a\) adresini \(m\) bayt (iki kuvveti) hizaya yükseltmek için matematiksel olarak \(a'=m\lceil a/m\rceil\) kullanılır. Örneğin 0x2000000C adresinden 32 bayt hizalı DMA tamponu 0x20000020'de başlar; 20 bayt padding vardır. Toplam RAM kullanımı, sembollerin ham boyutları toplamından fazla olabilir. Hizalama DMA için gerekli olabilir ancak DMA erişilebilir bank ve cache line izolasyonu için tek başına yeterli değildir.
+
+Linker ASSERT, statik yerleşim ihlallerini derleme hatasına dönüştürür. 16 KiB stack rezervi RAM'in üstünden ayrıldığında alt sınır 0x2001C000'dır. Statik alanın son adresi bu sınırı geçemez. Bu rezerv gerçek stack maksimum kullanımını ölçmez. Heap örnekte yoktur; ileride eklenirse stack ile ayrı sınırlandırılmalıdır.
+
+\section{Linker script uygulaması}
+Aşağıdaki script LLVM lld ile çapraz linklenir; GNU ld'nin script diline dayalıdır. PHDRS kullanımı flash, RAM'de başlatılmış veri ve sıfır dosya boyutlu RAM bölgelerinin yükleme segmentlerini ayırır. Bu, ELF başlıklarına ait ek yükleme segmentinin bootloader alanına sarkmasını önlemek için örnek araç zincirinde açıkça tanımlanmıştır. KEEP, section garbage collection etkinleştirilse bile vektör section'ını korur.
+\lstinputlisting{code/arm/ch06_memory.ld}
+\begin{warningbox}{Linker haritası fiziksel bellek kılavuzu değildir}
+Script'te bir bölgenin yazılması o adresin gerçek donanımda bulunduğunu, DMA'nın erişebildiğini veya flash sektör sınırına uyduğunu ispatlamaz. Cihaz veri sayfası, errata ve gerçek hedef map'i birlikte doğrulanır.
+\end{warningbox}

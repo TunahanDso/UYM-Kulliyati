@@ -1,0 +1,64 @@
+\documentclass[11pt,openany,oneside]{book}
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={UYM-007 -- Algılama, Sensör Füzyonu ve Makine Görüsü},pdfauthor={Tunahan Delisalihoğlu}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{frontmatter/cover}
+\clearpage
+\hypersetup{pageanchor=true}
+\frontmatter
+\input{frontmatter/preface}
+\tableofcontents
+\mainmatter
+\part{Fiziksel Dünyadan Sayısal Bilgiye}
+\input{chapters/01-algilama-problemi}
+\input{chapters/02-olcum-belirsizligi}
+\input{chapters/03-ornekleme-ve-zaman}
+\input{chapters/04-koordinatlar-ve-se3}
+\input{chapters/05-kalibrasyon-ve-tanimlanabilirlik}
+\part{Fiziksel Algılayıcılar ve Ölçüm Sistemleri}
+\input{chapters/06-enkoderler-ve-konum}
+\input{chapters/07-mems-ve-imu}
+\input{chapters/08-manyetometre-ve-barometre}
+\input{chapters/09-gnss-ve-rtk}
+\input{chapters/10-ultrason-tof-lidar}
+\input{chapters/11-fmcw-radar}
+\input{chapters/12-sonar-ve-sualti}
+\part{Olasılıksal Kestirim ve Sensör Füzyonu}
+\input{chapters/13-bayes-ve-olabilirlik}
+\input{chapters/14-en-kucuk-kareler-ve-robust}
+\input{chapters/15-kalman-ve-bilgi-filtresi}
+\input{chapters/16-ekf-ukf-ve-hata-durum}
+\input{chapters/17-parcacik-filtreleri}
+\input{chapters/18-veri-esleme-ve-hedef-izleme}
+\input{chapters/19-faktor-grafikleri-ve-smoothing}
+\part{Makine Görüsü ve Görü Geometrisi}
+\input{chapters/20-optik-ve-kamera-modeli}
+\input{chapters/21-kamera-kalibrasyonu-ve-rolling-shutter}
+\input{chapters/22-goruntu-isleme-ve-morfoloji}
+\input{chapters/23-oznitellikler-ve-esleme}
+\input{chapters/24-epipolar-stereo-ve-ucgenleme}
+\input{chapters/25-pnp-homografi-ve-poz}
+\input{chapters/26-optik-akis-ve-gorsel-odometri}
+\part{Üç Boyutlu ve Öğrenmeli Algılama}
+\input{chapters/27-nokta-bulutlari-ve-yuzey}
+\input{chapters/28-icp-ndt-ve-kayit}
+\input{chapters/29-nesne-tespiti-segmentasyon-derinlik}
+\input{chapters/30-ogrenmeli-kalibrasyon-ve-ood}
+\part{Çoklu Sensör Füzyon Mimarileri}
+\input{chapters/31-erken-gec-ve-hibrit-fuzyon}
+\input{chapters/32-kamera-lidar-gnss-ins}
+\input{chapters/33-zaman-tampon-ve-replay}
+\input{chapters/34-sensor-arizalari-ve-saglik}
+\input{chapters/35-gomulu-algilama-ve-hesap}
+\part{Bütünleşik Mühendislik Laboratuvarları}
+\input{chapters/36-mobil-robot-fuzyon-laboratuvari}
+\input{chapters/37-endustriyel-gorsel-metroloji}
+\input{chapters/38-butunlesik-kara-deniz-algilama}
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\end{document}

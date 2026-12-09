@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[draw,rounded corners,fill=UYMLightBlue,minimum width=2cm,minimum height=1cm] (w) at (0,0) {$T_w,C_w$};
+\node[draw,rounded corners,fill=UYMLightBlue,minimum width=2cm,minimum height=1cm] (h) at (4.5,0) {$T_h,C_h$};
+\node[draw,rounded corners,minimum width=1.7cm,minimum height=1cm] (a) at (9,0) {$T_a$};
+\draw[->,UYMRed,thick] (0,1.7) node[above]{$P_{\rm Cu}(T_w)$}--(w);
+\draw[->,UYMRed,thick] (4.5,1.7) node[above]{$P_o$}--(h);
+\draw[<->,thick] (w)--node[above]{$R_{wh}$}node[below,font=\scriptsize]{$(T_w-T_h)/R_{wh}$}(h);
+\draw[<->,thick] (h)--node[above]{$R_{ha}$}node[below,font=\scriptsize]{$(T_h-T_a)/R_{ha}$}(a);
+\node at (0,-1.1) {Sargı};
+\node at (4.5,-1.1) {Gövde};
+\node at (9,-1.1) {Ortam};
+\end{tikzpicture}

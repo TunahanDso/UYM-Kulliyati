@@ -1,0 +1,50 @@
+\begin{chaptergoalbox}
+Fiziksel hedefi ölçülebilir gereksinimlere dönüştürmek, gereksinimleri bileşenlere tahsis etmek, arayüz ve zaman sözleşmesi kurmak, paket kabulü ile periyodik yürütmeyi ayırmak, mimari kararları kanıtlarıyla kaydetmek.
+\end{chaptergoalbox}
+\section{İhtiyaç, gereksinim, tasarım ve kanıt}
+UYM-001'de sistem mimarisini, UYM-003'te kontrol ve fiziksel kabul ayrımını kurduk \cite{uym001,uym003}. İhtiyaç beklenen fiziksel sonucu ifade eder. Gereksinim doğrulanabilir davranış ve koşul belirtir. Tasarım bu davranışı sağlayacak çözüm seçeneğidir. Kanıt belirlenmiş koşullarda gereksinimin sağlanıp sağlanmadığını gösterir. Hızlı bir MCU kullanmak gereksinim değil tasarım yönelimidir; her 50 mikrosaniyelik iç çevrimin hedef PWM uygulama penceresinde sonuçlanması ölçülebilir bir gereksinim olabilir.
+
+Bir gereksinim kaydı benzersiz kimlik, kaynak, yükümlülük, çalışma koşulu, ölçüm, kabul eşiği, sorumlu bileşen ve kanıt durumunu taşır. Belirsiz noktalar onay bekleyen soru olarak işaretlenir. Arıza davranışı bağımsız gereksinimdir. Doğrulama, belirlenmiş şartın sağlanmasını; geçerleme, doğru ihtiyacın karşılanmasını sorgular. Gereksinime tam uyan fakat yanlış ihtiyaca hizmet eden bir ürün mümkündür.
+
+\begin{workedexamplebox}{120 ms yerleşme hedefini tanımlamak}
+UYM-002, 300 mm hareket ve 120 ms yerleşme hedefi verir \cite{uym002}. İdeal trapez hareket 0.6 m/s ve 5 m/s$^2$ sınırlarında 620 ms sürer. Yerleşme süresinin hareket bitiminden mi, ilk komuttan mı ölçüleceği belirlenmelidir. Hareket sonu \(t_f\), konum toleransı \(\epsilon\), gözlem ufku \(T_{\rm obs}\) için önerilen ölçüt:
+\[
+t_s=\inf\{t\in[t_f,t_f+T_{\rm obs}]:
+ |q(\tau)-q_r|\le\epsilon,\ \forall \tau\in[t,t_f+T_{\rm obs}]\}-t_f.
+\]
+Küme boşsa sonlu değer raporlanmaz. Sonlu gözlem sonsuza kadar bantta kalma ispatı değildir. Tekrarlanabilirlik ile tek çevrim izleme hatası farklıdır. \(\epsilon,T_{\rm obs}\) ve ölçüm belirsizliği gereksinim sahibi tarafından onaylanmadan ürün kabulü yapılamaz.
+\end{workedexamplebox}
+
+\section{Fonksiyonel tahsis}
+Gereksinimin fiziksel zincire dağıtılması, bütün gereksinimin her bileşene kopyalanması değildir. İç akım denetimi, ADC, timer/PWM ve MCU zamanlaması birlikte uçtan uca şart oluşturur. Üst bilgisayar yörünge üretimiyle gecikme ve veri yaşı üzerinden bağlanır. Fiziksel emniyet yetkisi üst bilgisayarın sağlığına bağımlı bırakılmaz.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=31mm,minimum height=12mm,align=center,font=\small},a/.style={-{Latex[length=2mm]},thick}]
+\node[b] (r) at (5,3) {Sistem hedefi\\hız ve konum};
+\node[b] (l) at (0,1) {Linux\\referans};
+\node[b] (m) at (5,1) {MCU\\zaman ve kontrol};
+\node[b] (p) at (10,1) {Tesis\\ve sürücü};
+\node[b,draw=UYMAmber] (v) at (5,-1) {Kabul kanıtı\\ölçüm + kayıt};
+\draw[a] (r)--(l);\draw[a] (r)--(m);\draw[a] (r)--(p);
+\draw[a] (l)--(m);\draw[a] (m)--(p);
+\draw[a,UYMGreen] (l)--(v);\draw[a,UYMGreen] (m)--(v);\draw[a,UYMGreen] (p)--(v);
+\end{tikzpicture}
+\caption{Sistem gereksinimlerinin bileşenlere tahsisi ve bağımsız kabul kanıtları.}
+\label{fig:ch04-allocation}
+\end{figure}
+\begin{table}[H]
+\centering
+\caption{Ortak vaka için ilk tahsis.}
+\begin{tabularx}{\textwidth}{p{1.8cm}XX}
+\toprule
+Kimlik & Sorumluluk & Kanıt\\
+\midrule
+EMB-001 & MCU hareket yetkisi, sürücü inhibit & Host + fiziksel güç açma\\
+EMB-002 & Komut kabulü, saat ve sıra & Host sınırları, bağlantı ölçümü\\
+EMB-003 & Hata kilidi, ayrı fiziksel koruma & Host, HIL, koruma\\
+EMB-004 & Timer, ADC, CPU, PWM & Zaman izi ve analitik bütçe\\
+EMB-005 & Linker, RAM bankı, görev stack & Map, stack, DMA ölçümü\\
+EMB-008 & Mekanik, sürücü, termal sistem & Kalibre tesis ölçümü\\
+\bottomrule
+\end{tabularx}
+\end{table}

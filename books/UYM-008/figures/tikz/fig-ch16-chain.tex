@@ -1,0 +1,10 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=27mm,minimum height=15mm,align=center}]
+\node[b] (p) at (0,0) {Geometrik yol\\$q(s)$};
+\node[b] (g) at (3.7,0) {Eğrilik ve\\gövde denetimi};
+\node[b] (t) at (7.4,0) {Zaman ölçeği\\$s(t)$};
+\node[b] (u) at (11.1,0) {Takip ve\\eyleyici};
+\draw[-{Latex}] (p)--(g);\draw[-{Latex}] (g)--(t);\draw[-{Latex}] (t)--(u);
+\node[b,fill=UYMAmber!15] (s) at (7.4,-2) {Fiziksel\\sınırlar};
+\draw[-{Latex}] (s)--(t);
+\draw[-{Latex},dashed] (u.south)--++(0,-2)-| (g.south);
+\end{tikzpicture}

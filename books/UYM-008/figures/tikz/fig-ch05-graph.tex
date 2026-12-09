@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=3cm,y=2cm,every node/.style={font=\small},n/.style={circle,draw=UYMBlue,fill=UYMLightBlue,minimum size=9mm}]
+\node[n] (S) at (0,0) {S};\node[n] (A) at (1,0) {A};\node[n] (G) at (2,0) {G};
+\node[n] (B) at (0,1) {B};\node[n] (C) at (1,1) {C};\node[n] (D) at (2,1) {D};
+\draw[thick] (S)--(A);
+\draw[red!70!black,thick,dashed] (A)--node[above] {Kapalı}(G);
+\draw[UYMBlue,very thick] (S)--(B)--(C)--(D)--(G);
+\draw[red!70!black,thick] (1.45,-.08)--(1.55,.08) (1.45,.08)--(1.55,-.08);
+\node[below=2mm of S] {Başlangıç};
+\node[below=2mm of G] {Hedef};
+\end{tikzpicture}

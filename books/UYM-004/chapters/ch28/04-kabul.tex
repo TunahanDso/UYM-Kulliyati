@@ -1,0 +1,30 @@
+\section{CI, kanıt kökeni ve sürüm kapıları}
+CI kaynak inceleme, derleme, warning-as-error, sanitizers, birim testleri, sayısal regresyon, static ELF inceleme, kitap yapısı ve PDF üretimini tekrarlanabilir şekilde çalıştırır. C ve Rust host davranışının bağımsız Python referansıyla karşılaştırılması farklı uygulama hatalarını görünür kılar. CI host runner'ın CPU zamanı hedef WCET yerine kullanılamaz. Fiziksel donanım testleri ayrıca yetkilendirilmiş test standında, kilitli cihaz sahipliği, başlangıç kontrolü ve güvenli kapanışla yürütülür.
+
+Test raporu commit kimliği, çalışma ağacı durumu, compiler ve bağımlılık sürümleri, test ID, gereksinim ID, fixture, seed, başlangıç durumu, ham çıktı hash'i, sonuç ve sınırlamaları içerir. Sonuç ile binary ve konfigürasyon kimliği bağlanmadan başka bir sürüme otomatik aktarılmaz. Runner kotası, derleme altyapısı hatası ve test donanımı erişimi gibi nedenlerle çalıştırılmayan test PASS sayılamaz. Eski başarılı PDF ve yeni kaynak commit'i farklı artifact kimlikleridir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Kapı & Çıktı & İleri geçiş şartı\\\midrule
+Host & Birim ve kapalı çevrim izleri & Oracle ve regresyon başarılı\\
+Statik hedef & ELF/map, stack bütçesi & Adres ve kapasite uygun\\
+PIL & Hedef binary sayısal izleri & Eşdeğerlik, hedef koşulları\\
+HIL & Gerçek zamanlı I/O ve hata izi & Zaman, inhibit, testbench sağlığı\\
+Fiziksel kabul & Mekanik, akım, ısıl ve duruş & Risk ve gereksinim kanıtları\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{SIL sonucu ve fiziksel kabul}
+Host izinde komut kaybından sonra 30 ms'de referans sıfır olmuştur. Son geçerli komut 10 ms'dedir; 20 ms yaş nominal 19.9 ms sınırını aşar. Bu, örnek gözetim işlevinin tazelik tepkisini gösterir. Fiziksel gate'in kapandığını ve motorun durduğunu göstermez; Bölüm 22'nin duruş hesabı ve Bölüm 27'nin ölçüm planı uygulanmalıdır.
+\end{workedexamplebox}
+\paragraph{1. HIL adımı.} 50 mikrosaniye kontrol periyodu ve 10 mikrosaniye simülatör adımı için 5 bitki adımı vardır. Örnek 4+2+1 mikrosaniye hesap/I/O/jitter bütçesi 3 mikrosaniye pay bırakır.
+\paragraph{2. Tolerans.} Referans 1000 mA, aday 1004 mA, mutlak tolerans 2 mA ve bağıl tolerans 0.001 ise toplam tolerans 3 mA, fark 4 mA'dır; sonuç FAIL.
+\paragraph{3. Kapsam.} Birim testleri tüm branch'leri çalıştırsa bile yanlış fiziksel sınır referans alınmışsa ürün gereksinimi karşılanmayabilir. Bağımsız gereksinim oracle'ı gerekir.
+\paragraph{4. Test durumu.} HIL simülatörü step kaçırmışsa denetleyicinin son komutları doğru görünse bile deney INVALID veya BLOCKED olarak incelenir; otomatik PASS verilmez.
+
+\section{Kabul ve izlenebilirlik}
+Ortak servo için gereksinim bazlı doğrulama matrisi kitapla birlikte saklanır. Host testleri, analitik bütçe ve örnek statik derleme somut kanıt olarak listelenir; henüz gerçekleştirilmemiş PIL, HIL, EMC, fiziksel fren ve yük testleri açık kalır. Test düzeneği enerji, gerilim, akım ve mekanik hareket sınırları bakımından değerlendirilir. HIL'yi geçen bir cihazın doğrudan tam yükle çalıştırılması gerekmez; Bölüm 29'da kademeli kart üstü entegrasyon ve üretim kabulü ele alınacaktır.
+
+\section{Bölüm özeti}
+İyi doğrulama tek test sayısı değil, gereksinim, oracle, ortam, ölçüm belirsizliği ve kanıt kökeni arasındaki izlenebilirliktir. MIL, SIL, PIL, HIL ve fiziksel testler farklı hata alanlarını kapsar. CI doğrulanabilir kaynak ve artifact üretir, çalıştırılmamış fiziksel testlerin yerini tutmaz.

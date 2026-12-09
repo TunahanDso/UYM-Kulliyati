@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,scale=1.15]
+\coordinate(O) at (0,0);\coordinate(D) at (5,0);
+\coordinate(A) at (1.5,2.598);\coordinate(B) at (6.5,2.598);
+\draw[UYMGray,line width=3pt] (O)--(D) node[midway,below=3mm] {$g$};
+\draw[UYMBlue,line width=4pt,->] (O)--(A) node[midway,left] {$a e(u)$};
+\draw[UYMBlue,line width=4pt,->] (A)--(B) node[midway,above] {$b e(v)$};
+\draw[UYMGreen,line width=4pt,->] (D)--(B) node[midway,right] {$c e(w)$};
+\foreach \p in {O,D,A,B}{\fill[white,draw=UYMBlue,thick] (\p) circle (.10);}
+\draw[UYMAmber,->] (.6,0) arc (0:60:.6) node[midway,right] {$u$};
+\draw[UYMAmber,->] ($(D)+(.6,0)$) arc (0:60:.6) node[midway,right] {$w$};
+\node[below left] at (O) {$O$};\node[below right] at (D) {$D$};
+\end{tikzpicture}

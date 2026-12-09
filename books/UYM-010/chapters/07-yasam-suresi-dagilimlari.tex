@@ -1,0 +1,251 @@
+\chapter{Üstel, Weibull ve diğer yaşam süresi dağılımları}
+\label{ch:lifetimes}
+\begin{chaptergoalbox}
+Okuyucu üstel, Weibull, Rayleigh, lognormal, Gamma ve log-lojistik dağılımların parametrelerini fiziksel ve istatistiksel açıdan yorumlayabilecek; sağkalım, hazard, moment, kantil ve koşullu güvenilirlik formüllerini türetebilecek; aynı ortalama ömre sahip farklı modelleri karşılaştırabilecek; olasılık grafikleri ve tam veri olabilirlik fonksiyonları üzerinden model seçiminin sınırlarını açıklayabilecektir.
+\end{chaptergoalbox}
+
+\section{Dağılım seçimi bir fizik hipotezidir}
+Bir motor rulmanının ömrü, bir elektronik kontrolcünün hizmet süresi ve bir mekanik yayın kırılmaya kadar çevrim sayısı aynı matematiksel araçlarla temsil edilebilir. Ancak bunların aynı dağılıma uyduğu önceden kabul edilemez. Dağılım, tanımlı popülasyon, başarısızlık biçimi, maruziyet ve çevre altında yaşam süresinin olasılık modelidir. NIST'in model seçimi yaklaşımı fiziksel mekanizma, önceki deneyim ve veri uyumunu birlikte değerlendirmeyi önerir \cite{nist-life-model-selection}.
+
+Bu bölümde \(T>0\) ilk başarısızlık zamanını, \(R(t)=P(T>t)\) sağkalımı, \(f(t)\) yoğunluğu, \(h(t)=f(t)/R(t)\) koşullu başarısızlık hızını ve \(H(t)=-\log R(t)\) birikimli hazardı gösterir. Önceki bölümdeki mutlak süreklilik ve onarımsız görev varsayımları geçerlidir. Aksi söylenmedikçe zaman saat, arıza hızı saat başına verilmiştir. Bir mekanik yorulma modelinde zaman yerine çevrim sayısı kullanılabilir; iki maruziyetin birbirine çevrilmesi görev profili gerektirir.
+
+\section{Üstel dağılım ve sabit hazard}
+Sabit \(h(t)=\lambda>0\) için
+\[
+H(t)=\lambda t,\quad R(t)=e^{-\lambda t},\quad
+f(t)=\lambda e^{-\lambda t}.
+\]
+Önceki bölümden \(\mathbb E[T]=1/\lambda\) ve
+\[
+t_p=-\log(1-p)/\lambda,\qquad
+\operatorname{Var}(T)=1/\lambda^2
+\]
+elde edilir. Üstel dağılımın ayırt edici özelliği bellek yoksunluğudur:
+\[
+P(T>s+t\mid T>s)=e^{-\lambda t}.
+\]
+Sürekli ve pozitif sağkalıma sahip modelde bu özellik \(R(s+t)=R(s)R(t)\) fonksiyonel eşitliğini verir. \(g(t)=-\log R(t)\) alınırsa \(g(s+t)=g(s)+g(t)\); süreklilik ve monotonluk altında \(g(t)=\lambda t\) olur. Bu nedenle bellek yoksunluğu yalnızca bir hesap kolaylığı değil, özel bir fiziksel varsayımdır.
+
+\begin{warningbox}{Sabit hızın yanlış aktarımı}
+Bir elektronik bileşenin sabit sıcaklıktaki faydalı ömür verisinden kestirilen oranı, yüksek sıcaklık, sık güç çevrimi veya mekanik titreşim altındaki tüm hizmet süresine doğrudan aktarmak uygun değildir. Elektronik öğelerin de aşınma mekanizmaları olabilir. Modelin geçerliliği bileşen adından değil veriden ve mekanizmadan gelir.
+\end{warningbox}
+
+\section{Weibull dağılımı: güç yasası hazardı}
+İki parametreli Weibull dağılımında şekil \(k>0\) boyutsuz, ölçek \(\eta>0\) zaman birimindedir. Birikimli hazard
+\[
+H(t)=\left(\frac{t}{\eta}\right)^k
+\]
+seçildiğinde \cite{nist-weibull}
+\begin{align}
+R(t)&=e^{-(t/\eta)^k},\\
+F(t)&=1-e^{-(t/\eta)^k},\\
+h(t)&=\frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1},\\
+f(t)&=\frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1}e^{-(t/\eta)^k}.
+\end{align}
+\(\eta\) karakteristik ömürdür: \(F(\eta)=1-e^{-1}\) her \(k\) için aynıdır. Ortalama veya medyan olmak zorunda değildir.
+
+Hazard türevi
+\[
+h'(t)=\frac{k(k-1)}{\eta^2}\left(\frac{t}{\eta}\right)^{k-2}
+\]
+olduğundan \(k<1\) azalan, \(k=1\) sabit ve \(k>1\) artan hazard verir. \(k<1\) için \(t\to0^+\) iken hazard sonsuza gider, fakat \(F(0)=0\) ve sonlu aralıklardaki olasılık sonludur. Bu matematiksel sınır, gerçek bileşenin başlangıçta kesinlikle başarısız olduğu anlamına gelmez.
+
+\input{figures/tikz/fig-ch07-weibull}
+\begin{intuitionbox}{Şekil parametresinin yorumu}
+\(k<1\) üretim heterojenliği veya erken başarısızlık davranışıyla uyumlu olabilir; \(k>1\) yaşa bağlı risk artışıyla uyumlu olabilir. Ancak tek başına bir \(k\) kestirimi fiziksel arıza nedenini tanımlamaz. Önceki bölümün heterojen karışımı da azalan hazard üretmiştir.
+\end{intuitionbox}
+
+\subsection{Momentlerin Gamma integraliyle türetilmesi}
+\(r\geq0\) için
+\[
+\mathbb E[T^r]=\int_0^\infty t^r f(t)\dd t.
+\]
+\(z=(t/\eta)^k\) dönüşümünde \(f(t)\dd t=e^{-z}\dd z\), \(t=\eta z^{1/k}\). Dolayısıyla
+\[
+\mathbb E[T^r]=\eta^r\int_0^\infty z^{r/k}e^{-z}\dd z
+=\eta^r\Gamma(1+r/k).
+\]
+Burada \(\Gamma(a)=\int_0^\infty z^{a-1}e^{-z}\dd z\) ve \(a>0\). Sonuç olarak
+\begin{align}
+\operatorname{MTTF}&=\eta\Gamma(1+1/k),\\
+\operatorname{Var}(T)&=\eta^2[\Gamma(1+2/k)-\Gamma(1+1/k)^2].
+\end{align}
+Kantil için \(F(t_p)=p\) çözülür:
+\[
+t_p=\eta[-\log(1-p)]^{1/k}.
+\]
+Koşullu görev güvenilirliği ise
+\[
+R_s(t)=\exp\left[-\frac{(s+t)^k-s^k}{\eta^k}\right].
+\]
+\(k>1\) için aynı görev süresinin koşullu güvenilirliği yaşla azalır; \(k<1\) için artar. Bu sonuç model içinde geçerlidir, bakım veya popülasyon değişikliğinin etkisini içermez.
+
+\section{Eşit ortalama ömür, farklı erken başarısızlık}
+Karşılaştırma için tüm modellerin MTTF değerini \(M=10000\,\mathrm h\) olarak sabitleyelim. Ölçek
+\[
+\eta(k)=\frac{M}{\Gamma(1+1/k)}
+\]
+olmalıdır; aynı \(\eta\) ile karşılaştırmak ortalamayı sabit tutmaz.
+
+\begin{table}[htbp]
+\centering
+\caption{Aynı MTTF altında dört Weibull modeli. Değerler eğitim amaçlıdır.}
+\begin{tabular}{rrrr}
+\toprule
+\(k\) & \(\eta\) (h) & B10 (h) & \(R(5000)\)\\
+\midrule
+0.5 & 5000.00 & 55.50 & 0.367879\\
+1 & 10000.00 & 1053.61 & 0.606531\\
+2 & 11283.79 & 3662.64 & 0.821725\\
+3 & 11198.47 & 5289.13 & 0.914837\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{figures/tikz/fig-ch07-equalmean}
+Bu dört modelin ortalama ömrü aynı olmasına rağmen \(k=3\) modelinin B10 ömrü \(k=0.5\) modelinin yaklaşık 95 katıdır. Erken başarısızlık açısından ortalama tek başına yeterli bir seçim ölçütü değildir. Öte yandan \(k=0.5\) modelindeki uzun kuyruk, erken kayıplara rağmen ortalamanın yüksek kalmasını sağlar.
+
+\section{Rayleigh dağılımı}
+Rayleigh dağılımı Weibull ailesinin \(k=2,\eta=\sqrt2\,\sigma\) özel durumudur \cite{nist-weibull}. Böylece
+\[
+R(t)=e^{-t^2/(2\sigma^2)},\quad
+f(t)=\frac{t}{\sigma^2}e^{-t^2/(2\sigma^2)},\quad
+h(t)=t/\sigma^2.
+\]
+Ortalama \(\sigma\sqrt{\pi/2}\), varyans \((2-\pi/2)\sigma^2\)'dir. Rayleigh dağılımı iki bağımsız, eş varyanslı sıfır ortalamalı normal bileşenin oluşturduğu vektör büyüklüğü için de ortaya çıkar. Bu istatistiksel köken, herhangi bir aşınma süresinin Rayleigh olduğunu göstermez. Yaşam süresi modeli olarak kullanıldığında doğrusal hazard varsayımının geçerliliği incelenmelidir.
+
+\section{Lognormal dağılım ve çarpımsal değişkenlik}
+Pozitif yaşam süresinin logaritması normal dağılımlı olsun. Boyutlu büyüklüğün logaritmasını almamak için referans süre \(t_0=1\,\mathrm h\) seçelim:
+\[
+Y=\log(T/t_0)\sim\mathcal N(\mu,\sigma^2),\quad \sigma>0.
+\]
+\(z=(\log(t/t_0)-\mu)/\sigma\) ve standart normal dağılım fonksiyonu \(\Phi\) ile \cite{nist-lognormal}
+\begin{align}
+F(t)&=\Phi(z),\\
+R(t)&=1-\Phi(z),\\
+f(t)&=\frac{e^{-z^2/2}}{t\sigma\sqrt{2\pi}},\\
+h(t)&=f(t)/R(t).
+\end{align}
+Lognormal momentler normal dağılımın moment üreten fonksiyonundan gelir:
+\[
+\mathbb E[T^r]=t_0^r\mathbb E[e^{rY}]
+=t_0^r e^{r\mu+r^2\sigma^2/2}.
+\]
+Dolayısıyla ortalama \(t_0e^{\mu+\sigma^2/2}\), medyan \(t_0e^\mu\), kantil \(t_0e^{\mu+\sigma\Phi^{-1}(p)}\)'dir.
+
+Bir ömür mekanizması birden çok pozitif faktörün çarpımıyla yaklaşık temsil ediliyorsa logaritmik toplam, normal yaklaşım için fiziksel bir motivasyon sunabilir. Bağımsızlık, baskın mekanizma ve yaklaşık normal davranış ayrıca incelenmelidir. Lognormal hazard genel olarak önce artar, sonra azalır; bu özellik Weibull'un monoton hazard ailesinden farklıdır.
+
+\begin{workedexamplebox}{Aynı ortalama altında lognormal model}
+\(M=10000\,\mathrm h\) ve \(\sigma=0.6\) seçelim. Medyan
+\(M e^{-0.18}\approx8352.70\,\mathrm h\), B10 yaklaşık \(3871.55\,\mathrm h\), 5000 saatlik güvenilirlik yaklaşık 0.803792 olur. Ortalama aynı olan \(k=2\) Weibull modeli 0.821725 sağkalım verir. İki modelin belirli bir noktadaki yakınlığı, tüm ömür boyunca aynı davranacaklarını göstermez.
+\end{workedexamplebox}
+
+\section{Gamma ve Erlang dağılımları}
+Gamma dağılımı şekil \(\alpha>0\), ölçek \(\theta>0\) ile
+\[
+f(t)=\frac{t^{\alpha-1}e^{-t/\theta}}{\Gamma(\alpha)\theta^\alpha}.
+\]
+Birikimli dağılım alt eksik Gamma integrali ile, sağkalım üst eksik Gamma integrali ile gösterilir:
+\[
+R(t)=\frac{\Gamma(\alpha,t/\theta)}{\Gamma(\alpha)},\quad
+\Gamma(\alpha,x)=\int_x^\infty u^{\alpha-1}e^{-u}\dd u.
+\]
+Ortalama \(\alpha\theta\), varyans \(\alpha\theta^2\)'dir. \(\alpha=1\) üstel dağılıma karşılık gelir. Ölçek parametresi ile hız parametresini karıştırmamak gerekir: hız \(1/\theta\)'dır.
+
+Pozitif tam sayı \(n=\alpha\) için Erlang modeli \(n\) bağımsız, aynı hızda üstel bekleme süresinin toplamı olarak yorumlanabilir. Homojen Poisson sürecinde \(n\)'inci olayın bekleme süresi aynı dağılımdır. \(T_n>t\) olayı, \(t\) anında olay sayısının \(n\)'den az olmasına eşdeğerdir:
+\[
+R(t)=e^{-t/\theta}\sum_{j=0}^{n-1}\frac{(t/\theta)^j}{j!}.
+\]
+Bu model ardışık stokastik aşamaları temsil edebilir. Ancak \(n\) fiziksel aşamanın bağımsız ve eş hızda olduğu varsayılmadan bu yorum uygulanamaz. \(n=3,\theta=10000/3\,\mathrm h\) örneğinde \(R(5000)\approx0.808847\)'dir.
+
+\section{Log-lojistik ve ağır kuyruk davranışı}
+Ölçek \(a>0\), şekil \(b>0\) için log-lojistik dağılım
+\[
+R(t)=\frac{1}{1+(t/a)^b},\qquad
+h(t)=\frac{b}{a}\frac{(t/a)^{b-1}}{1+(t/a)^b}
+\]
+şeklinde yazılır. Kantil
+\[
+t_p=a\left(\frac{p}{1-p}\right)^{1/b}.
+\]
+\(t\) büyüdüğünde sağkalım kuvvet yasasıyla azalır. Bu ağır kuyruk, üstel azalmaya göre daha fazla uzun ömür olasılığı verebilir. \(b>1\) için ortalama \(a(\pi/b)/\sin(\pi/b)\); \(b\leq1\) için ortalama sonsuzdur. İkinci moment yalnızca \(b>2\) olduğunda sonludur. Sınırlı gözlem aralığında uyumlu görünen ağır kuyruklu bir modelin uzun vadeli ortalaması fiziksel olarak anlamlı olmayabilir.
+
+\input{figures/tikz/fig-ch07-families}
+
+\section{Konum parametresi ve sıfır öncesi başarısızlık}
+Üç parametreli Weibull modelinde konum \(\gamma\) ile
+\[
+R(t)=
+\begin{cases}
+1,&t\leq\gamma,\\
+e^{-((t-\gamma)/\eta)^k},&t>\gamma.
+\end{cases}
+\]
+Pozitif \(\gamma\) matematiksel olarak kesin bir başarısızlıksız başlangıç bölgesi yaratır. Küçük örneklemde en erken başarısızlığın öncesinde arıza görülmemesi, böyle bir garantiyi kanıtlamaz. Negatif konum ise başlangıç yaşı ve seçilen popülasyon açısından özel yorum gerektirir. Parametre eklemek uyumu artırabilir, fakat kestirim belirsizliği ve aşırı uyum riski de artabilir.
+
+\section{Olasılık grafikleri ve tam veri olabilirliği}
+Weibull dağılımından
+\[
+\log[-\log R(t)]=k\log(t/t_0)-k\log(\eta/t_0)
+\]
+elde edilir. Deneysel birikimli olasılıklar uygun çizim konumlarıyla kestirilirse Weibull olasılık grafiğinde yaklaşık doğrusal yapı beklenir. Örneğin sansürsüz sıralı \(t_{(i)}\) verisi için \(p_i=(i-0.3)/(n+0.4)\) bir çizim konumu yaklaşımıdır; kesin dağılım kestirimi değildir. Eğim şekil hakkında sezgi verir. Uç noktalarda dönüşüm duyarlıdır; farklı çizim konumları özellikle küçük veri setlerinde farklı sonuç verebilir.
+
+\input{figures/tikz/fig-ch07-probability}
+
+Tam bağımsız ve sansürsüz pozitif gözlemler için Weibull log-olabilirliği
+\begin{align}
+\ell(k,\eta)={}&n\log k-nk\log(\eta/t_0)\\
+&+(k-1)\sum_i\log(t_i/t_0)
+-\sum_i(t_i/\eta)^k-n\log t_0.
+\end{align}
+Sabit \(k\) için \(\partial\ell/\partial\eta=0\) koşulu
+\[
+\widehat\eta(k)=\left(\frac1n\sum_i t_i^k\right)^{1/k}
+\]
+verir. Şekil için profil olabilirliğinin durağanlık denklemi
+\[
+\frac1k+\frac1n\sum_i\log(t_i/t_0)
+-\frac{\sum_i t_i^k\log(t_i/t_0)}{\sum_i t_i^k}=0
+\]
+olur. Genel durumda sayısal çözüm gerekir. Büyük \(k\) veya geniş zaman aralığında üs hesapları taşabilir; log-sum-exp türü kararlı hesaplar kullanılmalıdır. Tüm gözlemler aynıysa sonlu şekil kestirimi bulunmayabilir. Sansürlü gözlemler bu olabilirliğe aynı biçimde eklenemez; Bölüm 8'de sağkalım katkısı türetilecektir.
+
+\section{Model seçimi ve ekstrapolasyon}
+\begin{table}[htbp]
+\centering
+\caption{Model seçimine yardımcı özellikler; fiziksel mekanizma kanıtı değildir.}
+\begin{tabularx}{\linewidth}{p{24mm}XX}
+\toprule
+Model & Matematiksel özellik & İncelenecek varsayım\\
+\midrule
+Üstel & Sabit hazard & Yaş bağımsız koşullu risk\\
+Weibull & Monoton hazard & Güç yasası davranışı\\
+Rayleigh & Doğrusal hazard & Weibull \(k=2\) özel hali\\
+Lognormal & Logaritmik normal ömür & Çarpımsal değişkenlik\\
+Gamma & Pozitif ölçekli yoğunluk & Ardışık aşama yorumu (Erlang)\\
+Log-lojistik & Kuvvet yasası kuyruğu & Uzun ömür ve momentlerin geçerliliği\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Model seçimi yalnızca \(R^2\) ya da en yüksek olabilirlik ile bitmez. Farklı parametre sayıları, veri sansürü, gözlem aralığı, ölçüm hatası, arıza biçimleri ve modelin amaçlanan tahmin ufku dikkate alınır. AIC \(=2d-2\ell_{\max}\) karşılaştırılabilir olabilirlikler ve aynı gözlemler üzerinde göreli model seçimine yardım eder; modelin doğru olduğuna ilişkin mutlak kanıt değildir.
+
+Bir laboratuvar 1000 saate kadar veri üretmişse 100000 saatlik B10 tahmini yoğun ekstrapolasyon içerebilir. Küçük veri setleri Weibull ve lognormal arasında yeterli ayrım sağlayamayabilir \cite{nist-life-model-selection}. Bu durumda model belirsizliği ve alternatif tahminler raporlanmalıdır. Tek bir dağılımı tüm başarısızlık mekanizmalarına zorlamak yerine uygun rekabet eden risk veya karışım modeli gerekebilir.
+
+\section{Sayısal laboratuvar}
+Python betiği dört Weibull şekli için aynı 100000 tekdüze rastgele sayıyı ters dönüşümle yaşam sürelerine dönüştürür. Bu eşleştirilmiş örnekleme karşılaştırmadaki rastlantısal farkı azaltmaya yardımcı olur. Her model içinde örnekler bağımsızdır; modeller arası örnekler ortak rastgele sayı nedeniyle bağımsız değildir. Toplam 400000 yaşam süresi değeri üretilir, ancak bu dört bağımsız veri kümesi anlamına gelmez. Analitik sağkalım, B10, örnek ortalaması ve koşullu görev güvenilirliği yazdırılır. Sabit tohum tekrar üretilebilirlik sağlar; gerçek saha verisi üretmez.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Weibull \(k=1\) için üstel dağılımın elde edildiğini gösterin.
+\item Weibull \(k=2,\eta=10000\,\mathrm h\) için B10 ve ortalamayı hesaplayın. Yaklaşık 3245.93 ve 8862.27 saat.
+\item Weibull şekil parametresi sabitken ölçeğin iki katına çıkarılmasıyla kantil, ortalama ve varyansın değişimini türetin.
+\item Weibull \(k=3\) ve aynı karakteristik ömür altında yeni öğe ile yaşlı öğenin görev güvenilirliğini karşılaştırın.
+\item Rayleigh ortalamasını Gamma moment eşitliğinden çıkarın.
+\item Lognormal \(\sigma=0.8\) ve medyan 5000 saat için ortalama ömrü hesaplayın. Yaklaşık 6885.64 saat.
+\item Erlang \(n=2,\theta=1000\,\mathrm h\) için 1000 saatlik sağkalımı hesaplayın. \(2/e\).
+\item Log-lojistik \(a=1000\,\mathrm h,b=2\) için medyanı ve ortalamayı bulun. Varyansın neden sonsuz olduğunu açıklayın.
+\item Weibull olasılık grafiğinin eksen dönüşümünü türetin; \(F=0\) ve \(F=1\) değerlerinin doğrudan kullanılamamasını açıklayın.
+\item Laboratuvardaki ortak rastgele sayı kullanımının modeller arası farkın varyansı üzerindeki etkisini kovaryansla ifade edin.
+\item Bir rulman ve bir güç dönüştürücüsü için farklı yaşam süresi hipotezleri önerin. Ölçmeden önce hangi fiziksel gerekçelere ihtiyaç duyulduğunu yazın.
+\item 1000 saatlik test verisinden 50000 saatlik tahmin yapılırken ekstrapolasyon ve model belirsizliğini nasıl raporlayacağınızı açıklayın.
+\end{enumerate}
+\chapterbibliography

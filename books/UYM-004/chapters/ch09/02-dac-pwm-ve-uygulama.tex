@@ -1,0 +1,57 @@
+\section{DAC ve PWM: sayısal komuttan fiziksel girişe}
+DAC (digital-to-analog converter) sayısal kodu analog gerilime dönüştürür. İdeal 12 bit tek kutuplu modelde \(V_{\mathrm{out}}=kV_r/4096\), \(k\in[0,4095]\) ve \(V_r=3{,}3\,\mathrm{V}\) ise maksimum çıkış 3,299194 V olur. Bu aktarım seçilmiş bir DAC'ın veri sayfası değildir. Çıkış tamponunun sürme kapasitesi, yük kapasitansı, yerleşme süresi, ofset, kazanç, INL ve DNL gerçek gerilimi belirler. INL ideal aktarım eğrisinden sapmayı, DNL komşu kod adımının ideal basamaktan sapmasını ifade eder. Monotonluk, dinamik glitch enerjisinin küçük olduğu anlamına gelmez.
+
+PWM (pulse-width modulation) ise genlik değil açık kalma oranını değiştirir. İdeal iki seviyeli, kenar hizalı modelde sayaç \(0,\ldots,M-1\), compare değeri \(c\in[0,M]\), çıkış koşulu \(\mathrm{CNT}<c\) olsun. Bir periyotta \(c\) tick boyunca çıkış yüksek, diğerlerinde düşüktür:
+\[
+T=M/f_{\mathrm{tick}},\quad D=c/M,\quad
+\overline{v}=D V_{\mathrm{dc}}.
+\]
+Bu eşitlik ideal 0 ve \(V_{\mathrm{dc}}\) seviyeli düğüm içindir; bipolar köprüde seviyeler \(-V_{\mathrm{dc}}\) ve \(+V_{\mathrm{dc}}\) ise ortalama \((2D-1)V_{\mathrm{dc}}\) olur. Gerçek timer'da uç compare davranışı, polarite, complementary çıkış ve preload cihaz kılavuzuna bağlıdır.
+
+\subsection{Frekans ile komut çözünürlüğü arasındaki bedel}
+84 MHz timer tick ve 20 kHz kenar hizalı PWM için \(M=4200\), ARR=4199, duty basamağı \(1/4200\), yaklaşık yüzde 0,02381 puan ve eşdeğer çözünürlük \(\log_2 4200\simeq12{,}04\) bittir. 48 V varsayımsal DC barada ideal ortalama gerilim basamağı 11,43 mV olur. 40 kHz'e çıkıldığında \(M=2100\), basamak 22,86 mV olur. Yüksek frekans akım dalgalanmasını azaltabilir fakat anahtarlama kaybı ve sürücü gecikmeleri nedeniyle tek başına daha iyi bir seçim değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,x=0.24cm,y=0.8cm]
+\draw[-{Latex}] (0,0)--(53,0) node[right] {$t$};
+\draw[UYMBlue,very thick] (0,0)--(0,2)--(30,2)--(30,0)--(50,0);
+\draw[UYMGreen,dashed,thick] (0,1.2)--(50,1.2) node[right] {$\bar v$};
+\draw[<->] (0,2.6)--(30,2.6) node[midway,above] {30 $\mu$s};
+\draw[<->] (0,-0.7)--(50,-0.7) node[midway,below] {50 $\mu$s};
+\node[left] at (0,2) {$V_{\rm dc}$};
+\node[above] at (40,0.1) {Kapalı};
+\end{tikzpicture}
+\caption{İdeal yüzde 60 duty, 20 kHz kenar hizalı PWM; kesikli çizgi periyot ortalamasıdır.}
+\label{fig:ch09-pwm-duty}
+\end{figure}
+
+\subsection{Akım dalgalanması ve ortalama modelin sınırı}
+İdeal 0/48 V PWM ile beslenen, süreklilik gösteren akımlı bir RL motorda yerel ters EMK \(E\) ve direnç düşümü \(Ri\) bir periyotta yaklaşık sabit olsun. Endüktans \(L\) henry cinsindendir. Açık aralıkta \(di/dt=(V_{\rm dc}-E-Ri)/L\); kapalı aralıkta \(di/dt=(-E-Ri)/L\). Periyodik kararlı durumda yaklaşık \(E+Ri=DV_{\rm dc}\) ve
+\[
+\Delta i_{\mathrm{pp}}\simeq
+\frac{V_{\rm dc}D(1-D)T}{L}.
+\]
+\(D=0{,}6\), \(L=1\,\mathrm{mH}\), \(T=50\,\mu\mathrm{s}\) için 0,576 A tepe-tepe elde edilir. Bu bir ürün ölçümü değildir; akım kesintili ise, ters EMK hızla değişiyorsa veya köprünün serbest dolaşım topolojisi farklıysa yeniden türetim gerekir. Ortalama modelin 28,8 V sonucu anahtarlama anındaki 48 V'u veya akım tepesini ortadan kaldırmaz.
+
+\subsection{Shadow register, dead time ve komutun uygulandığı an}
+CPU'nun compare register'a yazma zamanı ile yeni duty'nin fiziksel çıkışa yansıdığı zaman aynı değildir. Preload değeri güvenli update olayında aktif register'a taşınır; bu örnek sözleşmede \(t=15\,\mu\mathrm{s}\) yazısı \(t=50\,\mu\mathrm{s}\) sınırında etkinleşir. Çift yönlü köprüde birbirine karşı çalışan anahtarlar arasında dead time gerekir. Bu süre sürücü ve yarı iletken gecikmelerine göre belirlenir; bir duty düzeltmesi donanımsal shoot-through korumasının yerini tutmaz. Break/inhibit girişleri ve güvenli çıkış durumu bağımsız olarak doğrulanmalıdır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,x=0.12cm,y=0.85cm]
+\draw[-{Latex}] (0,0)--(103,0) node[right] {$t$};
+\foreach \x in {0,50,100}{\draw[dashed] (\x,0)--(\x,3.1);}
+\draw[UYMBlue,thick] (0,1)--(0,2)--(20,2)--(20,1)--(50,1)--(50,2)--(80,2)--(80,1)--(100,1);
+\draw[-{Latex},UYMAmber,thick] (15,3.1)--(15,2.25);
+\node[above] at (15,3.1) {Yaz};
+\node[above] at (50,3.1) {Aktar};
+\node[below] at (0,0) {0};
+\node[below] at (50,0) {50};
+\node[below] at (100,0) {100 $\mu$s};
+\node at (25,.55) {Eski};
+\node at (75,.55) {Yeni};
+\end{tikzpicture}
+\caption{Preload ile periyot sınırında komut güncellemesi; zamanlar örnek sözleşmeye aittir.}
+\label{fig:ch09-preload}
+\end{figure}

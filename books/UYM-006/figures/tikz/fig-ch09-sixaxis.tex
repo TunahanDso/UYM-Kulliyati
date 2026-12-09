@@ -1,0 +1,5 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,minimum width=32mm,minimum height=11mm,font=\small}]
+\node[n] (a) at (0,0) {Omuz\\$r=0$};\node[n] (b) at (4,0) {Dirsek\\$\sin q_3=0$};\node[n] (c) at (8,0) {Bilek\\$\sin q_5=0$};
+\node[draw=UYMAmber,rounded corners,align=center] (d) at (4,-2) {$|\det J_g|=|rab\sin q_3\sin q_5|$};
+\foreach \v in {a,b,c}{\draw[->,thick] (\v)--(d);}
+\end{tikzpicture}

@@ -1,0 +1,46 @@
+\section{Flash, SRAM, register ve kalıcı depolama}
+Flash güç kesilince içeriği korur; silme/yazma granülerliği ve dayanımı sınırlıdır. SRAM hızlı rastgele erişim sağlar ve güç kesilince içeriği kaybolur. Register çevre biriminin kontrol veya durum arabirimi olabilir. Bellek eşlemeli I/O (MMIO) normal RAM erişimiyle aynı yan etki ve sıralama özelliklerine sahip değildir. Örneğin durum register'ında write-one-to-clear davranışı tanımlanabilir; kör read-modify-write başka olayları kaybettirebilir.
+Program belleğinde kod ve salt okunur veri; RAM'de başlatılmış veri, sıfırlanmış veri, stack, heap ve tamponlar bulunabilir. RAM bütçesi yalnız global değişkenlerin boyutu değildir. Stack çağrı derinliği, kesmeler, RTOS görevleri ve FPU bağlamıyla büyüyebilir. Linker haritası ve hedef stack ölçümü daha sonra kullanılacaktır.
+
+\section{Hizalama, ABI ve yapı boyutu}
+C'de aşağıdaki alanların toplamı 7 bayttır; 32 bit alan için 4 bayt hizalama gerektiren örnek ABI altında yapı 12 bayt olabilir:
+\begin{lstlisting}
+struct Sample {
+    uint8_t status;
+    uint32_t stamp;
+    uint16_t value;
+};
+\end{lstlisting}
+İlk alandan sonra 3 bayt, son alandan sonra 2 bayt padding ile toplam 12 bayt. Alanları 32, 16, 8 bit sırasına koymak aynı ABI'de 8 bayta inebilir. Kesin boyut \texttt{sizeof} ile ölçülür, ABI ve derleyici kaydedilir. Paket biçimini C yapısının ham baytlarına eşitlemek endian, padding ve ABI değişimlerine açıktır. İletişim biçimi açık byte order ve sabit alan uzunluklarıyla kodlanmalıdır.
+
+\section{DMA tamponu, önbellek ve sahiplik}
+İki tampon kullanılması, birini donanım doldururken diğerini CPU okuyabilsin diye yapılır. Tampon sahipliği zamanında el değiştirmelidir. Önbellekli ve donanım tutarlılığı olmayan hedefte CPU'nun kirli cache line'ını RAM'e yazması veya DMA'nın ürettiği veri için cache geçersizleştirmesi gerekebilir. Doğru işlem yönü, hizalama ve bariyer hedef kılavuzundan belirlenir. Volatile, cache tutarlılığını, atomikliği veya eşzamanlılığı sağlamaz.
+
+\begin{workedexamplebox}{ADC tamponunun boyutlandırılması}
+8 kanal, her kanal 20 kHz, her örnek 16 bit saklanıyor. Üretim hızı \(8\cdot20000\cdot2=320000\,\mathrm{B/s}\). 32 tarama bir DMA bloğuna alınırsa blok \(32\cdot8\cdot2=512\) B, çift tampon 1024 B'dir. Blok aralığı \(32/20000=1.6\) ms'dir. Akım denetimi her 50 mikrosaniyede yeni ölçüm istiyorsa yalnız blok sonu bildirimi yetersiz kalır. Her tetik için 8 kanal dönüşümünün 50 mikrosaniyelik pencereye sığması da ayrı gereksinimdir. Aynı veri miktarı, farklı gecikme gereksinimlerinde farklı tampon mimarisi ister.
+\end{workedexamplebox}
+
+\section{RAM bütçesi ve bank kısıtları}
+\begin{table}[H]
+\centering
+\caption{128 KiB varsayımsal RAM bütçesi.}
+\begin{tabularx}{\textwidth}{Xr}
+\toprule
+Kalem & KiB\\
+\midrule
+Statik veri &18\\
+Görev stack rezervi &16\\
+DMA tamponları &4\\
+Telemetri kuyrukları &12\\
+Kestirim çalışma alanı &8\\
+Sürücü ve RTOS rezervi &10\\
+Tasarım büyüme payı &20\\
+\midrule
+Toplam plan &88\\
+Kalan &40\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Bu kalemler varsayımsaldır; pay gerçek bellek tüketimi değildir. Fiziksel RAM tek banka olmayabilir, DMA her bölgeye erişemeyebilir. Örneğin 4 KiB DMA tamponu yalnız 2 KiB erişilebilir bankta yerleştirilemez, toplam RAM'de boşluk olsa da. Linker yerleşimi ve banka bazlı kapasite ayrı doğrulanmalıdır. Stack için ölçülmüş high-water mark yalnız çalıştırılan test yollarını kapsar.
+\section{Flash bütçesi ve güncelleme alanı}
+512 KiB flash'ta iki 192 KiB uygulama slotu, 32 KiB bootloader ve 16 KiB kalıcı metadata için 432 KiB ayrılır; 80 KiB kalır. Silme sektörleri, hizalama, imza ve görüntü başlığı bu hesabı değiştirebilir. A/B slot seçimi kendi başına güç kesintisine dayanıklı güncelleme sağlamaz; boot zinciri ve doğrulama ilerleyen kısımda ele alınacaktır.

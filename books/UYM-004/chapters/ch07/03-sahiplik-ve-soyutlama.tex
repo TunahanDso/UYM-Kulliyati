@@ -1,0 +1,23 @@
+\section{Read-modify-write yarışının kayıp güncellemesi}
+Başlangıç RW register'ı sıfır olsun. Ana görev bit 0'ı set etmek için register'ı okur. ISR bit 1'i set eder ve 2 yazar. Ana görev eski snapshot üzerine 1 ekleyip yazar; sonuç 1, ISR güncellemesi kayıptır. Her okuma ve yazma ayrı ayrı atomik olsa bile bu üç adımlı işlemin bütünü atomik değildir. Donanım SET/CLR alias sağlıyorsa farklı bitler için tek maske yazımı kullanılabilir. Sağlamıyorsa tek sahipli tasarım veya uygun kritik bölge gerekir. Kesmeleri maskelemek DMA veya diğer çekirdeği durdurmaz; önce bütün yazarlar belirlenmelidir.
+
+\section{Sürücü, HAL ve test doubles}
+Sürücünün hesap ve protokol kısmı doğrudan fiziksel adreslere bağlanmak zorunda değildir. Okuma ve yazma işlevleri bağlamla birlikte enjekte edilebilir. Üretim backend'i belgelenmiş MMIO, test backend'i ise erişim sayısı ve yan etki üreten model olur. Aynı işlev üzerinde normal RW alan testi, W1C maske testi ve olumsuz aralık testi çalıştırılabilir.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=35mm,minimum height=11mm,align=center,font=\small}]
+\node[b] (a) at (5,2) {Kontrol çekirdeği};
+\node[b] (i) at (5,0) {Sürücü sözleşmesi};
+\node[b] (m) at (1,-2) {MMIO backend};
+\node[b,draw=UYMGreen] (h) at (9,-2) {Host modeli};
+\draw[-{Latex}] (a)--(i);
+\draw[-{Latex}] (i)--(m);\draw[-{Latex}] (i)--(h);
+\end{tikzpicture}
+\caption{Test edilebilir sürücü sınırı. Host modeli fiziksel çevre birimi değildir.}
+\label{fig:ch07-hal}
+\end{figure}
+
+\section{Rust'ta güvenli soyutlamanın sınırı}
+Rust'ta raw pointer ile \texttt{read\_volatile} ve \texttt{write\_volatile} işlemleri unsafe sınırındadır \cite{rustvolatile}. Geçerli hizalama, erişilebilirlik, MMIO yan etkileri ve eşzamanlılık önkoşullarını sürücü geliştiricisi sağlamalıdır. Rust sahiplik modeli yazılım nesnesinin eşzamanlı erişimini sınırlayabilir; donanım, DMA veya başka çekirdek bu dil sözleşmesinin dışında register değiştirebilir. Volatile işlemleri atomik değildir. Bu nedenle unsafe bloğu küçük ve belgelenmiş bir donanım backend'inde tutulur, güvenli üst API yalnız desteklenen işlemleri sunar. PAC (peripheral access crate), register haritası için türler üretebilir; HAL ise işlev düzeyinde soyutlama sağlar. Üretilen kodun veri sayfası ve errata ile uyumu yine kontrol edilir.
+
+Bu bölümde gerçek cihaz PAC'si seçilmemiştir. C ve Rust uygulamaları aynı sentetik iki flag sözleşmesini ayrı backend ile doğrular. Rust örneği no-std kütüphanedir; testler host ortamının test harness'ini kullanır. Gerçek Rust hedef derlemesi Bölüm 12'nin toolchain ve target sözleşmesiyle genişletilecektir.

@@ -1,0 +1,11 @@
+\begin{tikzpicture}[font=\small,>=Latex,scale=1.2]
+\coordinate (O) at (0,0);
+\coordinate (V) at (3,0);
+\coordinate (E) at ({3.6*cos(35)},{3.6*sin(35)});
+\draw[->,thick,UYMBlue] (O)--(V) node[midway,below] {$\underline V$};
+\draw[->,thick,UYMRed] (O)--(E) node[above] {$\underline E$};
+\draw[->,thick,UYMGreen] (V)--(E) node[midway,right] {$jX_s\underline I$};
+\draw[->,UYMGray] (O)--({3.6*sin(35)},{3-3.6*cos(35)}) node[midway,above] {$\underline I$};
+\draw (.75,0) arc(0:35:.75) node[midway,right] {$\delta$};
+\node[align=left,anchor=west] at (4.1,1.0) {Örnek: $E=1{,}2V$\\$\delta=35^\circ$\\$R_a=0$};
+\end{tikzpicture}

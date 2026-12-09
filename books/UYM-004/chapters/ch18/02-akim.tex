@@ -1,0 +1,56 @@
+\section{İç akım kontrol döngüsü}
+Mekanik hız bir elektriksel çevrimde yaklaşık sabit kabul edilirse motorun akım bitkisi \(G_i(s)=1/(Ls+R)\), ters EMK ise gerilim bozucusudur. PI denetleyici \(v^\star=K_pe+z\), \(\dot z=K_ie\) üretir. İdeal doğrusal modelde karakteristik polinom
+\[
+ Ls^2+(R+K_p)s+K_i
+\]
+olur. İstenen ikinci derece model \(s^2+2\zeta\omega_ns+\omega_n^2\) ile katsayı eşleyince
+\[
+ K_p=2\zeta\omega_n L-R,\qquad K_i=L\omega_n^2 .
+\]
+Bu sürekli zaman seçimi; örnekleme, hesap gecikmesi, ZOH, PWM ve doygunluğu kapsamaz. Negatif bir \(K_p\) çıkarsa hedef kutup seçimi ve tasarım yapısı yeniden değerlendirilir. UYM-003'ün kontrol modeli ile gerçek sürücü arasında bu ek dinamikler bulunur \cite{uym003,astrom16}.
+
+Örnekte \(R=1~\Omega,L=1~\mathrm{mH},T_s=50~\mu s\). Euler yaklaşımıyla
+\[
+ i_{k+1}=i_k+\frac{T_s}{L}(V_{\rm dc}d_k-Ri_k-E_k).
+\]
+48 V bara ve \(m=1000d\) binde bir komut, \(i\) mA, \(E\) mV ile ideal ayrık örnek \(i_{k+1}=i_k+(48m_k-i_k-E_k)/20\) olur. Tam ZOH modeli aynı sabit bozucu altında \(i_{k+1}=e^{-RT_s/L}i_k+(1-e^{-RT_s/L})(V_{\rm dc}d_k-E_k)/R\) biçimindedir. Birincisi öğretim laboratuvarının açık, tamsayı nicemlemeli modelidir. Gerçek ADC fazı 13 ve PWM update fazı 50 mikrosaniye olduğundan tek örnekte gecikmesiz uygulama varsayımı fiziksel zaman sözleşmesini tam temsil etmez.
+
+\subsection{Sabit noktalı PI sözleşmesi}
+Akım hedefi ve ölçüm \([-6000,6000]\) mA, hata \(e=r-i\) mA olsun. Binde bir duty komutunun yüzde biri bir iç hesap birimidir. \(P=20e\), integral artımı \(e\), integral durumu \(z\in[-90000,90000]\) iç birim olarak seçilir. Bunlar \(0.2\) binde bir/mA oransal kazanç ve örnek başına \(0.01\) binde bir/mA integral kazancıdır. Fiziksel eşdeğer, 48 V sabit bara için yaklaşık \(K_p=9.6\) V/A, \(K_i=9600\) V/(A s) olur. Deney katsayıları gerçek servo için doğrulanmış ayar değildir.
+
+\[
+ z_c=\operatorname{clip}(z+e,-90000,90000),\quad
+ w_c=20e+z_c .
+\]
+Doyum sınırı \(S=100m_{\max}\), \(0\le m_{\max}\le900\) olsun. Koşullu integrasyon:
+\[
+ z^+=
+ \begin{cases}
+ z,&w_c>S,\ e>0\ \text{veya}\ w_c<-S,\ e<0,\\
+ z_c,&\text{diğer durumlarda}.
+ \end{cases}
+\]
+Son komut \(w=\operatorname{clip}(20e+z^+,-S,S)\), binde bir çıktı \(m=\operatorname{round}(w/100)\)'dür. Yuvarlamada yarım eşitliği sıfırdan uzağa seçilir. En büyük \(|e|\) 12000, \(|20e|\) 240000, aday integrator toplamı 102000, kırpılmış toplam büyüklüğü 330000 iç birimdir. İşaretli 32 bit tamsayı aralığı yeterlidir. Önce giriş sözleşmesi sınanır, sonra aritmetik yapılır.
+
+Bu algoritmada doyuma doğru integral büyümesi engellenir fakat ters yöndeki hata integrali çözebilir. Limit aniden küçülürse mevcut integral otomatik olarak yeni limite taşınmaz; bu tasarım tracking anti-windup değildir. Sert bir yetki kaybında integral ve bekleyen komut için açık sıfırlama politikası gerekir. Sürekli değişen çıkış limitlerinde gerçek uygulanan komut geri beslemesiyle back-calculation tercih edilebilir \cite{pid18}:
+\[
+ \dot z=K_i e+K_{\rm aw}(v_{\rm applied}-v^\star).
+\]
+Gerçek uygulanan gerilim bilinmiyorsa modelin tahmini ve belirsizliği belirtilir. Doyumdan çıkan sistemin kararlılığı yalnız PI kazancından çıkarılamaz.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=9mm,align=center}]
+\node[st](r) at (0,0){Akım\\hedefi};
+\node[st](pi) at (3,0){PI};
+\node[st](lim) at (6,0){Limit ve\\PWM};
+\node[st](mot) at (9,0){Motor};
+\node[st](sen) at (6,-2){Sensör};
+\draw[->](r)--(pi);\draw[->](pi)--(lim);\draw[->](lim)--(mot);
+\draw[->](mot)|-(sen);\draw[->](sen)-|(pi);
+\draw[->,UYMAmber](lim) to[bend right=40] node[above]{doyum bilgisi}(pi);
+\end{tikzpicture}
+\caption{Akım döngüsünde sınırlayıcının denetleyiciye geri bildirilmesi. Donanımsal inhibit yolu bu kontrol döngüsünden bağımsızdır.}\label{fig:ch18-loop}
+\end{figure}
+
+\subsection{İç ve dış döngüler}
+20 kHz akım döngüsü 1 kHz hız/konum döngüsünden gelen sınırlı akım hedefini izler. Dış döngü iç döngünün sonsuz hızlı veya sınırsız tork üreten bir kaynak olduğunu varsayamaz. İstenen akım, izinli akım ve gerçekleşen akım ayrılır. Dış döngünün integrali de iç döngüdeki doygunluktan etkilenir; kaskat anti-windup ve referans yönetimi tasarlanmalıdır. Bir çevrimdeki hedef, bir sonraki çevrimde hangi sıra kimliğiyle kabul edildiği bilinmeden değiştirilmemelidir.

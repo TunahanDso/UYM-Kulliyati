@@ -1,0 +1,37 @@
+\begin{chaptergoalbox}
+İki işlemcili sistemde kontrol ve yetki sınırlarını kurmak; IPC ve ortak hata kaynaklarını değerlendirmek; boot, reset ve bağlantı kaybında hareket yetkisini korumak; zaman bütçesi ve durum makinesini yeniden üretilebilir deneylerle sınamak.
+\end{chaptergoalbox}
+
+\section{İşlemci sayısı değil, sorumluluk ayrımı}
+Bir sistemde Linux ve MCU bulunması kendiliğinden gerçek zamanlılık veya hata izolasyonu sağlamaz. Ayrım, her işin zaman gereksinimi, fiziksel I/O sahipliği, bellek ve hata alanları ile kurulmalıdır. Ortak servo vakasında MCU, 20 kHz akım ve 1 kHz dış kontrol döngüsünü, ADC/PWM fazını, kalibrasyon ve yerel sınırları yürütür. Linux, görev planlama, kullanıcı arayüzü, üst seviye referans, tanılama ve veri saklamayı üstlenir. Bağımsız güç katı koruma yolu ise bu işlemcilerin ikisine de indirgenemez. Bölüm 4'ün 100 Hz referans ve 20 ms komut ömrü sözleşmesi korunur.
+
+Linux genel amaçlı süreçler, sanal bellek, dosya sistemi ve ağ hizmetleri sunar. \texttt{PREEMPT\_RT}, öncelik miraslı kilitler ve kesme işleme düzeni gibi mekanizmalarla gerçek zamanlı gecikmeyi azaltabilir; bunun belirli bir karttaki en kötü süreyi kendiliğinden kanıtlamadığı unutulmamalıdır \cite{linuxrt21}. CPU affinity, scheduling policy, bellek kilitleme, önceden ayırma ve I/O mimarisi birlikte değerlendirilir. Bir kullanıcı sürecinin gerçek zaman önceliğiyle çalışması fiziksel PWM kenarını deterministik hale getirmez. Linux üzerinde 1 kHz veya daha hızlı kontrol olanaksız değildir; uygun platform, ölçüm ve güvence ister. Bu vakada yerel kontrolü MCU'ya vermemizin nedeni daha küçük hata alanı ve donanım tetikleme sözleşmesidir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=32mm,minimum height=11mm,align=center}]
+\node[st](l) at (0,2.6){Linux\\Görev, UI, kayıt};
+\node[st](m) at (5,2.6){MCU\\1 kHz / 20 kHz};
+\node[st](s) at (5,0){Sensör ve\\güç katı};
+\node[st,draw=UYMAmber](h) at (0,0){Bağımsız\\koruma yolu};
+\draw[->](l) to[bend left=15] node[above]{100 Hz referans}(m);
+\draw[->](m) to[bend left=15] node[below]{durum ve tanılama}(l);
+\draw[<->](m)--node[right]{ADC/PWM}(s);
+\draw[->,UYMAmber,thick](h)--node[above]{inhibit}(s);
+\end{tikzpicture}
+\caption{Ortak servo için görev ve yetki ayrımı. Koruma hattı kavramsaldır; bağımsızlığı donanım tasarımı ve risk analiziyle doğrulanır.}\label{fig:ch21-allocation}
+\end{figure}
+
+\subsection{Alternatif mimariler ve hata alanları}
+Tek MCU, küçük kaynak gerektiren kapalı kontrol sistemlerinde düşük karmaşıklık ve tek boot zinciri sağlar. Tek MPU, zengin kullanıcı alanı ve ağ hizmetlerini basitleştirir; zaman kritik I/O için uygun zaman garantisi gerekebilir. Ayrı MCU ve MPU, fiziksel bağlantı üzerinden sınırlı veri sözleşmesi sağlayabilir ancak iki güç, saat, reset ve güncelleme zinciri ortaya çıkarır. Heterojen SoC ise aynı yonga içinde Linux ve gerçek zaman çekirdekleri sunabilir; ortak RAM, clock, reset, güç ve interconnect nedeniyle fiziksel ayrımın hata alanıyla aynı olduğu varsayılmaz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Katman & Yetki & Yasak bağımlılık\\\midrule
+Linux görev yöneticisi & Referans ve görev planı & Doğrudan gate/PWM yetkisi\\
+MCU komut kabulü & Oturum, sıra, yaş, sınır & Linux yanıtını bekleyen hızlı döngü\\
+MCU kontrol & Yerel ölçüm ve uygulama fazı & Ağ/telemetri kuyruğunda bloke olma\\
+Güç koruması & Fiziksel inhibit & Yalnız yazılımın zamanında çalışması\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Sistemin bir işlemcisi diğerinin yeniden başlatılmasını isteyebilir, fakat reset sırasında çıkış güvenli duruma dönmelidir. Ortak güç kaynağının çökmesi, clock kaybı, aynı firmware hatası veya ortak veri yolu arızası iki işlemciyi birden etkileyebilir. Yedeklilik iddiası için bağımsızlık ve ortak neden analizi gerekir. Ayrı işlemci kullanmak güvenlik bütünlük seviyesi beyanı değildir.

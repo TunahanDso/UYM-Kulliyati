@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 3,vertical sep=.85cm},width=.88\linewidth,height=3.4cm,xmin=0,xmax=1,ymin=0,ymax=1.4,xtick={0,.4,1},ytick={0,1},grid=major]
+\nextgroupplot[ylabel={CCM}]
+\addplot[UYMBlue,very thick] coordinates {(0,.4)(.4,1.2)(1,.4)};
+\nextgroupplot[ylabel={BCM}]
+\addplot[UYMGreen,very thick] coordinates {(0,0)(.4,1.2)(1,0)};
+\nextgroupplot[ylabel={DCM},xlabel={Normalize periyot $t/T_s$},xtick={0,.4,.7,1}]
+\addplot[UYMRed,very thick] coordinates {(0,0)(.4,1.2)(.7,0)(1,0)};
+\end{groupplot}
+\end{tikzpicture}

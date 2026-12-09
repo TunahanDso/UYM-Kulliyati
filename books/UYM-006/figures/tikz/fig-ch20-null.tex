@@ -1,0 +1,6 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum height=11mm}]
+\node[n](a)at(0,1){Görev kuvveti\\$F$};\node[n](b)at(3.2,1){$J^\trans F$};
+\node[n](c)at(0,-1){İkincil tork\\$\tau_0$};\node[n](d)at(3.2,-1){$N^\trans\tau_0$};
+\node[draw,circle](s)at(5.6,0){$+$};\node[n](t)at(7.6,0){$\tau$};
+\draw[->,thick](a)--(b);\draw[->,thick](c)--(d);\draw[->,thick](b)--(s);\draw[->,thick](d)--(s);\draw[->,thick](s)--(t);
+\end{tikzpicture}

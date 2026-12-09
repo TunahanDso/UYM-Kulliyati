@@ -1,0 +1,35 @@
+\section{HMAC, oturum ve mesaj tazeliği}
+Bölüm 20'nin 24 baytlık CRC'li çerçevesi rastlantısal aktarım hatalarına karşı tasarlanmıştı. Bu bölümde ayrı bir öğretim protokol profili, bu çerçeveye 32 bayt HMAC-SHA-256 etiketi ekler. Eski 24 baytlık çıplak komut bu profilde kabul edilmez; sürüm müzakeresi doğrulanmamış geri düşmeye izin vermez. İç çerçeve sürümü 1 kalır; dış güvenli profil ayrı yapılandırma ve etiket bağlamıyla tanımlanır. Ürün protokolü için profil müzakeresi de doğrulanmalıdır.
+
+RFC 2104 tanımında, hash blok uzunluğuna uyarlanmış anahtar \(K'\) ile
+\[
+ \operatorname{HMAC}(K,m)=
+ H((K'\oplus opad)\Vert H((K'\oplus ipad)\Vert m)).
+\]
+Bu formülü öğretim amacıyla açıklarız; uygulamada denenmiş kriptografik kütüphane kullanılır. RFC 4231 SHA-2 HMAC test vektörleri sunar \cite{rfc2104sec25,rfc4231sec25}. Laboratuvar Python standart kütüphanesinin HMAC ve \texttt{compare\_digest} işlevini kullanır.
+
+Etiket hesap girdisi sabit bir domain ayırıcı, yön kimliği, 128 bit oturum bağlamı ve 24 bayt çerçevedir. Domain ve yön sabit genişliklidir. Oturum bağlamı güvenilir protokol tarafından benzersiz oluşturulup doğrulanmalıdır; örnek sabit bağlam test verisidir. Yeniden başlatmada aynı bağlam ve aynı anahtar ile sıra sayacını sıfırlamak replay korumasını bozabilir. Oturum anahtarları için doğrulanmış anahtar türetme ve güvenilir rastgelelik/benzersiz sayaç tasarımı gerekir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=9mm,align=center}]
+\node[st](a) at (0,0){56 bayt\\sabit çerçeve};
+\node[st](b) at (3.5,0){HMAC\\doğrula};
+\node[st](c) at (7,0){CRC ve\\alanlar};
+\node[st](d) at (7,-2){Oturum, sıra\\yaş ve sınır};
+\node[st](e) at (3.5,-2){Aday\\komut};
+\node[st,draw=UYMAmber](f) at (0,-2){Ret\\hareket yok};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\draw[->,UYMAmber](b)--(f);\draw[->,UYMAmber](d) to[bend left=25](f);
+\end{tikzpicture}
+\caption{Doğrulama sırası. Başarılı kriptografi tek başına aktüatör yetkisi sağlamaz.}\label{fig:ch25-message}
+\end{figure}
+
+\subsection{Replay ve tek sahipli kabul}
+Bir doğru etiket, mesajın daha önce kullanılmadığını kanıtlamaz. Alıcı doğrulanmış oturumda tam beklenen sıra ve 19900 mikrosaniye nominal yaş sınırını uygular. Yanlış MAC, sıra, oturum, fiziksel aralık veya yaş durumunda aday kabul edilmez ve beklenen sıra değişmez. Başarılı kabulde sıra ve komut kaydı tek sahipli atomik işlemle ilerletilir. Bu profilde 32 bit sıra dolmadan oturum yenilenmelidir; en büyük sıra kabul edilirse oturum kapanır. 100 Hz'de 32 bit sıra yaklaşık 497.1 günde dolar; zaman sayacının devri ise yaklaşık 71.58 dakikadır. Bunlar ayrı sayaçlardır. Yakın zaman ve güvenilir saat eşleme önkoşulları önceki bölümlerden korunur.
+
+Kriptografik doğrulama yüksek öncelikli akım kesmesi içinde yapılmaz. Bölüm 14'ün iletişim görevi bütçesine alınır, giriş kuyrukları ve oran sınırı uygulanır. Kimlik doğrulama başarısızlıkları saldırganın işlemciyi meşgul etmesine neden olabilir; sınırlı kaynak ve bağımsız watchdog gereklidir. Yanlış mesajın reddedilmesi fiziksel hareket yetkisini yenilemez. Geçerli mesaj da yerel hız, akım, konum ve hata kilidi sözleşmelerini aşamaz.
+
+\subsection{Bant genişliği ve anahtar yaşam döngüsü}
+56 bayt içeriğe COBS için bir kod baytı ve bir ayırıcı eklendiğinde 58 bayt olur. UART 8N1 ile 580 bit, 115200 baud'da 5.0347 ms ve 100 Hz'de yüzde 50.3472 ideal tek yön yük demektir. Önceki 26 bayt kayıt yüzde 22.5694 kullanıyordu. 921600 baud'da yeni yük yaklaşık yüzde 6.2934'tür. Bu artış kriptografi çalışma süresini içermez. Aynı yarı çift yönlü kanalda eş boy 100 Hz telemetri ile 115200 baud fiziksel kapasitesi aşılır.
+
+Üretim anahtarı test anahtarı değildir. Her cihaz veya yetki alanı için uygun anahtar ayrımı, güvenli provisioning, üretim kaydı, anahtar rotasyonu, iptal ve kurtarma tasarlanır. İmzalama özel anahtarı cihazlarda tutulmaz; doğrulama açık anahtarı güven köküne bağlanır. HMAC anahtarı paylaşılır; bir cihazın ele geçirilmesi bütün filoyu etkilememelidir. Debug erişimi, servis yetkileri, hassas loglar, yan kanal ve fiziksel anahtar çıkarma tehditleri ayrı risk değerlendirmesi ister. Anahtarların repo, tanılama çıktısı veya firmware örneklerinde gerçek değerleriyle saklanması kabul edilmez.

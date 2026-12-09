@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex]
+\draw[->] (0,0)--(4,0)node[right]{$q_1$};\draw[->](0,0)--(0,3)node[above]{$q_2$};
+\draw[UYMBlue,very thick] (.4,.4)..controls(1.2,2.5)and(2.5,.8)..(3.6,2.4);
+\fill[UYMBlue](.4,.4)circle(.07)node[below]{$s=0$};\fill[UYMBlue](3.6,2.4)circle(.07)node[above]{$s=1$};
+\begin{scope}[xshift=5.4cm]
+\draw[->](0,0)--(3.4,0)node[right]{$t$};\draw[->](0,0)--(0,3)node[above]{$s$};
+\draw[UYMAmber,thick](0,0)--(3,2.6);\draw[UYMBlue,thick](0,0)..controls(1.2,0)and(1.8,2.6)..(3,2.6);
+\node[right]at(0,2.8){$s(t)$};
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.2cm},width=.88\linewidth,height=4.7cm,xmin=0,xmax=210,grid=major,xlabel={Elektriksel hız (rad/s)}]
+\nextgroupplot[ylabel={EMK (V)},ymin=0,legend pos=north west]
+\addplot[UYMBlue,thick] coordinates {(0,0)(5,.225)(50,2.25)(200,9)};\addlegendentry{İdeal EMK}
+\addplot[UYMRed,dashed,thick] coordinates {(0,.5)(210,.5)};\addlegendentry{Örnek kapı eşiği}
+\nextgroupplot[ylabel={RMS açı hatası (derece)},ymin=0,ymax=11,legend pos=north west]
+\addplot[UYMGreen,only marks,mark=*,mark size=3pt] coordinates {(50,2.1449703)(200,8.5814754)};\addlegendentry{Geçerli örnekler}
+\addplot[UYMGray,dashed,domain=0:210,samples=101]{2*atan(x/2500)};\addlegendentry{Sürekli faz gecikmesi}
+\node[font=\scriptsize,anchor=west] at (axis cs:0,1.1) {0 ve 5: geçersiz};
+\end{groupplot}
+\end{tikzpicture}

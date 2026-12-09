@@ -1,0 +1,5 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={Zaman [s]},ylabel={Normal kuvvet [N]},grid=major]
+\addplot[UYMBlue,thick] table[x=t,y=normal_force,col sep=comma]{simulations/data/ch16_penalty.csv};
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,15 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.72cm,y=1cm,font=\small]
+\fill[UYMBlue!35] (0,0) rectangle (.5,.55);
+\fill[UYMAmber!45] (.5,0) rectangle (12.5,.55);
+\fill[UYMGreen!45] (12.5,0) rectangle (15.5,.55);
+\fill[UYMBlue!65] (15.5,0) rectangle (16.5,.55);
+\fill[gray!45] (16.5,0) rectangle (17,.55);
+\draw (0,0) rectangle (17,.55);
+\node at (6.5,.275){Lojistik: 12 h};
+\node at (14,.275){3 h};
+\foreach \x in {0,5,10,15,17}{\draw (\x,0)--(\x,-.12) node[below]{\x};}
+\node[anchor=west] at (0,.85){Toplam kesinti: 17 h};
+\end{tikzpicture}
+\caption{Ardışık kesinti bileşenleri: algılama, bekleme, onarım, doğrulama ve yeniden başlatma.}
+\end{figure}

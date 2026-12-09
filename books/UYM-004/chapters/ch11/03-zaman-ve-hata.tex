@@ -1,0 +1,36 @@
+\section{Geçerli ölçümün bir son kullanma zamanı vardır}
+Bölüm 10'da ilk kanalın etkin örnekleme anından PWM güncellemesine 37 mikrosaniye kalıyordu. Bu bölümde çağrının başından preload yazımının bitimine kadar tüm işlere 6 mikrosaniye, timer kurulumuna 2 mikrosaniye ayırıyoruz. Böylece girişte kabul edilebilecek en yaşlı ölçüm \(37-6-2=29\) mikrosaniyeliktir. Sınırdaki kabul, kalan işin gerçekten altı mikrosaniyede bitebildiği varsayımına dayanır. Daha yüksek öncelikli bir kesme bu süreyi aşabiliyorsa işlev girişindeki yaş denetimi yeterli olmaz. Çıkış sürücüsü yazımdan hemen önce hedef PWM çevrimi ve kalan kurulum payını yeniden kontrol etmelidir.
+
+\lstinputlisting[firstline=19,lastline=29]{code/c/ch11_frame.c}
+
+\paragraph{Sayaç taşarken.} Bir mikrosaniyede bir artan 32 bit sayaç yaklaşık 71,6 dakikada devreder. Örnek zamanı \(2^{32}-5\), şimdi 5 ise gerçek fark 10 mikrosaniyedir. Çıkarma sonucunu 32 bit işaretsiz türde yorumlamak bu kısa aralığı korur. Saatler aynı kaynaktan gelmelidir. Bu tasarım bekleyen bir çerçevenin ömrünü yarım sayaç aralığından kısa tutar ve yeniden başlatmada eski oturuma ait çerçeveleri boşaltır. Bir tam sayaç turu boyunca unutulmuş bir çerçevenin gerçek yaşı iki sayaç değerinden kurtarılamaz.
+
+\subsection{Başarı ve hata yollarının sözleşmesi}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+ state/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,minimum height=.85cm}]
+\node[state] (frame) at (0,0) {Tam çerçeve};
+\node[state] (check) at (3.4,0) {Kimlik, yaş ve\\alan denetimleri};
+\node[state] (ok) at (7.6,.85) {Yeni ölçümü yaz};
+\node[state] (fail) at (7.6,-.85) {Hata kodunu döndür};
+\draw[->] (frame)--(check);
+\draw[->] (check)--node[above,sloped]{geçerli}(ok);
+\draw[->] (check)--node[below,sloped]{geçersiz}(fail);
+\end{tikzpicture}
+\caption{Çıktıya yalnızca bütün alanlar doğrulandıktan sonra yazılır.}\label{fig:ch11-commit}
+\end{figure}
+
+İlk kanal geçerli ve son kanal bozuk olsun. İşlev akımı ilk kanalı okur okumaz dışarı yazsaydı hata koduyla birlikte yeni görünümlü bir ölçüm bırakabilirdi. Bunun yerine ara değer yerel değişkende tutulur, tüm alanlar denetlenir ve çıktı en sonda atanır. Yapı ataması eşzamanlı okuyucular için atomik bir yayın değildir. Örnek çıktı nesnesine yalnız çağıranın eriştiğini varsayar.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Dönüş & Çağıranın öğrendiği & Denetim çevriminde karşılığı\\\midrule
+\texttt{BAD\_LENGTH} & Teslim edilen biçim sözleşmeye uymadı. & Çerçeveyi reddet, uzunluk ve sürücü biçimini kaydet.\\
+\texttt{WRONG\_SEQUENCE} & Sıra beklenenden farklı. & Tekrar veya kaybı incele, gerekirse yeni bir devir sınırında eşle.\\
+\texttt{STALE\_SAMPLE} & Sayaç farkı izinli pencerede değil. & Bu örnekle yeni preload üretme, kaçan çevrimi kaydet.\\
+\texttt{BAD\_ADC} & En az bir kanal geçersiz bit içeriyor. & Tam çerçeveyi reddet, veri biçimi ve kanal sırasını incele.\\
+\texttt{FRAME\_OK} & Yeni ölçüm ve kimlik birlikte hazır. & Komutu yalnız hedef çevrimin çıkış sınırı izin verirse uygula.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\texttt{BAD\_ARGUMENT} çağrı sözleşmesindeki boş adresi bildirir. Başarısız dönüşte çıktı alanlarının korunması eski ölçümü tanılamada işe yarar. Ancak çağıran dönüş kodunu atlayıp aynı nesneyi kullanırsa eski ölçüme yeni bir komut bağlayabilir. Bu nedenle kimlik ve örnek zamanı değerin yanında taşınır. Sıra atlandığında beklenen değeri sonsuza kadar sabit bırakmak da bütün sonraki çerçeveleri reddettirir. Yeniden eşleme kararı tüketicinin durum makinesine aittir. Fiziksel sürücünün kayıp çevrimdeki davranışı sistemin kabul edilmiş hata politikasıyla belirlenir.

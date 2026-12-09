@@ -1,0 +1,270 @@
+\chapter{Temas, Çarpışma ve Kısıtlı Dinamik}
+\label{chap:contact-constrained-dynamics}
+\begin{chaptergoalbox}
+Okuyucu geometrik kısıttan hız ve ivme kısıtını çıkaracak; Lagrange çarpanları ve KKT sistemiyle temas reaksiyonunu hesaplayacak; tek taraflı temas ile kalıcı kapalı zinciri ayıracak; darbe-momentum ve restitüsyon bağıntılarını türetecek; sürtünme konisi, tamamlayıcılık, etkin kütle ve ceza tabanlı teması değerlendirecek; ideal 2R robotta kısıt ve darbe çözümlerini bağımsız sayısal referanslarla doğrulayacaktır.
+\end{chaptergoalbox}
+
+\section{Serbest hareketten fiziksel etkileşime}
+Robotun serbest uzayda izlediği hareket denklemi, fiziksel çevrenin varlığında tek başına yeterli değildir. Bir manipülatör masaya değdiğinde yüzeyin uyguladığı reaksiyon, tekerlek zemine bastığında sürtünme, kapalı zincirde pasif bağlantının oluşturduğu kuvvet ve bir mekanik durdurucuya çarpan eklemde ani momentum değişimi farklı matematiksel koşullar gerektirir. Bu bölüm Bölüm 10'un çevrim kapanmasını, Bölüm 13--14'ün dinamik denklemlerini ve Bölüm 15'in esnek etkileşimlerini tek bir çerçevede birleştirir. Temel robotik dinamik kaynakları \cite{lynch2017,siciliano2009,spong2006,featherstone2008}.
+
+\begin{assumptionbox}
+Bağımsız eklem koordinatlarında \(M(q)\) simetrik pozitif tanımlıdır. Eylemsiz dünya, SI birimleri ve önceki bölümlerin kuvvet işareti korunur. Temas geometrisi ideal, normal dışa doğru (izinli ayrılma yönünde) seçilmiştir. Darbe sırasında konfigürasyon sabit, düzenli kuvvetlerin impulsu ihmal edilir. Test edilen sürtünmeli darbe modeli tek düzlemsel temas ve sıfır normal restitüsyonla sınırlıdır. Gerçek malzeme, deformasyon, sürekli çarpışma algılama ve donanım güvenliği ayrı kabul konularıdır.
+\end{assumptionbox}
+
+\section{Temas geometrisi ve boşluk fonksiyonu}
+Bir yüzey ile robot üzerindeki aday temas noktası arasındaki işaretli boşluk \(\phi(q)\) olsun. İzinli bölge \(\phi\ge0\), temas sınırı \(\phi=0\), geometrik iç içe geçme \(\phi<0\). Düzlemsel sabit yüzeyde \(\phi=n^\trans(p(q)-p_0)\); \(n\) birim dış normal, \(p_0\) yüzey üzerindeki sabit nokta. Normal Jacobian
+\[
+J_n=\frac{\partial\phi}{\partial q}=n^\trans J_p,\qquad
+v_n=\dot\phi=J_n\dot q,\qquad
+a_n=\ddot\phi=J_n\ddot q+\dot J_n\dot q.
+\]
+Eğri yüzeyde normal de değişebilir, dolayısıyla \(\dot J_n\) yalnız uç nokta Jacobianının türevi değildir. Hareketli yüzeyde \(\phi(q,t)\) için \(\dot\phi=J_n\dot q+\partial_t\phi\); ikinci türevde zaman ve karma türevler bulunur. Bu bölümün cebirsel örnekleri sabit yüzeyler kullanır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch16-gap}
+\caption{İzinli boşluk, dış normal, teğetsel doğrultu ve temas reaksiyonu.}
+\end{figure}
+
+Temas geometrisinin bulunması ile temas kuvvetinin hesaplanması iki ayrı problemdir. Geniş fazda aday nesne çiftleri, dar fazda gerçek mesafe, normal ve temas noktaları belirlenir. Konveks cisimlerde destek fonksiyonları ve GJK gibi uzaklık/kesişim yöntemleri kullanılabilir; kesişim durumunda EPA gibi yöntemler yaklaşık penetrasyon yönü ve derinliği hesaplayabilir. Bir üçgen ağın geometrik en yakın özelliği değiştiğinde boşluk fonksiyonu türevlenebilirliğini kaybedebilir. Çarpışma normali sürekliliği, tolerans ve geometrik temsil kalitesi fizik çözücüsünü doğrudan etkiler. Örnekleme anlarında cisimlerin ayrık olması aradaki zamanda çarpışmadıklarını kanıtlamaz; hızlı hareketler için sürekli çarpışma algılama veya güvenilir hareket sınırları gerekir.
+
+\section{İki taraflı holonomik kısıtlar}
+\(c(q)=0\), \(c:\R^n\rightarrow\R^r\) düzenli holonomik kısıt olsun. \(J_c=\partial c/\partial q\). Kısıtın hız ve ivme seviyeleri:
+\[
+J_c\dot q=0,\qquad J_c\ddot q+\dot J_c\dot q=0.
+\]
+İzinli sanal yer değiştirmede \(J_c\delta q=0\). İdeal kısıt reaksiyonu \(Q_c=J_c^\trans\lambda\) ile \(Q_c^\trans\delta q=0\). Burada \(\lambda\) Lagrange çarpanı, kullanılan kısıt birimiyle dual birim taşır. Mesafe kısıtında N, açı kısıtında Nm; karesel mesafe kısıtında çarpanın birimi farklıdır. Çarpanın büyüklüğü kısıt fonksiyonunun keyfi ölçeklendirilmesine bağlıdır; fiziksel genelleştirilmiş kuvvet \(J_c^\trans\lambda\) değişmez.
+
+\(r=\tau-b-G+Q_{\rm ext}\), \(\gamma=-\dot J_c\dot q\) ile
+\[
+M\ddot q=r+J_c^\trans\lambda,\quad J_c\ddot q=\gamma.
+\]
+Simetrik belirsiz KKT sistemi, ikinci satırın işaretini değiştirerek
+\[
+\begin{bmatrix}M&-J_c^\trans\\-J_c&0\end{bmatrix}
+\begin{bmatrix}\ddot q\\\lambda\end{bmatrix}
+=\begin{bmatrix}r\\-\gamma\end{bmatrix}.
+\]
+Çarpan işareti dinamik denklemdeki \(+J_c^\trans\lambda\) ile uyumludur. Alternatif olarak ikinci satır \(+J_c\), sağ taraf \(+\gamma\) seçilebilir; çözüm aynıdır ama blok matris simetrik değildir. Simetrik KKT genel olarak pozitif tanımlı değildir ve doğrudan Cholesky ile çözülmez; uygun pivotlu LDL ayrışımı veya Schur indirgemesi gerekir.
+
+\section{Schur tamamlayıcısı ve temas uzayı ataleti}
+Serbest ivme \(a_0=M^{-1}r\), \(Z=M^{-1}J_c^\trans\):
+\[
+\ddot q=a_0+Z\lambda,\qquad
+W=J_cM^{-1}J_c^\trans,\qquad
+W\lambda=\gamma-J_ca_0.
+\]
+\(W\) Delassus operatörü veya kısıt uzayı ters etkin ataleti olarak adlandırılır. \(M\succ0\), \(J_c\) tam satır ranklı ise \(W\succ0\). Bağımlı kısıtlar varsa \(W\) tekil olabilir. Kısıt reaksiyonlarının tekil olmaması, ivmenin de mutlaka çok değerli olduğu anlamına gelmez; aynı genelleştirilmiş kuvvet birden çok çarpanla temsil edilebilir. Tutarsız kısıtlarda çözüm bulunmayabilir. SVD, rank açıklayan QR veya bağımsız kısıt seçimi kullanılabilir. Düzenlileştirme \((W+\epsilon I)\) kısıtın sayısal/fiziksel davranışını değiştirir ve raporlanmalıdır. Açık ters yerine \(M\) ile doğrusal sistemler çözülür.
+
+\begin{derivationbox}{Tek normal doğrultusunda etkin kütle}
+\(J_n\ne0\), \(W_n=J_nM^{-1}J_n^\trans>0\) ise \(m_{\rm eff}=1/W_n\). Normal kuvvet \(F_n\) serbest ivmeye \(W_nF_n\) kadar normal ivme ekler. Bu kütle robotun toplam kütlesi değildir; poz, temas noktası, normal ve diğer kısıtlar üzerinden değişir. Tam kilitli normal hareket yönünde \(W_n=0\) olabilir; sonlu etkin kütle formülü geçersizdir. Önceden aktif bağımsız kısıtlar varsa önce kısıtla uyumlu ters atalet operatörü kullanılmalıdır.
+\end{derivationbox}
+
+Önceden aktif \(J_c\) için
+\[
+M^{-1}_{c}=M^{-1}-M^{-1}J_c^\trans
+(J_cM^{-1}J_c^\trans)^{-1}J_cM^{-1}.
+\]
+Bu matris izinli teğet uzaya genelleştirilmiş kuvvetin ivme etkisini taşır; kısıtlı sistemin sıradan pozitif tanımlı ters kütle matrisi değildir. Örneğin mekanik bir destek mevcutken yeni bir darbenin etkin kütlesi \(J_nM_c^{-1}J_n^\trans\) ile değerlendirilir. Kısıtlar değişiyorsa etkin küme de değişir.
+
+\section{Kısıt sapması ve projeksiyon}
+İvme denklemini her adımda doğru çözmek poz ve hız kısıtlarının sayısal integrasyonda tam korunmasını garanti etmez. Baumgarte yaklaşımı
+\[
+J_c\ddot q+\dot J_c\dot q=-2\zeta\omega J_c\dot q-\omega^2c(q)
+\]
+ile hata için ideal ikinci mertebe düzeltme dinamiği hedefler. Aşırı büyük \(\omega\), katılık ve büyük reaksiyon kuvveti üretebilir. Bu düzeltme gerçek fiziksel yay değildir. Alternatif olarak poz Newton projeksiyonu ve kütle ağırlıklı hız projeksiyonu uygulanabilir:
+\[
+v^+=v^--M^{-1}J_c^\trans W^{-1}J_cv^-.
+\]
+Bu, sabit \(q\)'da \(J_cv^+=0\) koşulunu sağlayan en küçük \(M\)-normlu hız düzeltmesidir. Projeksiyonun kinetik enerji etkisi
+\[
+K(v^+)-K(v^-)=-\tfrac12(J_cv^-)^\trans W^{-1}(J_cv^-)
+\]
+olur; sayısal düzeltmenin enerji etkisi kaydedilmelidir. Poz projeksiyonu potansiyel enerjiyi de değiştirebilir. Kapalı zincir kabulünde konum, hız, ivme ve dinamik kuvvet artıklarının her biri ayrı izlenir.
+
+\section{Tek taraflı temas ve tamamlayıcılık}
+İdeal sürtünmesiz tek taraflı normal temas için Signorini koşulu
+\[
+0\le\phi\ \perp\ \lambda_n\ge0,\qquad \phi\lambda_n=0.
+\]
+Ayrık cisimlerde \(\phi>0\), \(\lambda_n=0\). Temas halinde reaksiyon yüzeyden dışarı doğrudur; çekme kuvveti üretmez. \(\phi=0,v_n=0\) anında ivme seviyesinde
+\[
+0\le a_n\ \perp\ \lambda_n\ge0,\qquad
+a_n=J_na_0+\dot J_n\dot q+W_n\lambda_n.
+\]
+Tek düzenli normal için
+\[
+\lambda_n=\max(0,-(J_na_0+\dot J_n\dot q)/W_n).
+\]
+Negatif serbest normal ivme yüzeye yönelirse temas aktive olur; pozitifse ayrılır. \(v_n>0\) ayrılma halinde ivme tamamlayıcılığını körlemesine uygulamak hatalı olabilir. \(\phi=0,v_n<0\) durumunda ise düzenli ivme reaksiyonu yerine darbe veya uyumlu temas modeli gerekir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch16-modes}
+\caption{Temas durumları: ayrık hareket, darbe, kalıcı temas ve ayrılma.}
+\end{figure}
+
+Birden fazla normal için \(y=W\lambda+w\), \(0\le y\perp\lambda\ge0\) doğrusal tamamlayıcılık problemidir (LCP). \(W\succ0\) olduğunda bu, \(\min_{\lambda\ge0}\frac12\lambda^\trans W\lambda+w^\trans\lambda\) konveks kuadratik problemiyle eşdeğerdir. Etkin küme yöntemi aday aktif kümede \(y_A=0\) ve pasif kümede \(\lambda_{\bar A}=0\) çözer, tüm eşitsizlikleri kontrol eder. İki normal için dört küme denenebilir, ancak genel \(m\) temas için \(2^m\) kombinasyon ölçeklenmez. Projeksiyonlu Gauss--Seidel, uygun QP veya özel temas çözücüleri kullanılabilir. Rank eksikliği ve toleranslarda çözüm tekliği/kararlılığı ayrıca analiz edilir.
+
+\section{Darbe-momentum denklemleri}
+Çarpışma süresi çok kısa kabul edildiğinde düzenli kuvvetlerin etkisi ihmal edilir; temas impulsu \(p=\int \lambda(t)\,dt\) sonludur. \(p\) burada impuls, konum değil. Konfigürasyon \(q\) sabitlenerek
+\[
+M(q)(v^+-v^-)=J_n^\trans p_n,\qquad
+v^+=v^-+M^{-1}J_n^\trans p_n.
+\]
+Normal hız \(u^\pm=J_nv^\pm\). Newton restitüsyonu tek, yaklaşan, sürtünmesiz temas için \(u^+=-e u^-\), \(0\le e\le1,\ u^-<0\).
+\[
+p_n=-\frac{(1+e)u^-}{W_n},\qquad p_n\ge0.
+\]
+\(e=0\) normal yönde tam plastik darbe, \(e=1\) ideal elastik darbe. Cisim ayrılıyorsa bu darbe kuralı uygulanmaz. Tek normalde kinetik enerji değişimi
+\[
+\Delta K=p_nu^-+\tfrac12W_np_n^2
+=-\frac{1-e^2}{2W_n}(u^-)^2.
+\]
+Bu yalnız normal enerji kaybıdır; genelleştirilmiş hızların tamamı sıfırlanmaz. \(e\) malzeme çiftine, hıza, geometriye ve deformasyona bağlı olabilir. Bir sabit sayı bütün çalışma aralığını temsil etmeyebilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch16-restitution}
+\caption{Referans düşen kütlede restitüsyon katsayısına göre ilk darbe enerji kaybı ve çıkış hızı. Mavi: enerji kaybı; kesikli: çıkış hızı.}
+\end{figure}
+\begin{workedexamplebox}{Düşen kütlenin ilk dört darbesi}
+\(m=0.5\) kg, \(h_0=0.2\) m, \(g=9.81\) m/s$^2$, \(e=0.6\). İlk yaklaşma hızı \(-\sqrt{2gh_0}=-1.980909\) m/s, darbe anı \(t_1=0.201928\) s. Çıkış hızı \(1.188545\) m/s, enerji kaybı \(0.627840\) J. Sonraki uçuş süresi \(2e|u^-|/g\), sonraki yaklaşma hızının büyüklüğü \(e|u^-|\). İlk dört darbe zamanları yaklaşık 0.201928, 0.444241, 0.589628 ve 0.676861 s'dir. İdeal modelde geometrik olarak küçülen uçuşlar sonlu zamanda birikebilir (Zeno davranışı). Gerçek simülatör düşük hızda kalıcı temas moduna geçişi tanımlamalıdır; sonsuz olay döngüsü kabul edilmez.
+\end{workedexamplebox}
+
+\section{Sürtünme konisi ve teğetsel temas}
+Üç boyutlu temas normal \(n\), ortonormal teğet baz \(t_1,t_2\) ile ifade edilir. Coulomb sınırı
+\[
+\|\lambda_t\|_2\le\mu\lambda_n,\quad \lambda_n\ge0.
+\]
+Kaymada \(\lambda_t=-\mu\lambda_n v_t/\|v_t\|\), \(v_t\ne0\). Yapışmada \(v_t=0\), teğetsel reaksiyon koni içinde kalacak şekilde ivme kısıtı çözülür. \(\lambda_t^\trans v_t\le0\) pasif sürtünme gücüdür. Koni, teğetsel kuvvetin büyüklüğünü sınırlar; yönü kayma kuralı belirler. Poligonal koni yaklaşımı LCP/QP çözümlerine yardımcı olabilir; yüz sayısı ve yön seçimi yapay anizotropi oluşturur.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch16-cone}
+\caption{Coulomb sürtünme konisi: normal kuvvete bağlı izinli teğetsel kuvvet büyüklüğü.}
+\end{figure}
+
+Statik temas ile darbe sırasında sürtünme aynı katsayıya sahip olmak zorunda değildir. Darbe için impuls konisi \(\|p_t\|\le\mu p_n\). Sonlu süreli fiziksel temasın tüm geçmişini yalnız net impulsla temsil etmek her durumda yeterli değildir. Çok temaslı sürtünme problemlerinde normal-teğet bağlaşımı, değişen temas modları ve Painleve türü tutarsızlıklar ortaya çıkabilir. Koni koşulunu tek başına sağlamak benzersiz ve enerji tutarlı dinamik çözümü garanti etmez.
+
+\section{Düzlemsel tek temas için plastik darbe çözümü}
+Test modelinde \(J=\left[\begin{smallmatrix}J_n\\J_t\end{smallmatrix}\right]\) iki bağımsız satır ve \(W=JM^{-1}J^\trans=\left[\begin{smallmatrix}W_{nn}&W_{nt}\\W_{nt}&W_{tt}\end{smallmatrix}\right]\succ0\). Yaklaşma \(u_n^-<0\); sıfır normal restitüsyon \(u_n^+=0\). 
+\[
+\begin{bmatrix}u_n^+\\u_t^+\end{bmatrix}
+=\begin{bmatrix}u_n^-\\u_t^-\end{bmatrix}
++W\begin{bmatrix}p_n\\p_t\end{bmatrix}.
+\]
+Önce yapışma adayı \(p=-W^{-1}u^-\) çözülür. \(p_n\ge0\), \(|p_t|\le\mu p_n\) ise son hız sıfırdır ve aday kabul edilir. Aksi halde her kayma yönü \(s=\pm1\) için \(p_t=-s\mu p_n\):
+\[
+p_n=\frac{-u_n^-}{W_{nn}-s\mu W_{nt}},\qquad
+u_t^+=u_t^-+(W_{nt}-s\mu W_{tt})p_n .
+\]
+Payda pozitif, \(p_n\ge0\), \(su_t^+\ge0\) ve normal hız artığı tolerans içinde olmalıdır. Bu son-hız temelli plastik darbe modelidir; fiziksel temas süresindeki yön değişimlerini, elastik restitüsyonla sürtünme bağlaşımını veya tüm çok temaslı darbeleri çözmez. Hiç aday kabul edilmezse model açık başarısızlık döndürmelidir. Birden fazla kabul edilebilir adayın oluşabildiği genel durumlarda ek seçim ilkesi gerekir.
+
+Kinetik enerji değişimi
+\[
+\Delta K=(u^-)^\trans p+\tfrac12p^\trans Wp
+=\tfrac12p^\trans(u^-+u^+).
+\]
+Testte koni, normal hız ve enerji artışı ayrı denetlenmiştir. Normal plastik koşul ve son-hız sürtünme kuralı kullanılan örneklerde enerji artmamıştır; bunu rastgele bir restitüsyon ve çok temaslı sürtünme modeline genellemek doğru değildir.
+
+\section{Ceza tabanlı uyumlu temas}
+Rijit temasın cebirsel reaksiyonu yerine küçük penetrasyonu kabul eden kuvvet modeli kullanılabilir. \(\delta=\max(0,-\phi)\) ve yaklaşma hızı \(\dot\delta=-v_n\) (temas içinde). Sönümsüz doğrusal model
+\[
+\lambda_n=k_p\delta,\quad U_c=\tfrac12k_p\delta^2,\quad
+Q_c=J_n^\trans\lambda_n.
+\]
+Depolanan enerji ile mekanik temas gücü birbirini götürür. Kelvin--Voigt türü modelde \(\lambda_n=\max(0,k_p\delta+d_p\dot\delta)\) temas içinde kullanılabilir; temas dışındaysa sıfırdır. Negatif kuvvetin kırpılması çekmeyi önler, ancak kırpılmış kuvvet bölgesinde potansiyel ve sönüm bilançosu orijinal doğrusal modelle aynı değildir. Geçişte enerji değişimi ayrıca türetilmelidir. Hertz benzeri model \(k_H\delta^{3/2}\), konservatif enerji \(2k_H\delta^{5/2}/5\); \(k_H\) birimi N/m$^{3/2}$. Temas rijitliği, malzeme ve geometriyle kalibre edilmelidir.
+
+Tek kütle \(m\), başlangıç sıkışma hızı \(v_0>0\), sıfır yerçekimi ve sönümsüz doğrusal yay için \(\omega=\sqrt{k_p/m}\):
+\[
+\delta(t)=\frac{v_0}{\omega}\sin(\omega t),\quad 0\le t\le\pi/\omega.
+\]
+Maksimum penetrasyon \(v_0/\omega\), maksimum kuvvet \(k_p v_0/\omega=v_0\sqrt{k_pm}\), temas süresi \(\pi/\omega\). Rijitlik artınca penetrasyon azalır ancak tepe kuvvet ve doğal frekans artar. Aynı darbe için rijit model impuls verir, ceza modeli zamana yayılan kuvvet üretir; rijit impulsun N cinsinden doğrudan tepe kuvvet gibi sunulması yanlış olur.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch16-penalty}
+\caption{Sönümsüz tek kütle ceza temasında normal kuvvet; RK4 verisi. Penetrasyon ayrı CSV sütununda korunur.}
+\end{figure}
+
+\section{Zaman adımlamalı temas çözücüleri}
+Olay tabanlı yöntem önce en erken temas zamanını bulur, serbest hareketi o ana kadar entegre eder, impulsu uygular ve yeni modda devam eder. Çok sık çarpışmada olay sayısı büyüyebilir. Zaman adımlamalı yöntem bir adım boyunca kuvvet ve impuls etkisini birlikte yaklaşık çözer. Basit sabit Jacobianlı, sürtünmesiz, plastik temas örneği:
+\[
+v_{\rm free}=v_k+hM^{-1}r_k,\qquad
+v_{k+1}=v_{\rm free}+M^{-1}J_n^\trans p_n,
+\]
+\[
+0\le p_n\ \perp\ \phi_k/h+J_nv_{k+1}\ge0,\qquad
+q_{k+1}=q_k+h v_{k+1}.
+\]
+İkinci ifade lineerleştirilmiş \(\phi_{k+1}\ge0\) koşuludur; doğrusal olmayan gerçek boşluğun tam pozitifliği garanti değildir. \(p_n\) Ns biriminde, ortalama reaksiyon \(p_n/h\) N birimindedir; adım boyunca gerçek tepe kuvvet bilinmez. Bu gösterim genel çözücünün kavramsal temelidir, bölümün deney kodunda bütün zaman adımlamalı çok temas algoritması uygulanmamıştır.
+
+Projeksiyonlu Gauss--Seidel normal LCP için bir güncelleme
+\[
+p_i\leftarrow\max(0,p_i-y_i/W_{ii}),\qquad y=Wp+w
+\]
+biçimindedir. \(W_{ii}>0\) gerekir; her güncellemede en son bileşenler kullanılır. Sonlandırma yalnız sabit iterasyon sayısı değil, negatif hız/boşluk ihlali, impuls konisi ve tamamlayıcılık artığı üzerinden yapılmalıdır. Önceki adımın impulsunu sıcak başlangıç olarak taşımak yararlı olabilir, ama temas kimliği veya adım değişince eski impuls geçerli olmayabilir. Fiziksel toleranslar birim ve ölçekle birlikte seçilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch16-solver}
+\caption{Fizik çevrimi: geometri, serbest dinamik, temas çözümü, güncelleme ve kabul.}
+\end{figure}
+
+\section{2R robotun yatay yüzey kısıtı}
+Ortak modelin TCP konumu \(p=(a\cos q_1+b\cos(q_1+q_2),a\sin q_1+b\sin(q_1+q_2))\), \(a=.4,b=.3\) m. Yatay yüzey \(y=y_0\) için
+\[
+\phi=p_y-y_0,\quad J_n=[a\cos q_1+b\cos(q_1+q_2),\ b\cos(q_1+q_2)],
+\]
+\[
+\dot J_n\dot q=-a\sin q_1\dot q_1^2-b\sin(q_1+q_2)(\dot q_1+\dot q_2)^2 .
+\]
+Teğet satır \(J_t\), TCP x koordinatının gradyanıdır. Bölüm 12'nin kütle matrisi ve Bölüm 13'ün bias/yerçekimi ifadeleri korunur. Her rastgele konfigürasyonda yüzey yüksekliği o konumun TCP yüksekliğine eşit düşünülür; bu test tek bir fiziksel sabit masa boyunca yörünge simülasyonu değildir. Hızlar \(J_n\dot q=0\) olacak şekilde seçilir, rastgele torklarla serbest normal ivme hesaplanır. İki taraflı KKT ve Schur çözümleri karşılaştırılır; tek taraflı temas halinde negatif reaksiyon reddedilir. Darbe testi için aynı pozda yaklaşan normal hız üretilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch16-2r}
+\caption{Ortak 2R robotunda TCP yüzey teması ve normal/teğet Jacobianları.}
+\end{figure}
+\subsection{Elle çözülebilir statik referans}
+\(q=(0,0)\), \(\dot q=0,\tau=0\), TCP \(y=0\) yüzeyinde, \(J_n=(.7,.3)\). \(M=\left[\begin{smallmatrix}.312&.072\\.072&.024\end{smallmatrix}\right]\), \(G=(6.6708,1.1772)\). Burada robotun bütün noktaları yatay hizadadır; eğitim modeli yalnız TCP temasını içerir, bağlantıların yüzeyle çakışmasını kontrol etmez. Normal kuvvet \(W_n^{-1}J_n M^{-1}G\) bulunur. İki eklemin serbestliği nedeniyle tek TCP normal reaksiyonu genel olarak tüm yerçekimi torklarını dengelemez; kısıtla uyumlu teğet/eklem ivmesi kalabilir. Kısıtın normal ivmeyi sıfırlaması robotun tamamının statik dengede olduğu anlamına gelmez. Tam uzamış pozda teğet Jacobian sıfırdır; iki satırlı sürtünmeli darbe çözümü bu pozda kullanılmaz.
+
+\section{Sayısal güvenilirlik ve mühendislik sözleşmesi}
+Bir temas kaydı cisim/özellik kimliği, temas konumu, normal ve teğet baz, işaretli mesafe, bağıl hız, malzeme parametreleri ve zaman damgası taşır. Dinamik çözücü her temas için kuvvet veya impuls türünü açık belirtir. Tutarsız geometri, sıfır normal Jacobianı, rank kaybı veya çözüm başarısızlığı ayrı hata durumlarıdır. Çözücü poz penetrasyonunu azaltmak için robotu aniden hareket ettiriyorsa bunun enerji ve güvenlik etkisi raporlanır. Sürtünme konisi ihlali ve negatif normal reaksiyon sessizce gizlenmez. Aynı fiziksel temas kuvveti hem \(J^\trans F\) hem ayrı eklem torku olarak eklenmez.
+
+Simülasyon teması güvenlik garantisi değildir. Robotun gerçek temas kuvveti sensör bant genişliği, gecikme, rijitlik, aktüatör doygunluğu ve mekanik dayanımla sınırlıdır. İnsanla etkileşim, sıkışma, gerçek çarpışma ve güvenlik doğrulaması bu bölümün ideal denklemlerinin ötesinde sistem ve risk analizi gerektirir.
+
+\section{Gerçekleştirilen deneyler ve ölçülen sonuçlar}
+Ortak 2R JSON parametreleriyle tohum 6016 kullanılmıştır. 2000 aday konfigürasyondan normal Jacobian normu 0.03 altında kalan sekiz örnek dışlanmış, 1992 düzenli konfigürasyon değerlendirilmiştir. Sürtünmeli darbe için ayrıca \(|\det J|>0.015\) koşulu uygulanmış, 1840 örnekte 405 yapışma ve 1435 kayma adayı kabul edilmiştir. Tek taraflı ivme çözümünde 1307 aktif temas ve 685 ayrılma bulunmuştur. Bağımsız iki normal SPD LCP örneği için dört etkin küme sınanmış, her kabul edilen konfigürasyonda bir çözüm bulunmuştur; 292 örnekte iki normal birlikte aktif olmuştur. Bu ikinci test, sabit \(W=\left[\begin{smallmatrix}1.2&.4\\.4&.8\end{smallmatrix}\right]\) ve rastgele serbest bileşenlerle yapılmıştır; gerçek 2R çok temas geometrisi değildir.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Maksimum sayısal artık\\\midrule
+KKT / Schur çözümü (karma SI)&\(3.013\times10^{-13}\)\\
+Normal kısıt ivmesi (m/s$^2$)&\(3.491\times10^{-14}\)\\
+Dinamik denklem artığı (Nm)&\(1.428\times10^{-14}\)\\
+Merkezi fark \(\dot J_n\dot q\) (m/s$^2$)&\(2.790\times10^{-11}\)\\
+Normal tamamlayıcılık (karma kontrol)&\(7.056\times10^{-13}\)\\
+Darbe momentum artığı (Nms)&\(4.441\times10^{-16}\)\\
+Normal restitüsyon (m/s)&\(2.499\times10^{-16}\)\\
+Sürtünmesiz darbe enerji eşitliği (J)&\(1.444\times10^{-15}\)\\
+Sürtünme konisi ihlali (Ns)&0\\
+Plastik darbe normal hız artığı (m/s)&\(4.752\times10^{-16}\)\\
+Plastik sürtünmeli darbe enerji artışı (J)&0\\
+Kayma işareti/yapışma artığı (karma)&\(1.594\times10^{-15}\)\\
+İki normal LCP çarpım artığı&\(1.313\times10^{-16}\)\\\bottomrule
+\end{tabularx}
+\end{center}
+Merkezi fark eşiği \(10^{-7}\), diğer sayısal eşikler \(10^{-8}\) seçilmiş ve 13 metrik geçmiştir. Karma kontroller tek fiziksel birimli metrik değildir; üretim kabulünde ayrı boyutsuzlaştırılmış kriterler kullanılmalıdır.
+
+Ceza deneyinde \(m=.5\) kg, \(k_p=2000\) N/m, \(v_0=.4\) m/s, yerçekimi ve sönüm sıfır. 1000 RK4 adımı, temas süresi 0.04967294 s, adım yaklaşık 49.67294 mikrosaniye. Tepe penetrasyon 0.006324555 m, tepe normal kuvvet 12.64911 N, çıkış sıkışma koordinatı hızı \(-0.4\) m/s, maksimum enerji artığı \(5.760\times10^{-16}\) J. Analitik yarım periyot süresi kullanılmıştır; bu deney otomatik temas zamanı bulucu değildir. Restitüsyon taramasında 101, ceza simülasyonunda 201 veri örneği saklanmıştır. Node dosya katmanı, PDF ve fiziksel kabul ayrıca doğrulanmalıdır.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Kısıt fonksiyonu iki kat ölçeklendiğinde Lagrange çarpanı ve fiziksel reaksiyonun nasıl değiştiğini ispatlayın.
+\item KKT sistemini Schur tamamlayıcısına indirgeyin; rank eksikliği örneği kurun.
+\item Hız projeksiyonunun \(M\)-normunda en küçük düzeltme olduğunu ve enerji kaybını türetin.
+\item Tek normal temas için serbest ivmenin işaretine göre aktif ve ayrılma koşullarını hesaplayın.
+\item Düşen kütle örneğinde beşinci darbe zamanını ve toplam ideal Zeno süresini bulun.
+\item Düzlemsel plastik darbe için yapışma adayını ve iki kayma adayını elle çözün. Koni ihlali olan adayı reddedin.
+\item Ceza rijitliği dört kat artırıldığında tepe penetrasyon, kuvvet ve temas süresi nasıl değişir?
+\item 2R TCP temasında normal Jacobian sıfıra yaklaşırken etkin kütle ve kuvvet çözümünün koşullanmasını inceleyin.
+\item İki normal LCP örneğini projeksiyonlu Gauss--Seidel ile çözün ve etkin küme referansıyla karşılaştırın.
+\item Fizik motoru için ayrık algılama, sürekli çarpışma algılama, darbe, kalıcı temas, çözüm başarısızlığı ve enerji denetimi içeren bir kabul matrisi hazırlayın.
+\end{enumerate}
+\chapterbibliography

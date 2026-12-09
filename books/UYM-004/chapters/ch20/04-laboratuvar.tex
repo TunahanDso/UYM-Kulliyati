@@ -1,0 +1,33 @@
+\section{C11, Rust ve Python protokol laboratuvarı}
+C11 ve Rust aynı 24 baytlık mesajı ayrıştırır; CRC kontrol vektörü, 12001 izinli akım hedefinin tamamı, 192 tek bit bozulması, 24 kısa uzunluk, bir uzun çerçeve, hatalı oturum/sıra, tazelik sınırları ve geçersiz fiziksel hedef sınanır. Hatalı içerik için CRC yeniden hesaplanmış testler, CRC'nin tek kabul koşulu olmadığını gösterir. C çıktısı yalnız başarıda değişir. Rust sabit dilim sınırını kontrol edip \texttt{Result} döndürür. İkisi de gerçek veri yolu sürücüsü veya hareket yetkilendirme makinesi değildir.
+
+Python laboratuvarı COBS kodlayıcı ve sınırlı akış ayrıştırıcısını sınar. 24 baytlık örnekte tek ayırıcılı kayıt her olası iki parçaya bölünür; iki kayıt birleştirilir; 26 sıfır olmayan baytla taşma ve ayırıcı sonrası yeniden eşleme denenir. 24 baytın her konumuna sıfır eklenen ve tamamen sıfır olan örnekler kodlanıp açılır. CRC ve uygulama kabul katmanı C/Rust laboratuvarında ayrı sınanır. CSV hat kullanımı ve ortak altın test vektörü Python ile yeniden üretilir.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch20_wire.c \
+  -o /tmp/ch20-c
+/tmp/ch20-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch20_wire.rs -o /tmp/ch20-rust
+/tmp/ch20-rust
+python3 simulations/python/ch20_protocol.py
+\end{lstlisting}
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Seri hat yükü}
+26 baytlık 8N1 kayıt 200 Hz gönderiliyorsa 52000 bit/s gerekir. 115200 baud hat kullanımı yüzde 45.14'tür. Aynı yarı çift yönlü hat üzerinden 200 Hz eş boy telemetri eklenirse yüzde 90.28'e çıkar. Kalan pay turnaround ve diğer trafik için ayrılmalıdır; bu değer kesin deadline kabulü değildir.
+\end{workedexamplebox}
+\paragraph{1. Endian ve işaret.} Payload baytları 2E FB ise unsigned little-endian değer 64302'dir. Signed anlamı \(64302-65536=-1234\) mA olur. Bayt sırası ters okunursa farklı hedef elde edilir.
+
+\paragraph{2. Zaman sınırı.} Nominal yaş 19901 mikrosaniye, eşleme hata payı 100 ise en kötü yaş 20001 olur ve 20 ms sınırını aşar. CRC doğru olsa bile komut reddedilir.
+
+\paragraph{3. Kayıp sıra.} Beklenen sıra 8 iken 9 gelirse laboratuvar mesajı reddeder. Sonraki 10'un da reddedilmesi beklenir. Güvenli oturum yeniden eşlemesi olmadan kayıp sıra atlanmaz.
+
+\paragraph{4. CRC ve güvenlik.} Bir kişi hedef alanını değiştirip CRC'yi tekrar hesaplayabiliyorsa CRC geçebilir. Kimlik doğrulama ve hareket yetkisi bu nedenle ayrı güvenlik katmanlarıdır.
+
+\subsection{Kart ve ağ kabul planı}
+Önce seçilen çevrebirimin pin, saat, elektriksel seviye ve hata durumları veri sayfasına göre doğrulanır. Hedef baud ve bit zamanları ölçülür; kablo, sonlandırma, elektromanyetik ortam ve veri yolu yükü seçilir. Paket kaybı, gecikme, parçalı akış, sıra sapması, reset, bağlantı kesilmesi ve saat eşleme hatası kontrollü laboratuvar ortamında enjekte edilir. Ağ yükü ve kontrol deadline'ı aynı anda kaydedilir. Komut watchdog'u, bağımsız fiziksel inhibit ve yeniden yetkilendirme prosedürü doğrulanır. Log ve telemetri kaybı hızlı kontrol görevini bloke etmemelidir. Host kodları ve sentetik bant genişliği hesabı fiziksel veya güvenlik sertifikasyonu değildir.
+
+\section{Bölüm özeti}
+Haberleşme teknolojisi elektriksel sinyalden hareket yetkisine kadar ayrı sözleşmeler gerektirir. Çerçeveleme, CRC, endian, sıra ve zaman kontrolü birlikte kullanılır ama güvenlik garantisi bunlardan tek başına çıkmaz. Ortak vakanın hızlı kontrolü MCU üzerinde kalır; Linux tarafı zaman sınırlı üst seviye referanslar sağlar. Bölüm 21'de MCU ve Linux arasındaki sorumluluk, başlatma sırası, hata izolasyonu ve iki katmanlı mimariyi birleştireceğiz.

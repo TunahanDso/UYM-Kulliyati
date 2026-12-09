@@ -1,0 +1,25 @@
+\begin{chaptergoalbox}
+Tehdit modeli ve güven sınırlarını belirlemek; hash, MAC, imza ve şifreleme arasındaki farkları açıklamak; güven kökü, imge doğrulaması, anti-rollback ve oturumlu mesaj kabulü için sınanabilir politika kurmak.
+\end{chaptergoalbox}
+\section{Güvenlik hedefleri ve tehdit modeli}
+Güvenilirlik, istem dışı arızalarla; siber güvenlik, yetkisiz veya kasıtlı davranışlarla da ilgilenir. Bir mesajın CRC doğrulamasından geçmesi ile yetkili bir üreticiden gelmesi farklı önermelerdir. Aynı şekilde imzalı firmware'in fiziksel kontrol algoritmasının doğru olduğunu gösteren bir kanıt yoktur. Bölüm 22'nin fiziksel inhibit ve hata yönetimi korunur.
+
+Ortak servo vakasında korunacak varlıklar: MCU firmware ve kalibrasyonu, Linux görev yöneticisi, yetki bilgisi, kriptografik anahtarlar, komut kanalı, güvenlik sürüm tabanı ve tanılama kayıtlarıdır. Ağdan yetkisiz mesaj ekleme, tekrar oynatma, değiştirilmiş güncelleme, eski imgeye dönüş, sahte kimlik ve fiziksel debug erişimi farklı tehditlerdir. Güç kesintisi ve ortak nedenli arıza da güvenlik mekanizmasını başarısız kılabilir. Bu bölüm saldırı gerçekleştirme değil, savunma sözleşmesi tasarlar.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Varlık & Tehdit & Savunma ve artık risk\\\midrule
+Firmware & Yetkisiz değişiklik & İmza, güven kökü; yetkili ama hatalı kod kalır\\
+Sürüm tabanı & Eski imgeye dönüş & Güvenilir monoton kayıt; tüketim ve atomiklik\\
+Komut & Sahte veya tekrar mesaj & MAC, oturum, sıra, yaş; gecikme/kayıp kalır\\
+Anahtar & Sızma veya yetkisiz kullanım & Ayrı anahtar alanı, rotasyon ve iptal\\
+Fiziksel çıkış & Yetkili ama tehlikeli hedef & Yerel sınırlar ve bağımsız inhibit\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Güven sınırı yalnız ağ soketi değildir. Linux root süreci, DMA master, debug portu, firmware yazma aracı ve üretim istasyonu ayrı yetkilere sahip olabilir. İki işlemci aynı flash veya debug yetkisini paylaşıyorsa güven sınırı fiziksel paket sınırıyla çakışmaz. Linux'un ele geçirilmesi durumunda Linux'a ait komut anahtarı da kullanılabilir; HMAC bu durumda göndericinin niyetini doğrulamaz. Yerel fiziksel komut sınırları ve ayrı yetki zorunludur.
+
+\subsection{Kriptografik mekanizmaların ayrımı}
+CRC, iletim ve depolama hatalarına yönelik doğrusal hata tespitidir; sır gerektirmez. SHA-256 gibi kriptografik hash sabit uzunluklu özet üretir. Güvenilmeyen kanaldan hash ve imge birlikte geliyorsa hash'in kendisi de değiştirilebilir. MAC, paylaşılan gizli anahtar ile mesaj bütünlüğü ve kaynak doğrulamasını sağlar; aynı anahtarı bilen alıcı da MAC üretebilir. Dijital imza, özel imzalama anahtarı ve açık doğrulama anahtarını ayırır. Şifreleme gizlilik sağlar; doğrulamasız şifreleme bütünlük garantisi değildir. Gizlilik gerekiyorsa uygun AEAD protokolü, nonce benzersizliği ve anahtar yaşam döngüsü ile kullanılır. Kendi şifreleme veya imza algoritmamızı tasarlamayız.
+
+İdeal 256 bit hash için genel doğum günü çarpışma ölçeği yaklaşık \(2^{128}\), tek hedef preimage ölçeği yaklaşık \(2^{256}\)'dır. Bu sayılar model varsayımlarıdır, anahtar sızıntısı, yan kanal, kötü rastgelelik ve uygulama hatasını kapsamaz. Kriptografik kütüphane sürümü, algoritma seçimi, platform desteği ve doğrulama test vektörleri kayıt altına alınır.

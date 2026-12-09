@@ -1,0 +1,12 @@
+\begin{tikzpicture}[node distance=7mm,every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=28mm,minimum height=13mm,align=center}]
+\node[b] (s) {Algılama\\50 Hz};
+\node[b,right=of s] (p) {Yerel plan\\20 Hz};
+\node[b,right=of p] (c) {Kontrol\\100 Hz};
+\node[b,right=of c] (a) {Eyleyici\\fiziksel tepki};
+\node[b,above=of p] (m) {Görev\\10 Hz};
+\draw[-{Latex},thick] (s)--(p);
+\draw[-{Latex},thick] (p)--(c);
+\draw[-{Latex},thick] (c)--(a);
+\draw[-{Latex}] (m)--(p);
+\draw[-{Latex},dashed] (s.south)--++(0,-.7)-|node[pos=.25,below]{Hızlı güvenlik yolu}(c.south);
+\end{tikzpicture}

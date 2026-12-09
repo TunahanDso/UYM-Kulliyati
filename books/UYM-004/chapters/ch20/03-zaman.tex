@@ -1,0 +1,46 @@
+\section{Bant genişliği, gecikme ve gerçek zaman}
+100 Hz komut akışında 26 baytlık UART 8N1 çerçevesinin hat maliyeti \(260\) bittir. 115200 baud varsayımında seri aktarım süresi
+\[
+ C_{\rm tx}=260/115200=2.25694~\mathrm{ms},
+ \quad U=100 C_{\rm tx}=0.225694.
+\]
+921600 baud için 0.28212 ms ve yüzde 2.821 kullanım çıkar. Bu yalnız bir yönde komut trafiği ve ideal kesintisiz bit akışı içindir. 100 Hz aynı boy telemetri de aynı yarı çift yönlü hatta gönderilirse 115200 baud'da yük yaklaşık yüzde 45.14 olur; turnaround, boşluk, tekrar iletim, USB köprüleri ve kuyruk gecikmesi dahil değildir. Full-duplex ayrı yönlerde yük ayrı hesaplanır.
+
+20 kHz iç akım örneğinin her birini aynı kayıtla taşımak \(260\cdot20000=5.2\) Mbit/s bit akışı gerektirir. 921600 baud bile bu akışı taşıyamaz. Hızlı kontrolün MCU üzerinde kalması yalnız bant genişliği değil, hata ve deadline bağımsızlığı için de gereklidir.
+
+\subsection{CAN yanıt bütçesi}
+CAN mesajı için en kötü aktarım süresi \(C_i\), alt öncelikli başlamış çerçeve engellemesi \(B_i\), salım jitter'ı \(J_i\), üst öncelikli periyotları \(T_j\) ile basitleştirilmiş muhafazakâr kuyruk modeli
+\[
+ w_i^{(n+1)}=B_i+\sum_{j\in hp(i)}
+ \left\lceil\frac{w_i^{(n)}+J_j+t_{\rm bit}}{T_j}\right\rceil C_j,
+ \qquad R_i=J_i+w_i+C_i
+\]
+yazılabilir. Bu model tek bekleyen örnek, sabit öncelik, bilinen en kötü çerçeve süreleri ve hatasız veri bağı varsayımlarına dayanır; kendi periyodunda birden fazla iş birikiyorsa kapsamlı analiz gerekir \cite{canrta20}. CAN FD için iki faz, stuffing ve CRC biçimi dikkate alınmadan payload bitlerini toplam süre kabul etmek yanlıştır.
+
+Öğretim hesabı: yüksek öncelikli 1 ms periyotta 150 mikrosaniye, hedef mesaj 10 ms periyotta 250 mikrosaniye, alt mesaj en çok 350 mikrosaniye nonpreemptive engel oluştursun. Jitter sıfır ve \(t_{\rm bit}=1\) mikrosaniye varsayıldığında hedef mesaj için \(w:350\to500\to500\) mikrosaniye, yanıt 750 mikrosaniyedir. Bu varsayımsal süreler gerçek CAN FD bit hesabı değildir. Hata tekrarları sınırsızsa deterministik zaman garantisi kurulamaz; bus-off ve timeout üst sistem hata politikasına bağlanır.
+
+\subsection{Bant genişliği yeterli olsa bile deadline kaçabilir}
+Bir komutun uçtan uca süresi
+\[
+ L=L_{\text{üretim}}+L_{\text{kuyruk}}+L_{\text{hat}}
+ +L_{\text{ayrıştırma}}+L_{\text{görev}}+L_{\text{uygulama}}
+\]
+şeklinde ayrılır. Üretim öncesi sensör yaşı ayrı olabilir. 20 ms komut ömründe 2.257 ms hat süresi, 4 ms kuyruk, 0.3 ms ayrıştırma ve 1 ms yerel tick bekleme toplam yaklaşık 7.557 ms eder; diğer maliyetler ve saat belirsizliği hariçtir. Ortalama süre deadline garantisi değildir. Kuyruk uzunluğu sınırlandırılır ve eski komutların tekrar iletilmesi hareket kontrolünde yeniden değerlendirilir.
+
+Örnek uygulama, 32 bit eşlenmiş mikro-saniye zaman damgasını kullanır. Toplam zaman eşleme hatası için 100 mikrosaniye bütçe ayrıldığında nominal yaş en çok 19900 mikrosaniye olabilir; \(19900+100=20000\). Bu, Bölüm 4'ün 20 ms fiziksel komut ömrünü koruyan daha sıkı bir nominal sözleşmedir. Eşleme hatası gerçek ölçümle kanıtlanmalıdır. Yakın gelecekte görünen küçük negatif fark unsigned modüler fark olarak büyük değer üretir ve reddedilir. Bir tam sayaç devri kadar eski komutların bulunmadığı, oturumun geçerli ve zaman eşlemesinin taze olduğu dış önkoşullardır.
+
+\subsection{Sıra ve teslim semantiği}
+Beklenen sıra değeri ile tam eşitlik kullanan laboratuvar kayıp veya tekrarı kabul etmez. \(2^{32}-1\)'den sonra beklenen değer sıfıra dönebilir; oturum içinde aynı sıra numarasının tekrar kullanımının güvenlik boyutu ayrıca ele alınır. Kayıp bir mesajdan sonra yeni sıranın kendiliğinden kabulü yoktur. Yeniden eşleme ayrı güvenli prosedürdür. Telemetri için latest-wins veya kayıplı aktarım kullanılabilir; komut ve telemetri aynı kuyruk politikasıyla yönetilmek zorunda değildir. Bağlantının yeniden kurulması hareketin yeniden yetkilendirilmesi değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=5.7cm,xlabel={Komut sıklığı (Hz)},ylabel={Hat kullanımı (yüzde)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=rate,y=uart115,col sep=comma]{data/ch20_bandwidth.csv};
+\addlegendentry{115200 baud}
+\addplot[UYMAmber,thick] table[x=rate,y=uart921,col sep=comma]{data/ch20_bandwidth.csv};
+\addlegendentry{921600 baud}
+\addplot[dashed] coordinates {(0,100)(500,100)};
+\end{axis}
+\end{tikzpicture}
+\caption{Tek yön 26 bayt 8N1 kaydının ideal seri hat kullanımı. Yüzde 100 üzeri fiziksel kapasiteyi aşar.}\label{fig:ch20-load}
+\end{figure}

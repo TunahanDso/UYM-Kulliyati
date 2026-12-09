@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "description": "Pinned authored book directories imported into main. Other branch files intentionally excluded; author branches retained.",
+  "sources": [
+    {
+      "book_id": "UYM-001",
+      "tree": "d7a5e2848f60dbbb48dde553c1c72d1dd8fb797f",
+      "commit": "5e9d28d1418e6e96d75a45130780e2a23812e3fb"
+    },
+    {
+      "book_id": "UYM-002",
+      "tree": "ffc7c6d83f93231f34775396b83e2519ccec46d7",
+      "commit": "5e9d28d1418e6e96d75a45130780e2a23812e3fb"
+    },
+    {
+      "book_id": "UYM-004",
+      "tree": "d95c9a2637ce66c2ca43ae6b499601a1a8429b3a",
+      "commit": "6efcf6941e129839c714848bc4426daaa4a53279"
+    },
+    {
+      "book_id": "UYM-005",
+      "tree": "d717b4e547098f5b46057373029e83dea7a399ee",
+      "commit": "a7686a5910b19a149e97c48ec6974fd109157d51"
+    },
+    {
+      "book_id": "UYM-006",
+      "tree": "bb6f8bc60cca8c8764d4136ca5dc8e3f6ad98c15",
+      "commit": "dac368338d00361f25d5cdbd26adb777dba355d4"
+    },
+    {
+      "book_id": "UYM-007",
+      "tree": "899c2111930e7936041bb120bf85f08d98b7b59f",
+      "commit": "16eea0b5aaa152973d2e984633f6df8bdc95df61"
+    },
+    {
+      "book_id": "UYM-008",
+      "tree": "9672b651045cef3c44bc8dc5fa5185181e9941e0",
+      "commit": "430df291bce443029ef73caf5ba98f54c6a6497f"
+    },
+    {
+      "book_id": "UYM-009",
+      "tree": "ee1c81f512b7d3bd2027a9bee29959b1b240c3b3",
+      "commit": "edd3ab146836f85c5239e8e4c4f69eee3807cad0"
+    },
+    {
+      "book_id": "UYM-010",
+      "tree": "63e51ba0e6eac776db731771c7edf8035c14ac26",
+      "commit": "57d39aeffcd29bbd09845d10d4e0bc12608249c1"
+    },
+    {
+      "book_id": "UYM-012",
+      "tree": "7469675df722fa7a2353f2abc07459a959fd67e6",
+      "commit": "2a4c3ee6d8cf1c84dcd3e18e7d82ea648ec70e68"
+    }
+  ]
+}

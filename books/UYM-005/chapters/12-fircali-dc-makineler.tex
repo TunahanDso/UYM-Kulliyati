@@ -1,0 +1,236 @@
+\chapter{Fırçalı DC Makineler}
+\label{chap:brushed-dc}
+\begin{chaptergoalbox}
+Okuyucu fırçalı DC makinenin stator, endüvi, komütatör ve fırça yapısını elektromanyetik alan üzerinden açıklayabilecek; makine gerilimi ve moment denklemlerini sarım geometrisinden türetebilecek; sabit mıknatıslı, ayrı uyartımlı, şönt, seri ve kompunt makinelerin karakteristiklerini ayırabilecek; hız--moment eğrisi, kalkış, alan zayıflatma, jeneratör ve dört bölgeli çalışma ilişkilerini kurabilecek; elektriksel, mekanik ve termal sınırları birlikte değerlendirebilecek; işaretli güç bilançosunu dinamik bir deneyle doğrulayabilecektir.
+\end{chaptergoalbox}
+
+\section{DC portlu makinenin içindeki alternatif olay}
+Fırçalı DC makinenin uçlarına doğru gerilim uygulanabilmesi, rotorun bütün iletkenlerinde zamanla değişmeyen bir akım olduğu anlamına gelmez. Rotor iletkeni farklı manyetik kutupların altından geçer; iletkendeki hareket EMK'sı ve aynı yönde ortalama moment elde etmek için gereken akım yönü değişir. Komütatör bu elektriksel bağlantı değişimini rotor konumuna bağlı mekanik olarak gerçekleştirir. Bu nedenle makinenin terminal DC büyüklükleri ile tek bir rotor bobininin zaman dalga şekli ayrıdır \cite{kirtleydc12,delftdc12}.
+
+Stator alanı kalıcı mıknatıs veya uyartım sargısı ile üretilir. Rotorun sac nüvesi manyetik akı yolunu, olukları endüvi sargısını taşır. Komütatör, birbirinden yalıtılmış iletken dilimlerden ve sargı bağlantılarından oluşur; sabit fırçalar dönen elektriksel portla temas eder. Yataklar ve mil mekanik portu oluşturur. Hava aralığı, kutup pabucu, oluk açıklığı ve sargı düzeni moment dalgalanması, manyetik doyum ve gürültü üzerinde etkilidir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch12-machine}
+\caption{İki kutuplu fırçalı DC makinenin kavramsal kesiti ve komütatörün eksenel görünümü. Gerçek bir üreticinin geometrisi değildir.}
+\end{figure}
+
+\section{Hareket EMK'sı ve elektromanyetik moment}
+Bölüm 3 ve 4'teki alan ilişkilerinden, ideal olarak radyal hava aralığı akı yoğunluğu $B_g$ altında, etkin uzunluğu $\ell$ olan eksenel bir iletkenin moment kolu $r$ olsun. İletkenin çevresel hızı $r\omega_m$ (m/s), hareket EMK büyüklüğü $e_c=B_g\ell r\omega_m$ (V); akımı $i_c$ ise Lorentz kuvveti $F_c=B_g\ell i_c$ (N), momenti $rF_c$. Yönler $\vect v\times\vect B$ ve $i\dd\vect\ell\times\vect B$ ile belirlenir. Genel makinede etkin iletkenlerin geometrik ve elektriksel işaretlerinin toplamı alınır.
+
+\begin{derivationbox}{Klasik sarım katsayısı}
+$P_p$ kutup sayısı, $\Phi$ kutup başına etkin akı (Wb), $Z$ toplam etkin endüvi iletken sayısı, $A_p$ paralel akım yolu sayısı olsun. Bir iletken bir mekanik turda ideal olarak $P_p\Phi$ toplam mutlak akı keser. Tur süresi $2\pi/|\omega_m|$ ve paralel yol başına seri iletken sayısı $Z/A_p$ olduğundan ortalama iç EMK'nın işaretli değeri
+\[
+e_a=\frac{P_p Z}{2\pi A_p}\Phi\omega_m=K_\Phi\omega_m.
+\]
+İdeal elektromekanik portta $e_ai_a=T_e\omega_m$ olduğundan
+\[
+T_e=\frac{P_p Z}{2\pi A_p}\Phi i_a=K_\Phi i_a.
+\]
+$\omega_m$ rad/s, $T_e$ N m, $i_a$ A, $K_\Phi$ V s/rad veya N m/A. Bu sonuç düzgün komütasyon, ortalama akı ve ideal enerji dönüşümü varsayımıyla elde edilir. Sıfır hızda güç eşitliğinden moment için bölme yapılmaz; moment denklemi Lorentz kuvvetinden süreklilikle geçerlidir.
+\end{derivationbox}
+
+Sabit akılı modelde SI birimlerinde sayısal olarak $k_e=k_t=K_\Phi$. Bu eşitlik yalnız eşleşen terminal akımı, mekanik açısal hız ve elektromanyetik moment tanımlarıyla geçerlidir. Katalogdaki hız sabiti $k_n$ rpm/V ise $k_e=60/(2\pi k_n)$ V s/rad. Örneğin 100 rpm/V için yaklaşık 0,095493 V s/rad ve ideal 95,493 mN m/A. Katalog sabitleri, toleranslar, sıcaklık ve sürtünme modeli ayrıca okunur \cite{maxonconstants12}.
+
+\section{Komütasyon ve endüvi reaksiyonu}
+Fırça birden fazla komütatör dilimine temas ederken kısa süre bir bobin kısa devre olabilir. Bu sürede bobin akımının önceki yönünden yeni yönüne geçmesi gerekir. Basit yerel modelde $v_c=L_c\dot i_c+R_ci_c+e_c$; akımın $+I_c$ değerinden $-I_c$ değerine $t_c$ sürede dönmesi için ortalama endüktif gerilim büyüklüğü $2L_cI_c/t_c$ olur. Gerçek temas direnci, fırça geometrisi ve komütasyon alanı zamana bağlıdır; bu formül ark gerilimi veya fırça ömrü hesabı değildir.
+
+Endüvi akımı kendi MMK'sını oluşturur. Ana alanla etkileşimi nötr düzlemi kaydırabilir, bazı kutup uçlarında doyumu artırabilir, ortalama etkin akıyı değiştirebilir. Fırçanın geometrik nötr noktası ile manyetik nötr noktası her yükte aynı olmayabilir. Komütasyon kutupları (interpoles), kompanzasyon sargıları ve uygun fırça geometrisi yük altında komütasyonu iyileştirmek için kullanılır. Fırça yerleşimi veya malzemesi tek bir evrensel ayar değildir; yanlış temas aşınma, ısınma ve kıvılcım riskini artırabilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch12-commutation}
+\caption{Tek bobinin ideal akım yön değiştirmesi ile sonlu komütasyon süresindeki şematik akım rampası.}
+\end{figure}
+
+\section{Uyartım mimarileri ve manyetik doğrusal olmayanlık}
+\begin{table}[H]
+\centering
+\caption{DC makine uyarım türleri. Karakteristikler doygunluk, sıcaklık ve makine geometrisine bağlıdır.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Tür & Alan kaynağı & Başlıca davranış\\
+\midrule
+PMDC & Kalıcı mıknatıs & Yaklaşık sabit akı, alan beslemesi yok\\
+Ayrı uyartımlı & Bağımsız DC alan akımı & Alan ve endüvi ayrı denetlenebilir\\
+Şönt & Endüviyle paralel alan & Sabit beslemede yaklaşık sabit alan\\
+Seri & Endüviyle seri alan & Akı yük akımına bağlı\\
+Kompunt & Şönt ve seri alan & Birleşik alan karakteristiği\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ayrı uyartım için basit elektriksel alan modeli $v_f=R_fi_f+L_f\dot i_f$, akı $\Phi=f_\Phi(i_f,i_a,T)$ olabilir. Sabit $L_f$ yalnız lineer veya yerel diferansiyel modeldir. Endüvi reaksiyonu ihmal edilen düşük akı bölgesinde $\Phi\simeq k_fi_f$; doyumda $\dd\Phi/\dd i_f$ azalır. Alan sargısının bakır kaybı $R_fi_f^2$, enerji deposu lineer durumda $L_fi_f^2/2$. Ayrı uyartım verim hesabında bu giriş gücü de sayılmalıdır.
+
+Seri makinede işaret sözleşmesi uygun seçilerek $i_f=i_a$ ve doygunluk öncesi $T_e\propto i_a^2$. Aynı anda endüvi ve alan akımı işaret değiştirirse moment yönü değişmeyebilir. Doyumda akı artışı sınırlanınca moment yaklaşık akımla orantılı hale gelir. İdeal lineer seri motorun yüksüz sınırında alan ve akım küçülür; geri EMK'yı karşılamak için hız aşırı büyüyebilir. Bu, yüksüz seri motorun gerçek hız sınırı olduğu anlamına gelmez; mekanik dayanım, artık akı, sürtünme ve kontrol önemlidir. Yüksüz hız deneyi, makine ve koruma koşulları belirlenmeden yapılmamalıdır.
+
+Kompunt makinede seri alan şönt alanı destekleyebilir (kümülatif) veya ona karşı koyabilir (diferansiyel). Toplam MMK sarım sayıları ve akımların cebirsel toplamıdır; akı, doyum nedeniyle genel olarak ayrı akıların basit toplamı değildir. PMDC'de alan akımı kontrolü yoktur; sıcaklık ve endüvi reaksiyonu mıknatısın etkin akısını değiştirebilir.
+
+\section{Sabit akılı elektromekanik dinamik model}
+$i_a$ pasif elektriksel port akımı, $v_a$ motor uç gerilimi, $\omega_m$ işaretli mekanik hız, $T_\ell$ makinenin dış yüke uyguladığı işaretli mil momenti olsun. $R_a,L_a$ endüvi direnci ve endüktansı, $J$ rotor ve aynı eksene indirgenmiş modellenen atalet, $B$ viskoz sürtünme katsayısı; bu sınırda dış yük momenti modele dahil edilen atalet dışında kalan yükü temsil eder. İdeal sabit akı ve fırça düşümü ihmalinde:
+\[
+L_a\dot i_a=v_a-R_ai_a-K_\Phi\omega_m,\quad
+J\dot\omega_m=K_\Phi i_a-B\omega_m-T_\ell,\quad
+\dot\theta_m=\omega_m.
+\]
+Birimler: $L_a$ H, $R_a$ ohm, $J$ kg m$^2$, $B$ N m s/rad, $\theta_m$ rad. Fırça temas düşümü için örneğin $v_b\operatorname{sgn}(i_a)$ terimi eklenebilir; sıfır akımda bu süreksiz modelin çözüm davranışı ayrıca tanımlanmalıdır. Coulomb sürtünmesi, statik sürtünme ve dişli boşluğu bu lineer modele dahil değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch12-equivalent}
+\caption{Sabit akılı ortalama DC makine modeli; elektriksel ve mekanik port arasındaki geri EMK ve moment bağlaşımı.}
+\end{figure}
+
+\begin{derivationbox}{Transfer fonksiyonu ve bozucu kanalı}
+Sıfır başlangıç sapmasıyla
+\[
+(L_as+R_a)i_a+K_\Phi\omega_m=v_a,\qquad
+(Js+B)\omega_m=K_\Phi i_a-T_\ell.
+\]
+İki denklemden
+\[
+Q(s)=(L_as+R_a)(Js+B)+K_\Phi^2,
+\]
+\[
+\omega_m(s)=\frac{K_\Phi}{Q(s)}v_a(s)-
+\frac{L_as+R_a}{Q(s)}T_\ell(s),
+\qquad
+i_a(s)=\frac{Js+B}{Q(s)}v_a(s)+\frac{K_\Phi}{Q(s)}T_\ell(s).
+\]
+Konum cevabı $\theta_m(s)=\omega_m(s)/s$; başlangıç konumu ayrı eklenir. $R_a,L_a,J>0$, $B\geq0$ ve $K_\Phi\ne0$ için hız--akım alt sisteminin payda katsayıları pozitif ve ikinci derece kararlıdır. Konumda serbest integratör vardır. Bu sonuç açık çevrim sabit akılı modelin iç kararlılığıdır; bağlanan kontrolör veya yük dinamiği ayrıca değerlendirilir.
+\end{derivationbox}
+
+\subsection{Elektriksel ve mekanik zaman ölçekleri}
+Kilitli rotor elektrik zaman sabiti $\tau_e=L_a/R_a$. Endüktans ihmaliyle $i_a\simeq(v_a-K_\Phi\omega_m)/R_a$ ve
+\[
+J\dot\omega_m=\frac{K_\Phi}{R_a}v_a-
+\left(B+\frac{K_\Phi^2}{R_a}\right)\omega_m-T_\ell.
+\]
+Bu azaltılmış modelde $\tau_m=J/(B+K_\Phi^2/R_a)$. $L_a/R_a$ küçük olsa bile PWM akım dalgalanması ve akım sınırı için L'nin ihmali uygun olmayabilir. Düşük endüktanslı motorlarda sürücünün akım çevrimi, ölçüm bant genişliği ve anahtarlama frekansı kritik hale gelir.
+
+\section{Hız--moment karakteristiği ve çalışma noktası}
+Kararlı durumda $i_a=(v_a-K_\Phi\omega_m)/R_a$. Elektromanyetik moment
+\[
+T_e=\frac{K_\Phi v_a}{R_a}-\frac{K_\Phi^2}{R_a}\omega_m.
+\]
+Mil çıkış momenti viskoz sürtünme nedeniyle $T_\ell=T_e-B\omega_m$. Dolayısıyla
+\[
+\omega_m=\frac{K_\Phi v_a-R_aT_\ell}{K_\Phi^2+R_aB}.
+\]
+Yüksüz hız ($T_\ell=0$) $K_\Phi v_a/(K_\Phi^2+R_aB)$, kilitli rotor kararlı akımı $v_a/R_a$, ideal elektromanyetik kilit momenti $K_\Phi v_a/R_a$. Bunlar katalog sürekli çalışma sınırları değildir. Kalkışta $e_a=0$ iken akım L nedeniyle hemen kararlı kilit akımına sıçramaz; mil sabit tutulursa $i_a(t)=v_a(1-e^{-t/\tau_e})/R_a$. Sürücü akım sınırlaması ve termal koşullar gerçek kalkış eğrisini değiştirir.
+
+\begin{workedexamplebox}{Sabit gerilimde çalışma noktası}
+$R_a=0{,}8$ ohm, $L_a=2$ mH, $K_\Phi=0{,}12$ N m/A, $J=0{,}005$ kg m$^2$, $B=0{,}002$ N m s/rad. 15,2 V terminal gerilimi ve 0,28 N m yük için $\omega_m=100$ rad/s (954,93 rpm), $i_a=4$ A ve $T_e=0{,}48$ N m. Elektriksel zaman sabiti 2,5 ms, azaltılmış mekanik zaman sabiti 250 ms. Aynı gerilimde yüksüz hız 114 rad/s; ideal kilit akımı 19 A ve moment 2,28 N m. Bu son değerler fiziksel akım limiti ya da sürekli tork değildir.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch12-speed-torque}
+\caption{Sentetik sabit akılı makinede üç terminal gerilimi için kararlı mil momenti--hız doğruları. Mekanik ve termal sınırlar çizgileri kesebilir.}
+\end{figure}
+
+Yük karakteristiği $T_\ell=T_{\rm load}(\omega_m)$ ile motor moment eğrisinin kesişimi çalışma noktasını verir. Sabit moment yükü, viskoz yük ve hızın karesiyle artan fan/pompa yükü farklı denge noktalarına sahiptir. Örneğin pozitif yönde fan yükü $T_\ell=k_q\omega_m^2$ olabilir; iki yönlü fiziksel direnç için $k_q|\omega_m|\omega_m$ daha uygun işaretli modeldir. Endüktans ihmal edilen bir boyutlu dinamikte denge çevresindeki net moment eğiminin negatif olması yerel sönüm sağlar; tam elektriksel ve mekanik modelde özdeğerler kontrol edilir.
+
+\section{Alan zayıflatma ve gerilim/akım sınırları}
+Sabit akıda moment akımla sınırlıdır: $|T_e|\le K_\Phi I_{\max}$. Pozitif hız ve momentte, gerilim üst sınırı $V_{\max}$ için kararlı $R_a i_a+K_\Phi\omega_m\le V_{\max}$ gerekir. İkisini birlikte kullanarak ideal motor bölgesinde
+\[
+0\le T_e\le K_\Phi\min\left(I_{\max},
+\frac{V_{\max}-K_\Phi\omega_m}{R_a}\right)
+\]
+yazılabilir; sağ tarafın negatif olduğu hızda pozitif motor momenti bu koşullarla mümkün değildir. Ayrı uyartımlı makinede alan akısını azaltmak geri EMK'yı düşürür ve daha yüksek hızda gerilim payı açabilir; aynı akımda moment de azalır. Direnç kaybı ihmalinde $T_e\omega_m\simeq V_{\max}I_{\max}$ sabit güç bölgesi sezgisi doğar. Alan kaybı, komütasyon, mekanik azami hız, yalıtım ve akım sınırları nedeniyle sınırsız hız artışı mümkün değildir. PMDC'de bağımsız alan zayıflatma komutu bulunmaz.
+
+\section{Jeneratör ve dört bölgeli çalışma}
+Elektrik port gücü $P_e=v_ai_a$ pozitif makineye giriş, mil gücü $P_{\rm shaft}=T_\ell\omega_m$ pozitif makineden çıkış kabul edilsin. Dönüşüm gücü $P_{\rm em}=T_e\omega_m=e_ai_a$.
+\[
+P_e=R_ai_a^2+B\omega_m^2+P_{\rm shaft}
++\frac{\dd}{\dd t}\left(\frac12L_ai_a^2+\frac12J\omega_m^2\right).
+\]
+Bu eşitlik iki durum denkleminin sırasıyla $i_a$ ve $\omega_m$ ile çarpılıp toplanmasından elde edilir. Elektromekanik bağlaşım terimleri birbirini götürür. Kayıplar her iki yönde de pozitiftir. $T_e\omega_m<0$ elektromanyetik frenlemeyi gösterir; her frenleme durumunda $P_e<0$ olmak zorunda değildir. Örneğin motor kısa devre frenlemesinde $v_a=0$, terminal gücü sıfır, enerji bakır ve mekanik kayıplara dönüşebilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch12-quadrants}
+\caption{Hız ve elektromanyetik moment işaretleriyle dört çalışma bölgesi. Frenleme bölgelerinde elektrik portuna net dönüş için kayıpların da karşılanması gerekir.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Sayısal deneyin sentetik kararlı noktaları. Q1--Q4 burada pozitif hız/pozitif momentten başlayan saat yönünde kullanılan sürücü bölgeleri olup eksen yönleri şekilde belirtilmiştir.}
+\begin{tabular}{crrrrrr}
+\toprule
+Bölge &$\omega_m$ &$i_a$ &$v_a$ &$T_\ell$ &$P_e$ &$P_{\rm shaft}$\\
+&rad/s&A&V&N m&W&W\\
+\midrule
+Q1&100&4&15,2&0,28&60,8&28\\
+Q2&100&-4&8,8&-0,68&-35,2&-68\\
+Q3&-100&-4&-15,2&-0,28&60,8&28\\
+Q4&-100&4&-8,8&0,68&-35,2&-68\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Q1/Q3 motor rejiminde giriş 60,8 W, bakır kaybı 12,8 W, viskoz kayıp 20 W, net mil çıkışı 28 W; model verimi yüzde 46,05. Q2/Q4 jeneratör rejiminde mil girişi 68 W, aynı kayıplar sonrası elektrik çıkışı 35,2 W; model verimi yüzde 51,76. Gerçek verim haritası sıcaklık, fırça, nüve ve diğer kayıpları içermelidir. Jeneratör olarak açık devrede $i_a=0$ ve sabit hızda $v_a=e_a$; pasif direnç bağlandığında dış devre ve endüvi direnci akımı belirler \cite{maxongen12}.
+
+\section{Frenleme yöntemleri ve H-köprü ile bağlaşım}
+Bölüm 10'un H-köprü gerilim sentezi makine terminalinde pozitif, negatif veya sıfır ortalama gerilim sağlayabilir. Rejeneratif frenlemede $P_e<0$ olan çalışma noktası, uygun anahtarlama ve DC kaynağın enerji kabulü ile baraya güç döndürebilir. Dinamik frenleme enerjiyi direnç veya sargı kayıplarına yönlendirir. Ters gerilimle frenleme (plugging) mekanik frenlemeye rağmen elektrik kaynağından ek güç çekebilir; akım ve ısıl stres artabilir. Motor momenti işaretinin değişmesi tek başına enerji güzergahını belirlemez. Bölüm 24'te sürücü, bara ve mekanik enerjinin birlikte yönetimi ayrıntılandırılacaktır.
+
+\section{Parametre belirleme, kayıplar ve termal sınır}
+Terminal direnci ölçümünde fırça temas düşümü ve sıcaklık etkisi, L ölçümünde rotor konumu ve frekans, geri EMK sabitinde gerçek hız ve açık devre gerilimi, moment sabitinde kalibre edilmiş mekanik port ölçümü önemlidir. Düşük dirençli makinelerde bağlantı ve temas direnci önemli olabilir. Yüksüz akım yalnız viskoz sürtünmeden kaynaklanmaz; fırça, yatak, rüzgar ve nüve kayıpları içerir. Farklı hızlarda ölçülen yüksüz güç, kayıp modelini ayrıştırmaya yardım eder fakat tek ölçümden her parametre bağımsız belirlenemez.
+
+Bakır direncinin sıcaklık bağımlılığı yaklaşık $R_a(T)=R_{a0}[1+\alpha_{\rm Cu}(T-T_0)]$; bakır için oda sıcaklığı yakınında $\alpha_{\rm Cu}\simeq0{,}0039$ K$^{-1}$. Sargı sıcaklığı, gövde sıcaklığından farklı olabilir. Tek düğümlü termal model $C_\theta\dot T=P_{\rm loss}-(T-T_a)/R_\theta$ bir ilk yaklaşımdır; kısa süreli yüksek moment ve sürekli moment ayrılır. RMS akım, görev çevrimi ve soğutma koşullarıyla değerlendirilir. Kilit momenti sürekli çalışma momenti değildir; komütatör ve fırça sıcaklık/akım sınırı da göz önündedir.
+
+\section{Yeniden üretilebilir dört bölgeli deney}
+\texttt{simulations/python/ch12-dc-machines.py} yukarıdaki sabit akılı sentetik makineyi dört ayrı sabit terminal gerilimi ve yük momenti altında çalıştırır. Başlangıç akımı sıfır, hız hedef hızın yüzde 80'i; her koşul 3 s, 100 ve 50 mikro s adımlarla RK4. Durumlara elektrik port enerjisi, mil enerjisi, bakır ve viskoz kayıp enerjileri de eklenir; bunlar aynı RK4 ara aşamalarında integre edilir. Enerji artığı her adımda hesaplanır, 1 ms örnek aralığında CSV'ye yazılır. Hız ve akımın kararlı analitik noktaya yakınlaşması, enerji dengesi ve adım inceltme farkı sınanır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch12-response}
+\caption{Pozitif hızdaki motor ve jeneratör koşullarının ince çözünürlüklü simülasyonundan seyreltilmiş akım ve hız örnekleri. Negatif hız koşulları işaret simetrisine sahiptir.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Gerçekleştirilen yerel sayısal deneyin kabul ölçütleri.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Ölçüt & Eşik & Sonuç\\
+\midrule
+Son akım hatası & 0,001 A & En çok 0,00001704 A\\
+Son hız hatası & 0,01 rad/s & En çok 0,00011244 rad/s\\
+Mutlak enerji artığı & $10^{-6}$ J & $2{,}68210\cdot10^{-9}$ J\\
+Adım inceltme hız farkı & $10^{-5}$ rad/s & $3{,}10702\cdot10^{-9}$ rad/s\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dört nokta ve iki çözünürlük toplam sekiz koşul, 360000 RK4 adımı; ince çözünürlükten 12004 CSV veri satırı. İki yönlü ideal elektriksel kaynak ve işaretli dış mekanik port varsayılmıştır. Jeneratör koşullarında dış mekanik port makineye enerji verir. Bu, sürekli dört bölge arasında geçiş yapan kapalı çevrim sürücü deneyi değildir; dört ayrı başlangıç ve yük koşulunun dengeye yaklaşmasıdır. Enerji artığının küçük olması, gerçek motorun modellenmeyen kayıplarının küçük olduğunu göstermez.
+
+\section{Mühendislik denetimi ve alıştırmalar}
+\begin{itemize}
+\item Alan, rotor ve komütasyon geometrisi ile terminal büyüklükleri ayrıldı mı?
+\item Akım, hız, moment ve port gücü işaretleri tanımlandı mı?
+\item Katalog rpm/V ile SI EMK sabiti doğru dönüştürüldü mü?
+\item Kilit akımı, tepe moment ve sürekli moment birbirinden ayrıldı mı?
+\item Alan kaybı veya mıknatıs sıcaklığı, gerilim/akım ve mekanik hız sınırları denetlendi mi?
+\item Frenleme enerjisinin gerçek güzergahı ve bara kabul kapasitesi belirli mi?
+\item Parametre tanılama ve donanım güvenliği, sayısal model kabulünden ayrı mı?
+\end{itemize}
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item Komütatörün görevi neden yalnız akımı rotora taşımaktan ibaret değildir?
+\item Seri makinede iki elektrik akımının birlikte yön değiştirmesi neden moment yönünü değiştirmeyebilir?
+\item Elektromanyetik moment ile mil momenti neden aynı değildir?
+\item Elektromanyetik frenleme ile net elektrik enerjisinin geri kazanımı arasındaki fark nedir?
+\item Elektriksel zaman sabiti küçük olsa da hangi koşullarda endüktans ihmal edilemez?
+\end{enumerate}
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 120 rpm/V hız sabiti için SI EMK sabiti? \emph{Cevap:} 0,07958 V s/rad.
+\item 0,12 N m/A sabitli motorda 3 A? \emph{Cevap:} 0,36 N m elektromanyetik moment.
+\item 100 rad/s ve 0,12 V s/rad için geri EMK? \emph{Cevap:} 12 V.
+\item 0,8 ohm dirençte 4 A bakır kaybı? \emph{Cevap:} 12,8 W.
+\item 0,005 kg m$^2$ atalet ve 100 rad/s hızda kinetik enerji? \emph{Cevap:} 25 J.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Deneyde aynı makineyi farklı $B$ ve $R_a$ ile çalıştırıp kararlı hız, verim ve elektrik port gücü değişimini karşılaştırın. Termal bir durum ekleyip $R_a(T)$ ile elektriksel ve mekanik modeli bağlayın; varsayımsal termal parametreleri açıkça kaydedin. Ardından iki yönlü ideal kaynağı sonlu DC bara kapasitesiyle değiştirerek jeneratör rejiminde bara geriliminin değişimini inceleyin. Gerçek makine, koruma ve mekanik hız sınırları olmadan bu deney donanım testi olarak kullanılmamalıdır.
+\chapterbibliography

@@ -1,0 +1,368 @@
+{
+  "version": "0.13.0",
+  "purpose": "fictional educational analysis; not product acceptance",
+  "baseline": "Chapter 2 horizontal transfer axis / Chapter 5 requirements",
+  "hazards": [
+    {
+      "id": "H1",
+      "loss": "L1",
+      "description": "İnsan erişilebilirken tehlikeli hareket"
+    },
+    {
+      "id": "H2",
+      "loss": "L1/L2",
+      "description": "Hareket sınırının aşılması"
+    },
+    {
+      "id": "H3",
+      "loss": "L1/L3",
+      "description": "Bakımda veya enerji dönüşünde beklenmedik enerji/hareket"
+    },
+    {
+      "id": "H4",
+      "loss": "L1/L2",
+      "description": "Geçersiz konum/hız bilgisiyle hareket"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "intent": "Üretimde izinli hareket, tanımlı hız ve yön",
+      "parameters": [
+        "speed",
+        "direction"
+      ]
+    },
+    {
+      "id": "N2",
+      "intent": "Geçerli ve güncel hareket ölçümü",
+      "parameters": [
+        "measurement",
+        "age"
+      ]
+    },
+    {
+      "id": "N3",
+      "intent": "Koruma talebinde zamanında yeterli frenleme",
+      "parameters": [
+        "delay",
+        "deceleration"
+      ]
+    },
+    {
+      "id": "N4",
+      "intent": "Güç dönüşünde eski izin silinir, erişim sırasında hareket engellenir",
+      "parameters": [
+        "permission",
+        "access"
+      ]
+    }
+  ],
+  "requirements": [
+    "SR-51",
+    "SR-52",
+    "SR-53",
+    "SR-54",
+    "SR-55"
+  ],
+  "rows": [
+    {
+      "id": "D01",
+      "node": "N1",
+      "parameter": "speed",
+      "guide": "MORE",
+      "deviation": "Üst hız sınırı aşılır",
+      "cause": "Yanlış ölçek veya komut sınırlama kusuru",
+      "consequence": "Durma mesafesi artar",
+      "hazards": [
+        "H2"
+      ],
+      "requirement": "SR-51",
+      "action": "A01",
+      "scenario": "overspeed",
+      "status": "open"
+    },
+    {
+      "id": "D02",
+      "node": "N1",
+      "parameter": "direction",
+      "guide": "REVERSE",
+      "deviation": "Komutun tersine hareket",
+      "cause": "İşaret veya faz konfigürasyonu",
+      "consequence": "Yanlış uç sınıra yaklaşma",
+      "hazards": [
+        "H2"
+      ],
+      "requirement": null,
+      "action": "A02",
+      "scenario": null,
+      "status": "open"
+    },
+    {
+      "id": "D03",
+      "node": "N2",
+      "parameter": "measurement",
+      "guide": "NO",
+      "deviation": "Ölçüm yok",
+      "cause": "Kablo veya veri kaybı",
+      "consequence": "Geçersiz bilgiyle hareket",
+      "hazards": [
+        "H4"
+      ],
+      "requirement": "SR-55",
+      "action": "A03",
+      "scenario": null,
+      "status": "open"
+    },
+    {
+      "id": "D04",
+      "node": "N2",
+      "parameter": "age",
+      "guide": "MORE",
+      "deviation": "Veri yaşı üst sınırı aşılır",
+      "cause": "Kuyruk veya donmuş veri",
+      "consequence": "Eski ölçüme göre hareket",
+      "hazards": [
+        "H4"
+      ],
+      "requirement": "SR-55",
+      "action": "A04",
+      "scenario": null,
+      "status": "open"
+    },
+    {
+      "id": "D05",
+      "node": "N3",
+      "parameter": "delay",
+      "guide": "LATE",
+      "deviation": "Frenleme geç başlar",
+      "cause": "Zamanlama veya haberleşme gecikmesi",
+      "consequence": "Ayrım mesafesi yetersiz",
+      "hazards": [
+        "H2"
+      ],
+      "requirement": "SR-52",
+      "action": "A05",
+      "scenario": "late",
+      "status": "open"
+    },
+    {
+      "id": "D06",
+      "node": "N3",
+      "parameter": "deceleration",
+      "guide": "LESS",
+      "deviation": "Frenleme alt sınırın altında",
+      "cause": "Sürtünme, yük veya sürücü kusuru",
+      "consequence": "Ayrım mesafesi yetersiz",
+      "hazards": [
+        "H2"
+      ],
+      "requirement": "SR-53",
+      "action": "A06",
+      "scenario": "weak_brake",
+      "status": "open"
+    },
+    {
+      "id": "D07",
+      "node": "N4",
+      "parameter": "permission",
+      "guide": "EARLY",
+      "deviation": "Yeni başlatma öncesi izin",
+      "cause": "Güç dönüşünde eski durum korunur",
+      "consequence": "Beklenmedik hareket",
+      "hazards": [
+        "H3"
+      ],
+      "requirement": "SR-54",
+      "action": "A07",
+      "scenario": null,
+      "status": "open"
+    },
+    {
+      "id": "D08",
+      "node": "N4",
+      "parameter": "access",
+      "guide": "AS_WELL_AS",
+      "deviation": "Erişim ile hareket izni birlikte",
+      "cause": "Kip veya erişim bilgisi tutarsız",
+      "consequence": "İnsan tehlikeli hareket alanında",
+      "hazards": [
+        "H1"
+      ],
+      "requirement": null,
+      "action": "A08",
+      "scenario": null,
+      "status": "open"
+    },
+    {
+      "id": "D09",
+      "node": "N3",
+      "parameter": "delay",
+      "guide": "LATE",
+      "deviation": "Yüksek hızla birlikte gecikme",
+      "cause": "Ortak zamanlama ve komut kusuru",
+      "consequence": "Birleşik ayrım ihlali",
+      "hazards": [
+        "H2"
+      ],
+      "requirement": "SR-51",
+      "action": "A09",
+      "scenario": "combined",
+      "status": "open"
+    },
+    {
+      "id": "D10",
+      "node": "N2",
+      "parameter": "measurement",
+      "guide": "OTHER_THAN",
+      "deviation": "Makul görünen yanlış ölçüm",
+      "cause": "Birim veya kalibrasyon hatası",
+      "consequence": "Geçersiz bilgi algılanmaz",
+      "hazards": [
+        "H4"
+      ],
+      "requirement": "SR-55",
+      "action": "A10",
+      "scenario": null,
+      "status": "open"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A01",
+      "owner": "Kontrol ve algılama",
+      "status": "open",
+      "evidence": null,
+      "description": "Üst hız sınırı ve duruş zarfını fiziksel doğrula"
+    },
+    {
+      "id": "A02",
+      "owner": "Kontrol ve algılama",
+      "status": "open",
+      "evidence": null,
+      "description": "Yön ve uç sınır için gereksinim türet"
+    },
+    {
+      "id": "A03",
+      "owner": "Kontrol ve algılama",
+      "status": "open",
+      "evidence": null,
+      "description": "Ölçüm kaybı algılama ve tepki süresini belirle"
+    },
+    {
+      "id": "A04",
+      "owner": "Kontrol ve algılama",
+      "status": "open",
+      "evidence": null,
+      "description": "Veri yaşı ve saat sözleşmesini tanımla"
+    },
+    {
+      "id": "A05",
+      "owner": "Kontrol ve mekanik",
+      "status": "open",
+      "evidence": null,
+      "description": "Uçtan uca zaman bütçesini ölç"
+    },
+    {
+      "id": "A06",
+      "owner": "Kontrol ve mekanik",
+      "status": "open",
+      "evidence": null,
+      "description": "Fren kapasitesini yük zarfında doğrula"
+    },
+    {
+      "id": "A07",
+      "owner": "Sistem güvenliği",
+      "status": "open",
+      "evidence": null,
+      "description": "Güç dönüşü ve yeni başlatma bütünleşik testi"
+    },
+    {
+      "id": "A08",
+      "owner": "Sistem güvenliği",
+      "status": "open",
+      "evidence": null,
+      "description": "İnsan erişimi için ayrı fiziksel koruma gereksinimi türet"
+    },
+    {
+      "id": "A09",
+      "owner": "Kontrol ve mekanik",
+      "status": "open",
+      "evidence": null,
+      "description": "Birleşik sapma ve ortak neden deneyini planla"
+    },
+    {
+      "id": "A10",
+      "owner": "Kontrol ve algılama",
+      "status": "open",
+      "evidence": null,
+      "description": "Makul yanlış ölçüm ve ortak kalibrasyon hipotezini test et"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "nominal",
+      "v": 1.2,
+      "tau": 0.08,
+      "a": 2,
+      "m": 0.1,
+      "D": 0.7
+    },
+    {
+      "id": "overspeed",
+      "v": 1.5,
+      "tau": 0.08,
+      "a": 2,
+      "m": 0.1,
+      "D": 0.7
+    },
+    {
+      "id": "late",
+      "v": 1.2,
+      "tau": 0.22,
+      "a": 2,
+      "m": 0.1,
+      "D": 0.7
+    },
+    {
+      "id": "weak_brake",
+      "v": 1.2,
+      "tau": 0.08,
+      "a": 1.2,
+      "m": 0.1,
+      "D": 0.7
+    },
+    {
+      "id": "combined",
+      "v": 1.3,
+      "tau": 0.12,
+      "a": 1.6,
+      "m": 0.1,
+      "D": 0.7
+    },
+    {
+      "id": "mild_speed",
+      "v": 1.3,
+      "tau": 0.08,
+      "a": 2,
+      "m": 0.1,
+      "D": 0.7
+    },
+    {
+      "id": "mild_delay",
+      "v": 1.2,
+      "tau": 0.14,
+      "a": 2,
+      "m": 0.1,
+      "D": 0.7
+    },
+    {
+      "id": "mild_both",
+      "v": 1.3,
+      "tau": 0.14,
+      "a": 2,
+      "m": 0.1,
+      "D": 0.7
+    }
+  ]
+}

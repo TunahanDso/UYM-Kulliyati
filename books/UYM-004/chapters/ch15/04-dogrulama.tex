@@ -1,0 +1,30 @@
+\section{Deney, kabul ve çözümlü problemler}
+C11 ve Rust uygulamalarında boş, dolu, FIFO sırası ve indis devri test edilir. İki host iş parçacığı 100000 ardışık sözcüğü kuyruktan geçirir. Dolu üretici veya boş tüketici geri döner; host testindeki tekrarlar görev deadline modeli değildir. Testler gözlenmiş geçişleri sınar, zayıf bellek mimarilerinin bütün geçişlerini taramaz. C için tanımsız davranış denetleyicisi kullanılır; ThreadSanitizer ayrı host koşusunda değerlendirilebilir. UBSan veri yarışını genel olarak algılayan bir araç değildir. Rust güvenli API, anlamsal sıra ve deadline doğruluğunu kendiliğinden ispatlamaz.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -pthread -fsanitize=undefined \
+  code/c/ch15_spsc.c -o /tmp/ch15-c
+/tmp/ch15-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch15_spsc.rs -o /tmp/ch15-rust
+/tmp/ch15-rust
+python3 simulations/python/ch15_inversion.py
+\end{lstlisting}
+
+Python laboratuvarı üç işin zaman izini bir mikrosaniyelik adımlarla üretir. Miras yok ve miras var kipleri karşılaştırılır; orta iş süresi 0--30 mikrosaniye arasında taranır. Bu özel senaryoda miras yokken \(R_H=9+C_M\), miras varken \(R_H=9\) elde edilir. Bu formül tek mutex ve belirli salımların sonucudur, genel bir öncelik mirası teoremi değildir. \(D_H=12\) için miras yokken orta görev süresi 3 mikrosaniyeye kadar uygun, 4 mikrosaniyeden itibaren uygunsuzdur.
+
+\subsection{Çözümlü sorular}
+\paragraph{1. Atomik çift.} Bir ISR zaman ve sıra alanlarını ayrı relaxed atomiklerle yayımlıyor. Tüketici tutarlı bir çerçeve elde etmiş midir? Hayır. Her alan kendi içinde atomiktir, fakat bir çerçeve nesnesinin yayımlanması ve geri verilmesi için tek bir sahiplik protokolü gerekir.
+
+\paragraph{2. Kapasite.} Sekiz fiziksel yuvalı SPSC'de başlangıç doluluğu iki, üretim periyodu 50 mikrosaniye, tüketimsiz aralık 200 mikrosaniye olsun. En fazla beş yeni iş varsayımında toplam yedi olur. Kuyruk tam sınırdadır; tasarım payı yoktur. Bir sonraki salımdan önce tüketim başlamalıdır.
+
+\paragraph{3. Öncelik terslenmesi.} Orta iş 20 mikrosaniyeye uzarsa H'nin yanıtı miras olmadan 29, miras ile 9 mikrosaniyedir. Bu nedenle orta görevin mutex'e dokunmaması, H'yi geciktirmeyeceği anlamına gelmez.
+
+\paragraph{4. Kilit sırası.} İki kaynak A ve B, toplam sırada A önce B sonra olsun. B'yi tutan iş A'ya ihtiyaç duyarsa A'yı sonradan alması yasaktır. İşin veri akışı yeniden tasarlanmalı veya kaynakların sahipliği tek bağlama taşınmalıdır.
+
+\subsection{Hedef kart kabul planı}
+Her kritik bölge için en uzun maskeli aralık ölçülür; atomik işlemin hedef assembly'si ve kilitsizliği kontrol edilir. DMA paylaşımı için cache bakım ve donanım tamamlanma adımları ayrı kalır. Üretici/tüketici kimliği, doluluk sayacı, sıra boşluğu ve tazelik denetimi izlenir. Hata halinde bağımsız inhibit hattı RTOS veya kuyruk ilerlemesine bağlanmaz. Host testleri EMB-004/006 için sınırlı yazılım kanıtıdır, fiziksel servo kabulü değildir.
+
+\section{Bölüm özeti}
+Eşzamanlılık hem dil düzeyi bellek sözleşmesi hem fiziksel süre problemidir. Mutex, öncelik mirası ve tavan protokolleri kaynak paylaşımını yönetir; kritik bölümün süresi açıkça sınırlanmalıdır. SPSC sahiplik devri, hızlı yolun düşük öncelikli işlerden ayrılmasına yardım eder, ancak kapasite ve yaş koşullarını kaldırmaz. Bir sonraki bölümde bu yürütme yollarının WCET, jitter ve ölçüm belirsizliği ile zaman bütçesine dönüştürülmesi ele alınacaktır.

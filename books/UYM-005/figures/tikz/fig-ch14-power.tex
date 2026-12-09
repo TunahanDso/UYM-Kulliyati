@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum height=1.05cm,text width=2.5cm}]
+\node[blk] (a) at (0,0) {Stator giriş\\$P_{\rm in}$};
+\node[blk] (b) at (3.3,0) {Hava aralığı\\$P_{\rm ag}$};
+\node[blk] (c) at (6.6,0) {Dönüşüm\\$P_{\rm conv}$};
+\node[blk] (d) at (9.9,0) {Mil\\$P_{\rm shaft}$};
+\draw[->,very thick,UYMGreen] (a)--(b);
+\draw[->,very thick,UYMGreen] (b)--(c);
+\draw[->,very thick,UYMGreen] (c)--(d);
+\node[align=center,UYMRed] (l1) at (1.65,-1.85) {$P_{\rm Cu1}+P_c$\\stator kayıpları};
+\node[align=center,UYMRed] (l2) at (4.95,-1.85) {$sP_{\rm ag}$\\rotor bakır};
+\node[align=center,UYMRed] (l3) at (8.25,-1.85) {Mekanik\\kayıplar};
+\draw[->,UYMRed] (1.65,0)--(l1);
+\draw[->,UYMRed] (4.95,0)--(l2);
+\draw[->,UYMRed] (8.25,0)--(l3);
+\end{tikzpicture}

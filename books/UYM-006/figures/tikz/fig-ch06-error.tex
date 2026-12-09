@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={$q_2$ [derece]},ylabel={TCP konum farkı [mm]},grid=major]
+\addplot[UYMRed,thick] table[x=q2_deg,y=wrong_mdh_mm,col sep=comma]{simulations/data/ch06_model_error.csv};
+\addplot[UYMBlue,dashed,thick] table[x=q2_deg,y=correct_mm,col sep=comma]{simulations/data/ch06_model_error.csv};
+\legend{Yanlış MDH,Doğru MDH}
+\end{axis}
+\end{tikzpicture}

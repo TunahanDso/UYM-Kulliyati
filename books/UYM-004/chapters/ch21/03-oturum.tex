@@ -1,0 +1,44 @@
+\section{Başlatma, oturum ve yeniden yetkilendirme}
+Sistemin en riskli anlarından biri işlemcilerin farklı sırada açılmasıdır. MCU, Linux bağlantısından bağımsız kapalı çıkışla başlar; yerel self-test ve donanım önkoşulları doğrulanır. Linux boot ettiğinde protokol sürümü ve konfigürasyon uyumluluğu denetlenir, yeni oturum kurulur. Bağlantı kurulması hareket izni değildir. Açık yetki olayı, yerel koşullar ve ilk taze komut birlikte gerekir.
+
+Örnek model dört durum kullanır: BOOT, READY, ACTIVE, FAULT. BOOT ve READY çıkış istemez. READY durumunda uyumlu oturum kurulmuştur; ayrı yetkilendirme ACTIVE'e geçişi mümkün kılar. ACTIVE içinde ilk geçerli komut ve heartbeat beklenir. İlk veriler gelene kadar çıkış yoktur; ACTIVE girişinden itibaren eksik komut için 19900 mikrosaniye nominal ve eksik heartbeat için 30000 mikrosaniye alım yaşı sınırları geçerlidir. 20 ms gerçek komut ömrü, 100 mikrosaniye saat hata payıyla nominal kabul sınırından ayrılır. FAULT kilitlidir; bağlantının geri dönmesi çıkışı açmaz. Temiz hata ve ayrı reset yetkisi BOOT'a dönüşü sağlar. Önceki oturum kimliğini yeniden kullanmama şartı güvenilir oturum tahsisçisinin sorumluluğudur. Kimlik numarası kriptografik kanıt değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=24mm,minimum height=9mm}]
+\node[st](b) at (0,0){BOOT};
+\node[st](r) at (4,0){READY};
+\node[st](a) at (8,0){ACTIVE};
+\node[st,draw=UYMAmber](f) at (4,-2.3){FAULT};
+\draw[->](b)--node[above]{uyum + test}(r);
+\draw[->](r)--node[above]{açık yetki}(a);
+\draw[->](a)--node[right,sloped,above]{hata / timeout}(f);
+\draw[->](f)--node[left,sloped,above]{ayrı reset}(b);
+\end{tikzpicture}
+\caption{Öğretim durum makinesi. ACTIVE tek başına çıkış yetkisi değildir; iki taze kayıt ve yerel fiziksel önkoşullar gerekir.}\label{fig:ch21-state}
+\end{figure}
+
+\subsection{Komut ömrünün yerel gözetimi}
+Bölüm 20'de 100 mikrosaniye toplam saat hata payı ve 19900 mikrosaniye nominal üretim yaşı sınırı tanımlandı. Model yalnız ayrıştırma anında değil, her 1 kHz yerel tick'te üretim damgasını kontrol eder. İzin koşulu
+\[
+ E=(s=\mathrm{ACTIVE})\land C_{\rm seen}\land H_{\rm seen}
+ \land(A_C\le19900)\land(A_H\le30000)\land L
+\]
+biçimindedir. \(L\) yerel fiziksel önkoşulların geçerli olmasını gösterir. İlk kaydın yokluğu için ACTIVE giriş damgası başlangıç referansıdır. Süresi aşılmış kayıt yeni heartbeat veya yeni komutla sessizce iyileşmez: bütün ACTIVE olayları önce süre denetimine girer. Modelde yanlış oturum, yanlış beklenen komut/heartbeat sırası, fiziksel aralık ve üretim yaşı ihlali FAULT oluşturur. Bu, Bölüm 20'nin aday ayrıştırması ile Bölüm 4'ün kilitli hata politikasını birleştirir.
+
+32 bit fark hesabı aynı oturumda yakın olaylar ve bir tam devirden eski kaydın bulunmadığı varsayımına dayanır. Host modelinde hata gözetimi ACTIVE durumunda değerlendirilir; READY sırasında yerel önkoşul kaybı yetkilendirmeyi engeller. Gerçek üründe diğer kiplerdeki donanımsal hata kaydı ayrıca tasarlanır. Host modelinde çağrılar tek sahipli, kronolojik ve seri yapılır; gerçek IPC eşzamanlılığı, ISR ve resetler ayrıca doğrulanır. Sıra artışı modülerdir, fakat oturum içinde tam sıra devri ve eski mesaj tekrarının kabul edilmeyeceği dış politika gerekir. Heartbeat dizisi komut dizisinden ayrıdır.
+
+\subsection{Zaman bütçesi: bağlantı kaybından inhibit talebine}
+Nominal en son komut üretim damgası \(t_c\), 1 ms gözetim periyodu \(T_w\) olsun. İlk ihlal \(t-t_c>19900\) mikrosaniyedir. Tamsayı mikro-saniye zamanında ilk olası ihlal 19901'de, sabit fazlı tick'te algılama en geç 20900'dedir:
+\[
+ t_{\rm detect}-t_c\le19900+1000.
+\]
+Gerçek üretim anına göre saat belirsizliği 100, ayrıca en çok \(J_w\) tick gecikmesi ve \(L_{\rm inhibit}\) talep--fiziksel engelleme süresi ayrılırsa
+\[
+ t_{\rm inhibit}-t_{\rm real}\le21000+J_w+L_{\rm inhibit}.
+\]
+Bu, 20 ms veri ömrünün 21 ms fiziksel koruma gecikmesiyle aynı şey olmadığını gösterir. Eğer fiziksel risk analizi 20 ms içinde fiziksel inhibit istiyorsa komut kabul yaşını daha da sıkılaştırmak veya daha hızlı bağımsız gözetim kurmak gerekir. Bu model fiziksel durma süresini hesaplamaz. Bölüm 16'nın tick deadline ve jitter koşullarıyla birlikte değerlendirilmelidir.
+
+\subsection{Hata izolasyonu ve yeniden başlama}
+Linux'un donması, ağ kopması, MCU reseti, güç kaybı, saat eşleme kaybı ve protokol sürümü uyuşmazlığı ayrı olaylardır. MCU reseti yeni boot ve oturum gerektirir. Linux reseti eski komutları replay etmeye veya kendiliğinden ACTIVE'e dönmeye izin vermez. Karşı taraf reset sinyali güvenilir biçimde gözlenirse hemen FAULT, gözlenmezse tazelik gözetimi çalışır. Donanımsal fault sinyali yerel gözetimden daha hızlı fiziksel yolu tetikleyebilir; yazılım modeli bunu yalnız kaydeder.
+
+Güç ve reset ağacı, pin reset durumu, gate driver default, IPC erişim izinleri ve firmware uyumluluk matrisi mimari tasarımın parçasıdır. Boot sırasını yalnız Linux servisine yazmak MCU'nun fiziksel güvenliğini kanıtlamaz.

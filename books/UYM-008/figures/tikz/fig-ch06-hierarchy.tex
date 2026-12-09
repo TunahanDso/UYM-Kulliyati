@@ -1,0 +1,7 @@
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=24mm,minimum height=12mm,align=center}]
+\node[b] (a) {Misyon\\amaç};\node[b,right=of a] (t) {Görev\\sonuç};\node[b,right=of t] (s) {Beceri\\yürütme};\node[b,right=of s] (c) {Komut\\eylem};
+\draw[-{Latex},thick] (a)--(t);\draw[-{Latex},thick] (t)--(s);\draw[-{Latex},thick] (s)--(c);
+\node[b,below=of s] (e) {Fiziksel\\kanıt};
+\draw[-{Latex},dashed] (c.south)|-(e.east);
+\draw[-{Latex},dashed] (e.west)-|(t.south);
+\end{tikzpicture}

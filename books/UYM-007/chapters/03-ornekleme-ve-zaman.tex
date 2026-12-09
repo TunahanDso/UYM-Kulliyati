@@ -1,0 +1,132 @@
+\chapter{Örnekleme, kuantalama ve zaman mimarisi}
+\label{ch:007-sampling}
+\begin{chaptergoalbox}
+Okuyucu örnekleme teoreminin varsayımlarını açıklayabilir; aliasing mekanizmasını türetebilir; analog filtre, ADC, zaman damgası, saat kayması ve gecikmeyi birlikte değerlendirebilir; eşzamansız sensörler için doğrulama deneyi tasarlayabilir.
+\end{chaptergoalbox}
+
+\section{Ölçümün zamanı da bilgidir}
+Bir sensörün saniyede yüz mesaj üretmesi, fiziksel dünyayı yüz kez bağımsız ve anlık biçimde gözlediğini göstermez. Kamera pozlama süresince ışık toplar, ADC örnekleme kapasitörünün yerleşmesini bekler, sayısal filtre geçmiş gözlemleri kullanır. Global shutter görüntüsünün zamanı pozlama ortasına atanabilir; rolling shutter görüntüsünde tek zaman damgası bütün satırların aynı anda alındığını göstermez.
+
+\section{İdeal örnekleme ve spektral kopyalar}
+$x(t)$ sürekli zaman işareti, $T_s$ saniye cinsinden örnekleme aralığı, $f_s=1/T_s$ Hz cinsinden frekans olsun. $x[n]=x(nT_s)$ örnekleri için ideal darbe dizisi $s(t)=\sum_n\delta(t-nT_s)$ tanımlanır. Fourier dönüşümü $X(f)=\int x(t)e^{-j2\pi ft}\dd t$ kabulüyle $S(f)=T_s^{-1}\sum_k\delta(f-kf_s)$ elde edilir. Zaman alanındaki çarpma frekans alanında evrişim olduğundan
+\begin{equation}
+X_s(f)=\frac1{T_s}\sum_{k=-\infty}^{\infty}X(f-kf_s).
+\end{equation}
+Spektrum $f_s$ aralıklarla tekrarlanır. $X(f)$ yalnızca $|f|\le B$ bandında bulunuyorsa $f_s>2B$ kopyaların ayrılmasına yeterlidir. İdeal sinc yeniden kurma, sonsuz destek ve ideal saat varsayımlarına dayanır \cite{oppenheim2010}.
+
+\begin{derivationbox}{Aliasing neden geri döndürülemez?}
+Karmaşık sinüzoid örnekleri $e^{j2\pi fn/f_s}$ olsun. Her tamsayı $k$ için
+\[
+e^{j2\pi(f+kf_s)n/f_s}=e^{j2\pi fn/f_s}e^{j2\pi kn}=e^{j2\pi fn/f_s}.
+\]
+Gerçek kosinüste işaret simetrisi de vardır. Katlanmış frekans $f_a=|f-f_s\operatorname{round}(f/f_s)|$ ile bulunur. ADC sonrasında uygulanacak filtre bu iki fiziksel kaynağı genel durumda ayırt edemez.
+\end{derivationbox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.94\linewidth,height=6cm,xlabel={Zaman (s)},ylabel={Normalize genlik},xmin=0,xmax=.1,domain=0:.1,samples=350,legend style={at={(.5,-.25)},anchor=north}]
+\addplot[UYMBlue] {cos(deg(2*pi*80*x))};
+\addlegendentry{80 Hz fiziksel işaret}
+\addplot[UYMGreen,dashed,thick] {cos(deg(2*pi*20*x))};
+\addlegendentry{20 Hz eşdeğer işaret}
+\addplot[only marks,mark=*,UYMRed,domain=0:.1,samples=11] {cos(deg(2*pi*80*x))};
+\addlegendentry{100 Hz örnekler}
+\end{axis}
+\end{tikzpicture}
+\caption{80 ve 20 Hz kosinüslerin 100 Hz örneklemede eşdeğerliği. Sentetik grafik.}
+\end{figure}
+
+\section{Analog anti-alias filtresi}
+Görev bandı 0--20 Hz, örnekleme 100 Hz olsun. 80 Hz fiziksel titreşim 20 Hz bandına katlanır. Birinci dereceden RC filtre için $f_c=1/(2\pi RC)$ ve
+\[
+H(j2\pi f)=\frac1{1+jf/f_c},\quad |H|=\frac1{\sqrt{1+(f/f_c)^2}}.
+\]
+$R$ ohm, $C$ farad, $f_c$ Hz birimindedir. $f_c=25$ Hz için 80 Hz'deki genlik oranı 0,298, zayıflatma 10,51 dB'dir. Daha güçlü titreşimde bu yetersiz olabilir.
+
+İdeal $N$ dereceli Butterworth filtresinde pozitif zayıflatma $A(f)=10\log_{10}(1+(f/f_c)^{2N})$ olsun. $f_p$ geçiş bandı sınırı, $f_{\rm stop}$ durdurma bandı sınırı, $A_p$ izin verilen ve $A_s$ istenen dB zayıflatması olmak üzere iki eşitsizlik
+\[
+f_c\ge\frac{f_p}{(10^{A_p/10}-1)^{1/(2N)}},
+\qquad f_c\le\frac{f_{\rm stop}}{(10^{A_s/10}-1)^{1/(2N)}}
+\]
+birlikte sağlanmalıdır. Alt sınır üst sınırı aşmamalıdır:
+\[
+N\ge\frac{\log_{10}((10^{A_s/10}-1)/(10^{A_p/10}-1))}
+{2\log_{10}(f_{\rm stop}/f_p)}.
+\]
+$f_p=20$ Hz, $f_{\rm stop}=50$ Hz, $A_p=1$ dB, $A_s=40$ dB için en küçük derece 6'dır. Gerçek tasarım faz cevabı, eleman toleransları, op-amp bant genişliği ve ADC sürme koşullarıyla sınanır. Frekans şartları tek başına geçici rejim performansını garanti etmez.
+
+\section{Kuantalama ve etkin çözünürlük}
+İdeal $N$ bit tek kutuplu ADC için $V_{\rm FS}$ volt tam ölçek aralığı, $q=V_{\rm FS}/2^N$ volt adım olsun. $c=\operatorname{clip}(\lfloor V/q\rfloor,0,2^N-1)$ kodu ve $\widehat V=(c+1/2)q$ yeniden kurması seçilirse doygunluk dışındaki hata en fazla yarım adımdır. Gerçek ADC'de ofset, kazanç hatası, integral ve diferansiyel doğrusalsızlık ayrıca değerlendirilir.
+
+Tam ölçekli merkezlenmiş sinüs RMS genliği $V_{\rm FS}/(2\sqrt2)$, düzgün dağılımlı kuantalama hatasının RMS değeri $q/\sqrt{12}$ kabul edilirse
+\[
+\mathrm{SNR}_q=20\log_{10}\frac{2^N\sqrt{12}}{2\sqrt2}
+\simeq6,02N+1,76\ \mathrm{dB}.
+\]
+Bu ideal sinüs koşuludur. Ölçülen SINAD (sinyal-gürültü ve bozunum oranı) üzerinden $\mathrm{ENOB}=(\mathrm{SINAD}-1,76)/6,02$ etkin bit hesabı yapılır. SNR ile SINAD aynı değildir.
+
+\begin{workedexamplebox}{Basınç ölçüm zinciri}
+0--3,3 V çıkış 0--200 kPa aralığına doğrusal karşılık gelsin; 12 bit ADC kullanılsın. Adım 3,3/4096=0,00080566 V, basınç adımı 0,048828 kPa, ideal kuantalama standart belirsizliği 0,014095 kPa'dır. Sensörün kendi standart belirsizliği 0,2 kPa ise bağımsızlık altında birleşik belirsizlik $\sqrt{0,2^2+0,014095^2}=0,200496$ kPa olur. Daha fazla bit asıl belirsizlik kaynağını çözmez.
+\end{workedexamplebox}
+
+\section{Pozlama açıklığı ve jitter}
+$T_e$ saniyelik merkezlenmiş ölçüm penceresi
+\[
+z(t_m)=\frac1{T_e}\int_{-T_e/2}^{T_e/2}x(t_m+\tau)\dd\tau
+\]
+şeklinde modellenebilir. Frekans cevabı $\sin(\pi fT_e)/(\pi fT_e)$ olur; sıfırda limit 1'dir. Pencere yüksek frekansları azaltır ancak bütün aliasing bileşenlerini yok etmez. Görüntüde $v_{\rm px}$ piksel/saniye hareket için bulanıklık $b=v_{\rm px}T_e$ piksel olur. 400 piksel/saniye ve 5 ms pozlama 2 piksel hareket verir.
+
+Gerçek ölçüm anı $t+\epsilon$ ise küçük zaman hatası altında $z(t+\epsilon)\simeq z(t)+\dot z(t)\epsilon$. Sıfır ortalamalı bağımsız zaman hatasının standart sapması $\sigma_t$ saniye olduğunda
+\[
+R_t\simeq \dot{\vect z}\,\sigma_t^2\,\dot{\vect z}^{\trans}.
+\]
+Ortak saat hatası gözlem bileşenleri arasında korelasyon üretir. Sinüzoid $A\sin(2\pi ft)$ için fazın yeterince örneklendiği küçük bağımsız jitter modelinde $\mathrm{SNR}_t\simeq-20\log_{10}(2\pi f\sigma_t)$ elde edilir. 1 kHz sinüs ve 100 ns jitter için yaklaşık 64 dB sınırı bulunur.
+
+\section{Saat ofseti ve frekans kayması}
+Cihaz saati $t_c$, referans saati $t_r$ için $t_r=a t_c+b$ olsun. $a-1$ boyutsuz bağıl frekans farkı, $b$ saniye ofsetidir. 40 ppm fark 600 saniyede 24 ms birikimli sapma üretir. Büyük epoch değerleriyle çalışırken merkezleme sayısal hassasiyeti iyileştirir. Eşzamanlı referans olayları $(c_i,r_i)$ varsa
+\[
+\widehat a=\frac{\sum_i(c_i-\bar c)(r_i-\bar r)}{\sum_i(c_i-\bar c)^2},
+\quad \widehat b=\bar r-\widehat a\bar c.
+\]
+Tek yönlü paket varış zamanından bilinmeyen saat ofseti ile bilinmeyen taşıma gecikmesi genel olarak ayrı belirlenemez. Donanım tetikleme, PPS ve uygun zaman aktarımı bu sorunu azaltır. Cihaz zamanı da anlamlı hata taşıyorsa sıradan regresyonun bağımsız değişken varsayımı incelenmelidir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\draw[-{Latex}] (0,2)--(11,2) node[right]{Referans};
+\draw[-{Latex}] (0,0)--(11,0) node[right]{Cihaz};
+\foreach \x/\y in {1/1.4,4/4.5,7/7.6,10/10.7}{
+\draw[UYMBlue] (\x,2)--(\x,2.25);
+\draw[UYMGreen] (\y,0)--(\y,-.25);
+\draw[dashed] (\x,2)--(\y,0);}
+\node at (6,1.4){Ortak fiziksel olaylar};
+\end{tikzpicture}
+\caption{Saatlerin ortak olaylarla eşlenmesi. Ölçek şematiktir.}
+\end{figure}
+
+\section{Eşzamansız sensörler ve enterpolasyon}
+100 Hz IMU ve 10 Hz GNSS birlikte çalışırken her on IMU örneğinin ortalamasını almak hareket modelini korumayabilir. Süreç modeli IMU aralıklarında ilerletilir; GNSS kendi fiziksel zamanında düzeltme yapar. Geç ulaşan veri geçmiş durum tamponu ve yeniden ilerletme gerektirebilir.
+
+Doğrusal enterpolasyonda $\widehat p=(1-\alpha)p_0+\alpha p_1$, $\alpha=(t-t_0)/(t_1-t_0)$ olsun. Sabit ivme $a$ altında gerçek konumdan fark $a(t-t_0)(t_1-t)/2$, en büyük mutlak hata $|a|(t_1-t_0)^2/8$ olur. $a=2$ m/s kare ve 0,1 saniye aralıkta en büyük hata 2,5 mm'dir. Yönelimler Euler açıları üzerinden doğrudan ortalanmamalıdır.
+
+\section{Doğrulama ve saha uygulaması}
+Sinyal jeneratörüyle görev içi ve dışı frekanslar uygulanır. ADC öncesi ve sonrası spektrumlar karşılaştırılır. Donanım tetikleme ve veri kabul zamanları mantık analizörü veya ortak referans sayacı ile gözlemlenir. Ortalama, yüzde 95, yüzde 99 ve gözlenen en büyük gecikme raporlanır; bunlar deterministik üst sınır garantisi değildir. Monotonik zaman sayacı taşması, paket kaybı, sırasız ulaşım ve sistem yükü altında zaman ölçümü ayrı test edilir.
+
+\begin{warningbox}{Yüksek frekans her zaman daha iyi değildir}
+Yüksek örnekleme hızı analog bant genişliği, sensörün fiziksel tepki süresi, taşıma ve işlemci bütçesiyle uyumlu olmalıdır. Aynı eski değerin daha hızlı yayımlanması yeni bilgi üretmez.
+\end{warningbox}
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Görev bandı ve fiziksel bant dışı uyarımlar tanımlandı mı?
+\item Analog filtre genlik, faz ve toleranslarıyla seçildi mi?
+\item Kuantalama ve gerçek ADC hataları ayrı değerlendirildi mi?
+\item Ölçüm zamanı, pozlama ve teslim zamanı ayrıldı mı?
+\item Saat kayması, jitter, geç gelen veri ve zaman aşımı sınandı mı?
+\end{itemize}
+\section{Sorular ve uygulama}
+\begin{enumerate}
+\item 120 Hz örneklemede 170 Hz sinüs hangi frekansta görünür? Faz işaretini tartışın.
+\item 200 piksel/saniye hız ve 0,5 piksel bulanıklık sınırı için pozlama üst sınırını hesaplayın.
+\item Laboratuvar: 20 ve 80 Hz kosinüsleri 100 Hz örnekleyin. Analog RC filtreli ve filtresiz sonuçları karşılaştırın. Saat kayması için eşzamanlı olaylar üretin, ofset ve frekans regresyonunu sınayın.
+\end{enumerate}

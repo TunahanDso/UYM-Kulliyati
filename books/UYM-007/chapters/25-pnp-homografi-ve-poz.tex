@@ -1,0 +1,120 @@
+\chapter{PnP, homografi ve robust poz kestirimi}
+\label{ch:007-pnp}
+\begin{chaptergoalbox}
+Okuyucu bilinen üç boyutlu noktalar ve iki boyutlu gözlemlerden kamera poz problemini kurabilmeli; homografi DLT, P3P ve EPnP yaklaşımını açıklayabilmeli; SE(3) poz Jacobianını türetebilmeli; robust hipotez seçimi, kovaryans ve geometrik dejenerasyonu görev kabulüyle ilişkilendirebilmelidir.
+\end{chaptergoalbox}
+
+\section{Poz, yön ve koordinatların ayrılması}
+Perspective-n-Point (PnP), bilinen üç boyutlu referans noktaları $P_i$ ve kalibre edilmiş kamerada bunların ölçülen piksel koordinatları $u_i$ üzerinden altı serbestlik dereceli pozu kestirir. Bölüm \ref{ch:007-optics}'teki konvansiyonla $p_{C,i}=R_{CW}P_i+t_{CW}$. Kamera dünya konumu $C_W=-R_{CW}^\trans t_{CW}$, kamera yönelimi $R_{WC}=R_{CW}^\trans$ olur. OpenCV gibi kütüphanelerden dönen öteleme vektörünü doğrudan dünya kamera konumu saymak tipik bir işaret ve çerçeve hatasıdır. Nesne nokta birimi metre ise öteleme metre ölçeğindedir; milimetre referans kullanılırsa öteleme de aynı ölçeğe geçer.
+
+\section{Homografi ve düzlemsel geometri}
+İki görüntüde aynı düzlem üzerinde noktalar veya saf dönme varsa bir homografi $\widetilde u_2\sim H\widetilde u_1$ kullanılabilir. İlk kamera koordinatlarında düzlem $n^\trans X=d_\pi$, $d_\pi\ne0$ ve dönüşüm $X_2=RX+t$ olsun. $X=\lambda x_1$ ile $\lambda=d_\pi/(n^\trans x_1)$ bulunur. İkinci ışın
+\[
+x_2\sim(R+t n^\trans/d_\pi)x_1,\quad
+H=K_2(R+t n^\trans/d_\pi)K_1^{-1}.
+\]
+Düzlem işaret konvansiyonu değiştirilirse öteleme terimi işareti de değişebilir. Saf dönmede $H=K_2RK_1^{-1}$ ve derinlikten bağımsızdır. Genel üç boyutlu sahnede tek homografi tüm derinlikleri açıklamaz.
+
+\section{Homografi DLT ve normalizasyon}
+$\widetilde u=(x,y,1)^\trans$, $\widetilde v=(u,v,1)^\trans$ ve $H$ satırları $h_1,h_2,h_3$ olsun. $u=(h_1^\trans\widetilde u)/(h_3^\trans\widetilde u)$ ve $v=(h_2^\trans\widetilde u)/(h_3^\trans\widetilde u)$ eşitliklerinden
+\[
+\begin{bmatrix}
+x&y&1&0&0&0&-ux&-uy&-u\\
+0&0&0&x&y&1&-vx&-vy&-v
+\end{bmatrix}h=0
+\]
+elde edilir. En az dört genel konumlu nokta çifti gerekir; hiçbir üçünün kollinear olmadığı dört nokta genel minimal konumdur. Koordinat normalizasyonu ve SVD, cebirsel başlangıcı iyileştirir. Homografi ölçeğe kadar tanımlıdır; son elemanı sıfıra yakınsa zorla bir yapılmamalıdır. Gerçek geometrik hata ileri ve ters transfer artıkları veya uygun ortak nokta düzeltmeleriyle değerlendirilebilir. Bir homografiyi tüm görüntüye uygulamak görüntüdeki kapalı yüzeyleri yeni görünüşten ortaya çıkaramaz.
+
+\section{Düzlemsel hedef ile metrik poz}
+Bilinen hedef düzlemi $Z_W=0$ ve iç parametreler $K$ için $H=K[r_1,r_2,t]$ olur. Ölçek $s$ homografinin iki rotasyon sütununun normundan kestirilir; $r_1=sK^{-1}h_1$, $r_2=sK^{-1}h_2$, $t=sK^{-1}h_3$ ve $r_3=r_1\times r_2$ elde edilir. Yaklaşık rotasyon $U\Sigma V^\trans$ SVD ile $U\operatorname{diag}(1,1,\det(UV^\trans))V^\trans$ biçiminde SO(3)'e izdüşürülür. Pozitif derinlik ve yeniden projeksiyon ile aday işareti seçilir. Gürültülü, uzak ve küçük görünen düzlemsel hedeflerde birden fazla yakın maliyetli poz ortaya çıkabilir; adayların tamamı ve belirsizlik değerlendirilmelidir. IPPE gibi düzlemsel poz çözücüleri bu çoklu aday geometrisini dikkate alabilir. Bilinen düzlem boyutu metrik ölçek sağlar; iki bilinmeyen kamera görüntüsünden tek homografi aynı ölçekte mutlak poz sağlamaz.
+
+\section{P3P'nin fiziksel türetimi}
+Üç bilinen referans noktası $P_1,P_2,P_3$ ve kameradan çıkan birim ışınlar $b_i$ olsun. Kamera çerçevesindeki noktalar $s_i b_i$, $s_i>0$ menzillerdir. Referans noktalarının bilinen kenar uzunlukları $d_{ij}=\|P_i-P_j\|$ ile
+\[
+d_{ij}^2=s_i^2+s_j^2-2s_is_j b_i^\trans b_j.
+\]
+Bu üç ikinci dereceden denklem kosinüs teoreminden gelir. Oran değişkenleriyle polinom çözümüne indirgenebilir; genel durumda dört gerçek poz adayına kadar çıkabilir. Ek ölçüm, cheirality ve hata denetimi ile aday seçilir. Noktalar kollinear ise üçgen alanı yoktur ve problem dejeneredir. Küçük üçgen veya çok yakın ışınlar gürültüye duyarlıdır. RANSAC içindeki minimal örnek büyüklüğü kullanılan çözücünün gerçek API davranışına göre belirlenmelidir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\coordinate (C) at (0,0);\coordinate (A) at (3,3);\coordinate (B) at (7,2.5);\coordinate (D) at (5,5);
+\draw[UYMBlue,thick] (A)--(B)--(D)--cycle;
+\draw[UYMGreen,thick] (C)--(A) node[midway,left]{$s_1$};
+\draw[UYMGreen,thick] (C)--(B) node[midway,below]{$s_2$};
+\draw[UYMGreen,thick] (C)--(D) node[midway,above]{$s_3$};
+\foreach \p/\l in {A/1,B/2,D/3}{\fill[UYMRed] (\p) circle(2.3pt) node[above right]{$P_{\l}$};}
+\fill (C) circle(2pt) node[below]{Kamera merkezi};
+\node at (5,2.4){$d_{12}$};
+\end{tikzpicture}
+\caption{P3P probleminde bilinen üçgen kenarları ve kamera ışınları arasındaki geometri.}
+\end{figure}
+
+\section{EPnP ve doğrusal olmayan iyileştirme}
+EPnP, üç boyutlu referans noktalarını dört kontrol noktasının barycentrik ağırlıklarıyla ifade eder \cite{lepetit2009}. $P_i=\sum_{j=1}^4\alpha_{ij}C_j^W$, $\sum_j\alpha_{ij}=1$ ise rijit dönüşüm altında $p_{C,i}=\sum_j\alpha_{ij}C_j^C$ olur. Normalize görüntü koordinatları $(x_i,y_i)$ için
+\[
+\sum_j\alpha_{ij}(C^C_{j,x}-x_i C^C_{j,z})=0,\quad
+\sum_j\alpha_{ij}(C^C_{j,y}-y_i C^C_{j,z})=0.
+\]
+Bilinmeyen kontrol noktalarının 12 koordinatı üzerinde doğrusal bir sistem oluşur. Kontrol noktaları arasındaki bilinen mesafeler ölçeği ve nullspace kombinasyonlarını belirlemeye yardımcı olur. Düzlemsel durumda kontrol noktası temsili uyarlanmalıdır. Bu yaklaşım genel nokta sayısıyla doğrusal ölçeklenen bir başlangıç çözümü sunar; kötü geometri veya aykırı gözlemde otomatik olarak güvenilir değildir. Sonuç poz üzerinde yeniden projeksiyon optimizasyonuyla iyileştirilebilir.
+
+\section{SE(3) yeniden projeksiyon Jacobianı}
+Sol pertürbasyon $T_{CW}'=\exp(\delta\xi^\wedge)T_{CW}$ ve $\delta\xi=[\delta\rho^\trans,\delta\theta^\trans]^\trans$ olsun. Küçük hata için
+\[
+p_C'\simeq p_C+\delta\rho+\delta\theta\times p_C,\quad
+\frac{\partial p_C'}{\partial\delta\xi}=[I\ -[p_C]_\times].
+\]
+Görüntü tahmini türevi $J=J_\pi[I\ -[p_C]_\times]$ olur. Artık $r=u-\pi(TP)$ seçildiyse artık Jacobianı $-J$'dir. Distorsiyon varsa Bölüm \ref{ch:007-camera-calibration}'daki zincir kuralı eklenir. Sağ pertürbasyon veya dünya kamera pozunun optimizasyonu farklı Jacobian gerektirir. Öteleme sütunları piksel/metre, dönme sütunları piksel/radyan ölçeğindedir.
+
+\begin{workedexamplebox}{Bir noktanın poz duyarlılığı}
+$p_C=(0,0,4)$ m, $f_x=f_y=800$ piksel olsun. Perspektif türevinde $J_\pi=[200,0,0;0,200,0]$ olur. Sol pertürbasyonda poz Jacobianı
+\[
+J=\begin{bmatrix}200&0&0&0&800&0\\0&200&0&-800&0&0\end{bmatrix}.
+\]
+Tek merkez nokta iki ölçüm sağlar, altı poz bileşenini tek başına belirleyemez. $1$ mrad Y dönmesi 0,8 px yatay değişim, 4 mm X ötelemesi de 0,8 px değişim üretir. Farklı derinlik ve yönlerdeki noktalar bu etkilerin ayrılmasına yardım eder.
+\end{workedexamplebox}
+
+\section{RANSAC, hata ölçütü ve yerel iyileştirme}
+RANSAC rastgele minimal kümelerden poz hipotezi üretir. Her aday için pozitif derinlik ve görüntü artığı değerlendirilir; geçerli iç noktalar belirlenir. Bağımsız örnekleme ve iç nokta oranı $w$, minimal örnek boyutu $s$ için hedef başarı olasılığı $p$ olduğunda
+\[
+N\ge\ln(1-p)/\ln(1-w^s)
+\]
+yaklaşımı kullanılır. Örneğin $w=0,8$, $s=4$, $p=0,999$ için en az 14 deneme gerekir. Gerçek örnekler korelasyonlu, geometrik olarak dejenereli veya yanlış modelle uyumlu olabilir; nominal olasılık kesin garanti değildir. Piksel eşiği kamera çözünürlüğü, kalibrasyon ve öznitelik konum belirsizliğine bağlıdır. Heteroskedastik ölçümde Mahalanobis kapısı tercih edilebilir.
+
+En iyi hipotezin iç noktalarıyla doğrusal olmayan iyileştirme yapılır. Robust Huber veya Cauchy kaybı kalan aykırı gözlemleri azaltabilir. İç nokta kümesi yeniden hesaplanıyorsa kullanılan kabul protokolü belirtilmelidir. Sadece RANSAC'ın döndürdüğü maskeyi nihai doğruluk etiketi saymak yanlış olabilir; bağımsız gerçek dönüşüm veya referans ölçüm gerekir.
+
+\section{Poz kovaryansı, gözlenebilirlik ve kalite}
+Bilinen referans noktaları, sabit ölçüm kovaryansı ve uygun yerel model altında poz bilgi matrisi
+\[
+\Lambda=\sum_i J_i^\trans R_i^{-1}J_i
+\]
+olur. Tam rütbede yerel kovaryans yaklaşık $\Lambda^{-1}$'dir. Referans nokta belirsizliği varsa bu denklem tek başına yeterli değildir; ortak optimize edilen işaret noktalarının marjinalizasyonu veya hata yayılımı gerekir. Robust ağırlıklandırma ve iç nokta seçimi koşullu dağılımı değiştirir. Rütbe eksikliğinde yapay sönümleme ile ters oluşturmak fiziksel ölçüm bilgisi üretmez.
+
+Noktaların görüntüdeki kapsaması, üç boyutlu dağılımı, derinlik çeşitliliği ve referans doğruluğu kontrol edilir. Birbirine yakın, kollinear veya uzakta bulunan noktalar belirli poz doğrultularını zayıf gözleyebilir. Düzlemsel bir hedef kalibre edilmiş metrik poz için kullanılabilir; ancak küçük perspektif değişimi ve hedefin görüntüde küçük olması aday ayrımını zorlaştırır. Tek bir reprojection RMSE değeri geometrik güvenilirliği tam açıklamaz.
+
+\section{Poz hata metrikleri ve çerçeve dönüşümü}
+Referans rotasyon $R$, kestirim $\widehat R$ için geodezik hata
+\[
+e_R=\|\operatorname{Log}(\widehat R R^\trans)^\vee\|
+\]
+radyandır. Öteleme parametreleri aynı konvansiyonda ise $e_t=\|\widehat t-t\|$ hesaplanabilir. Fiziksel kamera merkezi hatası ayrıca $\|\widehat C_W-C_W\|$ ile değerlendirilmelidir. Bir pose pipeline kamera-gövde ekstrinsiğini, ölçüm zamanını, referans harita sürümünü ve hata kovaryansının tangent çerçevesini açıkça taşımalıdır. Harita koordinat sisteminin değişmesi fiziksel ölçüm değişikliği değildir, ama yanlış dönüşüm kontrol sistemine sıçrama olarak yansıyabilir.
+
+\section{Sentetik robust PnP deneyi}
+Eşlik eden laboratuvar 200 üç boyutlu nokta, bilinen kamera iç parametreleri ve gerçek poz ile ideal görüntüler üretir. Piksel bileşenlerine 0,5 px standart sapmalı Gauss gürültüsü eklenir; 40 noktanın gözlemi rastgele görüntü konumlarıyla değiştirilir. OpenCV 4.13.0 ortamında EPnP tabanlı RANSAC, 2 px yeniden projeksiyon eşiği, 300 azami iterasyon ve 0,999 güven parametresi kullanır. Ardından 160 seçilen iç noktayla LM iyileştirmesi uygulanır. Bu koşuda bütün 160 gerçek eşleme seçilmiş, 40 yapay aykırının hiçbiri iç nokta olarak işaretlenmemiştir. Rotasyon hatası 0,030668 derece ve dünya-kamera öteleme parametresi hatası 0,000732 m'dir. Bunlar tek bir sentetik sahneye aittir; gerçek ölçüm, farklı aykırı dağılımı ve düzlemsel geometri performansı değildir.
+
+\section{Saha kabulü ve kontrol listesi}
+\begin{itemize}
+\item Poz yönü, metrik ölçek ve kamera merkezi dönüşümü tanımlı mı?
+\item Kullanılan geometrik model sahnenin fiziksel yapısına uygun mu?
+\item Minimal örnekler için dejenerasyon ve cheirality kontrolleri var mı?
+\item İç nokta eşiği fiziksel piksel hata bütçesine bağlı mı?
+\item Poz hatası, reprojection artığı ve geometrik kapsam ayrı raporlanıyor mu?
+\item Belirsizlik ve kalibrasyon sürümü sonraki füzyon modülüne aktarılıyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item $T_{CW}$ dönüşümünden $T_{WC}$ ve kamera merkezini türetin.
+\item Homografi DLT matrisini dört nokta için oluşturun; kollinear durumda rütbeyi karşılaştırın.
+\item Sol pertürbasyon poz Jacobianını sonlu farkla sınayın; sağ pertürbasyonla karıştırıldığında farkı gösterin.
+\item Sentetik PnP deneyinde aykırı oranını yüzde 0, 20, 40 ve 60 seçin; her koşulda çoklu tohumla başarı, poz hatası ve yanlış iç nokta oranını ölçün.
+\end{enumerate}

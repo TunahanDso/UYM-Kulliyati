@@ -1,0 +1,36 @@
+\begin{chaptergoalbox}
+Güç ağacını işlev ve hata alanlarına ayırmak; regülatör kaybını, geçici gerilim düşümünü ve enerji tutma süresini hesaplamak; brownout ve reset sırasında fiziksel çıkış yetkisini korumak; yeniden başlatma sözleşmesini sınamak.
+\end{chaptergoalbox}
+
+\section{Besleme, gömülü mimarinin bir parçasıdır}
+İşlemcinin doğru kodu çalıştırabilmesi için besleme, saat ve reset koşullarının birlikte sağlanması gerekir. Ortak servo vakasında 48 V güç barası öğretim varsayımıydı. Bu bölüm, ayrı bir 5 V mantık beslemesi ve 3.3 V MCU hattı ile kavramsal güç ağacı kurar. Gerçek regülatör, kart, motor sürücüsü veya besleme kaynağı henüz seçilmiş değildir. Güç katı enerjisinin mevcut olması MCU'nun hazır olduğunu, MCU'nun hazır olması da gate sürücüsünün güvenli olduğunu göstermez.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=25mm,minimum height=9mm,align=center}]
+\node[st](b) at (0,0){48 V\\bara};
+\node[st](d) at (4,1.4){Güç katı};
+\node[st](v) at (4,-1){DC/DC\\5 V};
+\node[st](l) at (8,0){Linux\\modülü};
+\node[st](r) at (8,-2){3.3 V\\MCU};
+\node[st,draw=UYMAmber](s) at (4,-3){Besleme\\gözetimi};
+\draw[->](b)|-(d);\draw[->](b)|-(v);
+\draw[->](v)--(l);\draw[->](v)--(r);
+\draw[->](v)--(s);\draw[->,UYMAmber](s)--node[below]{reset}(r);
+\draw[->,UYMAmber](s) to[bend left=55] node[left]{inhibit}(d);
+\end{tikzpicture}
+\caption{Kavramsal güç ağacı; koruma devresinin beslemesi ve fail-safe kutupları hedef donanımda ayrıca tasarlanır.}\label{fig:ch23-tree}
+\end{figure}
+
+\subsection{Regülatör, verim ve ısıl sınır}
+Lineer regülatörde yaklaşık güç kaybı \(P_{\rm loss}=(V_{\rm in}-V_{\rm out})I_{\rm out}\); sükunet akımı ihmal edilmiştir. 5 V'tan 3.3 V'a 200 mA örnek yükte 0.34 W kayıp ve 0.66 W çıkış gücü olur. İdeal lineer verim 3.3/5, yani yüzde 66'dır. Aynı yükte yüzde 90 verimli anahtarlamalı regülatör varsayımıyla kayıp \(0.66(1/0.9-1)\simeq0.0733\) W olur. Anahtarlamalı regülatörün ripple, EMI, transient, kararlılık ve düşük yük verimi ayrı incelenir. 48 V girişten 5 V çıkışa kadar olan diğer dönüşümler bu hesapta yoktur.
+
+Termal direnç modeli \(T_j\simeq T_a+P_{\rm loss}\theta_{JA}\) yalnız kararlı durum yaklaşımıdır. \(\theta_{JA}=60~^\circ C/\mathrm W\) varsayılırsa 0.34 W kayıp yaklaşık 20.4 derece artış verir. Gerçek PCB bakırı, hava akışı, montaj ve geçici ısıl empedans sonucu değiştirir. Regülatörün sadece nominal akım kapasitesine bakmak yeterli değildir.
+
+\subsection{Geçici akım ve besleme bütünlüğü}
+Bir yük adımında regülatör kontrol çevrimi henüz tepki vermediyse ideal kondansatör düşümü
+\[
+ \Delta V_C=\frac{\Delta I\,\Delta t}{C}
+\]
+olur. ESR anlık düşümü \(\Delta V_{\rm ESR}=\Delta I R_{\rm ESR}\), bağlantı endüktansı ise \(L\,di/dt\) bileşeni ekleyebilir. 150 mA yük artışı, 20 mikrosaniye tepki ve 22 mikrofarad etkin kapasite için ideal düşüm yaklaşık 136.4 mV'dur. 50 miliohm ESR 7.5 mV daha ekler. Nominal kapasite, DC bias, sıcaklık, tolerans ve yaşlanma nedeniyle etkin kapasiteyle aynı olmayabilir. Bu basit model regülatörün gerçek dinamiğini kapsamaz. ADC referansı, analog besleme ve dijital dönüş akımları sensör kalibrasyonunu etkileyebilir.
+
+Linux işlemcinin ani yüklenmesi MCU beslemesinde düşüm yaratabiliyorsa iki işlemcili mimarinin ortak nedenli hata alanı ortaya çıkar. Ayrı regülatör, kontrollü güç sıralaması, filtreleme ve fiziksel yerleşim alternatifleri karşılaştırılır. Bir işlemci kapalıyken diğerinin I/O üzerinden koruma diyotları aracılığıyla istenmeden beslenmesi (back-powering) de incelenir; pin gerilim sınırları ve güç kapalıyken tolerans parça dokümanından alınır.

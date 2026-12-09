@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,scale=1.2]
+\coordinate(O)at(0,0);\coordinate(P)at(2,0);\coordinate(Q)at(4,0);
+\draw[UYMBlue,line width=4pt](O)--(Q);\fill(O)circle(.06)node[below]{$O$};\fill(P)circle(.06)node[below]{$P$};\fill(Q)circle(.06);
+\draw[UYMGreen,->,very thick](Q)--++(0,2)node[above]{$f$};
+\draw[UYMAmber,->,thick](.55,0)arc(0:280:.55)node[left]{$m_O$};
+\draw[UYMRed,->,thick](2.45,0)arc(0:280:.45)node[left]{$m_P$};
+\draw[->] (0,-.65)--(2,-.65)node[midway,below]{$r$};
+\node at (2,2.5){$m_P=m_O-r\times f$};
+\end{tikzpicture}

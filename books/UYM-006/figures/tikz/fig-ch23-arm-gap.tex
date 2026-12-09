@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.6cm,xlabel={Zaman [s]},ylabel={Etkin boşluk [m]},grid=major,legend pos=north east]
+\addplot[UYMRed,thick] table[x=t,y=raw_gap,col sep=comma]{simulations/data/ch23_arm.csv};
+\addplot[UYMBlue,thick] table[x=t,y=cbf_gap,col sep=comma]{simulations/data/ch23_arm.csv};
+\addplot[UYMGray,dashed] table[x=t,y=raw_tcp,col sep=comma]{simulations/data/ch23_arm.csv};
+\addplot[UYMAmber,dotted,domain=0:3]{0};
+\legend{Nominal bağlantı,CBF bağlantı,Nominal TCP,Sınır}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,6 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum width=27mm,minimum height=12mm,font=\small}]
+\node[n](a)at(0,0){Ayrık\\$\phi>0$};\node[n](b)at(4,0){Darbe\\$\phi=0,v_n<0$};
+\node[n](c)at(4,-2.3){Kalıcı temas\\$v_n=0$};\node[n](d)at(0,-2.3){Ayrılma\\$v_n>0$};
+\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);\draw[->,thick](c)--(d);\draw[->,thick](d)--(a);
+\draw[->,UYMAmber,thick](b.south west)--(d.north east);
+\end{tikzpicture}

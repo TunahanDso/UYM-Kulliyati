@@ -1,0 +1,15 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=7mm,every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=32mm,minimum height=12mm}]
+\node[b,fill=UYMLightBlue] (a){Sağlık verisi};
+\node[b,right=of a] (b){Kalan ömür\\dağılımı};
+\node[b,right=of b] (c){Karar kuralı\\ve kısıtlar};
+\node[b,below=of c,fill=green!8] (d){Bakım /\\izleme};
+\node[b,left=of d] (e){Doğrulama};
+\draw[-{Latex},thick] (a)--(b);
+\draw[-{Latex},thick] (b)--(c);
+\draw[-{Latex},thick] (c)--(d);
+\draw[-{Latex},thick] (d)--(e);
+\draw[-{Latex},dashed] (e.west)-|(a.south);
+\end{tikzpicture}
+\caption{Durum temelli bakım: ölçüm, belirsizlik, karar ve geri bildirim.}
+\end{figure}

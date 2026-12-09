@@ -1,0 +1,283 @@
+\chapter{Sürtünme, Esneklik, Dişli Boşluğu ve Aktüatör Dinamiği}
+\label{chap:nonideal-actuator-dynamics}
+\begin{chaptergoalbox}
+Okuyucu ideal rijit robot denklemlerine sürtünme, aktüatör ataleti, elastik aktarım ve dişli boşluğunu ekleyecek; statik sürtünme ile düzgünleştirilmiş kinetik modelleri ayıracak; iki kütleli rezonansı türetecek; DC motorun elektriksel ve mekanik enerji bağlaşımını kuracak; BLDC/PMSM sürücülerinin model sınırlarını değerlendirecek; ortak 2R robotunun elektromekanik zaman simülasyonunu enerji bilançosuyla doğrulayacaktır.
+\end{chaptergoalbox}
+
+\section{İdeal robot modelinin sınırı}
+Bölüm 13 ve 14'te robotun dinamik denklemleri ideal mafsallar ve rijit bağlantılarla kurulmuştur. Gerçek aktüatör, motor milindeki elektromanyetik torku dişli, kayış, vida veya başka bir aktarım üzerinden bağlantıya taşır. Bu aktarımın rijitliği sonlu, kayıpları pozitif, boşluğu ve moment sınırları vardır. Bir enkoder motor konumunu çok hassas ölçse bile robot ekleminin gerçek konumu yük altında farklı olabilir. Robotun dinamiği yalnız \(q,\dot q\) ile temsil edilemeyebilir: motor açısı, motor hızı, akım, sıcaklık ve histerezis iç durumları gerekebilir. Bu bölümde klasik robot dinamiği \cite{spong2006,siciliano2009,lynch2017} üzerine enerji temelli aktüatör modelleri kurulacaktır.
+
+\begin{assumptionbox}
+Deney modeli sabit tabanlı, rijit bağlantılı 2R mekanizmadır. Aktarım elastiktir; ideal kayıpsız dişli oranı sabittir ve motor ataleti yük tarafına yansıtılır. Kütle ve yerçekimi parametreleri Bölüm 12 JSON kaydından alınır. Motor ve aktarım parametreleri ölçülmemiş eğitim varsayımlarıdır. Düzgün kinetik sürtünme, konservatif boşluk yayı ve ayrı bağıl viskoz kayıp kullanılır. Gerçek diş teması, darbe, sürücü akım sınırlaması, termal sınırlar ve eklem durdurucuları zaman deneyine dahil değildir.
+\end{assumptionbox}
+
+\section{Sürtünme ve enerji kaybı}
+Eklem hızı \(v=\dot q\), pozitif sürtünme kayıp fonksiyonu \(f(v)\) ile hareket denklemi
+\[
+M(q)\ddot q+b(q,\dot q)+G(q)+f(\dot q)=\tau+Q_{\rm ext}.
+\]
+Gerçek sürtünme kuvveti \(-f\)'dir. Pasif sürtünme için \(vf(v)\ge0\); mekanik enerji türevi \(\dot E=\dot q^\trans(\tau+Q_{\rm ext})-\dot q^\trans f(\dot q)\). Bu işaret sözleşmesi sonraki motor denklemlerinde de korunur. Coulomb ve viskoz sürtünme:
+\[
+f(v)=F_c\operatorname{sgn}(v)+b_vv,\quad v\ne0,\quad F_c,b_v\ge0.
+\]
+Coulomb bileşeni sabit kayıp torku, viskoz bileşen hızla orantılı torktur. Dönel eklem için \(F_c\) Nm, \(b_v\) Nm s/rad; prizmatik eklemde N ve N s/m. Sürtünme genellikle sıcaklığa, yüke, yağlamaya ve harekete bağlıdır; sabit katsayı modeli belirli çalışma aralığına ait yaklaşık modeldir.
+
+\subsection{Statik sürtünme: sıfır hızda neden işaret fonksiyonu yetmez?}
+Duran tek eklemde net dış genelleştirilmiş kuvvet \(r\), eylemsizlik dışı kuvvetlerin toplamı olsun. Statik sürtünme limiti \(F_s\) için
+\[
+v=0,\qquad f_s\in[-F_s,F_s].
+\]
+Eğer \(|r|\le F_s\) ise \(f_s=r\) seçimiyle \(\dot v=0\) mümkün olur. Aksi halde tutunma devam edemez ve kayma modeli devreye girer. Çok eklemli sistemde tutunma kararı her eklem için bağımsızca \(r_i\) kıyaslamakla genelde bulunmaz; kütle matrisi bağlaşımı, yapışan eklemlerde sıfır ivme kısıtı ve kayma kuvvetleri birlikte çözülmelidir. Bu bir tamamlayıcılık veya aktif küme problemine dönüşebilir. Sıfır hızda \(\operatorname{sgn}(0)=0\) kullanmak fiziksel tutunmayı ortadan kaldırır. Tam stick--slip çözümü bu bölümün simülasyonunda uygulanmamıştır.
+
+\subsection{Stribeck etkisi ve düzenlileştirme}
+Bazı sürtünme eğrilerinde düşük kayma hızındaki direnç, orta hızdaki Coulomb direncinden büyüktür. Basit ampirik model:
+\[
+f_{\rm slide}(v)=\left[F_c+(F_s-F_c)e^{-(|v|/v_s)^\delta}\right]\operatorname{sgn}(v)+b_vv .
+\]
+\(F_s\ge F_c\ge0,\ v_s>0,\delta>0\). Düşük hızda hız büyüdükçe direnç azalabilir; bu negatif diferansiyel eğim, enerji üretildiği anlamına gelmez. \(vf(v)\) hâlâ pozitif olabilir. Sistem kontrol altında düşük hız salınımı veya stick--slip gösterebilir.
+
+Sürekli ODE eğitim deneyinde \(\operatorname{sgn}(v)\) yerine \(\tanh(v/\epsilon)\), \(\delta=2\) kullanılır:
+\[
+f_\epsilon(v)=b_vv+
+\big[F_c+(F_s-F_c)e^{-(v/v_s)^2}\big]\tanh(v/\epsilon).
+\]
+Bu fonksiyon için \(vf_\epsilon(v)\ge0\). Ancak \(f_\epsilon(0)=0\); \(F_s\) burada düşük hız eğrisinin parametresidir, tam statik tutunma garantisi değildir. Küçük \(\epsilon\) sıfır yakınında \(F_s/\epsilon+b_v\) kadar büyük eğim oluşturur. Bu, sayısal katılığı artırabilir. \(\epsilon\) bir fiziksel malzeme sabiti olarak yorumlanmamalı; ölçüm çözünürlüğü ve simülasyon duyarlılığıyla gerekçelendirilmelidir.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch15-friction}
+\caption{Düzgünleştirilmiş Stribeck--Coulomb--viskoz eğrisi, deney kodundan.}
+\end{figure}
+
+\subsection{İç durumlu sürtünme modelleri}
+Ön kayma deformasyonu, histerezis ve kuvvetin hız değişimine gecikmeli yanıtı için bir iç durum \(z\) eklenebilir. LuGre ailesinde örneğin \(g(v)>0\) bir ön kayma uzunluğu ölçeği olmak üzere
+\[
+\dot z=v-\frac{|v|}{g(v)}z,\qquad
+f=\sigma_0z+\sigma_1\dot z+\sigma_2v.
+\]
+Dönel modelde \(z,g\) radyan, \(\sigma_0\) Nm/rad, \(\sigma_1,\sigma_2\) Nm s/rad. \(g(v)\) durağan kayma kuvveti eğrisiyle ilişkilendirilir. Modelin parametreleri ve başlangıç iç durumu deneysel olarak tanılanmalıdır. Bu formülü yazmak her parametre seçiminin pasifliğini garanti etmez; depolanan enerji ve iç durum dinamiği ayrıca incelenir. Bu bölümün yürütülen deneyleri LuGre değil, önceki düzgünleştirilmiş cebirsel sürtünme modelini kullanır.
+
+\section{İdeal dişli oranı ve yansıtılmış atalet}
+Motor açısı \(\theta_m\), yük tarafına yansıtılmış motor açısı \(x=\theta_m/N\), \(N>0\) olsun. Eksen işaretleri tutarlı seçilmiş, ideal dişli kayıpsız kabul edilmiştir. \(\dot\theta_m=N\dot x\) ve
+\[
+\tau_x=N\tau_m,\qquad \tau_x\dot x=\tau_m\dot\theta_m .
+\]
+Rotor enerjisi \(\tfrac12J_m\dot\theta_m^2=\tfrac12N^2J_m\dot x^2\); yansıtılmış atalet \(J_r=N^2J_m\). Motor viskoz kaybı \(b_m^{\rm shaft}\dot\theta_m\) yük tarafında \(N^2b_m^{\rm shaft}\dot x\) olur. Aynı fiziksel rotoru hem bağlantı ataletine hem yansıtılmış \(J_r\)'ye koymak çift sayımdır. Hareketli stator, farklı eksenler ve çok eksenli rotor etkileşimleri için bağımsız gövde dinamiği gerekebilir. Burada bağımsız yansıtılmış rotor modeli bir eğitim yaklaşımıdır.
+
+Gerçek redüktörde verim \(\eta\) yük, hız ve güç yönüne bağlı olabilir. İleri güç aktarımında \(P_{\rm out}=\eta P_{\rm in}\); ters güç aktarımında kaynak ve hedef yeniden belirlenir. Her iki yönde aynı tork çarpanını körlemesine kullanmak pasif olmayan enerji üretebilir. Kayıp torku veya güç modeli ayrı tanımlanmalı, \(\eta\le1\) ve işaretler denetlenmelidir. Yüksek oran torku artırırken hız kapasitesini düşürür ve rotor ataletini karesel artırır.
+
+\section{Esnek eklem: iki atalet, bir aktarım}
+Motor tarafı \(x\), gerçek eklem \(q\), sapma \(\delta=x-q\). Doğrusal aktarım için
+\[
+\tau_s=k\delta+d(\dot x-\dot q),
+\]
+\[
+J_r\ddot x=\tau_x-\tau_s-b_m\dot x,\quad
+J_l\ddot q=\tau_s-f_l(\dot q)-\tau_{\rm load}.
+\]
+Burada \(k\) Nm/rad, \(d,b_m\) Nm s/rad. \(b_m\) artık yük tarafına yansıtılmış motor sürtünmesidir. Yay enerjisi \(U_s=k\delta^2/2\). Aktarım torku motorda negatif, yükte pozitif iş yapar. İki denklemde aynı işaretle kullanmak enerji dengesini bozar.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch15-two-inertia}
+\caption{Yük tarafına yansıtılmış rotor ve yük ataleti, elastik ve viskoz bağ üzerinden etkileşir.}
+\end{figure}
+
+\subsection{Bağıl rezonans ve serbest mod}
+Sürtünme, dış yük, sönüm ve giriş sıfır; boşluksuz doğrusal yay için
+\[
+\ddot\delta=\ddot x-\ddot q=-k(1/J_r+1/J_l)\delta .
+\]
+\[
+\omega_n=\sqrt{k(1/J_r+1/J_l)},\quad
+f_n=\omega_n/(2\pi),\quad
+J_{\rm red}=(1/J_r+1/J_l)^{-1}.
+\]
+Sönümle \(\ddot\delta+(d/J_{\rm red})\dot\delta+(k/J_{\rm red})\delta=0\), \(\zeta=d/(2\sqrt{kJ_{\rm red}})\). Toplam açısal momentum \(J_r\dot x+J_l\dot q\) dış tork yoksa sabittir. Ortak hareket modu sıfır doğal frekansa sahiptir; bağıl mod sonlu rezonanstır. Motor konumundan yük konumuna kapalı çevrim tasarımı, motor ve yük arasındaki faz farkını hesaba katmalıdır.
+
+Sıfır başlangıç koşuluyla Laplace alanında, boşluksuz ve dış yüke kapalı modelde \(K_s(s)=k+ds\):
+\[
+\begin{bmatrix}
+J_rs^2+K_s&-K_s\\-K_s&J_ls^2+K_s
+\end{bmatrix}
+\begin{bmatrix}X\\Q\end{bmatrix}=
+\begin{bmatrix}T_x\\0\end{bmatrix}.
+\]
+\[
+\frac{Q}{T_x}=\frac{K_s}{J_rJ_ls^4+(J_r+J_l)s^2K_s},
+\quad
+\frac{X}{T_x}=\frac{J_ls^2+K_s}{J_rJ_ls^4+(J_r+J_l)s^2K_s}.
+\]
+Sönümsüz motor konumu transferinde anti-rezonans \(\sqrt{k/J_l}\) rad/s görülür. Bu sonuç motor torku girişli doğrusal model içindir; akım döngüsü, yerçekimi ve konfigürasyona bağlı atalet frekansları değiştirir. Motor enkoderi yük hareketini tam temsil etmez.
+
+\begin{workedexamplebox}{İki ataletli eğitim referansı}
+\(N=20,\ J_m=2\times10^{-5}\) kg m$^2$ ile \(J_r=0.008\) kg m$^2$. \(J_l=0.024\) kg m$^2$, \(k=80\) Nm/rad için \(\omega_n=115.4701\) rad/s, \(f_n=18.3776\) Hz. \(J_{\rm red}=0.006\) kg m$^2$; \(d=0.08\) ile \(\zeta\simeq0.0577\). Bu frekans yalnız boşluksuz, sabit ataletli bağıl mod içindir, tam 2R robotunun rezonans ölçümü değildir.
+\end{workedexamplebox}
+
+\section{Dişli boşluğu: iki yönlü ölü bölge}
+Yarı boşluk \(\beta\ge0\) için
+\[
+D_\beta(\delta)=\begin{cases}
+\delta-\beta,&\delta>\beta,\\
+0,&|\delta|\le\beta,\\
+\delta+\beta,&\delta<-\beta.
+\end{cases}
+\]
+Konservatif yay torku \(kD_\beta(\delta)\), depolanan enerji
+\(U_s=\tfrac12kD_\beta(\delta)^2\). Bu enerji sürekli ve birinci türevi süreklidir; \(\partial U_s/\partial\delta=kD_\beta(\delta)\). Sınırda ikinci türev sıçrar. Yük yönü değişince motor açısı boşluğu kat etmek zorunda kalabilir; tam elastik tork sıfır bölgesinin genişliği \(2\beta\)'dır. Ölü bölgeyi doğrudan konum hatasından çıkarmak yerine ayrı motor/yük koordinatıyla modellemek gerekir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch15-gap}
+\caption{Ölü bölge yay torku: iki diş yanağı arasındaki ideal boşluk.}
+\end{figure}
+Gerçek diş teması tek taraflıdır. Temas sırasında sönüm kuvvetinin diş yüzeyini çekmesini engellemek için unilateral temas ve ayrılma mantığı gerekir. Bu bölümde enerji tutarlı basit bir ayrım yapılır:
+\[
+\tau_s=kD_\beta(\delta)+d(\dot x-\dot q).
+\]
+Viskoz terim boşluk içinde de etkindir ve diş temasının sönümünden ziyade ayrı bağıl kayıp mekanizmasını temsil eder. Dolayısıyla yalnız elastik tork boşluk içinde sıfırdır, toplam torkun sıfır olduğu iddia edilmez. Gerçek diş çarpması, plastik deformasyon ve geri tepme bu modelde yoktur. Bölüm 16'nın temas ve darbe modelleriyle genişletilebilir.
+
+\section{Fırçalı DC motorun elektromekanik denklemi}
+Sabit alanlı, ideal komütasyonlu DC motor için terminal gerilimi \(u\), akım \(i\), direnç \(R\), endüktans \(L_e\), ters EMK sabiti \(k_e\) ve tork sabiti \(k_t\):
+\[
+u=Ri+L_e\dot i+k_e\dot\theta_m,\quad
+\tau_m=k_ti .
+\]
+İdeal SI dönüşümünde \(k_e=k_t\) sayısal olarak eşittir; rad/s, V, A ve Nm kullanılır. RPM/V veya hatlar arası RMS sabitleri doğrudan bu değere eşit alınamaz. Yük tarafında
+\[
+L_e\dot i=u-Ri-Nk_e\dot x,\quad
+J_r\ddot x=Nk_ti-\tau_s-b_m\dot x .
+\]
+Elektriksel güç \(ui\), bakır kaybı \(Ri^2\), endüktif enerji \(\tfrac12L_e i^2\). Elektromanyetik güç \(k_e\dot\theta_m i=\tau_m\dot\theta_m\) ideal dönüşümde korunur. Sabit gerilim ve kilitli rotor için \(i_\infty=u/R\), zaman sabiti \(T_e=L_e/R\). Bu sabit kilitli rotorun elektriksel zaman sabitidir; serbest motorun kapalı bağlaşımlı kutupları farklıdır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch15-electric}
+\caption{Elektriksel gerilimden mekanik torka, hızdan ters EMK'ye geri bağlaşım.}
+\end{figure}
+
+\subsection{Tork--hız zarfı ve sürücü sınırları}
+Akımın yaklaşık durağan olduğu rejimde \(i=(u-k_e\dot\theta_m)/R\). Gerilim ve akım sınırı \(|u|\le U_{\max}\), \(|i|\le I_{\max}\) birlikte uygulanır. Pozitif dönme ve motorlama için
+\[
+0\le\tau_m\le k_t\min(I_{\max},(U_{\max}-k_e\dot\theta_m)/R)
+\]
+yalnız sağdaki gerilim terimi negatif değilse geçerlidir. Dört bölgeli sürücü, frenleme ve rejenerasyon için işaretli eşitsizlikler birlikte ele alınır. Negatif mekanik güç, DC baranın bu enerjiyi mutlaka kabul edebileceğini göstermez. Bara kapasitörü, fren direnci veya geri beslemeli besleme gerekir.
+
+Akımı integrasyondan sonra mekanik olarak kırpmak endüktör enerjisini ve güç bilançosunu bozabilir. Fiziksel akım sınırı sürücü gerilimi, akım kontrolörü, koruma ve anahtarlama mantığı üzerinden modellenmelidir. PWM ortalama gerilim modeli, anahtarlama frekansı mekanik ve uygun elektriksel zaman ölçeklerinden yeterince yüksek olduğunda kullanılabilir. Ölü zaman, akım dalgalanması ve sürücü kayıpları bu modelde yoktur.
+
+\subsection{BLDC ve PMSM: eşdeğer DC modelin geçerliliği}
+Üç fazlı kalıcı mıknatıslı motorda tork, faz akımları ve rotor elektriksel açısıyla oluşur. Sinüzoidal PMSM için genlik-koruyan Park dönüşümü ve motorlama işaret sözleşmesinde
+\[
+v_d=Ri_d+L_d\dot i_d-\omega_e L_qi_q,\quad
+v_q=Ri_q+L_q\dot i_q+\omega_e(L_di_d+\psi_f),
+\]
+\[
+\tau_e=\tfrac32p[\psi_fi_q+(L_d-L_q)i_di_q],\quad
+\omega_e=p\omega_m .
+\]
+\(p\) kutup çifti sayısıdır. Yüzey mıknatıslı, \(L_d\simeq L_q\), \(i_d\simeq0\) kontrolünde tork \(i_q\) ile yaklaşık doğrusal olur. Güç bu dönüşümde \(3(v_di_d+v_qi_q)/2\)'dir. Farklı Park normalizasyonları katsayıları değiştirir. Trapezoidal BLDC komütasyonu, Hall açı hataları ve tork dalgalanması tam sinüzoidal modele indirgenemez. Bu bölümde BLDC/PMSM denklemleri açıklanır; gerçekleştirilen simülasyon tek akımlı DC eşdeğeridir, üç fazlı FOC veya inverter simülasyonu değildir.
+
+\section{Termal model ve sürekli tork kapasitesi}
+İlk yaklaşımda tek düğümlü ısıl model
+\[
+C_{\rm th}\dot T=P_{\rm loss}-(T-T_{\rm amb})/R_{\rm th},
+\]
+\(C_{\rm th}\) J/K, \(R_{\rm th}\) K/W. Bakır direnci yaklaşık \(R(T)=R_0[1+\alpha_R(T-T_0)]\). Akım yükseldiğinde bakır kaybı karesel artar; kısa süreli tepe torku ile sürekli tork aynı değildir. Sabit kayıp ve ortam sıcaklığında durağan sıcaklık artışı \(P_{\rm loss}R_{\rm th}\). Motor sargı, gövde ve sürücü farklı ısıl düğümler gerektirebilir. Eğitim simülasyonunda sıcaklık ve ısıl koruma uygulanmadığından sürekli çalışma kapasitesi çıkarılamaz.
+
+\section{Ortak 2R robotunun elektromekanik uzantısı}
+Bölüm 12--14'ün ortak kütle matrisi \(M\), hız bağlaşımı \(b\), yerçekimi \(G\) korunur. Her eklemde bir DC eşdeğer motor, ideal dişli oranı, ayrı yansıtılmış rotor, boşluk yayı ve sürtünme eklenir. Vektör biçiminde:
+\[
+M(q)\ddot q+b(q,\dot q)+G(q)+f_\epsilon(\dot q)=\tau_s,
+\]
+\[
+J_r\ddot x=Nk_ti-\tau_s-b_m\dot x,\qquad
+L_e\dot i=u-Ri-Nk_e\dot x .
+\]
+Burada motor parametreleri iki eksende aynı varsayıldığından skaler katsayılar bileşen bazında uygulanır. Genel robotta çapraz aktarım varsa bağımsız skaler dişli oranları yerine uygun kinematik dönüşüm ve güç dualitesi gerekir. Rotor modeli, motor statorunun hareketini ayrıca temsil etmez. Bölüm 14'ün ileri dinamik fonksiyonuna \(\tau_s-f_\epsilon\) giriş olarak verilebilir.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule Parametre & Değer & Birim\\\midrule
+Dişli oranı \(N\)&20&--\\
+Rotor ataleti \(J_m\)&0.00002&kg m$^2$\\
+Yansıtılmış atalet \(J_r\)&0.008&kg m$^2$\\
+Direnç \(R\)&1.2&$\Omega$\\
+Endüktans \(L_e\)&0.003&H\\
+Tork/EMK sabitleri \(k_t,k_e\)&0.06&Nm/A, V s/rad\\
+Yay rijitliği \(k\)&80&Nm/rad\\
+Bağıl sönüm \(d\)&0.08&Nm s/rad\\
+Yarı boşluk \(\beta\)&0.004&rad\\
+Yansıtılmış motor sürtünmesi \(b_m\)&0.02&Nm s/rad\\
+Coulomb ve düşük hız \(F_c,F_s\)&0.025, 0.045&Nm\\
+Stribeck hızı \(v_s\)&0.08&rad/s\\
+Düzenlileştirme \(\epsilon\)&0.005&rad/s\\
+Yük viskoz katsayısı \(b_v\)&0.015&Nm s/rad\\\bottomrule
+\end{tabularx}
+\caption{Ölçülmemiş ortak elektromekanik eğitim parametreleri.}
+\end{table}
+
+\section{Toplam enerji ve pasiflik denetimi}
+Mekanik robot, rotor, yay ve endüktör enerjileri:
+\[
+E=\tfrac12\dot q^\trans M(q)\dot q+U(q)
++\tfrac12J_r\|\dot x\|^2+\sum_j\tfrac12kD_\beta(x_j-q_j)^2
++\tfrac12L_e\|i\|^2.
+\]
+Robot denkleminde \(\dot q^\trans\tau_s\), rotor denkleminde \(-\dot x^\trans\tau_s\). Bunların toplamı, yay enerji türeviyle birlikte \(-d\|\dot x-\dot q\|^2\)'ye indirgenir. Motor elektromanyetik gücü ile ters EMK gücü \(k_t=k_e\) şartında birbirini götürür. Dolayısıyla
+\[
+\dot E=u^\trans i-R\|i\|^2-b_m\|\dot x\|^2
+-\dot q^\trans f_\epsilon(\dot q)-d\|\dot x-\dot q\|^2.
+\]
+Sıfır girişte enerji artmamalıdır. Potansiyel enerji referansı keyfi olduğundan mutlak \(E\)'nin negatif olması fiziksel tutarsızlık değildir. Enerji kaybı terimlerinin her biri negatif olmayan büyüklüktür. Toplam güç ilişkisi bir işaret testi ve integrasyon doğrulamasıdır; ölçülmemiş parametrelerin gerçek cihazı temsil ettiğini kanıtlamaz.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch15-energy-flow}
+\caption{Elektromekanik enerji akışı ve ayrı kayıp kanalları.}
+\end{figure}
+
+\section{Sayısal katılık, zaman ölçeği ve kontrol}
+Durum \(s=(q,\dot q,x,\dot x,i)\), on bileşen taşır. İş integrali eklenince on birinci durum oluşur. Bu modelde elektriksel zaman sabiti 2.5 ms, boşluksuz tek eksenli bağıl mod periyodu yaklaşık 54.4 ms. Sürtünme düzenlileştirmesi ve temas benzeri yay geçişi daha hızlı veya daha az düzgün yerel dinamik oluşturabilir. Açık integratör için kararlılık yalnız kontrol döngüsü süresine bakılarak seçilemez. Lineer \(\dot y=-y/T\) örneğinde açık Euler kararlılığı \(0<h<2T\), fakat yeterli doğruluk için çok daha küçük \(h\) gerekebilir. Katı sistemlerde örtük integrasyon, ayrık elektrik/mekanik alt adımları veya olay tabanlı yöntemler değerlendirilebilir. Alt sistemler arası güç ve gecikme tutarlılığı korunmalıdır.
+
+Sürücü iç akım kontrolü, motor hız kontrolü ve yük konum kontrolü ayrı bant genişliklerine sahiptir. Motor konumu ile yük konumu arasındaki elastik sapma, geri besleme konumunun seçiminde belirleyicidir. Yük tarafı enkoderi, tork sensörü veya gözlemci eklenebilir. Rezonans civarında yüksek kazançlı motor konum kontrolü yük salınımını artırabilir. Notch filtre ve aktif sönüm tasarımı ölçülmüş frekans yanıtına dayanmalıdır; bir eğitim rezonans sayısı gerçek sürücüye doğrudan uygulanmaz.
+
+\section{Parametre tanılama ve kabul}
+Direnç dört telli veya uygun düşük gerilim ölçümüyle, endüktans küçük sinyal/akım geçişiyle belirlenebilir; rotor sabiti ve akım ölçeği üretici sözleşmesiyle doğrulanır. Sürtünme için yavaş iki yönlü sabit hız deneyleri, yerçekimi ve yük torku çıkarılarak kullanılır. Statik tutunma için ayrı düşük kuvvet rampası gerekir. Boşluk için yön değişiminde motor ve yük enkoderlerinin farkı, rijitlik için kontrollü yük altında \(\Delta\tau/\Delta\delta\), rezonans için güvenli düşük genlikli frekans taraması kullanılabilir. Kütle matrisi ile yansıtılmış rotor ataletinin birlikte tanılanması parametre korelasyonu oluşturabilir; tek deney tüm parametreleri gözlenebilir yapmaz.
+
+Ölçümler güvenli mekanik sınır, bağımsız akım ve sıcaklık koruması, acil durdurma ve uygun yük sabitlemesiyle yapılmalıdır. Kilitli rotor uzun süre yüksek akım altında bırakılmaz. Ölçüm ve doğrulama veri kümeleri ayrılır, farklı yön/hız/yükler kullanılır. Parametre belirsizlikleri Bölüm 28'de sistematik olarak ele alınacaktır.
+
+\section{Gerçekleştirilen sayısal deneyler}
+Ortak 2R JSON parametreleri doğrudan okunmuştur. Tohumu 6015 olan 2000 rastgele durumda toplam enerji yönlü türevi, boşluk yayının enerji gradyanı, ideal dişli güç eşitliği ve sürtünme/sönüm kayıplarının negatif olmaması sınanmıştır. Merkezi fark adımı \(10^{-7}\) sayısal zaman/koordinat birimindedir. Eklem konumları \([-\pi,\pi]\), hızlar \([-1,1]\), sapmalar \([-0.05,0.05]\), akımlar \([-2,2]\) ve gerilimler \([-3,3]\) aralığından seçilmiştir. Bu rastgele aralıklar fiziksel cihaz limitleri değildir.
+
+Bağıl rezonans deneyi, iki sabit ataletten türetilmiş skaler sönümsüz bağıl ODE'nin RK4 integrasyonudur; tam robot frekans yanıtı değildir. Başlangıç \((\delta,\dot\delta)=(0.01,0)\), adım 50 mikrosaniye, süre 0.5 s. Aşağı yönlü sıfır geçişlerinden ölçülen periyot 0.0544139809284 s, analitik periyot 0.0544139809270 s'dir. Yakınlık sayısal çözümün bu ideal skaler ODE ile uyumunu gösterir.
+
+Tam 2R elektromekanik simülasyon başlangıcı \(q=x=(-\pi/2,0)\), hızlar ve akımlar sıfır. Girişler \(u_1=0.8\sin(2\pi t)\) V, \(u_2=0.5\sin(3\pi t)\) V. Bir saniye süre, temel RK4 adımı \(10^{-4}\) s; iş durumu enerji bilançosunun sağ tarafıyla aynı RK4 aşamalarında entegre edilir. 10\,000 adım, 201 kayıt örneği. İki ayrı adımla son durum farkı karşılaştırılmıştır.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Ölçüt & Sonuç\\\midrule
+Anlık enerji--güç maksimum artığı (W)&\(2.344\times10^{-8}\)\\
+Yay enerji gradyanı artığı (Nm)&\(6.460\times10^{-10}\)\\
+İdeal dişli güç farkı (W)&\(2.221\times10^{-16}\)\\
+Minimum örneklenen sürtünme kaybı (W)&\(8.209\times10^{-7}\)\\
+Maksimum zaman enerji--iş artığı (J)&\(1.485\times10^{-9}\)\\
+Tepe mutlak akım (A)&0.499805\\
+Tepe mutlak yük hızı (rad/s)&0.607701\\
+Tepe mutlak motor/yük farkı (rad)&0.0113299\\\bottomrule
+\end{tabularx}
+\end{center}
+Boşluk sınırı geçilmiştir; \(\beta=0.004\) rad. 0.2 ms ve 0.1 ms adımların 0.05 ms RK4 referansına göre son durum karma SI sayısal normları sırasıyla \(1.591\times10^{-8}\), \(1.750\times10^{-9}\). Küçük adımda fark azalmıştır. Ölü bölge sınırları düzgün olmayan ikinci türev içerdiği için bu tek deneyden genel dördüncü mertebe yakınsama garantisi çıkarılmaz. Akım, hız ve sapma tepe değerleri eğitim simülasyonu sonuçlarıdır; donanım sınırları uygulanmamıştır. CSV verileri ve deney kodu depoda saklanır.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch15-current}
+\caption{Bir saniyelik 2R elektromekanik deneyinde iki motor akımı.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch15-balance}
+\caption{Aynı deneyde enerji--iş bilançosu artığı; mekanik enerji kaybı ile sayısal artık farklıdır.}
+\end{figure}
+
+\section{Uygulama soruları}
+\begin{enumerate}
+\item Coulomb, viskoz, statik ve Stribeck sürtünmelerini fiziksel örneklerle ayırın. Düzgünleştirilmiş modelin neden statik tutunmayı garanti etmediğini gösterin.
+\item \(N=10,20,40\) için rotorun yansıtılmış ataletini hesaplayın. Sabit yük torkunda akım ve motor hızının değişimini tartışın.
+\item İki ataletli sistemin bağıl modunu ve anti-rezonansını türetin. Sönüm artışının etkisini inceleyin.
+\item \(\beta=0.004\) rad ve \(k=80\) Nm/rad için \(\delta=\pm0.014\) rad'da yay torku ve enerjisini hesaplayın.
+\item DC motorun kilitli rotor elektriksel adım yanıtını çıkarın. 1 V adımda teorik durağan akımı ve 63.2 yüzde yükselme zamanını bulun.
+\item Tam elektromekanik enerji denkleminde ters EMK ve motor torku sabitlerinin yanlış birim dönüşümünün etkisini hesaplayın.
+\item RK4 adımını değiştirerek enerji bilançosunu ve son durum farkını ayrı ayrı karşılaştırın. Boşluk sınırı geçişlerinin yakınsamaya etkisini inceleyin.
+\item Akım sınırı, ısıl model ve çift enkoder ölçümü eklenmiş bir aktüatör dijital ikizi için kabul planı hazırlayın; gerçek donanım ile ideal eğitim modelini ayırın.
+\end{enumerate}
+\chapterbibliography

@@ -1,0 +1,229 @@
+\chapter{Karar teorisi, fayda, risk ve belirsizlik}
+\label{ch:008-risk}
+\begin{chaptergoalbox}
+Okuyucu karar alternatiflerini, çevresel senaryoları ve kayıp fonksiyonunu ayırabilmeli; beklenen fayda ve risk tutumunu matematiksel olarak ifade edebilmeli; Pareto baskınlığını ve ağırlıklandırmanın sınırlarını açıklayabilmeli; minimax, minimax pişmanlık, VaR ve CVaR hesaplarını yapabilmeli; belirsiz olasılıklar altında sağlam karar ile olasılıksal kısıtı ayırabilmeli; farklı karar ölçütlerini aynı robot senaryosunda yeniden üretebilmeli ve sert güvenlik koşullarının optimizasyon dışı yetki sınırı olduğunu gösterebilmelidir.
+\end{chaptergoalbox}
+
+\section{Birden fazla uygulanabilir plan varken karar vermek}
+Bölüm \ref{ch:008-symbolic}'te eylem dizilerinin üretimini, Bölüm \ref{ch:008-mdp}'de gelecekteki ödüllerin değerlendirilmesini inceledik. Şimdi farklı planların aynı hedefi sağlayabildiği fakat sonuçlarının belirsiz olduğu durumu ele alıyoruz. Bir araştırma robotu iki güzergâh arasında seçim yapabilir. Bir güzergâh çoğu durumda az enerji tüketirken nadiren uzun süre beklemeyi gerektirebilir. Diğeri daha düzenli ancak ortalama maliyeti daha yüksek olabilir.
+
+Karar problemi sadece bir algoritmanın küçük değer döndürmesi değildir. Hangi sonuçların kabul edilebilir olduğu, neyin ölçüldüğü, hangi belirsizliğin olasılıksal modelle temsil edildiği ve alternatiflerin hangi yetki alanında değerlendirildiği önceden tanımlanmalıdır. Özellikle insan yaralanması, fiziksel zarf ihlali veya yasak bölgeye giriş gibi kabul edilemez sonuçları sıradan enerji maliyetleriyle aynı ölçekte takas etmek uygun değildir.
+
+\section{Karar uzayı ve kayıp fonksiyonu}
+$\mathcal A$ sonlu alternatif kümesi, $\Theta$ çevresel senaryo kümesi, $L(a,\theta)$ alternatif $a$ ve senaryo $\theta$ için kayıp olsun. Bu bölümde küçük kayıp tercih edilir. Alternatif bir plan, politika veya tek eylem olabilir. Kayıp Wh, saniye veya açık biçimde tanımlanmış boyutsuz fayda kaybı biriminde ifade edilebilir. Belirsizliğin tamamı bilinen olasılıklardan oluşmak zorunda değildir.
+
+Bir karar anındaki geçerli bilgi $\mathcal I$ ile gösterilsin. Senaryo olasılıkları $p_\theta=P(\Theta=\theta\mid\mathcal I)$ olarak tanımlanır. Sonlu senaryolarda
+\begin{equation}
+p_\theta\geq0,\qquad \sum_{\theta\in\Theta}p_\theta=1.
+\end{equation}
+Karar ile çevresel olasılık dağılımı etkileşiyorsa $p(\theta\mid a,\mathcal I)$ kullanılır; tüm alternatiflerin aynı dağılımla karşılaştırılması her problem için geçerli değildir. Örneğin robotun hareketi insan davranışını etkileyebilir. Bu bölümde sayısal karşılaştırma için ortak dış senaryo dağılımı varsayılır.
+
+Sert güvenlik ve operasyon koşullarını sağlayan alternatifler kümesi $\mathcal A_{\rm adm}(\mathcal I)$ olsun. Bir karar ölçütü $\rho$ için
+\begin{equation}
+a^*\in\arg\min_{a\in\mathcal A_{\rm adm}(\mathcal I)}
+\rho(L(a,\Theta))
+\label{eq:008-admissible-risk}
+\end{equation}
+yazılır. Küme boşsa normal optimizasyon yapılmaz. Önceden tasarlanmış geri çekilme veya yetki kaybı semantiği uygulanır. Bu kümenin doğru kurulması, Bölüm \ref{ch:008-odd}'deki operasyonel koşullar ve daha sonraki güvenlik bölümlerinin ayrı problemidir.
+
+\section{Beklenen kayıp ve beklenen fayda}
+Risk nötr karar verici için beklenen kayıp
+\begin{equation}
+\mathbb E[L(a,\Theta)]=\sum_\theta p_\theta L(a,\theta)
+\end{equation}
+ile hesaplanır. Doğrusal kayıp ölçeğinde bir Wh her senaryoda aynı ağırlığı taşır. Ancak bir maliyet artışı enerji rezervinin sonuna yaklaşıldığında başka anlam kazanabilir. Fayda teorisinde sonuç $x$ için tercih fonksiyonu $u(x)$ tanımlanır. Beklenen fayda ilkesi
+\begin{equation}
+a^*\in\arg\max_a\sum_\theta p_\theta u(x(a,\theta))
+\end{equation}
+biçimindedir \cite{berger1985}. Bu ifade, karar vericinin tercih yapısını ve olasılık modelini içerir. $u(\mathbb E[X])$ ile $\mathbb E[u(X)]$ genel halde eşit değildir.
+
+Zenginlik veya faydalı kaynak miktarı $x$ için artan ve konkav $u$ riskten kaçınan bir tercih örneğidir. Jensen eşitsizliği
+\begin{equation}
+u(\mathbb E[X])\geq \mathbb E[u(X)]
+\end{equation}
+sonucunu verir. Örneğin eşit olasılıkla 1 ve 9 birim kalan kaynağın beklenen değeri 5 birimdir. $u(x)=\sqrt{x/x_0}$ ve referans kaynak $x_0=1$ birim seçilirse beklenen fayda $(1+3)/2=2$, kesin 5 birimin faydası $\sqrt 5\approx2.236$ olur. Kesinlik eşdeğeri $u^{-1}(2)=4$ birimdir; 5 ile 4 arasındaki fark bu tercih modelinin risk primidir. Karekök modeli fiziksel güvenlik ölçütü değil, örnek tercih fonksiyonudur.
+
+\section{Varyans ve kuyruk davranışı}
+Kayıp ortalaması $\mu$ ise
+\begin{equation}
+\operatorname{Var}(L)=\sum_\theta p_\theta
+(L(a,\theta)-\mu)^2
+\end{equation}
+kaybın kare birimindedir; standart sapma $\sigma_L=\sqrt{\operatorname{Var}(L)}$ kayıpla aynı birimi taşır. Ortalama-varyans yaklaşımı $J=\mu+\lambda\sigma_L^2$ kullanıyorsa $\lambda$ kayıp biriminin tersi olmalıdır. $\mu+\lambda\sigma_L$ seçilirse $\lambda$ boyutsuz olabilir. Varyans ortalamadan aşağı ve yukarı sapmaları birlikte cezalandırır. Büyük kayıp kuyruğunu doğrudan ölçmediği için asimetrik risklerde tek başına yeterli olmayabilir.
+
+Örneğin iki kayıp dağılımının ortalaması 10, standart sapması 5 olsun. İlk dağılım eşit olasılıkla 5 ve 15 değerini alır. İkinci dağılım 0.8 olasılıkla 7.5 ve 0.2 olasılıkla 20 değerini alır. İki dağılım aynı ortalama ve varyansa sahiptir; en kötü sonuçları farklıdır. Dolayısıyla iki moment, genel halde kayıp kuyruğunu belirlemez.
+
+\section{Çok ölçütlü karar ve Pareto baskınlığı}
+Bir alternatifin maliyet vektörü $\mathbf c(a)=(c_1(a),\ldots,c_m(a))$ olsun. Bütün bileşenler minimize edilecek şekilde tanımlansın. $a$ alternatifi $b$ alternatifini
+\begin{equation}
+c_i(a)\leq c_i(b)\quad\forall i,\qquad
+c_j(a)<c_j(b)\quad\text{en az bir }j
+\end{equation}
+ise Pareto anlamında baskılar. Baskılanmayan alternatiflerin kümesi Pareto cephesini oluşturur. Tek başına Pareto etkinliği kararın tüm gereksinimlere uygun olduğunu göstermez; yalnız karşılaştırılan alternatifler ve ölçütler için bir üstünlük tanımıdır.
+
+Ölçütlerin farklı fiziksel birimleri varsa referans ve ölçek değerleriyle
+\begin{equation}
+z_i(a)=\frac{c_i(a)-c_i^{\rm ref}}{s_i},\qquad s_i>0
+\end{equation}
+boyutsuzlaştırma yapılabilir. $s_i$ ilgili maliyetle aynı birimdedir. Ağırlıklı toplam $J(a)=\sum_i w_i z_i(a)$, $w_i\geq0$ ve $\sum_i w_i=1$ ile bir tercih modeli oluşturur \cite{keeney1976}. Referans ve ölçek seçimi karar sonucunu etkileyebileceğinden belgelenmelidir. Örneğin enerji için 10 Wh, süre için 5 dk ölçeği kullanılması, ham Wh ve dk değerlerinin doğrudan toplanmasından farklıdır.
+
+Ağırlıklı toplam her Pareto etkin noktayı üretmeyebilir. Boyutsuz maliyet vektörleri $A=(0,4)$, $B=(2,3)$, $C=(4,0)$ olsun. Üçü de baskılanmamıştır. $w$ birinci ölçütün, $1-w$ ikinci ölçütün ağırlığıdır. B'nin A'dan daha iyi veya eşit olması $3-w\leq4-4w$, yani $w\leq1/3$ gerektirir. B'nin C'den iyi veya eşit olması $3-w\leq4w$, yani $w\geq3/5$ gerektirir. İki koşul aynı anda sağlanamaz. B Pareto etkin olsa da hiçbir ağırlıklı toplam için optimum değildir. Epsilon-kısıt yöntemi, bir ölçütü optimize edip diğerlerine sınır koyarak bu tür noktaları araştırabilir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch10-pareto.tex}
+\caption{Ağırlıklı toplamla bulunamayan baskılanmamış B alternatifi ve baskılanan D örneği. Eksenler boyutsuz maliyetlerdir.}
+\label{fig:008-pareto}
+\end{figure}
+
+\section{Minimax ve minimax pişmanlık}
+Senaryoların olasılıkları güvenilir değilse en kötü kaybı en aza indiren karar
+\begin{equation}
+a_{\rm mm}\in\arg\min_a\max_{\theta\in\Theta} L(a,\theta)
+\end{equation}
+olarak tanımlanabilir. Bu minimax yaklaşımı, senaryo kümesinin kapsayıcılığına bağlıdır. Gerçekleşebilecek bütün fiziksel olayların tanımlandığını garanti etmez. Aşırı geniş senaryo kümesi ise gerçekçi olmayan muhafazakârlık üretebilir.
+
+Senaryo $\theta$ için tam bilgiyle seçilebilecek en düşük kayıp $L_{\min}(\theta)=\min_b L(b,\theta)$ olsun. Pişmanlık
+\begin{equation}
+R(a,\theta)=L(a,\theta)-L_{\min}(\theta)\geq0
+\end{equation}
+olarak tanımlanır. Minimax pişmanlık, $\min_a\max_\theta R(a,\theta)$ problemini çözer. Bu yaklaşım mutlak en kötü kayıp yerine, sonradan en iyi alternatifin bilindiği referansa göre fırsat kaybını sınırlar. Referans yalnız aynı izinli alternatifler üzerinden hesaplanmalıdır; yasak bir fiziksel davranışla kıyas yapmak anlamlı değildir.
+
+\section{VaR ve CVaR: kayıp dağılımının kuyruğu}
+Kayıp rastgele değişkeni $L$ için güven düzeyi $\alpha\in(0,1)$ olsun. Bir alt-kantil tanımıyla
+\begin{equation}
+\operatorname{VaR}_\alpha(L)=
+\inf\{\ell:P(L\leq\ell)\geq\alpha\}
+\end{equation}
+yazılır. VaR kaybın birimindedir. VaR eşiğinin üzerindeki kayıpların büyüklüğünü tek başına ifade etmez. Örneğin iki dağılım aynı yüzde 90 kantiline sahip olup kalan yüzde 10'da çok farklı kayıplara sahip olabilir.
+
+Conditional Value-at-Risk (CVaR), üst kayıp kuyruğunun ortalamasını temsil eder. Ayrık dağılımlarda kantil noktasındaki olasılık kütlesinin yalnız gereken bölümü kuyruğa dahil edilmelidir. Bu nedenle $\mathbb E[L\mid L\geq \operatorname{VaR}]$ ifadesi genel ayrık durumda CVaR ile aynı değildir. Rockafellar ve Uryasev'in gösterimi
+\begin{equation}
+\operatorname{CVaR}_\alpha(L)=
+\min_{\eta\in\mathbb R}
+\left[\eta+\frac{1}{1-\alpha}\mathbb E[(L-\eta)_+]\right]
+\label{eq:008-cvar}
+\end{equation}
+biçimindedir; $(x)_+=\max(0,x)$ ve $\eta$ kayıpla aynı birimdedir \cite{rockafellar2000}.
+
+\begin{derivationbox}{Ayrık kuyruk kütlesi}
+$\eta$ kayıp atomları arasında olduğunda, köşeli parantez içindeki fonksiyonun eğimi
+\[
+1-\frac{P(L>\eta)}{1-\alpha}
+\]
+olur. Bir kayıp atomunda sağ ve sol eğimler farklı olabilir. Minimum koşulu $P(L<\eta)\leq\alpha\leq P(L\leq\eta)$ ile uyumludur. Böylece $\eta$ bir kantil olarak seçilebilir. Pratik hesapta kayıplar büyükten küçüğe sıralanır ve toplam $1-\alpha$ olasılık kütlesi doldurulur. Son atomun yalnız gerekli kütlesi alınır. Ağırlıklı kayıp toplamı $1-\alpha$'ya bölünür.
+\end{derivationbox}
+
+Örnek olarak 0.7 olasılıkla 8 Wh, 0.2 olasılıkla 14 Wh, 0.1 olasılıkla 40 Wh tüketim olsun. $\alpha=0.8$ için kuyruk kütlesi 0.2'dir. 40 Wh atomunun tamamı ve 14 Wh atomunun 0.1 olasılık kütlesi alınır. CVaR $(0.1\cdot40+0.1\cdot14)/0.2=27$ Wh olur. $\alpha=0.9$ için yalnız 40 Wh kuyruğu kalır. Bu hesap, güven düzeyinin olasılıksal modelin doğruluğuna dair istatistiksel bir güven aralığı olmadığını da gösterir.
+
+\section{Çözümlü örnek: üç güzergâh ve farklı karar ölçütleri}
+Bir robotun izinli üç planı A, B ve C olsun. Senaryolar normal, yavaşlatıcı koşul ve uzun gecikme olarak tanımlansın. Olasılıklar sırasıyla 0.7, 0.2 ve 0.1'dir. Kayıp, görev enerjisi Wh birimindedir. Bu değerler saha ölçümü değildir. Bütün senaryolarda belirtilen tüketimlerin operasyonel olarak izinli olduğu ve geri dönüş ile rezervin ayrı ayrıldığı varsayılır.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek kayıp matrisi; her hücre Wh.}
+\begin{tabular}{lrrr}
+\toprule
+Plan & Normal (0.7) & Yavaşlama (0.2) & Gecikme (0.1)\\
+\midrule
+A & 8 & 14 & 40\\
+B & 13 & 15 & 18\\
+C & 10 & 20 & 24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Beklenen kayıplar
+\begin{align}
+\mu_A&=0.7(8)+0.2(14)+0.1(40)=12.4,\\
+\mu_B&=0.7(13)+0.2(15)+0.1(18)=13.9,\\
+\mu_C&=0.7(10)+0.2(20)+0.1(24)=13.4
+\end{align}
+Wh olur. Risk nötr seçim A'dır. En kötü kayıplar 40, 18 ve 24 Wh olduğundan minimax B'yi seçer. $\alpha=0.8$ için CVaR değerleri sırasıyla 27, 16.5 ve 22 Wh'dir; yine B seçilir. Senaryo bazında en düşük kayıplar 8, 14 ve 18 Wh olduğundan pişmanlık vektörleri
+\[
+R_A=(0,0,22),\quad R_B=(5,1,0),\quad R_C=(2,6,6)
+\]
+olur. Maksimum pişmanlıklar 22, 5 ve 6 Wh'dir; minimax pişmanlık B'yi seçer.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch10-risk.tex}
+\caption{Aynı kayıp modeline uygulanan üç karar ölçütü. Ortalama ile üst kuyruk ve en kötü durum farklı sıralama üretebilir.}
+\label{fig:008-risk-comparison}
+\end{figure}
+
+Beklenen kayıp ve CVaR arasında boyutsuz $\lambda\in[0,1]$ ile
+\begin{equation}
+J_\lambda(a)=(1-\lambda)\mu_a+
+\lambda\operatorname{CVaR}_{0.8}(L_a)
+\end{equation}
+seçilsin. Böylece
+\[
+J_A=12.4+14.6\lambda,\quad
+J_B=13.9+2.6\lambda,\quad
+J_C=13.4+8.6\lambda.
+\]
+A ve B eşitliği $\lambda=1.5/12=0.125$ noktasında gerçekleşir. Bu noktada C'nin değeri 14.475, A ve B'nin değeri 14.225 Wh'dir. C, $\lambda$ boyunca optimum değildir: A ile eşitlik $1/6$, B ile eşitlik $1/12$ noktalarında olduğundan C'nin her ikisine de üstün olması mümkün değildir. $\lambda<0.125$ için A, $\lambda>0.125$ için B seçilir. Bu eşik seçilen kayıp matrisi, olasılıklar ve güven düzeyine özgüdür.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch10-weight.tex}
+\caption{Ortalama ve CVaR ağırlığı değiştikçe maliyetler ve karar eşiği.}
+\label{fig:008-risk-weight}
+\end{figure}
+
+\section{Olasılık belirsizliği ve sağlam optimizasyon}
+Olasılıkların doğru bilindiğini varsaymak, gözlem ve saha verisi az olduğunda aşırı kesin kararlar doğurabilir. Olasılık dağılımı $p$ için izinli dağılımlar kümesi $\mathcal P$ tanımlanabilir. Dağılımsal sağlam bir beklenen kayıp problemi
+\begin{equation}
+\min_{a\in\mathcal A_{\rm adm}}\max_{p\in\mathcal P}
+\sum_\theta p_\theta L(a,\theta)
+\end{equation}
+şeklindedir. Bu yaklaşım, parametre ve dağılım belirsizliğinin matematiksel olarak sınırlandırıldığı sağlam optimizasyon ailesine girer \cite{ben-tal2009}. Küme seçimi gerçek belirsizliği kapsamalıdır; keyfi genişlik fiziksel garanti sağlamaz.
+
+Örnekte yavaşlama olasılığını 0.2 sabit tutup gecikme olasılığını $q\in[0.05,0.2]$, normal olasılığı $0.8-q$ alalım. A için beklenen kayıp $9.2+32q$, B için $13.4+5q$, C için $12+14q$ olur. Üçü de $q$ ile artar, dolayısıyla en kötü dağılım $q=0.2$ noktasındadır. Sağlam beklenen kayıplar 15.6, 14.4 ve 14.8 Wh olup B seçilir. Nominal risk nötr seçim A iken olasılık belirsizliği altında seçimin değişmesi, olasılık modelinin karar üzerindeki etkisini gösterir.
+
+A ile B'nin beklenen kayıpları $9.2+32q=13.4+5q$ denklemiyle $q=4.2/27\approx0.15556$ noktasında eşitlenir. Ancak C de alternatif olduğu için ikili eşik tek başına tüm optimal karar bölgelerini belirlemez. A ile C eşitliği $q=2.8/18\approx0.15556$, B ile C eşitliği $q=1.4/9\approx0.15556$ olup bu özel modelde üçü aynı noktada kesişir. Başka veri kümelerinde üç eşik farklı olabilir.
+
+\section{Olasılıksal kısıtlar ve sert güvenlik}
+Bir görev enerji üst sınırı $E_{\max}$ için
+\begin{equation}
+P(L(a,\Theta)\leq E_{\max})\geq1-\varepsilon
+\end{equation}
+olasılıksal kısıtı düşünülebilir. $\varepsilon$ boyutsuz aşım olasılığı sınırıdır. Örnekte 25 Wh görev eşiği ve $\varepsilon=0.05$ için A'nın aşım olasılığı 0.1, B ve C'ninki sıfırdır. Dolayısıyla A bu şart altında kabul edilmez. $\varepsilon=0.1$ olduğunda A eşitlikte kabul edilebilir. Bu son örnek yalnız belirtilen görev maliyeti toleransıdır; fiziksel güvenlik rezervinin aşılmasına izin verildiği anlamına gelmez.
+
+Eğer 25 Wh fiziksel olarak aşılmaması gereken kesin sınırsa, A'nın 40 Wh senaryosu onu en başta izinli alternatifler kümesinden çıkarmalıdır. Böyle bir durumda olasılıksal maliyet toleransı sert güvenlik gereksiniminin yerine kullanılamaz.
+
+\begin{warningbox}{Örneklemde sıfır ihlal}
+Sonlu deneyde hiç ihlal gözlenmemesi, gerçek ihlal olasılığının sıfır olduğunu göstermez. Bağımsız ve aynı dağılımlı Bernoulli deneyleri varsayılırsa $N$ deneyde sıfır ihlal için tek taraflı yüzde 95 kesin üst sınır $1-0.05^{1/N}$ olur. Örneğin $N=100$ için yaklaşık yüzde 2.95'tir. Bağımlı, seçilmiş veya temsil gücü düşük deneylerde bu formülün varsayımları geçersiz olabilir.
+\end{warningbox}
+
+\section{Karar kararlılığı ve çevrimiçi kullanım}
+Küçük risk ağırlığı veya olasılık değişiklikleri iki alternatifin sırasını değiştirebilir. Fiziksel yürütücü her tick'te plan değiştirirse gereksiz dönüş, enerji tüketimi ve kaynak devri oluşabilir. Plan değişikliği maliyeti $c_{\rm switch}$ karar ölçütüne eklenebilir. Örneğin mevcut plan $a_0$ ise yeni plan, yalnız $J(a)+c_{\rm switch}<J(a_0)$ koşuluyla seçilebilir. Bu histerezis kuralı normal planlar için geçerlidir; mevcut plan fiziksel olarak izinli olmaktan çıktığında güvenlik tepkisini geciktirmemelidir.
+
+Çok adımlı karar problemlerinde tek seferlik toplam kayıp CVaR'ının her adımda koşullu CVaR minimizasyonuyla eşdeğer olduğu varsayılmamalıdır. Risk ölçütünün zaman tutarlılığı, politika ve bilgi güncellemeleriyle birlikte ele alınır. Bu bölüm tek karar anındaki sonlu dağılımı inceler; MDP ve POMDP üzerinde dinamik risk optimizasyonu daha geniş bir problem oluşturur.
+
+\section{Laboratuvar ve doğrulama yaklaşımı}
+\texttt{simulations/python/ch10-risk.py} dosyası beklenen kayıp, ağırlıklı VaR, kesirli atomlu CVaR, minimax pişmanlık, Pareto baskınlığı, olasılıksal kısıt ve sağlam beklenen kayıp hesaplarını içerir. CVaR kuyruğundan hesaplanan değer, Denklem \ref{eq:008-cvar}'ın kayıp atomlarındaki minimumuyla bağımsız karşılaştırılır. Eşit kayıp atomları, sıfır olasılıklı senaryolar ve hatalı dağılımlar için testler eklenir.
+
+Olasılık ağırlıkları 0.01 adımlı iki boyutlu simpleks üzerinde taranır; üç senaryo için toplam 5151 dağılım oluşur. Üç plan ve altı güven düzeyiyle 92718 CVaR karşılaştırması yapılabilir. Bu sonlu sayısal kontrol, gerçek olasılıkların veya risk tercihinin doğru olduğunu göstermez. Yalnız iki hesaplama yolunun tanımlı dağılımlar üzerindeki tutarlılığını sınar.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Beklenen değer tipik performansı, minimax en kötü sonucu, CVaR kayıp kuyruğunu ve pişmanlık sonradan bilinen en iyi seçime göre fırsat maliyetini ifade eder. Pareto analizi birden fazla ölçütte baskılanan seçenekleri ayırır. Olasılık belirsizliği açık bir küme ile temsil edilebilir; bütün yöntemler geçerli bilgi ve izinli alternatif varsayımına koşulludur.
+\begin{itemize}
+\item Kayıp işaretini, birimini, senaryoları ve olasılık kaynağını tanımla.
+\item Fiziksel güvenlik önkoşullarını fayda optimizasyonundan ayır.
+\item Ortalama ile kuyruk ölçütlerini ayrı raporla.
+\item Ayrık dağılımda CVaR için kantil atomunun doğru kütlesini kullan.
+\item Pareto ve ağırlıklandırma kararının ölçek ve tercih varsayımlarını kaydet.
+\item Belirsiz olasılık, örneklem kapsamı ve çevrimiçi plan değiştirme maliyetini incele.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Üç planın $\alpha=0.9$ CVaR ve VaR değerlerini hesaplayınız. Ayrık kantil tanımının etkisini açıklayınız.
+\item Gecikme olasılığı 0.25 olursa normal olasılığı uygun biçimde güncelleyip beklenen kayıpları bulunuz.
+\item A planı 40 Wh yerine 22 Wh gecikme kaybı üretirse minimax ve risk nötr seçimi yeniden hesaplayınız.
+\item Pareto örneğine $D=(3,4)$ ekleyiniz. Baskınlık ilişkilerini yazınız.
+\item 300 bağımsız Bernoulli deneyi sıfır ihlalle tamamlanırsa tek taraflı yüzde 95 üst sınırı hesaplayınız ve varsayımları tartışınız.
+\item Bir suüstü robotu için akıntı senaryoları, dönüş enerjisi ve görev maliyeti dağılımı oluşturunuz. Sert fiziksel sınır ile risk duyarlı tercih ölçütünü ayrı tanımlayınız.
+\end{enumerate}

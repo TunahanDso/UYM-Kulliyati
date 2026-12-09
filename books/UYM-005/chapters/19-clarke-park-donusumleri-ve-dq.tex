@@ -1,0 +1,228 @@
+\chapter{Clarke ve Park Dönüşümleri ile dq Modelleri}
+\label{chap:clarke-park}
+\begin{chaptergoalbox}
+Okuyucu üç fazlı uzayın ortogonal ayrışımını, Clarke dönüşümünün genlik ve güç değişmez biçimlerini, Park dönüşümünü ve terslerini türetebilecek; sıfır sıra, pozitif/negatif sıra ve uzay vektörü arasındaki ayrımı açıklayabilecek; dönen koordinatlarda türev almanın gerilim denklemlerine etkisini gösterebilecek; PMSM ve asenkron makinenin akı tabanlı modellerini aynı işaret sözleşmesiyle kurabilecek; açı ofseti, gecikme, örnekleme ve ölçek hatalarını sayısal olarak sınayabilecektir.
+\end{chaptergoalbox}
+
+\section{Neden koordinat değiştiriyoruz?}
+Bölüm 13'te dengeli üç fazın hava aralığında dönen temel MMK ürettiği, Bölüm 16'da rotor referans sistemindeki PMSM denklemleri gösterildi. Şimdi bu dönüşümlerin geometrik ve cebirsel temellerini kuracağız. Clarke dönüşümü üç fazın ortak bileşenini ve iki boyutlu düzlemdeki bileşenlerini ayırır. Park dönüşümü bu düzlemdeki vektörü seçilen açıyla dönen eksenlerde ifade eder. Bunlar fiziksel filtre, akım regülatörü veya elektromanyetik enerji dönüşümü değil, koordinat değişimleridir. Dengeli temel bileşen doğru hızda dönen referansta sabit görünür; dengesizlik, harmonik, geçici olay ve yanlış referans açısı kendiliğinden ortadan kalkmaz \cite{clarkepark19,geometric19}.
+
+Bir elektriksel büyüklük için $\vect x_{abc}=[x_a,x_b,x_c]^\trans$; birimler A, V veya Wb-sarım olabilir. Fazların elektriksel eksenleri $\alpha_k=0,2\pi/3,4\pi/3$. Pozitif sıra $x_k=X\cos(\varphi-\alpha_k)$, $\varphi$ artarken A ekseninden B eksenine döner. Açılar rad, vektörün düzlem bileşenleri anlık büyüklüktür, RMS fazör değildir. Bölüm boyunca d ekseni seçilen açıya paralel, q ekseni 90 derece önde; motor elektrik port akımı makineye doğrudur.
+
+\section{Üç boyutlu faz uzayının ortogonal ayrışımı}
+Faz uzayında $\vect c=[1,-1/2,-1/2]^\trans$, $\vect s=[0,\sqrt3/2,-\sqrt3/2]^\trans$, $\vect u=[1,1,1]^\trans$ olsun. İç çarpımları sıfır, kare normları sırasıyla $3/2,3/2,3$. Dolayısıyla bu üç vektör birbirine dik ve tüm $\R^3$ uzayını gerer. Sıfır toplamlı fazlar $\vect u$'ya dik düzlemdedir. Projeksiyon katsayıları
+\[
+x_\alpha=\frac{\vect c^\trans\vect x}{3/2},\quad
+x_\beta=\frac{\vect s^\trans\vect x}{3/2},\quad
+x_0=\frac{\vect u^\trans\vect x}{3}.
+\]
+Buradan genlik değişmez Clarke matrisi
+\[
+C_a=\frac23\begin{bmatrix}
+1&-1/2&-1/2\\0&\sqrt3/2&-\sqrt3/2\\1/2&1/2&1/2
+\end{bmatrix}
+\]
+ve ters dönüşüm
+\[
+C_a^{-1}=\begin{bmatrix}
+1&0&1\\-1/2&\sqrt3/2&1\\-1/2&-\sqrt3/2&1
+\end{bmatrix}.
+\]
+Dengeli $x_k=X\cos(\varphi-\alpha_k)$ için $(x_\alpha,x_\beta,x_0)=(X\cos\varphi,X\sin\varphi,0)$. $X$ faz tepe değeridir. Üç fazın tümü aynı $z$ ise $(0,0,z)$ bulunur. Herhangi bir üçlü ters dönüşümle geri elde edilir; yalnız $\alpha,\beta$ saklanıyorsa $x_0$ kaybedilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch19-axes}
+\caption{Faz eksenleri, duran $\alpha\beta$ eksenleri ve dönen dq eksenleri. Faz uzayındaki üç boyutlu ortogonallik ile fiziksel kesitteki 120 derece sargı eksenleri farklı geometrilerdir.}
+\end{figure}
+
+Üç telli ideal akım ölçümünde $i_a+i_b+i_c=0$ kullanılarak $i_c=-i_a-i_b$, $i_\alpha=i_a$, $i_\beta=(i_a+2i_b)/\sqrt3$ elde edilir. Bu sadeleştirme, nötr veya ortak mod akım yolu bulunan sistemde ya da sensör ofseti/arızası halinde koşulsuz geçerli değildir. Üç sensör varsa toplam akım artığı ölçüm tutarlılığı için kullanılabilir; iki sensörle yeniden oluşturulan üçüncü akımın toplamı zaten tanım gereği sıfırdır, bağımsız arıza göstergesi değildir.
+
+\section{Genlik değişmez ve güç değişmez normalizasyon}
+Genlik değişmez dönüşüm ortogonal baz kullanır ancak satır normları bir değildir. $C_aC_a^\trans=\operatorname{diag}(2/3,2/3,1/3)$ ve $C_a^{-1}$ genel olarak $C_a^\trans$ değildir.
+\begin{derivationbox}{Anlık güç metriği}
+İki faz büyüklüğü $\vect v,\vect i$ için ters açılımları yazalım:
+$\vect v=\vect c v_\alpha+\vect s v_\beta+\vect u v_0$ ve akım için benzeri. Baz vektörlerinin dikliği sayesinde
+\[
+P_e=\vect v^\trans\vect i=
+\tfrac32(v_\alpha i_\alpha+v_\beta i_\beta)+3v_0i_0.
+\]
+Güç değişmez Clarke matrisi $C_p=DC_a$,
+$D=\operatorname{diag}(\sqrt{3/2},\sqrt{3/2},\sqrt3)$ seçilirse $C_p C_p^\trans=I$. Böylece $C_p^{-1}=C_p^\trans$ ve $P_e=\vect v_p^\trans\vect i_p$. Dengeli faz tepe değeri $X$ iken düzlem vektör genliği artık $\sqrt{3/2}X$ olur. İki dönüşümün güç eşitliği ayrı ölçekler kullanır; biri diğerinden daha doğru fiziksel model değildir.
+\end{derivationbox}
+
+\begin{table}[H]
+\centering
+\caption{İki yaygın ölçek arasındaki arayüz sözleşmesi.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Özellik&Genlik değişmez&Güç değişmez\\
+\midrule
+Dengeli vektör normu & $X_{\rm pk}$ & $\sqrt{3/2}X_{\rm pk}$\\
+Sıfır bileşen & $(x_a+x_b+x_c)/3$ & $(x_a+x_b+x_c)/\sqrt3$\\
+Düzlem güç çarpanı & $3/2$ & 1\\
+Sıfır sıra güç çarpanı & 3 & 1\\
+Ters Clarke & Ayrı matris & Transpoz\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Örneğin 5 A faz tepe sinüzoidinde genlik değişmez norm 5 A, güç değişmez norm 6,1237 A ve faz RMS 3,5355 A'dır. İki ayrı kütüphanenin giriş/çıkış ölçekleri uyuşmazsa akım limitleri, moment komutları ve güç tahminleri sistematik hatalı olur. Güç değişmez akı ve akım bileşenleriyle moment bağıntısındaki $3/2$ katsayısı kullanılmaz; iki vektör de $\sqrt{3/2}$ ile ölçeklendiği için $T_e=p(\psi_{d,p}i_{q,p}-\psi_{q,p}i_{d,p})$. Bu kitap Bölüm 13--18 ile uyum için genlik değişmez biçimi sürdürecektir.
+
+\section{Park dönüşümü: dönen çerçeve}
+Düzlemde $\vect e_d=[\cos\theta,\sin\theta]^\trans$, $\vect e_q=[-\sin\theta,\cos\theta]^\trans$. Bir duran vektörün bu baz üzerindeki izdüşümü
+\[
+\begin{bmatrix}x_d\\x_q\end{bmatrix}
+=P(\theta)\begin{bmatrix}x_\alpha\\x_\beta\end{bmatrix},
+\quad P(\theta)=\begin{bmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{bmatrix}.
+\]
+$P^{-1}(\theta)=P^\trans(\theta)=P(-\theta)$; sıfır sıra değişmez. Kompleks gösterim $\underline x_{dq}=\underline x_{\alpha\beta}e^{-j\theta}$, tersinde $e^{j\theta}$. Bu pasif koordinat dönüşümü, fiziksel vektörü $\theta$ kadar döndürmekle işaret olarak karıştırılmamalıdır. Doğrudan birleşik dönüşüm
+\[
+\begin{bmatrix}x_d\\x_q\\x_0\end{bmatrix}
+=\frac23\begin{bmatrix}
+\cos\theta&\cos(\theta-2\pi/3)&\cos(\theta-4\pi/3)\\
+-\sin\theta&-\sin(\theta-2\pi/3)&-\sin(\theta-4\pi/3)\\
+1/2&1/2&1/2
+\end{bmatrix}\vect x_{abc}.
+\]
+Tersinde $x_k=x_d\cos(\theta-\alpha_k)-x_q\sin(\theta-\alpha_k)+x_0$.
+
+\begin{workedexamplebox}{Açı ve q işareti için altın test vektörleri}
+$(x_a,x_b,x_c)=(6,-3,-3)$ A için Clarke $(6,0,0)$ A. Park açısı 0 iken $(6,0)$, $\pi/2$ iken $(0,-6)$ A. $(0,3\sqrt3,-3\sqrt3)$ A için Clarke $(0,6,0)$, Park açısı $\pi/2$ iken $(6,0)$. Bu testler faz sırası ve q işaretini hemen denetler. Sıfır sıra testi $(2,2,2)\mapsto(0,0,2)$ de eklenmelidir.
+\end{workedexamplebox}
+
+\section{Pozitif sıra, negatif sıra ve sıfır sıra}
+Dengeli pozitif temel vektör $X_+e^{j(\omega t+\phi_+)}$, negatif sıra $X_-e^{-j\omega t+j\phi_-}$ olsun. Referans $\theta=\omega t$ ile
+\[
+\underline x_{dq}=X_+e^{j\phi_+}+X_-e^{j(\phi_--2\omega t)}.
+\]
+Pozitif sıra DC, negatif sıra iki kat frekanslı ters yönlü bileşendir. Bir faz dengesizliği dq dönüşümüyle kaybolmaz. Ayrı pozitif/negatif dönen referanslar, filtreleme ve faz kilitleme ile sıra bileşenleri ayrıştırılabilir. Üç telli sistemde sıfır sıra akımı yok varsayılabilir ancak evirici ortak mod gerilimi yok demek değildir. Sıfır sıra gerilimi ile akımı farklı fiziksel yollara sahiptir.
+
+Genel imzalı dönme sırası $h$ için $\underline x_h=X_he^{jh\omega t}$, $\theta=\omega t$ çerçevesinde $(h-1)\omega$ frekansına taşınır. Örneğin dengeli üç fazın -5 ve +7 sıra zaman harmonikleri dq düzleminde sırasıyla -6 ve +6 temel frekansında görünür. Bu zamansal harmonikler Bölüm 13'ün uzay harmonikleriyle özdeş değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch19-sequences}
+\caption{5 A pozitif sıra ve 1 A negatif sıra bileşeninin senkron dq çerçevesindeki görünümü.}
+\end{figure}
+
+\section{Dönen koordinatta türev ve hız gerilimleri}
+Sabit çerçevede genel sargı gerilimi $\underline v_s=R_s\underline i_s+\dd\underline\psi_s/\dd t$. $\underline\psi_s=e^{j\theta_k}\underline\psi_k$ ve $\omega_k=\dot\theta_k$ olduğundan
+\[
+e^{-j\theta_k}\dot{\underline\psi}_s
+=\dot{\underline\psi}_k+j\omega_k\underline\psi_k.
+\]
+Böylece
+\[
+v_d=R_si_d+\dot\psi_d-\omega_k\psi_q,\quad
+v_q=R_si_q+\dot\psi_q+\omega_k\psi_d.
+\]
+Bu çapraz terimler dönüşümün zamana bağımlı olmasından kaynaklanır. Referans duran eksen ise $\omega_k=0$; rotor ekseninde $\omega_k=p\omega_m$; senkron alan ekseninde seçilen alanın hızı kullanılır. Özellikle asenkron makinede rotor mekanik elektriksel hızı ile rotor akısının dönüş hızı farklı olabilir. Sabit $\omega_k$ ve sinüzoidal doğrusal makine için dq katsayıları sadeleşebilir; bütün dinamik model her koşulda LTI olmaz.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch19-derivative}
+\caption{Duran akı türevi ile dönen akı türevinin ilişkisindeki taşıma terimi.}
+\end{figure}
+
+\section{PMSM, SynRM ve asenkron akı modeli}
+Rotor d ekseninde PMSM için $\psi_d=L_di_d+\psi_f$, $\psi_q=L_qi_q$ ve Bölüm 16'nın gerilimleri geri elde edilir. SynRM'de $\psi_f=0$. Doyumlu konservatif modelde $\vect\psi=\vect\psi(\vect i)$, $\dot{\vect\psi}=\matr L_{\rm diff}(\vect i)\dot{\vect i}$; diferansiyel matrisin çapraz elemanları ihmal edilmeyebilir. Sıcaklık, mıknatıs akısı ve konum harmonikleri ayrıca durum veya parametre olarak girerse zincir kuralı genişletilir.
+
+Genlik değişmez dönüşümde elektromanyetik moment
+\[
+T_e=\tfrac32p(\psi_di_q-\psi_qi_d)
+\]
+sinüzoidal simetrik temel modelde geçerlidir. PMSM'de mıknatıs ve relüktans terimleri; SynRM'de yalnız anizotropi terimi çıkar. Rotorla aynı hızda olmayan bir referans çerçevesinde momentin mekanik güçle ilişkilendirilmesi için gerçek rotor bağıl hareketi de hesaba katılır; genel $\omega_k$'ya bölerek mekanik moment bulunmaz. Anizotropi ve harmonik içeren modellerde koenerji ve açık konum bağımlılığı ayrıca denetlenmelidir.
+
+Bölüm 14'teki asenkron makine için stator ve rotoru ortak $\omega_k$ çerçevesine taşıyalım:
+\[
+\underline v_s=R_s\underline i_s+\dot{\underline\psi}_s+j\omega_k\underline\psi_s,\quad
+0=R_r'\underline i_r'+\dot{\underline\psi}_r'+j(\omega_k-p\omega_m)\underline\psi_r'.
+\]
+$\underline\psi_s=L_s\underline i_s+L_m\underline i_r'$,
+$\underline\psi_r'=L_m\underline i_s+L_r'\underline i_r'$. Pozitif enerji için $L_sL_r'>L_m^2$ gereklidir. Rotor akısı yönlendirmesinde $\psi_{rq}'=0$, $\psi_{rd}'>0$:
+\[
+\dot\psi_{rd}'=(L_m i_{sd}-\psi_{rd}')/\tau_r,\quad
+\omega_{\rm slip}=\frac{L_m i_{sq}}{\tau_r\psi_{rd}'},\quad
+\tau_r=L_r'/R_r'.
+\]
+Dolayısıyla $\omega_k=p\omega_m+\omega_{\rm slip}$. Rotor akısı sıfıra yakınsa kayma hesabı tekildir, geçerli akı başlangıcı ve sınırlandırma gerekir. Bölüm 20'de kontrol tasarımı, Bölüm 23'te kestirim ele alınacaktır. Dönüşüm doğru olsa bile yanlış rotor direnç/akı modeli kontrol performansını bozabilir \cite{dqpower19}.
+
+\section{Rotor açı hatası ve yanlış eksende kontrol}
+Gerçek rotor elektriksel açısı $\theta_e$, kullanılan $\hat\theta=\theta_e+\varepsilon$ olsun. Ölçülen ve gerçek dq vektörleri
+\[
+\underline{\hat i}_{dq}=\underline i_{dq}e^{-j\varepsilon},\qquad
+\underline i_{dq}=\underline{\hat i}_{dq}e^{j\varepsilon}.
+\]
+İdeal regülatör kestirilen çerçevede $\hat i_d=0,\hat i_q=I$ sağlarsa gerçek akımlar $i_d=-I\sin\varepsilon,\ i_q=I\cos\varepsilon$. SPMSM momenti ideal olarak $\cos\varepsilon$ oranında azalır; IPMSM'de relüktans terimi de değişir. Açı hatasının işareti mıknatıs alanını destekleyen veya zayıflatan d akımı doğurabilir. Akı zayıflatma ve demanyetizasyon sınırları, yalnız q akımının düşmesiyle açıklanmaz.
+
+\begin{workedexamplebox}{30 elektriksel derece ofset}
+$p=4$, $\psi_f=0{,}045$ Wb-sarım, $L_d=1{,}2$ mH, $L_q=2$ mH, $\hat i_d=0$, $\hat i_q=5$ A. $\varepsilon=30^\circ$ ile gerçek $i_d=-2{,}5$ A ve $i_q=4{,}330127$ A, moment 1,221096 N m (ofsetsiz 1,35 N m). Aynı kutup çiftinde 30 elektriksel derece yalnız 7,5 mekanik derecedir. SPMSM varsayımında moment 1,169134 N m olurdu.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch19-angle-error}
+\caption{Kestirilen çerçevede sabit q akımı uygulanırken gerçek d/q akımları ve sentetik IPMSM momenti.}
+\end{figure}
+
+\section{Sayısal gerçekleme ve zaman sözleşmesi}
+Rotor açısı enkoder, resolver veya kestirici tarafından sağlanır. $\theta_e=p\theta_m+\theta_0$; yön ve sıfır ofseti kalibrasyonla belirlenir. Artan enkoder sayımı fiziksel pozitif yönle aynı olmayabilir. Tek tur modüler açı için $\theta\bmod 2\pi$ kullanılabilir; hız kestiriminde fark alınırken açı sarılması düzeltilmelidir. Mekanik çok tur konumu ile elektriksel modüler açı ayrı saklanır.
+
+Akım örneğinin zaman damgası $t_s$, açı ölçümünün $t_a$ ve evirici gerilim komutunun etkinleşmesinin $t_u$ olması durumunda aynı açı değerini hepsine uygulamak gecikme hatası yaratır. Sabit hız yaklaşımıyla $\hat\theta(t_u)\simeq\hat\theta(t_a)+\hat\omega_e(t_u-t_a)$. Bu kestirim ivme, jitter ve model hatasına duyarlıdır. 1000 Hz elektriksel frekansta 50 mikro saniye gecikme 18 elektriksel dereceye karşılık gelir. Örnekleme Nyquist sınırını sağlamak tek başına akım regülasyonu ve faz payı için yeterli değildir. PWM ile senkron ADC penceresi, anahtar geçişlerinden kaynaklı ölçüm bozulması ve iki şöntlü akım yeniden oluşturma kısıtları Bölüm 26'da ele alınacaktır.
+
+\begin{table}[H]
+\centering
+\caption{Gerçek zamanlı dönüşüm hattında değişken sözleşmesi.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Aşama & Girdi & Çıktı/denetim\\
+\midrule
+ADC ölçekleme & Ham kod, ofset, kazanç & Anlık A, geçerlilik, zaman\\
+Clarke & Faz sırası, üç akım & $\alpha,\beta,0$, artık\\
+Açı eşleme & Mekanik açı, $p$, ofset & Elektriksel rad, zaman\\
+Park & Duran akımlar, örnek açısı & $i_d,i_q$\\
+Regülatör & dq referans ve ölçüm & Gerilim komutu, sınır\\
+Ters Park & Uygulama anı açısı & $v_\alpha,v_\beta$\\
+Modülasyon & Bara gerilimi, gerilim vektörü & PWM görevleri, doyum bilgisi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Sabit nokta uygulamada katsayıların Q biçimi, çarpımın geniş akümülatörü, yuvarlama ve saturasyon sınırı açıkça tanımlanır. LUT veya CORDIC ile sinüs/kosinüs üretiminde açısal nicemleme ve $c^2+s^2$ hatası dönüşüm normunu değiştirir. Kayan nokta ile eşdeğerlik testleri, sınır girişleri ve maksimum işlem süresi ayrı kabul ölçütleridir. Test edilen Python çift duyarlıklı aritmetiği gerçek MCU zamanlama kabulü değildir.
+
+\section{Yeniden üretilebilir bilimsel doğrulama}
+\texttt{simulations/python/ch19-transforms.py} dört deney ailesi içerir. Sabit tohum 19 ile 10000 rastgele üç faz gerilim/akım çifti ve açı üretir; sıfır sıra dahil ters dönüşümü, genlik değişmez güç metriğini ve ortonormal dönüşümde iç çarpımı sınar. İkinci deney 720 elektriksel açı örneğinde $5e^{j\theta}+e^{-j\theta}$ A vektörü ve $0{,}5\cos3\theta$ A sıfır sıra kullanır. Beklenen dq vektörü $5+e^{-j2\theta}$ ve sıfır sıra ayrı doğrulanır. Üçüncü deney sentetik IPMSM'nin zamanla değişen akımlarından duran akı üretir ve merkez farkla türev alarak analitik dq gerilimi ile karşılaştırır. Parametreler Bölüm 16 ile aynı, $\omega_m=60$ rad/s, $i_d=-3+0{,}7\sin30t$, $i_q=5+0{,}4\cos40t$ A. 1001 zaman noktası, $10^{-7}$ s merkez fark aralığı. Bu diferansiyel özdeşlik deneyi, gerilimle sürülen dinamik entegrasyon değildir. Dördüncü deney -90--90 elektriksel derece aralığında 181 açı hatası için gerçek akım ve momenti hesaplar.
+
+\begin{table}[H]
+\centering
+\caption{Yerel Python 3 deneyinde gözlenen en büyük mutlak farklar.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Ölçüt & Kabul eşiği & Sonuç\\
+\midrule
+Ters dönüşüm (A veya V) & $10^{-12}$ & $4{,}26326\cdot10^{-14}$\\
+Genlik değişmez güç (W) & $10^{-10}$ & $1{,}98952\cdot10^{-12}$\\
+Ortonormal güç (W) & $10^{-10}$ & $1{,}36424\cdot10^{-12}$\\
+Sıra bileşeni (A) & $10^{-12}$ & $2{,}67895\cdot10^{-15}$\\
+dq gerilim (V) & $10^{-7}$ & $1{,}08926\cdot10^{-9}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+İki CSV toplam 901 satır; sayısal dönüşüm sonuçları ve açı hassasiyeti tekrar üretilebilir. Sonuçlar analitik özdeşlikleri ve seçilen aritmetik çözünürlüğünü doğrular; gerçek ADC, CORDIC, sabit nokta, MCU, evirici ve motor ölçümü kapsam dışıdır.
+
+\section{Mühendislik denetimi ve uygulamalar}
+\begin{wrongmodelbox}{Park dönüşümü akımları kendiliğinden DC yapmaz}
+Sadece referansla aynı hız ve yönde dönen temel bileşen sabit görünür. Negatif sıra, açı sapması, harmonikler ve geçici akımlar dq sinyallerinde kalır. Regülatörün bu bileşenleri nasıl işleyeceği ayrıca tasarlanmalıdır.
+\end{wrongmodelbox}
+\begin{enumerate}
+\item $(8,-4,-4)$ A için Clarke? \emph{Cevap:} $(8,0,0)$ A.
+\item $(x_\alpha,x_\beta)=(0,8)$ A ve $\theta=\pi/2$ için Park? \emph{Cevap:} $(8,0)$ A.
+\item 4 A faz RMS için genlik değişmez dengeli vektör normu? \emph{Cevap:} $4\sqrt2$ A.
+\item $v_d=12$, $i_d=2$, $v_q=6$, $i_q=4$, sıfır sıra yok; güç? \emph{Cevap:} 72 W.
+\item 50 Hz pozitif referansta negatif temel sıra hangi frekansta görünür? \emph{Cevap:} -100 Hz karmaşık dönme.
+\item 8 kutuplu makinede 3 mekanik derece ofset? \emph{Cevap:} 12 elektriksel derece.
+\item 400 Hz elektriksel hız ve 100 mikro saniye gecikme? \emph{Cevap:} 14,4 derece.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Python dönüşümlerini hedef MCU için C veya Rust'a aktarın, altın vektörlerle ve rastgele vektörlerle karşılaştırın. Q15 katsayı nicemlemesi ve saturasyonu için ayrı hata bütçesi oluşturun. Faz B/C değişimi, açı yönü ve ofset hatalarını enjekte edin; enerji metriğinin tek başına faz sırası hatasını tespit edemeyeceğini gösterin. Pozitif ve negatif sırayı iki dönen çerçevede gözlemleyin. Son olarak ölçüm ve uygulama açısı arasındaki gecikmeyi ekleyip moment hatasını hızla ilişkilendirin. Gerçek donanımda uygun akım sınırları ve bağımsız güvenlik koşulları gerekir.
+
+\chapterbibliography

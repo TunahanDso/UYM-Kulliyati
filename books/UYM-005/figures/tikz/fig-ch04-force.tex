@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Konum $x$ (mm)},ylabel={Kuvvet (N)},xmin=0,xmax=.9,ymin=0,grid=major,legend pos=north west,samples=100]
+\addplot[UYMBlue,thick,domain=0:.9]{1.005309649e-5*.75^2/(2*(.003-x*.001)^2)};
+\addlegendentry{$i=0{,}75$ A}
+\addplot[UYMGreen,dashed,thick,domain=0:.9]{1.005309649e-5*.5^2/(2*(.003-x*.001)^2)};
+\addlegendentry{$i=0{,}5$ A}
+\addplot[UYMRed,dotted,thick,domain=0:.9]{1.005309649e-5*.25^2/(2*(.003-x*.001)^2)};
+\addlegendentry{$i=0{,}25$ A}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,180 @@
+\chapter{Güvenlik yaşam döngüsü ve gereksinim türetimi}
+\label{ch:lifecycle}
+\begin{chaptergoalbox}
+Okuyucu güvenlik yaşam döngüsünün faaliyetlerini ve teslimatlarını ayırabilecek; tehlike kaydından sistem güvenlik gereksinimi çıkarabilecek; gereksinimleri alt sistemlere matematiksel bütçelerle tahsis edebilecek; çift yönlü izlenebilirliği yönlü çizge ile modelleyebilecek; kabul ölçütü ve ölçüm belirsizliğini birlikte ele alabilecek; değişikliklerin kanıt geçerliliği üzerindeki etkisini inceleyebilecek; örnek bir güvenlik dosyasının kapanmayan iddialarını gösterebilecektir.
+\end{chaptergoalbox}
+
+\section{Yaşam döngüsü: güvenlik bir son test değildir}
+Güvenlik, geliştirmenin sonunda eklenen bir özellik olursa temel mimari kararlar zaten verilmiştir. Motor seçimi, fren kapasitesi, kontrolcünün güç beslemesi, sensör yerleşimi ve operatör erişim düzeni değiştirilemez kabul edildiğinde risk azaltma seçenekleri daralır. Erken analiz yalnızca dokümantasyon yükü değildir; tasarım seçeneklerinin henüz açık olduğu aşamada fiziksel riskleri görünür kılar.
+
+IEC 61508 elektriksel, elektronik ve programlanabilir elektronik güvenlikle ilgili sistemler için yaşam döngüsü temelli bir çerçeve sunar \cite{association-iec61508}. Bu bölümde sunulan aşamalar, öğretim amacıyla oluşturulmuş genel bir mühendislik modeli olup standardın normatif aşama tablosunun kopyası veya uygunluk değerlendirmesi değildir. Uygulanabilir standartlar ve bütünlük hedefleri daha sonraki kısımlarda ele alınacaktır.
+
+\input{figures/tikz/fig-ch05-lifecycle}
+
+\begin{table}[htbp]
+\centering
+\caption{Öğretim amaçlı güvenlik yaşam döngüsü ve karar çıktıları.}
+\begin{tabularx}{\linewidth}{p{29mm}XX}
+\toprule
+Aşama & Temel çalışma & Çıkış için örnek kanıt\\
+\midrule
+Konsept & Sistem sınırı, kullanım, paydaşlar & Bağlam ve varsayım kaydı\\
+Risk analizi & Kayıp, tehlike, neden, risk & İzlenebilir tehlike kaydı\\
+Gereksinim & Koruma işlevi ve hedefler & İncelenmiş gereksinimler\\
+Mimari & Tahsis, bağımsızlık, arayüz & Tasarım gerekçesi ve bütçe\\
+Gerçekleme & Donanım, yazılım, konfigürasyon & Sürüm ve inceleme kayıtları\\
+Bütünleştirme & Arayüz ve fiziksel davranış & Uçtan uca test kanıtı\\
+Kullanım & Bakım, arıza ve olay gözlemi & İşletim ve değişiklik kayıtları\\
+Hizmet sonu & Enerji ve artık risk yönetimi & Kapatma ve elden çıkarma planı\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Bu faaliyetler tek yönlü bir şelale gibi düşünülmemelidir. Bir test sonucu varsayımı geçersiz kılarsa risk analizi, gereksinim veya mimari güncellenebilir. İterasyon sırasında önceki kabulün hangi konfigürasyona ait olduğu korunmalıdır. Değişiklik, izlenebilirliği silerek değil yeni bir temel çizgi oluşturarak yönetilir.
+
+\section{Güvenlik yönetimi ve sorumluluk}
+Güvenlik yönetiminde yalnızca teknik çözüm değil, kararın sahibi ve kanıtın sahibi de tanımlanır. Gereksinimi yazan, gerçekleştiren, doğrulayan ve kabul eden roller aynı kişi olabilir mi sorusunun yanıtı proje bağlamına, risk düzeyine ve geçerli bağımsızlık şartlarına bağlıdır. Bağımsız inceleme, kişinin adından ibaret değildir: inceleyen kişinin gerekli bilgiye, kaynaklara, karar özgürlüğüne ve itiraz kanalına sahip olması gerekir.
+
+Bir güvenlik planında kapsam, sorumlu roller, kabul ölçütleri, belge sürümleri, inceleme kapıları, konfigürasyon politikası, test ortamı, açık sorunların yönetimi ve işletim sonrası geri bildirim tanımlanır. Bir sorun kaydının kapatılması ile fiziksel riskin giderilmesi ayrı iddialardır.
+
+\section{Tehlikeden gereksinime geçiş}
+Bölüm 2'deki yatay taşıma eksenini devam ettirelim. Referans tehlike, eksenin koruma sınırını aşabilecek hareketi sürdürmesidir. Üst seviye güvenlik hedefi, bu hareketin insan veya ekipman kaybına dönüşmesini önlemektir. Güvenlik işlevi ise tanımlı koruma talebi oluştuğunda hareketi kontrol altında sonlandırmak ve izinsiz yeniden hareketi önlemektir. Bu üç ifade aynı ayrıntı seviyesinde değildir.
+
+\begin{definitionbox}{Güvenlik gereksinimi}
+Güvenlik gereksinimi, bir tehlikenin önlenmesi veya riskinin azaltılması için sistemin sağlaması gereken ölçülebilir davranışı ya da kısıtı tanımlar. İşlev, tetikleme koşulu, çalışma zarfı, süre veya fiziksel sınır, başarısızlık durumundaki tepki ve doğrulama yöntemi birlikte ele alınır.
+\end{definitionbox}
+
+NASA gereksinim geliştirme yaklaşımında gereksinimlerin paydaş beklentileri, operasyon kavramı ve üst seviye hedeflerle tutarlılığı incelenir \cite{nasa-seh-req}. Gereksinimin doğrulanabilir olması, gereksinimin doğru seçildiği anlamına gelmez. Örneğin tam olarak 80 ms gecikmeye uyan bir kontrolcü, bu sınır yanlış fiziksel modelden türetilmişse yine yetersiz olabilir.
+
+Bir öğretim gereksinimi şu şablonla yazılabilir:
+\[
+\text{Bağlam } C\ \land\ \text{tetikleyici } E
+\Longrightarrow\text{ölçülebilir tepki } R.
+\]
+Tepki zaman sınırlıysa
+\[
+E(t_0)\land C(t_0)\Longrightarrow
+\exists t\in[t_0,t_0+T_R]:R(t).
+\]
+Bu ifade yalnızca tepkinin belirtilen zaman aralığında en az bir kez gerçekleşmesini ister. Eğer durumun korunması gerekiyorsa ilave süreklilik koşulu yazılmalıdır. Örneğin duruş sonrası yeniden başlatma izni verilene kadar hareket yasağı ayrı bir özelliktir.
+
+\section{Gereksinim kalitesi ve yaygın hatalar}
+\begin{table}[htbp]
+\centering
+\caption{Belirsiz ifadelerin ölçülebilir taslaklara dönüştürülmesi.}
+\begin{tabularx}{\linewidth}{XX}
+\toprule
+Yetersiz ifade & İyileştirilmiş öğretim taslağı\\
+\midrule
+Sistem hızlı durmalıdır. & Tanımlı zarf ve koruma talebi altında ayrım mesafesi 0.70 m'yi aşmamalıdır.\\
+Sensör güvenilir olmalıdır. & Gerekli hız ölçümü geçersiz olduğunda yeni hareket izni verilmemelidir; devam eden hareketin tepki bütçesi ayrıca belirlenmelidir.\\
+Yazılım güvenli çalışmalıdır. & Güç dönüşü önceki hareket iznini geçersiz kılmalı; sıfırlama ve yeni başlatma ayrı olaylar olmalıdır.\\
+Tüm hatalar yakalanmalıdır. & Tanımlı arıza hipotezleri, tanılama kapsamı ve azami algılama süreleri kaydedilmelidir.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+İyileştirilmiş cümlelerin de açık noktaları vardır. Ayrım hesabında hareketli insan dikkate alınmamışsa 0.70 m gerçek koruma mesafesi olarak kabul edilemez. Geçersiz ölçümün tanımı ve veri yaşının sınırı belirtilmemişse sensör gereksinimi henüz tamamlanmamıştır. Bir taslak gereksinimi olgun göstermek için belirsizlikleri gizlemek yerine açık kaydı tutmak gerekir.
+
+\section{Fiziksel kısıttan zaman bütçesine}
+Önceki bölümlerdeki modelde
+\[
+d_{\rm req}=v\tau+\frac{v^2}{2a}+m.
+\]
+\(v=1.2\,\mathrm{m/s}\), \(a\geq2\,\mathrm{m/s^2}\), \(m=0.10\,\mathrm m\), \(D=0.70\,\mathrm m\) varsayımlarında gecikmenin teorik üst sınırı
+\[
+\tau_{\rm phys}=\frac{D-m-v^2/(2a)}v=0.20\,\mathrm s.
+\]
+Tasarım hedefi olarak 80 ms seçelim. Bu hedef standarttan gelmez; teorik sınırdan pay ayıran öğretim kararıdır. Gecikmenin ayrılması tek başına fren kapasitesinin garanti edildiği anlamına gelmez.
+
+\begin{workedexamplebox}{Alt işlevlere tahsis ve kalan fiziksel pay}
+Algılama 20 ms, iletişim 15 ms, karar 10 ms, sürücü tepki 25 ms, zaman belirsizliği payı 10 ms seçilsin. Seri ve tek geçişli modelde toplam \(80\) ms'dir.
+\[
+d_{\rm req}=1.2(0.08)+0.36+0.10=0.556\,\mathrm m.
+\]
+Fiziksel ayrım payı 0.144 m, teorik zaman payı \(200-80=120\) ms'dir. Bunlar aynı fiziksel serbestliğin iki farklı gösterimidir; iki bağımsız rezerv gibi toplanamaz.
+\end{workedexamplebox}
+
+\input{figures/tikz/fig-ch05-budget}
+
+Yeni konfigürasyonda hız üst sınırı 1.3 m/s, frenleme alt sınırı 1.6 m/s$^2$ ve gecikme üst sınırı 0.12 s olursa
+\[
+d_{\rm req}=1.3(0.12)+\frac{1.3^2}{3.2}+0.10
+=0.784125\,\mathrm m.
+\]
+Bu değer 0.70 m sınırını aşar. Yeni zarf altında izin verilen gecikme
+\[
+\tau_{\rm phys}=
+\frac{0.70-0.10-1.3^2/(3.2)}{1.3}
+\approx0.05529\,\mathrm s.
+\]
+Dolayısıyla eski 80 ms tasarım hedefi bile yeni zarfın tamamına karşı yeterli değildir. Gereksinimler konfigürasyondan bağımsız sabit metinler değildir.
+
+\subsection{Olasılıksal risk bütçesi}
+Bir güvenlik hedefinin başarısız olmasına \(F_1,\ldots,F_n\) olaylarından herhangi biri yeterli ise birleşim sınırı
+\[
+P\left(\bigcup_i F_i\right)\leq\sum_iP(F_i)
+\]
+verir. Bağımsızlık gerekmeksizin, her olay için aynı maruziyet ve bağlam altında \(P(F_i)\leq b_i\) ve \(\sum_i b_i\leq b\) gösterilebilirse üst hedef \(b\) sağlanır. Bu, olayların doğru tanımlandığını ve hedef başarısızlığının birleşim tarafından kapsandığını varsayar. Olay listesinin eksikliği bütçenin sayısal olarak kapanmasıyla giderilemez.
+
+Öğretim örneğinde \(b=10^{-4}\) talep başına hedef olsun. Algılama, karar ve eylem için sırasıyla \(3,2,4\) çarpı \(10^{-5}\) ayrılırsa toplam \(9\times10^{-5}\), kalan \(10^{-5}\) olur. Bu hedef gerçek bir ürün için öneri değildir. Ortak neden, sistematik hata ve bağımlı tehlike senaryoları ayrıca incelenmelidir. Üst hedefin hangi normatif yönteme göre belirlendiği ayrı bir karardır.
+
+\section{Çift yönlü izlenebilirlik}
+Gereksinim kaydındaki kimlik, metin, kaynak, üst gereksinim, sorumlu, konfigürasyon, yöntem ve kanıt durumu birlikte saklanır. NASA el kitabında gereksinim doğrulama matrisi bu süreci düzenlemek için kullanılan araçlardan biridir \cite{nasa-seh-appendix}. Çift yönlü izlenebilirlik, hem her gereksinimin gerekçesini hem de her tehlikenin hangi gereksinimlerle ele alındığını araştırmayı mümkün kılar.
+
+Yönlü çizge \(G=(V,E)\) tanımlansın. Düğümler tehlike, gereksinim, tasarım öğesi ve kanıttır. Bir \(h\) tehlikesinden \(r\) gereksinimine ve \(r\)'den \(v\) kanıtına yol bulunması yapısal izlenebilirliği gösterir. Ancak bir yolun varlığı bağlantının anlamsal doğruluğunu veya kanıtın geçerliliğini kanıtlamaz.
+
+\input{figures/tikz/fig-ch05-trace}
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek gereksinim ve kanıt matrisi.}
+\begin{tabularx}{\linewidth}{p{15mm}p{16mm}Xp{22mm}}
+\toprule
+Kimlik & Üst kaynak & Gereksinim özeti & Kanıt\\
+\midrule
+SR-51 & HZ-51 & 0.70 m model ayrım sınırı & VT-51\\
+SR-52 & SR-51 & Frenleme başlangıcına kadar 80 ms üst sınır & VT-52\\
+SR-53 & SR-51 & En az \(2.0\,\mathrm{m/s^2}\) frenleme & VT-53\\
+SR-54 & HZ-52 & Güç dönüşü eski hareket iznini siler & VT-54\\
+SR-55 & HZ-53 & Geçersiz hız ölçümü hareket iznini kaldırır & VT-55\\
+\bottomrule
+\end{tabularx}
+\end{table}
+HZ-51 ayrım ihlalini, HZ-52 izinsiz yeniden hareketi, HZ-53 geçersiz ölçümle hareketi temsil eder. Bunlar önceki bölümdeki tehlikelerin bu laboratuvar için yeniden kimliklendirilmiş alt kayıtlarıdır: sırasıyla H2, H3 ve H4 ile bağlantılıdır. H1 bu örnek matriste tam kapsanmamıştır. Gerçek koruma erişimi ve insan yaklaşımı açık konudur. Her alt gereksinim kapanmadan üst iddianın kapatılması uygun değildir.
+
+\section{Doğrulama yöntemi ve kabul kararı}
+Doğrulama yöntemleri test, analiz, inceleme ve gösterim gibi farklı kanıt türlerini içerir. Yazılım durum makinesinin enerji dönüşünde izin bitini temizlediği birim testle gözlenebilir. Ancak gerçek aktüatörün yeniden enerji verildiğinde hareket etmediği bütünleşik test gerektirir. Analiz modeli gerçek fiziksel sistemin davranışını temsil ettiğinde anlamlıdır.
+
+Ölçüm \(y\), genişletilmiş belirsizlik \(U\), üst kabul sınırı \(L\) olsun. Öğretim için korumacı bir karar kuralı
+\[
+y+U\leq L
+\]
+olarak seçilebilir. Alt sınır için \(y-U\geq L\) kullanılır. Bu kural belirsizlik modeli ve kapsamı açıklanmışsa ölçümün kabul sınırına göre yorumlanmasına yardımcı olur; tüm uygunluk değerlendirmelerinde zorunlu evrensel kural değildir.
+
+\begin{workedexamplebox}{Ölçüm sonucu ile sınır arasındaki fark}
+Üst mesafe sınırı 0.70 m olsun. Bir deneyde 0.680 m ölçülmüş ve genişletilmiş belirsizlik 0.025 m hesaplanmışsa \(0.680+0.025=0.705\) m olur. Seçilen karar kuralıyla kabul gösterilemez. 0.650 m ölçümünde aynı belirsizlikle 0.675 m elde edilir ve bu ölçüm için sınır sağlanır. Tek bir başarılı ölçüm bütün çalışma zarfının doğrulanması değildir.
+\end{workedexamplebox}
+
+\section{Değişiklik, temel çizgi ve kanıtın geçerliliği}
+Bir doğrulama kaydının geçerliliği test edilen yazılım sürümü, donanım revizyonu, parametreler, çevre koşulları ve ölçüm düzenine bağlıdır. Motor sürücüsü değiştiğinde eski zaman ölçümlerini otomatik taşımak doğru değildir. Yazılım zamanlayıcısı değiştiğinde yalnızca değişen modül değil uçtan uca gecikme de etkilenebilir.
+
+Çizgede değişen düğüm \(v\)'den erişilebilen ardıl düğümler etki adaylarıdır. Geriye doğru erişim ise hangi üst güvenlik iddialarının yeniden incelenmesi gerektiğini gösterir. Bir değişiklik analizi her etkilenen kanıt için yeniden kullanım, kısmi tekrar veya tam tekrar gerekçesi üretmelidir. Otomatik erişilebilirlik denetimi başlangıç listesidir; fiziksel ve anlamsal inceleme yerine geçmez.
+
+\section{Güvenlik iddiasının açık tutulması}
+Örnek sistemde analitik duruş hesabı nominal zarf için olumlu olsa da gerçek fren alt sınırı, fiziksel gecikme, ölçüm belirsizliği ve yeniden hareket engelleme kanıtları henüz yoktur. Bu nedenle güvenlik dosyası kapatılamaz. Birinci kısımda kurulan yöntem, olumlu sayısal sonuç ile ürün kabulünü bilinçli biçimde ayırır.
+
+Bir kanıtın durumu önerildi, hazırlandı, yürütüldü, incelendi, kabul edildi veya geçersiz kılındı gibi ayrı aşamalarla takip edilebilir. Bu kitabın makinece okunabilir örneğinde yalnızca \texttt{model\_only} ve \texttt{open} durumları kullanılır; hiçbiri saha kabulü değildir.
+
+\section{Sayısal laboratuvar ve alıştırmalar}
+Python laboratuvarı gereksinim kayıtlarındaki kimlikleri, üst bağlantıları ve döngüleri denetler. Nominal ve değiştirilmiş zarfı, zaman tahsisini ve örnek ölçüm kararını hesaplar. İzlenebilirlik yapısının hatasız bulunması ürün güvenliğinin onayı değildir; örnek kayıtlar açık tutulur.
+
+\begin{enumerate}
+\item \(D=0.8\,\mathrm m,v=1.4\,\mathrm{m/s},a=2.2\,\mathrm{m/s^2},m=0.1\,\mathrm m\) için gecikme üst sınırını türetin. Yaklaşık 0.1818 s.
+\item 80 ms bütçede bir iletişim katmanı 12 ms ek gecikme üretirse toplam hedef ve fiziksel üst sınır açısından ayrı değerlendirme yapın.
+\item 0.692 m ölçüm ve 0.012 m genişletilmiş belirsizlik için örnek karar kuralını uygulayın. Kabul gösterilemez.
+\item Üç olayın olasılık üst sınırları \(2,4,3\) çarpı \(10^{-5}\) ise birleşim üst sınırını hesaplayın; bağımsızlık gerekip gerekmediğini belirtin.
+\item Gereksinim çizgesine yanlış üst kimlik ve bir döngü ekleyin; laboratuvarın bunları yakaladığını gösterin.
+\item SR-52 gecikme hedefini etkileyebilecek üç donanım ve üç yazılım değişikliği bulun; yeniden test gerekçelerini kaydedin.
+\item H1 insan erişim tehlikesi için eksik üst gereksinimi oluşturun. Ayrım modeli dışındaki insan hareketi ve erişim koşullarını açıklayın.
+\item Bir kanıt testi raporunda kullanılacak konfigürasyon kimliği, kalibrasyon bilgisi, ham veri ve kabul ölçütü alanlarını tasarlayın.
+\end{enumerate}
+\chapterbibliography

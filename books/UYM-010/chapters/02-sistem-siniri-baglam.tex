@@ -1,0 +1,219 @@
+\chapter{Sistem sınırı, bağlam, tehlike ve kayıp}
+\label{ch:context}
+\begin{chaptergoalbox}
+Okuyucu fiziksel, işlevsel ve organizasyonel sınırları ayırabilecek; işletim bağlamını ölçülebilir değişkenlerle temsil edebilecek; kayıp ve tehlike kayıtlarını oluşturabilecek; erişilebilir durum kümeleri ile güvenlik kısıtlarını ilişkilendirebilecek; arayüz sözleşmelerini ve bağlam geçişlerini sınayabilecek; bir güvenlik iddiasının hangi varsayımlara bağımlı olduğunu açıklayabilecektir.
+\end{chaptergoalbox}
+
+\section{Yanlış sınır içinde doğru analiz}
+Bir elektrik motorunun veri sayfasında belirtilen tork sınırına uyulması, motorun bağlandığı makinenin güvenli olduğunu göstermez. Redüktör, yük, fren, güç elektroniği, operatör, yazılım güncellemesi ve bakım prosedürü farklı sorumlulara ait olsa da aynı fiziksel olayda etkileşir. Sistem sınırı, hangi öğelerin tasarımın ve analizin doğrudan konusu olduğunu; hangi öğelerin çevre kabul edildiğini; hangi etkileşimlerin arayüzden geçtiğini tanımlar.
+
+NASA sistem tasarımı yaklaşımında kullanım senaryoları, dış arayüzler ve operasyon kipleri gereksinimlerin oluşmasına katkı verir \cite{nasa-seh-design}. Bu bölümde kullanım kavramını (ConOps) güvenlik analiziyle birleştiriyoruz. Bir sınır çizmek, dışarıdaki etkileri görmezden gelme hakkı vermez.
+
+\begin{definitionbox}{Analiz sınırı}
+Analiz sınırı, ele alınan sistemin öğelerini, dış aktörlerini, aralarındaki enerji, madde, bilgi ve yetki alışverişlerini ve analizden sorumlu tarafları belirleyen açık tanımdır. Sınır, problem ve yaşam döngüsü aşamasına göre değişebilir.
+\end{definitionbox}
+
+\subsection{Üç ayrı sınır}
+Fiziksel sınır muhafaza, kablo, mekanik bağlantı ve enerji girişleriyle ilgilidir. İşlevsel sınır hangi hizmetlerin sağlandığını ve hangi koşullarda durdurulduğunu açıklar. Organizasyonel sınır, tasarım, işletim, bakım, dış hizmet ve değişiklik yetkilerinin sahipliğini belirler. Bunlar aynı yerde bulunmak zorunda değildir. Uzaktaki bir konfigürasyon sunucusu makine muhafazasının dışında olmasına karşın güvenlikle ilgili ayarların kaynağı olabilir.
+
+\input{figures/tikz/fig-ch02-boundary}
+
+\begin{table}[htbp]
+\centering
+\caption{Sınır arayüzleri için örnek kayıt.}
+\begin{tabularx}{\linewidth}{p{25mm}XX}
+\toprule
+Arayüz & Alışveriş ve varsayım & Varsayım bozulduğunda incelenecek durum\\
+\midrule
+Güç & Gerilim ve enerji, kapasite sınırı & Düşük gerilimde tutma kaybı\\
+Mekanik & Kuvvet, hız, yük, bağlantı & Aşırı yük, sıkışma, kopma\\
+Veri & Komut, zaman damgası, birim & Eski veri, yanlış ölçek, yeniden sıralama\\
+İnsan & Erişim, kontrol ve geri bildirim & Yanlış kip algısı, beklenmedik hareket\\
+Bakım & İzolasyon, parça değişimi, yetki & Depolanmış enerji, yanlış konfigürasyon\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Referans sistem: yatay malzeme taşıma ekseni}
+Bu bölümde örnek olarak bir doğrusal taşıma ekseni seçilir. Bu bir ürün tasarımı değil, izlenebilirlik öğretmek için oluşturulmuş hayalî bir sistemdir. Motor ve sürücü, mekanik eksen, konum/hız sensörleri, hareket kontrolcüsü, bağımsız koruma işlevi ve yerel operatör arayüzü analiz sınırı içindedir. Bina beslemesi, taşınan malzemenin tedariki ve insanın fiziksel davranışı dış etkilerdir. Bununla birlikte dış kaynaklı enerji kaybı ve erişim, analize dahil edilen arayüz olaylarıdır.
+
+Sistem görevi bir yükü iki konum arasında taşımaktır. Yatay eksen varsayımı düşey yük tutma problemini kapsam dışı bırakır; ancak eğim, esnek bağlantı, kinetik enerji ve sıkışma yine tartışılmalıdır. Bir güvenlik mekanizmasının davranışını tanımlamak için yalnızca komut edilen hareket değil, gerçek hareket de ölçülmelidir.
+
+\begin{assumptionbox}
+Öğretim modeli için en yüksek hız \(1.2\,\mathrm{m/s}\), frenleme büyüklüğü alt sınırı \(2.0\,\mathrm{m/s^2}\), algılama ve yürütme üst gecikmesi \(0.08\,\mathrm{s}\), ayrım mesafesi \(0.70\,\mathrm{m}\), model payı \(0.10\,\mathrm{m}\) alınır. Bunlar ölçülmüş veya normatif değerler değildir. Gerçek ekipmanın çalışma zarfı, insan yaklaşımı ve fiziksel koruma düzeni ayrı belirlenir.
+\end{assumptionbox}
+
+\section{Kullanım bağlamı ve yaşam döngüsü}
+Normal üretim, ilk devreye alma, kalibrasyon, arıza giderme, temizlik, parça değişimi ve hizmetten çıkarma farklı güvenlik koşulları yaratır. Üretim sırasında bir erişim kapısının kapalı olması beklenebilir; bakımda erişim zorunludur. Aynı motor ve mekanik eksen farklı kiplerde farklı izinlere sahip olmalıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek kiplerin bağlamsal ayrımı.}
+\begin{tabularx}{\linewidth}{p{26mm}XX}
+\toprule
+Kip & Öğretim modelindeki izin & İncelenecek tehlike\\
+\midrule
+Başlatma & Hareket komutu henüz yok & Tutarsız başlangıç konumu\\
+Üretim & Bağlam geçerliyse hareket & Koruma bölgesi ihlali\\
+Koruyucu duruş & Yeni hareket izni yok & Duruş tamamlanmadan yeniden hareket\\
+Bakım & İzolasyon ve doğrulama gerekli & Depolanmış enerji, beklenmeyen başlama\\
+Enerji dönüşü & Önceki izni geçersiz kıl & Kendiliğinden yeniden başlatma\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Bu tablo gerçek bir bakım talimatı değildir. Özellikle elektriksel ve mekanik enerjinin izolasyonu, kilitleme ve sıfır enerji doğrulaması yetkin kişilerce ilgili ekipman prosedürleriyle gerçekleştirilir. Yazılımdaki bakım kipi fiziksel izolasyonun yerine geçmez.
+
+Bir kullanım senaryosu zamanla ilerleyen olayları kapsamalıdır: hangi aktör hangi komutu verir, bu komutun hangi önkoşulları vardır, sistem hangi geri bildirimi üretir ve olaylar hangi sıra veya süreyle gerçekleşir? Güvenlik açısından kip geçişleri, sabit kip kadar önemlidir.
+
+\section{Bağlamın matematiksel gösterimi}
+Sistem durumunu \(x\), kontrol girişini \(u\), çevresel girdiyi \(w\), parametreleri \(\theta\) ve ayrık kipi \(q\) ile gösterelim:
+\begin{align}
+\dot{x}&=f_q(x,u,w;\theta),\\
+y&=h_q(x,w;\theta),\\
+q^+&=\delta(q,x,y,e).
+\end{align}
+Burada \(e\) ayrık olayları temsil eder. \(\delta\) kip geçiş fonksiyonudur. Gözlenen \(y\), gerçek \(x\) ile aynı olmayabilir. Sensör hatası, örnekleme gecikmesi ve gözlenemeyen değişkenler nedeniyle güvenlik analizi yalnızca gözlenen değer üzerinde kurulamaz.
+
+Bir işletim bağlamını
+\[
+c=(q,\theta,w,\mathcal{A},\mathcal{I})
+\]
+olarak tanımlayalım. \(\mathcal{A}\) erişim ve yetki durumunu, \(\mathcal{I}\) arayüz sağlığı ve geçerliliğini ifade eder. Güvenlik iddiasının kapsamındaki bağlamlar kümesi \(\mathcal{C}\) olsun. Örnek hız, gecikme ve fren sınırları için
+\[
+\mathcal{C}_{d}=\{(v,\tau,a):0\leq v\leq1.2,\ 
+0\leq\tau\leq0.08,\ a\geq2.0\}.
+\]
+Sayısal bağlamın geçerli olması tek başına hareket izni vermez; kip ve arayüz şartları ayrıca sağlanmalıdır.
+
+\begin{warningbox}{Bağlam dışı ile tehlikeli durum aynı değildir}
+Bir parametre doğrulanmış zarfın dışına çıkınca sistemin mutlaka zarara uğrayacağı söylenemez. Söylenebilecek şey, mevcut güvenlik iddiasının artık o durumu kapsamamasıdır. Bağlam ihlaline verilecek tepki fiziksel risk analiziyle belirlenmelidir.
+\end{warningbox}
+
+\section{Kayıplardan tehlikelere}
+Kayıp (loss), paydaşlar açısından önlenmesi gereken olumsuz sonuçtur. Bu bölümde tehlike kaynağı ile sistem seviyesindeki tehlikeli durum ayrılır. Bölüm 1'deki genel tehlike tanımı kaynak veya durumu içerirken, sistem teorisi temelli analizde özellikle sistem durumları ve çevre ile birleşen kayıp senaryoları ele alınır. MIT'nin STPA kaynakları bu yaklaşımın temelini verir \cite{mit-psas-handbooks}. Yöntemin tam uygulaması ileriki bölümde yapılacaktır.
+
+Örnek kayıt:
+\begin{table}[htbp]
+\centering
+\caption{Kayıp ve sistem seviyesinde tehlike eşlemesi.}
+\begin{tabularx}{\linewidth}{p{16mm}Xp{25mm}}
+\toprule
+Kimlik & Tanım & Bağlantı\\
+\midrule
+L1 & İnsanın hareketli mekanizma nedeniyle yaralanması & Kayıp\\
+L2 & Ekipman veya taşınan yükün hasar görmesi & Kayıp\\
+L3 & Kontrolsüz enerji salımı nedeniyle çevrede hasar & Kayıp\\
+H1 & İnsan erişilebilir alandayken tehlikeli hareket & L1\\
+H2 & Eksenin izin verilen fiziksel sınırı aşması & L1, L2\\
+H3 & İzolasyon gerektiren bakımda enerjinin beklenmedik uygulanması & L1, L3\\
+H4 & Geçersiz konum bilgisiyle hareketin sürdürülmesi & L1, L2\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bir kayıp birden fazla tehlikeye; bir tehlike birden fazla kayba bağlanabilir. H4 bazı sistemlerde doğrudan tehlike yerine H1 veya H2'ye yol açan nedensel durum olarak sınıflandırılabilir. Buradaki tercih, örnekte geçerli konumun hareket için zorunlu bir güvenlik kısıtı olduğu varsayımına dayanır. Kayıtlar analiz ilerledikçe birleştirilebilir veya ayrıştırılabilir; kimlikler ve izlenebilirlik korunur.
+
+\subsection{Kayıp senaryosu ile bileşen arızası}
+Bir operatör erişim talebi oluşturur, kontrolcü duruş komutu verir, ancak arayüz eski bir duruş onayını güncel kabul eder. Motor ve sensör mekanik olarak sağlam olsa bile erişim izni hatalı verilebilir. Tehlike yalnızca bileşen arızalarının toplamı değildir. Bilgi güncelliği ve olayların sıralaması sistem düzeyinde bir güvenlik sorunudur.
+
+\section{Güvenli küme, erişilebilirlik ve bariyer}
+Belirli bağlamda güvenli durum kümesini \(\mathcal{S}(c)\subseteq\mathcal{X}\) olarak tanımlayalım. Tehlikeli durum kümesi \(\mathcal{H}(c)\) ayrı tanımlanır. Bilgi yetersizliğinden kaynaklanan sınıflandırılmamış durumlar olabilir; bu nedenle \(\mathcal{H}=\mathcal{X}\setminus\mathcal{S}\) eşitliği her zaman zorunlu değildir.
+
+Başlangıç kümesi \(\mathcal{X}_0\), izin verilen kontrol ve bozucu girdi kümeleri altında \(t\) zamanındaki erişilebilir durum kümesi \(\mathcal{R}(t;\mathcal{X}_0)\) olsun. Bir güvenlik hedefi
+\begin{equation}
+\mathcal{R}(t;\mathcal{X}_0)\cap\mathcal{H}(c(t))=\varnothing,
+\qquad 0\leq t\leq T
+\end{equation}
+şeklinde ifade edilebilir. Buradaki iddia seçilen dinamik model, belirsizlik kümeleri ve kontrol politikası için geçerlidir. Tek bir simülasyon yörüngesi erişilebilir durumların tamamını göstermez.
+
+Doğrusal eksen örneğinde kalan mesafe \(s\) ve pozitif yöndeki hız \(v\) için
+\begin{equation}
+b(s,v)=s-m-v\tau-\frac{v^2}{2a}.
+\end{equation}
+\(b\geq0\) koşulu Bölüm 1'in basit durma modelinde yeterli mesafe bulunduğunu söyler. Fren kapasitesi ve gecikme varsayımları değişirse \(b\) yeniden hesaplanmalıdır. Bu ifade tek başına biçimsel bir kontrol bariyer fonksiyonu sertifikası değildir: dinamikler, eylem kısıtları ve sınırın ileriye doğru değişmezliği ayrıca kanıtlanmalıdır.
+
+\input{figures/tikz/fig-ch02-envelope}
+
+\begin{workedexamplebox}{Mesafeye bağlı hız üst sınırı}
+Sabit \(a>0\), \(\tau\geq0\) ve \(s\geq m\) için
+\[
+\frac{v^2}{2a}+\tau v-(s-m)\leq0.
+\]
+İkinci derece eşitsizliğin negatif olmayan çözüm bölgesi
+\[
+0\leq v\leq v_{\rm lim}(s)
+=-a\tau+\sqrt{a^2\tau^2+2a(s-m)}.
+\]
+\(s=0.40\,\mathrm{m}\), \(m=0.10\,\mathrm{m}\), \(a=2.0\,\mathrm{m/s^2}\), \(\tau=0.08\,\mathrm{s}\) için \(v_{\rm lim}\approx0.947\,\mathrm{m/s}\). \(s=m\) olduğunda yalnızca sıfır hız koşulu karşılar; \(s<m\) durumunda bu payı sağlayan hiçbir hız bulunmaz. Son durumda sıfır hızın fiziksel risk açısından uygunluğu ayrıca değerlendirilir.
+\end{workedexamplebox}
+
+\subsection{Enerji ile kuvvet arasındaki fark}
+Hareket eden eşdeğer kütlenin kinetik enerjisi \(E_k=\frac12 Mv^2\) olur. \(M=25\,\mathrm{kg}\) ve \(v=1.2\,\mathrm{m/s}\) için \(E_k=18\,\mathrm{J}\). Aynı hızda kütle iki katına çıkarsa enerji 36 J olur. Ancak temas kuvveti yalnızca kinetik enerjiyle belirlenmez; sertlik, sönüm, duruş süresi, temas alanı ve aktüatörün devam eden kuvveti önemlidir. Bu enerji hesabından insan için güvenli temas eşiği çıkarılamaz.
+
+\section{Arayüz sözleşmeleri ve varsayım zincirleri}
+Alt sistemler arası güvenlik analizi için varsayım--garanti (assume--guarantee) yaklaşımı yararlıdır. Bir \(i\) bileşeni için
+\[
+ A_i \Longrightarrow G_i
+\]
+ifadesi, belirli varsayımlar altında garanti edilen davranışı temsil eder. Bir bileşenin garantisi diğerinin varsayımını karşılamıyorsa bütünleşik sistem iddiası kurulamaz. Döngüsel gerekçelendirmede her bileşenin diğerini varsayması tek başına yeterli değildir; başlangıç koşulları ve döngünün tutarlılığı ayrıca gösterilir.
+
+Örnek olarak sensör zaman damgası üretir; iletişim katmanı azami veri yaşı için sözleşme sunar; karar katmanı verinin geçerliliğini kontrol eder; sürücü belirli süre içinde frenleme başlatır. Saatlerin uyumsuz olması, zaman damgasının yeniden başlatmada sıfırlanması ya da gecikmiş paketin yeniden iletilmesi sözleşmeleri bozabilir.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek gecikme sözleşmesi. Sayılar eğitim amaçlıdır.}
+\begin{tabularx}{\linewidth}{p{33mm}rX}
+\toprule
+Alt işlev & Üst sınır (ms) & Kanıt gereksinimi\\
+\midrule
+Algılama & 20 & En kötü örnekleme fazı\\
+İletim & 15 & Kuyruk, yeniden iletim sınırı\\
+Karar & 10 & En kötü yürütme ve zamanlama\\
+Sürücü tepki & 25 & Ölçülen fiziksel tepki\\
+Zaman payı & 10 & Saat belirsizliği ve ek gecikmeler\\
+\midrule
+Toplam & 80 & Uçtan uca ölçüm ile karşılaştırma\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Toplam üst sınır, aşamaların seri ve bir kez çalıştığı; verilen yerel sınırların aynı işletim zarfında geçerli olduğu varsayımıyla oluşturulur. İşlem tekrarı, geri besleme döngüsü, paylaşımlı kaynaklar ve kesme öncelikleri varsa basit toplamın geçerliliği yeniden incelenmelidir.
+
+\section{Kip geçişleri ve hareket izni}
+Öğretim amaçlı basit bir denetleyicide hareket izni şu mantıkla temsil edilebilir:
+\[
+P=(q=\mathrm{RUN})\land C\land V\land \neg E\land\neg A.
+\]
+\(C\) korumanın kapalı olduğuna dair geçerli bilgi, \(V\) gerekli ölçümlerin geçerliliği, \(E\) acil duruş talebi ve \(A\) etkin erişim talebidir. Bu Boolean ifade fiziksel duruş veya güvenlik bütünlüğü garantisi vermez. Gerçek tasarımda geri besleme kaybı, koruma kanal arızaları, kilitleme ve duruş doğrulaması dikkate alınır.
+
+\input{figures/tikz/fig-ch02-modes}
+Koruyucu duruş sonrasında erişim talebi kaldırılmış olsa bile eski hareket komutunun otomatik olarak yeniden uygulanmaması gerekir. Örnek politika, önce koşulların yeniden doğrulanmasını, sonra ayrı bir sıfırlama ve yeni başlatma olayını gerektirir. Bakım kipi hareket izninin kapalı olduğu bir yazılım durumu olarak gösterilir; fiziksel izolasyon bunun dışında doğrulanır.
+
+\section{Güvenlik kısıtından gereksinime}
+\begin{table}[htbp]
+\centering
+\caption{Bölüm 2 izlenebilirlik zinciri.}
+\begin{tabularx}{\linewidth}{p{16mm}p{14mm}XX}
+\toprule
+Kimlik & Tehlike & Taslak kısıt & Kanıt yöntemi\\
+\midrule
+SC-21 & H1 & Erişim talebi varken yeni hareket yetkisi verilmez. & Mantık tablosu, kip testleri\\
+SC-22 & H2 & Bağlam içinde model ayrım koşulu korunur. & Zarf analizi, fiziksel duruş testi\\
+SC-23 & H3 & Enerji dönüşü önceki hareket iznini geçersiz kılar. & Yeniden başlatma senaryosu\\
+SC-24 & H4 & Geçersiz ölçüm hareket yetkisi üretmez. & Veri yaşı, hata enjeksiyonu\\
+\bottomrule
+\end{tabularx}
+\end{table}
+SC-21 ve SC-24 yalnızca yeni hareket yetkisini sınırlamakla tamamlanmaz; devam eden hareketin nasıl durdurulacağı ayrı süre ve fiziksel sonuç gereksinimi gerektirir. SC-22'nin duruş modeli dışındaki senaryoları ve SC-23'ün tüm enerji kaynakları ayrıca incelenmelidir. Taslak kısıtların eksikliği açıkça kaydedilir; bir test tablosu bulunması güvenliğin kanıtlandığını göstermez.
+
+\section{Sayısal laboratuvar ve alıştırmalar}
+\texttt{simulations/python/ch02-context.py} betiği mesafeye bağlı hız sınırını, ideal Boolean hareket izninin tüm giriş birleşimlerini ve enerji dönüşü sonrası yeniden başlatma politikasını sınar. Bu, sınırlı bir mantık modelinin denetimidir; gerçek zamanlı donanım, sensör arızaları ve fiziksel izolasyon doğrulanmaz.
+
+\begin{enumerate}
+\item Bir mobil robot için fiziksel, işlevsel ve organizasyonel sınırları ayrı çizin. Harici harita sağlayıcısının hangi arayüz üzerinden güvenlik iddiasını etkileyebileceğini tartışın.
+\item \(s=0.7\,\mathrm{m}\), \(m=0.1\,\mathrm{m}\), \(a=2\,\mathrm{m/s^2}\), \(\tau=0.08\,\mathrm{s}\) için hız sınırını bulun. Yaklaşık \(1.397\,\mathrm{m/s}\). Bunun motorun izin verilen hızıyla aynı olmayabileceğini açıklayın.
+\item \(M=40\,\mathrm{kg}\) ve \(v=0.9\,\mathrm{m/s}\) için kinetik enerjiyi hesaplayın. Sonuç \(16.2\,\mathrm{J}\). Temas kuvveti için hangi ek veriler gerekir?
+\item Bir sürücünün 25 ms olarak verilen tepki süresi yalnızca nominal koşulda ölçülmüşse gecikme sözleşmesinin hangi iddiası açık kalır?
+\item Koruma kapısının kapalı olduğuna ilişkin mesajın 500 ms eski olduğu bir senaryo kurun. Hangi arayüz sözleşmesinin ihlal edildiğini ve hangi kanıtların gerekli olduğunu açıklayın.
+\item Enerji dönüşü, eski başlatma komutu ve erişim talebinin aynı anda oluştuğu bir kip geçişi senaryosu yazın. İzin mantığı ile fiziksel duruşu ayrı değerlendirin.
+\end{enumerate}
+\chapterbibliography

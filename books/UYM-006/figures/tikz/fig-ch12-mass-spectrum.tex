@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={$q_2$ [derece]},ylabel={Kütle matrisi özdeğeri [kg m$^2$]},grid=major,legend pos=north east]
+\addplot[UYMBlue,thick] table[x=q2_deg,y=lambda_max,col sep=comma]{simulations/data/ch12_mass_matrix.csv};
+\addplot[UYMAmber,thick] table[x=q2_deg,y=lambda_min,col sep=comma]{simulations/data/ch12_mass_matrix.csv};
+\legend{$\lambda_{\max}$,$\lambda_{\min}$}
+\end{axis}
+\end{tikzpicture}

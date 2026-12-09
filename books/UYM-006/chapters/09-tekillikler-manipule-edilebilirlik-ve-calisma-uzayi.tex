@@ -1,0 +1,172 @@
+\chapter{Tekillikler, Manipüle Edilebilirlik ve Çalışma Uzayı}
+\label{chap:singularities-manipulability}
+\begin{chaptergoalbox}
+Okuyucu görev Jacobianının rankını ve tekil değerlerini fiziksel olarak yorumlayacak; hız ve kuvvet elipsoidlerini, Yoshikawa ölçütünü ve koşul sayısını türetecek; boyut ve ağırlıklandırma sorunlarını ayıracak; 2R, SCARA ve ortak merkezli bileğe sahip 6R robotun tekilliklerini analitik olarak belirleyecek; çalışma uzayı ile konfigürasyon uzayı arasındaki ilişkiyi kuracak; tekillik yakınındaki hız sınırlama ve sönümleme yöntemlerini sayısal olarak karşılaştıracaktır.
+\end{chaptergoalbox}
+
+\section{Bir hareket mümkün mü, ne kadar etkin?}
+Bölüm 8'de görev hızı \(y=J(q)\dot q\) bağıntısıyla kuruldu. Ters kinematik bir hedef pozun bulunmasıyla ilgilenirken diferansiyel hareket yeteneği mevcut konfigürasyondaki Jacobiana bağlıdır. Bir noktanın erişilebilir olması, o noktada her yönde istenen hızla hareket edilebileceği anlamına gelmez. Robotun fiziksel eklem sayısı, görev boyutu ve Jacobian rankı birbirinden farklı kavramlardır. Bu bölümde rijit ideal seri robotlar, bağımsız eklemler, yerel doğrusal hız modeli ve Bölüm 8'in açısal-önce sözleşmesi kullanılır. Temel geometrik analiz için \cite{lynch2017,siciliano2009,spong2006} kaynaklarına başvurulur.
+
+\section{Rank, görüntü ve null uzayı}
+\(J\in\R^{m\times n}\), \(r=\operatorname{rank}J\) olsun. Elde edilebilir anlık görev hızları \(\operatorname{im}J\) olup boyut \(r\)'dir. Görev uzayında \(m-r\) bağımsız yön bu görüntünün dışında kalır; eklem uzayında \(\dim\ker J=n-r\). 
+\[
+\R^n=\ker J\oplus\operatorname{im}J^\trans,\qquad
+\R^m=\operatorname{im}J\oplus\ker J^\trans.
+\]
+Bir robot, seçilen görev için erişebildiği en yüksek ranktan daha düşük ranka inerse kinematik tekillik meydana gelir. \(n<m\) olduğunda tüm \(m\) görev bileşenleri zaten bağımsız kontrol edilemeyebilir; bu yapısal eksiklik her pozun özel bir tekillik olduğu anlamına gelmez. Örneğin 2R robotunun üç boyutlu tam poz görevi eksik aktüasyonludur, fakat düzlemsel iki boyutlu konum görevinde genel olarak tam ranklıdır.
+
+\begin{definitionbox}{Göreve bağlı tekillik}
+\(r_\star=\max_{q\in\mathcal C} \operatorname{rank}J(q)\) seçilen görev ve model için ulaşılabilir maksimum ranktır. \(\operatorname{rank}J(q)<r_\star\) ise konfigürasyon bu göreve göre tekildir. Sayısal eşik ile tespit edilen yakın tekillik ise matematiksel rank kaybından ayrılmalıdır.
+\end{definitionbox}
+Bir \(u\in\ker J^\trans\) için \(u^\trans J\dot q=0\) tüm eklem hızlarında geçerlidir. Bu yön boyunca birinci mertebe görev hareketi oluşturulamaz. İkinci mertebe hareket mümkün olabilir. Tam uzanmış 2R robot, radyal olarak içeri doğru sonlu hareket yapabilir ama başlangıç anındaki radyal hız sıfırdır. Bu nedenle tekillik, konfigürasyon uzayındaki bütün hareketlerin engellendiği anlamına gelmez.
+
+\section{Tekil değer ayrışımı ve yönsel kazançlar}
+Tam SVD \(J=U\Sigma V^\trans\) olsun. \(U,V\) ortogonal; \(\sigma_1\ge\cdots\ge\sigma_r>0\). 
+\[
+Jv_i=\sigma_i u_i,\quad J^\trans u_i=\sigma_i v_i.
+\]
+Bir birim eklem hızı \(v_i\) görev uzayında \(\sigma_i\) büyüklüğünde hız üretir. \(\sigma_i=0\) olan sağ tekil yön eklem null uzayındadır; sol null yön görevde anlık erişilemeyen doğrultudur. Rank kaybı en az bir aktif tekil değerin sıfıra inmesidir. Matrisin determinantı yalnız kare durumda rank hakkında doğrudan bilgi verir; dikdörtgen Jacobianlar için SVD genel araçtır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch09-ellipsoid}
+\caption{Birim eklem hızı diskinden görev hızı elipsine geçiş. Tekil değerler yarı eksenlerdir.}
+\end{figure}
+SVD tabanlı sayısal rankta eşik \(\tau=\max(\tau_{\rm abs},\tau_{\rm rel}\sigma_1)\) seçilebilir. Eşik sensör gürültüsü, birim ölçeği ve kontrol sınırları ile gerekçelendirilir; yalnız makine epsilonuna dayalı rank tespiti işletim açısından yeterli olmayabilir. Matrisin kendi SVD'si yerine \(J^\trans J\) özdeğerlerini hesaplamak koşul sayısını karesine yükseltir; küçük tekil değerlerde hassasiyet kaybı yaratabilir. Eğitim deneyinde 2x2 kapalı form ve 6R için sütun çiftlerini ortogonalleştiren tek taraflı Jacobi SVD kullanılır.
+
+\section{Hız elipsoidi: birim normlu hız bütçesi}
+\(\|\dot q\|_2\le1\) varsayımı altında elde edilen hız kümesi \(\mathcal E_v=\{J\dot q:\|\dot q\|\le1\}\). Tam satır rankı \(r=m\) ise minimum norm çözümü \(\dot q=J^+y\) olduğundan
+\[
+y^\trans(JJ^\trans)^{-1}y\le1.
+\]
+Yarı eksenler \(\sigma_i\), yönler \(u_i\)'dir. Rank eksikse elipsoid alt boyutlu görüntüye çöker; sıradan ters yerine pseudoinverse ve açık \(y\in\operatorname{im}J\) koşulu gerekir. Sadece pseudoinverse eşitsizliği yazmak görüntü dışındaki bileşenleri yanlışlıkla kabul eder.
+
+Gerçek aktüatör hız sınırları çoğunlukla ayrı kutu eşitsizlikleridir: \(|\dot q_i|\le \bar q_i\). Bunun doğrusal görüntüsü bir zonotoptur; birim norm elipsoidiyle aynı küme değildir. İki boyutlu kare durumda paralelkenar, dikdörtgen Jacobianlarda daha çok köşeli bir zonotop oluşabilir. Normalleştirilmiş kutu içine birim disk yerleştirilirse elde edilen elipsoid kutu hız kümesinin muhafazakâr iç yaklaşımıdır.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch09-box}
+\caption{Bağımsız hız limitlerinin görev uzayındaki paralelkenarı ile birim norm elipsi.}
+\end{figure}
+
+\section{Kuvvet elipsoidi ve dual yapı}
+Görev kuvveti \(f\) için \(\tau=J^\trans f\), Bölüm 8'in sanal güç bağıntısıdır. İdeal genelleştirilmiş kuvvet normu \(\|\tau\|\le1\) altında
+\[
+f^\trans JJ^\trans f\le1.
+\]
+Tam satır rankta kuvvet elipsoidinin yarı eksenleri \(1/\sigma_i\), yönleri \(u_i\)'dir. Hızın kolay üretildiği yönde aynı ideal eklem kuvvet bütçesinin görev kuvveti daha düşük olabilir. Tekillikte \(\ker J^\trans\) doğrultusundaki kuvvetler ideal modelde eklem torku üretmez; kuvvet kümesi o yönde sınırsız silindirik olabilir. Bu, gerçek sistemde sonsuz kuvvet kapasitesi değildir. Bağlantı mukavemeti, yatak yükleri, esneklik, temas, motor torku ve devrilme sınırları mutlaka değerlendirilmelidir. Eksenel yük altındaki tam uzanmış kolun yüksek geometrik mekanik avantajı, burkulma güvenliğini garanti etmez.
+
+\begin{warningbox}{Hız ve kuvvet ölçekleri farklıdır}
+Hız elipsoidi için seçilen eklem hızı normu ile kuvvet elipsoidi için seçilen tork normu fiziksel olarak farklı bütçelerdir. Karma R/P robotta Nm ve N doğrudan toplanamaz. Ortak boyutsuz koordinat kullanmadan iki elipsoidin sayısal eksenlerini fiziksel kapasite olarak karşılaştırmayın.
+\end{warningbox}
+
+\section{Boyutsuzlaştırma ve görev ağırlıkları}
+\(y=J\dot q\) için pozitif karakteristik hız ölçekleri \(D_q,D_y\) seçilsin:
+\[
+\dot q=D_q u,\quad y=D_y z,\quad z=\bar J u,\qquad
+\bar J=D_y^{-1}JD_q .
+\]
+\(u,z\) boyutsuz; \(\bar J\) boyutsuzdur. Görevde açısal hız ve doğrusal hız farklı karakteristik değerlere bölünür. Alternatif olarak \(\ell\omega\) ile açısal hız metre/s ölçeğine taşınır; \(\ell\) referans uzunluğudur. Bu seçim manipüle edilebilirlik sıralamasını değiştirebilir. Terslenebilir ölçekler matematiksel rankı korur fakat koşul sayısını korumaz.
+
+Güç eşdeğerliği \(f^\trans y=\tau^\trans\dot q\) ile normalize dual bileşenler \(\bar f=D_y^\trans f,\ \bar\tau=D_q^\trans\tau\); böylece \(\bar\tau=\bar J^\trans\bar f\). Bunlar güç ölçeği taşır; ortak pozitif güç referansına bölünürse boyutsuz dual değişkenler elde edilir. Hız sınırları ile tork sınırlarının ayrı matrislerle modellenmesi gerekebilir. Tek bir \(\ell\) değeri her uygulama için optimal değildir.
+
+\section{Yoshikawa ölçütü, minimum tekil değer ve koşul sayısı}
+Tam görev boyutlu \(m\le n\) durumda
+\[
+w(q)=\sqrt{\det(JJ^\trans)}=\prod_{i=1}^m\sigma_i .
+\]
+Bu, birim hız topunun görev görüntüsündeki hacmin birim top hacmine oranıdır. \(m=2\) için elips alanı \(\pi w\). Rank eksikse \(w=0\). Minimum tekil değer \(\sigma_{\min}\) en zayıf görev yönünü, \(\kappa_2=\sigma_{\max}/\sigma_{\min}\) yönsel anizotropiyi ölçer. Tam satır rankı yoksa bu görev için koşul sayısı sonsuz olarak raporlanır. Yalnız pozitif tekil değerlerin oranını kullanmak kayıp görev doğrultusunu gizler.
+
+Bir örnek: \(\operatorname{diag}(10,0.1)\) ve \(\operatorname{diag}(1,1)\) aynı \(w=1\) değerine sahiptir, fakat koşul sayıları sırasıyla 100 ve 1; en zayıf yön kazançları 0.1 ve 1'dir. Dolayısıyla tek bir skaler kalite ölçütü tüm tasarım amaçlarını kapsamaz. İzotropi \(\kappa=1\) olsa bile tüm kazançlar küçük olabilir. Karar, görev yönleri ve fiziksel limitlerle birlikte verilmelidir.
+
+\section{2R manipülatör: kapalı form analizi}
+\(L_1=a=0.40,L_2=b=0.30\) m, Bölüm 8'in \(J_p\)'si için
+\[
+\det J_p=ab\sin q_2,\quad
+w=ab|\sin q_2|,\quad
+t=\operatorname{tr}(J_p^\trans J_p)=a^2+2b^2+2ab\cos q_2.
+\]
+\(d=(ab\sin q_2)^2\) ile iki özdeğer
+\[
+\lambda_\pm=\frac{t\pm\sqrt{t^2-4d}}2,\qquad
+\sigma_\pm=\sqrt{\lambda_\pm}.
+\]
+Küçük özdeğerde çıkarma kaybını azaltmak için \(\lambda_-=d/\lambda_+\) kullanılır (\(\lambda_+>0\)). \(q_1\) değiştiğinde \(J_p\) soldan düzlemsel ortogonal matrisle döner; tekil değerler değişmez. \(q_2=0,\pi\) sınırlarında \(\sigma_-=0\). \(w\) maksimumu \(q_2=\pm\pi/2\)'dedir. Ancak minimum koşul sayısı farklı bir açıda oluşur: \(\kappa\)'yı küçültmek \(d/t^2\)'yi büyütmeye eşdeğerdir. \(x=\cos q_2\), \(A=a^2+2b^2,\ B=2ab\) ile \((1-x^2)/(A+Bx)^2\)'nin türevinden \(x=-B/A\) elde edilir. Ortak modelde \(\cos q_2=-0.24/0.34\), yani yaklaşık 134.90 derece. Bu, hacim maksimumu ile izotropiye yaklaşmanın aynı amaç olmadığını gösterir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch09-metrics}
+\caption{Dirsek açısı taramasında normalize manipüle edilebilirlik ve ters koşul sayısı. Aynı konfigürasyonda maksimum olmak zorunda değildirler.}
+\end{figure}
+
+\section{SCARA ve 6R tekilliklerinin fiziksel ayrıştırılması}
+SCARA'nın \((x,y,z,\psi)\) görev Jacobianı Bölüm 8'de verilmiştir. Determinant \(-ab\sin q_2\)'dir; dikey ve yaw sütunları ideal modelde ilave bağımsız yönler sağlar. İlk iki eklemin düzlemsel konum tekilliği tüm dört boyutlu görevi etkiler. Eksen dışında TCP ofseti varsa Jacobian değişir; tam poz görevi için terslenebilir referans noktası kaydırması rankı korur, fakat yalnız konum görevi için aynı sonuç şart değildir.
+
+Bölüm 5'in z--y--y--x--y--x 6R eğitim robotunda ortak bilek merkezi \(p_w\) ve işaretli yatay uzaklık
+\[
+r=a\cos q_2+b\cos(q_2+q_3)
+\]
+olsun. TCP geometrik Jacobianı bilek merkezine kaydırılır; bu dönüşümün determinantı birdir ve rankı korur. Görev satırlarını doğrusal-önce düzenine geçirirsek blok yapı
+\[
+J_w=\begin{bmatrix}P&0\\A&W\end{bmatrix}.
+\]
+\(P\) ilk üç eklemin bilek merkezi konum Jacobianı, \(W\) son üç eklemin açısal sütunlarıdır. Blok determinantı \(\det P\det W\). Silindirik bazda birinci sütun \(r e_\varphi\), ikinci/üçüncü sütunlar \(r,z\) düzlemindedir. Türevlerden \(|\det P|=|rab\sin q_3|\). Bilek eksenleri x--y--x olduğundan ortak ön dönme determinantı değiştirmez; \(|\det W|=|\sin q_5|\). Böylece
+\[
+|\det J_g|=|rab\sin q_3\sin q_5|.
+\]
+Bu formül yalnız tanımlanan geometrinin tam altı bileşenli görevinde geçerlidir.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch09-sixaxis}
+\caption{6R modelinde omuz eksenine yaklaşma, dirsek hizalanması ve bilek eksenlerinin çakışması üç farklı tekillik mekanizmasıdır.}
+\end{figure}
+\(r=0\): bilek merkezi taban z eksenine gelir, taban yaw konum etkisini kaybeder. \(\sin q_3=0\): omuz-dirsek zinciri hizalanır. \(\sin q_5=0\): dördüncü ve altıncı dönme eksenleri paralel/antiparalel olur. Birden çok koşul birlikte oluşabilir. Rank kaybının derecesi yalnız faktörleri sayarak bulunamaz; gerçek Jacobian SVD ile incelenir. Bilek tekilliği TCP'nin konumunu mutlaka tekil yapmaz; görev seçimi önemlidir.
+
+\section{Çalışma uzayı, yönelim uzayı ve çözüm dalları}
+Konum çalışma uzayı \(\mathcal W_p=\{p(q):q\in\mathcal C_{\rm izinli}\}\). Tam poz uzayı \(\mathcal W_T=\{T(q):q\in\mathcal C_{\rm izinli}\}\). Belirli yönelim \(R_d\) için \(\mathcal W_p(R_d)=\{p(q):R(q)=R_d\}\) genellikle daha küçüktür. Bütün istenen yönelimleri karşılayan noktalar bu kümelerin kesişimidir; bu tanım seçilen yönelim kümesine bağlıdır. 2R ideal konum halkası \(|a-b|\le\|p\|\le a+b\) analitik olarak bilinir. Fakat bağlantıların engelle çarpışması, sınırlı eklemler ve takım geometrisi bu halkayı daraltır.
+
+Tekil konfigürasyonların görev görüntüsü çalışma uzayının sınırında olabilir; ancak bütün tekillikler sınırda değildir. 6R bilek tekilliği, konum çalışma uzayının içindeki bir noktada oluşabilir. Benzer şekilde eklem limitinden kaynaklanan çalışma uzayı sınırı, mekanizma Jacobianının rank kaybını gerektirmez. Kapalı engel nedeniyle oluşan erişim sınırı ile diferansiyel tekilliği karıştırmayın. Örnekleme yoğunluğu bir erişim kanıtı değildir; küçük veya ince çözüm bölgeleri gözden kaçabilir.
+
+\section{Tekillik yakınında hareket üretimi}
+İstenen \(y_d\) için pseudoinverse adımı \(u=J^+y_d\), SVD yönlerinde sağ tekil vektör \(v_i\) boyunca katsayı \(u_i^\trans y_d/\sigma_i\)'dir. Küçük \(\sigma_i\) hız talebini büyütür. Sönümlü çözüm
+\[
+\dot q_\lambda=J^\trans(JJ^\trans+\lambda^2I)^{-1}y_d
+\]
+kazancı \(\sigma/(\sigma^2+\lambda^2)\) ile sınırlar; gerçek görev hızı \(J\dot q_\lambda\), hedefin aynısı olmak zorunda değildir. Tekil doğrultuda hedef bileşeninin kalması beklenir. Sönüm, fiziksel olarak mevcut olmayan anlık yönü yaratamaz.
+
+Hız limitleri için bir yöntem, elde edilen \(\dot q\)'yu \(\gamma=\min(1,\min_{i:\dot q_i\ne0}\bar q_i/|\dot q_i|)\) ile ortak ölçeklemektir. Bu, gerçekleşen görev hızının yönünü korur, büyüklüğünü azaltır; DLS'nin hedefe göre yön hatasını kaldırmaz. Ayrı eklem kırpması yönü de değiştirebilir. Kısıtlı en küçük kareler/QP, istenen yönleri ağırlıklandırarak hız limitleri altında görevi optimize edebilir. Eklem konum sınırlarına yaklaşırken izinli hız aralığı durma mesafesi ve kontrol çevrimiyle daraltılmalıdır; yalnız anlık hız limitine bakmak güvenlik garantisi değildir.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch09-damping}
+\caption{Tekilliğe yaklaşırken ters çözüm, sabit sönüm ve hız sınırına göre ortak ölçekleme.}
+\end{figure}
+Artık robotta \(J^+\) ile \(N=I-J^+J\) null uzayı projektörü kullanılıp \(\dot q=J^+y_d+kN\nabla w\) seçilebilir. \(w\) rank kaybında düzgün olmayabilir; \(\log\det(JJ^\trans+\epsilon^2I)\) gibi düzenli ölçütler kullanılabilir. Sönümlü tersle kurulan \(N\) tam projektör değildir. Ayrıca 2R tam ranklı iki konum görevinde null uzayı yoktur; poz değiştirmeden tekillikten kaçınma seçeneği bulunmayabilir. Yol planı veya görev gevşetme gerekebilir.
+
+\section{Sayısal deney ve kabul planı}
+Deney, 2R tekil değerlerini analitik kapalı form ile tek taraflı Jacobi SVD üzerinden karşılaştırır; Yoshikawa ve koşul ölçütlerinin farklı optimumlarını, elipsoid ve kutu hız bütçesini, yönsel kuvvet dualitesini sınar. 6R fiziksel zincir Jacobianı Bölüm 8'in eksen formülünden üretilir ve determinant faktörlerine karşı kontrol edilir. Omuz, dirsek, bilek ve birleşik tekillikler ayrı konfigürasyonlarda SVD ile ölçülür. Çalışma uzayı örneklemesi analitik 2R halka sınırına karşı sınanır. Tekillik taramasında en zayıf görev yönündeki 0.02 m/s hedef için ters çözüm, DLS ve hız ölçekleme karşılaştırılır. Bu yalnız ideal bir anlık hız deneyidir; zaman integrasyonu, çarpışma veya dinamik güvenlik doğrulaması değildir.
+
+\subsection{Ölçülen sayısal sonuçlar}
+2000 tohumlu deney setinde 2R kapalı form ile Jacobi SVD arasındaki en büyük tekil değer farkı \(7.22\times10^{-16}\), 6R determinant faktörlemesinin en büyük artığı \(6.94\times10^{-17}\) olmuştur. Sayısal SVD'nin yeniden oluşturma ve ortogonallik artıkları sırasıyla \(2.00\times10^{-15}\) ve \(1.01\times10^{-14}\) altında kalmıştır. Buradaki sayısal büyüklükler ideal model içindir. 6R rank analizinde açısal ve doğrusal satırlar sırasıyla 1 rad/s ve 1 m/s referans hızı, eklem sütunları 1 rad/s referans hızıyla normalize edilmiş olarak yorumlanmış, rank eşiği \(10^{-9}\) seçilmiştir.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule Konfigürasyon & Rank & En küçük tekil değer\\\midrule
+Düzenli &6&0.104704\\
+Omuz tekilliği &5&\(4.51\times10^{-17}\)\\
+Dirsek tekilliği &5&\(1.91\times10^{-17}\)\\
+Bilek tekilliği &5&\(5.28\times10^{-17}\)\\
+Birleşik örnek &3&\(1.43\times10^{-33}\)\\\bottomrule
+\end{tabular}
+\end{center}
+Birleşik örnekte \(q=(0,\pi/2,0,0,0,0)\) rad'dır. Bu rank, bütün birleşik tekilliklere genellenmez. 2R'de \(w\) maksimumu 90 derece, minimum koşul sayısı 134.9009 derecede ve \(\kappa_{\min}\simeq1.0868\)'dir. \(q_1=0,q_2=0.1^\circ\) iken en zayıf görev yönünde 0.02 m/s talep için sönümsüz çözümün eklem hız normu 72.7253 rad/s, \(\lambda=0.03\) DLS için 0.00611 rad/s, eklem başına 1 rad/s limitli ortak ölçekleme için 1.08797 rad/s olmuştur. DLS görev hızı artığı 0.0199983 m/s, ortak ölçekleme artığı 0.0197008 m/s'dir. Düşük eklem hızı tek başına iyi görev takibi anlamına gelmez. Tarama 0.1 ile 90.1 derece arasında yarım derece adımlıdır; ayrıca 0--180 derece aralığında bir derece adımlı ölçüt taraması yapılmıştır. Ham veriler iki CSV dosyasında korunmuştur.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Rank, görüntü ve null uzayı kavramlarını 2R konum ve tam poz görevleri için ayrı açıklayın.
+\item \(J=\operatorname{diag}(2,0.5)\) için hız ve kuvvet elipslerinin eksenlerini, alanlarını ve koşul sayısını hesaplayın.
+\item 2R için \(w\) maksimumu ile koşul sayısı minimumunun farklı olmasını analitik gösterin.
+\item SCARA prizmatik hız ve dönel hız sınırlarını kullanarak boyutsuz Jacobian kurun.
+\item 6R blok determinantını türetin; üç tekillik türü için ayrı konfigürasyon örnekleri bulun.
+\item Aynı tekil pozda tam poz görevi ile konum görevinin rankını karşılaştırın.
+\item DLS ve ortak hız ölçeklemenin hata/yetkinlik değiş tokuşunu farklı sönüm değerlerinde ölçün.
+\item Çalışma uzayı örneklemesini eklem sınırı, takım yönelimi ve Bölüm 2'nin engeliyle daraltın. Örneklemeyi erişim kanıtından ayırın.
+\end{enumerate}
+\chapterbibliography

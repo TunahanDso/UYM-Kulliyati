@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6.8cm,xmin=-70,xmax=35,ymin=-35,ymax=35,xlabel={$i_d$ (A)},ylabel={$i_q$ (A)},grid=major,axis equal image,legend pos=north east,domain=0:360,samples=181]
+\addplot[UYMGray,thick] ({15*cos(x)},{15*sin(x)});\addlegendentry{15 A}
+\addplot[UYMBlue,thick] ({-37.5+27.7128/(480*.0012)*cos(x)},{27.7128/(480*.002)*sin(x)});\addlegendentry{120 rad/s}
+\addplot[UYMRed,dashed,thick] ({-37.5+27.7128/(800*.0012)*cos(x)},{27.7128/(800*.002)*sin(x)});\addlegendentry{200 rad/s}
+\end{axis}
+\end{tikzpicture}

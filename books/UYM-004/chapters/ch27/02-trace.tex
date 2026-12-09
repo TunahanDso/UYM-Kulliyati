@@ -1,0 +1,23 @@
+\section{İz formatı, kapasite ve kayıp semantiği}
+Örnek iz kaydı 16 baytlık kanonik little-endian şema ile tanımlanır. Timestamp 32 bit mikro-saniye, sequence 32 bit olay sıra numarası, frame 32 bit kontrol çevrimi kimliği, event 16 bit, flags 16 bit. Bu bölümün C/Rust laboratuvarı çözülmüş alanları kullanır; doğrudan struct bellek aktarımı veya hedef trace sürücüsü değildir. Dış kayıt başlığında firmware commit'i, build seçenekleri, board revizyonu, boot/oturum kimliği, clock kaynağı, kalibrasyon, trace şeması ve test koşulları saklanır.
+
+Altı olay: TRIGGER, SAMPLE, READY, START, FINISH, UPDATE. Olaylar aynı çevrim kimliğinde ve kanonik sırada bulunur. Sequence her olay üretim teşebbüsünde artar; kayıp kayıt sonradan gelen sequence boşluğu veya ayrı güvenilir loss counter ile görülür. Dönüşümlü 32 bit sayaçlar yakın aralıkta yorumlanır; oturumlar birleştirilmez. Çok üreticili gerçek izde olay sırası ve clock eşleme ayrıca gerekir. Bu örnekte tek sahipli birleştirilmiş çevrim kaydı varsayılır. Flags sıfır dışında bir değer alırsa kayıt kabul için kullanılamaz. İz penceresinin başı/sonu ve kayıp sayacı ayrı doğrulanır; yalnız altı kayıt görülmesi tüm yakalamanın eksiksiz olduğunu ispatlamaz.
+
+\subsection{Bant genişliği ve tampon hesabı}
+Altı olay ve 16 bayt ile 20 kHz döngü, \(6\cdot16\cdot20000=1920000\) bayt/s ham iz üretir. UART 921600 baud 8N1 ideal kapasitesi 92160 bayt/s'dir; framing dahil edilmeden bile tam akış mümkün değildir. 256 yuvalı ve bir yuva boş bırakan SPSC halka 255 kullanılabilir kayıt, 4080 bayt payload taşır. Tüketici tamamen durursa 120000 olay/s altında yaklaşık 2.125 ms'lik ortalama hız eşdeğeri kapasite vardır. Olayların burst halinde gelmesi gerçek ilk taşma anını değiştirebilir.
+
+Her 100 çevrimde bir tam iz alındığında 200 çevrim/s, 1200 kayıt/s ve 19200 bayt/s oluşur; ideal UART yükü yüzde 20.8333'tür. Seyrekleştirme nadir deadline hatalarını kaçırabilir. Sürekli hata sayacı, tetiklenen ön/son olay tamponu ve yüksek hızlı kısa yakalama birbirini tamamlar. Örnekleme oranı ve kayıp politikası deney raporunda yazılır. Trace tüketicisi durmuş olsa bile üretici hızlı kontrolü bekletmez; taşma işareti ve kayıp sayacı korunur. Kayıp iz, uygunluk kanıtı değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum height=9mm}]
+\node[st](a) at (0,0){Olay\\üreticisi};
+\node[st](b) at (4,0){Sınırlı\\iz tamponu};
+\node[st](c) at (8,0){Düşük öncelikli\\tüketici};
+\node[st,draw=UYMAmber](d) at (4,-2){Kayıp sayacı\\ve işaret};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->,UYMAmber](b)--(d);
+\end{tikzpicture}
+\caption{Bloklamayan iz aktarımı ve kaybın açıkça raporlanması.}\label{fig:ch27-buffer}
+\end{figure}
+
+\subsection{Linux ve MCU zamanlarını ilişkilendirme}
+Linux trace clock'u ile MCU monoton clock'u aynı epoch'a sahip değildir. Ortak GPIO darbesi veya güvenilir çift taraflı zaman eşleme deneyleriyle offset ve drift tahmini yapılır. İki clock arasında \(t_M=\alpha t_L+\beta\) yaklaşımı kullanılabilir; \(\alpha\) hız oranı, \(\beta\) offset'tir. Örnek 40 ppm bağıl drift ve 25 ms eşleme aralığında 1 mikrosaniye drift payı oluşur. Gidiş/dönüş gecikmesini eşit varsaymak asimetrik kuyrukta hataya yol açabilir. Bölüm 17'nin eşleme hata bütçesi ve Bölüm 20'nin komut tazeliği sözleşmesi korunur. Ölçüm izinde saat eşleme geçersizse iki işlemci arasındaki gecikme sayısal olarak kabul edilmez.

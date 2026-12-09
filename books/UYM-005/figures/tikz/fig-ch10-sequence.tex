@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small,x=10cm,y=1cm]
+\foreach \y/\lab in {2/$S_a$,1/$S_b$,0/$S_c$}{
+\node[left] at (0,\y+.2) {\lab};
+\draw[UYMGray!35] (0,\y)--(1,\y);
+}
+\draw[UYMBlue,thick] (0,2)--(.03349365,2)--(.03349365,2.5)--(.96650635,2.5)--(.96650635,2)--(1,2);
+\draw[UYMGreen,thick] (0,1)--(.25,1)--(.25,1.5)--(.75,1.5)--(.75,1)--(1,1);
+\draw[UYMRed,thick] (0,0)--(.46650635,0)--(.46650635,.5)--(.53349365,.5)--(.53349365,0)--(1,0);
+\foreach \x in {.03349365,.25,.46650635,.53349365,.75,.96650635}{\draw[dashed,UYMGray!65] (\x,-.25)--(\x,2.7);}
+\foreach \x/\s in {.0167468/000,.1417468/100,.3582532/110,.5/111,.6417468/110,.8582532/100,.9832532/000}{
+\node[font=\tiny,rotate=90,anchor=west] at (\x,2.85) {\s};
+}
+\draw[->] (0,-.35)--(1.03,-.35) node[right] {$t/T_s$};
+\node[below] at (0,-.35) {0};\node[below] at (.5,-.35) {0,5};\node[below] at (1,-.35) {1};
+\end{tikzpicture}

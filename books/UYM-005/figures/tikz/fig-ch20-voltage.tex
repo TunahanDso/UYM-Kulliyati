@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[->] (-3.1,0)--(4.5,0) node[right] {$v_d$};
+\draw[->] (0,-3.1)--(0,3.7) node[above] {$v_q$};
+\draw[fill=UYMBlue!8,draw=UYMBlue,thick] (0,0) circle (2.5);
+\draw[->,UYMRed,very thick] (0,0)--(32:4.2) node[right] {$\vect v_{\rm raw}$};
+\draw[->,UYMGreen,very thick] (0,0)--(32:2.5);
+\node[UYMGreen,above left] at (32:2.5) {$\vect v_{\rm sat}$};
+\draw[->,UYMGray] (32:4.2)--(32:2.5);
+\node[align=left] at (-1.65,-3.25) {$\|\vect v_{\rm sat}\|\le V_{\rm lim}$};
+\node[UYMBlue] at (-1.15,1.25) {$V_{\rm lim}$};
+\end{tikzpicture}

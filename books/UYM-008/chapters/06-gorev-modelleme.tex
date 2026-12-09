@@ -1,0 +1,161 @@
+\chapter{Görev modelleme, hedefler ve öncelikler}
+\label{ch:008-mission}
+\begin{chaptergoalbox}
+Okuyucu amaç, görev, beceri, komut ve tamamlanma kanıtını ayırabilmeli; görev bağımlılıklarını yönlü çevrimsiz grafla temsil edebilmeli; süre, kaynak ve enerji kısıtları altında bir görev seçim problemini kurabilmeli; öncelik ile güvenlik yetkisini birbirinden ayırabilmeli; iptal, duraklatma, yeniden başlatma ve belirsiz sonuç semantiğini tanımlayabilmeli; küçük bir görev kümesinin optimal planını hesaplayıp bağımsız testlerle denetleyebilmelidir.
+\end{chaptergoalbox}
+
+\section{Otonomiye hedef vermek}
+Bir robotun bir noktaya gitmesi bir hareket isteğidir. Bir depoda ürünü teslim etmesi ise konumlama, hareket, yük alma, doğrulama ve yük bırakma gibi birden fazla beceriye ihtiyaç duyan görevdir. Birden çok teslimatın belirli enerji ve süre sınırları içinde gerçekleştirilmesi, görevler arasında seçim yapılmasını gerektiren bir misyondur. Bu düzeylerin birbirine karıştırılması, görevin ne zaman başarıyla tamamlandığı sorusunun yanıtsız kalmasına yol açar.
+
+Bir konum referansına erişilmiş olması, ürünün doğru istasyona bırakıldığını kanıtlamaz. Yük varlığı, istasyon kimliği ve teslimatın onaylanması ayrı koşullardır. Bu bölümde amaç istenen sonuç, görev sonuç üretmek için izlenen mantıksal faaliyet, beceri fiziksel veya yazılımsal yetkinlik, komut ise bir yürütme bileşenine verilen somut istektir. Bir beceri birden fazla görevde yeniden kullanılabilir; görev başarısı becerinin kendi iç başarısından daha kapsamlı olabilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch06-hierarchy.tex}}
+\caption{Amaç, görev, beceri, komut ve fiziksel tamamlanma kanıtı arasında örnek hiyerarşi.}
+\label{fig:008-task-hierarchy}
+\end{figure}
+
+\section{Görev sözleşmesi ve yaşam döngüsü}
+Görevi
+\begin{equation}
+\mathcal T_i=(id_i,P_i,G_i,I_i,F_i,\mathcal R_i,d_i,p_i)
+\end{equation}
+ile gösterelim. $id_i$ benzersiz kimlik, $P_i$ başlatma önkoşulu, $G_i$ başarı koşulu, $I_i$ yürütme boyunca korunacak değişmezler, $F_i$ başarısızlık ve iptal semantiği, $\mathcal R_i$ kaynak gereksinimleri, $d_i$ mutlak tamamlanma son tarihi (s), $p_i$ ise sıralama için kullanılan öncelik bilgisidir. Mantıksal koşullar fiziksel durumun, gözlemin ve görev kayıtlarının fonksiyonu olabilir. Öncelik boyutsuz sıralama etiketi veya açık tanımlı fayda ölçeğidir; fiziksel birim taşıyan niceliklerle doğrudan toplanamaz.
+
+Başlatma koşulu yürütme değişmeziyle aynı değildir. Örneğin şarj istasyonuna yanaşmak için boş bir yaklaşma koridoru gerekebilir. Yanaşma başladıktan sonra engel algılanırsa yürütme değişmezi ihlal edilir ve normal yetki kaldırılır. Başlangıçta doğru olan koşul, görev boyunca doğru kalacak diye varsayılamaz.
+
+Görev durumu en az bekleyen, hazır, etkin, duraklatılan, iptal edilmekte olan, başarılı, başarısız ve iptal edilmiş durumlarını ayırabilir. Bir iptal isteğinin alınması fiziksel eylemin durduğu anlamına gelmez. Örneğin tutucuda yük bulunan robotun motorlarını aniden kapatması yeni bir tehlike doğurabilir. İptal edilmiş durumu, iptal işleminin platforma özgü tamamlanma kanıtından sonra yayımlanmalıdır.
+
+Başarı koşulu da yalnız bir yazılım dönüş koduna bağlanmamalıdır. Bir teslimat görevi için örnek mantık
+\begin{equation}
+G_i=(\|p-p^*\|\leq\epsilon_p)\land L\land K\land H
+\end{equation}
+olabilir. $p,p^*$ metre cinsinden gerçek veya muhafazakâr biçimde doğrulanmış konum ve hedef konum; $\epsilon_p$ metre cinsinden izinli hata; $L$ yükün bırakıldığına ilişkin doğrulanmış bilgi; $K$ istasyon kimliği ve teslimat kaydı tutarlılığı; $H$ tamamlanma gözlemlerinin geçerliliğidir. Fiziksel konum doğrudan bilinmiyorsa konum belirsizliği bu teste dahil edilmelidir. Başarı koşulu doğrulanamıyorsa sonuç belirsizdir; otomatik olarak başarılı ya da başarısız olarak kaydedilmemelidir.
+
+\section{Görev grafı ve öncelik bağımlılıkları}
+Görev kümesi $\mathcal V$, önce tamamlanması gereken ilişkiler $\mathcal E$ ile $G=(\mathcal V,\mathcal E)$ yönlü grafı kurulsun. $(i,j)\in\mathcal E$ kenarı, $j$ görevine başlamadan önce $i$ görevinin başarısının doğrulanmasını gerektirsin. Bu anlamda bağımlılık grafının çevrimsiz olması gerekir. Çevrim, bir görevin dolaylı olarak kendi tamamlanmasını beklemesine neden olur. Tekrarlanan görevler ayrı örnek kimlikleri veya üst düzey döngü semantiği ile temsil edilmelidir; bir öncelik çevrimi görev tekrarının geçerli modeli değildir.
+
+$t$ anında hazır görev kümesi
+\begin{equation}
+\mathcal Q(t)=\{i:\ r_i\leq t,\ i\notin\mathcal D_t,\
+\operatorname{pred}(i)\subseteq\mathcal D_t,\ P_i(t)\}
+\end{equation}
+ile gösterilebilir. $r_i$ salım zamanı (s), $\mathcal D_t$ başarıyla tamamlandığı doğrulanmış görevler, $\operatorname{pred}(i)$ doğrudan öncüller kümesidir. Bu gösterim yalnız henüz başlatılmamış adaylar için kullanılmalıdır; etkin, iptal edilmiş veya terminal başarısız görevler ayrı yaşam döngüsü filtresinden geçirilir. Bir görevin öncülü başarısızsa ardıl otomatik olarak hazır olmaz; yeniden deneme, alternatif görev ya da misyon iptali seçilir.
+
+Topolojik sıralama, bütün öncüllerin ardıllarından önce geldiği bir dizi üretir. Ancak bu sıralama enerji, süre veya kaynak çatışmasını tek başına çözmez. Hiyerarşik görev ayrıştırması da başka bir ilişkidir: bir üst görevin alt faaliyetlere ayrılması, bu faaliyetlerin mutlaka katı bir öncelik sırası oluşturduğu anlamına gelmez. Sembolik planlama ve görev ayrıştırmasının kapsamı Bölüm 9'da genişletilecektir \cite{ghallab2004}.
+
+\section{Zaman ve kaynak kısıtlarının biçimsel modeli}
+Başlama zamanı $s_i$, muhafazakâr görev süresi $c_i$, bitiş zamanı $f_i=s_i+c_i$, son tarih $d_i$ olsun; bütün süreler ortak zaman birimindedir. Görev seçimi $y_i\in\{0,1\}$ ile gösterilsin. Seçilen bir görev için
+\begin{align}
+y_i=1&\Longrightarrow r_i\leq s_i,\quad f_i\leq d_i,\\
+(i,j)\in\mathcal E,\ y_j=1&\Longrightarrow y_i=1,\quad f_i\leq s_j
+\end{align}
+koşulları gerekir. Tek robotun kesintisiz yürüttüğü ve aynı fiziksel kaynağı kullanan iki seçili görev için $f_i\leq s_j$ veya $f_j\leq s_i$ sağlanmalıdır. Çok robotlu sistemde kaynak atamaları ve ortak alan kısıtları ayrıca modellenir.
+
+Süre tahminleri geçiş, hazırlık, iletişim ve tamamlanma doğrulaması maliyetlerini kapsamalıdır. Bu maliyetler sıraya bağlıysa $c_i$ sabit bir değer olmaktan çıkar; iki görev arasındaki yer değiştirme ve kurulum süresi modele ayrıca eklenir. Bir çizelgeleme algoritması sadece kendisine verilen süre ve kaynak varsayımları altında geçerlidir \cite{pinedo2016}.
+
+Bir görevin son tarih gevşekliği (slack) $l_i(t)=d_i-t-c_i$ olarak tanımlanabilir. Negatif değer, görev hemen başlasa bile tanımlı süre üst sınırıyla son tarihi garanti edemediğini belirtir. Gerçek tamamlanmanın imkansız olduğunu değil, muhafazakâr model altında zaman garantisinin kaybolduğunu gösterir. Ardıl görevler varsa bunların süre ve kaynak ihtiyaçları da hesaba katılmalıdır.
+
+\section{Enerji rezervi bir görev önkoşuludur}
+Batarya yüzdesi tek başına kullanılabilir enerji miktarını vermez. Yaşlanma, sıcaklık, gerilim sınırı, akım yükü ve kestirim hatası kullanılabilir enerjiyi değiştirir. Bu bölümde enerji muhafazakâr bir alt sınır olarak watt-saat (Wh) cinsinden temsil edilir. Bir görev için tüketim
+\begin{equation}
+E_i=\frac{1}{3600}\int_{t_i}^{f_i}P(t)\,dt
+\end{equation}
+ile elde edilir; $P$ watt, zaman saniye ve $E_i$ Wh birimindedir. Yeniden şarj içermeyen örnekte tüketim negatif değildir. Gerçek sistemde enerji tahmini belirsizlik ve kayıpları kapsamalıdır.
+
+$E_{\rm low}(t)$ kullanılabilir enerji alt sınırı, $\overline E_i$ görevin kalan tüketim üst sınırı, $\overline E_{\rm ret}$ görevin tamamlanmasından sonra güvenli dönüş enerjisi üst sınırı, $E_{\rm res}$ ayrı rezerv olsun. Yeni görevi kabul etmek için örnek koşul
+\begin{equation}
+E_{\rm low}(t)\geq\overline E_i+\overline E_{\rm ret}+E_{\rm res}
+\label{eq:008-energy-admission}
+\end{equation}
+olur. Geri dönüş maliyeti yalnız görevin sonuna ait olmamalı; görev boyunca olası iptal konumlarından güvenli geri çekilme ihtiyacı da analiz edilmelidir. Sabit dönüş üst sınırı yalnız tüm ilgili konumlar ve koşullar için doğrulanmışsa kullanılabilir. Dönüş enerjisini ayırmak güvenli dönüş rotasının mevcut olduğunu ispatlamaz. Eyleyici ve güç sınırları da enerji miktarından ayrı kısıtlardır.
+
+\section{Öncelik, fayda ve görev kabulü}
+Görev seçiminde güvenlik ve yetki sert önkoşullardır. İzinli görevler arasında operasyonel öncelik, son tarih, fayda ve kaynak maliyetleri değerlendirilebilir. Yüksek ticari fayda, ODD dışında hareket etme yetkisi vermez. Acil güvenlik tepkisi normal görev kuyruğunun sayısal öncelik yarışına sokulmamalıdır.
+
+Örnek bir seçim problemi
+\begin{equation}
+\max\sum_i v_i y_i
+\end{equation}
+biçiminde kurulabilir. $v_i$ ortak fayda ölçeğinde görevin başarı değeri, $y_i$ seçimi temsil eder. Zaman, enerji, öncüller ve kaynak kısıtları ayrıca sağlanır. Bu toplamsal model, görev faydalarının bağımsız olduğu varsayımına dayanır. Birden fazla görevin birlikte yapılması ek fayda doğuruyorsa birleşik fayda terimi gerekir. Öncelik ve fayda da aynı şey değildir: zorunlu bir görev sert seçim koşulu ile, normal bir görev ise fayda ile temsil edilebilir.
+
+Örneğin yalnız fayda/süre oranına göre sıralama, bağımlı bir görevin hazırlık maliyetini ihmal edebilir. Sadece en erken son tarihi seçmek ise isteğe bağlı görevlerde toplam faydayı en büyük yapmayabilir. Bu kurallar belirli varsayımlarda işe yarar; her görev planlama problemi için optimal değildir.
+
+\section{Çözümlü örnek: süre ve enerji altında görev seçimi}
+Bir araştırma robotu tek kaynak olarak dört görevi sırayla yürütsün. Tüm görevler $t=0$ anında salınır, yalnız B görevi A'nın doğrulanmış başarısına bağlıdır. Görev süreleri ve enerji tüketimleri muhafazakâr üst sınır; faydalar eğitim ölçeğidir. Görevlerin konumlar arası geçiş maliyetleri bu sabit üst sınırlara dahil kabul edilir. Dönüş için görevler dışında ayrı 10 Wh ve rezerv için 8 Wh ayrılmıştır. Görev penceresi 12 dakika, dönüş için ayrıca ayrılmış bir zaman dilimi bulunduğu varsayılır.
+
+\begin{table}[htbp]
+\centering
+\caption{Tek robot için örnek görevler; süre ve son tarih dakika, enerji Wh.}
+\begin{tabular}{lrrrrl}
+\toprule
+Görev & Süre & Enerji & Fayda & Son tarih & Öncül\\
+\midrule
+A & 4 & 12 & 8 & 12 & --\\
+B & 6 & 18 & 13 & 10 & A\\
+C & 5 & 15 & 12 & 9 & --\\
+D & 3 & 9 & 6 & 12 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kullanılabilir enerji alt sınırı 51 Wh ise görev bütçesi $51-10-8=33$ Wh'dir. Süre ve enerji kısıtları
+\begin{equation}
+4y_A+6y_B+5y_C+3y_D\leq12,
+\end{equation}
+\begin{equation}
+12y_A+18y_B+15y_C+9y_D\leq33,\quad y_B\leq y_A
+\end{equation}
+olur. Ayrıca seçilen dizinin tamamlanma zamanları son tarihleri karşılamalıdır.
+
+A ve B birlikte 10 dakika, 30 Wh ve 21 fayda üretir. A ve C birlikte 9 dakika, 27 Wh ve 20 fayda; C ve D birlikte 8 dakika, 24 Wh ve 18 fayda üretir. A,C,D toplam 12 dakika ve 36 Wh olduğundan enerji kısıtını ihlal eder. B'yi içeren her üçlü en az 13 dakika sürer. B tek başına veya A olmaksızın seçilemez. A,D toplam 7 dakika, 21 Wh ve 14 fayda üretir; tekil görevlerin hiçbiri 21 faydayı aşmaz. Böylece optimal seçim A,B'dir. A 4. dakikada, B 10. dakikada tamamlanır; B son tarihine tam ulaşır, zaman rezervi kalmaz. Robotun modelde kalan enerjisi 21 Wh, dönüş sonrası 11 Wh olup 8 Wh rezervin üzerinde 3 Wh bırakır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch06-budget.tex}
+\caption{Optimal A,B dizisinin görev, dönüş ve rezerv enerji bütçesi.}
+\label{fig:008-task-budget}
+\end{figure}
+
+Enerji alt sınırı 45 Wh'ye düşerse görev bütçesi 27 Wh olur. A,B artık izinli değildir. A,C dizisi 20 faydayla optimal olur. Eğer enerji 18 Wh'nin altına düşerse boş görev planı bile ayrılmış dönüş ve rezerv koşulunu karşılayamaz. Bu durumda normal görev seçimi ile güvenli geri çekilme sorunu birbirine karıştırılmamalıdır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch06-dependency.tex}
+\caption{Görev bağımlılıkları ve A,B optimal dizisinin zaman çizelgesi. B son tarihine tam ulaşır.}
+\label{fig:008-task-dependency}
+\end{figure}
+
+\section{Görev kesme, iptal ve yeniden başlatma}
+Bir görevin daha yüksek öncelikli normal görev için kesilmesi ancak kesilebilir olarak tasarlanmış olması halinde mümkündür. Güvenlik tepkisi için kesme ise ayrı bir yetki yoludur. Bir yük transferinin ortasında mekanik durumun güvenli olduğu doğrulanmadan yeni görev başlatılmamalıdır. Duraklatma isteği, fiziksel güvenli durum, kaynakların bırakılması ve görev iç durumunun kaydı ayrı olaylar olarak tutulabilir.
+
+Yeniden başlatma önceki komutun tekrar gönderilmesi değildir. Plan ve yetki sürümü, ODD üyeliği, kaynak rezervi, görev önkoşulları ve kalan son tarih yeniden değerlendirilmelidir. Bir komutun teslimat onayı kaybolduğunda aynı yük bırakma eylemini körlemesine tekrar etmek yanlış olabilir. İşlem kimliği ve kalıcı sonuç kaydı ile tekrarların ayırt edilmesi gerekir. Fiziksel eylemin her zaman tam bir kez gerçekleşeceği yalnız mesaj protokolüyle garanti edilemez.
+
+Görev zaman aşımı, başarısızlık, iptal ve sonucu bilinmeyen işlem farklı durumlar olmalıdır. Sonucun bilinmediği durumda ardıl göreve geçmek bağımlılık sözleşmesini bozabilir. Bunun yerine sensör veya işlem kayıtlarıyla durum uzlaştırması yapılmalı, belirsizlik çözülemiyorsa normal yürütme yetkisi sınırlandırılmalıdır.
+
+\section{Laboratuvar ve doğrulama}
+\texttt{simulations/python/ch06-mission.py} dosyası küçük görev kümesindeki tüm uygulanabilir sıralı alt kümeleri derinlik öncelikli aramayla değerlendirir. Süre, son tarih, öncül ve enerji koşulları her genişlemede denetlenir. Tüketim ve sürelerin negatif olmadığı modelde uygun olmayan bir ön ek daha uzun bir diziyle uygun hale gelemez; bu nedenle budama geçerlidir. Model şarj veya görev sırasında azalan maliyet içerseydi bu varsayım yeniden değerlendirilmeliydi.
+
+Arama en fazla $\sum_{k=0}^{n} n!/(n-k)!$ sıralı alt kümeyi inceleyebilir. Bu sayı büyük görev kümelerinde hızla artar; laboratuvar genel bir endüstriyel planlayıcı değildir. Büyük sistemlerde matematiksel programlama, dal-sınır, sezgisel planlama ve çevrimiçi yöntemler değerlendirilecektir. Eşit faydalı çözümler için daha kısa süre, daha düşük enerji ve sözlüksel görev kimliği sırası deterministik bağ çözme kuralı olarak kullanılır.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Görev, bir komut değil doğrulanabilir sonuç sözleşmesidir. Bağımlılık, zaman, enerji ve yetki koşulları birlikte ele alınmalıdır. Görev kabulü, fiziksel güvenlik gözetiminin yerine geçmez. İptal ve tekrar işlemlerinin belirsiz sonuçları ardıl görevlerin güvenliğini etkiler.
+\begin{itemize}
+\item Başarı ve iptal için fiziksel tamamlanma kanıtı tanımla.
+\item Öncelik grafındaki çevrimleri ve eksik öncülleri reddet.
+\item Görev sürelerini, geçiş maliyetlerini ve son tarihleri aynı zaman alanında tut.
+\item Enerji alt sınırı, dönüş üst sınırı ve rezervi ayrı hesapla.
+\item Zorunlu güvenlik koşullarını ticari faydayla takas etme.
+\item Yeniden başlatmadan önce güncel durum ve yetkiyi doğrula.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item B'nin son tarihi 9 dakika olursa 51 Wh başlangıç enerjisinde optimal görev dizisini yeniden bulunuz.
+\item C görevine salım zamanı 5 dakika ekleyiniz. Bekleme enerji tüketimini nasıl değiştirebilir?
+\item A başarısız olduğunda B'nin otomatik olarak başlatılmasını engelleyen bir durum sözleşmesi yazınız.
+\item Görevler arası hareket süresi sıraya bağlı olduğunda sabit süreli optimizasyonun hangi varsayımı bozulur?
+\item Bir suüstü robotu için akıntıya göre değişen dönüş enerjisi üst sınırı ve görev iptal koşulu tasarlayınız.
+\item Laboratuvara zorunlu görev, farklı salım zamanı ve ikinci kaynak ekleyiniz. Önceki budama kuralının geçerliliğini yeniden inceleyiniz.
+\end{enumerate}

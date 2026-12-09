@@ -1,0 +1,62 @@
+\section{Hibrit servo için görev mimarisi}
+Ortak vaka 168 MHz örnek MCU'da 20 kHz iç akım ve 1 kHz dış kontrol kullanır. PWM faz başlangıcı \(0\), fiziksel örnek \(13\), hazır çerçeve \(17\), preload için son bitiş \(48\), etkin PWM aktarımı \(50~\mu\mathrm{s}\) varsayılmıştır. Önceki bölümün \(6~\mu\mathrm{s}\) hesap/yazma ve \(2~\mu\mathrm{s}\) kurulum sözleşmesi korunur. RTOS çağrısı, uyanma ve seçim için \(3~\mu\mathrm{s}\) ek bütçe ayıralım. Bunlar ölçüm değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=0.20cm,y=0.8cm]
+\draw[->] (0,0)--(53,0) node[right]{\(\mu s\)};
+\foreach \x in {0,13,17,27,33,42,48,50}{\draw (\x,-.12)--(\x,.12);}
+\node[below] at (0,-.12){0};
+\node[below] at (13,-.12){13};
+\node[below] at (17,-.12){17};
+\node[below] at (27,-.12){27};
+\node[below] at (33,-.12){33};
+\node[below] at (42,-.12){42};
+\node[below] at (48,-.12){48};
+\node[above] at (50,.15){50};
+\draw[fill=UYMLightBlue,draw=UYMBlue] (13,1) rectangle (17,1.5);
+\node[above] at (15,1.5){DMA};
+\draw[fill=UYMLightBlue,draw=UYMBlue] (17,1) rectangle (27,1.5);
+\node[above] at (24,2.0){Engel + IRQ + seçim};
+\draw[fill=UYMLightBlue,draw=UYMBlue] (27,1) rectangle (33,1.5);
+\node[above] at (30,1.5){Hesap};
+\draw[fill=UYMLightBlue,draw=UYMBlue] (48,1) rectangle (50,1.5);
+\draw[dashed] (42,0)--(42,2.0);
+\draw[dashed] (50,0)--(50,2.0);
+\end{tikzpicture}
+\caption{Öğretim bütçesi: örnek, hazır olma, muhafazakâr başlama, bitiş ve fiziksel aktarım. Olay sırası gerçek ölçüm değil örnek üst sınır gösterimidir.}\label{fig:ch14-servo}
+\end{figure}
+
+Akım işi için göreli deadline \(48-17=31~\mu\mathrm{s}\), hesap başlamadan önce izin verilen gecikme \(42-17=25~\mu\mathrm{s}\)'dir. Bağımsız bir üst öncelikli kesmeye \(4~\mu\mathrm{s}\) bütçe ayırıyoruz; bu, hazır olmadan önceki DMA süresinin tekrar sayılması değildir. Akım işini engelleyen düşük öncelikli kritik bölüm en çok \(3~\mu\mathrm{s}\) olsun. Aşağıdaki tabloda \(C\), akım için 6+3, diğer işler için ilgili çekirdek maliyeti dahil bütçedir. Kesme en yüksek sıradadır; diğer öncelikler tablo sırasını izler. Alt işlerin deadline değerleri kendi serbest bırakılmalarına göredir; fiziksel dış döngünün tetik--çıkış faz sözleşmesi ayrıca kurulmalıdır.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+İş & \(T\) & \(C\) & \(D\) & \(B\) & \(R\)\\\midrule
+Bağımsız IRQ &50&4&50&0&4\\
+Akım &50&9&31&3&16\\
+Dış kontrol &1000&70&1000&3&99\\
+Haberleşme &10000&250&10000&3&440\\
+Kayıt &20000&300&20000&0&841\\\bottomrule
+\end{tabular}
+\end{center}
+Bütün süreler mikrosaniyedir. Kullanım \(0.37\)'dir. Dış kontrol için iterasyon \(73\to99\to99\); akım işi için \(12\to16\to16\) olur. Hazır olma fazı 17'ye 16 eklenince bitiş üst sınırı 33 ve preload payı 15 mikrosaniyedir. Hesabın ilk başlayabileceği gecikme için ayrı üst sınır \(3+4+3=10\); faz 27 ve başlatma payı yine 15 mikrosaniyedir. Bu son hesap, pencereye en fazla bir üst kesmenin girdiği ve seçim bütçesinin yeterli olduğu varsayımına dayanır.
+
+\subsection{Görevler arası veri sahipliği}
+Akım görevi her olayda çerçeve kimliğini, yaşı ve hata durumunu kontrol eder. Birikmiş iki bildirim, eski iki komutu art arda PWM'ye yazma izni değildir. Kaçan çevrim, önceki bölümün hata kilidine bağlanır. Dış kontrol, akım hedefini tek üreticili tutarlı bir anlık görüntü olarak yayımlar; akım görevi ağ yanıtını beklemez. Ağ görevi gelen komutu doğrular ve komut ömrü sözleşmesini korur. Kayıt kuyruğu dolduğunda kayıp sayılır; hızlı yolu bloke etmek yerine düşük öncelikli tanılama politikası uygulanır. Donanım aşırı akım kesmesi ve fiziksel çıkış engellemesi, RTOS'un görev seçimine bağımlı yapılmamalıdır.
+
+\subsection{FreeRTOS portuna aktarım taslağı}
+DMA kesmesi geçerli tamamlanmış tanıtıcıyı yayımlayıp görev bildirimi verir. Akım görevi bloklu beklemeden döner, beklenen sıra ve fiziksel fazı okur; izinli pencere içindeyse hesap/preload isteği üretir. Örnek aşağıdaki sözde koddur; derlenebilir kart sürücüsü değildir. Gerçek bildirim sayısının doyması, sahiplik, zaman damgası, kesme önceliği tavanı ve hata hattı port özelinde tasarlanmalıdır.
+\begin{lstlisting}
+/* Conceptual task loop; target-specific adapters required. */
+for (;;) {
+    count = wait_for_frame_notification();
+    frame = take_consistent_descriptor();
+    now = read_monotonic_us();
+    if (count != 1 || !valid_sequence(frame) ||
+        !start_window_ok(now, frame) || fault_active()) {
+        latch_and_inhibit();
+        continue;
+    }
+    compute_and_request_preload(frame);
+}
+\end{lstlisting}
+Başlatma kontrolünden sonra oluşabilecek yeni hata veya gecikme ayrıca güvenli çıkış yolunda değerlendirilir. Preload isteği fiziksel aktarımın gerçekleştiğini kanıtlamaz. Görev yığını ve çekirdek çağrısı süreleri kart ölçümüyle kabul edilir.

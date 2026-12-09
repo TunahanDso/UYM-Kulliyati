@@ -1,0 +1,44 @@
+\begin{chaptergoalbox}
+Konfigürasyon ile çalışma zamanı durumunu ayırmak; fiziksel birimleri ve şema sürümlerini bağlamak; kalıcı kayıt, atomik geçiş, firmware geri dönüşü ve bellek aşınması için doğrulanabilir sözleşmeler kurmak.
+\end{chaptergoalbox}
+
+\section{Konfigürasyon bir kontrol sistemi girdisidir}
+Bir cihazın firmware imzası doğru olsa bile yanlış motor sabiti, sensör kazancı veya mekanik sınırla çalışması fiziksel tehlike oluşturabilir. Konfigürasyon bu nedenle yalnız kullanıcı arayüzü ayarı değildir. Ortak servo vakasında kalibrasyon, akım ve hız sınırları, kontrolcü parametreleri, cihaz kimliği ve protokol profili ayrı değişim yetkilerine sahiptir. Bölüm 17'de kalibrasyon sürümü her ölçümle ilişkilendirilmişti. Bölüm 18'de akım denetleyicisinin sayısal birimleri, Bölüm 20'de iletişim sözleşmesi ve Bölüm 25'te güvenlik politikası tanımlandı. Bu bölüm bu kararları kalıcı veri yaşam döngüsüyle birleştirir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Veri sınıfı & Örnek & Yaşam döngüsü\\\midrule
+Donanım kimliği & Kart revizyonu, cihaz kimliği & Üretim ve yetkili servis\\
+Kalibrasyon & ADC sıfırı, kazanç, sıcaklık & İzlenebilir kalibrasyon işlemi\\
+Kontrol ayarı & Kazançlar, limitler & Doğrulama ve kontrollü aktivasyon\\
+Geçici durum & PI integrali, son komut & Resetle geçersiz; kalıcı hareket yetkisi yok\\
+Güvenlik verisi & Anahtar, sürüm tabanı & Ayrı korunan depolama\\
+Tanılama & Hata maskesi, sayaçlar & Sınırlı kayıt ve aşınma politikası\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Kalibrasyonun kullanıcı tarafından değiştirilmesine izin veriliyorsa kimlik doğrulama ve yetki modeli gerekir. Basit CRC bu yetkiyi sağlamaz. Bölüm 25'in anahtar ve güvenlik tabanı normal konfigürasyon sayacıyla aynı kayıt alanında güvenilir kabul edilmez. Kimlik, şema ve generation farklı kavramlardır: şema byte düzenini ve anlamı, generation aynı mantıksal kaydın ardışık commit'lerini, kalibrasyon kimliği ise fiziksel ölçüm modelinin izlenebilir revizyonunu belirtir.
+
+\subsection{Fiziksel birimler ve çapraz doğrulama}
+Bölüm 17'nin sentetik akım modeli \(I=4[c-2056-0.2(T-25)]\) mA idi. Bu ifadeyi mikroamper cinsinden
+\[
+ I_{\mu A}=4000(c-2056)-800(T-25)
+\]
+olarak yeniden yazabiliriz. Burada \(c\) ADC kodu, \(T\) Celsius sıcaklığıdır. Öğretim konfigürasyonu sıfır kodu 2056, kazanç 4000 mikroamper/sayım, sıcaklık düzeltme katsayısı 800 mikroamper/derece ve akım hedef sınırı 6000 mA saklar. Sıcaklık katsayısı ölçümden çıkarılan düzeltmedir; işaret sözleşmesi bu tanıma bağlıdır.
+
+Aralık kontrolü tek başına fiziksel doğruluk sağlamaz. Örneğin 4001 mikroamper/sayım biçimsel olarak izinli olsa bile ilgili kart için ölçülmüş kazanç olmayabilir. Kalibrasyon kaynağı, sıcaklık aralığı, cihaz kimliği, deney belgesi ve ölçüm belirsizliği birlikte kaydedilir. Bu bölümdeki aralıklar yalnız eğitim politikasının yapısal sınırlarıdır. Kalibrasyon kimliği sıfır olmayan bir tamsayıdır; kimliğin gerçekten yetkili kaynağa ait olduğunu doğrulamak ayrı gereksinimdir.
+
+\subsection{Değişim anı ve sahiplik}
+Linux üst katmanı bir değişim isteği gönderir; MCU parametre adayını ayrı tamponda doğrular. Sıcaklık düzeltmesi veya kontrolcü kazancı yarım güncellendiğinde aynı kontrol çevriminde iki sürüm karışabilir. Bu nedenle aday immutable snapshot olarak hazırlanır. Ortak vakada kalıcı konfigürasyon yalnız hareketsiz bakım kipinde etkinleştirilir; yeni snapshot ve kalibrasyon kimliği tek sahipli devirle yayınlanır. Eski sensör kayıtları yeni kalibrasyonla sessizce yeniden yorumlanmaz. PI integrali, kestirim kovaryansı ve kontrol referansı yeni konfigürasyon için yeniden başlatılır veya matematiksel olarak doğrulanmış dönüşümle taşınır. Bu bölüm otomatik bumpless transfer garantisi vermez.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=10mm,align=center}]
+\node[st](a) at (0,0){Linux\\değişim isteği};
+\node[st](b) at (4,0){Aday\\doğrulama};
+\node[st](c) at (8,0){Kalıcı\\commit};
+\node[st](d) at (8,-2){Snapshot\\aktivasyonu};
+\node[st](e) at (4,-2){Yerel kontrol\\yeni kimlik};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\end{tikzpicture}
+\caption{Konfigürasyonun değişim isteği, kalıcı commit ve çalışma zamanı aktivasyonu ayrı aşamalardır.}\label{fig:ch26-activation}
+\end{figure}

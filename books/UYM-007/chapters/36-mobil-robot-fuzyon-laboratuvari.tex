@@ -1,0 +1,165 @@
+\chapter{Mobil robot için bütünleşik çoklu sensör kestirim laboratuvarı}
+\label{ch:007-mobile-lab}
+\begin{chaptergoalbox}
+Okuyucu ölçülebilir bir mobil robot navigasyon deneyini baştan sona kurabilmeli; fiziksel referans ve kestirim modelini ayırabilmeli; konum ve hız ölçümlerini ortak durumla işleyebilmeli; sensör kesintisinde RMSE, NEES ve kapsama üzerinden tutarlılığı inceleyebilmeli; sentetik kabulden fiziksel platform kabulüne geçişi planlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Deneyin amacı ve sistem sınırı}
+Bir mobil robotun kontrolü için konum, yönelim ve hız kestirimleri gerekir. Bu laboratuvarda önceki bölümlerin tamamını tek büyük uygulamada doğrulamış gibi davranmak yerine sınırları açık, yeniden üretilebilir bir çekirdek deney kuruyoruz. Referans problem düzlemde iki boyutlu konum ve dünya eksenlerindeki hız kestirimidir. Ölçüm kaynakları, GNSS benzeri mutlak konum gözlemi ve odometri benzeri dünya eksenlerinde hız gözlemidir. Bunlar fiziksel cihaz sürücüleri değil, tanımlanmış olasılık modelleridir. Gerçek diferansiyel sürüş enkoderi doğrudan dünya eksenlerinde iki hız bileşeni ölçmez. Bu ayrım laboratuvar sonucunun yorumunu belirler.
+
+Deney üç mimariyi aynı gerçek hareket ve ölçüm rastgeleliği altında karşılaştırır. Birinci filtre yalnız mutlak konum gözlemini, ikinci filtre hem konumu hem hızı, üçüncü filtre yalnız hızı kullanır. Her üçünde aynı nominal süreç modeli ve başlangıç dağılımı vardır. Ortak rastgelelik, yöntem karşılaştırmasının eşlenmiş olmasını sağlar. Ancak yöntemler arası hata sonuçları bağımsız deneyler değildir; istatistiksel fark analizi eşlenmiş koşular üzerinden yapılmalıdır.
+
+\section{Gerçek platforma giden ölçüm zinciri}
+Bir diferansiyel sürüş robotunun gövde koordinatında ileri hızı $v_b$ ve yaw hızı $\omega$ için tekerlek açısal hızları $\omega_R,\omega_L$, etkin yarıçapları $r_R,r_L$ ve aks açıklığı $B$ olsun:
+\[
+v_b=(r_R\omega_R+r_L\omega_L)/2,\quad
+\omega=(r_R\omega_R-r_L\omega_L)/B.
+\]
+Kaymasız düz zemin modelinde $\dot p_x=v_b\cos\psi$, $\dot p_y=v_b\sin\psi$, $\dot\psi=\omega$ olur. Tekerlek çap farkı, aks açıklığı hatası, yanal kayma, yüzey ve encoder zamanlaması modele etki eder. Jiroskop $\omega_m=\dot\psi+b_g+n_g$ gözlemi üretir. GNSS anteni IMU veya robot merkeziyle çakışmıyorsa Bölüm 32'nin kaldıraç kolu uygulanır. Bir kamera veya LiDAR göreli poz ölçüsü verdiğinde ilgili önceki poz ve ölçüm korelasyonu hesaba katılır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[rounded corners,fill=UYMLightBlue] (0,0) rectangle (4,3);
+\draw[fill=UYMGray] (.4,-.35) rectangle (1.5,.25);
+\draw[fill=UYMGray] (.4,2.75) rectangle (1.5,3.35);
+\fill[UYMBlue] (1,1.5) circle(3pt) node[below]{Gövde};
+\fill[UYMGreen] (3,2.2) circle(3pt) node[above]{GNSS};
+\draw[->,thick] (1,1.5)--(4.6,1.5) node[right]{$x_B$};
+\draw[->,thick] (1,1.5)--(1,3.7) node[above]{$y_B$};
+\draw[->,UYMRed,thick] (1,1.5)--(3,2.2);
+\draw[<->] (-.5,0)--(-.5,3) node[midway,left]{$B$};
+\node[align=left] at (7.5,2.3){Tekerlek/IMU: gövde hareketi\\GNSS: mutlak konum\\Kamera/LiDAR: göreli geometri};
+\end{tikzpicture}
+\caption{Diferansiyel sürüş platformuna yerleştirilebilecek ölçüm kaynakları; örnek yerleşim, ölçekli değildir.}
+\end{figure}
+
+Dünya hızına dönüşüm $v_W=R(\psi)[v_b,0]^\trans$ ile yapılabilir. $\psi$ ve $v_b$ belirsizse Jacobian kovaryans yayılımı gerekir. Başlık hatası ileri hızla çarpıldığında yanal hız hatasına dönüşür. Bu yüzden sentetik laboratuvardaki bağımsız izotropik hız gözlemi gerçek enkoder-IMU sisteminin yalnız idealize edilmiş bir arayüzüdür. Fiziksel bir uygulamada gövde hızını doğrusal dünya hızına dönüştürüp aynı yönelim kestirimini bağımsız ölçüm gibi kullanmak çift sayım yaratabilir. Ortak nonlinear durum ve ölçüm fonksiyonları tercih edilmelidir.
+
+\section{Durum, süreç ve ayrık zaman modeli}
+Durum $x=[p_x,p_y,v_x,v_y]^\trans$ olsun. Konum metre, hız metre/saniye cinsindedir. $h=0,1$ s adımında parça sabit rassal ivme $a_k$ ile
+\[
+x_{k+1}=Fx_k+Ga_k,\quad
+F=\begin{bmatrix}
+1&0&h&0\\0&1&0&h\\0&0&1&0\\0&0&0&1
+\end{bmatrix},\quad
+G=\begin{bmatrix}
+h^2/2&0\\0&h^2/2\\h&0\\0&h
+\end{bmatrix}.
+\]
+$a_k\sim\mathcal N(0,\sigma_a^2 I_2)$ bağımsız örneklerdir, $\sigma_a=0,3$ m/s$^2$. Ayrık süreç kovaryansı $Q=\sigma_a^2 GG^\trans$ olur. Bu model sürekli beyaz ivme gürültüsünün integral kovaryansı değildir. Fiziksel model ve örnekleme sıklığı değiştirilirse $Q$ aynı sayısal değerle kullanılamaz. Başlangıç gerçek durumları $\mu_0=[0,0,1,0]^\trans$ ve $P_0=\operatorname{diag}(0,25;0,25;0,04;0,04)$ Gaussian dağılımından örneklenir. İlk iki eleman metre kare, diğer iki eleman metre kare/saniye kare birimindedir. Filtreler aynı önseli kullanır ancak rastgele gerçek başlangıç durumlarını bilmez.
+
+Konum gözlemi ve hız gözlemi
+\[
+z_p=H_px+n_p,\quad H_p=[I_2\ 0],\qquad
+z_v=H_vx+n_v,\quad H_v=[0\ I_2]
+\]
+ile tanımlanır. $R_p=0,5^2 I_2$ m$^2$, $R_v=0,12^2 I_2$ (m/s)$^2$. Konum 1 Hz, hız 10 Hz'dir. Ölçümler bağımsız beyaz Gaussian gürültü ve kusursuz fiziksel zaman varsayımı taşır. Bu sayılar bir cihaz datasheet'i veya gerçek robot ölçümü değildir; deney tasarımı için seçilmiştir.
+
+\section{Filtre algoritması ve sayısal kararlılık}
+Her adımda öngörü
+\[
+\mu^- =F\mu,\qquad P^-=FPF^\trans+Q.
+\]
+Bir ölçüm için $S=HP^-H^\trans+R$, $K=P^-H^\trans S^{-1}$, $\mu^+=\mu^-+K(z-H\mu^-)$ kullanılır. Uygulamada matris tersi oluşturulmaz; lineer sistem çözülür. Joseph biçimi
+\[
+P^+=(I-KH)P^-(I-KH)^\trans+KRK^\trans
+\]
+sayısal simetri ve pozitif yarı tanımlılık açısından tercih edilir. Aynı zamanda gelen bağımsız doğrusal konum ve hız gözlemlerinde ardışık güncelleme batch çözümle ideal aritmetikte eşdeğerdir. Bu deneyde önce hız sonra konum işlenir. Kesinti sırasında konum güncellemesi atlanır, son konum değeri yeni gözlem olarak kullanılmaz. Her filtre kendi kovaryansını taşır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=30mm,align=center,minimum height=13mm}]
+\node[block] (a) {Gerçek durum\\ve süreç};
+\node[block,right=of a] (b) {Ortak ölçüm\\üreticisi};
+\node[block,below=of a] (c) {Konum\\filtresi};
+\node[block,below=of b] (d) {Konum+hız\\filtresi};
+\node[block,right=of d] (e) {Hız\\filtresi};
+\node[block,below=of d] (g) {Hata, NEES,\\kapsama};
+\draw[-{Latex}] (a)--(b);\draw[-{Latex}] (b)--(c);\draw[-{Latex}] (b)--(d);\draw[-{Latex}] (b)--(e);
+\draw[-{Latex}] (c)--(g);\draw[-{Latex}] (d)--(g);\draw[-{Latex}] (e)--(g);
+\end{tikzpicture}
+\caption{Aynı sentetik gerçek hareket ve ölçüm verisi üzerinde üç kestirim mimarisi.}
+\end{figure}
+
+\section{Deney tasarımı ve kesinti çizelgesi}
+500 bağımsız koşu, 600 öngörü adımı ve 0,1 s adım boyu kullanılır. İlk 200 adım normal, 200--399 indeks arası mutlak konum gözlemi yok, son 200 adım yeniden edinim evresidir. Toplam 60 s, kesinti 20 s sürer. Hız gözlemi kesinti boyunca mevcuttur. Her koşuda farklı gerçek başlangıç, süreç ivmesi ve ölçüm gürültüsü örneklenir. Konum verisi üretilse bile kesinti sırasında filtreye verilmez. Üretilen bütün gerçek durumlar değerlendirme için tutulur; filtreye gerçek konum veya gerçek ivme verilmez. Filtrelerin zaman çizelgesi deterministiktir. Tek kesinti başlangıcı ve süresi, farklı operasyon senaryolarının genellenebilirliğini sınırlamaktadır.
+
+\section{Gözlenebilirlik ve kesinti sırasında hata}
+Sabit hız modeli ve konum ölçümünün iki zaman adımlı gözlenebilirlik matrisi
+\[
+\mathcal O_p=\begin{bmatrix}H_p\\H_pF\end{bmatrix}
+=\begin{bmatrix}I&0\\I&hI\end{bmatrix}
+\]
+$h\ne0$ için tam rütbelidir. Hız ölçümünde $H_vF=H_v$, dolayısıyla yalnız hızla mutlak konum başlangıç ofseti gözlenemez. İki mimari de hız ve süreç hakkında farklı bilgi taşır. Konum referansı yokken hız ölçümü konum drift'ini sınırlandırabilir fakat mutlak konum belirsizliğini sıfıra indiremez. Başlangıç konumu belirsizliği ve ortak hız biası birikebilir. Bu gözlenebilirlik yorumu, ölçüm kaybında neden sağlıklı hız kaynağının yararlı fakat mutlak referansın yerine geçemeyeceğini açıklar.
+
+\begin{workedexamplebox}{Konum ofseti ve hız biası}
+İdeal hız sensörü bütün zamanlarda gerçek hızı verse bile başlangıç konumu hatası $(0,4;-0,3)$ m ise entegrasyon sonunda aynı 0,5 m konum normu hatası kalır. Buna ek olarak sabit 0,05 m/s X hızı biası 20 s kesintide 1 m ek X hatası doğurabilir. Bu laboratuvar sabit bias içermediğinden füzyon sonucunu gerçek uzun süreli odometri drift garantisi olarak yorumlamamak gerekir.
+\end{workedexamplebox}
+
+\section{Hata ölçütleri ve istatistiksel kabul}
+Konum hatası $e_p=\widehat p-p$, evrede $N$ koşu ve $K$ adım için
+\[
+\mathrm{RMSE}_p=\sqrt{\frac{1}{NK}\sum_{i,k}\|e_{p,i,k}\|^2}.
+\]
+Bu iki eksenin normu için RMSE'dir; tek eksen RMSE'siyle aynı değildir. Kesinti sonundaki dört boyutlu NEES
+\[
+\epsilon_x=e_x^\trans P^{-1}e_x
+\]
+ideal lineer Gaussian koşulda $\chi_4^2$ dağılımına sahiptir. Bağımsız 500 koşu ortalamasının beklenen değeri 4, standart hatası $\sqrt{8/500}\simeq0,1265$ olur. Konum güven elipsi $e_p^\trans P_{pp}^{-1}e_p\le5,99146$ yaklaşık yüzde 95 nominal kapsama taşır. Son zamanın bağımsız koşuları kullanılmalıdır; yörünge boyunca komşu adımlar korelasyonlu olduğundan 300000 örneğin tamamı bağımsız NEES örneği değildir. Uygulamadaki 0,91--0,98 kapsama ve 4 çevresinde 0,5 NEES toleransı öğretici regresyon sınırıdır; düzenleyici kabul standardı değildir.
+
+\section{Gerçekleştirilen laboratuvar ve sonuçlar}
+\begin{table}[htbp]
+\centering
+\caption{Konum normu RMSE (m), 500 koşu}
+\begin{tabular}{lrrr}
+\toprule
+Mimari & Önce & Kesinti & Sonra\\
+\midrule
+Yalnız konum &0,558759&4,892468&0,582655\\
+Konum ve hız &0,281249&0,258932&0,223273\\
+Yalnız hız &0,745347&0,786972&0,821849\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,bar width=8pt,width=.94\linewidth,height=6.5cm,ymin=0,ymax=5.5,ylabel={Konum RMSE (m)},symbolic x coords={Once,Kesinti,Sonra},xtick=data,xticklabels={Önce,Kesinti,Sonra},legend style={at={(.5,-.18)},anchor=north,legend columns=3,font=\small}]
+\addplot[fill=UYMGray] coordinates {(Once,.558759)(Kesinti,4.892468)(Sonra,.582655)};
+\addlegendentry{Konum}
+\addplot[fill=UYMGreen] coordinates {(Once,.281249)(Kesinti,.258932)(Sonra,.223273)};
+\addlegendentry{Füzyon}
+\addplot[fill=UYMBlue] coordinates {(Once,.745347)(Kesinti,.786972)(Sonra,.821849)};
+\addlegendentry{Hız}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı kesinti çizelgesinde üç mimarinin deneysel konum hatası.}
+\end{figure}
+
+Kesinti sonunda konum X standart belirsizliği sırasıyla 6,321393; 0,223421; 0,554578 m'dir. Konum elipsi kapsaması 0,948; 0,956; 0,932, ortalama dört boyutlu NEES 3,950483; 3,869856; 4,092341'dir. Bütün belirlenmiş assertion kontrolleri geçmiştir. Füzyon kesintide yalnız konum filtresine göre yaklaşık yüzde 94,71 daha düşük norm RMSE üretmiştir. Bu büyük fark, bilinen ve doğru modellenmiş bağımsız hız ölçümlerinin sürekli mevcut olmasıyla ilişkilidir. Gerçek sensörün bias, kayma ve korelasyon hataları eklenirse sonuç değişebilir. Kesinti süresince kontrol, çarpışma önleme veya görev güvenliği ölçülmemiştir.
+
+\section{Fiziksel platform deney protokolü}
+Gerçek robot için önce tekerlek yarıçapı/aks açıklığı ve IMU bias kalibrasyonu, sonra ortak saat ve ekstrinsik doğrulaması yapılır. Referans yörünge ölçümü hareket yakalama, doğrulanmış total station veya uygun bağımsız referans sistemiyle kurulabilir. GNSS testinde referans ve test alıcısının ortak düzeltme ve multipath hataları araştırılır. Referansın belirsizliği sonuç raporuna eklenir. Robotun sürüş çevresi ve güvenli hız sınırı önceden belirlenir. Kayıt en az ham encoder, IMU, GNSS ve diğer gözlemleri, ölçüm zamanını, kalibrasyonu, kontrol komutlarını, kestirim ve sağlık durumunu içerir. Aynı kayıt üç filtreyle replay edilir; fiziksel koşullar ve ölçüm seti sabit tutulur.
+
+Deney matrisi düz rota, dönüş, hız değişimi, düşük sürtünme, GNSS kaybı, gecikme ve yeniden edinim içerir. Her senaryoda nominal, kontrollü arıza ve tekrar koşuları bulunur. Kesinti enjekte edilirken güvenli durdurma ve gözetim korunmalıdır. Gerçek robotta yalnız yüksek hızla sürüp algoritmanın çalışmasını gözlemek bilimsel doğrulama değildir. Referans zaman eşlemesi, bağımsız veri grupları ve önceden belirlenen kabul sınırları gerekir.
+
+\section{Veri ürünleri ve yeniden üretim}
+Depodaki integrated\_robot\_metrology\_lab.py laboratuvarı NumPy ile çalışır; ağ veya donanım gerektirmez. Tohum 7036, adım sayısı, süreç ve ölçüm kovaryansları kaynakta sabittir. Sonuçlar doğrulama dosyasına kaydedilir. Uygulamada her deney için run kimliği, yazılım commit'i, bağımlılık sürümü, konfigürasyon ve referans verisi ayrı manifest'e yazılmalıdır. Bu laboratuvar basit konsol çıktısı üretir; tam bir robot telemetri kaydedicisi değildir.
+
+\section{Kontrol listesi ve ileri uygulamalar}
+\begin{itemize}
+\item Gerçek hareket üreticisi ile kestirimci arasında bilgi sızıntısı yok mu?
+\item Ölçüm çerçevesi ve gerçek fiziksel zaman doğru mu?
+\item Kesintide kovaryans ilerliyor, eski ölçümler yeniden sayılmıyor mu?
+\item RMSE, NEES ve kapsama aynı fiziksel durumla hesaplanıyor mu?
+\item Bağımsız koşu ile korelasyonlu zaman örneği ayrılıyor mu?
+\end{itemize}
+\section{Laboratuvar çalışmaları}
+\begin{enumerate}
+\item Kesinti süresini 5, 10 ve 40 s yaparak hata ve kovaryans değişimini ölçün.
+\item Hız gözlemine sabit 0,05 m/s bias ekleyin; NEES ve kapsama değişimini raporlayın.
+\item Hız biasını ek durum olarak modelleyin ve mutlak konum kesintisinde gözlenebilirliği inceleyin.
+\item Diferansiyel sürüş, yaw ve encoder ölçüm modeliyle bir EKF oluşturun; fiziksel referans veri sözleşmesini yazın.
+\end{enumerate}

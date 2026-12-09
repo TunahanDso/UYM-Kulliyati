@@ -1,0 +1,37 @@
+\section{Komut kabulü ve yürütme çekirdeği}
+Yeni çekirdek üç işlevi ayırır: yetkili \texttt{arm}, asenkron \texttt{accept}, periyodik \texttt{tick}. Başlangıçta komut yok, çıkış sıfır. Yetki sonrası ilk geçerli komut için en çok 20 ms beklenir. Geçerli komut kabul edilince yalnız tick son komutu üretir. Tick sıra numarasını ilerletmez. Yaş tam 20 ms ise geçerli, bir mikrosaniye sonra geçersizdir.
+
+Ayrık durum \(m\in\{\mathrm{DISARMED},\mathrm{RUN},\mathrm{FAULT}\}\), tutulan komut \(c\), oturum \(s\), sıra \(n\), arm zamanı \(t_0\) ve komut varlığı bitiyle temsil edilir. RUN'da geçerli önceki komut veya bekleme süresi de sınır içinde olmak koşuluyla yeni kabul:
+\[
+\begin{split}
+\mathcal A(c,t)={}&\mathrm{ready}\land(c.s=s)
+\land(\operatorname{age}(t,c.t)\le A)\\
+&\land(\neg\mathrm{seen}\lor\operatorname{newer}(c.n,n))
+\land(|c.u|\le U_{\max}).
+\end{split}
+\]
+Yaş modüler farkla hesaplanır; yarım aralık ve gelecek zaman reddedilir. Matematiksel mutlak değer kodda iki yönlü karşılaştırma ile gerçekleştirilir: \texttt{abs(INT32\_MIN)} taşması önlenir. Hata halinde komut silinir, otomatik RUN yoktur. Yanlış oturum ve tekrar paketi de kilitler; başka sistemlerde sessizce atma seçeneği risk analizine bağlıdır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=2pt,minimum width=29mm,minimum height=11mm,align=center,font=\small},a/.style={-{Latex[length=2mm]},thick}]
+\node[b] (d) at (0,0) {DISARMED};
+\node[b] (w) at (4,0) {RUN\\komut yok};
+\node[b] (r) at (8,0) {RUN\\komut tutulur};
+\node[b,draw=UYMRed] (f) at (6,-2.4) {FAULT\\kilitli};
+\draw[a] (d)--(w) node[midway,above,font=\scriptsize] {yetki};
+\draw[a] (w)--(r) node[midway,above,font=\scriptsize] {kabul};
+\draw[a,UYMRed] (w)--(f) node[midway,left,font=\scriptsize] {hata / süre};
+\draw[a,UYMRed] (r)--(f) node[midway,right,font=\scriptsize] {hata / yaş};
+\draw[a] (r.north) to[out=110,in=70,looseness=4] node[above,font=\scriptsize] {tick / yeni kabul} (r.north);
+\end{tikzpicture}
+\caption{Paket kabulü ve periyodik yürütme ayrılmış güvenlik mantığı. Kurtarma bu API'de yoktur.}
+\label{fig:ch04-state}
+\end{figure}
+
+\section{Eşzamanlılık ve yan etki sınırı}
+API tek sahipli, seri çağrı bağlamı ister. ISR kabul sırasında başka görev yapıyı okursa veri yarışı veya kısmi komut güncellemesi oluşabilir. Volatile bunu çözmez. Gerçek firmware için tek görev sahipliği, uygun kritik bölge veya doğrulanmış mesaj kuyruğu gerekir. ISR içinde bloklayan kilit kullanılamayabilir. Bölüm 15'te atomiklik ayrıntılandırılacaktır.
+Fonksiyonlar kuvvet değerini hesaplar, fiziksel sürücüye yazmaz. Başarısız accept sonrası bağımsız inhibit ve tick aralığı ayrı güvenlik tasarımı ister. Kod çağrılmazsa yazılım kilidi fiziksel çıkışı değiştiremez. Donanım watchdog, STO, akım koruması ve fren yerine bir güvenlik iddiası yoktur.
+\begin{validitybox}{Oturum, saat ve yeniden başlama}
+Modüler farkın yorumu yarım aralık varsayımına bağlıdır. Çağrılar arasında bir tam sarma veya reset oluşursa eski damga yeni görünebilir. Bu örnekte güvenilir monoton saat, seri çağrı ve yeni oturum tahsisi dış sözleşmedir; reset sonrası otomatik hareket izni verilmez.
+\end{validitybox}

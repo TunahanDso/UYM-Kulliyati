@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6.5cm,xmin=0,xmax=12,ymin=0,ymax=7,xtick={0,2,4,7,9.625,12},xlabel={Yay uzunluğu (m)},ylabel={Hız karesi (m$^2$/s$^2$)},grid=major,legend style={at={(.5,-.22)},anchor=north,font=\scriptsize,legend columns=2}]
+\addplot[UYMRed,dashed,thick] coordinates {(0,4)(4,4)(4,1)(7,1)(7,6.25)(12,6.25)};
+\addlegendentry{Bölgesel üst sınır}
+\addplot[UYMBlue,very thick,mark=*] coordinates {(0,0)(2,4)(3,4)(4,1)(7,1)(9.625,6.25)(9.916666667,6.25)(12,0)};
+\addlegendentry{Sürekli hız zarfı}
+\end{axis}
+\end{tikzpicture}

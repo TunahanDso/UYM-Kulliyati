@@ -1,0 +1,60 @@
+{
+  "version": "0.5.0",
+  "purpose": "educational only",
+  "hazards": [
+    {
+      "id": "HZ-51",
+      "source": "H2"
+    },
+    {
+      "id": "HZ-52",
+      "source": "H3"
+    },
+    {
+      "id": "HZ-53",
+      "source": "H4"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "SR-51",
+      "parent": "HZ-51",
+      "text": "Within the specified stationary-boundary model, stop within D=0.70 m after a protective demand.",
+      "method": "analysis and physical test",
+      "test": "VT-51",
+      "status": "model_only"
+    },
+    {
+      "id": "SR-52",
+      "parent": "SR-51",
+      "text": "End-to-end time to braking onset <= 80 ms within the defined envelope.",
+      "method": "timing analysis and physical measurement",
+      "test": "VT-52",
+      "status": "open"
+    },
+    {
+      "id": "SR-53",
+      "parent": "SR-51",
+      "text": "Braking deceleration magnitude >= 2.0 m/s^2 within the defined envelope.",
+      "method": "physical load and braking test",
+      "test": "VT-53",
+      "status": "open"
+    },
+    {
+      "id": "SR-54",
+      "parent": "HZ-52",
+      "text": "Power restoration clears old motion permission; reset and fresh start are separate events.",
+      "method": "state transition and integration test",
+      "test": "VT-54",
+      "status": "model_only"
+    },
+    {
+      "id": "SR-55",
+      "parent": "HZ-53",
+      "text": "Motion permission shall be withdrawn when the required speed measurement is invalid.",
+      "method": "fault injection and end-to-end response test",
+      "test": "VT-55",
+      "status": "open"
+    }
+  ]
+}

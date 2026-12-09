@@ -1,0 +1,11 @@
+\begin{tikzpicture}[node distance=7mm,every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=27mm,minimum height=12mm,align=center}]
+\node[b] (s) {Sembolik\\durum $s$};
+\node[b,right=of s] (pre) {Önkoşul\\$\mathrm{Pre}(a)$};
+\node[b,right=of pre] (a) {Fiziksel\\beceri};
+\node[b,right=of a] (v) {Sonuç\\kanıtı};
+\draw[-{Latex}] (s)--(pre);\draw[-{Latex}] (pre)--(a);\draw[-{Latex}] (a)--(v);
+\node[b,below=of pre] (g) {İdeal model\\$\gamma(s,a)$};
+\draw[-{Latex},dashed] (pre)--(g);
+\draw[-{Latex},dashed] (g.east)-|(v.south);
+\draw[-{Latex},thick] (v.north)--++(0,.6)-|node[pos=.2,above,font=\scriptsize]{Doğrulanmış durum güncellemesi}(s.north);
+\end{tikzpicture}

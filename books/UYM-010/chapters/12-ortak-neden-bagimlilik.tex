@@ -1,0 +1,183 @@
+\chapter{Ortak nedenli arızalar ve bağımlılıklar}
+\label{ch:dependence}
+\begin{chaptergoalbox}
+Okuyucu bağımsızlık, ortak neden, ortak kip ve nedensel yayılımı ayırabilecek; aynı marjinal güvenilirlikte bağımlılığın sistem etkisini sınırlandırabilecek; ortak şok süreçlerinin çok değişkenli sağkalımını türetebilecek; olay çokluğu tabanlı Alpha Factor ve Multiple Greek Letter parametrelerini farklı normalizasyonlarla yorumlayabilecek; gizli çevre koşulları ve kopula modellerinin kullanım sınırlarını açıklayabilecek; kesin durum hesabını Monte Carlo ile doğrulayabilecektir.
+\end{chaptergoalbox}
+
+\section{Yedeklilik hipotezinin denetlenmesi}
+Bölüm 4'te iki kanal için ortak neden örneği, Bölüm 9'da bağımsız k-out-of-n sistemi, Bölüm 10'da dinamik geçişler ele alındı. Bu bölüm üç yaklaşımı aynı çerçevede birleştirir. Bir bileşenin arızalanması başka bir bileşenin arızalanmasını zorunlu kılmasa bile ortak kaynak, ortak çalışma profili veya ortak tasarım nedeniyle bağımlılık oluşabilir.
+
+Ortak nedenli arıza (CCF), belirli bir ortak kökenin birden çok öğenin başarısızlığına katkıda bulunmasıdır. Ortak kip aynı veya benzer başarısızlık biçimini ifade eder; ortak nedeni kanıtlamaz. Ardışık yayılımda bir öğenin arızası başka bir öğenin yükünü veya girişini değiştirir. Ortak neden ve yayılım birlikte bulunabilir. İstatistiksel korelasyon ise gözlenen ortak değişimdir; nedensel mekanizmayı tek başına tanımlamaz.
+
+\begin{table}[htbp]\centering
+\caption{Bağımlılık mekanizmaları ve incelenecek kanıt.}
+\begin{tabularx}{\linewidth}{p{32mm}XX}\toprule
+Mekanizma&Örnek&İncelenecek bilgi\\\midrule
+Ortak altyapı&Besleme, saat, veri kaynağı&Arayüzler, izolasyon, yük sınırları\\
+Çevre&Isı, su, titreşim&Konum, çevresel deneyler\\
+Sistematik tasarım&Ortak gereksinim veya yazılım&Bağımsız inceleme, çeşitlilik\\
+Bakım&Ortak işlem ve konfigürasyon&İşlem kayıtları, yeniden test\\
+Yük aktarımı&Bir kanal kaybında artan yük&Geçici rejim, fiziksel kapasite\\
+\bottomrule\end{tabularx}
+\end{table}
+\input{figures/tikz/fig-ch12-causes}
+Ortak neden grubu yalnızca aynı model bileşenlerden oluşmak zorunda değildir. Farklı teknolojiler ortak güç, çevre veya üst seviye hatalı komutla etkilenebilir. Bir grup tanımında hangi başarısızlık biçimlerinin ve çalışma koşullarının birlikte incelendiği belirtilir.
+
+\section{Marjinal olasılık ortak dağılımı belirlemez}
+İki başarısızlık olayı \(F_1,F_2\) için \(q_i=P(F_i)\), \(q_{12}=P(F_1\cap F_2)\) olsun. Fréchet sınırları
+\[
+\max(0,q_1+q_2-1)\leq q_{12}\leq\min(q_1,q_2)
+\]
+olur. Üst sınır kesişimin her olayın alt kümesi olmasından, alt sınır birleşimin birden büyük olamamasından gelir. \(q_1=q_2=.01\) için kesişim 0 ile .01 arasında olabilir. Bağımsızlık özel bir modeldir ve .0001 verir. Paralel bir koruma işlevinde bu aralığın tamamı mühendislik açısından önemli olabilir.
+
+Bernoulli başarısızlık göstergeleri için, \(0<q_i<1\) koşuluyla
+\[
+\rho_{12}=\frac{q_{12}-q_1q_2}{\sqrt{q_1(1-q_1)q_2(1-q_2)}}.
+\]
+Korelasyon katsayısı marjinal değerlere bağlı mümkün aralığa sahiptir. Örneğin eşit .01 marjinallerde en küçük korelasyon \(-.01/.99\)'dur. Herhangi bir korelasyon matrisinin pozitif yarı belirli olması da istenen Bernoulli ortak dağılımının kurulması için tek başına yeterli değildir.
+
+Üç kanalda ikili korelasyonlar bile tüm sistemi tanımlamayabilir. \(F_i\) göstergeleri için bağımsız adil bitler ile yalnız \((000,011,101,110)\) durumlarına eşit olasılık veren modelin tüm marjinalleri .5, tüm ikili kesişimleri .25'tir. Birinci modelde üçlü başarısızlık .125, ikincide sıfırdır. Bu karşı örnek yüksek dereceli bağımlılığın ayrı modellenmesi gerektiğini kanıtlar.
+
+\section{Ortak şoklardan çok değişkenli sağkalıma}
+Marshall--Olkin çok değişkenli üstel modeli ortak şoklar yoluyla bağımlı yaşam süreleri oluşturur \cite{marshall-olkin-1967}. Öğretim sistemimizde \(n\) kanalı etkileyebilecek her boş olmayan \(S\subseteq\{1,\ldots,n\}\) kümesi için bağımsız üstel ilk şok zamanı \(Z_S\), oranı \(\lambda_S\geq0\) olsun. Sıfır oran hiç gerçekleşmeyen şoku temsil eder. Şok oluştuğunda kümedeki tüm öğeler başarısız olur; görev içinde onarım yoktur.
+\[
+T_i=\min_{S:\,i\in S}Z_S.
+\]
+Tüm \(T_i>t_i\) olması için her şokun ilgili eşiklerin en büyüğünden daha geç gerçekleşmesi gerekir. Bağımsız şok saatleri kullanılarak
+\begin{equation}
+P(T_1>t_1,\ldots,T_n>t_n)
+=\exp\left[-\sum_{S\ne\varnothing}\lambda_S\max_{i\in S}t_i\right].
+\end{equation}
+Tek kanalın marjinal oranı \(\lambda_i^{\rm tot}=\sum_{S\ni i}\lambda_S\)'dir. Ortak şok nedeniyle iki veya daha çok yaşam süresi eşit olabilir; marjinaller sürekli olsa bile ortak dağılımın köşegen üzerinde tekil kütlesi bulunabilir.
+
+\subsection{İki kanallı sınır ve beta faktörü}
+İki özdeş kanalda \(\lambda_{\{1\}}=\lambda_{\{2\}}=(1-\beta)\lambda\), \(\lambda_{\{1,2\}}=\beta\lambda\) seçilirse Bölüm 4 sonucu elde edilir:
+\[
+Q_{1:2}(t)=1-e^{-\beta\lambda t}
++e^{-\beta\lambda t}(1-e^{-(1-\beta)\lambda t})^2.
+\]
+Küçük \(t\) için ortak şok terimi birinci mertebeden, bağımsız iki arızanın birlikte gerçekleşmesi ikinci mertebedendir. Bu yüzden küçük ortak neden oranı dahi yüksek güvenilirlik hedeflerinde belirleyici olabilir. Sadece tüm grubu etkileyen olay kabulü, kısmi çoklu arızaları temsil etmez.
+
+\section{Basic Parameter, Alpha Factor ve MGL}
+Reliability.Space el kitabında temel parametre, beta faktörü, Alpha Factor ve Multiple Greek Letter (MGL) modelleri, ortak neden nicelendirmesi için farklı parametreleştirmeler olarak sunulur \cite{space-ccf-methods}. Uygulamadaki tanımlar, talep veya zaman esaslı veri, test düzeni ve olay sayımına bağlıdır. Bu bölüm aşağıdaki ortak şok normalizasyonunu açıkça tanımlar; belirli bir sektörün normatif Alpha Factor hesabının yerine geçmez.
+
+\subsection{Simetrik temel parametre modeli}
+Aynı büyüklükteki her kümenin şok oranı \(r_j\), \(j=|S|\) olsun. Grup olay hızı
+\[
+\Lambda_j=\binom nj r_j,\qquad
+\Lambda=\sum_{j=1}^n\Lambda_j.
+\]
+Tekil kanal toplam oranı
+\[
+\lambda=\sum_{j=1}^n\binom{n-1}{j-1}r_j
+=\frac1n\sum_{j=1}^n j\Lambda_j.
+\]
+Son eşitlik, \(n\) kanalın her olayda etkilenen toplam sayısını sayarak da türetilebilir. Böylece aynı kanal marjinali korunurken olay çokluğu dağılımı değiştirilebilir.
+
+\subsection{Alpha Factor: olay ağırlığı ve kanal ağırlığı}
+Bu öğretim modelinde \(\alpha_j=\Lambda_j/\Lambda\) olay oranı payıdır. \(\sum_j\alpha_j=1\), ortalama etkilenen kanal sayısı \(\bar j=\sum_j j\alpha_j\). Verilen marjinal \(\lambda\) için
+\begin{equation}
+r_j=\frac{n\lambda\alpha_j}{\bar j\binom nj}.
+\end{equation}
+Rastgele seçilen grup olayının çokluğu ile belirli bir kanalı etkileyen olayın çokluğu aynı dağılıma sahip değildir. Kanala koşullu pay
+\[
+b_j=\frac{\binom{n-1}{j-1}r_j}{\lambda}
+=\frac{j\alpha_j}{\bar j}.
+\]
+Örneğin \(n=3,\alpha=(.90,.08,.02)\) için \(\bar j=1.12\), \(b=(.803571,.142857,.053571)\). Olayların yüzde 10'u çoklu iken etkilenen belirli kanalın olaylarının yaklaşık yüzde 19.64'ü çokludur. Normalizasyon karıştırılırsa marjinal oran yanlış çıkar. Talep esaslı ve farklı test düzenlerine ait Alpha Factor formülleri aynı sembolleri farklı veri konvansiyonuyla kullanabilir; ilgili yöntem ve veri tanımı ayrıca doğrulanmalıdır.
+
+\subsection{Multiple Greek Letter yaklaşımı}
+Bir kanalı etkileyen olayın toplam çokluğu \(J\) için bu simetrik öğretim modelinde iç içe koşullu paylar
+\[
+\beta=P(J\geq2\mid\text{kanal etkilenmiş}),\qquad
+\gamma=P(J\geq3\mid J\geq2,\text{kanal etkilenmiş})
+\]
+şeklinde seçilebilir. Üç kanalda \(b_1=1-\beta,\ b_2=\beta(1-\gamma),\ b_3=\beta\gamma\). Yukarıdaki örnekte \(\beta=0.196429,\ \gamma=0.272727\). Bu koşullu çokluk gösterimi MGL'nin ardışık çoklu etki fikrini açıklar. Belirli ikinci kanalın etkilenmesi, herhangi ikinci kanalın etkilenmesinden farklı olaydır; sektör verilerindeki MGL parametreleri kombinatoryal ve test düzeni konvansiyonları kontrol edilerek kullanılmalıdır.
+
+\input{figures/tikz/fig-ch12-multiplicity}
+
+\section{Kesin sistem hesabı: bit maskeleri}
+Bir görev ufku \(t\) için her bağımsız şokun gerçekleşme olasılığı \(a_S=1-e^{-\lambda_St}\). Başarısız kanal kümesi \(B\) olsun. Başlangıç dağılımı \(p(\varnothing)=1\). Her şok sırayla işlenirken eski kütle \(p(B)\), gerçekleşmeme durumunda \(B\)'ye \((1-a_S)p(B)\), gerçekleşme durumunda \(B\cup S\)'ye \(a_Sp(B)\) katkısı yapar. Aynı hedefe giden kütleler toplanır. Böylece örtüşen şoklar çift sayılmaz.
+
+\[
+Q_{k:n}(t)=\sum_{B:\,n-|B|<k}p(B).
+\]
+Bu onarımsız ve monoton arıza modelinde olay sırası değil, şokların görev boyunca gerçekleşip gerçekleşmediği yeterlidir. Onarım veya yük aktarımı eklendiğinde bu özellik genel olarak kaybolur; durum geçişi gerekir. Ham maliyet \(2^n\) durum ve \(2^n-1\) şok için \(O(4^n)\) mertebesindedir. Simetrik modellerde çokluk durumlarına toplulaştırma veya karar diyagramları daha verimli olabilir.
+
+\section{Üç kanallı karşılaştırmalı deney}
+Her kanalın toplam oranı \(10^{-5}\,\mathrm{h^{-1}}\), görev 1000 saat olsun. Üç farklı olay çokluğu seçilir: bağımsız \((1,0,0)\), kısmi ortak neden \((.90,.08,.02)\), yalnız tam grup ortak nedeni \((.90,0,.10)\). Her modelde tekil kanal başarısızlık olasılığı \(1-e^{-.01}=.00995016625\) aynıdır.
+
+\begin{table}[htbp]\centering
+\caption{Sabit marjinal oranla kesin sistem başarısızlık olasılıkları.}
+\begin{tabular}{lrr}\toprule
+Olay modeli&\(Q_{2:3}\)&\(Q_{1:3}\)\\\midrule
+Bağımsız&0.000295047177&0.000000985124\\
+Kısmi ortak neden&0.002865619321&0.000554720713\\
+Tam grup ortak nedeni&0.002663117061&0.002497293719\\
+\bottomrule\end{tabular}
+\end{table}
+\input{figures/tikz/fig-ch12-comparison}
+
+Kısmi ortak neden, 2oo3 görev başarısı için bağımsızlığa göre yaklaşık 9.71 kat başarısızlık olasılığı verir. Tam grup modelinde yaklaşık 9.03 kattır. Ancak 1oo3 yapısında tam grup modeli kısmi modelden daha kötü sonuç verir. Bu karşılaştırmada yalnız marjinal oran eşitlenmiştir; kanal-ağırlıklı ortak neden payları eşit değildir. Dolayısıyla sonuç tek başına kısmi şokların her durumda tam şoklardan daha kötü olduğunu göstermez. Mimari ve çokluk dağılımı birlikte belirleyicidir.
+
+\section{Gizli ortak çevre ve koşullu bağımsızlık}
+Ortak çevresel durum \(Z\) altında kanallar koşullu bağımsız olabilir. Aynı başarısızlık olasılığı \(q(Z)\) için
+\[
+P(F_i)=\mathbb E[q(Z)],\qquad
+P(F_i\cap F_j)=\mathbb E[q(Z)^2].
+\]
+Dolayısıyla
+\[
+\operatorname{Cov}(\mathbf1_{F_i},\mathbf1_{F_j})
+=\operatorname{Var}(q(Z))\geq0.
+\]
+Üçlü kesişim \(\mathbb E[q(Z)^3]\) olur. Bu model, ortak çevre altında arızaların bağımsız gerçekleşmesine rağmen marjinal bağımlılık yaratır. Aynı anda fiziksel şok oluşması gerekmez.
+
+\begin{workedexamplebox}{İki çevre rejimi}
+Olasılık .9 ile normal koşulda kanal başarısızlık olasılığı .005; olasılık .1 ile ağır koşulda .055 olsun. Ortalama .01, ikili kesişim .000325, üçlü kesişim .00001675 olur. Bağımsız marjinal modelde bunlar .0001 ve .000001'dir. Eşit marjinal olasılık, üçlü kesişimi yaklaşık 16.75 kat farklılaştırır.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch12-environment}
+
+Ortak rastgele hazard çarpanı \(Z\geq0\) ile \(R(t\mid Z)=e^{-ZH_0(t)}\) yazılırsa marjinal sağkalım \(R(t)=\mathbb E[e^{-ZH_0(t)}]\), \(n\) kanalın ortak sağkalımı \(\mathbb E[e^{-nZH_0(t)}]\)'dir. Bu Laplace dönüşümü biçimi frailty modellerine giriş sağlar. \(Z\)'nin dağılımı ve aynı görev boyunca ortak kalıp kalmadığı ayrıca belirlenmelidir.
+
+\section{Kopulalar ve kuyruk bağımlılığı}
+Sürekli marjinal dağılımlar \(F_i\) için ortak dağılım
+\[
+F_{1,\ldots,n}(t_1,\ldots,t_n)
+=C(F_1(t_1),\ldots,F_n(t_n))
+\]
+olarak temsil edilebilir. Buradaki kopula \(C\), marjinal dağılımları birleştiren çok değişkenli bağımlılık yapısıdır. Bağımsızlık kopulası \(C(u)=\prod_i u_i\)'dir. Ömürler için küçük \(t\) ortak erken başarısızlık olduğundan alt kuyruk bağımlılığı önemlidir:
+\[
+\lambda_L=\lim_{u\downarrow0}\frac{C(u,u)}u
+\]
+(limit varsa). Bağımsızlıkta sıfır, tam pozitif bağımlılıkta bir olur. Tek korelasyon katsayısına uyum sağlamak kuyruk bağımlılığını doğru seçtiğimizi göstermez. Kopula istatistiksel bir temsildir; paylaşılan fiziksel nedenin ispatı değildir. Marshall--Olkin ortak şok modeli ayrıca tekil kütleleri de temsil edebildiği için yalnız düzgün ortak yoğunluk varsayımıyla sınırlandırılmamalıdır.
+
+\section{Veri kestirimi ve belirsizlik}
+Tam gözlenen ve aynı maruziyet düzeninden gelen bağımsız şok olaylarının çokluk sayıları \(N_j\) olsun. Koşullu multinomial modelde \(\widehat\alpha_j=N_j/\sum_lN_l\). Nadir çoklu olay hiç gözlenmediğinde nokta kestiriminin sıfır olması, gerçek payın sıfır olduğunu kanıtlamaz. Dirichlet önseli \(\alpha\sim\operatorname{Dirichlet}(a_1,\ldots,a_n)\) seçilirse sonsal parametreler \(a_j+N_j\)'dir. Bu yalnız olay çokluğu doğru gözleniyor ve sayım modeli geçerliyse kullanılabilir.
+
+Saha kaydında başlangıç koşulları, zaman yakınlığı, neden incelemesi, etkilenen ve etkilenmeyen kanal sayısı, test yöntemi ve ortak kaynaklar saklanmalıdır. Bir arızadan sonra diğer kanallar test edilmediyse olay çokluğu eksik gözlenebilir. Ortak neden parametresinin belirsizliği ile bağımsız arıza oranının belirsizliği birlikte yayılmalıdır. Şok verisinin bulunmaması yapısal bağımlılığın bulunmadığı anlamına gelmez.
+
+\section{Mimari önlemler ve doğrulama}
+Bağımsızlık iddiası, tek bir fiziksel ayırma çizgisiyle kapatılamaz. Ortak besleme, ağ, saat, kalibrasyon, parametre dağıtımı, bakım işlemi ve ortak yanlış gereksinim için ayrı kanıt gerekir. Yedek kanalların ayrılması çevresel şoklara maruziyeti azaltabilir; farklı algoritmalar sistematik ortak kusuru azaltabilir fakat entegrasyon kusurları oluşturabilir. Her azaltım belirli bir mekanizmaya ve doğrulama yöntemine bağlanır. Fiziksel bağımsızlık testleri, yazılım çeşitliliği analizi ve çevresel deneylerin kapsamı ayrı kaydedilir.
+
+\begin{warningbox}{Bağımsızlık sayısal varsayım değil, kanıt gerektiren iddiadır}
+Ortak neden oranını azaltan bir tasarım değişikliğinden sonra eski oran otomatik olarak yeni mimariye taşınamaz. Konfigürasyon, arıza hipotezi, çalışma zarfı ve veri kaynağı güncellenmelidir. Buradaki sentetik değerler gerçek güvenlik bütünlük hedefi veya sertifikasyon sonucu değildir.
+\end{warningbox}
+
+\section{Laboratuvar ve alıştırmalar}
+Python laboratuvarı simetrik şok oranlarını hesaplar, kesin bit maskesi dağılımını kurar, üç modeli her biri 300000 örnekle karşılaştırır ve ortak çevre modelini sınar. Üç simülasyon aynı tohumla başladığından modeller arası karşılaştırmalar bağımsız deney kümeleri değildir. Kopula kestirimi ve Dirichlet belirsizlik yayılımı teorik kapsamda bırakılmıştır.
+\begin{enumerate}
+\item Eşit .02 marjinaller için ikili kesişim sınırlarını ve bağımsız sonucu bulun.
+\item Adil bit karşı örneğinin ikili ve üçlü kesişimlerini türetin.
+\item Ortak şok sağkalım formülünü iki kanal için farklı \(t_1,t_2\) ile açın.
+\item \(n=3,\alpha=(.8,.15,.05)\) için olay ve kanal ağırlıklarını hesaplayın.
+\item Bir önceki örnek için koşullu çokluk \(\beta,\gamma\) değerlerini bulun.
+\item Bit maskesi algoritmasında olasılık kütlesinin korunumunu kanıtlayın.
+\item Aynı marjinal oranla 1oo3 ve 2oo3 yapılarını farklı şok çoklukları altında karşılaştırın.
+\item Ortak çevre örneğinde ağır koşul olasılığı değişirken normal koşul olasılığını ayarlayıp marjinali sabit tutun.
+\item Üçlü kesişimin yalnız ikili korelasyonlardan hesaplanamamasını açıklayın.
+\item Dirichlet(1,1,1) önseli ve (90,8,2) olay sayıları için sonsal ortalamayı bulun.
+\item Onarım içeren ortak şok modeline Bölüm 10'un CTMC yaklaşımıyla geçiş ekleyin.
+\item İki ayrı işlemci kullanan gömülü kontrol sistemi için ortak neden grubu ve bağımsızlık doğrulama planı hazırlayın.
+\end{enumerate}
+\chapterbibliography

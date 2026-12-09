@@ -1,0 +1,12 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=12mm},width=.86\linewidth,height=43mm,xmin=0,xmax=8000,grid=major]
+\nextgroupplot[ylabel={Hazard (1/h)},ymin=0,ymax=.00045]
+\addplot[UYMRed,very thick,const plot] coordinates {(0,.0004)(100,.00002)(5000,.0001)(8000,.0001)};
+\nextgroupplot[xlabel={Zaman (h)},ylabel={Sağkalım},ymin=0,ymax=1.03]
+\addplot[UYMBlue,very thick,domain=0:8000,samples=200]{exp(-(.0004*min(x,100)+.00002*min(max(x-100,0),4900)+.0001*max(x-5000,0)))};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Parçalı sabit hazard ve karşılık gelen sürekli sağkalım fonksiyonu.}
+\end{figure}

@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.55cm,minimum height=12mm}]
+\node[blk] (r) at (0,0) {Yörünge\\$\theta_r,\omega_r,a_r$};
+\node[blk] (p) at (3.5,0) {Konum P\\$\omega^*$};
+\node[blk] (s) at (7,0) {Hız PI\\$T^*$};
+\node[blk] (i) at (7,-2.3) {Akım PI + SVPWM\\$v_d,v_q$};
+\node[blk] (m) at (3.5,-2.3) {PMSM ve yük\\$i_d,i_q,\omega,\theta$};
+\node[blk] (f) at (0,-2.3) {Ölçüm\\akım, hız, konum};
+\draw[->] (r)--(p);\draw[->] (p)--(s);\draw[->] (s)--(i);\draw[->] (i)--(m);\draw[->] (m)--(f);
+\draw[->,UYMGreen] (f.north)--++(0,.35)-|(p.south);
+\draw[->,UYMGreen] (f.south)--++(0,-.6)-|(i.south);
+\draw[->,UYMGreen] (f.west)--++(-.35,0)|-(-.35,-1.35)-|(s.south west);
+\draw[->,UYMAmber] (r.north)--++(0,.55)-|node[pos=.25,above]{İvme ve sürtünme ileri beslemesi}(s.north);
+\end{tikzpicture}

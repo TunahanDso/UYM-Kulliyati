@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,scale=1.2]
+\coordinate(O)at(0,0);\coordinate(A)at(3,1.2);\coordinate(B)at(4.2,3);
+\draw[->](-.3,0)--(5.1,0)node[right]{$x$};\draw[->](0,-.3)--(0,3.5)node[above]{$y$};
+\draw[UYMBlue,line width=5pt](O)--(A);\draw[UYMGreen,line width=5pt](A)--(B);
+\foreach \p in {O,A,B}{\fill[white,draw=UYMBlue,thick](\p)circle(.09);}
+\fill[UYMAmber](1.5,.6)circle(.09)node[above left]{$C_1$};\fill[UYMAmber](3.6,2.1)circle(.09)node[right]{$C_2$};
+\draw[UYMRed,->,thick](1.5,.6)--++(0,-.75)node[below]{$m_1g$};\draw[UYMRed,->,thick](3.6,2.1)--++(0,-.75)node[below]{$m_2g$};
+\end{tikzpicture}

@@ -1,0 +1,42 @@
+\begin{chaptergoalbox}
+Bir sensörü fiziksel büyüklükten zaman damgalı ölçüm sözleşmesine dönüştürmek; donanım erişimi, edinim, kalibrasyon ve geçerliliği ayırmak; belirsizliği nicel değerlendirmek; C11 ve Rust uygulamalarında aynı sınırları sınamak.
+\end{chaptergoalbox}
+
+\section{Sensör bir sayı kaynağı değildir}
+İlk üç kısımda işlemci, zaman, bellek ve eşzamanlı yürütme altyapısını kurduk. Şimdi fiziksel bir büyüklüğün bu altyapıya nasıl girdiğini inceleyeceğiz. Sensörün çıktısı fiziksel gerçeğin kendisi değil; dönüştürücü, analog ön uç, edinim, nicemleme, kalibrasyon ve zaman modelinin sonucudur. Bu zincirdeki her hata farklı bir düzeltme veya tasarım gerektirir.
+
+Bir şönt akım sensöründe fiziksel akım gerilime; yükselteç gerilimi ADC koduna dönüştürür. Bir enkoderde konum kenar olaylarına; timer sayacı bir konum koduna dönüşür. Sayısal bir IMU'da ise örnekleme ve dahili filtreler sensör içinde gerçekleşir. I2C ya da SPI işleminden dönen baytlar, transferin tamamlandığı andaki ivme olmak zorunda değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=10mm,minimum width=26mm,align=center}]
+\node[st](p) at (0,0){Fiziksel\\girdi};
+\node[st](s) at (3.1,0){Sensör ve\\ön uç};
+\node[st](d) at (6.2,0){Edinim ve\\sürücü};
+\node[st](c) at (6.2,-2){Kalibrasyon};
+\node[st](v) at (3.1,-2){Geçerlilik\\ve zaman};
+\node[st](k) at (0,-2){Kontrol ve\\kestirim};
+\draw[->](p)--(s);\draw[->](s)--(d);\draw[->](d)--(c);\draw[->](c)--(v);\draw[->](v)--(k);
+\end{tikzpicture}
+\caption{Ölçüm zinciri: edinim, fiziksel birime dönüştürme ve geçerlilik ayrı sorumluluklardır.}\label{fig:ch17-chain}
+\end{figure}
+
+\subsection{Sürücü katmanlarının sözleşmesi}
+Donanım katmanı register, SPI, I2C, ADC ve DMA erişimini yönetir. Edinim katmanı tetik, hazır bildirimi, zaman damgası ve tampon sahipliğini yönetir. Dönüştürme katmanı ham kodu kalibrasyon verisiyle fiziksel birime dönüştürür. Uygulama katmanı sonucu yaş, sıra, kalite ve çalışma durumu açısından kabul eder. Kontrol döngüsü bir veri yolu işlemine sınırsız süreyle bağlanmamalıdır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Edinim tipi & Zamanın kaynağı & Temel risk\\\midrule
+Timer tetikli ADC & Tetik ve etkin örnekleme fazı & Yerleşme, doyum, DMA devri\\
+SPI sayısal sensör & Sensör hazır kenarı veya dahili sayaç & Eski register, transfer hatası\\
+I2C sensör & Dahili ölçüm zamanı veya sınırlandırılmış tahmin & Clock stretching, bus timeout\\
+Enkoder sayacı & Donanım capture/snapshot & Sayaç devri, kenar kaybı\\
+Ağ üzerinden veri & Uzak saat ve eşleme belirsizliği & Gecikme, kayıp, sıra değişimi\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Sürücü yaşam döngüsünde ilk durum başlatılmamıştır. Kimlik, konfigürasyon ve gerekiyorsa self-test denetlenmeden çalışır durumuna geçilmez. DMA veya veri yolu timeout'u, cihazın sessizce sıfır ölçüm üretmesiyle sonuçlanmamalıdır. Yeniden başlatma ve yeniden kalibrasyon işlemleri güvenli çalışma kipinde yürütülür; bir aygıtın düzelmesi servo hareket iznini kendiliğinden geri getirmez.
+
+Ölçüm kaydında sensör kimliği, sıra ve oturum, fiziksel birim, örnek zamanı, hazır zamanı, kalibrasyon sürümü, durum bayrakları ve zaman belirsizliği bulunabilir. Kayıt RAM ve veri yolu bütçesine uygun paketlenir; C struct bellek yerleşimi doğrudan ağ formatı sayılmaz. Hata halinde son geçerli ölçümün saklanması tanılama için yararlıdır fakat yeni ve geçerli bir ölçüm gibi sunulması yasaktır.
+
+\subsection{Aralık, bant genişliği ve kalite}
+Çözünürlük, doğruluk, tekrarlanabilirlik, histerezis ve bant genişliği farklı özelliklerdir. Daha çok ADC biti sistematik ofseti ortadan kaldırmaz. Sabit girişte küçük varyans, gerçek değere yakınlığı ispatlamaz. Analog anti-alias filtre, örnekleme frekansı ve mekanik rezonans birlikte incelenir. Sayısal filtre gürültüyü azaltırken gecikme ekleyebilir. Örneğin 20 kHz'de beş örnekli doğrusal fazlı hareketli ortalama, düşük frekans bandında iki örnek yani 100 mikrosaniye grup gecikmesi taşır. Bu, önceki bölümün 50 mikrosaniye kontrol periyodundan büyüktür; filtrenin sisteme etkisi ayrıca modellenmelidir.

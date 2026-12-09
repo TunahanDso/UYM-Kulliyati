@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,scale=1.05]
+\draw[fill=UYMLightBlue,draw=UYMBlue](-.7,-.8)rectangle(.7,.8);
+\foreach \y/\lab in {.9/L,-.9/R}{
+\draw[fill=UYMGray!40](-.36,\y-.12)rectangle(.36,\y+.12);
+\draw[->,UYMBlue,thick](.4,\y)--(1.6,\y)node[right]{$u_{\lab}$};}
+\draw[dashed](0,-1)--(0,2.5);
+\fill(0,2.5)circle(.06)node[above]{ICC};
+\draw[<->](0,0)--(0,2.5)node[midway,left]{$v/\omega$};
+\draw[<->](-1.1,-.9)--(-1.1,.9)node[midway,left]{$B$};
+\draw[->,thick](0,0)--(1.5,0)node[right]{$v$};
+\draw[->,UYMAmber](.52,0)arc(0:60:.52)node[right]{$\omega$};
+\end{tikzpicture}

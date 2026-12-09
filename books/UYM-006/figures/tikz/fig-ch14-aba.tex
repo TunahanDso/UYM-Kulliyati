@@ -1,0 +1,7 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=65mm,minimum height=11mm,align=center}]
+\node[n](a)at(0,0){1. İleri: $V_i,c_i,p_i^A$};
+\node[n](b)at(0,-1.7){2. Geri: $U_i,d_i,u_i,\bar I_i^A$};
+\node[n](c)at(0,-3.4){3. İleri: $a_i,\ddot q_i$};
+\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);
+\node[right,font=\small]at(3.5,-1.7){Schur eliminasyonu};
+\end{tikzpicture}

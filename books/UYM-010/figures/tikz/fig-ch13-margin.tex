@@ -1,0 +1,9 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,bar width=12pt,width=.88\linewidth,height=65mm,symbolic x coords={N,H,G,F,B,H1,G1,I},xtick=data,xticklabels={Nominal,Hız,Geç,Az fren,Birleşik,Hafif hız,Hafif geç,İkisi},x tick label style={rotate=40,anchor=east,font=\scriptsize},ylabel={Model mesafesi (m)},ymin=0,ymax=.9,grid=major]
+\addplot[fill=UYMBlue!50,draw=UYMBlue] coordinates {(N,0.556000)(H,0.782500)(G,0.724000)(F,0.796000)(B,0.784125)(H1,0.626500)(G1,0.628000)(I,0.704500)};
+\draw[UYMRed,thick,dashed] (rel axis cs:0,.77777778)--(rel axis cs:1,.77777778);
+\end{axis}
+\end{tikzpicture}
+\caption{Öğretim senaryoları için durma mesafeleri. Kesikli çizgi 0.70 m model sınırıdır.}
+\end{figure}

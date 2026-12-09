@@ -1,0 +1,125 @@
+\chapter{ICP, NDT, üç boyutlu kayıt ve dejenerasyon}
+\label{ch:007-registration}
+\begin{chaptergoalbox}
+Okuyucu rijit nokta bulutu kaydını fiziksel çerçeve dönüşümü olarak kurabilmeli; nokta-nokta çözümünü SVD ile türetebilmeli; nokta-düzlem Jacobianı, GICP ve NDT modellerini karşılaştırabilmeli; geometrik rütbe kaybını teşhis edebilmeli ve kayıt sonucunu güvenilir bir füzyon ölçümüne dönüştürebilmelidir.
+\end{chaptergoalbox}
+
+\section{Kayıt problemi ve dönüşüm yönü}
+İki ölçüm bulutu, aynı dünyanın farklı konum, zaman ve görüş açılarından örnekleridir. Kaynak bulut $p_i$, hedef bulut $q_j$ ve kaynak koordinatından hedef koordinatına dönüşüm $T_{TS}=(R,t)$ olsun. Kayıt, $Rp_i+t$ noktalarının hedef bulutla geometrik tutarlılığını maksimize eden dönüşümü arar. İki bulutun tamamının aynı fiziksel yüzeylere ait olması gerekmez; örtülme, görüş alanı, yeni nesneler ve dinamik hedefler kısmi örtüşme üretir. Bu nedenle kayıt yalnız bir lineer cebir problemi değil, veri eşleme ve robust kestirim problemidir. Dönüşüm yönü mutlaka belgelenmelidir. Kaynak tarama yeni sensör çerçevesinde ve hedef tarama eski çerçevedeyse dönen dönüşüm yeni çerçeveden eski çerçeveye gider; dünya poz bileşiminde bu ayrım önemlidir.
+
+Scan-to-scan ardışık taramaları, scan-to-map yeni taramayı birikimli haritayı, map-to-map ise iki ayrı harita parçasını kaydeder. Scan-to-map daha geniş geometrik kapsam sağlayabilir, ancak haritanın geçmiş kestirim hatalarını ve korelasyonlarını taşır. Harita bağımsız kusursuz referans değildir. Haritanın yerel koordinatı, kalibrasyon sürümü, zaman aralığı ve hareketli nesne politikası veri sözleşmesinde yer almalıdır.
+
+\section{Bilinen eşleşmelerle ağırlıklı rijit dönüşüm}
+Eşlenmiş çiftler $(p_i,q_i)$, pozitif ağırlıklar $w_i$ ile
+\[
+\min_{R\in SO(3),t}\frac12\sum_iw_i\|Rp_i+t-q_i\|^2
+\]
+problemini ele alalım. Ağırlıklı merkezler $\bar p=\sum w_ip_i/\sum w_i$, $\bar q=\sum w_iq_i/\sum w_i$ olsun. Öteleme türevinin sıfırlanması $t=\bar q-R\bar p$ sonucunu verir. Merkezlenmiş $a_i=p_i-\bar p$, $b_i=q_i-\bar q$ ile amaç
+\[
+\sum_iw_i\|Ra_i-b_i\|^2=\mathrm{const}-2\operatorname{tr}(RH),
+\quad H=\sum_iw_i a_i b_i^\trans
+\]
+olur. $H=U\Sigma V^\trans$ SVD ayrışımıyla
+\[
+R=V\operatorname{diag}(1,1,\det(VU^\trans))U^\trans
+\]
+bulunur. Determinant düzeltmesi yansımayı dışlar. Bu çözüm bilinen eşleşmeler ve izotropik skaler ağırlıklar içindir; tam anizotropik kovaryanslar için genel olarak aynı kapalı form geçerli değildir.
+
+\begin{workedexamplebox}{Geometrik tanımlanabilirlik}
+Üç kollinear olmayan eşleşmiş nokta, gürültüsüz durumda proper rijit dönüşümü belirleyebilir. Buna karşılık tüm kaynak noktalar tek doğru üzerindeyse doğru etrafındaki dönme ölçümden belirlenmez. Noktaların sayısını artırmak, geometrik olarak yeni doğrultu eklenmedikçe bu eksikliği kaldırmaz. SVD tekil değerleri ve eşleme geometrisi birlikte incelenmelidir.
+\end{workedexamplebox}
+
+\section{Iterative Closest Point (ICP)}
+ICP, eşleşmeler bilinmediğinde iki alt işlemi dönüşümlü uygular \cite{besl1992}: mevcut dönüşüm altında en yakın hedef noktalarını seçer, ardından sabit eşleşmeler için rijit dönüşümü iyileştirir. Klasik nokta-nokta ICP'de aynı hedef kümesi, sabit tüm kaynak noktaları ve kesin alt problem çözümü kullanıldığında en yakın komşu kareli maliyeti artmaz. Bu yerel yakınsama özelliğidir; global doğru dönüşüm garantisi değildir. Mesafe kapısı, trimming, dinamik ağırlık ve değişen örnek kümeleri kullanılırsa iterasyonlar arasında ölçülen maliyetin anlamı değişebilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, node distance=7mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=29mm,align=center,minimum height=14mm}]
+\node[block] (a) {Başlangıç\\dönüşümü};
+\node[block,right=of a] (b) {Komşu arama\\ve kapılama};
+\node[block,right=of b] (c) {Rijit poz\\iyileştirme};
+\node[block,below=of c] (d) {Artık, adım\\ve rütbe};
+\node[block,left=of d] (e) {Kabul veya\\kontrollü ret};
+\draw[-{Latex}] (a)--(b);\draw[-{Latex}] (b)--(c);\draw[-{Latex}] (c)--(d);
+\draw[-{Latex}] (d)--(e);\draw[-{Latex}] (d.east)--++(.4,0)|-(b.north);
+\end{tikzpicture}
+\caption{Kayıt döngüsü; küçük adım tek başına kabul ölçütü değildir.}
+\end{figure}
+
+KD-tree ve voxel indeksleri komşu sorgusunu hızlandırır. Birden çok kaynak nokta aynı hedefi seçebilir; bu seçim fiziksel bire bir eşleme garantisi taşımaz. Karşılıklı komşuluk, normal uyumu, maksimum mesafe, yoğunluk dengeleme ve robust kayıp yanlış çiftleri azaltabilir. Başlangıç pozu yakın değilse komşular fiziksel olarak yanlış yüzeyden seçilebilir. Büyük dönüşüm için ayırt edici üç boyutlu öznitelikler, robust kaba hizalama veya başka sensörden öngörü gerekir. Kaba-ince çözünürlük dizisi yakalama alanını büyütebilir; simetrik çevrede yanlış minimumu garanti olarak engellemez.
+
+\section{Nokta-düzlem artığı ve SE(3) Jacobianı}
+Hedef normal $n_i$, birim uzunlukta ve hedef çerçevesinde olsun. $y_i=Rp_i+t$ ile
+\[
+r_i=n_i^\trans(y_i-q_i)
+\]
+metre cinsinden işaretli ortogonal uzaklıktır. Sol poz pertürbasyonu $\delta\xi=[\delta\rho^\trans,\delta\theta^\trans]^\trans$ için $y_i'\simeq y_i+\delta\rho-[y_i]_\times\delta\theta$. Böylece
+\[
+J_i=[n_i^\trans,\ (y_i\times n_i)^\trans].
+\]
+Öteleme sütunları boyutsuz, dönme sütunları metre/radyan ölçeğindedir. Sabit eşleşme ve normal altında Gauss--Newton adımı $(J^\trans WJ)\delta=-J^\trans Wr$ çözümünden elde edilir; güncelleme $T\leftarrow\exp(\delta\xi^\wedge)T$ olur. Büyük adımda eşleşmeler ve normaller yeniden değerlendirilmelidir. Hedef normali yanlışsa küçük ortogonal artık fiziksel doğru hizalamayı göstermeyebilir.
+
+\begin{workedexamplebox}{Tek düzlemde rütbe kaybı}
+Hedef düzlem $z=0$, $n=(0,0,1)^\trans$, $y=(x,y,0)^\trans$ olsun. Jacobian satırı $[0,0,1,y,-x,0]$ olur. X ve Y ötelemesi ile Z etrafında dönme hiçbir satırda görünmez. Noktalar düzlem üzerinde iki boyutlu yayılmışsa en fazla üç bağımsız doğrultu gözlenir. Bir robot geniş düz zemini görürken bu kayıt dikey öteleme, roll ve pitch hakkında bilgi taşıyabilir; yatay konum ve yaw başka geometri veya sensör gerektirir. Sonlu düzlem kenarları nokta-nokta eşleşmeleriyle ek kısıt oluşturabilir; burada ideal nokta-düzlem modeli incelenmektedir.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\fill[UYMLightBlue] (0,0)--(6,0)--(8,2.4)--(2,2.4)--cycle;
+\draw[UYMBlue,thick] (0,0)--(6,0)--(8,2.4)--(2,2.4)--cycle;
+\fill[UYMRed] (4,1.2) circle(3pt) node[below]{$q$};
+\fill[UYMGreen] (4,3.1) circle(3pt) node[right]{$Rp+t$};
+\draw[UYMRed,thick,dashed] (4,1.2)--(4,3.1) node[midway,left]{$r$};
+\draw[->,very thick] (4,1.2)--(4,4) node[above]{$n$};
+\draw[->,UYMBlue,thick] (4,1.2)--(6.5,1.2) node[right]{Gözlenmeyen teğet};
+\end{tikzpicture}
+\caption{Nokta-düzlem artığı, teğetsel yer değiştirmeye birinci mertebede duyarsızdır.}
+\end{figure}
+
+\section{Generalized ICP ve anizotropik ölçüm}
+Kaynak ve hedef komşulukları yerel Gauss dağılımlarıyla yaklaşık temsil edilsin. Bağımsız kaynak ve hedef hata modelleri için fark $\epsilon_i=Rp_i+t-q_i$ kovaryansı
+\[
+S_i=C_{q,i}+RC_{p,i}R^\trans
+\]
+olur. GICP tipi amaç $\sum_i\epsilon_i^\trans S_i^{-1}\epsilon_i$ ile yüzeyin teğet ve normal yönlerini farklı ağırlıklandırabilir. Yerel PCA saçılma matrisleri fiziksel sensör kovaryansı değildir; yüzey modeli ve düzenlileştirme olarak kullanıldıklarında bu anlam açık olmalıdır. Pozla değişen gerçek normalize Gauss olabilirliği kurulacaksa log determinant terimi de gerekir. Küçük özdeğerleri tabanla sınırlandırmak sayısal terslenebilirlik sağlayabilir, ancak gözlenmeyen fiziksel doğrultuda bilgi üretmez. Kaynak ve hedef ortak taramalardan türetildiyse bağımsızlık varsayımı da bozulabilir.
+
+\section{NDT: ayrık hücrelerden sürekli yerel yoğunluk}
+Normal Distributions Transform (NDT) hedef bulutu voxel hücrelerine ayırır. Yeterli sayıda noktası olan hücre $k$ için ortalama $\mu_k$ ve kovaryans $\Sigma_k$ hesaplanır. Dönüşmüş kaynak noktası $y=Rp+t$ için seçilen hücrede
+\[
+g_k(y)=\frac{\exp[-\tfrac12(y-\mu_k)^\trans\Sigma_k^{-1}(y-\mu_k)]}
+{(2\pi)^{3/2}\sqrt{\det\Sigma_k}}
+\]
+bir Gauss yoğunluğu tanımlar. Bu, üç boyutlu konum yoğunluğu olarak metre küp tersidir. NDT ailesinde pratik skorlar, komşu hücre karışımları ve outlier bileşenleri farklı olabilir; tek hücreli normalize Gaussian burada öğretici modeldir. Nokta komşuluğunu her adımda tek tek aramak yerine yerel dağılımla uyum aranır. Hücre boyutu, minimum örnek sayısı ve kovaryans özdeğer düzenlemesi sonucu etkiler.
+
+Sabit hücre üyeliği içinde negatif log yoğunluğun değişken kısmı $J_i=\frac12(y-\mu_k)^\trans\Sigma_k^{-1}(y-\mu_k)$ olur. Poz Jacobianı $A_i=[I,-[y]_\times]$ ile
+\[
+\nabla_\xi J_i=A_i^\trans\Sigma_k^{-1}(y-\mu_k),\qquad
+H_{\rm GN}=A_i^\trans\Sigma_k^{-1}A_i.
+\]
+Hücre sınırında üyelik değişebilir, bu türev global düzgünlük garantisi vermez. Boş hücre, düşük rütbeli kovaryans ve düşük örtüşme için açık geçersizlik veya karışım modeli gerekir. Normalize hücre yoğunluğunun büyüklüğü, düşük determinantlı bir hücreyi aşırı çekici kılabilir; model seçimi ve fiziksel düzenlileştirme önemlidir. Klasik NDT'nin özgün iki boyutlu formu ve üç boyutlu uzantılar aynı ayrıntıda değildir \cite{biber2003}.
+
+\section{Dejenerasyonun birim duyarlı teşhisi}
+Beyazlatılmış Jacobian $\widetilde J=W^{1/2}J$ ve karakteristik uzunluk/ açı ölçek matrisi $D$ ile $\delta\xi=D\delta\zeta$ tanımlansın. $\widetilde JD$ üzerinde tekil değer ayrışımı, boyutsuz ölçeklenmiş hareket koordinatlarının zayıf doğrultularını gösterir. Ölçeklendirilmemiş poz Hessianında metre ve radyan sütunlarının koşul sayısı birim seçimine duyarlıdır. Çok küçük tekil değerli doğrultular için güncelleme kesilebilir veya diğer sensörün önseli kullanılabilir. Bu durumda kısıtlanan doğrultu ile gerçek ölçüm bilgisi arasındaki fark korunmalıdır. Bir Hessian tersini büyük diyagonal jitter ile oluşturup küçük kovaryans raporlamak yanlış güven oluşturabilir.
+
+\section{Kayıt kovaryansı ve füzyona aktarım}
+Sabit doğru eşleşmeler, bilinen normaller ve bağımsız Gauss artıkları altında $\Lambda=J^\trans WJ$ yerel bilgi matrisi yaklaşımıdır. Tam rütbede $\Lambda^{-1}$ kullanılabilir. Gerçek ICP'de komşular veriye bağlıdır, yüzey noktaları korelasyonludur, hedef harita ve kaynak poz belirsizliği paylaşabilir. Bu nedenle Hessian tersi tam kayıt hata kovaryansı değildir. Tekrarlı bağımsız deney, pertürbasyon analizi veya koşullu kovaryans modelleri gerekir. Füzyon modülü kaynak ve hedef kimliği, zaman, dönüşüm yönü, tangent koordinatları, rütbe, geçerli gözlenebilir altuzay ve kalite ölçütlerini almalıdır. Kayıt başarısızlığında kimlik dönüşümünü kesin ölçüm olarak vermek hatalıdır.
+
+\section{Doğrulama laboratuvarı}
+Eşlik eden registration\_metrics\_lab.py, 1500 üç boyutlu noktadan bilinen küçük rijit dönüşüm ve 1 mm bileşen gürültülü hedef üretir. Kimlik başlangıcından, 0,2 m kapı ile nokta-nokta ICP beş iterasyonda 0,006406 derece rotasyon ve $3,5025\cdot10^{-5}$ m öteleme hatası verir. İkinci deneyde 500 noktalı ideal düzlem için nokta-düzlem Jacobianı rütbe üçtür. Tekil değerler yaklaşık 22,392; 13,294; 12,620; sıfır; sıfır; sıfırdır. Sayısal değerler seçilen metre/radyan ölçeğine bağlıdır. Bu test iyi başlangıç ve tam örtüşme içeren tek sentetik koşudur; düşük örtüşme, NDT/GICP optimizasyonu ve gerçek LiDAR zamanlama hataları doğrulanmamıştır.
+
+\section{Kontrol listesi ve uygulama}
+\begin{itemize}
+\item Dönüşüm yönü ve taramaların fiziksel zamanları açık mı?
+\item Komşu seçimi, örtüşme, aykırı ve dinamik nokta politikası tanımlı mı?
+\item Nokta-düzlem Jacobianı kullanılan sol/sağ pertürbasyonla uyumlu mu?
+\item Birim ölçekli rütbe ve zayıf doğrultular raporlanıyor mu?
+\item Artık, dönüşüm hatası ve başarısızlık oranı ayrı ölçülüyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item Bilinen çiftler için öteleme ve SVD çözümünü üç noktayla doğrulayın.
+\item Düz zemine dik bir duvar ekleyin; nokta-düzlem Jacobianının rütbesini inceleyin. İkinci dik duvarın katkısını açıklayın.
+\item ICP deneyini farklı başlangıç dönüşümleri ve örtüşme oranlarıyla tekrarlayın. Başarılı yakınsama bölgesini ölçün.
+\item NDT için farklı voxel boyutları ve kovaryans tabanları seçerek maliyet yüzeyini, rütbeyi ve poz hatasını karşılaştırın.
+\end{enumerate}

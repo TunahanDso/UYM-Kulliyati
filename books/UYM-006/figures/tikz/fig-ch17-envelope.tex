@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={$s$},ylabel={$x=\dot s^2$ [1/s$^2$]},xmin=0,xmax=1,ymin=0,ymax=4.2,grid=major,legend pos=north east]
+\addplot[UYMBlue,dashed,domain=0:1]{4*x};
+\addplot[UYMAmber,dashed,domain=0:1]{4*(1-x)};
+\addplot[UYMGray,dotted,domain=0:1]{1};
+\addplot[UYMGreen,very thick,domain=0:1,samples=201]{min(1,min(4*x,4*(1-x)))};
+\legend{İleri,Geri,Hız sınırı,Ortak zarf}
+\end{axis}
+\end{tikzpicture}

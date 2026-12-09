@@ -1,0 +1,35 @@
+\documentclass[11pt,openany,oneside]{book}
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={UYM-012 -- Mekatronik Ürünün Endüstrileştirilmesi},pdfauthor={Tunahan Delisalihoğlu}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Large\sffamily\color{UYMBlue} ULTRA YÜKSEK MEKATRONİKÇİ KÜLLİYATI\par}
+\vspace{1.5cm}
+{\Huge\bfseries\sffamily Mekatronik Ürünün Endüstrileştirilmesi\par}
+\vspace{1cm}
+{\Large UYM-012 -- XII. Cilt\par}
+\vfill
+{\Large Tunahan Delisalihoğlu\par}
+\vspace{1cm}
+{\large Çalışma baskısı\par}
+\end{titlepage}
+\clearpage
+\hypersetup{pageanchor=true}
+\frontmatter
+\input{frontmatter/preface}
+\tableofcontents
+\mainmatter
+\part{Ürünleşme ve Sistem Düşüncesi}
+\input{chapters/01-prototipten-endustriyel-urune}
+\input{chapters/02-musteri-ihtiyaci-ve-urun-gereksinimleri}
+\input{chapters/03-teknoloji-uretim-olgunlugu-ve-karar-kapilari}
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\end{document}

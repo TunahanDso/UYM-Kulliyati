@@ -1,0 +1,24 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[very thick,UYMGray,fill=UYMLightBlue] (0,0) circle (2.5);
+\fill[white] (0,0) circle (2.22);
+\draw[fill=UYMBlue!20,draw=UYMBlue] (-2.15,-.72) rectangle (-1.5,.72);
+\draw[fill=UYMRed!20,draw=UYMRed] (1.5,-.72) rectangle (2.15,.72);
+\node at (-1.83,0) {N};\node at (1.83,0) {S};
+\draw[thick,fill=UYMGray!12] (0,0) circle (1.24);
+\foreach \ang in {0,30,...,330}{\draw[fill=UYMAmber!50] (\ang:1.08) circle (.085);}
+\draw[fill=UYMGray!50] (0,0) circle (.25);
+\draw[->,UYMGreen,thick] (-1.42,.45)--(1.42,.45);
+\draw[->,UYMGreen,thick] (-1.42,-.45)--(1.42,-.45);
+\draw[->,UYMRed,thick] (60:1.68) arc (60:145:1.68);
+\node at (0,1.95) {$\omega_m$};
+\node[align=center] at (0,-2.95) {Stator, hava aralığı\\ve oluklu rotor};
+\begin{scope}[shift={(6,0)}]
+\foreach \ang in {0,45,...,315}{\draw[fill=UYMAmber!35] (0,0)--(\ang:1.15) arc (\ang:\ang+39:1.15)--cycle;}
+\draw[fill=white] (0,0) circle (.35);
+\draw[fill=UYMGray!65] (-1.9,-.22) rectangle (-1.16,.22);
+\draw[fill=UYMGray!65] (1.16,-.22) rectangle (1.9,.22);
+\draw[thick] (-1.9,0)--(-2.25,0) node[left] {$+$};
+\draw[thick] (1.9,0)--(2.25,0) node[right] {$-$};
+\node[align=center] at (0,-1.75) {Yalıtılmış dilimler\\ve sabit fırçalar};
+\end{scope}
+\end{tikzpicture}

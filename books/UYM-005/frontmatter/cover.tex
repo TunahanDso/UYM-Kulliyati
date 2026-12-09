@@ -1,0 +1,44 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\definecolor{CoverNavy}{HTML}{07131F}
+\definecolor{CoverGold}{HTML}{C8A65D}
+\definecolor{CoverSteel}{HTML}{91B5C9}
+\begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,every node/.style={font=\sffamily}]
+\begin{scope}[shift={(current page.south west)}]
+\fill[CoverNavy] (0,0) rectangle (21,29.7);
+\foreach \x in {0,0.7,...,21}{\draw[CoverSteel,opacity=.06] (\x,0)--(\x,29.7);}
+\foreach \y in {0,0.7,...,29.4}{\draw[CoverSteel,opacity=.06] (0,\y)--(21,\y);}
+\draw[CoverGold] (1,1) rectangle (20,28.7);
+\node[text=CoverGold,font=\sffamily\bfseries\LARGE] at (10.5,27.5) {UYM SERİSİ};
+\node[text=white,font=\sffamily\large] at (10.5,26.6) {Ultra Yüksek Mekatronikçi};
+\node[text=white,font=\sffamily\bfseries\fontsize{30}{34}\selectfont] at (10.5,24.9) {GÜÇ ELEKTRONİĞİ,};
+\node[text=white,font=\sffamily\bfseries\fontsize{30}{34}\selectfont] at (10.5,23.5) {ELEKTRİK MAKİNELERİ};
+\node[text=CoverGold,font=\sffamily\bfseries\fontsize{30}{34}\selectfont] at (10.5,22.1) {VE HAREKET SİSTEMLERİ};
+\draw[CoverGold] (2,21.3)--(19,21.3);
+\node[text=CoverSteel,align=center,font=\large] at (10.5,20.2) {Enerjiden Momente, Momentten Kontrollü Harekete};
+% Technical cross-section, conceptual three-phase stator and rotor.
+\begin{scope}[shift={(10.5,12.2)}]
+\foreach \r in {2.0,2.35,3.6,4.1,4.6}{\draw[CoverSteel,line width=.9pt] (0,0) circle (\r);}
+\foreach \a in {0,30,...,330}{\begin{scope}[rotate=\a]
+\fill[CoverSteel!20!CoverNavy,draw=CoverSteel] (2.6,-.28) rectangle (3.5,.28);
+\draw[CoverGold,line width=1pt] (3.1,0) circle (.17);
+\end{scope}}
+\fill[CoverSteel!15!CoverNavy,draw=CoverGold] (-1.65,-.65) rectangle (1.65,.65);
+\node[text=CoverGold] at (-1.05,0) {N};
+\node[text=CoverGold] at (1.05,0) {S};
+\draw[CoverGold,-{Latex},very thick] (45:4.85) arc (45:120:4.85);
+\node[text=CoverGold] at (0,5.3) {$\omega$};
+\draw[CoverSteel,dashed] (-5,0)--(5,0) (0,-4.8)--(0,4.8);
+\end{scope}
+\node[text=CoverSteel] at (3.4,17.6) {$p=vi$};
+\node[text=CoverSteel] at (17.3,17.6) {$p_m=\tau\omega$};
+\node[text=CoverSteel] at (10.5,6.2) {GÜÇ \quad / \quad ALAN \quad / \quad MOMENT \quad / \quad KONTROL};
+\draw[CoverGold] (2,5.5)--(19,5.5);
+\node[text=white,font=\sffamily\bfseries\LARGE] at (10.5,4.5) {Tunahan Delisalihoğlu};
+\node[text=CoverGold,font=\large] at (10.5,3.6) {Yıldız Teknik Üniversitesi};
+\node[text=white] at (10.5,2.9) {Mekatronik Mühendisliği};
+\node[text=CoverGold,font=\bfseries] at (10.5,1.9) {2026 \quad | \quad UYM-005 \quad | \quad GELİŞTİRME TASLAĞI};
+\end{scope}
+\end{tikzpicture}
+\null
+\end{titlepage}

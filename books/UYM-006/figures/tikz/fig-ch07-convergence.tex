@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.85\linewidth,height=6cm,xlabel={İterasyon},ylabel={TCP hatası [m]},grid=major,legend pos=north east]
+\addplot[UYMRed,thick] table[x=iteration,y=newton,col sep=comma]{simulations/data/ch07_convergence.csv};
+\addplot[UYMAmber,dashed,thick] table[x=iteration,y=pinv,col sep=comma]{simulations/data/ch07_convergence.csv};
+\addplot[UYMBlue,thick] table[x=iteration,y=dls,col sep=comma]{simulations/data/ch07_convergence.csv};
+\addplot[UYMGreen,thick] table[x=iteration,y=lm,col sep=comma]{simulations/data/ch07_convergence.csv};
+\legend{Newton,Pseudoinverse,DLS,LM}
+\end{semilogyaxis}
+\end{tikzpicture}

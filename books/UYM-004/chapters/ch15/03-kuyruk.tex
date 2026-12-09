@@ -1,0 +1,33 @@
+\section{Tek üreticili tek tüketicili halka}
+SPSC (single producer, single consumer) kuyruğu iki bağlam arasında FIFO sıralı mesaj devri için kullanılır. Dört fiziksel yuva ve bir boş ayırıcıyla kullanılabilir kapasite üçtür. Üretici yalnız yazma imlecini, tüketici yalnız okuma imlecini değiştirir. İmleçler \(0,\ldots,N-1\) aralığında dolaşır:
+\[
+ n(h)=(h+1)\bmod N,\quad
+ \text{boş}:h=t,\quad \text{dolu}:n(h)=t .
+\]
+Doluluk \(q=(h+N-t)\bmod N\) ifadesiyle tutarlı bir imleç çiftinden hesaplanır; eşzamanlı iki bağımsız yükleme kesin anlık doluluk garantisi değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth]
+\foreach \i in {0,1,2,3}{\draw[fill=UYMLightBlue,draw=UYMBlue] ({2*\i},0) rectangle ({2*\i+1.8},1);
+\node at ({2*\i+.9},.5){\i};}
+\node[above] at (.9,1.45){tail};
+\node[above] at (4.9,1.45){head};
+\draw[->](.9,1.42)--(.9,1);
+\draw[->](4.9,1.42)--(4.9,1);
+\draw[->](7.8,.5) to[out=-80,in=-100,looseness=1.1](0,.5);
+\node[below] at (3.9,-.75){İndis devri};
+\end{tikzpicture}
+\caption{Dört yuvalı halka örneğinde 0 ve 1 yayımlanmış veri, 2 bir sonraki yazma yuvasıdır. Bir yuva ayırıcı olarak bırakılır.}\label{fig:ch15-ring}
+\end{figure}
+
+Üretici kendi head değerini relaxed okur; tüketicinin tail değerini acquire okur. Yer varsa veriyi yazar ve head'i release ile ilerletir. Tüketici kendi tail değerini relaxed, üreticinin head değerini acquire okur; veri varsa kopyalar ve tail'i release ile ilerletir. İleri yönlü release/acquire, yazılan verinin okunmasından önce gerçekleşmesini; geri yönlü release/acquire, tüketici okumasının yuva yeniden yazılmadan önce gerçekleşmesini sağlar. Eski imleç gözlenmesi, protokol sınırları içinde geçici boş/dolu sonucu oluşturabilir; üretici doluyken var olan veriyi ezmez.
+
+C11 örneğinde yuvalar normal 32 bit değerlerdir; geçerli SPSC sahipliği ve iki yönlü senkronizasyon veri yarışını engeller. Rust örneğinde yuvalar \texttt{AtomicU32} seçilmiştir; payload relaxed erişimleri imleçlerin release/acquire sözleşmesiyle eşlenir. Bu tercih \texttt{unsafe} gerektirmeyen öğretim uygulamasıdır. Rust'ta bölme işlemi ayrı, kopyalanamayan üretici/tüketici tanıtıcıları verir; \texttt{push} ve \texttt{pop} için değişebilir tanıtıcı ödünç alınır. Kuyruğa çoklu üretici eklemek için yalnız imleçleri atomik bırakmak yeterli değildir. Çoklu üretici aynı yuvayı seçebilir.
+
+\subsection{Kapasite, gecikme ve doluluk politikası}
+Üretim \(T_p\) aralıklarla gerçekleşiyor, tüketici \(L\) süreyle çalışamıyorsa ve başlangıçta \(q_0\) veri varsa, kapalı zaman aralığındaki yeni salımlar için muhafazakâr sayım \(1+\lfloor L/T_p\rfloor\) olabilir. Doluluğun önlenmesi için \(N-1\ge q_0+1+\lfloor L/T_p\rfloor\) gerekliliği bu senaryo için kontrol edilir. Sonrasında tüketimin üretimi yakalayıp yakalayamadığı ayrıca analiz edilmelidir.
+
+20 kHz veride 150 mikrosaniye boyunca tüketim yoksa, uç noktalar dahil dört üretim mümkün olabilir. Dört fiziksel yuva yalnız üç öğe taşır; bir kayıp riski vardır. Sekiz fiziksel yuva yedi öğe taşır, ancak bu akım kontrolü için yedi eski örneğin uygulanmasına izin vermez. Önceki bölümlerin 29 mikrosaniye örnek yaşı ve 42 mikrosaniye başlatma fazı korunur. Gecikmiş akım çerçevesi hata yoluna gider; tanılama kuyruğunda kayıp sayılıp devam edilebilir. SPSC kuyruğu komut tazeliği doğrulamasının yerine geçmez.
+
+\subsection{İlerleme garantilerinin sınırı}
+Beklemesiz (wait-free) algoritma her katılımcı için sınırlı adım garantisi, kilitsiz (lock-free) algoritma sistem çapında ilerleme garantisi ister. Bu örnekte her push/pop bir sonuca sonlu sayıda soyut işlemle ulaşır ve dolu/boş sonucuyla dönebilir; bu, her çağrının başarılı veri aktaracağını göstermez. Hedefte atomik erişimlerin uygulanışı ve veri yolu girişimi doğrulanmadan donanım düzeyinde wait-free süre garantisi verilmez. Host deneyindeki tekrar döngüsü yalnız test üreticisinin davranışıdır; 20 kHz görevinde sınırsız yeniden deneme kullanılmaz.

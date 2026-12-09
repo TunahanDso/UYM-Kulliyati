@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={Kontrol periyodu [s]},ylabel={Spektral yarıçap},grid=major,legend pos=north west]
+\addplot[UYMBlue,thick] table[x=h,y=rho,col sep=comma]{simulations/data/ch19_discrete.csv};
+\addplot[UYMRed,dashed,domain=0:.5]{1};
+\legend{ZOH kapalı çevrim,Kararlılık sınırı}
+\end{axis}
+\end{tikzpicture}

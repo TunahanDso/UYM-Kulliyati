@@ -1,7 +1,38 @@
 # UYM-005 — Güç Elektroniği, Elektrik Makineleri ve Hareket Sistemleri
 
-**Durum:** Planlandı
+**Durum:** Geliştirme taslağı; 32 planlanan bölümden 24 yazılmış taslak (75%). Henüz yayın veya editoryal kabul yok.
 
-Bu dizin, kitabın LaTeX kaynakları, bölüm dosyaları, şekilleri, simülasyonları, kod ekleri ve doğrulama kayıtları için ayrılmıştır.
+## Derleme ve deney
 
-Aktif geliştirmeye alındığında yapı `templates/book-template/` standardına göre genişletilir.
+```sh
+cd books/UYM-005
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+python simulations/python/ch01-energy.py
+python simulations/python/ch02-ac-power.py
+python simulations/python/ch03-magnetics.py
+python simulations/python/ch04-actuator.py
+python simulations/python/ch05-devices.py
+python simulations/python/ch06-switching.py
+python simulations/python/ch07-converters.py
+python simulations/python/ch08-isolated.py
+python simulations/python/ch09-rectifiers.py
+python simulations/python/ch10-inverters.py
+python simulations/python/ch11-control.py
+python simulations/python/ch12-dc-machines.py
+python simulations/python/ch13-windings.py
+python simulations/python/ch14-induction.py
+python simulations/python/ch15-synchronous.py
+python simulations/python/ch16-pm.py
+python simulations/python/ch17-reluctance-step-linear.py
+python simulations/python/ch18-thermal.py
+python simulations/python/ch19-transforms.py
+python simulations/python/ch20-foc.py
+python simulations/python/ch21-servo.py
+python simulations/python/ch22-envelope.py
+python simulations/python/ch23-rotor.py
+python simulations/python/ch24-braking.py
+```
+
+Ortak UYM LaTeX altyapısı, kaynakça, vektörel kapak, teknik şekiller ve Python simülasyonu kullanılır. PLAN.md kapsamı; VALIDATION.md sayısal denetimleri içerir. CSV çıktıları betikle üretilir. Gerçek cihaz ölçümü değildir.
+
+Bu dal kitap 4 ve Scholar yayın hattına dokunmaz. PDF derlemesi, görsel inceleme ve kaynak doğrulaması tamamlanmadan yayınlanmamalıdır.

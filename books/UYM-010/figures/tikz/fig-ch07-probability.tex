@@ -1,0 +1,11 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=59mm,xlabel={Log normalize zaman},ylabel={Log birikimli hazard},xmin=-3,xmax=2,ymin=-6,ymax=4,grid=major,legend pos=north west]
+\addplot[UYMRed,thick,domain=-3:2]{.5*x};\addlegendentry{Eğim 0.5}
+\addplot[UYMBlue,thick,domain=-3:2]{x};\addlegendentry{Eğim 1}
+\addplot[UYMGreen,thick,domain=-3:2]{2*x};\addlegendentry{Eğim 2}
+\end{axis}
+\end{tikzpicture}
+\caption{Kuramsal Weibull dönüşümünde doğrusal eğim şekil parametresidir. Bu çizim ölçüm verisi değildir.}
+\end{figure}

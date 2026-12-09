@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6.2cm,xmin=0,xmax=360,xlabel={Elektriksel açı (derece)},ylabel={Gerilim (V)},grid=major,legend pos=south east,domain=0:360,samples=361]
+\addplot[UYMBlue!60]{48*sqrt(2)*sin(x)};\addlegendentry{$v_a$}
+\addplot[UYMGreen!60,dashed]{48*sqrt(2)*sin(x-120)};\addlegendentry{$v_b$}
+\addplot[UYMRed!60,dotted]{48*sqrt(2)*sin(x+120)};\addlegendentry{$v_c$}
+\addplot[UYMDark,very thick]{48*sqrt(2)*(max(max(sin(x),sin(x-120)),sin(x+120))-min(min(sin(x),sin(x-120)),sin(x+120)))};
+\addlegendentry{$v_d$}
+\end{axis}
+\end{tikzpicture}

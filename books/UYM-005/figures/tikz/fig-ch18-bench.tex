@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.7cm,minimum height=12mm}]
+\node[blk] (s) at (0,0) {Kaynak ve\\sürücü};
+\node[blk] (m) at (4,0) {Test\\makinesi};
+\node[blk] (d) at (8,0) {Yük makinesi\\dinamometre};
+\node[blk] (e) at (2,-2) {Elektriksel\\güç ölçümü};
+\node[blk] (f) at (6,-2) {Moment, hız,\\sıcaklık};
+\node[blk] (g) at (4,-4) {Ortak zaman tabanı\\ve veri kaydı};
+\draw[->,thick] (s)--(m);\draw[<->,thick] (m)--(d);
+\draw[->,UYMGreen] (2,0)--(e);\draw[->,UYMGreen] (6,0)--(f);
+\draw[->,UYMGreen] (m.south)--(f.north west);
+\draw[->] (e)--(g);\draw[->] (f)--(g);
+\end{tikzpicture}

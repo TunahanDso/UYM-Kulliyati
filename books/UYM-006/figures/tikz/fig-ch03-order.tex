@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,every node/.style={font=\small},n/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum width=23mm,minimum height=9mm}]
+\node[n] (s) at (0,0) {$e_x$};
+\node[n] (a) at (3,1) {$e_x$};\node[n] (b) at (6,1) {$e_y$};
+\node[n] (c) at (3,-1) {$e_y$};\node[n] (d) at (6,-1) {$e_z$};
+\draw[->,thick] (s)--(a) node[midway,above] {$R_x$};
+\draw[->,thick] (a)--(b) node[midway,above] {$R_z$};
+\draw[->,thick] (s)--(c) node[midway,below] {$R_z$};
+\draw[->,thick] (c)--(d) node[midway,below] {$R_x$};
+\node[UYMRed,right] at (6.7,0) {$e_y\ne e_z$};
+\end{tikzpicture}

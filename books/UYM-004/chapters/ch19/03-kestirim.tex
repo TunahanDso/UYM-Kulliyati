@@ -1,0 +1,59 @@
+\section{Konum ve hızın birlikte kestirilmesi}
+Ortak servo vakasında 5 mm vida adımı ve devir başına 4096 sayım ile ideal konum basamağı yaklaşık \(1.2207~\mu m\)'dir. 1 ms aralıkla iki konumun farkından hız türetildiğinde tek sayım farkı yaklaşık \(1.2207~\mathrm{mm/s}\) hız basamağına karşılık gelir. Gürültü ve nicemleme hız kestiriminde büyür. Yalnız daha güçlü filtre uygulamak gecikme yaratır; bir hareket modeliyle birden çok ölçümün zamanını tutarlı bir biçimde birleştirmek mümkündür.
+
+Durum \(x=[p,v]^\top\) ve bilinen ivme \(a\) için sabit ivmeli geçiş
+\[
+ x_{k+1}=Fx_k+Ba_k+w_k,\qquad
+ F=\begin{bmatrix}1&T\\0&1\end{bmatrix},\quad
+ B=\begin{bmatrix}T^2/2\\T\end{bmatrix}.
+\]
+Konum ölçümü \(z_k=Hx_k+n_k\), \(H=[1,0]\)'dır. Modelin birimlerini kolay okumak için deneyde mm, saniye ve mm/s kullanılır; \(a\) mm/s kare cinsindendir. \(T=0.001\) s. İki ardışık konum ölçümü için gözlenebilirlik matrisi
+\[
+ {\cal O}=\begin{bmatrix}1&0\\1&T\end{bmatrix},\qquad \det {\cal O}=T
+\]
+olduğundan \(T\ne0\) halinde ideal doğrusal model gözlenebilirdir. Bu, gürültülü ölçümlerden her zaman doğru hız veya iyi koşullanmış sayısal çözüm elde edileceği anlamına gelmez.
+
+\subsection{Süreç ve ölçüm kovaryansı}
+Her aralıkta sıfır ortalamalı, bağımsız sabit ivme hatası \(\sigma_a^2\) varsayılırsa \(Q=\sigma_a^2 BB^\top\)'dir. Sürekli beyaz ivme gürültüsü için ise spektral yoğunluk \(q_a\) ile
+\[
+ Q=q_a\begin{bmatrix}T^3/3&T^2/2\\T^2/2&T\end{bmatrix}.
+\]
+İki formül farklı stokastik varsayımlara aittir ve birimleri aynı değildir. Deney birincisini kullanır: \(\sigma_a=500~\mathrm{mm/s^2}\) ve konum ölçüm standart sapması \(\sigma_p=0.004~\mathrm{mm}\). Bu değerler sentetik tasarım parametreleridir; gerçek enkoder kalibrasyonu veya ürün performans verisi değildir.
+
+\subsection{Kalman güncellemesi}
+Doğrusal modelde tahmin ve düzeltme \cite{kalman19}:
+\[
+ \hat x^-_k=F\hat x^+_{k-1}+Ba,\quad
+ P^-_k=FP^+_{k-1}F^\top+Q,
+\]
+\[
+ \nu=z-H\hat x^-,\quad S=HP^-H^\top+R,\quad
+ K=P^-H^\top S^{-1},\quad
+ \hat x^+=\hat x^-+K\nu.
+\]
+Burada \(R=\sigma_p^2>0\), bu skaler ölçüm için \(S\) pozitif skaler olmalıdır. Çok boyutlu ölçümde açık matris tersi almak yerine uygun faktorizasyonla doğrusal sistem çözmek tercih edilir. Kovaryansın pozitif yarı tanımlılığı önemlidir; küçük sayısal hatalar nedeniyle simetri bozulabilir. Joseph biçimi:
+\[
+ P^+=(I-KH)P^-(I-KH)^\top+KRK^\top.
+\]
+Bu form gerçek aritmetikte kovaryansın simetrik pozitif yarı tanımlı yapısını korur; sonlu aritmetikte tek başına tüm hataları önlemez. Gerekirse karekök filtre veya UD faktorizasyonu değerlendirilir. Negatif varyansı koşulsuz sıfıra kırpmak model ve sayısal hata sorununu gizleyebilir.
+
+\subsection{Innovation gate ve ölçüm kesintisi}
+Normalize innovation karesi (NIS) \(\nu^2/S\)'dir. Doğru Gauss modeli ve tek boyutlu ölçümde yaklaşık ki-kare 1 serbestlik derecesiyle karşılaştırılabilir. Deney 9 eşik değerini kullanır. Eşiği aşan ölçüm reddedilir ve tahmin korunur. Bu eşik hata teşhisini tek başına tamamlamaz; model yanlışsa geçerli ölçüm de reddedilebilir. Ölçüm bulunmuyorsa düzeltme yapılmaz, süreç kovaryansı ilerler. Son geçerli düzeltmeden bu yana süre, tahmin kipinin kullanım yetkisi ve fiziksel hata politikası ayrı tutulur. Bölüm 17'nin ölçüm zamanı ve kimlik denetimi gate öncesinde yapılmalıdır. Bu örnek 1 kHz dış kestiricidir; 20 kHz akım döngüsünün kayıp çerçeve hata politikasını değiştirmez.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=24mm,minimum height=9mm,align=center}]
+\node[st](p) at (0,0){Tahmin};
+\node[st](v) at (3.2,0){Ölçüm\\geçerli mi?};
+\node[st](g) at (6.4,0){NIS\\eşiği};
+\node[st](c) at (6.4,-2){Düzeltme};
+\node[st](o) at (3.2,-2){Yayınla};
+\draw[->](p)--(v);\draw[->](v)--node[above]{Evet}(g);
+\draw[->](g)--node[right]{Uygun}(c);\draw[->](c)--(o);
+\draw[->](v)--node[left]{Hayır}(o);
+\draw[->](g) to[bend left=30] node[above,sloped]{Ret}(o);
+\draw[->](o) to[bend left=30] (p);
+\end{tikzpicture}
+\caption{Tahmin ve düzeltme ayrımı. Yayınlanan kayıtta tahmin/düzeltme kipi ve yaş bilgisi bulunur.}\label{fig:ch19-kf}
+\end{figure}
+
+Kestirilen durumun fiziksel sınırı aşması, ölçümün doğru olduğu anlamına gelmez; hareket yetkisi ayrı katmandadır. Sonlu olmayan giriş veya ara sonuç, geçersiz kovaryans, yanlış zaman aralığı ve oturum değişimi açık hata olarak ele alınır. Kestiriciyi sıfırlamak fiziksel hareketi yeniden yetkilendirmez.

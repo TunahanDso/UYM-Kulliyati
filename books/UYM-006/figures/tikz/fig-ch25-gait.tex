@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\foreach \y/\lab/\s in {3/FL/0,2/FR/2,1/RL/2,0/RR/0}{
+\node[left]at(0,\y+.25){\lab};
+\draw[gray](0,\y)rectangle(4,\y+.5);
+\fill[UYMBlue!70](\s,\y)rectangle({\s+2},\y+.5);}
+\draw[dashed](2,-.2)--(2,3.65);
+\node[below]at(0,-.15){0};\node[below]at(2,-.15){.5};\node[below]at(4,-.15){1};
+\node[below]at(2,-.65){Normalize yürüyüş çevrimi};
+\fill[UYMBlue!70](0,-1.4)rectangle(.4,-1.1);\node[right]at(.4,-1.25){Destek};
+\draw[gray](2,-1.4)rectangle(2.4,-1.1);\node[right]at(2.4,-1.25){Salınım};
+\end{tikzpicture}

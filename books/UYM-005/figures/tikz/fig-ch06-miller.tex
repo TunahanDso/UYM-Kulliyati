@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xmin=0,xmax=10,ymin=0,ymax=1.15,xlabel={Normalize zaman},ylabel={Normalize gerilim},grid=major,legend pos=north east]
+\addplot[UYMBlue,thick] coordinates {(0,0)(2,.4)(6,.4)(9,1)(10,1)};
+\addlegendentry{Kapı gerilimi}
+\addplot[UYMRed,thick,dashed] coordinates {(0,1)(2,1)(6,.05)(10,.05)};
+\addlegendentry{Drain gerilimi}
+\draw[UYMGreen,<->] (axis cs:2,.53)--node[above,font=\scriptsize]{Miller bölgesi} (axis cs:6,.53);
+\end{axis}
+\end{tikzpicture}

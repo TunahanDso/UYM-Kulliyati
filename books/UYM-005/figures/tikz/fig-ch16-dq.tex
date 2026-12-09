@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=4.4cm,minimum height=12mm}]
+\node[blk] (d) at (0,0) {$L_d\dot i_d=v_d-R_si_d+\omega_e L_q i_q$};
+\node[blk] (q) at (6,0) {$L_q\dot i_q=v_q-R_si_q-\omega_e(L_di_d+\psi_f)$};
+\node[blk] (t) at (3,-2.2) {$T_e=\frac32p[\psi_f+(L_d-L_q)i_d]i_q$};
+\node[blk] (m) at (3,-4) {$J\dot\omega_m=T_e-B\omega_m-T_L$};
+\draw[->] (d)--node[left]{$i_d$}(t);\draw[->] (q)--node[right]{$i_q$}(t);
+\draw[->] (t)--(m);
+\draw[->,UYMGreen] (m.west)--(-3,-4)--(-3,0)--(d.west);
+\draw[->,UYMGreen] (m.east)--(9,-4)--(9,0)--(q.east);
+\node[UYMGreen] at (3,-4.95) {$\omega_e=p\omega_m$};
+\end{tikzpicture}

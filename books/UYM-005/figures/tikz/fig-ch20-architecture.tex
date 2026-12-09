@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.7cm,minimum height=1.15cm}]
+\node[blk] (ref) at (0,0) {Referans\\$i_d^*,i_q^*$};
+\node[blk] (pi) at (3.6,0) {PI ve ileri\\besleme};
+\node[blk] (lim) at (7.2,0) {Gerilim dairesi\\$\vect v_{\rm sat}$};
+\node[blk] (mod) at (7.2,-2.3) {Ters Park\\SVPWM};
+\node[blk] (motor) at (3.6,-2.3) {Evirici ve\\PMSM};
+\node[blk] (adc) at (0,-2.3) {ADC, Clarke\\ve Park};
+\draw[->] (ref)--(pi);\draw[->] (pi)--(lim);\draw[->] (lim)--(mod);
+\draw[->] (mod)--(motor);\draw[->] (motor)--(adc);
+\draw[->,UYMGreen] (adc.north)--++(0,.35)-|(pi.south);
+\draw[->,UYMRed] (lim.north)--++(0,.55)-|node[pos=.25,above,font=\scriptsize]{anti-windup}(pi.north);
+\node[align=center] (ang) at (3.6,-4) {Açı/hız bilgisi\\ölçüm ve uygulama zamanları};
+\draw[->,UYMGreen] (ang.west)-|(adc.south);
+\draw[->,UYMGreen] (ang.east)-|(mod.south);
+\end{tikzpicture}

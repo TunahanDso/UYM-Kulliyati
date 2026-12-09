@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1.05cm,y=1.05cm,every node/.style={font=\small}]
+\fill[gray!12] (0,0) rectangle (8,6);
+\foreach \x in {2,3,4}{\fill[UYMGreen!35] (\x,2) rectangle (\x+1,3);}
+\fill[UYMRed!55] (5,2) rectangle (6,3);
+\draw[step=1,gray!55] (0,0) grid (8,6);
+\fill[UYMBlue] (1.5,2.5) circle (4pt);
+\draw[-{Latex},UYMBlue,very thick] (1.5,2.5)--(5.5,2.5);
+\node[below,font=\scriptsize] at (1.5,2.35) {Sensör};
+\node[above,font=\scriptsize] at (3.5,3) {MISS: 0.2};
+\node[above,font=\scriptsize] at (5.5,3) {HIT: 0.8};
+\node[below,font=\scriptsize,align=center] at (6.8,2) {Arka bölge\\bilinmiyor};
+\foreach \x in {0,...,7}{\node[below,font=\scriptsize] at (\x+.5,0) {\x};}
+\foreach \y in {0,...,5}{\node[left,font=\scriptsize] at (0,\y+.5) {\y};}
+\end{tikzpicture}

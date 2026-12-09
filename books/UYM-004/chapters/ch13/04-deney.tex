@@ -1,0 +1,32 @@
+\section{Masaüstü deneyi: aynı olaylara aynı karar}
+\texttt{code/c/ch13\_dispatch.c} tek sahipli bir yürütme modelidir. Her test, saati ve olayları \texttt{step} işlevine değer olarak verir. İşlev bloklamaz, gerçek timer okumaz, PWM yazmacına yazmaz. Böylece test sonucu bilgisayarın yükünden bağımsız kalır. Modelde bildirim hazırsa kimlik ve fiziksel zaman aynı çerçeveyi göstermelidir. Yanlış kimliği sessizce atıp bir sonraki çerçeveyi aramak yerine hata olarak kaydederiz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}rXX@{}}\toprule
+Faz (\(\mu\mathrm{s}\)) & Anlık görüntü & Beklenen karar\\\midrule
+12 & Doğru sıra, hazır bildirimi & Örnekleme anından önce hazır görüldü. Geçersiz çerçeve.\\
+13 & Hazır, doğru kimlik ve zaman & Mantıksal alt sınırda kabul. Gerçek DMA gecikmesini temsil etmez.\\
+42 & Hazır, doğru kimlik ve zaman & Son uygun fazda tek preload isteği.\\
+43 & Hazır, doğru kimlik ve zaman & Kaçan çevrim. Gecikmiş veri kararı değiştirmez.\\
+42 & Hazır ve donanım hatası birlikte & Çıkış engelleme isteği; giriş hatası önceliklidir.\\
+43 & Hiçbir bildirim yok & Ana döngü saati okuyarak kaybı saptar.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Test 0 ile 50 arasındaki 51 fazın her birinde hazır ve hata bitlerinin dört birleşimini dener. Her deneme yeni bir çevrimle başlar. Böylece önceki bir kilit sonraki sınır vakasını maskelemez. Toplam 204 denemede karar bağımsız bir koşulla karşılaştırılır. Ardından birbirine bağlı çağrılarla sayaç devri, sıra devri, yanlış zaman damgası, yinelenen sıra ve ilk hata nedeninin saklanması sınanır. Bu ikinci grup gereklidir: tek adımlı tarama, başarılı çevrimden sonra yanlış faza geçilmesini tek başına yakalayamaz.
+
+\paragraph{Çözümlü iz.} Başlangıç \(2^{32}-21\), beklenen sıra \(2^{32}-1\) olsun. Şimdi 21 iken faz 42 olur; geçerli çerçeve kabul edilir. Yeni başlangıç 29, yeni sıra 0'dır. Şimdi 22 iken henüz ikinci çevrim başlamamıştır. Şimdi 42 olduğunda ikinci örnekleme fazına varılır ve sıra 0 geçebilir. Bir sonraki çevrimde aynı sıra tekrar verilirse kilit kurulur. Hata sürerken sıfırlama gelmesi ilk hata kaydını silmez. Hata giderildikten sonra sıfırlama kapalı duruma döndürür. İlerleme için yeni bir yetkilendirme olayı gerekir.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic \
+  -fsanitize=undefined -fno-sanitize-recover=all \
+  code/c/ch13_dispatch.c -o /tmp/uym004-ch13
+/tmp/uym004-ch13
+\end{lstlisting}
+
+\subsection{Kart üzerinde hangi izi ararız?}
+Aynı zaman eksenine timer tetikleme, DMA hazır olayı, ana döngü kararı, preload yazımı ve etkin PWM güncellemesi yerleştirilir. Kayıt sürücüsüne kontrollü bir uzun iş eklenip kararın hangi faza kaydığı ölçülür. Çıkış engelleme talebi ve fiziksel engelleme geri bildirimi ayrı kanallarda izlenir. Önce hareketi kapalı tutan test düzeninde bilinen giriş örüntüleri kullanılır. Maksimum gözlenen süre raporlanırken yük bileşimi, ölçüm çözünürlüğü ve ölçülmeyen kesmeler de belirtilir. Masaüstünde 204 denemenin geçmesi kartta her çevrimin yetişeceğine dair bir üst sınır oluşturmaz.
+
+\section{Bölüm özeti}
+20 kHz akım çevriminde kararın doğruluğu hem geçerli örneğe hem de kalan zamana bağlıdır. Bir durum makinesi eski çerçevenin hangi koşulda reddedileceğini, iki olay çakıştığında hangi nedenin saklanacağını ve yeniden başlatmanın nasıl yetkilendirileceğini açık hale getirir. Kooperatif yürütmede bunun zaman karşılığı, hızlı işin yeniden görülebilmesine kadar birikebilen en uzun kesintisiz iştir. Bölüm 14 aynı soruyu RTOS görevleri, öncelikler ve uyandırma gecikmeleriyle ele alacaktır.
+\chapterbibliography

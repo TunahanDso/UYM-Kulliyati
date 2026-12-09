@@ -1,0 +1,223 @@
+\chapter{Denavit--Hartenberg ve Üstel Çarpım Yöntemleri}
+\label{chap:dh-poe}
+\begin{chaptergoalbox}
+Okuyucu klasik ve değiştirilmiş Denavit--Hartenberg (DH) çerçevelerini geometriden kuracak; dört parametreli dönüşümün matrisini türetecek; paralel, kesişen ve çakışan eksenlerin özel durumlarını ayıracak; ev pozundan uzay ve gövde vida eksenlerini çıkaracak; DH ve üstel çarpım (PoE) yöntemlerinin eşdeğerliğini ispatlayacak; aynı 6R mekanizmayı bağımsız modellerle sınayacaktır.
+\end{chaptergoalbox}
+
+\section{Bir mekanizma, birden fazla koordinatlandırma}
+Bölüm 5'te her eklemi \(A_i=P_iU_i(q_i)C_i\) ile tanımladık. Bu temsil keyfi montaj çerçevelerine izin verir. DH, belirli çerçeve yerleşimleri seçerek her eklem dönüşümünü dört skaler parametreyle ifade eder. PoE ise sabit ev pozu ve o pozda ölçülmüş fiziksel vida eksenleri üzerinden hareketi tanımlar. Üç yaklaşım aynı ideal mekanizmayı temsil edebilir. Farklı ara çerçevelerin sayısal pozları aynı olmak zorunda değildir; eşdeğer fiziksel referans noktaları ve yönelimleri karşılaştırılır. DH ve PoE temelleri için \cite{spong2006,siciliano2009,lynch2017} kullanılır.
+
+\begin{assumptionbox}
+Sütun vektörleri, sağ elli çerçeveler, metre ve radyan kullanılır. Eklem koordinatları bağımsızdır; rijit R/P eklemler ideal hareket üretir. Tablolar yalnız tanımlanan eğitim geometrilerine aittir. DH parametrelerinin sıralaması ve indeksleri bu bölümde sabittir.
+\end{assumptionbox}
+
+\section{Klasik DH çerçevesinin geometrisi}
+Klasik DH'de \(z_{i-1}\), \(i\). eklemin pozitif hareket eksenidir. \(z_i\), bir sonraki eklem ekseni olarak seçilir; son çerçevede ise fiziksel takım referansına uygun bir eksen seçilebilir. \(x_i\), bu iki eksenin ortak normal doğrultusundadır. \(O_i\), ortak normalin \(z_i\) ile buluştuğu noktadır. \(y_i=z_i\times x_i\) sağ elliliği tamamlar.
+
+İki doğru \(r_1+\lambda u\) ve \(r_2+\mu v\) ile, \(u,v\) birim vektörler olsun. En kısa bağlantıyı bulmak için \(w=r_2-r_1+\mu v-\lambda u\) ve \(u^\trans w=v^\trans w=0\) koşulları yazılır:
+\[
+\begin{bmatrix}1&-u^\trans v\\-u^\trans v&1\end{bmatrix}
+\begin{bmatrix}\lambda\\\mu\end{bmatrix}
+=\begin{bmatrix}u^\trans(r_2-r_1)\\-v^\trans(r_2-r_1)\end{bmatrix}.
+\]
+Determinant \(1-(u^\trans v)^2\)'dir. Paralel olmayan eksenlerde çözüm tektir. Çapraz doğrular için \(w\ne0\), \(x_i=w/\|w\|\) seçilebilir; işaret ters seçilirse diğer parametreler de tutarlı değişmelidir. Kesişen doğrularda \(w=0\) fakat \(u\times v\ne0\); \(x_i\) bu çapraz çarpım doğrultusunda seçilebilir. Paralel ayrı eksenlerde normal doğrultusu bellidir fakat normalin eksenler boyunca yeri serbesttir. Çakışan eksenlerde normal uzunluğu sıfır ve dik x doğrultusu seçimlidir. Paralelliğe çok yakın durumda doğrusal sistem kötü koşulludur; CAD toleransı ve fiziksel tasarım niyeti kaydedilmelidir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch06-common-normal}
+\caption{Ortak normal ve eksenler arası mesafe. Şema düzlemsel izdüşümdür; genel doğrular uzayda çapraz olabilir.}
+\end{figure}
+Dört parametrenin fiziksel anlamı:
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{llX}
+\toprule Parametre & Birim & Tanım\\\midrule
+\(\theta_i\)&rad&\(z_{i-1}\) etrafında \(x_{i-1}\)'den \(x_i\)'ye dönme\\
+\(d_i\)&m&\(z_{i-1}\) doğrultusunda ortak normale kadar ofset\\
+\(a_i\)&m&\(x_i\) boyunca \(z_{i-1}\)'den \(z_i\)'ye işaretli mesafe\\
+\(\alpha_i\)&rad&\(x_i\) etrafında \(z_{i-1}\)'den \(z_i\)'ye dönme\\
+\bottomrule
+\end{tabularx}
+\caption{Klasik DH parametreleri; dönel eklemde \(\theta_i\), prizmatikte \(d_i\) değişkendir.}
+\end{table}
+Dönel eklem için \(\theta_i=\theta_{i0}+q_i\), \(d_i\) sabit; prizmatik için \(\theta_i=\theta_{i0}\), \(d_i=d_{i0}+q_i\). Pozitif hareket yönü ters ise fiziksel \(q_i\) önce bu işaret sözleşmesine dönüştürülür.
+
+\section{Klasik DH dönüşüm matrisinin türetimi}
+\(Z_i=R_z(\theta_i)T_z(d_i)\), \(X_i=T_x(a_i)R_x(\alpha_i)\) olarak homojen işlemleri gruplayalım. Aynı eksen etrafında dönme ile o eksen boyunca öteleme yer değiştirebilir; farklı eksenler için genel olarak yer değiştiremez. Klasik DH:
+\[
+A_i=Z_iX_i
+=\begin{bmatrix}
+c_\theta&-s_\theta c_\alpha&s_\theta s_\alpha&a_i c_\theta\\
+s_\theta&c_\theta c_\alpha&-c_\theta s_\alpha&a_i s_\theta\\
+0&s_\alpha&c_\alpha&d_i\\0&0&0&1
+\end{bmatrix}.
+\]
+Üst sağ sütun, \(d_i e_z+R_z(\theta_i)a_i e_x\)'tir. Üst sol blok \(R_zR_x\) çarpımından gelir. Bütün zincir \(T=B A_1\cdots A_n H\); \(B\) tabanın dünya pozu, \(H\) son DH çerçevesinden TCP'ye sabit dönüşümdür.
+
+\begin{workedexamplebox}{Düzlemsel 2R tablosu}
+Bölüm 1'in ortak modelinde z eksenleri paralel, \(a_1=0.4,\ a_2=0.3\ \mathrm m\), \(d_i=\alpha_i=0\), \(\theta_i=q_i\). Tablodan \(A_i=R_z(q_i)T_x(a_i)\) çıkar. Çarpımdaki x ve y bileşenleri \(0.4\cos q_1+0.3\cos(q_1+q_2)\) ve \(0.4\sin q_1+0.3\sin(q_1+q_2)\)'dir. İki DH satırı, iki dönel eklemin fiziksel geometrisini eksiksiz ifade eder.
+\end{workedexamplebox}
+
+\section{Değiştirilmiş DH: indeks ve çerçeve farkı}
+Craig tipi değiştirilmiş DH (MDH) sözleşmesinde hareket ekseni \(z_i\) olarak indekslenir. Bir satır önce önceki bağlantının x doğrultusundaki sabit geometrisini, sonra mevcut eklemin z hareketini uygular:
+\[
+A_i^{m}=R_x(\alpha_{i-1})T_x(a_{i-1})R_z(\theta_i)T_z(d_i)
+=X_{i-1}Z_i.
+\]
+Matris çarpımından
+\[
+A_i^m=
+\begin{bmatrix}
+c_\theta&-s_\theta&0&a_{i-1}\\
+c_\alpha s_\theta&c_\alpha c_\theta&-s_\alpha&-d_i s_\alpha\\
+s_\alpha s_\theta&s_\alpha c_\theta&c_\alpha&d_i c_\alpha\\0&0&0&1
+\end{bmatrix}
+\]
+elde edilir. Burada \(\alpha=\alpha_{i-1}\). Bu formül klasik tablonun dört sütununu aynı indekslerle alıp farklı matris fonksiyonuna vermek değildir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch06-order}
+\caption{Klasik ve değiştirilmiş DH faktör sıraları. Sabit uç geometrisi kaybolmamalıdır.}
+\end{figure}
+Klasik zincir \(Z_1X_1Z_2X_2\cdots Z_nX_nH\). \(X_0=I\) seçerek aynı fiziksel zincir
+\[
+(X_0Z_1)(X_1Z_2)\cdots(X_{n-1}Z_n)(X_nH)
+\]
+şeklinde yeniden gruplanır. Bu, belirtilen MDH çerçeveleri ve uç dönüşümüyle kesin eşdeğerlik sağlar. Başka bir MDH tablosunda taban ve takım çerçevesi farklı seçilebilir; sabit dönüşümler ona göre değiştirilmelidir.
+
+\begin{workedexamplebox}{Yanlış indeksleme testi}
+2R ev pozunda klasik doğru sonuç \(x=0.7\ \mathrm m\). MDH'ye geçişte ilk sabit x bloğu \(X_0=I\), ikinci satırın x bloğu \(X_1=T_x(0.4)\) ve son sabit takım bloğu \(X_2=T_x(0.3)\)'dür. Son blok unutulursa \(x=0.4\ \mathrm m\); hata 300 mm olur. Buna karşılık klasik satırları yanlış sırada kullanmak ev pozunda bazen doğru görünür ama karışık açılarda bozulur.
+\end{workedexamplebox}
+
+\section{Üstel çarpımın fiziksel temeli}
+Ev pozunda \(i\). dönel eklemin birim ekseni \(\omega_i\), bu eksen üzerinde bir nokta \(r_i\) dünya/taban referansında olsun. Açısal-önce twist sözleşmesinde
+\[
+S_i=\begin{bmatrix}\omega_i\\-\omega_i\times r_i\end{bmatrix}.
+\]
+Prizmatik eklemde \(S_i=(0,d_i^{\,u})^\trans\), \(d_i^{\,u}\) birim hareket doğrultusudur; DH ofseti \(d_i\) ile karıştırılmamalıdır. Eksen noktası \(r_i+\lambda\omega_i\) olarak değiştirilirse çapraz çarpım değişmez. Dolayısıyla vida ekseni fiziksel doğruya bağlıdır, doğru üzerindeki keyfi nokta seçimine değil. Helisel eklemde \(v=-\omega\times r+h\omega\) kullanılır. PoE'nin tek eklem üsteli Bölüm 4'te türetilmiştir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch06-screw}
+\caption{Ev pozundaki dönel vida ekseni: yön, eksen noktası ve sabit taban referansı.}
+\end{figure}
+
+\section{Sabit montajlardan PoE türetmek}
+Genel seri zinciri \(T(q)=F_0U_1(q_1)F_1\cdots U_n(q_n)F_n\) biçiminde düşünelim; \(F_i\) sabit montajları, \(U_i(0)=I\) hareketi temsil eder. Ev pozunda \(M=F_0F_1\cdots F_n\). \(K_i=F_0\cdots F_{i-1}\), \(i\). hareketin ev pozundaki ön dönüşümüdür. Araya \(K_i^{-1}K_i\) yerleştirirsek
+\[
+T(q)=\prod_{i=1}^n\big(K_iU_i(q_i)K_i^{-1}\big)\,M.
+\]
+\(U_i=\exp(\widehat s_iq_i)\) ve Bölüm 4 eşleniklik özdeşliği kullanılırsa
+\[
+T(q)=\exp(\widehat S_1q_1)\cdots
+\exp(\widehat S_nq_n)M,\qquad S_i=\operatorname{Ad}_{K_i}s_i.
+\]
+Bu, uzay PoE formunun doğrudan türetimidir. Sabit ev eksenlerini her adımda güncel eksenle değiştirmek ve yine aynı üstel sırasını kullanmak hareketi çift sayabilir.
+
+Gövde eksenleri \(B_i=\operatorname{Ad}_{M^{-1}}S_i\) ile tanımlanır:
+\[
+T(q)=M\exp(\widehat B_1q_1)\cdots\exp(\widehat B_nq_n).
+\]
+İspat: her üsteli \(M^{-1}\exp(\widehat S_iq_i)M\) olarak yazıp aradaki \(MM^{-1}\)'leri sadeleştir. Eklem sırası ters çevrilmez. \(M\)'nin hangi tarafta olduğu, vida eksenlerinin ifade edildiği ev çerçevesiyle bağlantılıdır.
+
+\section{Klasik DH'den otomatik vida ekseni çıkarma}
+Klasik DH için \(G_{i-1}^0=A_1(0)\cdots A_{i-1}(0)=(R,p)\). Eklem ekseni \(\omega=Re_z\), eksen üzerinde nokta \(p\). Dönel eklemde \(S_i=(\omega,-\omega\times p)\), prizmatikte \(S_i=(0,\omega)\). Sabit \(\theta_{i0}\) ve \(d_{i0}\) eksenin kendisini değiştirmez, ancak sonraki eklemlerin ev dönüşümlerini etkiler. Taban \(B\) dahil edilirse tüm \(S_i\)'ler dünya referansına taşınır; dahil edilmezse sonuç tabana göredir. Bu bölümün tabloları taban referansındadır.
+
+Algoritma tek ev pozu geçişinde \(M\) ve bütün vida eksenlerini üretir. PoE'den tekil bir DH tablosu geri çıkarılamaz; çerçeve serbestlikleri nedeniyle birden fazla eşdeğer tablo bulunabilir. PoE de kalibrasyondan bağımsız değildir: fiziksel eksen doğrusu, eklem işareti ve \(M\) yanlışsa sonuç yanlıştır.
+
+\section{SCARA: karma R/P modelinin eşdeğerliği}
+Bölüm 5 RRPR modelinde \(h=0.5,\ a=0.4,\ b=0.3\ \mathrm m\), prizmatik koordinat \(d\) aşağı pozitiftir. Bütün klasik DH eksenlerini yukarı seçersek üçüncü satırın değişken ofseti \(-d\) olur. Tablo:
+\begin{center}
+\begin{tabular}{c|rrrr}
+\(i\)&\(\theta_i\)&\(d_i\)&\(a_i\)&\(\alpha_i\)\\\hline
+1&\(q_1\)&\(h\)&\(a\)&0\\
+2&\(q_2\)&0&\(b\)&0\\
+3&0&\(-d\)&0&0\\
+4&\(q_4\)&0&0&0
+\end{tabular}
+\end{center}
+Ev pozu \(M=(I,(a+b,0,h))\). Uzay vidaları
+\[
+S_1=(e_z,0),\ S_2=(e_z,-a e_y),\
+S_3=(0,-e_z),\ S_4=(e_z,-(a+b)e_y).
+\]
+Tabloda prizmatik işaret \(-1\) otomatik eksen çıkarımına da aktarılır. Aynı sayısal \(d\)'yi işaretsiz \(+e_z\) ile kullanmak fiziksel aşağı-yukarı yönünü ters çevirir. \(d=0.12\) m için bu hata iki model arasında 240 mm dikey fark yaratır.
+
+\section{6R: aynı eğitim robotu için üç model}
+Bölüm 5'in 6R robotunu koruyalım: \(h=0.25,a=0.40,b=0.30,c=0.10\ \mathrm m\). Fiziksel hareket sırası z--y--y--x--y--x; bilek üç ekseni ortak merkezde kesişir. Ev pozunda omuz \((0,0,h)\), dirsek \((a,0,h)\), bilek \((a+b,0,h)\). Üçüncü ve dördüncü eksenlerin doğruları dirsekte kesiştiğinden \(b\) klasik DH'de dördüncü eklemin z ofseti olur; sırf fiziksel bağlantı uzunluğu diye \(a_3=b\) yazılmaz.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch06-sixaxis}
+\caption{6R ev pozu ve fiziksel eklem doğruları. Aynı doğru üzerindeki bilek ofsetleri DH'de z ofsetine dönüşebilir.}
+\end{figure}
+Bir geçerli klasik DH tablosu aşağıdadır; üçüncü satır sabit \(+\pi/2\) açı ofseti taşır.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{c|rrrr}
+\(i\)&\(\theta_i\)&\(d_i\)&\(a_i\)&\(\alpha_i\)\\\hline
+1&\(q_1\)&\(h\)&0&\(-\pi/2\)\\
+2&\(q_2\)&0&\(a\)&0\\
+3&\(q_3+\pi/2\)&0&0&\(+\pi/2\)\\
+4&\(q_4\)&\(b\)&0&\(-\pi/2\)\\
+5&\(q_5\)&0&0&\(+\pi/2\)\\
+6&\(q_6\)&\(c\)&0&0
+\end{tabular}
+\caption{Bölüm 5 6R geometrisinin klasik DH modeli. Son sabit yönelim düzeltmesi \(H=R_y(-\pi/2)\)'dir.}
+\end{table}
+Evde son DH bazının sütunları \((-e_z,e_y,e_x)\), dolayısıyla \(R_6^0=R_y(\pi/2)\). Fiziksel takım ev yöneliminin \(I\) olması için \(H=R_y(-\pi/2)\) sağdan eklenir. Son DH z ekseni fiziksel takım x eksenine karşılık gelir. Bu sabit düzeltme atlanırsa konum doğru olsa bile yönelim 90 derece hatalıdır.
+
+MDH modeli önceki bölümün yeniden gruplama kuralıyla \(a_0=\alpha_0=0\), sonraki satırda bir önceki klasik \(a,\alpha\) değerleriyle oluşturulur; \(\theta,d\) satırları aynı kalır. Son blok \(X_6H=H\) korunur.
+
+Fiziksel ev eksenlerinden bağımsız PoE tablosu:
+\begin{table}[htbp]
+\centering
+\begin{tabular}{c|c|c}
+\(i\)&\(\omega_i^\trans\)&\(v_i^\trans\)\\\hline
+1&\((0,0,1)\)&\((0,0,0)\)\\
+2&\((0,1,0)\)&\((-h,0,0)\)\\
+3&\((0,1,0)\)&\((-h,0,a)\)\\
+4&\((1,0,0)\)&\((0,h,0)\)\\
+5&\((0,1,0)\)&\((-h,0,a+b)\)\\
+6&\((1,0,0)\)&\((0,h,0)\)
+\end{tabular}
+\caption{Uzay vida eksenleri. \(M=(I,(a+b+c,0,h))\). Dördüncü ve altıncı eksen evde aynı doğru üzerindedir.}
+\end{table}
+Evde aynı doğruyu paylaşan iki eksen, bütün konfigürasyonlarda aynı eksen olmayabilir: beşinci eklem hareketi altıncı ekseni taşır. Bu nedenle ev vidası tekrar ediyor diye iki eklemi tek ekleme indirgemek doğru değildir.
+
+\begin{workedexamplebox}{Altı eksenli referanslar}
+Ev pozunda \(p=(0.8,0,0.25)\) m ve \(R=I\). \(q_1=\pi/2\), diğerleri sıfır iken \(p=(0,0.8,0.25)\) m ve \(R=R_z(\pi/2)\). \(q_2=\pi/2\) tek başına \(p=(0,0,-0.55)\) m verir. Bu pozlar üç modelin temel işaret kontrolüdür. Karışık eklem açıları ayrıca denenmelidir; fiziksel çarpışmasızlık iddiası yoktur.
+\end{workedexamplebox}
+
+\section{Model seçimi, kalibrasyon ve hata bütçesi}
+DH tablo boyutu küçüktür; teknik çizimlerle ve geleneksel kinematik analizle uyumlu olabilir. Ancak paralel eksenlerin yerleşimi ve klasik/modified sözleşmesi belirsiz bırakılırsa yanlış sonuçlar üretir. PoE fiziksel eksen doğrularını doğrudan kullanır, çerçeve atama zorunluluğunu azaltır; yine de ev pozu ve eksen normalizasyonu gerekir. Genel \(P_iU_iC_i\) modeli CAD ve bağlantı ağaçlarında doğrudan kullanılabilir; daha çok sabit veri taşır.
+
+Kalibrasyon yalnız parametre sayısını artırmak değildir. Eşdeğer çerçeve seçimleri fiziksel ölçümleri değiştirmeden bazı parametreleri değiştirebilir. Bu gauge serbestliği tanılanabilirlik problemidir. Ölçüm artığı \(r_k=\log(T_{\mathrm{model},k}^{-1}T_{\mathrm{meas},k})^\vee\) seçilebilir. Açısal ve doğrusal bileşenleri farklı birimlerde olduğundan kovaryans veya referans uzunlukla ağırlıklandırılır. Parametre Jacobianının rankı, ölçeklendirilmiş tekil değerleri ve doğrulama pozları incelenir. Çok küçük tekil değerli yönler güvenilir tanılama sağlamaz; düzenlileştirme fiziksel bilgi yokluğunu ortadan kaldırmaz.
+
+\begin{warningbox}{Tabloyu değiştirmek, fiziksel robotu değiştirmemelidir}
+Klasik DH ile MDH tablosunun satırları aynı indeksle taşınamaz. Tool dönüşümü, sabit açı ofseti, prizmatik işaret ve ev pozu modelin zorunlu parçalarıdır. Test yalnız ev pozunda yapılmamalıdır.
+\end{warningbox}
+
+\section{Sayısal laboratuvar ve kabul}
+Bölüm deneyinde klasik DH matris fonksiyonu, MDH'nin açık matris formu, fiziksel seri zincir ve bağımsız ev vida tablosu ile uzay/gövde PoE karşılaştırılır. 2R, RRPR ve 6R modelleri aynı fiziksel TCP için sınanır; ayrıca ortak normal, işaret ve takım düzeltmesi kontrolleri yapılır. Hatalı MDH indeksleme ve unutulan takım dönüşümü negatif test olarak değerlendirilir. Açısal yönelim hatası ile konum hatası ayrı raporlanır. CSV, 6R omuz açısı taramasında doğru ve yanlış modelin farkını gösterir.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch06-error}
+\caption{Doğru model ile MDH indeksleri yanlış taşınmış modelin TCP konum farkı. Sabit diğer eklem açıları ve omuz taraması deney kodunda tanımlıdır.}
+\end{figure}
+
+Deneyde her biri 2R, SCARA ve 6R konfigürasyonu içeren 2000 tohumlu set çalıştırılmıştır. Konum farkları \(6.09\times10^{-16}\) m, dönme matrisi eleman farkları \(7.50\times10^{-16}\) altında kalmıştır. Bu değerler fiziksel ölçüm doğruluğu değil, matematiksel eşdeğerlik regresyonudur. Yanlış MDH taramasında \(q_1=0.35,q_3=-0.4,q_4=0.6,q_5=0.7,q_6=-0.3\) rad sabit, \(q_2\) ise \(-180^\circ\) ile \(180^\circ\) arasında 2 derece adımla değişkendir. Yanlış indeksleme yaklaşık 430.94--1619.32 mm konum hatası, en çok 91.34 derece yönelim farkı üretmiştir. Bu sayılar yalnız bu eğitim geometrisi ve tarama için geçerlidir.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item İki çapraz eksen için ortak normal sistemini çözün ve \(\lambda,\mu\)'nun metre biriminde olduğunu gösterin.
+\item Birbirine paralel iki eksende DH orijinini z boyunca kaydırın. Hangi ofsetlerin değişmesi gerektiğini tartışın.
+\item Klasik ve değiştirilmiş matrisleri dört temel işlemin çarpımından çıkarın.
+\item SCARA için aşağı pozitif eklemle DH ve PoE modelinin aynı sonucu verdiğini analitik gösterin.
+\item 6R tablosunda üçüncü satırın açı ofsetini ve son takım dönüşümünü kaldırmanın ayrı etkilerini hesaplayın.
+\item Bir vida ekseni üzerindeki nokta seçiminin üstel dönüşümü değiştirmediğini ispatlayın.
+\item Uzay ve gövde PoE formüllerinin eşdeğerliğini eşleniklik ile türetin.
+\item Kalibrasyon için ev ve karışık pozlardan oluşan bir deney seti tasarlayın. Parametre rankını ve bağımsız doğrulama pozlarını raporlayın.
+\end{enumerate}
+\chapterbibliography

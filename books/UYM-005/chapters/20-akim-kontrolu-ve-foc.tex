@@ -1,0 +1,193 @@
+\chapter{Akım Kontrolü ve Alan Yönlendirmeli Kontrol (FOC)}
+\label{chap:foc-current}
+\begin{chaptergoalbox}
+Okuyucu rotor alanı yönlendirmesinin fiziksel temelini, akım çevriminin bitki modelini, PI kazançlarının kutup yerleştirme ve kutup-sıfır sadeleştirme yoluyla türetilmesini, hız terimlerinin ileri beslemesini, gerilim vektörü kısıtını ve anti-windup algoritmasını açıklayabilecek; sürekli ve ayrık zaman tasarımlarını ayırabilecek; PMSM ve asenkron makine için akım referansı üretimini, örnekleme ve kontrol sıralamasını belirleyebilecek; gerilim kısıtı altında ideal akım kontrolü varsayımının sınırlarını sayısal deneylerle değerlendirebilecektir.
+\end{chaptergoalbox}
+
+\section{Alan yönlendirmesinin amacı}
+Fırçalı DC makinede komütatör alan ile endüvi akımının uygun geometrik ilişkisini mekanik olarak sağlar. Fırçasız AC makinede evirici ve rotor/akı açısı bilgisi bu ilişkinin elektronik olarak kurulmasına olanak verir. Bölüm 19'un genlik değişmez Clarke/Park sözleşmesinde stator akımı, alanla birlikte dönen iki eksene ayrılır. PMSM'de d ekseni mıknatıs akısına paralel, q ekseni 90 elektriksel derece öndedir. Asenkron makinede rotor akısı yönlendirmesi için d ekseni rotor akısına paralel seçilir; bu açı mekanik rotor açısına yalnız sabit bir ofset eklenerek bulunamaz.
+
+FOC, dönüşümlerin kendisinden ibaret değildir. Akı/moment referansları, akım geri beslemesi, açı ve hız bilgisi, akım regülatörleri, gerilim kısıtı ve modülasyon bir kapalı çevrim meydana getirir. Akım çevrimi genellikle hız ve konum çevrimlerinin içindedir; bu nedenle dış çevrimlerin tasarımında varsayılan ideal moment kaynağının gerçek bant genişliği ve kısıtları önemlidir \cite{pmfoc16,foccurrent20,rfoc20}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch20-architecture}
+\caption{Akım çevriminin ölçüm, dönüşüm, regülatör, gerilim sınırlama ve ortalama evirici portları. Rotor açısı ölçüm ve uygulama zamanına ayrı eşlenir.}
+\end{figure}
+
+\section{PMSM akım bitkisi ve çapraz bağlaşım}
+Bölüm 16'nın lineer sinüzoidal modelini hatırlayalım:
+\[
+L_d\dot i_d=v_d-R_si_d+\omega_e L_qi_q,\qquad
+L_q\dot i_q=v_q-R_si_q-\omega_e(L_di_d+\psi_f).
+\]
+$\omega_e=p\omega_m$; $i_d,i_q$ faz tepe ölçeğinde, $v_d,v_q$ faz tepe gerilimidir. $L_d,L_q>0$, $R_s>0$, sabit mıknatıs bağlanımı varsayılmıştır. Rotor açısı doğru, akımlar ölçülebilir ve gerilim portu iki eksende uygulanabilir kabul edilir.
+\[
+v_d=u_d-\hat\omega_e\hat L_qi_q,\qquad
+v_q=u_q+\hat\omega_e(\hat L_di_d+\hat\psi_f).
+\]
+Şapkalı parametrelerin gerçeğe eşit olduğu, ileri beslemenin sürekli güncellendiği ve gerilim kısıtının olmadığı ideal sınırda
+\[
+L_d\dot i_d+R_si_d=u_d,\qquad
+L_q\dot i_q+R_si_q=u_q.
+\]
+Her eksenin bitki aktarım fonksiyonu $G_j(s)=1/(L_js+R_s)$, burada $s$ Laplace değişkenidir, asenkron makine kayması değildir. Telafi edilen bitki sabit hızda da değişken hızda da yukarıdaki ideal cebirsel koşullar altında ayrışır. Ancak ileri besleme modeli yanlışsa örneğin q ekseni artık bozucusu $\hat\omega_e(\hat L_di_d+\hat\psi_f)-\omega_e(L_di_d+\psi_f)$ olur. Doyum, mıknatıs sıcaklığı, açı hatası ve örnekleme etkileri bu artığı değiştirir.
+
+\section{PI akım regülatörünün analitik tasarımı}
+Hata $e_j=i_j^*-i_j$, integral gerilimi $z_j$ olmak üzere $u_j=K_{p,j}e_j+z_j$, $\dot z_j=K_{i,j}e_j$. $K_p$ birimi V/A, $K_i$ birimi V/(A s), $z$ birimi V'dur. Birim geri besleme ve ideal ayrışmış bitkiyle
+\[
+\frac{I_j(s)}{I_j^*(s)}=
+\frac{K_{p,j}s+K_{i,j}}{L_js^2+(R_s+K_{p,j})s+K_{i,j}}.
+\]
+Pozitif $K_i$, $R_s+K_p>0$ ideal sürekli ikinci derece modelin kararlılığını sağlar. Bu koşul gecikmeli, örneklemeli veya doymuş gerçek çevrimin kararlılık ispatı değildir.
+
+\begin{derivationbox}{Kutup-sıfır sadeleştirme}
+PI sıfırı $-K_i/K_p=-R_s/L_j$ seçilsin. Açık çevrim
+\[
+G_j(s)C_j(s)=\frac{K_{p,j}}{L_js}
+\]
+olur. İstenen ideal kapalı çevrim kutbu $-\omega_c$ için
+\[
+\boxed{K_{p,j}=L_j\omega_c,\qquad K_{i,j}=R_s\omega_c},
+\qquad
+\frac{I_j}{I_j^*}=\frac{\omega_c}{s+\omega_c}.
+\]
+Yükselme süresi (yüzde 10--90) $\ln9/\omega_c$, yüzde 2 yerleşme süresi $\ln50/\omega_c$ olur. Bu sadeleştirme referans aktarımına aittir; başlangıç koşulu, parametre hatası ve bitki giriş bozucusu aynı kutup iptalinden yararlanmak zorunda değildir. İptal edilen kutup kararlı $-R_s/L_j$ olduğundan ideal modelde kararsız iç mod gizlenmez.
+\end{derivationbox}
+
+Alternatif olarak karakteristik polinomu $s^2+2\zeta\omega_ns+\omega_n^2$ ile eşleştirirsek $K_i=L_j\omega_n^2$, $K_p=2\zeta\omega_nL_j-R_s$. Bu seçim transfer fonksiyonunun payındaki sıfırı kaldırmaz; yalnız payda kutuplarını belirler. Referans filtreleme veya iki serbestlik dereceli PI ile takip ve bozucu cevabı ayrı biçimlendirilebilir.
+
+\begin{workedexamplebox}{Önceki IPMSM bitkisine akım PI tasarımı}
+$L_d=1{,}2$ mH, $L_q=2$ mH, $R_s=0{,}3$ ohm ve $\omega_c=1000$ rad/s seçildiğinde $K_{p,d}=1{,}2$, $K_{p,q}=2$ V/A, her iki $K_i=300$ V/(A s). İdeal bant genişliği yaklaşık 159,15 Hz, yükselme süresi 2,197 ms, yüzde 2 yerleşme 3,912 ms. Bu değerler gerilim doyumu, örnekleme, PWM ve ölçüm gecikmesi olmayan referans aktarımı içindir; deneyde doğrudan bu sürelerin elde edilmesi zorunlu değildir.
+\end{workedexamplebox}
+
+\section{Ayrık zaman modeli ve gecikme}
+İdeal ayrışmış bitkinin sıfırıncı derece tutucu ile tam örnek modeli $i[k+1]=a i[k]+b u[k]$,
+\[
+a=e^{-R_sT_s/L},\quad b=(1-a)/R_s .
+\]
+$R_s\to0$ limitinde $b\to T_s/L$. Örneğin $T_s=100$ mikro saniye için d ekseninde $a=0{,}975310$, $b=0{,}082300$ A/V; q ekseninde $a=0{,}985112$, $b=0{,}049627$ A/V. İleri Euler integral güncellemesi $z[k+1]=z[k]+K_iT_se[k]$ ve $u[k]=K_pe[k]+z[k]$ ise sıfır referansta kapalı çevrim matrisi
+\[
+A_d=\begin{bmatrix}a-bK_p&b\\-K_iT_s&1\end{bmatrix}.
+\]
+Ayrık kararlılık için bütün özdeğerlerin birim çember içinde olması gerekir. Bir örnek ek uygulama gecikmesi varsa $u[k-1]$ ayrı durum olarak dahil edilir; aynı matris yeterli değildir. Trapez integral güncellemesi, ileri Euler ve geriye Euler aynı katsayı dizisini kullanmaz.
+
+\begin{derivationbox}{Tam örnek modelinden ayrık kazanç seçimi}
+İki gerçek istenen özdeğer $\rho_1,\rho_2$ için iz ve determinant eşleştirmesi:
+\[
+K_p=\frac{a+1-\rho_1-\rho_2}{b},\qquad
+K_i=\frac{(1-\rho_1)(1-\rho_2)}{bT_s}.
+\]
+Bu, belirtilen hesap sırası, sıfır gecikme ve ideal ayrışmış ZOH bitkisi için geçerlidir. Örneğin $\rho_1=e^{-\omega_cT_s}$, $\rho_2=a$ seçilebilir. Akım örneği, integral güncellemesi ve yeni PWM komutunun etkinleşme sırası değiştirilirse denklemler yeniden türetilmelidir.
+\end{derivationbox}
+
+Sürekli sadeleştirilmiş açık çevrimde $\omega_c/s$ ideal faz payı 90 derecedir. Saf gecikme $e^{-sT_d}$, geçiş frekansında $\omega_cT_d$ radyan faz kaybı ekler; ideal yaklaşık faz payı $\pi/2-\omega_cT_d$. $T_d=150$ mikro saniye ve $\omega_c=1000$ rad/s için 8,59 derece kayıp. Bu yaklaşık hesap ZOH, ölçüm filtresi, mekanik/elektriksel çapraz bağlaşım ve gecikme değişimini tam temsil etmez. Sadece örnek frekansının yüksek olması yüksek akım çevrimi bant genişliğini garanti etmez. Frekans cevabı veya ayrık kutup analizi, model belirsizliği ve faz payı birlikte incelenir.
+
+\section{Gerilim vektörü kısıtı ve anti-windup}
+İdeal doğrusal SVPWM'de her açı için garantili faz tepe vektörü sınırı $V_{\rm lim}=V_{\rm dc}/\sqrt3$. Kullanılabilir gerçek sınır bara dalgalanması, ölü zaman, minimum darbe ve örnekleme pencerelerine bağlı azaltılabilir. Ham komut $\vect v_{\rm raw}=\vect u+\vect v_{\rm ff}$ için dairesel projeksiyon
+\[
+\gamma=\min(1,V_{\rm lim}/\|\vect v_{\rm raw}\|),\qquad
+\vect v_{\rm sat}=\gamma\vect v_{\rm raw}
+\]
+(sıfır normda $\gamma=1$). Bu işlem vektör yönünü korur ve en yakın Öklid daire noktasını verir. Bağımsız eksen kırpması, iki gerilim bileşeni ayrı limitin içinde olsa bile toplam vektörü evirici dairesinin dışına çıkarabilir. Alternatif d önceliği veya q önceliği stratejileri göreve ve makineye bağlıdır; alan koruma, moment ve hız sınırı bir üst referans yöneticisinde koordine edilmelidir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch20-voltage}
+\caption{Ham dq gerilim vektörünün ideal doğrusal modülasyon dairesine izdüşümü. Eviricinin tam anahtarlama altıgeni ve aşırı modülasyon bu daire modeli değildir.}
+\end{figure}
+
+Doyum süresince referans hatası büyük kalabilir ve integral terimi büyümeye devam eder. Kısıt kalktığında depolanmış integral komutu uzun aşım ve gecikme oluşturabilir. Geri hesaplama (back-calculation):
+\[
+\dot{\vect z}=K_i\vect e+
+K_{\rm aw}(\vect v_{\rm sat}-\vect v_{\rm raw}).
+\]
+$K_{\rm aw}$ birimi 1/s, $T_t=1/K_{\rm aw}$ izleme zaman sabiti. Burada ham gerilim ileri besleme dahil tam komuttur. Eğer modülatör daha sonra farklı bir sınır uygularsa integratöre bildirilen gerçekçi uygulanan ortalama gerilim bu son sınırı da yansıtmalıdır. Geri hesaplama, fiziksel olarak erişilemeyen akımı erişilebilir yapmaz. Koşullu integrasyon başka bir yaklaşım olup çok eksenli dairesel doyumda her ekseni bağımsız dondurmak yerine hata yönünün doyuma etkisi değerlendirilmelidir. $K_{\rm aw}$ çok büyükse ayrık güncelleme salınım yaratabilir; küçükse çözülme yavaştır. Ayrık güncellemede $z[k+1]=z[k]+T_s[K_i e+K_{\rm aw}(v_{\rm sat}-v_{\rm raw})]$; $T_sK_{\rm aw}=0{,}1$ deneyde seçilen boyutsuz katsayıdır.
+
+\section{Akım referansı ve dört bölgeli moment}
+PMSM için $T_e=(3/2)p[\psi_f+(L_d-L_q)i_d]i_q$. Verilen $i_d^*$ için $i_q^*=T^*/[(3/2)p(\psi_f+(L_d-L_q)i_d^*)]$ ancak paydanın güvenli ve sıfırdan uzak olması, referansın akım/gerilim/termal sınırları içinde kalması koşuluyla kullanılır. SPMSM'de düşük hızda $i_d^*=0$ yaygın temel seçenektir. IPMSM'de akım başına maksimum moment (MTPA), alan zayıflatma ve doyum haritaları Bölüm 22'nin konusudur. Basit akım çemberi $\|\vect i^*\|\le I_{\rm lim}$ yalnız referansı sınırlar; dinamik akım aşımını veya kısa devre akımını engellemez. Hız ve moment işaretleri mekanik güç yönünü belirler. Rejenerasyonda DC baranın geri dönen enerjiyi kabul etmesi ayrıca gerekir.
+
+\section{Asenkron makinede rotor akısı yönlendirmesi}
+Bölüm 14 ve 19'daki statora indirgenmiş rotor akısı $\psi_r=\psi_{rd}'>0$ ve $\tau_r=L_r'/R_r'$. $\dot\psi_r=(L_m i_{sd}-\psi_r)/\tau_r$,
+$\omega_{\rm slip}=L_m i_{sq}/(\tau_r\psi_r)$ ve $\omega_k=p\omega_m+\omega_{\rm slip}$. Moment
+\[
+T_e=\tfrac32p(L_m/L_r')\psi_r i_{sq}.
+\]
+$\psi_r$ sabit olduğu sürece q akımı momenti doğrusal değiştirir. Akı başlatılmadan bu ilişki terslenmez. Sıfıra yakın akı, rotor direnci hatası ve akı kestirim hataları referans yönünü bozar.
+
+Stator kaçak katsayısı $\sigma=1-L_m^2/(L_sL_r')$ ile $\psi_{sd}=\sigma L_s i_{sd}+(L_m/L_r')\psi_r$, $\psi_{sq}=\sigma L_s i_{sq}$; gerilimler
+\[
+v_{sd}=R_si_{sd}+\sigma L_s\dot i_{sd}+(L_m/L_r')\dot\psi_r-\omega_k\sigma L_s i_{sq},
+\]
+\[
+v_{sq}=R_si_{sq}+\sigma L_s\dot i_{sq}+\omega_k[\sigma L_s i_{sd}+(L_m/L_r')\psi_r].
+\]
+Telafi ve PI tasarımı rotor akı dinamiği ve gözlemciyle birlikte yapılır; PMSM sabit mıknatıs parametresini aynen kullanmak fiziksel hata olur \cite{rfoc20,imctrl20}. Bu bölümün deneyleri PMSM bitkisidir; RFOC modeli analitik olarak sunulur.
+
+\section{Gerçek zamanlı kontrol akışı ve arıza sınırı}
+Bir kontrol örneğinin tutarlı sırası:
+\begin{enumerate}
+\item ADC akımlarını kalibre et, zaman damgası ve ölçüm geçerliliğini denetle. Bara gerilimini ve sıcaklık/koruma durumlarını oku.
+\item Ölçüm açısını eşle, Clarke ve Park dönüşümlerini gerçekleştir. Akım büyüklüğü ile bağımsız donanım korumasını karıştırma.
+\item Dış çevrimden gelen referansı akım ve hız/akı sınırlarına göre yönet; hata, PI ve ileri besleme komutunu hesapla.
+\item Gerilim vektörünü mevcut kapasiteye göre sınırla, integral geri hesaplamasını yap. Sonraki uygulama anının açısını kullanarak ters Park ve modülasyon hesapla.
+\item Komutun geçerlilik ve zaman sınırını denetle, uygun PWM güncelleme anına aktar. Doyum, hata, akım ve sürücü durumlarını telemetriye kaydet.
+\end{enumerate}
+Sürücü etkinleştirilmeden önce akım ofseti, faz sırası, rotor açısı geçerliliği, bara ve koruma durumu sınanır. Mod değişiminde integratörün yeni komutla uyumlu başlatılması ani gerilim sıçramasını azaltabilir. Arıza sırasında yazılım PI sıfırlaması güvenli enerji kesme yolu değildir; donanım kapı kesme, aşırı akım ve mekanik güvenlik bağımsız tasarlanır. İntegratörlerin sıfırlanması ya da izleme moduna geçişi, yeniden etkinleşme politikasıyla uyumlu olmalıdır.
+
+\section{Sayısal laboratuvar: örneklemeli PMSM akım kontrolü}
+\texttt{simulations/python/ch20-foc.py} önceki sentetik IPMSM parametreleriyle 300 ms süreli üç karşılaştırma yapar. $T_s=100$ mikro saniye, $K_p=(1{,}2,2)$, $K_i=300$, geri hesaplamada $K_{\rm aw}=1000$ 1/s. Mekanik hız ideal dış port tarafından belirlenir: elektriksel hız ilk 100 ms 240 rad/s, sonraki 100 ms 520 rad/s, son 100 ms 240 rad/s. Gerilim sınırı 48 V baranın ideal dairesinden 18 V'a düşürülür ve geri alınır. $i_d^*=0$, q komutu 0--10 ms 0 A, 10--100 ms 5 A, 100--200 ms 12 A, 200--300 ms 3 A. Hız ve sınır geçişleri deneysel stres senaryosudur, mekanik ivme modeli değildir.
+
+\begin{table}[H]
+\centering
+\caption{Karşılaştırılan akım kontrol konfigürasyonları.}
+\begin{tabular}{lcc}
+\toprule
+Koşul & İleri besleme & Geri hesaplama\\
+\midrule
+AW & Var & Var\\
+NoAW & Var & Yok\\
+NoFF & Yok & Yok\\
+\bottomrule
+\end{tabular}
+\end{table}
+İdeal rotor açısı ve akım ölçümü, modelle eşit ileri besleme parametreleri; gerilim komutu her kontrol örneğinde hesaplanıp dq koordinatlarında tutulur. Bu, gerçek PWM'nin duran çerçevedeki tutucu davranışı, hesaplama gecikmesi ve anahtarlama harmonikleri değildir. Bitki RK4 ile kontrol periyodu başına 4 ve 8 alt adımda çözülür; kontrol periyodu değişmez. 3 konfigürasyon, 2 entegrasyon çözünürlüğü, toplam 108000 RK4 alt adımı. Üç CSV'de 900 veri satırı.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch20-response}
+\caption{İnce çözünürlükteki örneklerden akım cevabı; 100--200 ms arası gerilim kısıtlı stres bölgesi.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Yerel sayısal deney sonuçları. Son 100 ms'de q akım hatası mutlak integral ve en büyük hata, ilk 5 A komut aralığında d ekseni sapması.}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Ölçüt & AW & NoAW & NoFF\\
+\midrule
+Doymuş kontrol örneği & 1000 & 1708 & 1710\\
+$|i_d|$ maksimum (A), 10--100 ms & 0,033737 & 0,033737 & 1,372353\\
+$\int |e_q|\dd t$ (A s), 200--300 ms & 0,120719 & 1,879681 & 1,852568\\
+$|e_q|$ maksimum (A), 200--300 ms & 13,697718 & 31,236950 & 31,244846\\
+Son $i_q$ (A) & 2,999995 & 3,339884 & 3,098065\\
+\bottomrule
+\end{tabularx}
+\end{table}
+AW koşulunda son 100 ms'deki iki eksen hataları 0,15 A sınırına 32,2 ms civarında girip kayıt sonuna kadar içeride kalır (örnek tabanlı ölçüt). Diğer iki koşul kayıt süresi içinde bu ortak bandı koruyamaz. Maksimum ortak örneklerdeki akım inceltme farkı $1{,}6813\cdot10^{-9}$ A, eşik $10^{-5}$ A. Bütün gerilim komutları daire sınırına uygundur.
+
+\begin{warningbox}{Gerilim sınırı akım güvenliği değildir}
+Stres aralığında $\omega_e\psi_f=23{,}4$ V, 18 V sınırından büyüktür. Sıfır d akımı ve pozitif 12 A q referansı erişilemez. Modelde negatif q akımı oluşabilir ve mekanik dış kaynak enerji verir. NoAW koşulunda kısıt kaldırıldığında çok büyük geçici akımlar oluşur. Deney kasıtlı olarak akım koruması, referans yönetimi, DC bara enerji dinamiği ve termal sınırları içermez; hiçbir koşul gerçek donanımda uygulanacak güvenli test reçetesi değildir.
+\end{warningbox}
+AW ile toparlanma hata integrali yaklaşık yüzde 93,58 azalır. Normal aralıkta ileri beslemesiz koşulun d sapması, telafili koşuldan yaklaşık 40,7 kat büyüktür. Bu sayılar belirli bitki, kontrol periyodu, referans ve kısıt senaryosuna özgüdür. NoFF ile NoAW kıyası ileri beslemenin etkisini, AW ile NoAW kıyası geri hesaplama etkisini ayırır; tüm etkileşimleri ölçen tam faktöriyel deney değildir.
+
+\section{Alıştırmalar ve mühendislik çalışması}
+\begin{enumerate}
+\item 3 mH, 0,4 ohm ve 500 rad/s için sadeleştirme PI kazançları? \emph{Cevap:} 1,5 V/A ve 200 V/(A s).
+\item 36 V ideal SVPWM bara sınırı? \emph{Cevap:} $36/\sqrt3=20{,}785$ V faz tepe.
+\item Ham gerilim (12,16) V, daire yarıçapı 10 V ise projeksiyon? \emph{Cevap:} (6,8) V.
+\item 100 mikro saniye örnek periyodu, 2000 1/s geri hesaplama kazancı için ayrık katsayı? \emph{Cevap:} 0,2.
+\item $\psi_r$ sıfıra yaklaşırken RFOC kayma denklemi neden kullanılmamalıdır? \emph{Cevap:} payda tekilleşir ve akı yönü güvenilir değildir.
+\end{enumerate}
+Betiğe ileri beslemesiz fakat anti-windup etkin dördüncü konfigürasyon ekleyin. Direnç ve endüktans model hatasını, bir örnek uygulama gecikmesini ve ölçüm filtresini ayrı ayrı enjekte edin. Doyum öncesi akım takibi, kısıt boyunca enerji yönü, kısıt sonrası hata, tepe gerçek akım ve gerilim kullanımı için ayrı kabul ölçütleri oluşturun. İdeal akım bitkisini PWM anahtarlamalı ve bara dinamikli modelle karşılaştırın. Gömülü gerçekleme için en kötü süre, örnek kaybı ve güvenli durum denetimi gerekir. Dış hız/konum çevrimleri Bölüm 21'de, uygulanabilir akım referansları Bölüm 22'de genişletilecektir.
+\chapterbibliography

@@ -1,0 +1,248 @@
+\chapter{SO(3), SE(3), Üstel Haritalar ve Lie Cebirleri}
+\label{chap:lie-groups}
+\begin{chaptergoalbox}
+Okuyucu dönme ve rijit dönüşüm gruplarını tanımlayacak; teğet uzaylarını grup kısıtlarından türetecek; so(3) ve se(3) elemanlarını vektörlerle temsil edecek; matris üsteli, logaritması, sol Jacobian ve adjoint eşlemelerini hesaplayacak; uzay ve gövde twist'lerini ayıracak; vida hareketini ve geometrik interpolasyonu fiziksel olarak yorumlayacak; küçük açı ve yarım tur sınırlarında sayısal algoritmaları sınayacaktır.
+\end{chaptergoalbox}
+
+\section{Neden sıradan vektör cebiri yeterli değildir?}
+Üçüncü bölümde bir pozun dönme matrisi ve öteleme ile temsil edildiğini gördük. İki pozun matris elemanlarının ortalamasını almak genellikle rijit bir poz üretmez. Örneğin \(I\) ile \(R_z(\pi)=\operatorname{diag}(-1,-1,1)\) matrislerinin aritmetik ortalaması \(\operatorname{diag}(0,0,1)\)'dir; bu matris tekildir ve uzunluk korumaz. Dönmelerin farkını, toplamını veya küçük bir artışını tanımlamak için geometrik yapıya uygun işlemler gerekir. Lie grupları bu ihtiyacı karşılar: doğrusal olmayan poz uzayı ile yerel doğrusal hareket uzayını birbirine bağlar. Bu bölümün temel yaklaşımı için \cite{lynch2017,siciliano2009} kaynakları kullanılır.
+
+\section{Grup yapısı ve düzgün manifold}
+Bir grup, birleşme işlemi altında kapalı, birleşmeli, birim elemanı ve her eleman için tersi bulunan bir kümedir. Lie grubu ayrıca düzgün manifold yapısına sahiptir; çarpım ve ters işlemleri düzgündür. 
+\[
+SO(3)=\{R:R^\trans R=I,\det R=1\},\qquad
+SE(3)=\left\{\begin{bmatrix}R&p\\0&1\end{bmatrix}:R\in SO(3),p\in\R^3\right\}.
+\]
+SO(3)'te birim \(I_3\), ters \(R^\trans\)'dir. Çarpımda
+\((R_1R_2)^\trans(R_1R_2)=R_2^\trans R_1^\trans R_1R_2=I\);
+determinant da 1'dir. SE(3)'te bileşim
+\((R_1,p_1)(R_2,p_2)=(R_1R_2,p_1+R_1p_2)\),
+ters \((R^\trans,-R^\trans p)\). Öteleme, dönme tarafından etkilendiğinden SE(3) basit bir doğrudan çarpım grubu değildir. Yerel boyutlar sırasıyla üç ve altıdır. Topolojik olarak SE(3), SO(3) ile \(\R^3\)'ün çarpım manifoldudur. Bu ayrım grup işlemi ile topolojiyi karıştırmamak içindir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch04-tangent}
+\caption{Grup üzerindeki eğri, birim elemandaki teğet uzay ve üstel harita. Şematik gösterim; SO(3) düzlemsel bir yüzey değildir.}
+\end{figure}
+
+\section{Teğet uzayının kısıttan türetilmesi}
+\(R(t)\in SO(3)\) düzgün bir eğri olsun. \(R^\trans R=I\) eşitliğini zamana göre türetirsek
+\[
+\dot R^\trans R+R^\trans\dot R=0.
+\]
+Dolayısıyla \(R^\trans\dot R\) antisimetriye sahiptir. Benzer şekilde \(\dot R R^\trans\) de antisimetriye sahiptir. Birim elemanda \(R=I\) için teğet vektör \(\dot R\) antisimetrik olmalıdır. Bu yapı
+\[
+\mathfrak{so}(3)=\{A\in\R^{3\times3}:A^\trans=-A\}
+\]
+Lie cebiridir. Tersine herhangi antisimetrik \(A\) için \(\exp(tA)\) ortogonaldir: \(\exp(tA)^\trans=\exp(-tA)\), çarpım \(I\) ve determinant süreklilikle \(+1\). Böylece her antisimetrik matris gerçekten bir teğet eğri üretir.
+
+Her \(a=(a_x,a_y,a_z)^\trans\) için
+\[
+\widehat a=[a]_\times=
+\begin{bmatrix}0&-a_z&a_y\\a_z&0&-a_x\\-a_y&a_x&0\end{bmatrix},
+\quad \widehat a\,b=a\times b.
+\]
+Ters işleme vee, \(A^\vee=(A_{32},A_{13},A_{21})^\trans\), denir. Genel bir matrise vee uygulamak onu otomatik olarak geçerli cebir elemanı yapmaz. 
+\[
+[\widehat a,\widehat b]=\widehat a\widehat b-\widehat b\widehat a
+=\widehat{a\times b}.
+\]
+Bu özdeşlik, vektörel üçlü çarpım kullanılarak her test vektörü üzerinde doğrulanabilir. Lie parantezi burada matris komütatörüdür; Bölüm 2'deki vektör alanı parantezinin işaret sözleşmesini ayrıca korumak gerekir.
+
+\section{Matris üsteli ve Rodrigues formülü}
+Bir kare \(A\) için \(\exp A=\sum_{k=0}^\infty A^k/k!\). Bu seri her sonlu matris için yakınsar. \(\phi\in\R^3\) dönme vektörü, \(\theta=\|\phi\|\), \(\Phi=\widehat\phi\) olsun. \(\Phi^2=\phi\phi^\trans-\theta^2I\), \(\Phi^3=-\theta^2\Phi\). Serideki tek ve çift kuvvetleri toplarsak
+\[
+\exp\Phi=I+A(\theta)\Phi+B(\theta)\Phi^2,
+\quad A=\frac{\sin\theta}{\theta},\quad B=\frac{1-\cos\theta}{\theta^2}.
+\]
+Bu üçüncü bölümde fiziksel bileşen ayrıştırmasıyla elde edilen Rodrigues formülünün cebirsel türetimidir. \(\phi\) radyan cinsinden dönme vektörüdür; matris üsteli boyutsuz bir dönme matrisi üretir. Zamanla değişen açısal hız için genel olarak \(\exp(\int\widehat\omega\,dt)\) tam çözüm değildir; farklı anlardaki matrislerin komütatörleri sıfır olmak zorunda değildir.
+
+\begin{derivationbox}{Sıfır açı çevresinde kararlı katsayılar}
+Doğrudan \(1-\cos\theta\) hesabı küçük açıda anlamlı basamak kaybedebilir. Taylor açılımları
+\begin{align}
+A&=1-\theta^2/6+\theta^4/120+O(\theta^6),\\
+B&=1/2-\theta^2/24+\theta^4/720+O(\theta^6),\\
+C&=(\theta-\sin\theta)/\theta^3\\
+ &=1/6-\theta^2/120+\theta^4/5040+O(\theta^6)
+\end{align}
+verir. Sıfır açıda limit değerleri \(1,1/2,1/6\)'dır. Deney kodunda \(\theta<10^{-3}\) rad iken bu polinomlar kullanılır. Bu eşik evrensel değildir; veri tipi ve hata toleransı ile test edilmelidir.
+\end{derivationbox}
+
+\section{SO(3) logaritması ve dal seçimi}
+Geçerli \(R\) için \(c=(\operatorname{tr}R-1)/2\), \(s_v=\frac12(R-R^\trans)^\vee\) olsun. \(0<\theta<\pi\) iken \(s_v=\sin\theta\,n\) ve
+\[
+\theta=\operatorname{atan2}(\|s_v\|,c),\qquad
+\phi=\frac{\theta}{\sin\theta}s_v.
+\]
+Bu ana dönme vektörünün normu \([0,\pi]\)'dedir. Matris logaritması tek değerli değildir; \(2\pi\) eklemeleri aynı dönmeye karşılık gelebilir. Sıfıra yakın bölgede \(\theta/\sin\theta\to1\). Yarım turda antisimetrik kısım sıfıra yaklaştığından eksen çıkarımı kötü koşullu olur. Üçüncü bölümdeki en büyük quaternion bileşeni yöntemi burada avantaj sağlar. Birim \(Q=(w,u)\) elde edilip \(w<0\) ise tüm bileşenler ters çevrilir. Ardından
+\[
+\theta=2\operatorname{atan2}(\|u\|,w),\qquad
+\phi=\theta u/\|u\|.
+\]
+\(u\) sıfıra yakınsa \(\phi\simeq2u\). Tam yarım turda iki işaretli eksen aynı dönmedir; logaritma bu kesitte global olarak sürekli olamaz. Bu nedenle doğrulama, \(\exp(\log R)\simeq R\) ile yapılmalıdır; logaritmanın her koşulda giriş vektörünü aynen döndürmesi beklenmemelidir.
+
+\begin{warningbox}{Açı vektörlerini sıradan vektörler gibi toplamak}
+Genel olarak \(\exp(\widehat a)\exp(\widehat b)\ne\exp(\widehat{a+b})\). Küçük artışlarda Baker--Campbell--Hausdorff açılımı ilk düzeltmeyi
+\(\log(\exp A\exp B)=A+B+\tfrac12[A,B]+\cdots\)
+şeklinde verir. Bu, küçük açı ve seçilmiş yerel logaritma dalı için bir açılımdır. Eksenler paralelse komütatör sıfırdır; aksi halde toplama hatası ikinci mertebeden başlayabilir.
+\end{warningbox}
+
+\section{Uzay ve gövde açısal hızları}
+Üçüncü bölümün çerçeve kuralı ile \(R\) gövde bileşenlerini dünya bileşenlerine taşır. 
+\[
+\widehat{\omega_s}=\dot R R^\trans,\qquad
+\widehat{\omega_b}=R^\trans\dot R,\qquad
+\omega_s=R\omega_b.
+\]
+Son özdeşlik \(R\widehat a R^\trans=\widehat{Ra}\)'dan gelir. Sabit gövde açısal hızında \(\dot R=R\widehat{\omega_b}\) ve
+\(R(t+\Delta t)=R(t)\exp(\Delta t\widehat{\omega_b})\).
+Sabit dünya açısal hızında artış soldan çarpılır. \(\omega\) rad/s, \(\Delta t\) saniye. Sonlu adımda Euler ile \(R_{k+1}=R_k+\Delta tR_k\widehat\omega_b\) güncellemesi grup üzerinde kalmaz: \(R_{k+1}^\trans R_{k+1}=I+\Delta t^2\widehat\omega_b^\trans\widehat\omega_b\). Üstel adım ise ideal aritmetikte grup kısıtlarını korur; zamanla değişen hız için yine integrasyon hatası vardır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch04-integration}
+\caption{Sabit gövde açısal hızında doğrudan Euler adımının ortogonallik sapması ile üstel adımın karşılaştırılması.}
+\end{figure}
+
+\section{SE(3) Lie cebiri ve twist sözleşmesi}
+\(T(t)=(R(t),p(t))\) için
+\[
+\dot TT^{-1}=
+\begin{bmatrix}\dot RR^\trans&\dot p-\dot RR^\trans p\\0&0\end{bmatrix},\quad
+T^{-1}\dot T=
+\begin{bmatrix}R^\trans\dot R&R^\trans\dot p\\0&0\end{bmatrix}.
+\]
+Her iki matris de \(\mathfrak{se}(3)\) içindedir. Bu kitapta twist vektörü açısal bileşen önce olacak şekilde \(V=(\omega^\trans,v^\trans)^\trans\) kullanır:
+\[
+\widehat V=\begin{bmatrix}\widehat\omega&v\\0&0\end{bmatrix}.
+\]
+Hız twist'inde \(\omega\) rad/s, \(v\) m/s. Entegre sonlu artış koordinatında \(\xi=(\phi^\trans,\rho^\trans)^\trans\) kullanılır; \(\phi\) rad, \(\rho\) m. \(v_s=\dot p-\omega_s\times p\), \(v_b=R^\trans\dot p\). Özellikle uzay twist'inin doğrusal bileşeni genel olarak gövde orijininin dünya hızına eşit değildir. Bu ayrım Bölüm 11'de Jacobian ve wrench hesabında temel olacaktır.
+
+\section{SE(3) üsteli ve sol Jacobian}
+\(X=\widehat\xi=\begin{bmatrix}\Phi&\rho\\0&0\end{bmatrix}\) olsun. \(k\ge1\) için \(X^k\)'nın üst sağ bloğu \(\Phi^{k-1}\rho\)'dur. Seri terimlerinden
+\[
+\exp X=\begin{bmatrix}\exp\Phi&J_l(\phi)\rho\\0&1\end{bmatrix},\qquad
+J_l(\phi)=\sum_{k=0}^\infty\frac{\Phi^k}{(k+1)!}
+=\int_0^1\exp(s\Phi)\,ds.
+\]
+Rodrigues katsayılarının integrali
+\[
+J_l(\phi)=I+B(\theta)\Phi+C(\theta)\Phi^2
+\]
+verir. \(\rho\) sonlu öteleme bloğu \(p\) ile genel olarak eşit değildir; \(p=J_l\rho\). Bu Jacobian, eklem hızını uç hıza eşleyen manipülatör Jacobianı değildir. SO(3) sağ Jacobianı \(J_r(\phi)=J_l(-\phi)\)'dir. Yerel pertürbasyon eşitlikleri
+\[
+\exp(\widehat{\phi+\delta\phi})\simeq
+\exp(\widehat{J_l\delta\phi})\exp(\widehat\phi)
+\simeq\exp(\widehat\phi)\exp(\widehat{J_r\delta\phi})
+\]
+olarak yazılır; ihmal edilen terimler pertürbasyonda ikinci ve daha yüksek mertebedendir. İntegral formu matris üstelinin diferansiyelinden de elde edilir.
+
+\begin{workedexamplebox}{Dönme ve öteleme neden bağımsız değildir?}
+\(\phi=(0,0,\pi/2)\), \(\rho=(1,0,0)\ \mathrm m\) için
+\[
+J_l=\begin{bmatrix}2/\pi&-2/\pi&0\\2/\pi&2/\pi&0\\0&0&1\end{bmatrix},
+\quad p=(2/\pi,2/\pi,0)^\trans\ \mathrm m.
+\]
+Pozu \(R_z(\pi/2)\) ve \(p=(1,0,0)\) ile kurmak farklı hareket üretir. \(\rho\) bir vida artış koordinatıdır; doğrudan dünya ötelemesi değildir.
+\end{workedexamplebox}
+
+\section{SE(3) logaritması ve ters Jacobian}
+Verilen \(T=(R,p)\) için önce ana \(\phi=\log(R)^\vee\), sonra \(\rho=J_l^{-1}p\) bulunur. \(\Phi^3=-\theta^2\Phi\) kullanılarak \(J_l^{-1}=I+a\Phi+b\Phi^2\) biçimi çarpılıp katsayılar eşleştirilirse
+\[
+J_l^{-1}=I-\tfrac12\Phi+D(\theta)\Phi^2,\quad
+D=\frac{1-\frac{\theta}{2}\cot(\theta/2)}{\theta^2}.
+\]
+Sıfıra yakın \(D=1/12+\theta^2/720+\theta^4/30240+O(\theta^6)\). Ana dalda \(\theta\le\pi\) için ters Jacobian tanımlıdır; yarım turda \(\cot(\pi/2)=0\). \(2\pi\)'nin sıfır olmayan katlarında \(J_l\) tekilleşebilir, dolayısıyla ana dal dışı koordinatlar için aynı tersleme körlemesine kullanılmaz. SE(3) logaritması, SO(3) dal seçimini miras alır.
+
+\section{Vida hareketi ve fiziksel geometri}
+Birim dönme ekseni \(n\), eksen üzerinde bir nokta \(q\), vida adımı \(h\) (radyan başına metre) olsun. Birim açısal hız başına doğrusal twist
+\[
+v=-n\times q+hn.
+\]
+Çünkü eksen üzerindeki \(q\) noktasının hızı \(n\times q+v=hn\). Açı \(\theta\) kadar hareket
+\(T=\exp(\widehat S\theta)\) ile yazılır, \(S=(n,v)\). \(h=0\) saf eksen çevresi dönmesi, \(h\ne0\) helisel hareket. Saf öteleme için \(S=(0,d)\), \(\|d\|=1\) ve parametre metre cinsinden yol uzunluğudur; dönel eklemde parametre radyandır. Bu yüzden vida ekseni normalizasyonunun eklem türü ile birlikte kaydedilmesi gerekir.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch04-screw}
+\caption{Vida hareketinde dönme, eksene paralel ilerleme ve eksenden uzak noktanın izlediği helis.}
+\end{figure}
+\begin{workedexamplebox}{Orijinden geçmeyen eksen}
+\(n=e_z\), \(q=(0.40,0,0)\ \mathrm m\), \(h=0\) için \(v=(0,-0.40,0)\ \mathrm{m/rad}\). \(\theta=\pi/2\) hareketi orijini \(p=q-Rq=(0.40,-0.40,0)\ \mathrm m\)'ye taşır. Eksen üzerindeki \(q\) noktası sabit kalır. Aynı dönmeyi yalnız \(R_z\) ile uygulamak yanlış eksen çevresinde hareket üretir.
+\end{workedexamplebox}
+
+\section{Adjoint: aynı twist'in farklı çerçevelerde ifadesi}
+\(T={}^AT_B=(R,p)\) olsun. Cebir elemanının eşlenik dönüşümü \(T\widehat V_BT^{-1}=\widehat V_A\). Blok çarpımı
+\[
+\omega_A=R\omega_B,\qquad v_A=Rv_B+p\times R\omega_B,
+\]
+dolayısıyla açısal-önce sözleşmesinde
+\[
+\operatorname{Ad}_T=
+\begin{bmatrix}R&0\\\widehat pR&R\end{bmatrix}.
+\]
+Alt sol bloğun birimi metre; açısal hız ile çarpımı doğrusal hız verir. 
+\(\operatorname{Ad}_{T_1T_2}=\operatorname{Ad}_{T_1}\operatorname{Ad}_{T_2}\),
+\(\operatorname{Ad}_{T^{-1}}=\operatorname{Ad}_T^{-1}\).
+Üstel seri ile \(T\exp X T^{-1}=\exp(TXT^{-1})\); bu, aynı fiziksel artışın farklı çerçevelerde eşdeğer kaldığını gösterir. Wrench için dual dönüşüm güç değişmezliğinden çıkar: \(V_A=\operatorname{Ad}_T V_B\) ise \(F_A=\operatorname{Ad}_T^{-\trans}F_B\); böylece \(F_A^\trans V_A=F_B^\trans V_B\). Burada wrench tork-önce sıralanır. Birimleri ve referans noktası Bölüm 11'de genişletilecektir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch04-adjoint}
+\caption{Referans orijini değiştiğinde açısal ve doğrusal twist bileşenleri arasındaki kaldıraç etkisi.}
+\end{figure}
+\begin{workedexamplebox}{Gövde ile uzay twist'i}
+\(R=I\), \(p=(0.5,0,0)\ \mathrm m\), \(V_b=(0,0,1,0,0,0)^\trans\) olsun. \(V_s=(0,0,1,0,-0.5,0)^\trans\). Gövde orijininin dünya hızı \(v_s+\omega_s\times p=0\)'dır. Dolayısıyla uzay twist'inin sıfır olmayan doğrusal bileşeni, gövde orijininin hareket ettiğini göstermez.
+\end{workedexamplebox}
+
+\section{Geometrik interpolasyon ve pose hatası}
+Başlangıç \(T_0\), hedef \(T_1\) için gövde artışı
+\[
+\xi=\log(T_0^{-1}T_1)^\vee,\qquad T(s)=T_0\exp(s\widehat\xi),\quad s\in[0,1].
+\]
+\(T(0)=T_0\), \(T(1)=T_1\), ve \(T^{-1}dT/ds=\widehat\xi\) sabittir. Bu sabit vida hareketidir; genel olarak uç noktanın Kartezyen düz çizgide ilerlemesini garanti etmez. Ayrı doğrusal öteleme ve SLERP başka bir geçerli interpolasyondur ve farklı görev gereksinimlerini karşılar.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch04-path}
+\caption{Aynı başlangıç ve hedef arasında sabit vida hareketi ile doğrusal öteleme arasındaki fark.}
+\end{figure}
+Gövde pose hatası \(\xi_b=\log(T^{-1}T_d)^\vee\), uzay hatası \(\xi_s=\log(T_dT^{-1})^\vee\). Uyumlu logaritma dalı seçildiğinde \(\xi_s=\operatorname{Ad}_T\xi_b\). Tam yarım tur kesitinde işaret seçimi özel dikkat ister. \(\|\xi\|\) açısal ve doğrusal birimleri karıştırır. Örneğin maliyet
+\[
+e^2=\ell^2\|\phi\|^2+\|\rho\|^2
+\]
+ile bir referans uzunluğu \(\ell\) (m/rad) seçilebilir. Bu ağırlık bir tasarım kararıdır; doğrudan fiziksel uzaklık veya global tekil olmayan metrik iddiası değildir.
+
+\section{Ortak 2R mekanizmaya geçiş: üstel çarpım}
+Bölüm 1 robotunun ev konfigürasyonunda \(q_1=q_2=0\). Uç poz \(M=(I,(L_1+L_2,0,0))\), dünya vida eksenleri
+\[
+S_1=(0,0,1,0,0,0)^\trans,\quad
+S_2=(0,0,1,0,-L_1,0)^\trans.
+\]
+İleri kinematik
+\[
+T(q)=\exp(\widehat S_1q_1)\exp(\widehat S_2q_2)M.
+\]
+İkinci eksen ev pozunda tanımlandığından ilk eklemin hareketiyle fiziksel eksen taşınır. \(q_1=0,q_2=\pi/2\) için \(p=(0.40,0.30,0)\ \mathrm m\). Bu eşitlik Bölüm 1'in trigonometrik ve Bölüm 3'ün homojen zincir modelleriyle karşılaştırılır. Üstel çarpım yönteminin genel seri zincir türetimi Bölüm 6'da yapılacaktır.
+
+\section{Sayısal deney ve mühendislik kontrol listesi}
+Eşlik eden deneyde sabit tohumla SO(3) ve SE(3) üstel--logaritma geri dönüşleri, sol Jacobian tersi ve diferansiyeli, adjoint eşlenikliği, güç değişmezliği, 2R üstel çarpımı, vida interpolasyonu ve küçük açı/yarım tur uçları sınanır. Üstel ve Euler integrasyonlarının ortogonallik artıkları CSV olarak üretilir. Deney ideal çift duyarlıklı aritmetik içindir; donanım, kalibrasyon veya güvenlik kabulü değildir.
+\begin{itemize}
+\item Çerçeve, twist sırası, eklem türü ve birimler veri sözleşmesinin parçasıdır.
+\item Küçük açı katsayıları seri ile, yarım tur logaritması dayanıklı dal seçimiyle ele alınır.
+\item Pose güncellemesi grup üzerinde yapılır; doğrudan matris toplama doğrulanmadan kullanılmaz.
+\item Üstel--logaritma testi grup elemanı üzerinden yapılır; logaritma dalı unutulmaz.
+\item Adjoint hem yönelimi hem referans noktası değişimini içerir; wrench dönüşümü dualdir.
+\item Vida interpolasyonu tork, çarpışma ve yörünge zamanı gereksinimlerinin yerine geçmez.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item SO(3)'te teğet vektörü kısıttan türetin; neden matris elemanlarının doğrudan interpolasyonu doğru değildir?
+\item \(\widehat a^3=-\|a\|^2\widehat a\) özdeşliğinden Rodrigues katsayılarını seriyle çıkarın.
+\item \(J_l\) ve \(J_l^{-1}\) çarpımını \(\Phi^3\) özdeşliğiyle sadeleştirin. Sıfır ve yarım tur limitlerini değerlendirin.
+\item Bir gövde artışının dünya çerçevesindeki eşdeğerini adjoint ile hesaplayıp üstel eşleniklik ile sınayın.
+\item Ekseni \(q=(0.2,0.1,0)\) noktasından geçen z vidası için \(h=0.01\ \mathrm{m/rad}\) ve \(\theta=\pi\) hareketini türetin.
+\item Sabit \(\omega=(0.3,-0.4,0.5)\) rad/s ile 10 saniye integrasyon yapın. Euler ve üstel adımın ortogonallik ve yönelim hatasını ayrı raporlayın.
+\item 2R ev pozuna 50 mm takım ekleyin; \(M\) ve vida eksenlerinin nasıl değiştiğini açıklayın.
+\item Vida interpolasyonu ve doğrusal öteleme + SLERP'nin engel yakınındaki davranışlarını karşılaştırın. İki yöntemin de güvenli olduğunu varsaymayın.
+\end{enumerate}
+\chapterbibliography

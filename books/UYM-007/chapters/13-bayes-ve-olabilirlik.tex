@@ -1,0 +1,127 @@
+\chapter{Bayes çıkarımı ve ölçüm olabilirliği}
+\label{ch:007-bayes}
+\begin{chaptergoalbox}
+Okuyucu olasılık yoğunluğu, olabilirlik ve sonsal dağılımı ayırt edebilmeli; Bayes kuralını ayrık ve sürekli durumda türetebilmeli; dinamik sistemde öngörü ve ölçüm güncellemesini kurabilmeli; koşullu bağımsızlık ve ortak hata kaynaklarının füzyona etkisini açıklayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Ölçümden inanca: ters problemin doğası}
+Bir sonar yankısının 5 metre menzil göstermesi, uzayda tek bir hedef konumu belirlemez. Ölçümün üretilebileceği çok sayıda dünya durumu vardır. Algılama, gözlemlerden fiziksel durum hakkında çıkarım yapar; bu ters problemde önceki bilgi, ölçüm modeli ve hata dağılımı birlikte rol oynar. Belirsizlik yalnız sayısal hassasiyet eksikliğinden kaynaklanmaz: birbiriyle uyuşan birden çok fiziksel açıklama olabilir.
+
+Rastgele durum $X$, gözlem $Z$ olsun. Ayrık değişkende $p(x)$ olasılık kütlesi, sürekli değişkende $p(x)$ yoğunluktur. Sürekli konum metre cinsindense skaler yoğunluğun birimi metre tersidir. Bir noktanın yoğunluğu, o noktanın gerçekleşme olasılığı değildir; aralık olasılığı integralle bulunur. Çok boyutlu yoğunluk, koordinat dönüşümünde Jacobian determinantıyla değişir. Bu ayrım özellikle maksimum yoğunluk noktası ve sensör olabilirliği yorumunda önemlidir.
+
+\section{Bayes kuralının türetilmesi}
+Ortak dağılım iki biçimde ayrıştırılabilir:
+\[
+p(x,z)=p(z\mid x)p(x)=p(x\mid z)p(z).
+\]
+$p(z)>0$ için
+\begin{equation}
+p(x\mid z)=\frac{p(z\mid x)p(x)}{p(z)},\qquad
+p(z)=\int p(z\mid x)p(x)\dd x.
+\label{eq:007-bayes}
+\end{equation}
+Ayrık durumda integral toplamdır. $p(x)$ önsel, $p(z\mid x)$ ölçüm olabilirliği, $p(x\mid z)$ sonsal, $p(z)$ kanıt veya marjinal olabilirliktir. Ölçüm olabilirliği, sabit gözlem altında durumun fonksiyonu olarak ele alınır; durum üzerinde normalize olmak zorunda değildir. Önsel ile çarpılıp kanıtla bölündüğünde sonsal elde edilir \cite{thrun2005}.
+
+\begin{workedexamplebox}{Engel algılamasında taban oranı}
+Bir hücrede engel bulunma önseli 0,02 olsun. Sensörün engel varken pozitif çıkma olasılığı 0,95, engel yokken pozitif çıkma olasılığı 0,05 olsun. Pozitif gözlem olasılığı $0,95(0,02)+0,05(0,98)=0,068$ olur. Engel sonsalı $0,019/0,068\simeq0,2794$'tür. Sensörün yüzde 95 tespit oranı, tek pozitif ölçümden sonra yüzde 95 engel olasılığı anlamına gelmez. İkinci gözlem gerçek durum koşuluyla bağımsız ve yine pozitifse sonsal yaklaşık 0,88049 olur. Ortak yansıma veya aynı ön işlemeden türetilen iki pozitif çıktı bu bağımsızlık şartını bozabilir.
+\end{workedexamplebox}
+
+\section{Olabilirlik oranı ve log-odds}
+İkili durum $O\in\{0,1\}$ için odds $o=p(O=1)/p(O=0)$ ve $\ell=\ln o$ tanımlansın. Bayes kuralından
+\[
+\ell^+=\ell^-+\ln\frac{p(z\mid O=1)}{p(z\mid O=0)}
+\]
+elde edilir. Koşullu bağımsız gözlemler için log-olabilirlik oranları toplanabilir. Bu temsil sayısal taşma riskini azaltabilir; ancak sınırsız biriken log-odds yanlış bağımsızlık varsayımı altında aşırı güven üretir. Dinamik ortamda unutma veya durum geçiş modeli gereklidir. Yapay sınırlandırma bir mühendislik seçimi olabilir, fakat fiziksel olasılık modelinin yerine geçmez.
+
+\section{Gauss olabilirliği ve Mahalanobis uzaklığı}
+$z=h(x)+v$, $v\sim\mathcal N(0,R)$ ve $R$ pozitif tanımlı olsun. $z\in\mathbb R^m$ için
+\[
+p(z\mid x)=\frac{\exp[-\tfrac12(z-h(x))^\trans R^{-1}(z-h(x))]}
+{(2\pi)^{m/2}\sqrt{\det R}}.
+\]
+Normalize artık karesi $d^2=(z-h(x))^\trans R^{-1}(z-h(x))$ boyutsuzdur. Farklı birimlerdeki gözlemleri ortak bir ölçekte değerlendirir. Kovaryansın köşegen dışı bileşenleri hata elipsinin yönünü değiştirir. $R$ durumla değişiyorsa negatif log-olabilirlikte $\tfrac12\ln\det R(x)$ terimi atılamaz. Yalnız artık normunu küçültmek bu durumda maksimum olabilirlikle eşdeğer olmayabilir.
+
+\section{Skaler Gauss güncellemesinin türetilmesi}
+Önsel $x\sim\mathcal N(\mu_0,P_0)$ ve gözlem $z=x+v$, $v\sim\mathcal N(0,R)$ bağımsız olsun. $x,z$ metre, $P_0,R$ metre kare cinsindedir. Negatif log sonsalın $x$'e bağlı kısmı
+\[
+J(x)=\frac{(x-\mu_0)^2}{2P_0}+\frac{(z-x)^2}{2R}.
+\]
+Kare tamamlanırsa
+\[
+P_1=(P_0^{-1}+R^{-1})^{-1},\quad
+\mu_1=P_1(P_0^{-1}\mu_0+R^{-1}z).
+\]
+Aynı sonuç $\mu_1=\mu_0+K(z-\mu_0)$ ve $K=P_0/(P_0+R)$ ile yazılır. $R\to\infty$ olduğunda gözlemin ağırlığı sıfıra gider; $R\to0$ olduğunda ideal gözlem baskın hale gelir. Bu limitler fiziksel modelin doğruluğunu varsayar.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Konum (m)},ylabel={Yoğunluk (1/m)},domain=-2:5,samples=140,legend pos=north west]
+\addplot[UYMBlue,thick] {exp(-x^2/2)/sqrt(2*pi)};
+\addlegendentry{Önsel}
+\addplot[UYMGreen,dashed,thick] {exp(-(x-2)^2/.5)/sqrt(.5*pi)};
+\addlegendentry{Ölçüm olabilirliği}
+\addplot[UYMRed,thick] {exp(-(x-1.6)^2/.4)/sqrt(.4*pi)};
+\addlegendentry{Sonsal}
+\end{axis}
+\end{tikzpicture}
+\caption{Önsel ortalama 0, varyans 1; ölçüm 2, varyans 0,25; sonsal ortalama 1,6, varyans 0,2.}
+\end{figure}
+
+\section{Kestirim kararı: MMSE, MAP ve kayıp}
+Sonsal dağılımın tamamı ile tek sayı biçiminde verilen kestirim farklı nesnelerdir. Karesel kayıpta beklenen risk $E[(X-a)^2\mid z]$ için türev $2(a-E[X\mid z])$ olur; minimum sonsal ortalamadır. Mutlak kayıpta sonsal medyan, ayrık sıfır-bir kayıpta en olası durum eniyidir. Sürekli MAP (maximum a posteriori) yoğunluğun maksimumudur ve koordinat parametrelemesine bağlı olabilir. Gauss dağılımında ortalama, medyan ve mod örtüşür; çok kipli dağılımda ayrılabilir.
+
+Örneğin eşit ağırlıklı iki dar konum kipi $-3$ ve $+3$ metre çevresindeyse ortalama sıfırdır; sıfır konumu her iki kipten de uzak olabilir. Bir robotun hareket kararı için yalnız ortalama ve kovaryans kullanmak, iki ayrı olası hipotezi kaybettirebilir. Çevreyi temsil eden dağılımın görev için hangi bilgiyi koruması gerektiği önceden belirlenmelidir.
+
+\section{Dinamik Bayes filtresi}
+Markov durum modeli $p(x_k\mid x_{k-1},u_k)$ ve gözlem modeli $p(z_k\mid x_k)$ olsun. Geçmiş gözlemler $z_{1:k-1}$ ile öngörü
+\begin{equation}
+p(x_k\mid z_{1:k-1})=\int p(x_k\mid x_{k-1},u_k)p(x_{k-1}\mid z_{1:k-1})\dd x_{k-1}
+\end{equation}
+şeklindedir. Güncelleme
+\[
+p(x_k\mid z_{1:k})\propto p(z_k\mid x_k)p(x_k\mid z_{1:k-1})
+\]
+ile yapılır. Normalizasyon ihmal edilmemelidir. Bu iki işlem Chapman--Kolmogorov öngörüsü ve Bayes düzeltmesidir. Durum geçmişi yeterince temsil etmiyorsa Markov varsayımı bozulabilir. Örneğin ortak sensör biası durum vektörüne dahil edilmediğinde gözlemlerin geçmişe bağımlılığı gizlenir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=32mm,minimum height=13mm,align=center}]
+\node[block] (a) {Önceki sonsal};
+\node[block,right=of a] (b) {Süreç modeli\\Öngörü};
+\node[block,right=of b] (c) {Olabilirlik\\Güncelleme};
+\draw[-{Latex},thick] (a)--(b);
+\draw[-{Latex},thick] (b)--(c);
+\node[above=of c] (z) {$z_k$};
+\draw[-{Latex},thick] (z)--(c);
+\draw[-{Latex},thick] (c.south)--++(0,-.6)-|(a.south);
+\end{tikzpicture}
+\caption{Dinamik Bayes filtresinin öngörü-güncelleme döngüsü.}
+\end{figure}
+
+\section{Koşullu bağımsızlık, ortak hata ve çift sayım}
+İki sensör için $p(z_1,z_2\mid x)=p(z_1\mid x)p(z_2\mid x)$ ancak durum koşuluyla bağımsızlık varsa geçerlidir. $z_1=x+b+e_1$, $z_2=x+b+e_2$ ve ortak sıfır ortalamalı bias varyansı $\sigma_b^2$ ise
+\[
+R=\begin{bmatrix}\sigma_b^2+\sigma_1^2&\sigma_b^2\\
+\sigma_b^2&\sigma_b^2+\sigma_2^2\end{bmatrix}.
+\]
+Eşit bağımsız gürültü varyansı $\sigma_e^2$ için ortalama hatasının varyansı $\sigma_b^2+\sigma_e^2/2$ olur. Ortak bileşeni yok saymak yanlış küçülen kovaryans üretir. Ayrıca iki ayrı filtre aynı önseli ve aynı ölçümleri kullandıysa çıktıları bağımsız değildir. Bu konu çoklu sensör mimarisi kısmında yeniden ele alınacaktır.
+
+\section{Sayısal uygulama ve doğrulama}
+Izgara temsilinde her hücrenin olasılık kütlesi ile yoğunluk arasındaki fark korunmalıdır; eşit olmayan hücre genişliklerinde yoğunluk doğrudan toplama ile normalize edilemez. Uzun gözlem dizilerinde log-olasılıklar kullanılabilir. $a_i$ log ağırlıkları için $\log\sum_i e^{a_i}=m+\log\sum_i e^{a_i-m}$, $m=\max_i a_i$ formülü taşmayı azaltır. Tüm ağırlıklar eksi sonsuzsa ölçüm modeli veya destek uyuşmazlığı açıkça ele alınmalıdır; keyfi normalizasyon fiziksel bilgi üretmez.
+
+\section{Kontrol listesi ve uygulama}
+\begin{itemize}
+\item Önsel, olabilirlik ve sonsalın anlamı ve birimleri ayrıldı mı?
+\item Ölçüm modeli ortak bias ve koşullu bağımsızlık varsayımlarını açıklıyor mu?
+\item Normalize dağılımın toplamı veya integrali bir mi?
+\item Çok kipli dağılım tek Gauss ile temsil edilirken kaybedilen bilgi incelendi mi?
+\item Kestirim kaybı ile görev karar kaybı birbirinden ayrıldı mı?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item Engel örneğinde negatif gözlemin sonsalını hesaplayın.
+\item Gauss önsel varyansı 4 ve ölçüm varyansı 1 için sonsal varyansı bulun.
+\item Ortak bias varyansı 0,04 ve bağımsız varyans 0,01 olan iki sensörün ortalamasında bağımsızlık yanılgısını nicel gösterin.
+\item İki kipli bir önseli menzil olabilirliğiyle güncelleyin; MAP, ortalama ve kütle dağılımını karşılaştırın.
+\end{enumerate}

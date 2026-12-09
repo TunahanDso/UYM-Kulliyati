@@ -1,0 +1,38 @@
+\section{İki ayrı deneyi çalıştırmak}
+Kitap dizinindeki \texttt{code/rust/ch12\_frame} bağımlılıksız bir Cargo paketidir. Aşağıdaki komutlar testleri normal ve iyileştirilmiş derlemelerde yürütür, kod biçimini ve Clippy uyarılarını denetler.
+\begin{lstlisting}
+cd code/rust/ch12_frame
+cargo test --locked
+cargo test --release --locked
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+\end{lstlisting}
+
+\subsection{Birinci deney: derlenmemesi gereken programlar}
+Paket belgesindeki iki \texttt{compile\_fail} örneği testlere dahildir. İlk örnek aktarım sürerken çözme çağrısı yapar; o türün böyle bir yöntemi yoktur. İkinci örnek devredilmiş tanıtıcıyı tekrar devretmeye çalışır; ilk çağrı değeri taşımıştır. Aşağıda ilk örneğin bütün gövdesi görülür.
+\begin{lstlisting}
+use uym_frame::Slot;
+let busy = Slot::new([0; 8]).submit();
+busy.decode(0, 0);
+\end{lstlisting}
+Öğrenci çalışması olarak son satırı tamamlanma ve ardından çözme ile değiştirin. Program artık derlenir. Gönderilen zaman 100 ve okuma zamanı 130 ise bu kez çalışma anında yaş hatası alınır. Bir hatanın derleme aşamasından çalışma aşamasına geçmesi burada beklenir: örneğin hangi mikrosaniyede geldiği tür bilgisinde yer almaz.
+
+\subsection{İkinci deney: her kodu ve her hata yolunu sınamak}
+Sayısal test 4096 olası kodun tamamını iki bayta ayırıp gerçek arayüzden geçirir. Sonuç \(y\) için \(e=4096y-(k-2048)16500\) daha geniş bir tam sayıda hesaplanır. \(|e|\leq2048\) yarım miliamperlik sınırdır. Eşitlikte hatanın işareti kesin payın işaretiyle uyuşmalıdır. Böylece test edilen işlevdeki bölme ve yuvarlama formülünü cevap anahtarı olarak kopyalamaya gerek kalmaz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.34\linewidth}XX@{}}\toprule
+Girdi veya işlem & Beklenen & İzlenen özellik\\\midrule
+Örnek 100, şimdi 129 ve 130 & Kabul, sonra yaş hatası & Sınırdaki tek mikrosaniye\\
+Örnek 100, şimdi 99 & Yaş hatası & Gelecekte görünen örnek\\
+Sıra 7, beklenen 6 veya 8 & Sıra hatası & İleri ve geri uyumsuzluk\\
+Her kanalda sırayla üst bit 1 & İlgili kanal için hata & Son kanal dahil tam doğrulama\\
+Yuva iade edilip ikinci çerçeve alınır & Eski sonuç kendi kimliğini korur & Ölçümün tampon ömründen bağımsızlığı\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Tasarım alıştırması.} Sürücüden elde edilen \texttt{\&[u8]} değişken uzunlukluysa sekiz bayta dönüşümü sürücü ile kütüphane arasına yerleştirin. Yedi ve dokuz baytlık girişleri reddeden, sekiz baytlık girişi aynı kanal sırasıyla kabul eden üç test yazın. Ardından girişin ödünç alınması ile tamamının kopyalanması arasındaki bellek ve gecikme maliyetini hedef kartta nasıl ölçeceğinizi belirtin.
+
+\section{Bölüm özeti}
+Önceki bölümdeki çerçeve, akım ölçeği ve 29 mikrosaniyelik kabul sınırı korunurken, tekrar teslim ve aktarım sırasında okuma hataları tür düzeyinde yakalandı. Sayacın gerçek zamanı ile DMA'nın son yazımı hâlâ fiziksel olaya bağlıdır. Sonraki bölümde tamamlanma, zaman aşımı ve geri kazanma olaylarını tek bir bare-metal yürütme döngüsünde bir araya getireceğiz.
+\chapterbibliography

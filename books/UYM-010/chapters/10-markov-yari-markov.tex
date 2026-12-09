@@ -1,0 +1,222 @@
+\chapter{Markov ve yarı-Markov modelleri}
+\label{ch:markov}
+\begin{chaptergoalbox}
+Okuyucu ayrık ve sürekli zamanlı Markov zincirlerini kurabilecek; üretici matrisini fiziksel geçiş oranlarından türetebilecek; Kolmogorov denklemlerini ve matris üstelini yorumlayabilecek; uniformizasyon ile olasılıkları sayısal hesaplayabilecek; soğurucu ilk geçiş modelini onarılabilir kullanılabilirlik modelinden ayırabilecek; ortalama ilk geçiş sürelerini doğrusal denklemlerle çözebilecek; yarı-Markov yenileme denklemini ve faz tipi yaklaşımı açıklayabilecek; iki kanallı onarılabilir bir sistemi analitik ve Monte Carlo yöntemleriyle karşılaştırabilecektir.
+\end{chaptergoalbox}
+
+\section{Statik yapıdan dinamik duruma}
+Bölüm 9'da bir yapı fonksiyonu, bileşenlerin ikili durumlarına göre başarıyı belirliyordu. Bir bileşen arızalandığında yedek kanal etkinleşiyor, bakım ekibi onarımı başlatıyor veya sistem başka bir çalışma kipine geçiyorsa yalnızca bağımsız bileşen ömürleri yeterli değildir. Olay sırası, bekleme süresi ve konfigürasyon geçişleri de modellenmelidir. Reliability.Space el kitabında Markov yaklaşımı özellikle onarım, yeniden yapılandırma ve dinamik sistem davranışı için ele alınmaktadır \cite{space-system-methods}.
+
+Öğretim sistemi iki özdeş aktif kanaldan oluşur. Her kanal tek başına gerekli görev kapasitesini sağlayabilir. Bir kanal arızalandığında sistem düşük yedeklilikle çalışmayı sürdürür; ikisi arızalanınca hizmet kesilir. Tek bir onarım kaynağı vardır. Gerçek sistemde algılama, anahtarlama, yük paylaşımı ve ortak neden ayrıca modellenmelidir. Burada modelin matematiksel yapısını izole etmek için bunlar dışarıda bırakılmıştır.
+
+\section{Markov özelliği ve durumun yeterliliği}
+Bir süreç \(X(t)\) için Markov özelliği, geleceğin koşullu dağılımının tüm geçmiş yerine mevcut duruma bağlı olmasıdır. Zaman homojenliği ek koşuldur; Markov özelliğinden tek başına çıkmaz. Arıza oranı bileşenin yaşına bağlıysa yalnızca çalışan kanal sayısını durum olarak almak genellikle yeterli değildir. Yaş, bakım evresi veya konfigürasyon eklenerek uygun durum genişletmesi gerekebilir.
+
+Ayrık zamanlı Markov zincirinde satır-stokastik \(P\) matrisi için
+\[
+P_{ij}=P(X_{m+1}=j\mid X_m=i),\qquad
+p_{m+1}=p_mP,\quad p_m=p_0P^m.
+\]
+Bu kitapta olasılık vektörleri satır vektörüdür. İndis \(m\) olay veya örnekleme adımını temsil eder. Bir adımın fiziksel süresi tanımlanmadan adım sayısı saat olarak yorumlanamaz.
+
+Örneğin iki durumlu ayrık zincir
+\[
+P=\begin{bmatrix}.98&.02\\.25&.75\end{bmatrix}
+\]
+için başlangıç \(p_0=(1,0)\) olduğunda \(p_1=(.98,.02)\), \(p_2=(.9654,.0346)\) olur. Durağan olasılık \(\pi P=\pi\), \(\pi\mathbf1=1\) ile bulunur. Bu örnekte \(\pi_0=.25/.27\). Durumun tekrar ziyaret edilmesi, o duruma daha önce hiç uğranmadığı anlamına gelmez.
+
+\section{Sürekli zamanlı Markov zinciri}
+Sonlu durumlu, zaman homojen sürekli zamanlı Markov zincirinde (CTMC) üretici matris \(Q\) için \(i\ne j\) iken \(q_{ij}\geq0\), \(q_{ii}=-\sum_{j\ne i}q_{ij}\). Küçük \(\Delta t>0\) altında
+\[
+P_{ij}(\Delta t)=q_{ij}\Delta t+o(\Delta t),\quad i\ne j,
+\]
+\[
+P_{ii}(\Delta t)=1+q_{ii}\Delta t+o(\Delta t).
+\]
+\(q_{ij}\)'nin birimi ters zamandır; doğrudan olasılık değildir. Çıkış hızı \(\nu_i=-q_{ii}>0\) olduğunda durumdaki bekleme süresi \(\operatorname{Exp}(\nu_i)\), sonraki durum \(j\)'nin olasılığı \(q_{ij}/\nu_i\)'dir. \(\nu_i=0\) olan durum soğurucudur.
+
+\begin{derivationbox}{Kolmogorov ileri denklemi}
+Chapman--Kolmogorov eşitliği \(P(t+\Delta t)=P(t)P(\Delta t)\) ve \(P(\Delta t)=I+Q\Delta t+o(\Delta t)\) kullanılırsa
+\[
+P'(t)=P(t)Q,\qquad P(0)=I.
+\]
+Sabit sonlu \(Q\) için çözüm
+\[
+P(t)=e^{Qt}=\sum_{m=0}^{\infty}\frac{(Qt)^m}{m!},\qquad p(t)=p(0)e^{Qt}.
+\]
+Geri denklem \(P'(t)=QP(t)\)'dir. Satır vektörü konvansiyonunda olasılık evrimi \(p'=pQ\) olur. \(Q\mathbf1=0\) olduğundan \(\frac{\dd}{\dd t}p(t)\mathbf1=0\): toplam olasılık korunur.
+\end{derivationbox}
+Zamana bağlı üretici için \(p'=pQ(t)\) geçerlidir; genel olarak \(Q(t_1)\) ve \(Q(t_2)\) değişmeli değilse \(P(t)=\exp(\int_0^tQ(u)\dd u)\) yazılamaz. Parçalı sabit görev evrelerinde sıralı matris çarpımı kullanılır. Bu ayrım farklı çalışma kiplerinde farklı arıza hızlarına sahip araçlar için önemlidir.
+
+\section{İki aktif kanal, tek onarım kaynağı}
+Durum 0 iki sağlıklı kanal, durum 1 bir sağlıklı kanal, durum 2 hiçbir sağlıklı kanal olarak tanımlansın. Her sağlıklı kanalın bağımsız üstel arıza oranı \(\lambda\), tek onarım kaynağının üstel tamamlanma oranı \(\mu\) olsun. Onarımın öğeyi yeni gibi geri getirdiği, arızanın anında gözlendiği ve onarımın kesintisiz yürüdüğü varsayılır. Birinci durumda toplam arıza oranı \(2\lambda\); ikinci durumda tek çalışan kanalın oranı \(\lambda\)'dır. İki arızalı öğe bulunduğunda tek onarım kaynağı nedeniyle toplam onarım hızı \(\mu\), \(2\mu\) değildir.
+
+\input{figures/tikz/fig-ch10-state}
+
+\[
+Q=\begin{bmatrix}
+-2\lambda&2\lambda&0\\
+\mu&-(\mu+\lambda)&\lambda\\
+0&\mu&-\mu
+\end{bmatrix}.
+\]
+Başlangıç \(p(0)=(1,0,0)\) için
+\begin{align}
+\dot p_0&=-2\lambda p_0+\mu p_1,\\
+\dot p_1&=2\lambda p_0-(\mu+\lambda)p_1+\mu p_2,\\
+\dot p_2&=\lambda p_1-\mu p_2.
+\end{align}
+Her satırdaki çıkış ve giriş akıları fiziksel olay sayılarıyla ilişkilidir. Örneğin \(2\lambda p_0\) başlangıç popülasyonunun birim zamanda durum 0'dan durum 1'e geçiş yoğunluğudur.
+
+\section{Kullanılabilirlik ve kesintisiz görev güvenilirliği}
+Yukarıdaki onarılabilir zincirde
+\[
+A(t)=p_0(t)+p_1(t)
+\]
+anlık kullanılabilirliktir. Bir sistem daha önce durum 2'ye düşüp onarıldıysa \(t\) anında yeniden kullanılabilir olabilir. Görev güvenilirliği ise ilk sistem kesintisinin zamanını \(T_D=\inf\{t:X(t)=2\}\) alarak \(R(t)=P(T_D>t)\) olarak tanımlanır.
+
+İlk geçiş hesabı için durum 2 soğurucu yapılır:
+\[
+Q_{\rm abs}=\begin{bmatrix}
+-2\lambda&2\lambda&0\\
+\mu&-(\mu+\lambda)&\lambda\\
+0&0&0
+\end{bmatrix}.
+\]
+Bu modelde çalışmayı sürdüren kanalda kesinti oluşmadan diğer kanal onarılabilir. Yani görev güvenilirliği hesabında tüm onarımlar kaldırılmaz; yalnızca ilk sistem kesintisinden sonraki iyileşme güvenilirlik iddiasını geri getirmez. Aynı fiziksel sistemin iki farklı matematiksel sorusu için iki üretici vardır.
+
+\input{figures/tikz/fig-ch10-firstpassage}
+
+\begin{workedexamplebox}{Tek kanal için analitik karşılaştırma}
+Bir çalışan ve bir arızalı durumlu onarılabilir öğe için
+\[
+Q=\begin{bmatrix}-\lambda&\lambda\\\mu&-\mu\end{bmatrix}.
+\]
+Başlangıç çalışır durumda ise \(A'=\mu-(\lambda+\mu)A\), \(A(0)=1\). Çözüm
+\[
+A(t)=\frac{\mu}{\lambda+\mu}+
+\frac{\lambda}{\lambda+\mu}e^{-(\lambda+\mu)t}.
+\]
+İlk başarısızlık için arızalı durum soğurucu olduğundan \(R(t)=e^{-\lambda t}\). \(\lambda=.001\,\mathrm{h^{-1}}\), \(\mu=.01\,\mathrm{h^{-1}}\), \(t=1000\,\mathrm h\) için yaklaşık \(A=0.909092\) ve \(R=0.367879\) bulunur. Kullanılabilirliğin yüksekliği uzun kesintisiz görevin güvencesi değildir.
+\end{workedexamplebox}
+
+\section{Durağan dağılım ve ayrıntılı denge}
+Sonlu, indirgenemez CTMC için benzersiz durağan dağılım \(\pi Q=0,\ \pi\mathbf1=1\) koşullarını karşılar ve başlangıçtan bağımsız uzun dönem limiti verir. Soğurucu model ise farklıdır: ulaşılabilir soğurucu durumda sonunda tüm olasılık birikebilir.
+
+İki kanallı onarılabilir doğum-ölüm zincirinde komşu akı dengeleri
+\[
+2\lambda\pi_0=\mu\pi_1,\qquad
+\lambda\pi_1=\mu\pi_2.
+\]
+\(\rho=\lambda/\mu\) için
+\[
+\pi=\frac{(1,2\rho,2\rho^2)}{1+2\rho+2\rho^2},\quad
+A_\infty=1-\frac{2\rho^2}{1+2\rho+2\rho^2}.
+\]
+\(\lambda=.001,\mu=.01\) saat başına için \(\rho=.1\), \(A_\infty=0.9836065574\). Bu, sonsuz süre kesintisiz çalışma olasılığı değil, uzun dönem kullanılabilirliktir. İki bağımsız onarım kaynağı olsaydı durum 2 çıkış hızı \(2\mu\), durağan ağırlıklar \((1,2\rho,\rho^2)\) olurdu. Bakım organizasyonu sistem modelinin bir parçasıdır.
+
+\section{İlk geçiş zamanı ve ortalama görev ömrü}
+Soğurucu modele ait geçici durum alt matrisi
+\[
+S=\begin{bmatrix}-2\lambda&2\lambda\\\mu&-(\mu+\lambda)\end{bmatrix}.
+\]
+Başlangıç dağılımı \(\alpha=(1,0)\) için
+\[
+R(t)=\alpha e^{St}\mathbf1,\qquad
+f(t)=\alpha e^{St}(-S\mathbf1).
+\]
+Soğurma olasılığı bir ve ortalama sonlu ise
+\[
+\mathbb E[T_D]=\int_0^\infty R(t)\dd t
+=\alpha(-S)^{-1}\mathbf1.
+\]
+Bu faz tipi ömür ifadesidir. Durum başına beklenen ilk geçiş zamanları \(m_i\) için bir sonraki olay üzerinden
+\[
+m_0=\frac{1}{2\lambda}+m_1,\qquad
+m_1=\frac{1}{\mu+\lambda}+\frac{\mu}{\mu+\lambda}m_0.
+\]
+Çözüm \(m_0=(\mu+3\lambda)/(2\lambda^2)\), \(m_1=(\mu+2\lambda)/(2\lambda^2)\) olur. Örnek parametrelerle 6500 ve 6000 saat bulunur. \(\mu=0\) sınırında \(m_0=3/(2\lambda)\) önceki bölümdeki aktif paralel modelle aynıdır.
+
+\section{Matris üstelinin sayısal hesaplanması}
+Özdeğer ayrışımı her üretici için iyi koşullu veya köşegenleştirilebilir değildir. Genel amaçlı matris üstel algoritmaları ölçekleme ve karesini alma ile Padé yaklaşımı kullanabilir. Markov yapısından yararlanan başka bir yöntem uniformizasyondur \cite{ctmc-uniformization}.
+
+\begin{derivationbox}{Uniformizasyon}
+\(\nu\geq\max_i(-q_{ii})>0\) seçelim, \(P=I+Q/\nu\). \(P\) satır-stokastiktir ve \(Q=\nu(P-I)\). \(I\) ile \(P\) değişmeli olduğundan
+\[
+e^{Qt}=e^{-\nu t}\sum_{k=0}^\infty\frac{(\nu t)^k}{k!}P^k.
+\]
+Katsayılar \(N\sim\operatorname{Poisson}(\nu t)\) olasılıklarıdır. Sanal kendine geçişler gerçek olaylar olmak zorunda değildir. Seriyi \(K\)'da kesmek, kesin aritmetikte olasılık vektörünün toplam eksik kütlesini \(P(N>K)\) ile sınırlar.
+\end{derivationbox}
+Ağırlıklar \(w_0=e^{-\nu t}\), \(w_{k+1}=w_k\nu t/(k+1)\) ile hesaplanır. Büyük \(\nu t\) için ilk ağırlık sıfıra yuvarlanabilir; laboratuvar zamanı kısa parçalara ayırır. Her parçada eksik Poisson kütlesi izlenir. Kayan nokta yuvarlaması nedeniyle bu sınır kesin aritmetik garantisinin yaklaşık uygulamasıdır. Sertlik, çok farklı hızlar ve büyük durum uzayı için daha gelişmiş çözücüler gerekebilir.
+
+\section{Olay tabanlı Monte Carlo}
+CTMC yörüngesi üretmek için mevcut \(i\) durumunda üstel \(\nu_i\) hızında bekleme süresi örneklenir; ardından \(q_{ij}/\nu_i\) ağırlıklarıyla hedef durum seçilir. Bir sonraki olay görev ufkunu aşarsa mevcut durum korunur. Soğurucu durumda simülasyon sona erer. Olay tabanlı yöntem sabit zaman adımıyla tek adımda çoklu olayları kaçırma sorununu önler; ancak nadir olay kestiriminde örnekleme maliyeti devam eder.
+
+Örnek parametreler \(\lambda=.001\,\mathrm{h^{-1}},\mu=.01\,\mathrm{h^{-1}},t=1000\,\mathrm h\)'dir. Uniformizasyon ve iki bağımsız Monte Carlo deneyinin sonuçları şöyledir:
+\begin{table}[htbp]
+\centering
+\caption{Onarılabilir ve ilk geçiş modelleri için sonuçlar.}
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule
+Büyüklük & Analitik sayısal & Monte Carlo\\
+\midrule
+\(A(1000)\)&0.983615917245&0.98367\\
+\(R(1000)\)&0.866308506474&0.86523\\
+\(A_\infty\)&0.983606557377&--\\
+\(\mathbb E[T_D]\) (h)&6500&--\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Her Monte Carlo deneyi 100000 yörünge içerir; farklı tohumlar kullanılır (10010 ve 10011). İki kestirim de kendi modelinin beş standart hata sınırını geçmemiştir. Bu geniş sınır bir duman testidir; modelin fiziksel doğruluğunu veya güven aralığı kapsamını kanıtlamaz.
+
+\section{Yarı-Markov süreçleri}
+Üstel durum bekleme süresi, kalan bekleme zamanının durum yaşından bağımsız olmasını sağlar. Gerçek bakım süreleri deterministik bir vardiya süresine, lognormal bir onarım süresine veya çok aşamalı bakım prosedürüne bağlı olabilir. Yarı-Markov süreçleri durum geçişleriyle birlikte bekleme süresinin genel dağılımını modelleyebilir \cite{semi-markov-intro,semi-markov-reliability}.
+
+Sıçrama anları \(S_n\), gömülü zincirin durumu \(J_n\), bekleme \(W_{n+1}=S_{n+1}-S_n\) olsun. Yarı-Markov çekirdeği
+\[
+K_{ij}(t)=P(J_{n+1}=j,W_{n+1}\leq t\mid J_n=i)
+\]
+olarak tanımlanır. Uygun homojen modelde geçmişin geri kalanı koşullandırma için gerekmez. \(K_{ij}(\infty)=p_{ij}\), \(G_i(t)=\sum_jK_{ij}(t)\). Hedef durum ile bekleme süresi bağımlı olabilir; \(K_{ij}=p_{ij}G_i\) çarpımı ancak bu bağımsızlık kabul edildiğinde geçerlidir.
+
+\begin{derivationbox}{Markov yenileme denklemi}
+Yeni bir \(i\) durumuna girişte başlatılan süreç için \(P_{ij}(t)\) durum olasılığı olsun. İlk sıçrama gerçekleşmemişse katkı \(\delta_{ij}(1-G_i(t))\); ilk sıçrama \(u\) anında \(k\) durumuna olmuşsa kalan süre \(t-u\) ile yeniden başlar. Dolayısıyla
+\[
+P_{ij}(t)=\delta_{ij}(1-G_i(t))+
+\sum_k\int_{[0,t]}P_{kj}(t-u)\,\dd K_{ik}(u).
+\]
+Stieltjes integrali deterministik bekleme gibi noktasal kütleleri de kapsar. Bu denklem yeni girişte başlatılan süreç içindir; rastgele bir gözlem anında başlatılan süreç için artık bekleme süresi dağılımı farklı olabilir.
+\end{derivationbox}
+İlk başarısızlık için çalışır durumlar arasında benzer bir yenileme eşitliği yazılır; başarısız durumlara ilk geçişte sağkalım katkısı sıfırdır. Genel çözümde sayısal integral, Laplace dönüşümü veya olay tabanlı simülasyon kullanılabilir. CTMC, üstel bekleme ve hedef seçimiyle yarı-Markov çerçevesinin özel halidir.
+
+\section{Deterministik onarım ve faz tipi yaklaşım}
+Çalışma süresi üstel \(\lambda\), onarım süresi sabit \(d\) olan iki durumlu alternanslı yenileme modeli düşünelim. İlk çalışma evresinin güvenilirliği \(R(t)=e^{-\lambda t}\); sonlu ortalama ve bağımsız yenileme çevrimleri altında uzun dönem kullanılabilirlik
+\[
+A_\infty=\frac{1/\lambda}{1/\lambda+d}=\frac1{1+\lambda d}.
+\]
+Üstel onarımın ortalaması da \(d\) olursa uzun dönem oranı aynı olabilir. Buna rağmen geçici durum olasılıkları ve onarım süresinin kantilleri farklıdır. \(d=100\,\mathrm h\) için sabit onarım tam 100 saatte biterken üstel onarımın 100 saatte bitmemiş olma olasılığı \(e^{-1}\)'dir.
+
+Sabit onarımı \(m\) ardışık üstel fazla yaklaşık temsil edelim. Her fazın hızı \(m/d\) ise toplam süre Erlang dağılımlı, ortalama \(d\), varyans \(d^2/m\)'dir. \(m\to\infty\) iken süre olasılıkta \(d\)'ye yakınsar. Faz sayısı büyüdükçe durum uzayı da genişler. Tek faz üstel modeldir; on faz için standart sapma \(d/\sqrt{10}\) olur. Bu yaklaşım, genel bekleme sürelerini CTMC hesap araçlarına aktarabilmek için kullanılır, ancak fiziksel model geçerlemesi değildir.
+\input{figures/tikz/fig-ch10-phases}
+
+\section{Durum patlaması ve kanıt sınırları}
+\(n\) ikili bileşen için ham durum uzayı \(2^n\) olabilir. Özdeş ve bağımsız öğeleri çalışan kanal sayısına göre birleştirmek ancak toplulaştırma geçişleri uyumluysa Markov zincirini korur. Güçlü lumpability koşulunda aynı gruptaki her mikro durumun başka bir gruba toplam geçiş hızı aynıdır. Farklı arıza oranları, yaşlar veya onarım öncelikleri bu koşulu bozabilir.
+
+Güvenlik kritik sistemlerde tehlikeli ve güvenli başarısızlık, gizli hata, onarım sırasında risk, tanılama, ortak neden ve koruma talebi ayrı durumlar gerektirebilir. Bir geçişin atlanması, denklem çözümü kusursuz olsa bile yanlış güvenilirlik iddiasına yol açabilir. Modelin durum sözlüğü, geçiş gerekçeleri ve veri kaynağı konfigürasyonla birlikte saklanır.
+
+\section{Alıştırmalar ve laboratuvar}
+Python laboratuvarı uniformizasyon, üstel olay örnekleme, durağan dağılım, soğurucu güvenilirlik ve iki farklı modelin karşılaştırmasını içerir. Yarı-Markov yenileme denklemi ve faz tipi yaklaşım bu bölümde teorik olarak işlenmiştir; genel yarı-Markov çözücü laboratuvara dahil değildir.
+\begin{enumerate}
+\item Ayrık \(P\) örneği için \(p_3\)'ü ve durağan dağılımı hesaplayın.
+\item Verilen üç durumlu \(Q\)'nun satır toplamlarını ve oran birimlerini kontrol edin.
+\item İki onarım kaynaklı modelin üreticisini ve durağan dağılımını türetin.
+\item \(\mu=0\) sınırında ilk geçiş güvenilirliğini Bölüm 9 ile karşılaştırın.
+\item İlk geçiş bekleme denklemlerini kullanarak \(\mathbb E[T_D]\)'yi yeniden türetin.
+\item Uniformizasyonda \(P=I+Q/\nu\)'nun stokastik olduğunu kanıtlayın.
+\item Poisson kesme kuyruğunun eksik olasılık kütlesiyle ilişkisini açıklayın.
+\item \(\lambda=.002,\mu=.01\) için durağan kullanılabilirliği ve MTTF'yi hesaplayın.
+\item Bir onarım süresinin deterministik olmasının Markov özelliğini neden bozabileceğini açıklayın.
+\item \(d=100\) saat, \(m=4\) Erlang fazları için faz hızını ve toplam varyansı hesaplayın.
+\item Heterojen iki kanal için yalnızca çalışan kanal sayısının neden yetersiz olabileceğini gösterin.
+\item Ortak şokla iki kanalı birden etkileyen bir geçişi üretici matrise ekleyin ve bağımsız arıza oranının tekrar sayılmamasını sağlayın.
+\end{enumerate}
+\chapterbibliography

@@ -1,0 +1,45 @@
+\section{Ortak vakada kapalı çevrim ve hata enjeksiyonu}
+Bu bölüm, önceki gerçek zamanlı kontrol tasarımının tümü yerine küçük bir üst seviye host gözetim bileşenini kapalı çevrimde sınar. 1 ms tick, 10 ms komut periyodu, 19900 mikrosaniye nominal tazelik sınırı kullanılır. Tick'e hizalı üretimde 19 ms yaş geçerli, 20 ms geçersizdir. Komut tazeliği Bölüm 21 gibi yeni mesaj işlenmeden önce kontrol edilir. Bu model yalnız doğrulanmış aday komutun varlığını boolean olarak alır; gerçek CRC/HMAC, heartbeat, sequence, ADC ve 20 kHz PI ayrı önceki deneylerdir.
+
+Üç durum OFF, ACTIVE, FAULT kullanılır. Power-good kaybı OFF yapar ve eski yetkiyi siler. Sağlıklı power-good sonrası yeni açık yetki gerekir. Yerel sensör veya deadline hatası FAULT oluşturur; FAULT yeni açık yetkiyle temizlenmez. Güç kaybı, bu küçük modelde yeni boot olarak değerlendirilir; gerçek hata kalıcılığı, self-test ve yetkili hata temizleme Bölüm 21--23 politikalarıyla bütünleştirilmelidir. Bu basit model gerçek ürün yeniden başlama sözleşmesinin tamamını uygulamaz.
+
+Bitki için tamamen sentetik, birinci dereceden, ayrık akım yaklaşımı:
+\[
+ i[k+1]=i[k]+\operatorname{trunc}\left(\frac{r[k]-i[k]}{4}\right)
+\]
+kullanılır. Akım mA, \(r=1000\) mA geçerli izin altında, aksi halde 0 mA'dır. Trunc sıfıra doğru tamsayı yuvarlamadır. Sürekli model veya gerçek güç katı değildir. Kutupları ideal doğrusal modelde 0.75, 1 ms adım için eşdeğer zaman sabiti \(-0.001/\ln(0.75)\simeq3.476\) ms'dir. Tamsayı yuvarlama 3 mA'ya kadar kalıcı fark bırakabilir. CSV satırındaki t, referans ve durum kararının alındığı adım başlangıcıdır; current alanı bu adımın sonunda hesaplanan i[k+1] değeridir. Fiziksel eşzamanlı örnek olduğu varsayılmaz. Sıfır referans fiziksel inhibit veya mekanik duruş kanıtı değildir.
+
+Altı senaryoda 0--80 ms dahil 81 örnek üretilir: nominal, 20 ms'den itibaren komut kaybı, 20 ms'de sensör hatası, 20--29 ms power-good kaybı, 20 ms'den sonra kimlik doğrulanmamış komut (geçerli aday yok), 20 ms'de deadline hatası. Açık yetki denemeleri 0 ve 40 ms'dedir. Komut kaybında son geçerli kayıt 10 ms, ilk zaman aşımı 30 ms'dir. Sensör ve deadline hatası aynı tick'te referansı sıfırlar. Power-good 30 ms'de dönse de 40 ms açık yetki öncesi referans sıfır kalır. FAULT senaryolarında 40 ms yetki denemesi otomatik kurtarma değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\textwidth,height=6.5cm,xlabel={Zaman (ms)},ylabel={Sentetik akım (mA)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=t,y=current,col sep=comma,restrict expr to domain={\thisrow{scenario}}{0:0}]{data/ch28_closed_loop.csv};
+\addlegendentry{Nominal}
+\addplot[UYMAmber,thick] table[x=t,y=current,col sep=comma,restrict expr to domain={\thisrow{scenario}}{1:1}]{data/ch28_closed_loop.csv};
+\addlegendentry{Komut kaybı}
+\addplot[UYMGreen,thick] table[x=t,y=current,col sep=comma,restrict expr to domain={\thisrow{scenario}}{3:3}]{data/ch28_closed_loop.csv};
+\addlegendentry{Güç kaybı}
+\end{axis}
+\end{tikzpicture}
+\caption{Basit sentetik akım modeli ve host gözetim bileşeni; fiziksel akım ya da fren ölçümü değildir.}\label{fig:ch28-loop}
+\end{figure}
+
+\subsection{Birim testinden host SIL deneyine}
+C ve Rust aynı küçük gözetim işlevini ve bitki adımını çalıştırır. Her dilde 3 başlangıç durumu, 2 komut görülme bayrağı, 3 yaş, 5 boolean olay için 576 tek adım kombinasyonu taranır; geçiş invariant'ları kontrol edilir. Bu kombinasyonlar erişilemeyen sentetik başlangıç durumlarını da içerir, erişilebilirlik ispatı değildir. C ve Rust ayrıca aynı altı senaryoyu CSV olarak üretir. Python bağımsız durum geçişi ve işaretli tamsayı bölme referansı ile her 486 satırı karşılaştırır. Host binary çıktıları byte düzeyinde eşit olmalıdır. Bu laboratuvar küçük öğretim bileşeninin host kapalı çevrim deneyidir; üretim firmware'i SIL/PIL/HIL kabulü değildir.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch28_loop.c \
+  -o /tmp/ch28-c
+rustc --edition=2021 -D warnings code/rust/ch28_loop.rs \
+  -o /tmp/ch28-rust
+/tmp/ch28-c > /tmp/ch28-c.csv
+/tmp/ch28-rust > /tmp/ch28-rust.csv
+python3 simulations/python/ch28_loop.py
+diff -u data/ch28_closed_loop.csv /tmp/ch28-c.csv
+diff -u data/ch28_closed_loop.csv /tmp/ch28-rust.csv
+\end{lstlisting}
+
+\subsection{Mutasyon ve regresyon}
+Python oracle üç örnek hatalı davranışı sınar: timeout sınırını 20 ms dahil kabul etmek, FAULT'ta açık yetkiyle otomatik yeniden başlamak, power-good dönüşünde kendiliğinden yetki vermek. Her mutasyonun nominal referans izinden farklılaştığı doğrulanır. Bu üç mutasyonun öldürülmesi tüm kusurların tespit edileceğini kanıtlamaz.

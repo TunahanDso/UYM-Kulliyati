@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6.2cm,xlabel={Hız (rad/s)},ylabel={Kararlı mil momenti (N m)},xmin=-160,xmax=160,ymin=-5.5,ymax=5.5,grid=major,legend pos=north east,domain=-160:160,samples=2]
+\addplot[UYMBlue,thick]{.12*15.2/.8-.02*x};\addlegendentry{15,2 V}
+\addplot[UYMGreen,dashed,thick]{.12*8.8/.8-.02*x};\addlegendentry{8,8 V}
+\addplot[UYMRed,dotted,thick]{.12*(-15.2)/.8-.02*x};\addlegendentry{-15,2 V}
+\addplot[only marks,mark=*,UYMBlue,forget plot] coordinates {(100,.28)};
+\addplot[only marks,mark=*,UYMGreen,forget plot] coordinates {(100,-.68)};
+\end{axis}
+\end{tikzpicture}

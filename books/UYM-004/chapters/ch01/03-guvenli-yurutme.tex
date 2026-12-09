@@ -1,0 +1,28 @@
+\section{MCU ile üst bilgisayar arasında otorite}
+UYM-003 final vakasında 300 mm strok ve 35 kg hareketli kütle hedefleri vardır. İdeal sayısal vakada hız sınırı ihlalleri de görülmüştür. Bu kitap aynı hedefleri donanım ve firmware için başlangıç kabul eder; gerçek sürücü ve mekanik parametreler seçilmemiştir.
+Linux bilgisayar yörünge ve kullanıcı arayüzü; MCU yerel ölçüm, akım ve konum denetimi, izin ve zaman sınırlarından sorumlu olabilir. Bağlantı kesilince eski hareket emri sonsuza kadar tutulmamalıdır. Komut reddi fiziksel güvenliği kanıtlamaz; fren, STO ve bağımsız koruma tehlike analizine göre tasarlanır.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=35mm,minimum height=12mm,align=center,font=\small},a/.style={-{Latex[length=2mm]},thick}]
+\node[b] (l) at (0,2) {Linux\\görev ve yörünge};
+\node[b] (m) at (5,2) {MCU\\yerel kontrol};
+\node[b] (p) at (10,2) {Sürücü\\ve servo};
+\node[b,draw=UYMRed] (s) at (5,-.4) {Bağımsız\\emniyet zinciri};
+\draw[a] (l)--(m) node[midway,above] {zamanlı komut};
+\draw[a] (m)--(p) node[midway,above] {sınırlı giriş};
+\draw[a,UYMRed] (s)-|(p.south);
+\draw[a,UYMGreen] (p.south west)--(8,.8)-|(m.south east);
+\end{tikzpicture}
+\caption{Üst seviye görev, yerel kontrol ve bağımsız emniyet otoritesi.}
+\label{fig:ch01-hybrid}
+\end{figure}
+\section{Başlatma, çalışma ve hata kilidi}
+DISARMED, RUN ve FAULT üç durumdur. Açılış DISARMED; RUN için açık yetki ve hazır donanım gerekir. RUN'da geçersiz komut, yaş ihlali veya hazır bilgisinin kaybı FAULT oluşturur. FAULT kilitlidir; yeni geçerli paket otomatik hareket başlatmaz. Gerçek kurtarma için ayrı oturum, güvenli duruş, hata kaydı ve sürücü koşulları gerekir.
+\begin{principlebox}{Hata durumunda sözleşme}
+Örnek çekirdek yalnız komut geçerliliğini ve izin verilen değeri belirler. Sıfır komut fiziksel güvenli duruş değildir. Bu ayrım yazılım mantığı testinin gerçek ürün emniyet testiyle karıştırılmasını önler.
+\end{principlebox}
+\section{Sınanabilir gereksinimler}
+EMB-001 açılışta çıkış izni yoktur. EMB-002 20 ms ömrü aşan veya gelecekte görünen komut reddedilir. EMB-003 hata kilidi geçerli paketle kalkmaz. Eğitim arayüzünde \(\pm6000\,\mathrm{mN}\) sınırı kullanılır; bu gerçek 35 kg servo kuvveti değildir. UYM-003'ün 1500 N varsayımsal ölçekli sınırıyla karıştırılmaz. Üst seviyeden gelen aralık dışı komut kırpılmak yerine reddedilir; kontrol çevrimindeki aktüatör doygunluğu ayrı sorumluluktur.
+\begin{validitybox}{Çağrı bağlamı}
+Bu ilk çekirdek her çağrıda yeni bir komut bekler; NULL ve tekrarlanan sıra hata sayılır. 1 kHz yerel çevrimle 50 Hz üst seviye komutlarını bağlamak için daha sonra ayrı kabul ve tutma işlevleri kurulmalıdır. Bu çekirdek bir iletişim sürücüsü veya gerçek zamanlı görev değildir.
+\end{validitybox}

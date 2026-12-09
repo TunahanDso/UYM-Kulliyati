@@ -1,7 +1,72 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Planlandı
+**Durum:** Geliştirme baskısı 0.16.0; 16/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
-Bu dizin, kitabın LaTeX kaynakları, bölüm dosyaları, şekilleri, simülasyonları, kod ekleri ve doğrulama kayıtları için ayrılmıştır.
+- [Akademik kapsam](book-plan.md)
+- [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
+- [Sayısal laboratuvar](simulations/python/ch01-stopping.py)
+- [Doğrulama kaydı](validation/ch01.md)
 
-Aktif geliştirmeye alındığında yapı `templates/book-template/` standardına göre genişletilir.
+Depo kökünden: `make build BOOK=UYM-008`.
+Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py`.
+
+- [Bölüm 2 — Operasyonel tasarım alanı, gereksinimler ve tehlikeler](chapters/02-odd-gereksinimler-tehlikeler.tex)
+- [Bölüm 2 laboratuvarı](simulations/python/ch02-odd.py): `python3 books/UYM-008/simulations/python/ch02-odd.py`
+- [Bölüm 2 izlenebilirlik ve doğrulama kaydı](validation/ch02.md)
+
+- [Bölüm 3 — Durum, inanç, karar ve eylem](chapters/03-mdp-pomdp.tex)
+- [Bölüm 3 laboratuvarı](simulations/python/ch03-decision.py): `python3 books/UYM-008/simulations/python/ch03-decision.py`
+- [Bölüm 3 doğrulama kaydı](validation/ch03.md)
+
+- [Bölüm 4 — Zaman, eşzamanlılık ve hesaplama bütçesi](chapters/04-zaman-ve-eszamanlilik.tex)
+- [Bölüm 4 laboratuvarı](simulations/python/ch04-timing.py): `python3 books/UYM-008/simulations/python/ch04-timing.py`
+- [Bölüm 4 doğrulama kaydı](validation/ch04.md)
+
+- [Bölüm 5 — Katmanlı, davranışsal ve hibrit otonomi mimarileri](chapters/05-otonomi-mimarileri.tex)
+- [Bölüm 5 laboratuvarı](simulations/python/ch05-architecture.py): `python3 books/UYM-008/simulations/python/ch05-architecture.py`
+- [Kısım I teknik kontrol kaydı](validation/part-01.md)
+
+- [Bölüm 6 — Görev modelleme, hedefler ve öncelikler](chapters/06-gorev-modelleme.tex)
+- [Bölüm 6 laboratuvarı](simulations/python/ch06-mission.py): `python3 books/UYM-008/simulations/python/ch06-mission.py`
+- [Bölüm 6 doğrulama kaydı](validation/ch06.md)
+
+- [Bölüm 7 — Sonlu ve hiyerarşik durum makineleri](chapters/07-durum-makineleri.tex)
+- [Bölüm 7 laboratuvarı](simulations/python/ch07-fsm.py): `python3 books/UYM-008/simulations/python/ch07-fsm.py`
+- [Bölüm 7 doğrulama kaydı](validation/ch07.md)
+
+- [Bölüm 8 — Davranış ağaçları, kara tahta ve yürütme semantiği](chapters/08-davranis-agaclari.tex)
+- [Bölüm 8 laboratuvarı](simulations/python/ch08-behavior-tree.py): `python3 books/UYM-008/simulations/python/ch08-behavior-tree.py`
+- [Bölüm 8 doğrulama kaydı](validation/ch08.md)
+
+- [Bölüm 9 — Görev planlama: sembolik arama ve kısıtlar](chapters/09-sembolik-gorev-planlama.tex)
+- [Bölüm 9 laboratuvarı](simulations/python/ch09-planning.py): `python3 books/UYM-008/simulations/python/ch09-planning.py`
+- [PDDL eğitim modeli](simulations/pddl/ch09-domain.pddl) ve [problem](simulations/pddl/ch09-problem.pddl)
+- [Bölüm 9 doğrulama kaydı](validation/ch09.md)
+
+- [Bölüm 10 — Karar teorisi, fayda, risk ve belirsizlik](chapters/10-karar-risk-belirsizlik.tex)
+- [Bölüm 10 laboratuvarı](simulations/python/ch10-risk.py): `python3 books/UYM-008/simulations/python/ch10-risk.py`
+- [Bölüm 10 doğrulama kaydı](validation/ch10.md)
+
+- [Bölüm 11 — Çevrimiçi yeniden planlama ve başarısızlık yönetimi](chapters/11-yeniden-planlama.tex)
+- [Bölüm 11 laboratuvarı](simulations/python/ch11-recovery.py): `python3 books/UYM-008/simulations/python/ch11-recovery.py`
+- [Kısım II teknik doğrulama kaydı](validation/part-02.md)
+
+- [Bölüm 12 — Dünya modeli, işgal haritaları ve semantik temsiller](chapters/12-dunya-modeli-haritalar.tex)
+- [Bölüm 12 laboratuvarı](simulations/python/ch12-occupancy.py): `python3 books/UYM-008/simulations/python/ch12-occupancy.py`
+- [Bölüm 12 doğrulama kaydı](validation/ch12.md)
+
+- [Bölüm 13 — Konumlama, haritalama ve bütünlük arayüzleri](chapters/13-konumlama-butunluk.tex)
+- [Bölüm 13 laboratuvarı](simulations/python/ch13-localization.py): `python3 books/UYM-008/simulations/python/ch13-localization.py`
+- [Bölüm 13 doğrulama kaydı](validation/ch13.md)
+
+- [Bölüm 14 — Graf arama: Dijkstra, A* ve artımlı arama](chapters/14-graf-arama.tex)
+- [Bölüm 14 laboratuvarı](simulations/python/ch14-graph-search.py): `python3 books/UYM-008/simulations/python/ch14-graph-search.py`
+- [Bölüm 14 doğrulama kaydı](validation/ch14.md)
+
+- [Bölüm 15 — Örnekleme tabanlı planlama ve çarpışma denetimi](chapters/15-ornekleme-carpisma.tex)
+- [Bölüm 15 laboratuvarı](simulations/python/ch15-sampling.py): `python3 books/UYM-008/simulations/python/ch15-sampling.py`
+- [Bölüm 15 doğrulama kaydı](validation/ch15.md)
+
+- [Bölüm 16 — Kinematik/dinamik kısıtlar, yörünge üretimi](chapters/16-kinematik-yorunge.tex)
+- [Bölüm 16 laboratuvarı](simulations/python/ch16-trajectory.py): `python3 books/UYM-008/simulations/python/ch16-trajectory.py`
+- [Bölüm 16 doğrulama kaydı](validation/ch16.md)

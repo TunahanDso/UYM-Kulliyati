@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,scale=1.2]
+\coordinate(F) at (0,0);\coordinate(E) at (3,1);
+\draw[UYMBlue,line width=5pt] (F)--(E);
+\draw[UYMAmber,->,thick] (0,-.4)--(3,.6) node[midway,below] {$r=R_Ft_H$};
+\draw[UYMGreen,->,thick] (F)--++(.3,1.2) node[above] {$\dot p_F$};
+\draw[UYMGreen,->,thick] (E)--++(-.2,2) node[above] {$\dot p_E$};
+\draw[UYMRed,->,thick] (.5,0) arc (0:280:.5);
+\node[left] at (-.6,.5) {$\omega$};
+\fill[white,draw=UYMBlue,thick] (F) circle (.09) node[below left] {Flanş};
+\fill[white,draw=UYMBlue,thick] (E) circle (.09) node[right] {TCP};
+\end{tikzpicture}

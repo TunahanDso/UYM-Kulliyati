@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\fill[UYMGreen!10] (0,0) rectangle (4,2.4);
+\fill[UYMRed!9] (0,-2.4) rectangle (4,0);
+\fill[UYMGreen!10] (-4,-2.4) rectangle (0,0);
+\fill[UYMRed!9] (-4,0) rectangle (0,2.4);
+\draw[->,thick] (-4.2,0)--(4.35,0) node[right] {$\omega_m$};
+\draw[->,thick] (0,-2.6)--(0,2.7) node[above] {$T_e$};
+\node[align=center] at (2,1.2) {Q1\\İleri motor\\$P_{\rm em}>0$};
+\node[align=center] at (2,-1.2) {Q2\\İleri fren\\$P_{\rm em}<0$};
+\node[align=center] at (-2,-1.2) {Q3\\Geri motor\\$P_{\rm em}>0$};
+\node[align=center] at (-2,1.2) {Q4\\Geri fren\\$P_{\rm em}<0$};
+\end{tikzpicture}

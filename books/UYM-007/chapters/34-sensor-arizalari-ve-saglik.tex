@@ -1,0 +1,144 @@
+\chapter{Sensör arızaları, sağlık izleme ve kontrollü bozulma}
+\label{ch:007-health}
+\begin{chaptergoalbox}
+Okuyucu arıza, hata, hizmet kaybı ve geometrik gözlenebilirlik kaybını ayırabilmeli; yenilik istatistikleri, ardışık değişim tespiti ve analitik yedeklilik kurabilmeli; yanlış alarm ile tespit gecikmesini birlikte değerlendirebilmeli; kestirim belirsizliğinden görev sınırı ve kontrollü bozulma politikası türetebilmelidir.
+\end{chaptergoalbox}
+
+\section{Doğru sayı üretmek ile güvenilir hizmet üretmek}
+Bir sensörün iletişim kurması fiziksel ölçümünün doğru olduğunu göstermez. Duran bir enkoder geçerli paket gönderebilir, GNSS NLOS altında sistematik konum kayması oluşturabilir, kamera yeni görüntü yerine eski tamponu tekrar sunabilir. Bir LiDAR ise tamamen sağlıklı olmasına rağmen tek düzlemli sahnede pozun bazı bileşenlerini gözleyemez. Arıza fiziksel veya yazılımsal neden, hata sistemin iç durumundaki sapma, hizmet kaybı ise dışarıya verilen sözleşmenin karşılanmamasıdır. Bu terimler sistem sınırına bağlıdır. Sağlık sistemi yalnız cihaz arızasını değil, ölçümün görev için uygunluğunu izlemelidir.
+
+Arıza tespiti (detection) normal davranıştan sapmayı, izolasyon hangi kaynak veya hipotezin sorumlu olabileceğini, tanımlama ise hatanın türü ve büyüklüğünü kestirmeyi hedefler. Bir büyük artık arıza işareti olabilir fakat kaynağı tek başına belirlemez. Gerçek hareket, hatalı süreç modeli, zaman ofseti, yanlış veri eşleme veya referans harita kayması da benzer artık üretebilir. Sağlık kararının hangi kanıta dayandığı ve hangi hipotezlerin ayırt edilemediği raporlanmalıdır.
+
+\section{Arıza modelleri ve gözlem katmanları}
+Bir nominal ölçüm $z=h(x)+n$ için toplamsal bias $b$, ölçek matrisi $G$ ve gecikme $\tau$ içeren basit hata modeli
+\[
+z_k=(I+G_k)h(x(t_k-\tau_k))+b_k+n_k
+\]
+olarak yazılabilir. Donma, doygunluk ve paket kaybı bu modelin ötesinde ayrık davranış gerektirir. Bir sensörün geçersiz verisini sıfır sayıyla değiştirmek fiziksel sıfır ölçümüyle karıştırır. Zaman damgası, sıra numarası, veri tipi ve fiziksel geçerlilik ayrı alanlar olmalıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Arıza hipotezleri ve sınanabilecek kanıtlar}
+\begin{tabular}{p{3cm}p{4cm}p{5.3cm}}
+\toprule
+Hipotez & Gözlenebilir belirti & Ayırt etme ve sınırlama\\
+\midrule
+Paket kaybı & Sıra boşluğu, veri yaşı & Kaynak saati, ağ ve cihaz sağlık kaydı\\
+Donma & Yinelenen içerik & Bağımsız hareket kanıtı; durağan sahneyle karıştırma\\
+Bias/drift & Sürekli yönlü artık & Zaman ve kalibrasyon hipotezi; bağımsız referans\\
+Doygunluk & Fiziksel sınırda birikme & Ham ADC/ölçüm bayrağı; çalışma aralığı\\
+Geometri kaybı & Düşük Jacobian rütbesi & Sahne kapsamı ve gözlenebilir altuzay\\
+Ortak neden & Birden çok tutarlı yanlış ölçüm & Bağımsız güç, saat, harita ve ölçüm zinciri\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Elektriksel besleme, sıcaklık, haberleşme ve donanım self-test'i ilk kanıt katmanını; zaman/şema/çerçeve kontrolleri veri katmanını; fiziksel sınırlar, yenilik ve geometrik tutarlılık algoritma katmanını oluşturur. Son katman görevin ihtiyacı olan veri yaşı, gözlenebilirlik, belirsizlik ve çalışma alanını değerlendirir. Bu katmanlar birbirinin yerine geçmez. Örneğin geçerli CRC içeriğin fiziksel doğru olduğunu göstermez.
+
+\section{Yenilik tabanlı anlık test}
+Bölüm 15'teki filtre öngörüsü $\widehat x^-$, ölçüm $z$, yenilik $\nu=z-h(\widehat x^-)$ ve yerel yenilik kovaryansı $S=HP^-H^\trans+R$ olsun. NIS
+\[
+\epsilon=\nu^\trans S^{-1}\nu
+\]
+ile tanımlanır. Doğru lineer Gaussian model, tam rütbeli $m$ boyutlu ölçüm ve uygun koşullu öngörü altında $\epsilon\sim\chi_m^2$. Üst eşik $\gamma=\chi^2_{m,1-\alpha}$ seçilirse tek testte nominal yanlış alarm olasılığı $\alpha$ olur. Birçok sensör ve zaman adımında tekrar test yapmak toplam yanlış alarm olasılığını artırır. Bağımsız $N$ test için en az bir alarm olasılığı $1-(1-\alpha)^N$'dir; korelasyon varsa bu ifade geçerli değildir. Örneğin 100 bağımsız yüzde 1 test yaklaşık yüzde 63,4 en az bir alarm olasılığı üretir. Tek ölçüm kapısı ile görev boyunca alarm oranı aynı kabul ölçütü değildir.
+
+$S=LL^\trans$ Cholesky ile beyazlatılmış artık $e=L^{-1}\nu$ hesaplanabilir. Sağlıklı modelde ortalama yaklaşık sıfır, kovaryans yaklaşık kimlik ve zaman korelasyonu düşük olmalıdır. Çok düşük NIS de aşırı büyük kovaryans, çift sayım veya hatalı artık oluşturma belirtisi olabilir. Robust kapı uygulanmış yalnız kabul edilen artıklardan nominal ki-kare dağılımı beklemek seçim biası oluşturur. Sağlık analizi kapı öncesi yenilikleri ve ret nedenlerini de saklamalıdır.
+
+\section{Bias tespitinde birikimli kanıt: CUSUM}
+Bağımsız standart normal artık $e_k$ için sağlıklı hipotez $H_0:e_k\sim\mathcal N(0,1)$, pozitif ortalama kayması hipotezi $H_1:e_k\sim\mathcal N(\delta,1)$ olsun. Tek örneğin log olabilirlik oranı
+\[
+\ell(e_k)=\ln\frac{p_1(e_k)}{p_0(e_k)}
+=\delta e_k-\tfrac12\delta^2
+\]
+olur. Değişim başlangıcı bilinmediğinde geçmiş birikimli log oranının negatif kısmını sıfırlayan Page CUSUM yaklaşımı \cite{page1954}
+\[
+g_k=\max(0,g_{k-1}+e_k-\kappa),\quad
+\kappa=\delta/2
+\]
+biçiminde ölçeklenebilir. $g_k\ge h$ olduğunda alarm verilir. Negatif ortalama değişimi için $-e_k$ ile ikinci tek yönlü CUSUM kullanılabilir. Eşik $h$ ve referans $\kappa$ örnekleme hızı, hedef kayma ve kabul edilen yanlış alarm/gecikme dengesiyle seçilir. Bu skor boyutsuzdur; standartlaştırma yapılmadan farklı sensörler aynı eşikle karşılaştırılmamalıdır.
+
+\begin{workedexamplebox}{Tek büyük artık ve sürekli küçük bias}
+$\kappa=0,5$, $h=8$ için art arda her örnek tam 1,5 değerindeyse skor her adımda 1 artar ve sekizinci örnekte alarm verir. Tek 3 standart sapmalı örnekten sonra sürekli sıfır gelirse skor 2,5'e çıkar ve beş sıfır örnekte tekrar sıfır olur. Gerçek Gaussian artıklar rastgele olduğundan bu deterministik örnek gerçek tespit süresinin garantisi değildir.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6cm,xlabel={Örnek},ylabel={Birikimli skor},xmin=0,xmax=18,ymin=0,ymax=11,legend pos=north west]
+\addplot[UYMRed,dashed,domain=0:18]{8};\addlegendentry{Alarm eşiği}
+\addplot[UYMBlue,thick,mark=*] coordinates {(0,0)(1,0)(2,.4)(3,0)(4,0)(5,.6)(6,.2)(7,0)(8,1)(9,2)(10,3)(11,4)(12,5)(13,6)(14,7)(15,8)};
+\addlegendentry{Temsili CUSUM}
+\end{axis}
+\end{tikzpicture}
+\caption{Sürekli pozitif ortalama kaymasında birikimli skor; laboratuvar koşularının bire bir grafiği değildir.}
+\end{figure}
+
+CUSUM performansında sağlıklı ortalama alarm süresi (ARL), sonlu ufukta yanlış alarm oranı, arızadan sonra tespit olasılığı ve gecikme dağılımı ayrı ölçülmelidir. Önceden yanlış alarm vermiş koşuların tespit gecikmesi hesaplarına dahil edilme kuralı belirtilmelidir. Kapalı çevrim filtre, biasın bir kısmını durum değişkenine emebilir; ideal bağımsız artık deneyindeki tespit performansı gerçek filtreye doğrudan taşınamaz. Zaman korelasyonu, heteroskedastisite ve manevra sırasında model hatası için ayrı kalibrasyon gerekir.
+
+\section{Analitik yedeklilik ve arıza izolasyonu}
+Birden çok ölçüm aynı durumla $z=Hx+e$ biçiminde ilişkilensin. $R>0$ için beyazlatma $z_w=L^{-1}z$, $H_w=L^{-1}H$ ile yapılır. $H_w$ sol nullspace'inin ortonormal tabanı $N$ seçildiğinde parity artığı
+\[
+r=N^\trans z_w,\qquad N^\trans H_w=0
+\]
+olur. Sağlıklı modelde durumdan bağımsız artık elde edilir. Eğer $z=Hx+Ff+e$ ise arıza imzası $N^\trans L^{-1}Ff$ olur. İmza sıfırsa ilgili arıza parity uzayında gözlenemez. İki arıza imzası aynı doğrultudaysa büyüklük serbestken birbirinden ayırt edilemeyebilir. $H_w$ tam satır rütbeli ve yedek ölçüm yoksa parity uzayı boştur. Fazladan ölçüm sayısı tek başına izolasyon garantisi değildir.
+
+İki skaler sensör için $z_1-z_2$ karşılaştırması uyuşmazlığı gösterir ama hangisinin yanlış olduğunu belirlemez. Üçüncü bağımsız kaynak veya doğrulanmış süreç modeli izolasyon sağlayabilir. Üç sensör aynı GNSS anteni, ortak saat veya ortak harita kullanıyorsa çoğunluk kararı ortak nedenli arızayı yakalayamayabilir. Leave-one-out filtre bankası, her sensör dışlandığında kalan gözlemlerin tutarlılığını karşılaştırabilir; işlem maliyeti ve hipotezler arasındaki korelasyon raporlanmalıdır.
+
+\section{Gözlenebilirlik kaybında belirsizliğin büyümesi}
+Bir boyutlu konum-hız durumu $x=(p,v)^\trans$, sürekli beyaz ivme gürültü yoğunluğu $q$ ile mutlak konum ölçümü yokken
+\[
+F(t)=\begin{bmatrix}1&t\\0&1\end{bmatrix},\quad
+Q(t)=q\begin{bmatrix}t^3/3&t^2/2\\t^2/2&t\end{bmatrix}.
+\]
+$P(t)=F(t)P_0F(t)^\trans+Q(t)$ olduğundan
+\[
+P_{pp}(t)=P_{pp,0}+2tP_{pv,0}+t^2P_{vv,0}+qt^3/3.
+\]
+$q$ birimi metre kare/saniye küptür. Bias rassal yürüyüşü, yönelim hatası ve model sapması burada yoktur. Bu nedenle gerçek INS blackout süresi için bu basit model yeterli değildir. Ölçüm yokken kovaryansı sabit tutmak veya son ölçümü yeniden kullanmak yanlış güvendir.
+
+\begin{workedexamplebox}{On saniye konum referansı kaybı}
+Başlangıç konum varyansı 0,04 metre kare, hız varyansı 0,01 metre kare/saniye kare, çapraz terim sıfır ve $q=0,09$ olsun. On saniye sonunda konum varyansı $0,04+1+30=31,04$ metre kare, standart sapma yaklaşık 5,571 m'dir. Nominal Gaussian aralık fiziksel garanti değildir; sistematik bias ve bilinmeyen hata için ek bütünlük marjı gerekir.
+\end{workedexamplebox}
+
+\section{Sağlık durum makinesi ve geri dönüş}
+Bir kaynak için NORMAL, SUSPECT, ISOLATED ve RECOVERING gibi durumlar kullanılabilir. NORMAL ölçümün tanımlı sözleşmeyi karşıladığını, SUSPECT kanıt birikimini, ISOLATED füzyondan ayrıldığını, RECOVERING yeniden doğrulamanın sürdüğünü bildirir. Tek büyük güvenlik kritik ihlal hızlı izolasyon gerektirebilir; gürültü kaynaklı küçük ihlaller için ardışık örnek, zaman tabanlı persistence ve hysteresis kullanılabilir. Durum geçişinde neden kodu, zaman, eşik, kanıt ve kullanılan politika sürümü saklanır. Kurtarma için yalnız paketin tekrar gelmesi yeterli değildir; saat, kalibrasyon, bağımsız yenilik ve gözlenebilirlik tekrar sınanmalıdır. Reset edilmiş cihaz yeni epoch ile ayrılmalı; önceki bias ve kalibrasyon geçerliliği kontrol edilmelidir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum width=27mm,minimum height=10mm,align=center}]
+\node[block] (a) {NORMAL};
+\node[block,right=of a] (b) {SUSPECT};
+\node[block,right=of b] (c) {ISOLATED};
+\node[block,below=of b] (d) {RECOVERING};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(a);\draw[->,UYMRed] (d)--(c);
+\draw[->,dashed] (b) to[bend right=35] (a);
+\end{tikzpicture}
+\caption{Örnek sağlık durum makinesi; kritik ihlaller doğrudan izolasyona da geçebilir.}
+\end{figure}
+
+Sensör sağlığı ile sistemin görev sağlığı ayrı değerlendirilir. Kamera kaybında yeterli LiDAR ve radar kapsamı varsa kısıtlı hız mümkün olabilir; ortak zaman kaybında tüm füzyonun geçersizleşmesi gerekebilir. Bir durum makinesinde minimum kalış süresi ve geçiş histerezisi salınımı azaltır fakat kritik tehlikede gereksiz gecikme yaratmamalıdır. Sistem operatörüne yalnız genel hata kodu değil, hangi işlevin hangi nedenle sınırlandığı bildirilmelidir.
+
+\section{Kontrollü bozulma ve fiziksel hareket sınırı}
+Algılama zinciri yaşının üst sınırı $\tau$, güvenilir serbest mesafe $d$, güvenlik marjı $m$ ve doğrulanmış asgari frenleme büyüklüğü $a>0$ için ideal düz yol, sabit başlangıç hızı ve gecikme boyunca ivmelenmeme varsayımında
+\[
+v\tau+\frac{v^2}{2a}\le d-m.
+\]
+$d-m\ge0$ olduğunda pozitif hız sınırı
+\[
+v_{\max}=-a\tau+\sqrt{a^2\tau^2+2a(d-m)}
+\]
+olur. $d-m<0$ ise bu model hareket için geçerli pozitif sınır sağlamaz. Sensör kaybı nedeniyle güvenilir görüş mesafesi azaldığında veya gecikme arttığında izin verilen hız düşer. Eğimi, fren dinamiğini, kaygan zemini, hareketli engeli, sürüklenmeyi ve belirsiz engel mesafesini içermeyen bu denklem tek başına saha güvenlik kanıtı değildir. Sualtı aracı için durma, yüzeye çıkma veya konum koruma göreve göre ayrı tehlike analizi gerektirir. Algılayıcı kendi başına aktüatör güvenlik kararını yönetmemeli; bağımsız gözetim ve fiziksel sınırlar tanımlanmalıdır.
+
+\section{Arıza enjeksiyonu ve kabul matrisi}
+Test planında arıza başlangıcı, büyüklüğü, süresi, kanal, gerçek fiziksel durum, referans zaman ve beklenen sağlık geçişi önceden tanımlanır. Bias, donma, paket tekrarı, gecikme, doygunluk, yanlış kalibrasyon, ortak güç kaybı ve geometri yetersizliği ayrı senaryolardır. Önce kayıtlı veri/SIL, ardından kontrollü HIL ve uygun güvenli saha prosedürü uygulanır. Tespit, izolasyon, yanlış izolasyon, gecikme, yeniden edinim, yanlış güvenli kabul, kullanılabilirlik ve fiziksel görev hatası ayrı raporlanır. Arıza enjeksiyonu gerçek donanım emniyet sınırlarını devre dışı bırakmamalıdır. Bu bölüm bir işlevsel güvenlik standardına uygunluk veya sertifikasyon iddiası içermez.
+
+\section{Sayısal doğrulama}
+health\_compute\_lab.py 3000 adet 200 örnekli standart normal sağlıklı artık dizisi ve aynı gürültüye 100. indeks itibarıyla 1,5 standart sapma eklenen arızalı dizileri üretir. CUSUM $\kappa=0,5$, $h=8$ kullanır. Sağlıklı ufukta yanlış alarm oranı 0,0113333; arızalı dizilerde arıza öncesi alarm 15 koşudur. Geriye kalan 2985 koşunun tamamında arıza tespit edilir. Gecikme medyanı 7, P95 12 örnek indeks farkıdır. Bu yüzde 100 koşullu tespit, gerçek sensör veya kapalı çevrim filtre garantisi değildir. On saniyelik konum ölçümü yokluğu deneyinde 100 kovaryans öngörüsü analitik 31,04 metre kare sonucuyla eşleşir.
+
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item Tek test yanlış alarmı yüzde 0,1 olan 1000 bağımsız testte en az bir alarm olasılığını hesaplayın.
+\item İki ve üç ölçüm için parity uzayını kurun; ortak bias imzasının neden görünmeyebileceğini gösterin.
+\item CUSUM eşik ve referans değerlerini farklı bias, gürültü ve korelasyon koşullarında karşılaştırın.
+\item Konum kaybı süresini, hız belirsizliğini ve süreç gürültüsünü değiştirerek izin verilen görev süresine ilişkin örnek kabul sınırı oluşturun.
+\end{enumerate}

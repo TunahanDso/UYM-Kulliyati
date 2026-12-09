@@ -1,0 +1,166 @@
+\chapter{Çevrimiçi yeniden planlama ve başarısızlık yönetimi}
+\label{ch:008-recovery}
+\begin{chaptergoalbox}
+Okuyucu plan başarısızlığı ile sistem arızasını ayırabilmeli; geçerlilik kaybının hangi olaylarda yeniden planlama gerektirdiğini belirleyebilmeli; plan onarımı ve tam yeniden planlamayı kaynak bütçeleriyle karşılaştırabilmeli; sınırlı yeniden deneme, geri çekilme ve yetki dönemi sözleşmelerini kurabilmeli; eski asenkron plan sonuçlarını reddedebilmeli; sonlu bir toparlanma modelini sayısal ve sistematik karşı örneklerle denetleyebilmelidir.
+\end{chaptergoalbox}
+
+\section{Plan başarısı ile misyon başarısı aynı değildir}
+Bir depo robotu yükü almış ve teslimat istasyonuna doğru geçerli bir plan yürütüyor olsun. Koridor kapanırsa mevcut plan geçersiz olabilir, fakat misyon başka bir koridordan tamamlanabilir. İstasyonun kendisi kullanılamıyorsa farklı istasyon seçmek yeni bir hedef sözleşmesi gerektirir. Tutucu fiziksel olarak arızalanmışsa aynı hareketi tekrar planlamak sorunu çözmez. Bir planlayıcının çözüm bulamaması, fiziksel çözümün gerçekten mevcut olmadığını da tek başına göstermez.
+
+Bölüm \ref{ch:008-symbolic}'te plan üretimini, Bölüm \ref{ch:008-risk}'te alternatiflerin risk değerlendirmesini, Bölüm \ref{ch:008-fsm} ve \ref{ch:008-bt}'de yürütme semantiğini kurduk. Çevrimiçi yeniden planlama bu katmanları gerçek dünyanın değişimleriyle bağlar. Hedef, her hata karşısında ısrarla hareket etmek değil; mevcut yetki ve kaynak sınırları içinde neyin sürdürülebilir olduğunu belirlemektir.
+
+\section{Arıza, hata ve hizmet başarısızlığı}
+Güvenilir sistemler literatüründe fault, error ve failure kavramları farklı nedensel düzeylere karşılık gelir \cite{avizienis2004}. Bir bileşenin kusuru (fault), sistem durumunun yanlış hale gelmesine (error), bu yanlış durum da dışarıya sunulan hizmetin beklenen sözleşmeden sapmasına (failure) neden olabilir. Her kusur hemen dış hizmet başarısızlığı üretmez; hata maskeleme ve yedeklilik etkisini sınırlandırabilir. Her görev başarısızlığı da donanım arızasından kaynaklanmaz. Gerçek dünyada çevre engeli, yetki değişimi veya geçersiz hedef gibi durumlar sağlam bir robotun görevini tamamlamasını önleyebilir.
+
+\begin{table}[htbp]
+\centering
+\caption{Başarısızlık gözlemi, olası kaynak ve örnek tepki. Tanı kesin değilse birden çok neden korunmalıdır.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Gözlem & Olası neden & İlk tepki\\
+\midrule
+Yol kapalı & Çevre değişimi & Plan geçerliliğini kaldır; haritayı güncelle\\
+Hedef bulunamadı & Algı yetersizliği, yanlış hedef & Bilgi edin veya yetkili açıklama iste\\
+Çözücü zaman aşımı & Hesaplama bütçesi & Sonucu belirsiz olarak kaydet\\
+Hareket ilerlemiyor & Kayma, engel, mekanik hata & Fiziksel durumu değerlendir\\
+Enerji rezervi düştü & Tüketim, kestirim değişimi & Normal görevi yeniden değerlendir\\
+Onay alınamadı & İletişim veya fiziksel işlem & İşlem durumunu uzlaştır\\
+ODD kaybı & Çalışma koşulu değişimi & Normal yetkiyi kaldır\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bir başarısızlık kaydı gözlenen olay, zaman, etkilenen sözleşme, tanı güveni, görev kimliği, son doğrulanmış fiziksel durum ve alınan önlemleri taşımalıdır. Kök neden hipotezi ile doğrulanmış gözlem ayrı tutulur. Örneğin konum tahmininin sıçraması, robotun gerçekten yer değiştirdiği anlamına gelmeyebilir. Bir arıza hipotezi normal hareketin devamına izin vermek için yeterli kanıt olarak kullanılmamalıdır.
+
+\section{Plan geçerliliği ve ilerleme gözlemi}
+Bir plan $\Pi=(a_1,\ldots,a_m)$ ve tamamlanmış önek uzunluğu $j$ olsun. Kalan plan $\Pi_{j+1:m}$ ile gösterilir. Güncel bilgi $\mathcal I_k$, durum kestiriminin belirsizlik kümesi $\mathcal X_k$, kalan kaynak alt sınırı $b_k$ olsun. Kalan plan için geçerlilik koşulu örneğin
+\begin{equation}
+V_k=V_{\rm model}\land V_{\rm state}\land V_{\rm resource}
+\land V_{\rm time}\land V_{\rm authority}
+\end{equation}
+şeklinde bileştirilebilir. Her bileşen mantıksal bir koşuldur; UNKNOWN normal yürütme izni olarak yorumlanmaz. $V_{\rm state}$, kestirim belirsizliği dahil mevcut durumun kalan planın giriş koşulları içinde bulunmasını gerektirir. Planın daha önce doğrulanmış olması bu koşulun sürmesini garanti etmez.
+
+Bir hareket görevinin ilerlemesi için kalan yol uzunluğu $d(t)$ metre, gözlem penceresi $W$ saniye olsun. Basit ilerleme göstergesi
+\begin{equation}
+v_{\rm prog}(t)=\frac{d(t-W)-d(t)}{W}
+\end{equation}
+m/s birimindedir. Beklenen ileri ilerlemenin bulunmadığı durumlar teşhis adayı olabilir. Ancak geri manevra, duruş komutu, hedef değişikliği, yeni plan ve pozisyon kestirim hatası bu göstergenin anlamını değiştirir. Yeni planla yol uzunluğu değiştiğinde eski ve yeni değerler doğrudan karşılaştırılmamalıdır. İlerleme alarmı için eşik, gözlem penceresi, geçerli hareket kipi ve ölçüm belirsizliği birlikte tanımlanmalıdır.
+
+\begin{warningbox}{Tek bir ilerleme zaman aşımı}
+İlerleme görülmemesi fiziksel arızanın kesin kanıtı değildir. Robot güvenlik nedeniyle doğru biçimde bekliyor olabilir. Buna karşılık hareket gözlenmesi de hedefe doğru güvenli ilerleme olduğunu kanıtlamaz.
+\end{warningbox}
+
+\section{Yeniden planlama tetikleyicileri}
+Periyodik yeniden planlama belirli $T_p$ zaman aralığında yeni dünya modeliyle çözüm üretir. Olay güdümlü yöntem planı etkileyen değişiklik üzerine çalışır. Karma yöntem, olay geldiğinde erken tetikleme ve periyodik güncellik denetimi sağlayabilir. Hesaplama yükünün kontrolü, olayların birleştirilmesi ve plan üretim isteklerinin sınırlandırılması gerekir. Ancak bir güvenlik geçerlilik kaybı, planlayıcı çağrısının hız sınırlamasına tabi tutulmamalıdır; normal yetki kaldırma yolu ayrı işler.
+
+Örneğin dünya modeli sürümü $w_k$ değiştiğinde bütün planı geçersiz saymak muhafazakâr bir politikadır. Daha seçici bir yaklaşım, değişen bölgeler kümesi $\Delta\mathcal W$ ile kalan planın muhafazakâr işgal koridoru $\mathcal C_\Pi$ arasında kesişim arar:
+\begin{equation}
+\Delta\mathcal W\cap\mathcal C_\Pi\neq\varnothing.
+\end{equation}
+Bu kesişim yeniden doğrulama tetikleyicisi olabilir. Kesişim yokluğu tek başına yeterli değildir; değişiklik dönüş yolunu, algı güvenilirliğini veya enerji maliyetini de etkileyebilir. Kapsamı bilinmeyen model güncellemeleri için planın yeniden değerlendirilmesi gerekir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch11-loop.tex}}
+\caption{İzleme, geçerlilik kaybı, geri çekilme, plan üretimi ve ayrı yeniden etkinleştirme çevrimi.}
+\label{fig:008-recovery-loop}
+\end{figure}
+
+\section{Plan onarımı ve tam yeniden planlama}
+Bir planın tamamlanmış öneki fiziksel olarak geri alınamayabilir. Yük bırakılmış, malzeme işlenmiş veya bir araç belirli konuma ulaşmış olabilir. Yeni plan, eski başlangıç durumundan değil mevcut doğrulanmış durumdan üretilmelidir. Belirsiz etkiler varsa önce durum uzlaştırması gereklidir. Planlama ve eylemin bütünleşik ele alınması bu nedenle önem taşır \cite{ghallab2016}.
+
+Plan onarımı (plan repair), eski planın hâlâ geçerli bölümlerini koruyarak sorunlu kısmı değiştirir. Tam yeniden planlama (replanning) ise kalan hedef için güncel modelde yeniden arama yapar. Plan onarımı hesaplama ve değişim maliyetini azaltabilir; ancak eski plan yapısına bağlı kaldığı için daha iyi alternatifleri kaçırabilir. Artımlı graf arama yöntemleri önceki aramanın bilgisini yeni maliyetlerle yeniden kullanabilir \cite{koenig2004}. Bu, otomatik olarak sembolik görev etkilerinin geri alınabildiği veya tüm fiziksel değişikliklerin modellenebildiği anlamına gelmez.
+
+Bir alternatif plan $p$ için
+\begin{equation}
+J(p)=J_{\rm remaining}(p)+J_{\rm switch}(p,p_{\rm old})
+\end{equation}
+tanımlanabilir. Her iki terim aynı maliyet biriminde olmalıdır. $J_{\rm switch}$ iptal, kaynak devri, yeni güzergâha geçiş ve zaten yapılmış hazırlığın kaybedilmesi gibi ek maliyetleri kapsayabilir. Geçerli eski plan ancak yeni planın kazancı geçiş maliyetini karşılıyorsa değiştirilebilir. Eski plan izinli değilse bu karşılaştırma onun normal yürütmesine devam etme yetkisi vermez.
+
+\section{Sınırlı yeniden deneme politikası}
+Bir işlemin yeniden denenebilmesi önceki girişimin fiziksel olarak sona erdiğinin ve tekrarın izinli olduğunun doğrulanmasına bağlıdır. Ağ isteğinin zaman aşımı, isteğin karşı tarafta hiç işlenmediği anlamına gelmez. İşlem kimliği, yinelenen isteği ayırt etme ve fiziksel sonuç uzlaştırması olmadan otomatik tekrar, aynı fiziksel eylemi birden fazla kez gerçekleştirebilir.
+
+Bir tekrar politikası ilk girişimden sonraki en fazla $N$ yeniden deneme, her girişimin süre üst sınırı $\bar t_i$ (s), tekrarlar arasındaki bekleme $b_i$ (s) ve toplam son tarih $D$ (s) ile tanımlansın. İlk girişim dahil $N+1$ girişim için
+\begin{equation}
+T_{\max}=\sum_{i=0}^{N}\bar t_i+
+\sum_{i=0}^{N-1}b_i
+\end{equation}
+olur. Bu sınır iptal, doğrulama ve kaynak temizliği maliyetleri girişim sürelerine dahilse geçerlidir. Üstel bekleme $b_i=\min(b_{\max},b_0 2^i)$, kısa süreli ağ sorunlarında tekrar yükünü azaltabilir. Fiziksel güvenlik denetiminin bu beklemeler boyunca sürmesi gerekir.
+
+Eğer her girişimin başarı olasılığı sabit $p$ ve girişimler birbirinden bağımsız ise $n$ girişim içinde en az bir başarı olasılığı $1-(1-p)^n$ olur. Bu varsayım kalıcı mekanik arızada geçersizdir. Tam ilişkili bir arızada tekrar sayısının artması başarı olasılığını yükseltmeyebilir. Bu nedenle yeniden deneme bütçesi olasılıksal iyimserliğe değil, zaman ve enerji sınırına dayanmalıdır.
+
+\section{Çözümlü örnek: toparlanma için zaman ve enerji rezervi}
+Bir robotun kalan görev süresi 46 s, dönüş ve ayrı emniyet rezervi çıkarıldıktan sonra kullanılabilir normal görev enerjisi 9 Wh olsun. Her yeniden planlama ve fiziksel deneme çevrimi en çok 9 s ve 2 Wh, nihai teslimat için ayrıca 15 s ve 3 Wh gerekir. Her başarısız çevrimden sonra bir sonraki çevrimden önce sırasıyla 2, 4, 8 s bekleme uygulanır. Bekleme tüketimi 0.05 Wh/s olarak üstten sınırlandırılmıştır. Önceki çevrimin fiziksel olarak tamamlandığı doğrulanır; başarısız denemenin etkileri sonraki modelde hesaba katılır.
+
+$n\geq1$ çevrime izin veren muhafazakâr bütçe
+\begin{align}
+T(n)&=15+9n+\sum_{i=0}^{n-2}2^{i+1},\\
+E(n)&=3+2n+0.05\sum_{i=0}^{n-2}2^{i+1}
+\end{align}
+olur. Boş toplam sıfırdır. Bir çevrim için 24 s ve 5 Wh; iki çevrim için 35 s ve 7.1 Wh; üç çevrim için 48 s ve 9.3 Wh gerekir. Dolayısıyla en fazla iki çevrim, yani ilk girişim ve bir tekrar bütçelenebilir. Üçüncü girişim hem zaman hem enerji koşulunu ihlal eder. Bu bütçe planlayıcıya normal görev için izin verilebilecek en büyük çevrim sayısıdır; gerçek başarının garantisi değildir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch11-budget.tex}
+\caption{Toparlanma çevrimi sayısına göre zaman ve enerji üst sınırları. Üçüncü çevrim mevcut iki bütçeyi de aşar.}
+\label{fig:008-recovery-budget}
+\end{figure}
+
+Her başarısızlıktan sonra kalan bütçe gerçek tüketim ve süre üst sınırlarıyla güncellenmelidir. Önceden hesaplanan deneme sayısı, geçerliliği kaybolmuş dönüş yolunu veya yeni enerji kaybını kapsamaz. Dönüş ve emniyet rezervi, başarısız denemeleri finanse etmek amacıyla serbest bırakılamaz. Bütçe yetersizliği halinde normal görevden vazgeçme, fiziksel olarak uygun geri çekilme veya yetkili destek isteği gibi önceden tasarlanmış seçenekler kullanılır.
+
+\section{Asenkron plan sonuçları ve yetki dönemi}
+Çevrimiçi planlama çoğu zaman yürütücüden farklı bir iş parçacığında veya işlemcide gerçekleşir. Dünya sürümü 12 iken başlatılan yavaş bir planlayıcı, dünya sürümü 13 için üretilmiş daha yeni bir plandan sonra tamamlanabilir. Yalnız son gelen planı etkinleştirmek eski durumu geri getirebilir. Benzer sorun iptal edilmiş bir görevin geç gelen sonucu için de oluşur.
+
+Bir planlama isteği $r=(g,e,w,i)$ ile gösterilsin. $g$ görev kimliği, $e$ yetki dönemi, $w$ dünya sürümü, $i$ istek sıra kimliğidir; bu tanımlayıcılar boyutsuz ayrık değerlerdir. Plan sonucu aynı kimlikleri taşır. Normal etkinleştirme koşulu
+\begin{equation}
+A_{\Pi}=(g=g^*)\land(e=e^*)\land(w=w^*)\land(i=i^*)
+\land V_\Pi\land H\land C
+\label{eq:008-replan-fence}
+\end{equation}
+olsun. Yıldızlı değişkenler güncel yürütücü kaydını, $V_\Pi$ zaman ve başlangıç durumu dahil plan doğrulamasını, $H$ güncel sağlık ve operasyon koşullarını, $C$ fiziksel kaynak devrinin tamamlanmasını ifade eder. Bu örnekte sürüm eşitliği muhafazakâr tercih, sıra eşitliği ise yalnız en güncel isteğe izin veren politikadır. Yeni istek sonucunun gelmesi eski planı kendiliğinden yetkilendirmez.
+
+Karşılaştırma ile etkinleştirme ayrı ve eşzamanlı değiştirilebilir adımlar olursa time-of-check/time-of-use yarışı doğabilir. Güncel kayıt, plan ve komut yetkisi atomik biçimde doğrulanıp güncellenmelidir. Fiziksel komut kapısı da uygulanma anında geçerlilik koşullarını denetlemelidir. Yeni süreç başlangıcında sayaç tekrarından kaçınmak için oturum kimliği veya kalıcı dönem bilgisi kullanılabilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch11-fence.tex}}
+\caption{Farklı dünya sürümleriyle başlayan asenkron iki plan isteğinde eski sonucun reddedilmesi.}
+\label{fig:008-recovery-fence}
+\end{figure}
+
+\section{Toparlanma yürütücüsü ve sonlu ilerleme}
+Örnek üst düzey kipler RUN, HOLD, PLAN, VALIDATE, RETURN ve FAULT olsun. RUN normal planı yürütür. Geçerlilik kaybında normal yetki kaldırılır, HOLD fiziksel kaynak devrini veya güvenli bekleme koşulunu doğrular. PLAN süre sınırı içinde çözüm arar; VALIDATE yeni planın koşullarını ve kimliklerini denetler. Yalnız güncel yetkilendirme sonucunda RUN'a geçilir. Normal görev bütçesi tükendiğinde RETURN aday olabilir; güvenli geri dönüşün gerçekten uygulanabilirliği ayrıca doğrulanır. Geri çekilme mümkün değilse arıza yönetimi için platforma özgü davranış gerekir. RETURN ile FAULT burada fiziksel komut değil, üst düzey yürütme kipleridir.
+
+Sınırlı tekrar sayısı için kalan deneme sayacı $n_{\rm rem}$ negatif olmayan tamsayı olsun. Her yeni normal toparlanma çevriminde kesin olarak bir azalır. Başka bir kural aynı misyon ve yetki dönemi içinde bu sayacı sıfırlamıyorsa, en fazla başlangıç değeri kadar çevrim oluşabilir. Bu azalan sıralama fonksiyonu tekrar döngüsünün sonsuz girişim üretmesini engeller. Ancak tek bir çevrimin kendisi sonsuz sürebiliyorsa sonlu zamanda toparlanma ispatlanamaz. Her çevrim için zaman aşımı üretiminin ve işlenmesinin ayrıca garantilenmesi gerekir.
+
+Bir sistemin başarısızlık yönetimi, normal görevi ne kadar sıklıkla tamamlayabildiği kadar başarısızlığı ne kadar doğru sınıflandırdığıyla değerlendirilir. Duruş onayı beklerken fiziksel hareketin sürmesi, eski planın yeniden etkinleşmesi ve dönüş rezervinin tüketilmesi farklı değişmez ihlalleridir. Başarılı toparlanma oranı bu ihlallerin yerine ölçülmemelidir.
+
+\section{Laboratuvar: bütçe taraması ve eski plan mutantı}
+\texttt{simulations/python/ch11-recovery.py} laboratuvarında enerji hesapları kayan nokta yerine 0.01 Wh tamsayı biriminde gerçekleştirilir. Çevrim başına 200 birim, nihai teslimat için 300 birim ve bekleme saniyesi başına 5 birim tüketim alınır. En fazla dört çevrim incelenir; beklemeler 2, 4 ve 8 saniyedir. Artımlı bütçe algoritması, dört olası çevrim sayısının kapalı form maliyetleriyle karşılaştırılır. 0--100 s ve 0--15 Wh aralığında 0.1 Wh çözünürlükle 15251 bütçe çifti elde edilir.
+
+Yetki sözleşmesinde görev, dönem, dünya ve istek kimlikleri için eşit/uyuşmayan durumlar ile doğrulama, sağlık ve kaynak devri için doğru/yanlış durumlar kullanılır. Böylece $2^7=128$ kimlik ve koşul bileşimi denetlenir. Herhangi bir uyuşmazlık veya eksik kanıt yeni planın etkinleşmesini engellemelidir. Dünya sürümü kontrolünün kaldırıldığı mutant, yalnız o alanın yanlış olduğu durumda eski planı kabul eder. Bu karşı örnek diğer koşullar doğru olsa bile sürüm kontrolünün gerekliliğini gösterir.
+
+Laboratuvar gerçek eşzamanlı iş parçacıklarını, saat alanlarını veya eyleyici fiziğini modellemez. Atomiklik sözleşmesi sistemde ayrıca sınanmalıdır. Sonlu bütçe ve kimlik testleri, planlayıcının çözüm bulabilme oranını ya da robotun fiziksel güvenliğini kanıtlamaz.
+
+\section{Kısım II sentezi}
+Altıncı bölümde hedef ve görev sözleşmesini kurduk; yedinci ve sekizinci bölümlerde FSM ve BT ile yürütme semantiğini; dokuzuncu bölümde otomatik plan üretimini; onuncu bölümde belirsiz sonuçlar arasında karar ölçütlerini; bu bölümde ise değişen dünyada planın iptal, onarım ve yeniden yetkilendirilmesini ele aldık. Bu katmanlar birbirinden bağımsız algoritma listeleri değil, aynı fiziksel karar zincirinin farklı sorumluluklarıdır. Sonraki kısım bu zinciri dünyanın mekânsal temsili, konumlama, haritalama ve hareket üretimiyle tamamlayacaktır.
+
+\section{Mühendislik kontrol listesi}
+\begin{itemize}
+\item Plan geçersizliği, çözücü zaman aşımı, fiziksel hata ve belirsiz sonucu ayrı sınıflandır.
+\item Planın kalan kısmını mevcut doğrulanmış durumdan yeniden değerlendir.
+\item Normal yetki kaldırma yolunu yeniden planlama hızından ayır.
+\item Tekrar bütçesine iptal, bekleme, kaynak temizliği ve son görevi dahil et.
+\item Eski görev, dünya sürümü ve yetki döneminden gelen sonuçları reddet.
+\item Sonlu girişim sayısına ek olarak çevrim süresi ve fiziksel kaynak devrini doğrula.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Örnek bütçe 50 s ve 9.5 Wh olursa izin verilen çevrim sayısını hesaplayınız.
+\item Her girişim 0.6 olasılıkla bağımsız başarı üretiyorsa iki ve üç girişimin başarı olasılığını bulunuz. Kalıcı arıza varsayımında sonucu tartışınız.
+\item Bir yeni plan isteği aynı dünya sürümünü ancak farklı yetki dönemini taşıyorsa neden reddedilmelidir?
+\item İptal onayı gelmeden yeni planın fiziksel komut üretmesine izin veren karşı örnek tasarlayınız.
+\item Bir insansız deniz aracında haberleşme kaybı, akıntı ve dönüş enerjisinin birlikte değiştiği bir toparlanma politikası kurunuz.
+\item Laboratuvara her çevrimde farklı süre ve enerji tüketimi, belirsiz sonuç ve bağımsız zaman aşımı ekleyiniz. Sonlu ilerleme varsayımlarını yeniden inceleyiniz.
+\end{enumerate}

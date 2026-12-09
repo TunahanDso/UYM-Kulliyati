@@ -1,0 +1,215 @@
+\chapter{Ters Kinematik: Analitik ve Sayısal Çözümler}
+\label{chap:inverse-kinematics}
+\begin{chaptergoalbox}
+Okuyucu ters kinematiği bir küme değerli problem olarak kuracak; 2R, 3R ve SCARA mekanizmalarının analitik çözüm dallarını türetecek; ortak merkezli bileğe sahip 6R modelin konum ve yönelim problemini ayrıştıracak; Newton, pseudoinverse, sönümlü en küçük kareler ve Levenberg--Marquardt yöntemlerini karşılaştıracak; eklem sınırları, tekillik, erişilemezlik ve yakınsama durumlarını birbirinden ayıracak; çözümü bağımsız ileri kinematik ve sayısal regresyon ile doğrulayacaktır.
+\end{chaptergoalbox}
+
+\section{Ters problem ve çözüm kümesi}
+İleri kinematik \(f:\mathcal C\rightarrow\mathcal X\), verilmiş eklem konfigürasyonunu görev uzayına taşır. Ters kinematik (IK) ise verilen \(x_d\) için
+\[
+\mathcal Q_d=\{q\in\mathcal C_{\mathrm{izinli}}:f(q)=x_d\}
+\]
+kümesini araştırır. Çözüm yok, tek, sonlu sayıda veya sürekli bir aile olabilir. Konum ve yönelim hedefi ayrı görevlerdir; yalnız konum verilirse bir yönelim zorunlu olarak belirlenmez. Eklem sınırları, çarpışma ve görev kısıtları çözüm kümesini küçültür. Bu bölümde rijit ideal geometriler ve Bölüm 3--6'nın çerçeve sözleşmeleri kullanılır. Dinamik uygulanabilirlik ayrıca incelenir. Ters kinematik için \cite{lynch2017,siciliano2009,spong2006} temel kaynaklardır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch07-branches}
+\caption{Aynı hedefe ulaşan iki 2R konfigürasyonu. Dallar ikinci eklem açısının işaretiyle ayırt edilir.}
+\end{figure}
+\begin{warningbox}{Tek bir çözümün bulunması bütün problemin çözülmesi değildir}
+Sayısal algoritmanın başarısız olması hedefin matematiksel olarak erişilemez olduğunu göstermez. Analitik erişim kanıtı, yerel yakınsama başarısızlığı ve izinli çözüm bulunamaması ayrı statülerdir. Geometrik çözümün bulunması da çarpışmasız bir yol veya uygulanabilir tork garantisi değildir.
+\end{warningbox}
+
+\section{2R analitik ters kinematik}
+\(L_1,L_2>0\), hedef \(p=(x,y)^\trans\), \(r^2=x^2+y^2\) olsun. İleri modelin karesi alınırsa çapraz terimden
+\[
+r^2=L_1^2+L_2^2+2L_1L_2\cos q_2,\qquad
+c_2=\frac{r^2-L_1^2-L_2^2}{2L_1L_2}.
+\]
+\(|c_2|>1\) ise gerçek çözüm yoktur. Eşdeğer koşul \(|L_1-L_2|\le r\le L_1+L_2\). Kayan nokta aritmetiğinde yalnız belirlenmiş küçük tolerans içindeki sapmalar kırpılır; büyük sapmayı kırpmak erişilemez hedefi sınır noktasına dönüştürür. İki dal
+\[
+s_2=\pm\sqrt{\max(0,1-c_2^2)},\quad
+q_2=\operatorname{atan2}(s_2,c_2).
+\]
+Karmaşık düzlemde \(x+iy=e^{iq_1}(L_1+L_2e^{iq_2})\), dolayısıyla
+\[
+q_1=\operatorname{atan2}(y,x)-
+\operatorname{atan2}(L_2s_2,L_1+L_2c_2).
+\]
+Bu formül \(\operatorname{atan2}\) ile çeyrek bilgisi korunarak uygulanır. Sınırda \(s_2=0\) dallar fiziksel olarak birleşir; açıların \(2\pi\) eşdeğerliği göz önünde tutulur. \(L_1=L_2\) ve \(r=0\) özel halinde \(q_2=\pi\) (mod \(2\pi\)) ve \(q_1\) serbesttir: sonsuz çözüm ailesi vardır. Bu noktada iki atan2 argümanının da sıfır olmasını rastgele bir açı ile gizlemek yanlıştır.
+
+\begin{workedexamplebox}{Ortak vaka hedefi}
+\(L_1=0.40,L_2=0.30\ \mathrm m,\ p=(0.45,0.25)\ \mathrm m\) için \(c_2=0.0625\). Çözümler yaklaşık \((-0.113635,1.508256)\) ve \((1.127832,-1.508256)\) rad. İki eklem de eğitim sınırları içindedir. Hangi dalın seçileceği mevcut konfigürasyon, tüm bağlantıların açıklığı ve ilerideki yol gereksinimleri ile belirlenir. Bu hesap tek başına güvenli dalı seçmez.
+\end{workedexamplebox}
+
+\section{3R ve SCARA için konum--yönelim ayrıştırması}
+3R düzlemsel robotun hedefi \((x,y,\psi)\) olsun. Üçüncü bağlantının uzunluğu \(L_3\). Bilek noktası
+\[
+p_w=(x-L_3\cos\psi,\ y-L_3\sin\psi)^\trans.
+\]
+İlk iki eklem 2R çözümü ile bulunur; \(q_3=\psi-q_1-q_2\) mod \(2\pi\). Bilek noktası erişim dışında ise hedef yönelimli poz erişilemez; TCP'nin çıplak konumunun erişilebilir olması yeterli değildir. Eklem sınırları uygulanırken modüler eşdeğerlik, mekanik çok tur koordinatından ayrılır.
+
+Bölüm 5'in RRPR SCARA modelinde hedef flanş pozu \(p=(x,y,z)\), \(R=R_z(\psi)\) ise
+\[
+(q_1,q_2)\in\operatorname{IK}_{2R}(x,y),\quad
+d=h_0-z,\quad q_4=\psi-q_1-q_2.
+\]
+\(d\) aşağı pozitiftir. İstenen yönelim yalnız z dönmesi değilse ideal model bu hedefi karşılayamaz. Takım ofseti varsa önce \(T_F=T_E H^{-1}\) ile flanş hedefi çıkarılır. Dikey limit ayrıca uygulanır.
+\begin{workedexamplebox}{SCARA referansı}
+\(p=(0.4,0.3,0.38)\ \mathrm m,\psi=0,h_0=0.5\) için \(d=0.12\ \mathrm m\). Bir dal \(q_1=0,q_2=\pi/2,q_4=-\pi/2\). Diğer dal da aynı flanş pozuna ulaşır; fiziksel sınırlar ve engeller kontrol edilmeden eşdeğer güvenlikte sayılamaz.
+\end{workedexamplebox}
+
+\section{6R modelinde analitik ayrıştırma}
+Bölüm 5'in z--y--y--x--y--x ortak merkezli bilek geometrisi korunsun. \(h=0.25,a=0.40,b=0.30,c=0.10\ \mathrm m\). İstenen TCP pozu \(R_d,p_d\) ise
+\[
+p_w=p_d-R_d(c,0,0)^\trans.
+\]
+Bilek merkezi ilk üç eklemle belirlenir. \(p_w=(X,Y,Z)^\trans\), \(r_0=\sqrt{X^2+Y^2}\). \(r_0>0\) için iki taban dalı \(q_1=\operatorname{atan2}(Y,X)\) ve \(q_1+\pi\). İlk dalda işaretli yatay koordinat \(r=r_0\), ikincide \(r=-r_0\). Bölüm 5'in y ekseni işaretinden
+\[
+r=a\cos q_2+b\cos(q_2+q_3),\quad
+h-Z=a\sin q_2+b\sin(q_2+q_3).
+\]
+Her taban dalı için 2R algoritması \((r,h-Z)\) üzerinde uygulanır. \(r_0=0\) olduğunda taban açısı konumdan belirlenmez; sürekli bir aile için limit ve yönelim koşullarının birlikte çözülmesi gerekir. Örnek algoritma bu durumu \texttt{family} olarak bildirir; sonlu aday listesiyle tüm aileyi temsil ettiğini iddia etmez.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch07-wrist}
+\caption{TCP'den bilek merkezini çıkarma. Yönelim bilinmeden sabit takım ofseti dünya bileşenlerine çevrilemez.}
+\end{figure}
+
+İlk üç eklem için \(R_{03}=R_z(q_1)R_y(q_2+q_3)\). Bilek hedefi
+\[
+W=R_{03}^\trans R_d=R_x(q_4)R_y(q_5)R_x(q_6).
+\]
+Matrisin ilk sütunu \((\cos q_5,\sin q_4\sin q_5,-\cos q_4\sin q_5)^\trans\); ilk satırı \((\cos q_5,\sin q_5\sin q_6,\sin q_5\cos q_6)\). Düzenli durumda \(s=\sqrt{W_{21}^2+W_{31}^2}>0\) ile \(\sin q_5=\pm s\), 
+\[
+q_5=\operatorname{atan2}(\pm s,W_{11}),\quad
+q_4=\operatorname{atan2}(W_{21}/\sin q_5,-W_{31}/\sin q_5),\quad
+q_6=\operatorname{atan2}(W_{12}/\sin q_5,W_{13}/\sin q_5).
+\]
+İndisler 1 tabanlıdır. Böylece genel düzenli durumda en fazla sekiz aday üretilir (iki taban, iki dirsek, iki bilek). Sınırda dallar birleşebilir. Bilek \(q_5=0\) olduğunda yalnız \(q_4+q_6\) belirlenir; \(q_5=\pi\) olduğunda \(q_4-q_6\) belirlenir. \(q_6=0\) seçimi bir temsilci verir, bütün aileyi vermez. Limitli sistemde serbest parametre ayrıca araştırılmalıdır.
+
+\begin{warningbox}{Üretici robota genelleme sınırı}
+Bu kapalı form yalnız verilen ortak merkezli bilek ve eksen düzeni için türetilmiştir. Eksenler kesişmiyorsa veya farklı ofsetler varsa bilek ayrıştırması geçersiz olabilir. Üretici DH tablosu ve gerçek kalibrasyon ayrı doğrulanmalıdır.
+\end{warningbox}
+
+\section{Sayısal IK: yerel doğrusal model}
+Analitik form bulunamadığında veya karmaşık görevler bir arada olduğunda iteratif çözüm kullanılır. Önce \(e=x_d-f(q)\), \(J=\partial f/\partial q\) tanımlayalım. Küçük adımda
+\[
+f(q+\Delta q)\simeq f(q)+J\Delta q,\quad
+J\Delta q\simeq e.
+\]
+Bu işaret sözleşmesinde \(q\leftarrow q+\Delta q\). Kare, terslenebilir \(J\) için Newton adımı \(J^{-1}e\); pratikte doğrusal sistem çözülür, açık ters oluşturulması gerekmez. Newton'un yerel ikinci mertebe yakınsaması, düzgün kare problem, düzenli kök ve yeterince yakın başlangıç koşullarına bağlıdır. Uzak başlangıç, yanlış dal veya tekillik büyük adım üretebilir. Bölüm 8'de Jacobian geometrik ve diferansiyel olarak genişletilecektir.
+
+\subsection{Pseudoinverse ve en küçük kareler}
+\(J=U\Sigma V^\trans\) tekil değer ayrışımı olsun. Moore--Penrose tersi
+\[
+J^+=V\Sigma^+U^\trans,\quad
+\Delta q=J^+e
+\]
+ile minimum normlu en küçük kareler çözümü bulunur. Sıfır olmayan tekil değerler terslenir, sıfırlar sıfır olarak kalır. Sayısal rank için ölçekle uyumlu kesme eşiği gerekir. Küçük \(\sigma_i\), \(1/\sigma_i\) kazancını büyütür. Ters kinematikte gürültü ve hedef artığı, çok büyük eklem adımına dönüşebilir. Ağırlıklandırılmamış norm karışık metre/radyan eklemlerinde fiziksel tercihleri doğru temsil etmeyebilir.
+
+\subsection{Damped Least Squares}
+DLS, düzenlileştirilmiş yerel problemi çözer:
+\[
+\min_{\Delta q}\ \|J\Delta q-e\|^2+\lambda^2\|\Delta q\|^2.
+\]
+Türev sıfırlanırsa
+\[
+(J^\trans J+\lambda^2 I)\Delta q=J^\trans e.
+\]
+\(\lambda>0\) için sol matris pozitif tanımlıdır. Eşdeğer dual form \(J^\trans(JJ^\trans+\lambda^2 I)^{-1}e\). SVD yönlerinde kazanç \(\sigma/(\sigma^2+\lambda^2)\); maksimum \(1/(2\lambda)\). Sönüm büyürse adımlar sınırlanır fakat görev artığı daha yavaş azalabilir. Bu formülün birimsel anlamı, önceden uygun ölçeklenmiş koordinatlar varsayar; 2R deneyinde tüm eklemler rad ve görev metre olduğundan \(\lambda\) m/rad olarak yorumlanır.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch07-gain}
+\caption{Pseudoinverse ve DLS kazançları. Sönüm, küçük tekil değerlerde büyümeyi sınırlar.}
+\end{figure}
+
+\subsection{Levenberg--Marquardt ve adım kabulü}
+Ağırlıklı hedef \(F(q)=\frac12\|W^{1/2}e(q)\|^2\). Ölçeklenmiş adım maliyeti
+\[
+\min_{\Delta q}\ \|W^{1/2}(J\Delta q-e)\|^2+
+\lambda^2\|D\Delta q\|^2.
+\]
+\(W\) pozitif yarı tanımlı görev ağırlığı, \(D\) eklem ölçek matrisidir. Gauss--Newton adımı \(\lambda=0\) özel halidir. LM ailesinde sönüm adımın model başarısına göre uyarlanabilir. Önerilen adım için gerçek azalma \(F(q)-F(q+\Delta q)\), doğrusal modelin öngördüğü azalma ile karşılaştırılır. Pozitif ve güvenilir oran kabulü destekler; negatif azalma adım reddine yol açar. Sabit sönüm DLS'den farklı olarak LM adım reddinde sönümü artırabilir, iyi model uyumunda azaltabilir. Deneyde basit azalma tabanlı uyarlama kullanılır; tam bir üretim güven bölgesi çözücüsü değildir.
+
+\section{SE(3) üzerinde pose hatası}
+Üç boyutlu yönelimi Euler açılarını çıkararak farklamak dal ve koordinat tekilliği sorunları doğurur. Bölüm 4'ün gövde hatası
+\[
+e_b=\log(T(q)^{-1}T_d)^\vee
+\]
+açısal-önce düzenindedir. Gövde Jacobianı \(J_b\) yerel hareketi \(T(q+\Delta q)\simeq T(q)\exp(\widehat{J_b\Delta q})\) olarak temsil eder. Hedefe yakınken \(J_b\Delta q\simeq e_b\) iyi bir yerel yaklaşımdır. Uzakta, logaritma artığının tam türevi için SE(3) log diferansiyeli gerekir: sol pertürbasyon sözleşmesinde \(\delta e_b\simeq-\mathcal J_l(e_b)^{-1}J_b\Delta q\), burada \(\mathcal J_l\) altı boyutlu sol Jacobian'dır. Bu, Bölüm 4'teki üç boyutlu \(J_l\) ile aynı boyutta değildir. Tam yarım turda log dalı tekil seçim gerektirir.
+
+Ağırlıklar için örneğin \(W=\operatorname{diag}(\ell^2 I_3,I_3)\) kullanılabilir; \(\ell\) metre/rad. Yakınsama kabulünde yönelim açısı \(\theta_e\) ve gerçek TCP konum normu \(\|p_d-p(q)\|\) ayrı eşiklerle denetlenmelidir. SE(3) log öteleme bileşeni \(\rho\), doğrudan TCP konum farkı değildir. Bu bölümün sayısal deneyinde 2R konum çözücüleri çalıştırılır; 6R için kapalı form sınanır. Genel 6R LM uygulaması ileri bir yazılım çalışmasıdır, deney tarafından doğrulanmış sayılmaz.
+
+\section{Eklem sınırları, artıklık ve çözüm seçimi}
+Kısıtlı yerel adım
+\[
+q_{\min}-q\le\Delta q\le q_{\max}-q
+\]
+ile bir kutu kısıtlı en küçük kareler veya QP problemi kurulabilir. Sonradan kırpma (clipping) her zaman doğru kısıtlı optimumu üretmez; özellikle aktif sınırda algoritma durabilir. Basit eğitim çözücüsünde projeksiyon ve gerçek azalma kontrolü kullanılabilir; sonuç yakınsamadıysa erişilemezlik ilan edilmez.
+
+Artık serbestlikli sistemde düzenli görev Jacobianı için
+\[
+\Delta q=J^+e+(I-J^+J)z
+\]
+yerel görev-null uzayı bileşeni sağlar. \(J(I-J^+J)=0\). \(z\) eklem orta konumuna, açıklığa veya başka bir maliyete yöneltebilir. Sönümlü ters kullanılırsa bu projektör tam null uzayı projektörü değildir. Sonlu adımda birinci mertebe görev koruması da yeterli olmayabilir. Aday dal seçimi için süreklilik maliyeti, fiziksel eklem limitleri ve çarpışma kontrolü ayrı tutulur. Periyodik eklemde kısa açı uzaklığı kullanılabilir; mekanik limitli eklemde otomatik sarım hatalı yol üretebilir.
+
+\section{Durdurma statüleri ve güvenli uygulama}
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{p{36mm}X}
+\toprule Statü & Anlam\\\midrule
+\texttt{converged}& İleri modelin doğruladığı görev toleransı sağlandı.\\
+\texttt{unreachable}& Analitik erişim koşulu ihlal edildi; bu kanıtın kapsamı açık.\\
+\texttt{family}& Sonsuz aday ailesi var; tek temsilci tüm aile değildir.\\
+\texttt{stalled}& Adım veya maliyet azalması yetersiz; erişilemezlik kanıtı değil.\\
+\texttt{max\_iter}& Hesap bütçesi doldu; geçerli çözüm bulunması garanti değil.\\
+\texttt{invalid}& Sonlu olmayan veri, geçersiz geometri veya çerçeve.\\
+\bottomrule
+\end{tabularx}
+\caption{IK çözücüsü için ayrıştırılmış sonuç sözleşmesi.}
+\end{table}
+Yalnız adım normunun küçük olması başarı ölçütü değildir; tekillikte \(J^\trans e=0\) iken hata büyük kalabilir. Başarı, bağımsız ileri modelde gerçek görev toleransına ve varsa limit şartlarına bağlanır. Çarpışma kontrolü yapılmadıysa durum açık belirtilir. Bir önceki çevrimin çözümü başlangıç olarak kullanılabilir, ancak yeni hedefin geçerliliği ve zaman damgası denetlenir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch07-solver}
+\caption{Sayısal IK'de yerel adım, kabul kontrolü ve nihai doğrulama döngüsü.}
+\end{figure}
+
+\section{Sayısal karşılaştırma ve tekillik örneği}
+Ortak 2R modelin \(q=(0,0)\) pozunda Jacobianın x satırı sıfır, y satırı \((0.7,0.3)\)'tür. Hedef \(p_d=(0.6,0)\) erişilebilirdir; fakat ilk hata \((-0.1,0)\) için \(J^\trans e=0\). Newton terslenemez; pseudoinverse ve DLS sıfır adım verir. LM sönümünü artırmak tek başına yön üretmez. Başlangıç pertürbasyonu, analitik dal veya farklı başlangıç denenebilir. Bu durum, erişilebilirliğin yerel çözücü yakınsamasından ayrı olduğunu gösterir.
+
+Deneyde aynı tohumlu 2R hedef/başlangıç çiftleri üzerinde Newton, SVD eşdeğerli pseudoinverse, sabit DLS ve uyarlamalı LM karşılaştırılır. Ortak adım normu üst sınırı ve eşit iterasyon bütçesi kullanılır. Yöntemler yalnız bu örnek dağılımında karşılaştırılır; genel üstünlük iddiası kurulmaz. Başarısız örnekler ortalama hatadan çıkarılmaz; başarı sayısı, son hata ve durma durumu ayrıca kaydedilir. 6R kapalı form için FK ile üretilmiş hedefler tekrar çözülür; her düzenli aday ileri modelle kontrol edilir. Bu örnekler hedefin geometrik olarak erişilebilir olduğunu garanti eder fakat fiziksel güvenliği garanti etmez.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch07-convergence}
+\caption{Ortak hedef ve başlangıç için dört sayısal yöntemin hata geçmişi. Log ekseni için sıfır değerler yalnız çizimde alt sınıra taşınır.}
+\end{figure}
+
+Deney sonuçlarında 1500 analitik setten 1500 düzenli 6R hedefi ve 12000 aday elde edilmiştir. Maksimum 6R konum artığı \(6.14\times10^{-16}\) m, dönme matrisi eleman artığı \(7.17\times10^{-13}\) olmuştur. Sayısal çözücülerin 400 ortak örnekteki sonuçları:
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule Yöntem & Başarı & Durma & Bütçe doldu & Ort. iter.\\\midrule
+Newton &361&25&14&13.79\\
+Pseudoinverse &361&25&14&13.79\\
+DLS &394&0&6&16.37\\
+Uyarlamalı LM &400&0&0&10.78\\\bottomrule
+\end{tabular}
+\end{center}
+Tolerans \(10^{-8}\) m, bütçe 100 iterasyon ve adım üst sınırı 0.5 rad; sabit DLS sönümü 0.03, LM başlangıç sönümü 0.01. Başarı oranları bu örnek dağılımına özgüdür. Newton ve pseudoinverse için düzenli kare sistemde benzer adımlar beklenir. Tam uzanmış örnekte dört yöntem de durmuştur. İlk sınır testinde yuvarlama nedeniyle çift dal oluşmuş, kosinüsün birime dört makine epsilonu içindeki sapması düzeltilerek deney tekrar edilmiştir. Yakın sınırda çözümün gerçek ileri model artığı ayrıca kontrol edilmelidir. Eksen üzerindeki 6R hedefinde erişim koşulu sağlanmadan aile statüsü verilmemelidir; deney kodunun bu özel dalı yalnız aile adayını bildirir ve genel eksen üzeri erişim sınıflandırıcısı değildir.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item 2R erişim halkasının iç ve dış sınırında çözüm dallarının neden birleştiğini gösterin. Eşit kol uzunluğu ve sıfır hedefi ayrı inceleyin.
+\item 3R için erişilebilir konumun seçilen yönelimle erişilemez hale geldiği bir hedef oluşturun.
+\item SCARA'da aşağı pozitif prizmatik işareti ters seçmenin etkisini hesaplayın.
+\item 6R bilek matrisinin ilk satır ve sütununu türetin. \(q_5=0,\pi\) durumunda hangi açı birleşiminin belirlenebilir olduğunu gösterin.
+\item DLS kazancının maksimumunu türevle bulun. Sönümün hangi görev yönlerini daha fazla etkilediğini açıklayın.
+\item Tam uzanmış 2R örneğinde \(J^\trans e=0\) sonucunu çıkarın; farklı başlangıçla çözümü bulun.
+\item Eklem sınırı uygulanmış bir dal seçici tasarlayın; mekanik limit ile periyodik koordinat ayrımını koruyun.
+\item 6R için sayısal pose IK tasarlayın. Gövde Jacobianı, log diferansiyeli, birim ağırlıkları ve iki bağımsız başarı toleransını belirtin.
+\end{enumerate}
+\chapterbibliography

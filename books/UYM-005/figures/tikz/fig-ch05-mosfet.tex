@@ -1,0 +1,35 @@
+\begin{tikzpicture}[font=\small,>=Latex]
+\fill[UYMBlue!12,draw=UYMBlue] (0,0) rectangle (5,2.6);
+\node at (2.5,1.1) {$n^-$ sürüklenme};
+\fill[UYMGreen!25,draw=UYMGreen] (0,2.1) rectangle (2,3.4);
+\fill[UYMGreen!25,draw=UYMGreen] (3,2.1) rectangle (5,3.4);
+\node at (.65,2.4) {$p$};\node at (4.35,2.4) {$p$};
+\fill[UYMBlue!50] (.8,2.9) rectangle (1.8,3.4);
+\fill[UYMBlue!50] (3.2,2.9) rectangle (4.2,3.4);
+\node at (1.3,3.15) {$n^+$};\node at (3.7,3.15) {$n^+$};
+\fill[UYMAmber!30,draw=UYMAmber] (1.5,3.4) rectangle (3.5,3.56);
+\fill[UYMGray!35,draw=UYMGray] (1.5,3.56) rectangle (3.5,3.94);
+\node[above] at (2.5,3.94) {Gate};
+\draw[thick] (0,3.4)--(1.4,3.4) (.5,3.4)--(.5,4.1) node[above]{Source};
+\draw[thick] (3.6,3.4)--(5,3.4) (4.5,3.4)--(4.5,4.1) node[above]{Source};
+\fill[UYMBlue!55,draw=UYMBlue] (0,-.35) rectangle (5,0);
+\node[below] at (2.5,-.35) {Drain};
+\begin{scope}[shift={(7,0)}]
+\node[circle,fill=UYMBlue,inner sep=1.5pt,label=left:G] (g) at (0,2) {};
+\node[circle,fill=UYMBlue,inner sep=1.5pt,label=above:D] (d) at (3,4) {};
+\node[circle,fill=UYMBlue,inner sep=1.5pt,label=below:S] (s) at (3,0) {};
+\draw (g)--(0,4)--(1.35,4);
+\draw[thick] (1.35,3.7)--(1.35,4.3) (1.65,3.7)--(1.65,4.3);
+\draw (1.65,4)--(d);
+\node[above] at (1.5,4.35) {$C_{GD}$};
+\draw (g)--(0,0)--(1.35,0);
+\draw[thick] (1.35,-.3)--(1.35,.3) (1.65,-.3)--(1.65,.3);
+\draw (1.65,0)--(s);
+\node[below] at (1.5,-.35) {$C_{GS}$};
+\draw (d)--(3,2.15);
+\draw[thick] (2.7,2.15)--(3.3,2.15) (2.7,1.85)--(3.3,1.85);
+\draw (3,1.85)--(s);
+\node[right] at (3.3,2) {$C_{DS}$};
+\node[align=center,font=\scriptsize] at (1.5,1) {Uçlar arası\\kapasitanslar};
+\end{scope}
+\end{tikzpicture}

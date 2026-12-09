@@ -1,0 +1,55 @@
+\section{İz doğrulama laboratuvarı}
+C11 ve Rust aynı altı olaylı iz sınıflandırıcısını uygular. Sample 12--14, start 17--44, süre 0--10 ve update 49--51 mikrosaniye için 2772 sentetik kombinasyon/dil taranır. READY 17 ve trigger 0 sabittir. Sayaç wrap ve sequence wrap kapsanır. Sonuç sayıları 1080 PASS, 1132 INCONCLUSIVE, 467 FAIL ve 93 INVALID'dir. Bu dağılım eşit ağırlıklı sentetik taramadır; gerçek arıza frekansı değildir. Ek testler yanlış çevrim, olay sırası, sıra boşluğu, flags, eksik kayıt ve açık zaman sınırı ihlalidir. Python bağımsız aralık karşılaştırmasıyla aynı taramayı yapıp yürütme süresine göre 11 satır CSV üretir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=6cm,xlabel={Gözlenen yürütme süresi (mikrosaniye)},ylabel={Sentetik kombinasyon sayısı},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGreen,thick] table[x=duration_us,y=pass,col sep=comma]{data/ch27_trace.csv};
+\addlegendentry{PASS}
+\addplot[UYMAmber,thick] table[x=duration_us,y=inconclusive,col sep=comma]{data/ch27_trace.csv};
+\addlegendentry{INCONCLUSIVE}
+\addplot[UYMRed,thick] table[x=duration_us,y=fail,col sep=comma]{data/ch27_trace.csv};
+\addlegendentry{FAIL}
+\addplot[UYMGray,dashed,thick] table[x=duration_us,y=invalid,col sep=comma]{data/ch27_trace.csv};
+\addlegendentry{INVALID}
+\end{axis}
+\end{tikzpicture}
+\caption{Belirsizlikli dört zaman kapısının sentetik tarama sonuçları.}\label{fig:ch27-results}
+\end{figure}
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch27_measure.c \
+  -o /tmp/ch27-c
+/tmp/ch27-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch27_measure.rs -o /tmp/ch27-rust
+/tmp/ch27-rust
+python3 simulations/python/ch27_measure.py
+\end{lstlisting}
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Deadline ve ölçüm belirsizliği}
+Sample 13, start 38, finish 42, update 50 olsun. Ölçülen süre 4, yaş 25, trigger--finish 42 ve hazırlık 8 mikrosaniyedir. İki mikrosaniye hata payıyla üst sınırlar 6, 27, 44 ve alt hazırlık 6 olur; dört kapı PASS. Aynı izde finish 44 olsaydı yürütme 6, üst sınır 8 olurdu ve sonuç INCONCLUSIVE olurdu.
+\end{workedexamplebox}
+\paragraph{1. İz kapasitesi.} 20 kHz, altı kayıt, 16 bayt: 1.92 MB/s. 921600 baud 8N1 yalnız 92.16 kB/s ideal taşır. Tam akış mümkün değildir.
+\paragraph{2. Saat dönüşümü.} 168 MHz'de 1008 çevrim 6 mikrosaniyedir. Frekans 84 MHz'e düşerse aynı çevrim sayısı 12 mikrosaniyedir. Clock değişikliği ölçüm kaydına bağlanmalıdır.
+\paragraph{3. İz kaybı.} Olay sırası 100,101,103,104,105,106 ise sequence boşluğu vardır; diğer timestamp'ler uygun olsa bile iz INVALID'dir.
+\paragraph{4. Gözlemci etkisi.} Altı 24 çevrimlik işaretleme 144 çevrim, yaklaşık 0.857 mikrosaniye maliyet oluşturur. Bu maliyet gerçek ölçümle doğrulanmadan WCET bütçesine sabit gerçek olarak konulamaz.
+
+\section{Hedef ölçüm ve kabul planı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Ölçüm & Gözlem noktası & Kabul kanıtı\\\midrule
+Akım örnekleme fazı & Timer ve ADC fiziksel tetik & Faz ve belirsizlik izi\\
+Kontrol yürütmesi & Cycle counter/GPIO & Sürüm, yük ve dağılım\\
+PWM etkinleşmesi & Gerçek pin ve gate & Update, setup ve fiziksel gecikme\\
+Ağ komut yaşı & MCU/Linux eşlenmiş saat & Oturum, offset ve drift\\
+Trace taşması & Kayıp sayacı ve sıra & Geçersiz pencerelerin ayrımı\\
+Reset/inhibit & Reset, gate ve güç hattı & Fiziksel tepki zaman izi\\\bottomrule
+\end{tabularx}
+\end{center}
+Deney öncesi firmware hash'i, derleyici optimizasyonu, saat, güç ve sıcaklık, probe türü, örnekleme ve kalibrasyon kaydedilir. Nominal yük, eşzamanlı DMA, yoğun ağ, kesmeler ve sınır koşulları ayrı denenir. Ham izler korunur; filtrelenen ve eksik pencereler işaretlenir. Önce enerjisi güvenli biçimde sınırlı düzenek kurulur; fiziksel kabul planı yetkili laboratuvarda uygulanır. Bu bölüm host laboratuvarı ve örnek ölçüm bütçesidir, gerçek hedef WCET veya kart kabulü değildir.
+
+\section{Bölüm özeti}
+Debug gözlem araçları farklı zaman ve yan etki sözleşmelerine sahiptir. İz kaybı, clock eşleme ve belirsizlik ayrı raporlanmadan ölçüm uygunluk kanıtı değildir. Sonraki bölümde bu kanıtların birim testleri, SIL, PIL, HIL ve CI katmanlarında nasıl sistematik biçimde birleştirileceği ele alınacaktır.

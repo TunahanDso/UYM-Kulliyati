@@ -1,0 +1,57 @@
+\section{Kalibrasyonun matematiksel modeli}
+Kalibrasyon, referans büyüklük ile ölçüm göstergesi arasındaki ilişkiyi belirler. Ayarlama, kalibrasyon sonucuna dayanarak cihazın davranışını değiştiren ayrı bir işlemdir. Referans cihazın belirsizliği, deney koşulları ve izlenebilirlik zinciri raporlanır. Bu bölümün sayısal verileri sentetiktir ve izlenebilir kalibrasyon sertifikası değildir.
+
+\subsection{İki nokta ve en küçük kareler}
+Ham kod \(c\), referans akım \(I\) olsun. Doğrusal model \(I=a c+b\) için iki referans noktasından
+\[
+ a=\frac{I_2-I_1}{c_2-c_1},\qquad b=I_1-ac_1
+\]
+elde edilir. \(c_2=c_1\) ise model tanımlanamaz. İki nokta doğrusal eğriyi belirler fakat doğrusal olmamayı, histerezisi ve sıcaklık etkisini göstermez. Çok noktalı, eşit ağırlıklı en küçük kareler çözümü:
+\[
+ a=\frac{\sum_j(c_j-\bar c)(I_j-\bar I)}
+          {\sum_j(c_j-\bar c)^2},\qquad
+ b=\bar I-a\bar c .
+\]
+Bu yaklaşım kod eksenindeki hatanın ihmal edilebilir kabul edildiği ve referans artıklarının eşit varyanslı olduğu basit modeldir. İki eksende de önemli belirsizlik varsa uygun errors-in-variables yöntemi seçilir. Farklı referans belirsizliklerinde ağırlıklandırma gerekebilir. Kalibrasyon verisiyle doğrulama verisi ayrı tutulur; artıklar kod, sıcaklık ve tarama yönüne göre incelenir.
+
+Ortak servo vakasında \(25^\circ C\) için sentetik iki nokta \((1056,-4000)\) ve \((3056,4000)\), kod ve mA birimlerindedir. Buradan \(a=4\) mA/kod, sıfır akım kodu 2056 elde edilir. Bölüm 9'un ideal yaklaşık 4.028 mA/kod ve 2048 ofseti yerine bu örnek deney katsayıları kullanılır. Gerçek kart için değerler ölçülmeden değiştirilemez.
+
+\subsection{Sıcaklık kompanzasyonu}
+Sıfır kodunun sıcaklık katsayısını \(\beta=0.2\) kod/\(^{\circ}C\) varsayalım. Sıcaklık \(T\), referans sıcaklık \(25^\circ C\) ise
+\[
+ \hat I=4[c-2056-0.2(T-25)]\ {\rm mA}.
+\]
+Örneğin \(T=75^\circ C\), \(c=2066\) olduğunda düzeltilmiş akım sıfırdır. Sıcaklık düzeltmesi olmadan 40 mA görünür. Bu model yalnız ofset sıcaklık değişimini temsil eder; kazanç değişimi, doğrusal olmayan bölge, ısıl gecikme ve sıcaklık sensörünün fiziksel yerleşimi ayrıca incelenir. Sıcaklığın geçerli ve yeterince taze olması gerekir. Host modelinde sıcaklık kaydının doğruluğu ve tazeliği üst katman önkoşuludur; yalnız izin verilen sıcaklık aralığı sınanır.
+
+Sıcaklığı onda bir derece olarak \(q=10T\) ile saklarsak kesirli hesap:
+\[
+ \hat I=\frac{100(c-2056)-2(q-250)}{25}\ {\rm mA}.
+\]
+Böylece gömülü uygulamada kayan nokta olmadan en yakın tamsayı mA sonucu üretilebilir. Payın işaretine göre 12 eklenir veya çıkarılır ve sıfıra doğru bölünür. Payda 25 tek olduğu için tam yarım mA eşitliği oluşmaz. Kod \(1\ldots4094\), sıcaklık \(-100\ldots850\) onda derece ile sınırlandırıldığında tüm ara işlemler işaretli 32 bit aralıkta kalır. Uç ADC kodları doyum olasılığı nedeniyle reddedilir. Düzeltme sonrası izinli akım aralığı \(\pm6000\) mA olarak seçilmiştir; yuvarlama öncesi kesirli değer sınanır, kırpılarak geçerli gösterilmez.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.91\textwidth,height=6cm,xlabel={Ham ADC kodu},ylabel={Akım (mA)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=code,y=reference25,col sep=comma]{data/ch17_calibration.csv};
+\addlegendentry{25 derece C}
+\addplot[UYMAmber,thick,dashed] table[x=code,y=corrected75,col sep=comma]{data/ch17_calibration.csv};
+\addlegendentry{75 derece C}
+\end{axis}
+\end{tikzpicture}
+\caption{Sentetik doğrusal kalibrasyon ve sıcaklığa bağlı ofset değişimi; eğriler fiziksel ölçüm değildir.}\label{fig:ch17-cal}
+\end{figure}
+
+\subsection{Ölçüm belirsizliği bütçesi}
+Ölçüm modeli \(y=f(\boldsymbol{x})\) için küçük belirsizlik yaklaşımında birleşik standart belirsizlik
+\[
+ u_c^2(y)=\boldsymbol{g}^{\top}\Sigma\boldsymbol{g},
+ \qquad g_i=\frac{\partial f}{\partial x_i}
+\]
+ile bulunur. \(\Sigma\) girişlerin kovaryans matrisidir. Bağımsız bileşenlerde çapraz terimler sıfırdır. Kalibrasyon katsayılarının kovaryansı önemli olabilir; bağımsız oldukları kendiliğinden varsayılmaz \cite{gum17}. Nicemleme hatası eşit dağılımlı bir basamak içinde modellendiğinde standart belirsizlik \(\Delta/\sqrt{12}\)'dir. Sabit, tekrar eden bir girişte bu olasılık modeli her durumda geçerli olmayabilir.
+
+Örnek 4 mA basamak, 3 mA referans standart belirsizliği, 2 mA artık ofset, 5 mA tekrar edilebilirlik bileşeni ve 1 derece standart sıcaklık belirsizliği alalım. Sıcaklık duyarlılığı 0.8 mA/derece olduğundan bağımsız kabul altında
+\[
+ u_c=\sqrt{4^2/12+3^2+2^2+5^2+0.8^2}
+     \simeq6.322\ {\rm mA}.
+\]
+\(k=2\) genişletilmiş belirsizlik yaklaşık 12.645 mA'dır; kapsama olasılığı dağılım ve serbestlik derecesi koşullarına bağlıdır. Bu bütçe örnek olup gerçek bir güvenlik sınırı değildir. Deterministik bir koruma hesabı gerekiyorsa her bileşenin güvenli mutlak sınırı ayrıca kurulur. Standart sapmaları doğrudan en kötü durum üst sınırı gibi kullanmak doğru değildir.

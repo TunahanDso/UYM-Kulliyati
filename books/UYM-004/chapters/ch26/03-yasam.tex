@@ -1,0 +1,44 @@
+\section{Firmware ile kalıcı verinin birlikte sürümlenmesi}
+A/B firmware güncellemesi eski imgeyi fiziksel olarak korusa da yeni firmware kalıcı veriyi eski sürümün okuyamayacağı biçime dönüştürmüşse rollback işlevsiz kalabilir. Şema uyumluluğu iki yönlü bir sözleşmedir: yeni okuyucu eski kaydı okuyabilir, eski okuyucu yeni kaydı okuyamayabilir. Yeni alanın varsayılan değeri fiziksel anlam taşıyorsa eksik veri otomatik olarak sıfır kabul edilemez.
+
+Öğretim vakasında şema 1'den şema 2'ye geçiş ayrı yetkili kalibrasyon gerektirir. Deneme firmware'i eski confirmed imgenin kullanacağı kayıtları değiştirmez. Yeni konfigürasyon aday alanında hazırlanabilir, doğrulanabilir ve deneme oturumuna bağlanabilir; kalıcı ortak kayıt seçimi firmware onayıyla koordineli tamamlanır. Bu işlem için firmware/konfigürasyon çiftini bağlayan güvenilir transaction kaydı gerekir. Bölüm 24'teki 16 bayt boot metadata bu ilişkiyi tek başına içermez. Bu bölüm bu gereksinimi açık bırakır; iki ayrı commit'in kendiliğinden atomik olduğunu iddia etmez.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Kombinasyon & Politika & Neden\\\midrule
+Eski firmware / eski şema & Önceki kabul koşulları & Rollback yolu korunur\\
+Yeni firmware / eski şema & Bakım ve yetkili migration & Eksik fiziksel alanlar\\
+Yeni firmware / yeni şema & Test sonrası kabul & Yeni snapshot\\
+Eski firmware / yeni şema & Hareket kapalı & Bilinmeyen semantik\\\bottomrule
+\end{tabularx}
+\end{center}
+Uygulama sürümü, veri şeması, güvenlik sayacı, kalibrasyon kimliği ve protokol sürümü ayrı tutulur. SemVer tarzı uygulama sürümü API değişikliğini anlatabilir; güvenlik tabanı veya flash şema uyumluluğunu kendiliğinden tanımlamaz. Üretim manifest'i donanım revizyonu, uyumlu şema aralığı, imge hash'i ve gerekli kalibrasyon profili gibi bağlamı içerir.
+
+\subsection{Flash, EEPROM ve FRAM seçimi}
+Dahili flash geniş kapasite ve düşük BOM maliyeti sağlayabilir fakat erase granülü, program süresi ve sınırlı çevrim ömrü vardır. EEPROM daha küçük kayıtları güncelleme kolaylığı sağlayabilir; yazım sayısı ve sayfa sınırı parça özeldir. FRAM yüksek yazım dayanımı ve düşük yazım gecikmesi sunan seçenekler arasında bulunabilir; veri yolu, kapasite, tutma süresi ve maliyet hedef bileşenden alınır. Hiçbir teknoloji uygulama katmanındaki çok alanlı commit'i kendiliğinden atomik yapmaz. Güç kaybı, hata tespiti ve yazım sırasında hareket kısıtları değişmez.
+
+\subsection{Journal, garbage collection ve aşınma}
+İki 8 KiB erase bölgesinde 32 bayt kayıt için ideal olarak bölge başına 256 yuva vardır. Append-only journal her değişiklikte yeni yuva kullanır. Bölge dolduğunda diğer erase bölgesine en yeni geçerli kaydın checkpoint'i yazılır ve doğrulanır; eski bölge ancak bundan sonra geri kazanılabilir. Checkpoint için bir yuva ayrıldığı varsayımında her erase çevrimi başına 255 yeni commit mümkündür. Gerçek journal başlıkları, minimum program birimleri, ECC ve boş yuva tespiti kapasiteyi azaltabilir. GC güç kesintisi sırasında eski ve yeni journal arasında güvenilir seçim ayrıca tasarlanır. Bu bölümdeki iki kayıt kodu tam journal/GC uygulaması değildir.
+
+Her bölgeye 10000 erase çevrimi örnek dayanım verilirse, iki bölge eşit kullanılırken ideal commit sayısı
+\[
+ N=2\cdot10000\cdot255=5100000.
+\]
+Dakikada bir commit için yaklaşık 3541.7 gün (9.70 yıl), saniyede bir commit için yaklaşık 59.03 gün olur. Aynı iki bölgeyi her commit'te silen basit modelde ideal toplam 20000 commit; dakikada bir yazımda yalnız 13.89 gün çıkar. Bu sayılar veri sayfası dayanım garantisi değildir. Ürün için minimum dayanım, sıcaklık, veri tutma, rezerv ve gerçek yazım yoğunluğu ayrı bütçelenir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=6cm,xlabel={Günlük commit sayısı},ylabel={İdeal ömür (gün)},ymode=log,xmode=log,grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick,mark=*] table[x=rate,y=journal_days,col sep=comma]{data/ch26_endurance.csv};
+\addlegendentry{Append-only journal}
+\addplot[UYMAmber,dashed,thick,mark=square*] table[x=rate,y=direct_days,col sep=comma]{data/ch26_endurance.csv};
+\addlegendentry{Her commit erase}
+\end{axis}
+\end{tikzpicture}
+\caption{Varsayımsal 10000 erase/bölge ve 255 yeni commit/erase journal modeli. Gerçek bellek garantisi değildir.}\label{fig:ch26-wear}
+\end{figure}
+
+\subsection{Yazım trafiği ve veri tutarlılığı}
+Hızlı kontrol görevi flash erase sırasında bloke olmamalıdır. Bazı MCU'larda aynı flash bankasından yürütme erase/program ile durabilir. Başka bankadan yürütme, RAM'den fonksiyon çalıştırma veya bakım kipinde yazım seçenekleri hedef referans kılavuzundan doğrulanır. Bölüm 16'nın WCET hesabına flash erişim etkisi eklenir. Ortak vakada hareketli çalışma sırasında kalibrasyon commit'i yapılmaz; tanılama verisi için sınırlı RAM tamponu ve planlı kalıcı aktarım kullanılır.
+
+Dirty flag, debounce ve coalescing yazım yoğunluğunu azaltabilir. Kullanıcı arayüzünde her kaydırıcı hareketinde flash yazmak yerine aday değeri RAM'de düzenlemek ve açık kaydetme işlemi yapmak daha iyi denetlenebilir. Ancak RAM değişikliğinin kaybolabileceği kullanıcı ve sistem sözleşmesinde belirtilir. Kritik olayların anında kaydı ile normal ayar değişiklikleri ayrı dayanım bütçesine sahiptir.

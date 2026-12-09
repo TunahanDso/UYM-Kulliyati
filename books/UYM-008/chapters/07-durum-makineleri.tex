@@ -1,0 +1,185 @@
+\chapter{Sonlu durum makineleri ve hiyerarşik durum makineleri}
+\label{ch:008-fsm}
+\begin{chaptergoalbox}
+Okuyucu bir görev yürütücüsünü sonlu durum makinesi olarak kurabilmeli; Moore ve Mealy çıktı semantiğini ayırabilmeli; genişletilmiş durum makinelerinde koruma koşulları, olay önceliği ve zaman aşımını biçimsel olarak tanımlayabilmeli; hiyerarşik durumların ortak geçişleri nasıl topladığını açıklayabilmeli; erişilebilirlik ve güvenlik değişmezlerini sonlu model üzerinde sistematik olarak denetleyebilmeli; bu denetimin fiziksel güvenlik kanıtından farkını gösterebilmelidir.
+\end{chaptergoalbox}
+
+\section{Neden bir yürütücü geçmişi hatırlamalıdır?}
+Bir robotun hedefe ulaştığını belirten gözlem, her görev aşamasında aynı anlama gelmez. Navigasyon sırasında hedefe varış yük alma becerisini başlatabilir. İptal sırasında aynı gözlem normal göreve dönme yetkisi vermez. Bekleme kipinde önceki görevden kalan bir varış bildirimi tamamen ilgisiz olabilir. Gözlemin anlamı yürütücünün mantıksal durumuna ve yetki dönemine bağlıdır.
+
+Bölüm \ref{ch:008-mission}'de görevlerin başlatma, yürütme ve tamamlanma koşullarını tanımlamıştık. Şimdi bu koşulları zaman içinde uygulayacak karar yürütücüsünü kuruyoruz. Durum makinesi, geçmişin ilgili bölümünü bir durum etiketi ve gerektiğinde ek değişkenlerle saklar. Bu sayede aynı olayın farklı bağlamlarda farklı sonuçları olabilir. Bir durum makinesi fiziksel dinamiklerin yerine geçmez; hangi kontrol kipinin veya komutun seçileceğini tanımlar.
+
+\section{Sonlu otomatın matematiksel tanımı}
+Deterministik, toplam geçiş fonksiyonlu bir sonlu durum makinesini
+\begin{equation}
+\mathcal M=(Q,\Sigma,\delta,q_0)
+\end{equation}
+olarak tanımlayalım. $Q$ sonlu mantıksal durum kümesi, $\Sigma$ sonlu olay alfabesi, $q_0\in Q$ başlangıç durumu ve $\delta:Q\times\Sigma\rightarrow Q$ geçiş fonksiyonudur. Bu değişkenler fiziksel birim taşımaz. $q_k$ karar adımındaki durum, $e_k$ işlenen olay olsun:
+\begin{equation}
+q_{k+1}=\delta(q_k,e_k).
+\end{equation}
+Buradaki $k$ olay indeksidir, saniye değildir. Bir geçiş fonksiyonunun toplam olması, bütün durum ve olay çiftleri için sonuç tanımlandığı anlamına gelir. İlgisiz olay için durumun değişmemesi seçilebilir; ancak bu seçim hatalı veya yetkisiz olayları sessizce normalleştirmemelidir. Teşhis çıktıları ve güvenlik olayları ayrıca tanımlanır.
+
+Bir olay dizisi $w=e_0e_1\cdots e_{n-1}$ için genişletilmiş geçiş
+\begin{align}
+\delta^*(q,\varepsilon)&=q,\\
+\delta^*(q,we)&=\delta(\delta^*(q,w),e)
+\end{align}
+şeklinde özyinelemeli tanımlanır. $\varepsilon$ boş dizidir. Böylece olayların sırası yürütücünün nihai durumunu belirler. Genel halde $\delta(\delta(q,a),b)\neq\delta(\delta(q,b),a)$ olabilir. Bir robotun aynı anda aldığı iptal ve başarı olaylarının sırasının neden açıkça tanımlanması gerektiği bu eşitsizlikten görülür.
+
+\section{Moore ve Mealy makineleri}
+Moore makinesi için çıktı $\lambda:Q\to Y$ yalnız duruma bağlıdır:
+\begin{equation}
+y_k=\lambda(q_k).
+\end{equation}
+Mealy makinesi için çıktı $\lambda:Q\times\Sigma\to Y$ hem durum hem olaya bağlıdır:
+\begin{equation}
+y_k=\lambda(q_k,e_k).
+\end{equation}
+$Y$ çıktı kümesidir; örneğin izin biti, fren talebi veya görev olayı içerebilir. Fiziksel komut içeren çıktıların birimi kendi arayüzünde tanımlanır. Moore semantiğinde durum değişiminden sonra yeni durumun çıktısı hesaplanır; Mealy semantiğinde olayın kendisi doğrudan bir çıktı üretebilir. Gerçek uygulamada bu iki yaklaşım birlikte bulunabilir.
+
+Moore tipi bir yürütücüde NORMAL durumunda hareket yetkisi, WAIT durumunda bekleme isteği yayımlanabilir. Mealy tipi bir geçiş, NORMAL durumunda iptal olayı alındığında tek seferlik iptal bildirimi üretebilir. Bu bildirim ile sürekli hareket yetkisi aynı veri değildir. Bir durumun çıktı kodunun periyodik çalıştırılması, tek seferlik eylemin her çevrimde tekrar uygulanmasına neden olmamalıdır.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch07-moore-mealy.tex}}
+\caption{Moore ve Mealy çıktı bağımlılıklarının karşılaştırması.}
+\label{fig:008-moore-mealy}
+\end{figure}
+
+\section{Genişletilmiş durum makinesi ve koruma koşulları}
+Sadece durum etiketi birçok uygulama için yetersizdir. Görev kimliği, zamanlayıcı, yeniden deneme sayısı ve plan sürümü gibi değişkenleri $v\in\mathcal V$ vektöründe saklayan genişletilmiş durum makinesi (EFSM) kullanılabilir. Bir geçiş
+\begin{equation}
+(q,e,g,A,q')
+\end{equation}
+ile temsil edilsin. $g(v,e)$ mantıksal koruma koşulu, $A$ güncelleme ve çıktı eylemidir. Olay eşleştiğinde ve koruma doğru olduğunda geçiş adaydır. Süre değişkenleri saniye, sayaçlar boyutsuz tamsayı, sürüm ve kimlikler ayrık değerler olarak tanımlanabilir.
+
+Aynı durum ve olay için iki koruma birlikte doğru olabiliyorsa makinenin deterministik olması için korumaların ayrıklığı veya açık bir öncelik kuralı gerekir. Hiçbir koruma doğru değilse belirlenmiş davranış uygulanır. Örneğin varış olayı için geçerli görev kimliği, doğru plan sürümü ve yeterli konum bütünlüğü şartı aranabilir. Yanlış sürümden gelen varış normal başarı geçişi üretmemelidir.
+
+Genişletilmiş makinenin tüm değişkenleri sonlu aralıklarda ise kuramsal olarak düz bir sonlu durum makinesine dönüştürülebilir. Gerçek sayılı sürekli değişkenler veya sınırsız sayaçlar kullanıldığında toplam durum uzayı sonlu olmayabilir. Bölüm \ref{ch:008-architecture}'deki hibrit fiziksel modelin sonlu yürütücüye indirgenmesi ayrıca soyutlama gerekçesi gerektirir.
+
+\section{Olay kuyruğu, öncelik ve atomiklik}
+Bir yürütücü aynı karar çevriminde birden çok olay alabilir. Önce olay üretimi, ardından tutarlı bir olay ve durum anlık görüntüsünün seçimi, geçiş hesabı ve güncellemenin atomik olarak yayımlanması tasarlanabilir. Run-to-completion yaklaşımında bir olayın neden olduğu mantıksal geçiş zinciri bitmeden başka bir dış olay işlenmez. Uzun süren fiziksel beceriler bu mantıksal adımı bloke etmemelidir; beceri başlatılır ve sonucunu sonraki olayla bildirir.
+
+Güvenlik olayının normal başarıdan daha yüksek önceliğe sahip olduğu bir örnekte aynı çevrimde her ikisi bulunursa güvenlik geçişi seçilir. Bu kuralın fiziksel gecikmeyi otomatik olarak sınırlandırmadığını vurgulayalım. Olay kuyruğunun işlenme süresi, zamanlayıcı kesilmesi ve eyleyici tepkisi Bölüm \ref{ch:008-timing}'deki gibi ayrı bütçelenir. Gerçek bir acil durdurma yolu yazılım yürütücüsünün işlenmesini beklememek zorunda olabilir.
+
+Olay grubu semantiği açık olmalıdır: seçilmeyen olaylar sonraki çevrime mi taşınacak, birleştirilecek mi, yoksa atılacak mı? Bu bölümün eğitim laboratuvarı bir çevrimde olay kümesinden tek bir kazanan seçer ve diğer olayları tüketilmiş kabul eder. Güvenlik olayları bu kümede önceliklidir. Gerçek sistemlerde kalıcı güvenlik koşulları her çevrim yeniden değerlendirilmelidir; tek seferlik olayın kaybolması güvenlik yetkisini geri vermemelidir.
+
+\section{Hiyerarşik durum makineleri}
+Bir görev yürütücüsünde NORMAL üst durumunun NAVIGATION ve SERVICE alt durumları olsun. Her alt durumda ODD kaybı, iptal ve ciddi arıza için aynı geçişi tekrar yazmak bakım yükünü artırır. Hiyerarşik durum makinesi (HFSM), ortak geçişleri üst duruma yerleştirmeye izin verir. Statecharts biçimsel yaklaşımı hiyerarşi, eşzamanlı bölgeler ve gelişmiş olay semantiğiyle büyük durum makinelerini ifade etmeyi amaçlar \cite{harel1987}.
+
+Etkin yaprak durum $q$ için üst durum zinciri $q,\operatorname{parent}(q),\ldots$ olsun. Bu kitapta önerilen örnek yürütme kuralı, önce küresel güvenlik koşullarını değerlendirir; ardından yaprak ve üst durum geçişlerini açık öncelikle inceler. Bu kural bütün statechart standartlarının zorunlu öncelik semantiği değildir. Kullanılan yürütme motorunun geçiş önceliği, giriş ve çıkış eylemleri ve eşzamanlı bölgeleri kendi sözleşmesine göre doğrulanmalıdır.
+
+Bir yapraktan diğerine geçişte en yakın ortak üst durum bulunabilir. Kaynak yapraktan bu ortak üst duruma kadar çıkış eylemleri içten dışa, hedefe kadar giriş eylemleri dıştan içe uygulanır. Ortak üst durumdan çıkılmayan geçişte onun kaynakları gereksiz yere serbest bırakılmamalıdır. Özgeçmiş durumu (history) son etkin alt durumu hatırlayabilir; ancak güvenlik nedeniyle iptal edilmiş göreve geri dönmek için yalnız history yeterli değildir. Önkoşullar yeniden doğrulanmalıdır.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch07-hierarchy.tex}}
+\caption{Normal yürütme üst durumunda ortak güvenlik ve iptal geçişlerinin toplanması.}
+\label{fig:008-hfsm}
+\end{figure}
+
+\section{Eşzamanlı bölgeler ve durum uzayı patlaması}
+Bir yürütücünün görev kipi $Q_m$, sağlık kipi $Q_h$ ve haberleşme kipi $Q_c$ ile bağımsız olarak temsil edildiğini düşünelim. Düz ürün uzayının üst sınırı
+\begin{equation}
+|Q|=|Q_m|\,|Q_h|\,|Q_c|
+\end{equation}
+olur. Örneğin 6 görev, 4 sağlık ve 3 haberleşme kipi 72 kombinasyon üretir. Bütün kombinasyonların erişilebilir olması gerekmez. Hiyerarşi ve ortogonal bölgeler yazım tekrarını azaltabilir ancak küresel etkileşim durumlarının sayısını kendiliğinden azaltmaz.
+
+Bir bölgenin HEALTHY olması diğer bölgenin normal hareket yetkisine sahip olduğu anlamına gelmez. Küresel yetki koşulu bölgelerin ortak anlık görüntüsünden hesaplanmalıdır. Eşzamanlı bölgelerin birbirlerinin değişkenlerine hangi sırayla yazdığı belirsizse makine farklı yürütme sonuçları üretebilir. Mesajlaşma, tek yazıcı ilkesi ve atomik güncelleme kullanılarak bu davranış sınırlandırılabilir.
+
+\section{Zaman aşımı ve fiziksel tamamlanma}
+Bir durumun giriş zamanı $t_{\rm enter}$, monotonik zaman $t$ ve zaman aşımı $\Delta$ saniye cinsinden olsun. Zaman koruması
+\begin{equation}
+g_{\rm timeout}(t)= (t-t_{\rm enter}\geq\Delta)
+\end{equation}
+ile tanımlanabilir. Karar çevriminin periyodu $T$, en kötü salım ve tepki gecikmesinin toplam ek sınırı $J_R$ ise, uygun periyodik değerlendirme varsayımı altında zaman aşımı korumasının işlenmesi ideal eşikten en fazla $T+J_R$ kadar gecikebilir. Bu sınıra fiziksel eyleyici gecikmesi dahil değildir. Saatin geri gitmesi veya tazelik garantisinin kaybı normal zaman koşulu olarak değerlendirilmemelidir.
+
+Bir beceri iptal edildiğinde yürütücü CANCELING veya RECOVERING durumuna geçebilir. Fiziksel duruş onayı gelmeden IDLE veya CANCELED durumuna geçmek görev durumunu fiziksel gerçeklikten koparır. Bir zaman aşımı, duruşun gerçekleştiğinin kanıtı değil, beklenen onayın süresinde alınamadığının kanıtıdır. Bu durumda hata yükseltme yolu tanımlanmalıdır.
+
+\section{Çözümlü örnek: depo robotu yürütücüsü}
+Örnek durumlar IDLE, NAV, SERVICE, RECOVER, DONE ve FAULT olsun. NAV ile SERVICE, NORMAL üst durumunun iki yaprağıdır. START olayı, haricî başlatma önkoşullarının doğrulandığı varsayılan bir istek olarak kullanılır. ARRIVED olayı, doğru görev ve plan için doğrulanmış varış; SERVED olayı fiziksel işlem tamamlanması; STOPPED olayı fiziksel duruş kanıtı; RESET olayı yetkili ve doğrulanmış yeniden başlatma isteğidir. Bunların gerçek sensör doğrulaması modelin dışında kalır.
+
+CANCEL ve ODD\_LOST olayları normal yürütmede RECOVER durumuna geçiş üretir. TIMEOUT normal kipte veya RECOVER durumunda FAULT'a geçiş üretir. FAULT\_EVENT bütün durumlardan FAULT'a geçiş üretir. FAULT durumundan yalnız doğrulanmış RESET olayı IDLE'a döndürür. RECOVER durumundan STOPPED olayı IDLE'a götürür. DONE durumunda RESET yeni göreve hazırlanmak için IDLE'a geçer. Diğer durum-olay çiftleri kendine döngüdür; normal komut yetkisi yalnız NAV ve SERVICE durumunda verilir.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek yürütücünün durumları ve Moore tipi komut yetkisi.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Durum & Sorumluluk & Normal yetki\\
+\midrule
+IDLE & Yeni görev beklemek & Kapalı\\
+NAV & Doğrulanmış hedefe yönelmek & Açık\\
+SERVICE & Göreve özgü beceriyi yürütmek & Açık\\
+RECOVER & Güvenli geri çekilme & Kapalı\\
+DONE & Doğrulanmış sonucu kaydetmek & Kapalı\\
+FAULT & Arıza yönetimi & Kapalı\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Olay önceliği bu örnekte FAULT\_EVENT, ODD\_LOST, CANCEL, TIMEOUT, STOPPED, RESET, SERVED, ARRIVED, START sırasıdır; yalnız etkin ve durum değiştirici geçişler arasından seçim yapılır. Böylece SERVICE durumunda SERVED ile CANCEL aynı anda gelirse RECOVER seçilir. RECOVER durumunda CANCEL ilgisiz bir olay olduğundan STOPPED onayını engellemez. FAULT\_EVENT ise FAULT durumunda dahi diğer bütün olayları bastıran ayrı bir küresel kuraldır; eşzamanlı RESET ile arıza bildirimi FAULT durumunda kalmalıdır. Bu istisna olmadan yalnız durum değiştirici geçiş seçmek FAULT içindeki arıza olayını görmezden gelip RESET'e izin verebilirdi.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch07-transitions.tex}}
+\caption{Örnek yürütücünün başlıca geçişleri. Küresel arıza geçişi bütün durumlardan FAULT'a gider.}
+\label{fig:008-fsm-transitions}
+\end{figure}
+
+\section{Erişilebilirlik ve güvenlik değişmezleri}
+Bir durumun çizimde bulunması, başlangıçtan erişilebilir olduğunu göstermez. Başlangıç kümesi $R_0=\{q_0\}$ olmak üzere erişilebilir durumları
+\begin{equation}
+R_{k+1}=R_k\cup\{\delta(q,e):q\in R_k,\ e\in\Sigma\}
+\end{equation}
+ile artımlı hesaplayabiliriz. $Q$ sonlu olduğundan bu küme en fazla $|Q|$ genişleme adımı içinde sabitlenir. Her yeni durumun hangi olay dizisiyle bulunduğu kaydedilirse en kısa karşı örnek izi genişlik öncelikli aramayla üretilebilir \cite{baier2008}.
+
+Örneğimizde IDLE başlangıçtır. START ile NAV, ardından ARRIVED ile SERVICE, SERVED ile DONE erişilebilir. NAV durumundan CANCEL ile RECOVER; herhangi bir durumdan FAULT\_EVENT ile FAULT erişilir. Böylece altı durumun tümü erişilebilirdir. Bu sonuç, bütün durumlara gerçek fiziksel dünyada güvenli erişimin mümkün olduğunu göstermez; yalnız soyut geçiş grafındaki erişilebilirliği gösterir.
+
+Normal komut izin fonksiyonu $N(q)\in\{0,1\}$ olsun. Örnek değişmez
+\begin{equation}
+q\in\{\mathrm{IDLE,RECOVER,DONE,FAULT}\}
+\Longrightarrow N(q)=0
+\end{equation}
+biçimindedir. Başlangıçta doğru olan bir özelliğin bütün erişilebilir geçişlerle korunduğu gösterilirse indüktif güvenlik kanıtı elde edilir. Olay önceliği için ayrı geçiş özelliği tanımlanır:
+\begin{equation}
+q\in\{\mathrm{NAV,SERVICE}\},\quad
+\mathrm{CANCEL}\in E
+\Longrightarrow \delta_E(q,E)\notin\{\mathrm{NAV,SERVICE,DONE}\}.
+\end{equation}
+$E$ bir çevrimdeki olay kümesi, $\delta_E$ öncelikli grup geçişidir. Bu özellik iptalin aynı çevrimde normal başarıya dönüşmesini engeller. Fiziksel frenin başarısı bu mantıksal özelliğin kapsamı dışındadır.
+
+\section{Kilitlenme, canlılık ve koşullu ilerleme}
+Bir durumun kendine döngüsü olması onu teknik olarak toplam bir geçiş sisteminde çıkışsız olmaktan korur, ancak görev ilerlemesini garanti etmez. RECOVER durumunda STOPPED veya TIMEOUT hiç üretilmezse yürütücü sonsuza kadar bekleyebilir. Bu bir canlılık sorunudur. Çevrenin hangi olayları sonunda sağlayacağına ilişkin varsayım olmadan her görev sonunda tamamlanır önermesi doğru değildir.
+
+Örneğin RECOVER durumuna girildikten sonra STOPPED veya TIMEOUT olayından en az birinin sınırlı sürede işleneceği ve daha yüksek öncelikli kalıcı arıza olaylarının FAULT'a geçireceği varsayılırsa RECOVER'dan sonlu sürede çıkış sağlanabilir. Bu koşullu mantıksal ilerlemedir. Zaman aşımının üretildiğini veya fiziksel geri çekilmenin başarılı olduğunu tek başına ispatlamaz. Zamanlı otomatlar ve daha geniş model denetimi bu koşulların zaman semantiğini ayrıntılı modelleyebilir \cite{lee2017}.
+
+\section{Laboratuvar: bütün olay kümelerinin denetlenmesi}
+Bu örnekte dokuz olay olduğundan bir çevrimde $2^9=512$ farklı olay kümesi vardır. Altı durumun her biri için bütün kümeler denenirse $6\cdot512=3072$ durum-girdi çifti oluşur. Tek olay testinden farklı olarak bu kapsam, aynı çevrimde iptal ve başarı, arıza ve reset gibi yarışları da inceler.
+
+Python laboratuvarı \texttt{simulations/python/ch07-fsm.py} geçişleri ayrı bir tablo ile ifade eder, ortak NORMAL kurallarını uygular ve bütün olay kümelerini üretir. Grup geçişi sıralı olay listesi yerine küme üzerinde tanımlandığından girdi sırasının sonucu değiştirmemesi beklenir. Testlerde geçişin tanımlı durumda kalması, normal yetki değişmezi, küresel arıza üstünlüğü, iptal üstünlüğü, erişilebilirlik ve STOPPED olmadan RECOVER'dan IDLE'a çıkılmaması denetlenir. Ayrıca yanlış öncelik sırasıyla SERVED olayını CANCEL önüne koyan bir mutant oluşturulur; SERVICE ve eşzamanlı CANCEL/SERVED girdisi karşı örnek olarak gösterilir.
+
+Bu sayısal deney, sonlu ve belirtilen olay-kümesi modelinde tam tek-adım kapsamına ulaşır. Saatler, fiziksel durum, mesaj kaybı, görev kimlikleri ve gerçek eşzamanlı iş parçacıkları modele dahil değildir. Gerçek yürütücü ile bu soyut model arasında bir uygunluk kanıtı kurulmadan yazılım veya ürün güvenlik kabulü yapılamaz.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Sonlu durum makineleri olayların bağlama göre yorumlanmasını sağlar. Moore ve Mealy semantiği sürekli durum çıktıları ile olay tepkilerinin ayrılmasına yardımcı olur. Hiyerarşi ortak geçişleri toplar, ancak öncelik ve giriş/çıkış semantiği açık tanımlanmalıdır. Sonlu erişilebilirlik ve değişmez denetimi, tasarım hatalarını fiziksel deneye geçmeden ortaya çıkarabilir.
+
+\begin{itemize}
+\item Başlangıç durumunu, olay alfabesini ve toplam geçiş davranışını tanımla.
+\item Tek seferlik geçiş eylemlerini sürekli kip çıktılarından ayır.
+\item Eşzamanlı olayların önceliğini, tüketim ve yeniden değerlendirme kurallarını yaz.
+\item Görev kimliği, zaman aşımı ve yetki dönemi gibi genişletilmiş durumları sınırlandır.
+\item İptal isteği ile doğrulanmış fiziksel iptal tamamlanmasını ayır.
+\item Erişilebilirlik ve değişmezleri denetle; canlılık varsayımlarını ayrıca kaydet.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Bir Moore yürütücüsünde motor komutu ile tek seferlik görev tamamlanma mesajını aynı çıktı olarak tanımlamanın sakıncasını açıklayınız.
+\item Altı durumlu örneğe PAUSED durumunu ekleyiniz. Yeniden başlatma önkoşullarını ve güvenlik geçişlerini belirtiniz.
+\item TIMEOUT ile STOPPED aynı çevrimde geldiğinde örnek politikanın sonucunu bulunuz. Farklı bir politikanın hangi kanıtlara ihtiyaç duyacağını tartışınız.
+\item 20 ms karar periyodu ve 7 ms ek zamanlama sınırı olan yürütücüde 100 ms zaman aşımının işlenebileceği en geç anı hesaplayınız. Fiziksel tepkiyi ayrı bütçelendiriniz.
+\item Küresel arıza önceliği kuralını kaldıran bir mutant için en kısa karşı örnek olay kümesini bulunuz.
+\item İki görev kimliği ve iki yetki dönemi ekleyerek sonlu modelin ürün uzayını genişletiniz. Eski bir SERVED bildiriminin yeni görevi tamamlamasını engelleyen özelliği yazınız.
+\end{enumerate}

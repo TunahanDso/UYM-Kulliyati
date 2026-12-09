@@ -1,0 +1,288 @@
+\chapter{Buck, Boost ve Buck-Boost Dönüştürücüler}
+\label{chap:dc-dc-basics}
+\begin{chaptergoalbox}
+Bu bölümün sonunda okuyucu temel izolesiz DC--DC topolojilerini devre bağlantıları ve anahtarlama durumlarından tanıyacak; periyodik enerji, volt-saniye ve kondansatör yük dengelerini türetecek; sürekli, kesintili ve sınır iletim bölgelerini ayıracak; akım ve gerilim dalgalanmasını, bileşen streslerini ve kayıpları hesaplayacak; ideal anahtarlamalı modeli sayısal olarak doğrulayacak ve açık çevrim kazanç denklemlerinin gerçek donanım seçimi için neden tek başına yetersiz olduğunu açıklayacaktır.
+\end{chaptergoalbox}
+
+\section{Bir DC gerilim neden anahtarlanarak dönüştürülür?}
+Dirençle gerilim düşürmek, yük akımı değiştiğinde çıkış gerilimini değiştirir ve gerilim farkının önemli bir kısmını ısıya dönüştürür. Anahtarlamalı dönüştürücü ise elektrik enerjisini endüktör ve kondansatör üzerinden zaman içinde yönlendirir. İdeal anahtarın iletim ve bloklama durumları güç harcamaz; ideal L ve C ortalama güç tüketmez. Böyle bir modelde periyodik kararlı durumda giriş gücü çıkış gücüne eşittir. Gerçek bileşenlerin iletim, komütasyon, manyetik ve dielektrik kayıpları bu eşitliği azaltır. Bölüm 5 ve 6'nın cihaz modelleri bu nedenle topoloji hesabının tamamlayıcısıdır.
+
+Bu bölümde $V_g>0$ giriş DC gerilimi (V), $v$ çıkış geriliminin pozitif büyüklüğü (V), $i$ endüktör akımı (A), $L$ endüktans (H), $C$ kapasite (F), $R$ dirençli yük (ohm), $f_s$ anahtarlama frekansı (Hz), $T_s=1/f_s$ periyot ve $D=t_{\rm on}/T_s$ görev oranıdır. $0<D<1$. Tersleyen buck-boost için fiziksel çıkışın işareti $v_o=-v$; diğer iki topolojide $v_o=v$ olur.
+
+\begin{assumptionbox}
+İlk analiz: ideal anahtar, ideal tek yönlü diyot, ideal L ve C, pozitif sabit giriş, dirençli yük, periyodik kararlı durum ve küçük kondansatör gerilim dalgalanması. Analitik kazanç ve üçgen akım ifadelerinde $v(t)$ yaklaşık sabit $V$ alınır. Daha sonra anahtarlamalı sayısal modelde bu varsayım kaldırılır. Bütün denklemlerde akım ve gerilim referansları belirtilen ideal topolojiye aittir; gerçek devrede SOA, doygunluk, sıcaklık ve gerilim sınırları ayrıca gerekir.
+\end{assumptionbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch07-topologies}
+\caption{Klasik diyotlu buck, boost ve tersleyen buck-boost devreleri. Siyah üçgen çizgiler diyotun iletim yönünü, kırmızı etiketler çıkışın referansını gösterir. Senkron eşdeğerleri bu çizimlerden farklı cihaz denetimi gerektirir.}
+\label{fig:ch07-topologies}
+\end{figure}
+
+\section{Periyodik rejimin iki temel yasası}
+Endüktör için $v_L=L\dot i$ ve kondansatör için $i_C=C\dot v$ denklemlerini bir anahtarlama periyodunda integre edelim. Eğer durumlar periyot sonunda aynı değerlere dönüyorsa
+\[
+\int_0^{T_s}v_L\,\dd t=L[i(T_s)-i(0)]=0,\qquad
+\int_0^{T_s}i_C\,\dd t=C[v(T_s)-v(0)]=0.
+\]
+Birincisi volt-saniye dengesi, ikincisi yük dengesidir. Birim denetimi: V s = H A, A s = F V. Bu eşitlikler yalnız küçük dalgalanma yaklaşımına değil, ideal sabit L/C ve periyodik duruma dayanır. Küçük dalgalanma varsayımı, aralık integrallerinin cebirsel çarpımlarla yaklaşık temsil edilmesini sağlar.
+
+Sürekli iletimde (CCM) endüktör akımı periyot boyunca pozitiftir. Kesintili iletimde (DCM) akım sıfıra iner ve bir süre sıfırda kalır. Sınır iletimde (BCM) akım tam periyot sonunda sıfıra ulaşır. Senkron, ters akıma izin veren dönüştürücüde negatif akım başka bir çalışma rejimidir; diyotlu DCM denklemleri oraya doğrudan taşınamaz \cite{erickson2020,mit6622}.
+
+\section{Buck: alçaltıcı dönüştürücü}
+Anahtar açık (iletimde) iken giriş kaynağı endüktöre ve yüke bağlıdır. Anahtar kesimde iken endüktör akımı serbest dolaşım diyodundan akar. $i>0$ için iki durum:
+\[
+\begin{array}{c|cc}
+ & L\dot i & C\dot v\\\hline
+{\rm ON}& V_g-v & i-v/R\\
+{\rm OFF}&-v&i-v/R
+\end{array}
+\]
+ON süresi $DT_s$, OFF süresi $(1-D)T_s$. Çıkışa endüktör sürekli bağlı olduğundan iki durumda da kondansatör akımı aynıdır. İdeal CCM ve sabit $V$ yaklaşımı:
+\[
+D(V_g-V)+(1-D)(-V)=0
+\quad\Rightarrow\quad M=\frac{V}{V_g}=D.
+\]
+Kondansatör yük dengesinden $I_L=V/R=I_o$; giriş akımı yalnız ON aralığında aktığından küçük akım dalgalanması yaklaşımıyla $I_g=DI_L$. İdeal giriş ve çıkış güçleri eşittir.
+
+\subsection{Akım ve çıkış gerilimi dalgalanması}
+\[
+\Delta i_{L,pp}=\frac{(V_g-V)D}{Lf_s}
+=\frac{V(1-D)}{Lf_s}.
+\]
+Üçgen dalgalı endüktör akımı için $I_{\rm pk}=I_L+\Delta i_{L,pp}/2$, $I_{\rm min}=I_L-\Delta i_{L,pp}/2$ ve
+\[
+I_{L,\rm rms}^2=I_L^2+\frac{\Delta i_{L,pp}^2}{12}.
+\]
+Kondansatör akımı sıfır ortalamalı üçgen olduğunda pozitif yarım üçgenin alanı $\Delta Q=\Delta i_{L,pp}T_s/8$; böylece
+\[
+\Delta v_{C,pp}\simeq\frac{\Delta i_{L,pp}}{8Cf_s},
+\qquad I_{C,\rm rms}\simeq\frac{\Delta i_{L,pp}}{\sqrt{12}}.
+\]
+ESR nedeniyle ek gerilim dalgasının büyüklüğü yaklaşık $\Delta i_{L,pp}R_{\rm ESR}$. İki bileşenin tepe zamanları aynı olmak zorunda değildir; toplamlarının aritmetik üst sınırı bir tasarım tahminidir.
+
+\begin{workedexamplebox}{24 V girişli 9,6 V buck}
+$D=0{,}4$, $f_s=50$ kHz, $L=100$ mikro H, $C=220$ mikro F ve $R=10$ ohm. $V=9{,}6$ V, $I_L=0{,}96$ A, $\Delta i=1{,}152$ A, minimum 0,384 A, maksimum 1,536 A olur. İdeal kondansatör dalgalanması 13,09 mV, RMS kondansatör akımı 0,333 A. 20 mOhm ESR için ek tepe-tepe gerilim ölçeği 23,04 mV. İdeal çıkış gücü 9,216 W. Yük akımı 0,576 A'e düşerse bu ideal parametrelerde CCM sınırına ulaşılır.
+\end{workedexamplebox}
+
+\section{Boost: yükseltici dönüştürücü}
+ON aralığında giriş endüktörü şarj eder, diyot ters kutupludur ve yük kondansatörden beslenir. OFF aralığında endüktör ve kaynak birlikte çıkışa enerji taşır:
+\[
+\begin{array}{c|cc}
+ & L\dot i&C\dot v\\\hline
+{\rm ON}&V_g&-v/R\\
+{\rm OFF}&V_g-v&i-v/R
+\end{array}
+\]
+\begin{derivationbox}{CCM kazancı ve akım dönüşümü}
+Volt-saniye dengesi $DV_g+(1-D)(V_g-V)=0$ verir:
+\[
+M=\frac1{1-D}.
+\]
+Kondansatör yük dengesi $(1-D)I_L=I_o=V/R$ ile $I_L=I_o/(1-D)$. Giriş endüktöre sürekli bağlı olduğundan $I_g=I_L$. İdeal güç eşitliği yeniden elde edilir.
+\[
+\Delta i_{L,pp}=\frac{V_gD}{Lf_s},
+\qquad
+\Delta v_{C,pp}\simeq\frac{I_o D}{Cf_s}.
+\]
+Son ifade küçük dalgalanmalı ve OFF aralığı boyunca kondansatörün net şarj olduğu tipik CCM koşullarındadır. OFF aralığında kondansatör akımı işaret değiştirirse gerçek maksimum-minimum zamanları ayrıca bulunmalıdır.
+\end{derivationbox}
+$D\to1$ iken ideal formül sonsuz kazanç verir; gerçek sistemde iletim direnci, kayıp, minimum OFF süresi, akım sınırı, doygunluk ve gerilim dayanımı bu davranışı sınırlar. Geleneksel boost anahtarı kapalı tutulduğunda girişten endüktör ve diyot üzerinden çıkışa bir yol bulunabilir; PWM'i durdurmak yükün elektriksel izolasyonu değildir. Akü veya rejeneratif DC bara için ters güç akışı isteniyorsa uygun çift yönlü topoloji gerekir.
+
+\begin{workedexamplebox}{24 V girişli 40 V boost}
+Aynı $D,L,C,f_s,R$ değerlerinde $V=40$ V, $I_o=4$ A, $I_L=6{,}667$ A, $\Delta i=1{,}92$ A, ideal tepe akım 7,627 A. Kondansatör gerilim dalgalanması yaklaşık 145,45 mV. İdeal 160 W çıkış için giriş de 160 W sağlamalıdır. Çıkış gerilimi yükselirken giriş akımının da yükselmesi enerji korunumunun sonucudur; yükseltici devre enerji üretmez.
+\end{workedexamplebox}
+
+\section{Tersleyen buck-boost}
+Klasik tek anahtarlı tersleyen topolojide ON aralığında giriş endüktöre enerji verir, yük kondansatörden beslenir. OFF aralığında giriş anahtarla ayrılır ve endüktör çıkışa enerji aktarır. $v>0$ fiziksel negatif çıkışın büyüklüğüdür:
+\[
+\begin{array}{c|cc}
+ & L\dot i&C\dot v\\\hline
+{\rm ON}&V_g&-v/R\\
+{\rm OFF}&-v&i-v/R
+\end{array}
+\]
+Volt-saniye dengesi $DV_g-(1-D)V=0$; kondansatör dengesi $(1-D)I_L=I_o$. Bu nedenle
+\[
+\frac{v_o}{V_g}=-\frac{D}{1-D},\qquad
+I_g\simeq DI_L,\quad
+\Delta i_{L,pp}=\frac{V_gD}{Lf_s}.
+\]
+Giriş ve çıkış portlarının akımı kesiklidir. Çıkış polaritesi önemlidir: tersleyen buck-boost, ortak referanslı pozitif çıkış isteyen dört anahtarlı non-inverting buck-boost ile aynı devre değildir. SEPIC ve Cuk gibi topolojiler de farklı enerji depolama ve port akımı özelliklerine sahiptir.
+
+\begin{workedexamplebox}{Ters polarite ve akım}
+Aynı örnekte $v_o=-16$ V, $I_o=1{,}6$ A büyüklük, $I_L=2{,}667$ A, tepe akım 3,627 A, ideal kondansatör dalgalanması 58,18 mV. Çıkış gücü 25,6 W'tır. Anahtarın ideal bloklama gerilimi $V_g+V=40$ V; bu değer yalnız kararlı ideal durumdur, gerçek gerilim sınıfı değildir.
+\end{workedexamplebox}
+
+\section{CCM sınırı ve DCM kazançlarının türetilmesi}
+Boyutsuz yük parametresi
+\[
+K=\frac{2Lf_s}{R}
+\]
+olarak tanımlansın. $Lf_s$ ohm birimindedir. CCM sınırında $I_L=\Delta i/2$ koşulu kullanılır. Buck için $I_L=DV_g/R$ olduğundan $K_{\rm crit}=1-D$; boost için $I_L=V_g/[R(1-D)^2]$ olduğundan $K_{\rm crit}=D(1-D)^2$; tersleyen buck-boost için $I_L=DV_g/[R(1-D)^2]$ olduğundan $K_{\rm crit}=(1-D)^2$. Büyük $K$ daha ağır yükü veya daha büyük endüktansı temsil eder. $K>K_{\rm crit}$ CCM, eşitlik sınır, daha küçük $K$ DCM'dir; bu sınıflama ideal diyotlu ve küçük dalgalanmalı model içindir.
+
+DCM'de ON aralığı $D$, diyot iletim aralığı $\delta$, sıfır akım aralığı $1-D-\delta$ periyot oranlarıyla ifade edilir. $0<\delta<1-D$. Akım üçgeninin tepe değeri $I_p$ ile periyot ortalaması üzerinden yük dengesi kurulur.
+
+\begin{derivationbox}{Buck DCM}
+Akım yükselişi $I_p=V_g(1-M)DT_s/L$. OFF eğimi $-MV_g/L$ olduğundan $\delta=D(1-M)/M$. Çıkış akımı bütün akım üçgeninin ortalamasıdır:
+\[
+\frac{MV_g}{R}=\frac12 I_p(D+\delta).
+\]
+Yerine koyunca $KM^2=D^2(1-M)$; fiziksel pozitif kök
+\[
+M=\frac{2}{1+\sqrt{1+4K/D^2}}.
+\]
+$K\to0$ iken bu ideal modelde $M\to1$ olur; sabit görev oranında çıkışın $DV_g$ olarak kalacağı varsayımı yanlıştır.
+\end{derivationbox}
+
+\begin{derivationbox}{Boost DCM}
+$I_p=V_gDT_s/L$ ve $\delta=D/(M-1)$; çıkışa yalnız diyot iletiminde enerji gelir:
+\[
+\frac{MV_g}{R}=\frac12 I_p\delta,\qquad
+KM(M-1)=D^2.
+\]
+Fiziksel çözüm $M=(1+\sqrt{1+4D^2/K})/2$. Yük hafifledikçe ideal kazanç artar; çıkış gerilimi sınırlaması ve kontrol gereklidir.
+\end{derivationbox}
+
+\begin{derivationbox}{Tersleyen buck-boost DCM}
+$I_p=V_gDT_s/L$, $\delta=D/M$. Çıkış yük dengesi
+\[
+\frac{MV_g}{R}=\frac12I_p\delta
+\quad\Rightarrow\quad
+M=\frac{D}{\sqrt K}.
+\]
+Fiziksel gerilim oranı $-M$'dir. Üç topolojinin DCM kökleri kendi $K_{\rm crit}$ değerlerinde CCM sonuçlarına bağlanır. Bu sınır testi, türetimin temel tutarlılık denetimidir.
+\end{derivationbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch07-modes}
+\caption{CCM, BCM ve DCM akım şekilleri; ON, diyot iletimi ve sıfır akım aralıkları. Normalize örneklerdir.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch07-dcm-gains}
+\caption{$D=0{,}4$, $Lf_s=5$ ohm için yük direncine bağlı ideal çıkış gerilimi büyüklüğü kazançları. Hafif yükte DCM kazancı açık çevrim gerilim yükselmesine yol açar.}
+\end{figure}
+
+\section{Bileşen stresleri ve dalgalanma bütçesi}
+\begin{table}[H]
+\centering
+\caption{İdeal CCM'de topoloji başına akım ve gerilim ilişkileri. $V$ çıkışın büyüklüğü; akımlar küçük dalgalanma yaklaşımındadır.}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Nicelik & Buck & Boost & Tersleyen buck-boost\\
+\midrule
+$V/V_g$ & $D$ & $1/(1-D)$ & $D/(1-D)$\\
+Anahtar/diyot bloklama & $V_g$ & $V$ & $V_g+V$\\
+$I_L$ & $I_o$ & $I_o/(1-D)$ & $I_o/(1-D)$\\
+Giriş akımı & Kesikli & Sürekli & Kesikli\\
+Çıkış besleme akımı & Sürekli & Kesikli & Kesikli\\
+$K_{\rm crit}$ & $1-D$ & $D(1-D)^2$ & $(1-D)^2$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+CCM'de ON ve OFF aralıklarının doğrusal akım rampaları aynı minimum ve maksimum arasında değişir. $I_{\rm tri}^2=I_L^2+\Delta i^2/12$ alınırsa anahtar RMS akımı $\sqrt{D I_{\rm tri}^2}$, diyot RMS akımı $\sqrt{(1-D)I_{\rm tri}^2}$ olur. Diyot ortalama akımı $(1-D)I_L$. DCM'de ON ve diyot akımları sıfır ile $I_p$ arasındaki üçgenin parçalarıdır; anahtar RMS $I_p\sqrt{D/3}$, diyot RMS $I_p\sqrt{\delta/3}$ ve endüktör RMS $I_p\sqrt{(D+\delta)/3}$. Sınırda iki yöntem aynı sonucu vermelidir.
+
+Boost ve tersleyen buck-boost'ta ideal küçük akım dalgalanmasıyla kondansatör akımı ON'da $-I_o$, OFF'ta $I_L-I_o=DI_o/(1-D)$. Ortalama kare hesabı
+\[
+I_{C,\rm rms}\simeq I_o\sqrt{\frac{D}{1-D}}
+\]
+verir; endüktör akım dalgalanması eklenirse OFF sırasında ek $(1-D)\Delta i^2/12$ terimi RMS karesine girer. Kapasite değeri tek başına yeterli değildir; kondansatör RMS akım sınırı, ESR ve sıcaklık değerlendirilir.
+
+\section{Kayıplı model ve boyutlandırma yöntemi}
+Buck örneğinde anahtarın iletim direnci $R_s$, diyotun sabit ileri düşümü $V_F$, endüktör sargı direnci $r_L$ olsun. Küçük dalgalanmada ortalama volt-saniye dengesi
+\[
+0=D(V_g-V-R_s I_L-r_L I_L)
++(1-D)(-V-V_F-r_L I_L)
+\]
+ve $I_L=V/R$ ile
+\[
+V\simeq\frac{D V_g-(1-D)V_F}{1+(D R_s+r_L)/R}.
+\]
+Bu ifade yalnız CCM, sabit parametre ve verilen diyotlu buck içindir. Çıkışta negatif sonuç elde edilirse model geçerlilik bölgesi dışındadır. Anahtarlama kayıpları ve sıcaklık bağlı dirençler ayrıca eklenir; farklı topolojilerin kayıp denklemleri kendi akım yollarından türetilmelidir.
+
+\begin{workedexamplebox}{Bir buck'ın nominal tasarım hesabı}
+24 V girişten 12 V, 2 A çıkış; 100 kHz frekans ve hedef $\Delta i=0{,}6$ A. İdeal $D=0{,}5$ ve $L\geq(24-12)0{,}5/(100000\cdot0{,}6)=100$ mikro H. Yalnız ideal kapasitif dalgalanma 30 mV sınırında $C\geq25$ mikro F. Tepe akım 2,3 A; RMS endüktör akımı $\sqrt{4+0{,}36/12}=2{,}0075$ A. Bunlar nominal alt hesap değerleridir; tolerans ve DC bias sonrası etkin L/C, endüktör doygunluğu, sıcaklık, yük geçişi ve kontrol kararlılığı ayrı belirlenir.
+\end{workedexamplebox}
+Örnek nominal kayıp hesabı için $R_s=20$ mOhm, $r_L=60$ mOhm, $V_F=0{,}5$ V, $E_{\rm sw}=8$ mikro J/çevrim seçilirse anahtar iletim kaybı yaklaşık 0,0403 W, endüktör bakır kaybı 0,2418 W, diyot kaybı 0,5 W ve anahtarlama kaybı 0,8 W olur. Bu dört terimin toplamı 1,5821 W. Diğer kayıplar ihmal edildiğinde 24 W hedef çıkış için yaklaşık $\eta=24/(24+1{,}5821)=93{,}82\%$. Bu hesap hedef çıkış noktasındaki kayıp tahminidir; sabit ideal görev oranı kayıplı modelde tam 12 V garanti etmez. Gerçek regülatör görev oranını ayarlamak zorundadır.
+
+\section{Anahtarlamalı hibrit model ve ortalama model}
+ON/OFF denklemleri ayrı diferansiyel denklemler olduğundan dönüştürücü hibrit dinamik sistemdir. Diyot akımı sıfıra ulaştığında DCM'ye geçilir; akım negatif yönde serbestçe devam ettirilemez. Sıfır akım aralığında $\dot i=0$, $C\dot v=-v/R$ (boost için diyotun ileri iletime zorlanmadığı, $v\geq V_g$ koşulunda). Olay tespiti, kaba zaman adımında negatif akımı kesip enerjiyi açıklamasız silmekten daha güvenilir bir yaklaşımdır.
+
+CCM'de küçük dalgalanmayla anahtarlama durumları görev oranıyla ortalanabilir:
+\[
+\begin{array}{c|cc}
+ & L\dot{\bar i} & C\dot{\bar v}\\\hline
+{\rm buck}&DV_g-\bar v&\bar i-\bar v/R\\
+{\rm boost}&V_g-(1-D)\bar v&(1-D)\bar i-\bar v/R\\
+{\rm buckboost}&DV_g-(1-D)\bar v&(1-D)\bar i-\bar v/R
+\end{array}
+\]
+Üst çizgi yavaş ortalama durumları ifade eder. Bu denklemler anahtarlama dalgalanmasını veya DCM sıfır aralığını temsil etmez. Boost ve buck-boost'ta görev oranının ani artışı, endüktör akımı henüz değişmeden çıkışa enerji aktarılan süreyi azaltabilir. Bu ilk ters tepki, CCM modelinin sağ yarı düzlem sıfırının fiziksel sezgisidir; küçük işaret türetimi ve kontrol tasarımı Bölüm 11'de yapılacaktır.
+
+\section{Sayısal deney: 12 anahtarlamalı koşul}
+\texttt{simulations/python/ch07-converters.py} standart Python kütüphanesiyle ideal durum denklemlerini çözer. $V_g=24$ V, $f_s=50$ kHz, $D=0{,}4$, $L=100$ mikro H, $C=220$ mikro F ve iki direnç (10 ve 200 ohm) kullanılır. Üç topoloji, iki yük ve iki zaman çözünürlüğü (100 ve 200 adım/periyot) ile 12 koşul vardır. Her koşul 1500 periyot, yani 30 ms boyunca entegre edilir; son 20 periyot ortalama ve dalgalanma için kullanılır. Başlangıç değerleri analitik çalışma noktasına yakın seçilmiştir; bu bir sıfırdan başlatma testi değildir.
+
+İkinci mertebe orta nokta yöntemi kullanılır. Akım sıfırı, adım içinde başlangıç eğimiyle yaklaşık kestirilerek kalan süre için diyot bloklama durumu uygulanır. Bu yaklaşım ideal olay integratörü değildir; adım inceltme karşılaştırması gerekir. Enerji dengesi son pencerede giriş ve çıkış ortalama güçleriyle denetlenir. Kayıpsız olmasına rağmen sonlu zaman adımı ve pencere nedeniyle tam eşitlik beklenmez.
+
+\begin{table}[H]
+\centering
+\caption{Çalıştırılan sayısal deneyin ince çözünürlük (200 adım/periyot) sonuçları. $V$ pozitif büyüklüktür; tersleyen çıkış gerçekte negatiftir.}
+\begin{tabular}{lrrrr}
+\toprule
+Topoloji/mod & $R$ (ohm)& $V_{\rm analitik}$ (V)&$V_{\rm sayısal}$ (V)&$I_{\min}$ (A)\\
+\midrule
+Buck CCM &10&9,6000&9,6000&0,3838\\
+Buck DCM &200&19,2000&19,2012&0\\
+Boost CCM &10&40,0000&39,9964&5,7046\\
+Boost DCM &200&56,5780&56,5780&0\\
+Buck-boost CCM &10&16,0000&15,9965&1,7055\\
+Buck-boost DCM &200&42,9325&42,9326&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+Sonuçlar küçük dalgalanma yaklaşımının bu parametrelerde iyi olduğunu gösterir. Tüm 12 koşulda kazanç hatası yüzde 1,5, giriş--çıkış ortalama güç farkı yüzde 2,5 ve iki çözünürlük arasındaki kazanç farkı yüzde 0,5 kabul eşiklerinin altında kalmıştır. Gerçekleşen maksimum değerler sırasıyla yüzde 0,0220361, yüzde 0,00137367 ve yüzde 0,00002961 olup toplam 2,7 milyon sayısal adım çalıştırılmıştır. Bu eşikler eğitim amaçlı seçilmiştir; fiziksel dönüştürücü doğrulaması veya üretim kabulü değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch07-validation}
+\caption{Yerel sayısal deneyden çıkış gerilimi büyüklükleri. Hafif yükte DCM nedeniyle her üç topolojinin sabit görev oranlı açık çevrim kazancı değişmiştir.}
+\end{figure}
+
+\section{Saha tasarımı: yük, kaynak ve arıza senaryoları}
+Bir motor sürücüsünün DC barasını besleyen dönüştürücü dirençli yükten farklı davranabilir. Örneğin kapalı çevrim sürücü belirli güç talep ediyorsa giriş akımı gerilim azaldığında artabilir. Sabit güç yükünün küçük işaret artımsal direnci negatif olabilir; kaynak empedansı ve kontrol çevrimiyle etkileşim incelenir. Batarya iç direnci, kablo indüktansı ve bara kapasitesi birlikte modellenmelidir.
+
+İdeal kazanç denklemi, yüksüz çalışma, ani yük atma veya rejeneratif enerji dönüşü için güvenli gerilim sınırı değildir. Başlatma sırasında kondansatör enerjisi ve akım sınırlaması; kapanma sırasında kalan enerji ve akım yolları; arızada donanımsal koruma Bölüm 6'nın ilkeleriyle kontrol edilir. Bir cihazın açma/kapama komutu ile fiziksel enerji kesilmesi aynı şey değildir.
+
+\section{Bölüm özeti ve mühendislik çalışmaları}
+\begin{itemize}
+\item Topoloji, çıkış polaritesi ve dönüş akımı yolları tanımlandı mı?
+\item Volt-saniye ve yük dengesi ayrı sağlandı mı?
+\item CCM/DCM sınırı bütün yük ve tolerans aralığında incelendi mi?
+\item Tepe, RMS, ortalama akımlar ayrı hesaplandı mı?
+\item Anahtar/diyot gerilim sınıfı ile gerçek gerilim aşımı ayrıldı mı?
+\item Manyetik ve termal sınırlar, etkin kapasite, ESR ve kontrol gereksinimleri kayıtlı mı?
+\item Simülasyonun başlangıç koşulu, adımı, toleransı ve olay modeli belirtilmiş mi?
+\end{itemize}
+
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item Buck DCM'de yük hafifledikçe neden çıkış gerilimi giriş gerilimine yaklaşır?
+\item Boost'ta görev oranı artarken çıkış akımının ilk anda azalması nasıl mümkün olur?
+\item Senkron doğrultmada negatif endüktör akımı ile diyotlu DCM arasındaki fark nedir?
+\item Boost anahtarının kesimde tutulması neden yükü her zaman girişten ayırmaz?
+\end{enumerate}
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 36 V giriş, $D=1/3$ ideal CCM buck. \emph{Cevap:} 12 V.
+\item 12 V giriş, $D=0{,}6$ ideal CCM boost. \emph{Cevap:} 30 V.
+\item 24 V giriş, $D=0{,}25$ ideal tersleyen buck-boost. \emph{Cevap:} $-8$ V.
+\item $L=100$ mikro H, $f_s=50$ kHz, $D=0{,}4$ için ideal buck CCM sınır yük direnci? \emph{Cevap:} $2Lf_s/(1-D)=16{,}667$ ohm.
+\item 2 A ortalama akım ve 0,6 A tepe-tepe üçgen dalgalanma için RMS? \emph{Cevap:} 2,0075 A.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Betiği farklı yüklerle çalıştırın. Her topoloji için $R_{\rm crit}=2Lf_s/K_{\rm crit}$ sınırını hesaplayarak yakınındaki yükleri iki çözünürlükte deneyin. DCM'deki $\delta$ ve sıfır akım aralığını analitik tahminle karşılaştırın. Küçük dalgalanma varsayımını bozacak şekilde $C$ azaltıldığında analitik kazanç sapmasını raporlayın. Gerilim sınıfı, kararlılık ve koruma şartları belirlenmeden bu modeli gerçek donanıma taşımayın.
+\chapterbibliography

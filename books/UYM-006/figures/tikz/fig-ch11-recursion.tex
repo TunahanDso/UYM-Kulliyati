@@ -1,0 +1,7 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum width=26mm,minimum height=10mm,font=\small}]
+\node[n](a)at(0,0){Ebeveyn\\$V_{i-1},\dot V_{i-1}$};
+\node[n](b)at(3.8,0){Taşıma\\$X_i$};
+\node[n](c)at(7.5,0){Çocuk\\$V_i,\dot V_i$};
+\node[n](d)at(3.8,-1.7){Eklem\\$S_i^b,\dot q_i,\ddot q_i$};
+\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);\draw[->,thick,UYMAmber](d)--(b);
+\end{tikzpicture}

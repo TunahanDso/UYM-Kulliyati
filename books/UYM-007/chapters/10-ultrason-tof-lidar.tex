@@ -1,0 +1,112 @@
+\chapter{Ultrason, uçuş süresi ve LiDAR tarama geometrisi}
+\label{ch:007-lidar}
+\begin{chaptergoalbox}
+Okuyucu dalga yayılımı ile mesafe ölçümünü ilişkilendirebilmeli; darbe ve faz tabanlı uçuş süresi yöntemlerini ayırt edebilmeli; tarama açısı ve menzil gözleminden nokta bulutu oluşturabilmeli; zaman, optik ve geometrik hata bütçelerini kurabilmeli; geçersiz veya çoklu dönüşleri güvenilir biçimde işleyebilmelidir.
+\end{chaptergoalbox}
+
+\section{Aktif algılamanın fiziksel problemi}
+Aktif algılayıcı çevreye kontrollü enerji gönderir ve geri dönen işareti ölçer. Ultrasonik sensörde mekanik basınç dalgası, LiDAR'da elektromanyetik optik dalga kullanılır. Menzil ölçmek için gönderilen ve alınan işaretin ilişkilendirilmesi gerekir. Bir yankının varlığı cismin varlığına ilişkin bilgi sağlar; yankı bulunmaması ise boş alanın kesin kanıtı değildir. Soğurma, yönlü yansıma, gölgelenme, menzil sınırı, doygunluk veya başka bir sensörle girişim aynı gözlem sonucunu doğurabilir.
+
+\section{Darbe tabanlı uçuş süresi}
+Tek konumlu (monostatik) verici ve alıcı, sabit yayılım hızı $c_m$ metre/saniye ve sabit hedef varsayımı altında işaretin gidiş ve dönüş yolunu ölçer. Elektronik gecikme $t_0$ saniye ve ölçülen süre $t_m$ saniye ise
+\begin{equation}
+r=\frac{c_m}{2}(t_m-t_0).
+\label{eq:007-tof}
+\end{equation}
+İki katsayısı yolun iki yönlü olmasından gelir. Verici ile alıcı ayrık konumdaysa yol toplamı iki ayrı uzaklıktır; aynı denklem doğrudan hedef menzili vermez. Optik ölçümde boşluktaki ışık hızı $c=299792458$ m/s; ortamın grup kırılma indisi $n_g$ ile yaklaşık $c_m=c/n_g$ alınır. Akustikte ses hızı ortam sıcaklığına, bileşimine ve basınca bağlıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[fill=UYMLightBlue,UYMBlue] (0,0) rectangle (2,2);
+\node at (1,1.5){TX};\node at (1,.5){RX};
+\draw[thick] (10,-.3)--(10,2.3);
+\node[right] at (10,1){Hedef};
+\draw[->,very thick,UYMBlue] (2,1.5)--(10,1.5) node[midway,above]{Gönderim};
+\draw[<-,very thick,UYMGreen] (2,.5)--(10,.5) node[midway,below]{Yankı};
+\draw[<->] (2,-.7)--(10,-.7) node[midway,below]{$r$};
+\end{tikzpicture}
+\caption{Tek konumlu aktif uçuş süresi geometrisi.}
+\end{figure}
+
+\begin{derivationbox}{Zaman ve yayılım hızı belirsizliği}
+$\tau=t_m-t_0$ olsun. Birinci mertebe Jacobian $J=[c_m/2,\tau/2]$, girdi sırası $[\tau,c_m]$ seçilsin. Bağımsız hatalarda
+\[
+\sigma_r^2\simeq \frac{c_m^2}{4}\sigma_\tau^2+\frac{\tau^2}{4}\sigma_c^2.
+\]
+Korelasyon varsa çapraz terim $c_m\tau\operatorname{Cov}(\tau,c_m)/2$ eklenir. Menzil arttıkça yayılım hızı belirsizliğinin etkisi büyür. Zaman ölçümü çözünürlüğü ile mesafe doğruluğu aynı değildir; elektronik gecikme, eşik geçişi ve hedef özellikleri ayrıca değerlendirilir.
+\end{derivationbox}
+
+\section{Ultrasonik algılama ve transdüser}
+Piezoelektrik malzemelerde elektriksel uyarım mekanik deformasyon, mekanik gerilme elektriksel işaret oluşturabilir. Rezonans çevresinde sürülen transdüser havaya ses yayar. Sürücü durduğunda mekanik çınlama (ring-down) devam eder; erken yankılar alıcıyı doyurabilir. Bu nedenle kör bölge yalnız yazılım gecikmesi değildir. İdeal kör süre $t_b$ için en yakın menzil $c_mt_b/2$ olur. 40 kHz transdüser ve yaklaşık 343 m/s ses hızında dalga boyu 8,575 mm'dir. Gerçek ışın genişliği transdüser açıklığı, dalga boyu ve akustik tasarımla belirlenir.
+
+Kuru havada oda sıcaklığı çevresinde $c_m\simeq331,3+0,606T_C$ m/s yaklaşımı kullanılabilir; $T_C$ Celsius sıcaklığıdır. 20 derecede 343,42 m/s, 30 derecede 349,48 m/s elde edilir. 2 m gerçek mesafe 30 derecede ölçülür, işlemci 20 derece hızını kullanırsa kestirim $2(343,42/349,48)\simeq1,9653$ m olur. Yaklaşık 3,47 cm hata sıcaklık telafisinin önemini gösterir. Nem ve hava akışı gibi etkiler bu basit modelde ihmal edilir.
+
+\section{İşaret algılama, eşik ve eşleşmiş filtre}
+Alıcı işareti $y(t)=a s(t-\tau)+n(t)$ ile temsil edilsin. $s$ bilinen darbe, $a$ genlik ve $n$ gürültüdür. Basit eşik algılamasında zayıf yankı eşiği daha geç geçebilir; zaman yürüyüşü (time walk) menzil biası üretir. Eşleşmiş filtre, bilinen darbe ile korelasyon
+\[
+C(u)=\int y(t)s^*(t-u)\dd t
+\]
+hesaplar. Beyaz Gauss gürültüsünde uygun eşleşmiş filtre örnekleme anındaki çıkış SNR'sini eniyiler. Renkli gürültü için beyazlatma gerekir. Çoklu yankıda birden fazla tepe oluşabilir; en güçlü tepe her zaman en yakın yüzeye ait değildir.
+
+Darbe genişliği $T_p$ için basit iki hedef ayrımı ölçeği $c_mT_p/2$; geniş bant eşleşmiş işaret için yaklaşık $c_m/(2B)$ olur. $B$ Hz cinsinden etkin bant genişliğidir. Bu çözünürlük, yüksek SNR altında tek bir hedefin alt-örnek hassasiyetle kestirilmesiyle karıştırılmamalıdır.
+
+\section{Optik doğrudan ve dolaylı ToF}
+Darbeli LiDAR, lazer vericisi, optik alıcı, fotodetektör ve zaman ölçüm zinciri kullanır \cite{noaa_lidar}. Fotodiyot, APD ve SPAD gibi yapılar farklı kazanç, gürültü, ölü zaman ve dinamik aralık özellikleri taşır. 1 ns iki yönlü zaman adımı boşlukta yaklaşık 0,1499 m menzil adımı verir. Daha kısa zaman adımı ve dalga biçimi kestirimi hassasiyeti geliştirebilir; alıcı bant genişliği, saat jitter'ı ve foton istatistikleri sınır koyar.
+
+Genlik modülasyonlu dolaylı ToF için verici modülasyon frekansı $f_m$ Hz olsun. İdeal faz gecikmesi $\phi=2\pi f_m(2r/c_m)$, modulo $2\pi$ ölçülür. Böylece
+\[
+r=\frac{c_m\phi}{4\pi f_m}\pmod{\frac{c_m}{2f_m}}.
+\]
+20 MHz modülasyon boşlukta yaklaşık 7,4948 m belirsizlik periyodu üretir. Faz standart sapması $\sigma_\phi$ için $\sigma_r=c_m\sigma_\phi/(4\pi f_m)$ olur. Daha yüksek frekans fazdan mesafe duyarlılığını artırır, ancak tek frekanstaki belirsiz menzil aralığını küçültür. Çok frekanslı çözümde faz açma ve yanlış periyot seçimi test edilmelidir.
+
+\section{Foton istatistiği ve optik hedef}
+İdeal foton sayımında $K$ sayısının Poisson ortalaması $\mu$ ise $\operatorname{Var}(K)=\mu$. Arka plan ve karanlık sayımlar da ölçüme katkı yapar. Sinyal sayısı $\mu_s$ ve bağımsız arka plan $\mu_b$ için ideal sayım SNR ölçeği $\mu_s/\sqrt{\mu_s+\mu_b}$ olur; arka plan kestiriminin kendi gürültüsü ayrıca eklenebilir. Yansıtıcılık, yüzey normali, ışın ayak izi, atmosfer ve alıcı açıklığı dönüş enerjisini etkiler. Bir LiDAR intensity alanı üreticiler arasında standart yansıtıcılık ölçüsü değildir. Doygunluk, otomatik kazanç ve menzil telafisi bu alanı değiştirir.
+
+Lazerli sistemlerde göz güvenliği ürün düzeyindeki sınıflandırma, çalışma koşulları ve ilgili standarda göre değerlendirilir. Yalnız dalga boyuna bakarak güvenli güç sınırı çıkarılamaz. Bu kitap optik algılama modeline odaklanır; belirli bir lazerin güvenlik uygunluğu ayrı uzman incelemesi gerektirir.
+
+\section{Tarama geometrisi ve nokta bulutu}
+Sensörün sağ elli eksenleri $x,y,z$; azimut $\alpha$, yükseliş $\beta$ radyan ve menzil $r$ metre olsun. Nokta
+\[
+p_S=r\begin{bmatrix}\cos\beta\cos\alpha\\
+\cos\beta\sin\alpha\\\sin\beta\end{bmatrix}
+\]
+ile hesaplanır. Girdi sırası $[r,\alpha,\beta]$ için
+\[
+J=\begin{bmatrix}
+\cos\beta\cos\alpha&-r\cos\beta\sin\alpha&-r\sin\beta\cos\alpha\\
+\cos\beta\sin\alpha&r\cos\beta\cos\alpha&-r\sin\beta\sin\alpha\\
+\sin\beta&0&r\cos\beta
+\end{bmatrix}.
+\]
+$P_p\simeq JP_zJ^\trans$ olur. Menzil ekseni doğrultusunda $\sigma_r$ etkisi, yanal eksende yaklaşık $r\sigma_\alpha$ ve $r\sigma_\beta$ etkisi görülür. Düşey kutuplarda azimut tanımının geometrik dejenerasyonu ayrıca dikkate alınır.
+
+\begin{workedexamplebox}{Nokta çözünürlüğü ve hata ayrımı}
+$r=20$ m, $\alpha=30^\circ$, $\beta=0$ için nokta $(17,3205;10;0)$ m'dir. 0,2 derece azimut örnek aralığı 20 m'de yaklaşık 69,8 mm yanal nokta aralığı oluşturur. Azimut standart belirsizliği 0,05 derece ise yaklaşık 17,45 mm yanal ölçüm belirsizliği bulunur. Örnek aralığı, ışın genişliği ve açısal ölçüm hatası üç ayrı büyüklüktür.
+\end{workedexamplebox}
+
+\section{Hareketli tarama ve deskew}
+Dönen tarayıcı bir turdaki noktaları farklı zamanlarda ölçer. 10 Hz tarama 100 ms sürebilir; 2 m/s gövde hızı bu aralıkta 0,2 m konum değişimi oluşturur. Her noktanın zamanı $t_i$, referans zamanı $t_r$ olmak üzere
+\[
+p_{S_r}=T_{WS}(t_r)^{-1}T_{WS}(t_i)p_{S_i}
+\]
+homojen gösterimde uygulanır. Bu deskew işlemi hareket kestiriminin doğru olduğunu varsayar. IMU ve LiDAR arasındaki zaman ofseti veya yanlış ekstrinsik, hareket telafisini hatalı yapabilir. Dinamik hedefler yalnız ego-motion telafisiyle durağan hale gelmez. Paket sırasını fiziksel tarama sırası sanmak hatalı olabilir.
+
+\section{Veri sözleşmesi ve saha kabulü}
+Her nokta için zaman veya tarama içi ofset, menzil, açı veya koordinat, geri dönüş kimliği, intensity tanımı ve geçerlilik gereklidir. Minimum ve maksimum menziller, görüş alanı, kör bölgeler ve kötü hava koşulları kaydedilir. Laboratuvar hedefleri farklı mesafe, açı ve yüzeylerle oluşturulur. Aynı düzlem üzerindeki nokta-düzlem artıkları, kalibre edilmiş referansla ölçülür. Yağmur, sis, parlak ve koyu yüzey, çapraz girişim ve hareketli platform testleri ayrı koşullardır.
+
+\section{Özet, kontrol listesi ve uygulama}
+\begin{itemize}
+\item İki yönlü yol, ortam hızı ve elektronik gecikme modeli doğru mu?
+\item Menzil çözünürlüğü, doğruluk, kör alan ve tespit olasılığı ayrı mı?
+\item Faz sarılması, çoklu yankı ve doygunluk ele alındı mı?
+\item Nokta Jacobianı ve açı konvansiyonları sınandı mı?
+\item Her noktanın fiziksel zamanı ve hareket telafisi kaydediliyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item 2 ns zaman adımının optik menzil karşılığını hesaplayın.
+\item 25 MHz faz tabanlı ölçümün belirsizlik periyodunu bulun.
+\item Nokta Jacobianını merkezî farkla doğrulayın; 5, 20 ve 50 m'de yanal hata büyümesini karşılaştırın.
+\item Hareketli tarayıcıya sentetik düzlem gözlemi üretin. Fiziksel zaman kullanılmadan ve deskew uygulanarak bulunan düzlem artıklarını karşılaştırın.
+\end{enumerate}

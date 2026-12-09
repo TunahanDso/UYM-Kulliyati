@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=.9cm,y=1cm,every node/.style={font=\small}]
+\node[anchor=east] at (0,2) {Yürütücü};
+\node[anchor=east] at (0,1) {İstek 1};
+\node[anchor=east] at (0,0) {İstek 2};
+\foreach \y in {0,1,2}{\draw[gray!50,->] (.2,\y)--(11,\y);}
+\draw[-{Latex},UYMBlue,thick] (1,2)--(1.5,1);
+\node[above,font=\scriptsize] at (1,2) {$w=12$};
+\draw[-{Latex},UYMBlue,thick] (4,2)--(4.5,0);
+\node[above,font=\scriptsize] at (4,2) {$w=13$};
+\draw[-{Latex},UYMGreen,thick] (6,0)--(7,2);
+\node[above,font=\scriptsize,UYMGreen] at (7,2) {Kabul};
+\draw[-{Latex},UYMRed,thick,dashed] (8,1)--(9,2);
+\node[above,font=\scriptsize,UYMRed] at (9,2) {Eski: ret};
+\node[below,font=\scriptsize] at (10.6,0) {Zaman};
+\end{tikzpicture}

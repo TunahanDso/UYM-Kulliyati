@@ -1,0 +1,203 @@
+\chapter{PMSM ve BLDC Makineler}
+\label{chap:pm-machines}
+\begin{chaptergoalbox}
+Okuyucu kalıcı mıknatıslı senkron makinelerin rotor topolojilerini, geri EMK ve komütasyon ilişkisini açıklayabilecek; genlik değişmez dq modelini, mıknatıs ve relüktans momentini enerji dengesinden türetebilecek; BLDC altı adımlı komütasyonun ideal momentini ve gerçek dalgalanma kaynaklarını ayırabilecek; akım, gerilim, hız ve mıknatıs sıcaklığı sınırlarını birlikte değerlendirebilecek; sayısal deneyin geçerlilik alanını belirleyebilecektir.
+\end{chaptergoalbox}
+
+\section{Elektronik komütasyonlu kalıcı mıknatıslı makineler}
+Fırçalı DC makinede mekanik komütatör akım yönünü rotor konumuna bağlı değiştirir. Kalıcı mıknatıslı fırçasız makinede rotor alanı mıknatıslarla sağlanır; stator sargılarının akımları evirici tarafından denetlenir. PMSM (permanent magnet synchronous machine) ve BLDC (brushless DC) aynı geniş fiziksel aileye dahildir. Yaygın mühendislik kullanımında PMSM sinüzoidal geri EMK ve sinüzoidal akım, BLDC ise trapezoidal geri EMK ve altı adımlı komütasyon ile ilişkilendirilir. Bu kesin bir fiziksel sınıflandırma değildir: bir BLDC olarak satılan motor sinüzoidal sürülebilir, bir PMSM altı adımla sürülebilir. Sargı dağılımı, rotor mıknatıs geometrisi ve gerçek EMK ölçümü sürüş seçimini belirler \cite{pmfoc16,bldchall16}.
+
+Statorun üç faz sargısı, olukları, nüvesi ve izolasyonu Bölüm 13'teki ilkeleri izler. Yüzey mıknatıslı (SPM) rotorda mıknatıslar rotor çevresine yerleştirilir; manyetik hava aralığı genellikle daha düzgün ve $L_d\simeq L_q$ olur. İç mıknatıslı (IPM) rotorda mıknatıslar nüve ceplerindedir; akı bariyerleri yön bağımlı manyetik relüktans oluşturabilir. Yaygın IPM tasarımlarında $L_q>L_d$, fakat bu bir evrensel eşitsizlik değildir. Mıknatıs tutucu kılıf, köprü kalınlığı, mekanik hız sınırı, rotor kaybı ve üretim toleransı elektromanyetik tasarımla birlikte değerlendirilir. İç mıknatıs mekanik olarak her durumda daha güvenli veya daha verimli demek değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch16-rotors}
+\caption{Yüzey ve iç mıknatıslı iki kutuplu rotorların kavramsal geometrileri; üretim çizimi değildir.}
+\end{figure}
+
+\section{Akı bağlanımı ve geri EMK}
+Rotor elektriksel açısı $\theta_e=p\theta_m+\theta_0$, $p$ kutup çifti sayısı, $\omega_e=p\omega_m$. Sinüzoidal mıknatıs akı bağlanımı
+\[
+\lambda_{f,k}=\psi_f\cos(\theta_e-\alpha_k),\quad
+\alpha_k\in\{0,2\pi/3,4\pi/3\}
+\]
+olsun. Pasif terminal denkleminde geri EMK $e_k=\dd\lambda_{f,k}/\dd t=-\omega_e\psi_f\sin(\theta_e-\alpha_k)$, faz tepe genliği $E_{\rm pk}=|\omega_e|\psi_f$, faz RMS değeri $E_{\rm pk}/\sqrt2$. Sinüzoidal dengeli yıldız sistemde hat RMS $\sqrt{3/2}|\omega_e|\psi_f$. Bir katalogdaki hat RMS gerilim sabiti ile faz tepe dq akı bağlanımı birbirinden bu katsayılarla ayrılır. Örneğin $p=4$, $\psi_f=0{,}045$ Wb-sarım, $\omega_m=60$ rad/s için faz tepe EMK 10,8 V, hat RMS 13,227 V. PWM terminal gerilimi veya yükteki gerilim bu değerle aynı değildir.
+
+Trapezoidal geri EMK idealizasyonunda her fazın 120 elektriksel derecelik düz pozitif ve negatif bölgeleri, aralarında 60 derecelik geçişleri vardır. Böyle bir faz EMK'sı üçlü harmonikler içerebilir. Yıldız nötrü erişilemeyen üç telli sistemde ortak bileşen hat gerilimlerinden iptal olur; $i_a+i_b+i_c=0$ nedeniyle toplam dönüşüm gücüne katkı vermez. Sinüzoidal dq modeli bu harmoniklerin tümünü temsil etmez. Dalga şekli tanılaması için açıya bağlı açık devre EMK ve hız ölçümü gerekir.
+
+\section{Genlik değişmez dq dinamik modeli}
+Bölüm 13'ün dönüşüm sözleşmesiyle $\underline x_{dq}=\underline x_{\alpha\beta}e^{-j\theta_e}$; d ekseni rotor mıknatıs akısına paralel, q ekseni 90 elektriksel derece öndedir. Akımlar pasif terminal yönünde, yani makineye doğru pozitiftir. Simetrik, doğrusal, sinüzoidal sargılı ve sıfır sıra akımı olmayan modelde
+\[
+\psi_d=L_di_d+\psi_f,\qquad \psi_q=L_qi_q.
+\]
+Sabit çerçevede $\underline v=R_s\underline i+\dot{\underline\psi}$. Çerçeve dönüşümü türevinde $j\omega_e\underline\psi_{dq}$ terimi oluşur:
+\[
+v_d=R_si_d+L_d\dot i_d-\omega_eL_qi_q,
+\]
+\[
+v_q=R_si_q+L_q\dot i_q+\omega_e(L_di_d+\psi_f).
+\]
+Burada $R_s$ faz direnci, $L_d,L_q$ H, $v_d,v_q$ V ve $i_d,i_q$ A tepe ölçeğindedir. Endüktanslar pozitif, mıknatıs bağlanımı sabit kabul edilmiştir. $L_d,L_q$ sabitleri, d ve q eksenleri arasında doyum ve çapraz bağlaşımın ihmal edildiği yerel bir modeldir. Sıcaklık değişimiyle $\psi_f$ değişirse türevi de gerilim denklemine girer \cite{pmfoc16,pmmodel16}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch16-dq}
+\caption{Rotor referans sisteminde d ve q akım dinamikleri; çapraz hız terimleri açıkça gösterilmiştir.}
+\end{figure}
+
+\begin{derivationbox}{Moment ve enerji dengesi}
+Genlik değişmez dönüşümle $P_e=(3/2)(v_di_d+v_qi_q)$. Gerilim denklemlerini yerine koyunca
+\[
+P_e=\tfrac32R_s(i_d^2+i_q^2)
++\frac{\dd}{\dd t}\left[\tfrac34(L_di_d^2+L_qi_q^2)\right]
++\tfrac32\omega_e[\psi_f i_q+(L_d-L_q)i_di_q].
+\]
+Son terim elektromekanik dönüşüm gücü $T_e\omega_m$ olduğundan
+\[
+\boxed{T_e=\tfrac32p[\psi_f i_q+(L_d-L_q)i_di_q]}.
+\]
+Moment ifadesi sıfır hızda da geçerlidir; o noktada enerji gücüne bölme yerine koenerji türevi kullanılır. Mekanik model
+\[
+J\dot\omega_m=T_e-B\omega_m-T_L,\quad \dot\theta_m=\omega_m.
+\]
+İki enerji deposunu birleştirince
+\[
+P_e=P_{\rm Cu}+B\omega_m^2+T_L\omega_m+
+\frac{\dd}{\dd t}\left[\tfrac34(L_di_d^2+L_qi_q^2)+\tfrac12J\omega_m^2\right].
+\]
+Sabit mıknatıs alanına ait sabit enerji referansı türevde yok olur. Nüve, mıknatıs girdap akımı, sürücü ve ek mekanik kayıplar bu ideal bilançoda bulunmaz.
+\end{derivationbox}
+
+\section{SPMSM, IPMSM ve akım vektörü}
+SPMSM ideal izotropik sınırda $L_d=L_q$ olduğunda $T_e=(3/2)p\psi_f i_q$. Negatif $i_d$ doğrudan mıknatıs momentini artırmaz ve ek bakır kaybı oluşturur; yüksek hızda gerilim sınırı için gerekli olabilir. IPMSM örneğinde $L_q>L_d$, pozitif $i_q$ ve negatif $i_d$ ile relüktans momenti pozitif katkı verir. Bu, akım vektörünün tamamının q eksenine verilmesinin her zaman en iyi akım başına momenti sağlamadığını gösterir.
+
+\begin{workedexamplebox}{Sentetik IPMSM çalışma noktası}
+$p=4$, $R_s=0{,}3$ ohm, $L_d=1{,}2$ mH, $L_q=2$ mH, $\psi_f=0{,}045$ Wb-sarım, $i_d=-3$ A, $i_q=5$ A. Mıknatıs momenti 1,35 N m, relüktans momenti 0,072 N m, toplam 1,422 N m. Akım vektörü tepe büyüklüğü $\sqrt{34}=5{,}831$ A, faz RMS'i 4,123 A; bakır kaybı 15,3 W. $\omega_m=60$ rad/s için kararlı $v_d=-3{,}3$ V, $v_q=11{,}436$ V; gerilim büyüklüğü yaklaşık 11,903 V. Bu parametreler bir ürünün katalog değerleri değildir.
+\end{workedexamplebox}
+
+Sabit akım büyüklüğü $I$ için $i_q=\sqrt{I^2-i_d^2}$ ve $A=L_q-L_d>0$ varsayalım. Pozitif motor momentini maksimize etmek için
+\[
+T_e=\tfrac32p(\psi_f-Ai_d)\sqrt{I^2-i_d^2}.
+\]
+İç ekstremum koşulu $2Ai_d^2-\psi_f i_d-AI^2=0$; negatif kök
+\[
+i_d^*=\frac{\psi_f-\sqrt{\psi_f^2+8A^2I^2}}{4A}.
+\]
+Bu ideal MTPA çözümüdür; $A\to0$ limitinde $i_d^*\to0$. Akım ve gerilim sınırı, mıknatıs demanyetizasyonu, doyum ve çapraz doyum dahil olduğunda yeniden optimizasyon gerekir. Bölüm 22'de bu problem genişletilecektir.
+
+\section{Gerilim sınırı ve alan zayıflatma}
+Kararlı dq gerilimleri
+\[
+v_d=R_si_d-\omega_e L_qi_q,\quad
+v_q=R_si_q+\omega_e(L_di_d+\psi_f)
+\]
+olduğundan $\sqrt{v_d^2+v_q^2}\le V_{\rm lim}$ ve $\sqrt{i_d^2+i_q^2}\le I_{\rm lim}$ aynı anda sağlanmalıdır. İdeal iki seviyeli SVPWM için $V_{\rm lim}=V_{\rm dc}/\sqrt3$ (faz tepe); gerçek sürücüde ölü zaman, minimum darbe, bara değişimi ve dinamik akım kontrolü için pay bırakılır. Direnç ihmalinde gerilim sınırı
+\[
+(L_di_d+\psi_f)^2+(L_qi_q)^2\le(V_{\rm lim}/|\omega_e|)^2
+\]
+biçiminde bir elips oluşturur. Hız arttıkça elips küçülür. Negatif d akımı etkin d bağlanımını azaltarak yüksek hızda gerilim payı sağlayabilir; q akımı ve dolayısıyla moment için kalan akım bütçesi azalabilir. $i_d=-\psi_f/L_d$ ideal karakteristik akımın negatifidir, gerçek mıknatıs veya sürücü için güvenli akım komutu değildir. Bölüm 22'de MTPA, alan zayıflatma ve MTPV ayrılacaktır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch16-limits}
+\caption{İdeal IPMSM akım çemberi ve iki hızdaki gerilim elipsleri; direnç ihmal edilmiştir.}
+\end{figure}
+
+\section{BLDC altı adımlı komütasyon}
+Üç fazlı iki seviyeli eviricide 120 derece iletimli ideal altı adım yönteminde her sektörde bir faza pozitif, bir faza negatif akım uygulanır, üçüncü faz ideal olarak akımsızdır. Bu açıklama akım referansını gösterir; fiziksel MOSFET kapı durumları PWM, akım yönü, serbest dolaşım yolu ve koruma ile belirlenir. Sektörün 60 elektriksel derecesi, mekanik olarak $60/p$ derecedir. Bir mekanik turda $6p$ komütasyon olayı meydana gelir.
+
+Örnek konvansiyonda faz EMK'ları $\cos\varphi,\cos(\varphi-120^\circ),\cos(\varphi+120^\circ)$ ile aynı sıralama ve düz tepelere sahip trapezlerdir. $\varphi=\theta_e+90^\circ$ seçimi önceki sinüzoidal geri EMK işaretiyle tutarlıdır. Her sektörde en pozitif EMK fazı $+I$, en negatif faz $-I$ taşır. Açılar mod 360 derece alınır:
+\begin{table}[H]
+\centering
+\caption{Örnek ileri yön pozitif moment akım komutları. Sınırdaki ideal eşitliklerde komşu sektörlerden biri seçilebilir.}
+\begin{tabular}{lccc}
+\toprule
+$\varphi$ aralığı & $i_a$ & $i_b$ & $i_c$\\
+\midrule
+0--60 & $+I$ & 0 & $-I$\\
+60--120 & 0 & $+I$ & $-I$\\
+120--180 & $-I$ & $+I$ & 0\\
+180--240 & $-I$ & 0 & $+I$\\
+240--300 & 0 & $-I$ & $+I$\\
+300--360 & $+I$ & $-I$ & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+Bu tablonun Hall bit kodlarıyla eşleştirilmesi motorun faz sırası, sensör konumu ve bağlantısına bağlıdır. Evrensel bir 001--101 eşlemesi varsayılmamalıdır. Gerçek komütasyon akımları endüktans nedeniyle bir anda yer değiştirmez. Boş fazın akımı, ters iletim ve parazitik etkiler nedeniyle geçişte sıfır olmayabilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch16-commutation}
+\caption{İdeal trapezoidal faz EMK'ları ve A fazı altı adımlı akım referansı. EMK ve akım kendi tepe değerlerine normalize edilmiştir.}
+\end{figure}
+
+\section{Moment dalgalanması: dalga biçimi eşleşmesi}
+Sabit hızda ve konuma bağlı endüktans etkisi ihmal edildiğinde mıknatıs kaynaklı dönüşüm gücü $P_{\rm pm}=\sum_k e_ki_k$ ve $\omega_m\ne0$ için $T_{\rm pm}=P_{\rm pm}/\omega_m$. Sıfır hızda $e_k/\omega_m$ bağlanımın mekanik açı türevinden limit olarak tanımlanır. İdeal trapezoidal EMK düz bölgelerinde iki faz $\pm E_{\rm pk}$ ve akımları $\pm I$ olduğunda
+\[
+P_{\rm pm}=2E_{\rm pk}I.
+\]
+Sinüzoidal EMK ve aynı fazdaki dengeli sinüzoidal akımda $\sum\cos^2(\varphi-\alpha_k)=3/2$; $P_{\rm pm}=3E_{\rm pk}I/2$. Sinüzoidal EMK'ya altı adımlı akım uygulandığında ise
+\[
+P_{\rm pm}=I E_{\rm pk}\left[\max_k\cos(\varphi-\alpha_k)
+-\min_k\cos(\varphi-\alpha_k)\right].
+\]
+Her 60 derecelik sektörde fark $\sqrt3\cos\gamma$, $\gamma\in[-\pi/6,\pi/6]$. Ortalama $3\sqrt3 IE_{\rm pk}/\pi$, minimum $1{,}5IE_{\rm pk}$, maksimum $\sqrt3 IE_{\rm pk}$. Tepe-tepe/ortalama dalgalanma oranı $\pi(\sqrt3-1{,}5)/(3\sqrt3)\simeq14{,}03\%$. Eşit tepe akımı ve eşit EMK genliği karşılaştırması eşit RMS akımı, bakır kaybı veya fiziksel motor boyutu karşılaştırması değildir. Altı adımda faz RMS akımı $\sqrt{2/3}I$, sinüzoidalda $I/\sqrt2$; eşit tepe akımında bakır kaybı oranı $4/3$ olur.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch16-ripple}
+\caption{İdeal dalga biçimi eşleşmelerinde normalize dönüşüm gücü. Sabit hızda aynı oranlar moment için de geçerlidir.}
+\end{figure}
+
+Gerçek moment dalgalanmasının diğer kaynakları: komütasyon örtüşmesi, PWM akım dalgalanması, ölü zaman, Hall açı hatası, EMK harmonikleri, oluk permeansı ve doyum. Cogging momenti, akım sıfır olsa bile mıknatıslarla oluklu stator arasındaki konuma bağlı manyetik enerji değişiminden oluşabilir. İdeal simetrik geometrilerde bir mekanik turdaki temel cogging periyodu sayısı sıklıkla $\operatorname{lcm}(Q,2p)$ ile ilişkilidir; üretim asimetrileri farklı bileşenler oluşturabilir. Enerji türevi veya FEM ve ölçümle değerlendirilir; burada sinüzoidal dq deneyine dahil edilmemiştir. Akım kaynaklı dalgalanma ile yüksüz cogging aynı olay değildir.
+
+\section{Rotor konumu, Hall sensörleri ve sensörsüz komütasyon}
+Üç dijital Hall sensörü uygun yerleşimde elektriksel turu altı sektöre ayırır. Ham durum dizisi ve açı ofseti motora özgüdür. Yaygın 120 elektriksel derece sensör düzeninde 000 ve 111 normal kararlı kod dizisinin dışında olabilir; diğer sensör yerleşimlerinde aynı kural geçerli olmayabilir. Sensörün geçiş histerezisi, örnekleme, kablolama ve gürültü etkileri göz önünde tutulur. İdeal sektör bilgisi rotor açısını 60 elektriksel derece aralığında sınırlar; sürekli açı veya yüksek çözünürlüklü hız ölçümü değildir. Son iki kenar arası süreden hız kestirimi $\omega_e\simeq(\pi/3)/\Delta t$ ve $\omega_m=\omega_e/p$; hızlanma ve duruşta zaman aşımı gereklidir.
+
+Enkoder veya resolver sürekli konum ölçümü sağlayabilir; elektriksel sıfır kalibrasyonu, yön, kutup çifti ve gecikme belirlenmelidir. Sensörsüz altı adımda ideal boş faz EMK'sının nötr referansına göre sıfır geçişi komütasyonun ortasındadır, sonraki ideal sektör sınırı 30 elektriksel derece sonradır. Bu ilişki simetrik dalga şekli ve uygun sabit hız koşulları içindir; PWM gürültüsü, filtre gecikmesi ve akım boşalma süresi işareti bozar. Geri EMK hıza orantılı olduğundan duruşta bu yöntemle konum gözlenemez. Başlangıç konum belirleme, açık çevrim kalkış veya belirgin kutupluluk tabanlı kestirim ayrı yöntemlerdir \cite{bldchall16,bldczero16}. Bölüm 23'te gözlenebilirlik ve sensörsüz kestirim ayrıntılandırılacaktır.
+
+\section{Mıknatıs malzemesi, sıcaklık ve mekanik bütünlük}
+NdFeB yüksek enerji yoğunluğu sağlayabilir; ferrit daha düşük enerji yoğunluğu ve farklı maliyet/sıcaklık özellikleri sunar; SmCo bazı yüksek sıcaklık uygulamalarında tercih edilebilir. Her sınıfın geri dönüş eğrisi, içsel koersivitesi ve çalışma noktası farklıdır. Belirli bir sıcaklığa kadar geri dönüşümlü akı değişimi için yerel $\psi_f(T)\simeq\psi_f(T_0)[1+\alpha_f(T-T_0)]$ yaklaşımı kullanılabilir. $\alpha_f$ üretici verisine bağlıdır; kalıcı demanyetizasyon bu tek katsayı ile modellenmez. Yüksek sıcaklık ve ters d alanı mıknatısın çalışma noktasını diz eğrisinin ötesine itebilir. Rotor mıknatıs sıcaklığı doğrudan stator gövde sıcaklığına eşit değildir. Mıknatıs, tutucu kılıf, rotor köprüleri, yapıştırıcı, yatak ve azami mekanik hız için ayrı kabul ölçütleri gerekir. Nominal akım, termal sürekli akım ve kısa süreli tepe akımı birbirinin yerine kullanılamaz.
+
+\section{Sayısal deney: IPMSM yük adımı ve ideal BLDC dalgaları}
+\texttt{simulations/python/ch16-pm.py} standart Python ile yukarıdaki sentetik IPMSM'nin sabit dq gerilimli modelini çözer. $J=0{,}008$ kg m$^2$, $B=0{,}001$ N m s/rad; başlangıç $i_d=-3$ A, $i_q=5$ A, $\omega_m=60$ rad/s. İlk dış yük 1,362 N m, 100 ms'de 0,35 N m artırılır. Gerilimler başlangıç denge değerlerinde tutulur. Bu, gerçek FOC veya evirici anahtarlama modeli değil, rotor açısının ideal bilindiği ve dq geriliminin uygulandığı bitki deneyidir. Elektrik giriş, bakır kaybı, viskoz kayıp ve mil enerjisi aynı RK4 ara aşamalarında integre edilir. 0,6 s boyunca 50 ve 25 mikro s adımları ile toplam 36000 entegrasyon adımı; ince çözünürlükten 601 veri satırı.
+
+\begin{table}[H]
+\centering
+\caption{IPMSM sayısal deneyinin sonuçları.}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Ölçüt & Değer\\
+\midrule
+Son d akımı & -1,625628 A\\
+Son q akımı & 6,352124 A\\
+Son hız & 55,344450 rad/s\\
+Son elektromanyetik moment & 1,764639 N m\\
+Maksimum enerji artığı & $1{,}04983\cdot10^{-12}$ J\\
+Maksimum hız inceltme farkı & $1{,}08713\cdot10^{-12}$ rad/s\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch16-response}
+\caption{Sabit dq gerilimle yük adımı deneyi, iki çözünürlükten ince olanın seyreltilmiş örnekleri.}
+\end{figure}
+
+İkinci deney 3600 orta nokta açı örneğinde ideal trapezoidal/sinüzoidal EMK ve altı adımlı/sinüzoidal akım kombinasyonlarını karşılaştırır. $I=5$ A, EMK tepe değeriyle normalize edilmiş dönüşüm gücü (A boyutunda) trapez--altı adımda 10, sinüs--sinüste 7,5 sabit kalır. Sinüs--altı adım için minimum 7,503776, maksimum 8,660251, ortalama 8,269934 ve örneklenmiş dalgalanma oranı yüzde 13,9841. Analitik sınırdan küçük fark, orta nokta örneklemesinin sektör sınırlarını içermemesinden gelir. İki CSV dosyasının toplamı 4201 satırdır. Gerçek BLDC akım dinamiği, doyum, akım kontrolü, inverter, demanyetizasyon ve donanım bu deneylerde yoktur.
+
+\section{Seçim ve mühendislik çalışmaları}
+Sürüş stratejisi motor etiketinden değil, ölçülen EMK, moment dalgalanması gereksinimi, hız aralığı, sensör ve sürücü kapasitesi üzerinden seçilmelidir. Düşük maliyetli fan ve pompa için altı adım uygun olabilir; hassas servo için daha düzgün moment, yüksek çözünürlüklü konum ve akım denetimi gerekebilir. Yüksek hız ve geniş sabit güç aralığında IPM tasarımının potansiyeli vardır, ancak gerçek akı haritaları ve mekanik sınırlar belirleyicidir.
+
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item Sekiz kutuplu motor 1500 rpm: elektriksel frekans? \emph{Cevap:} 100 Hz.
+\item Aynı motorun bir mekanik turundaki altı adım komütasyon sayısı? \emph{Cevap:} 24.
+\item $p=4$, $\psi_f=0{,}045$, $i_q=5$ A ve izotropik model: moment? \emph{Cevap:} 1,35 N m.
+\item 48 V DC bara ideal SVPWM faz tepe sınırı? \emph{Cevap:} 27,713 V.
+\item İdeal 5 A tepe altı adımlı faz akımı RMS? \emph{Cevap:} 4,082 A; sinüzoidal 5 A için 3,536 A.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Betiği $L_d=L_q$ sınırında yeniden çalıştırın ve başlangıç denge gerilimleri ile yükü yeni momentten hesaplayın. Aynı RMS akımda dalga biçimi eşleşmelerini karşılaştırın. İdeal trapez modelinde komütasyon ofsetini değiştirerek güç dalgalanmasını inceleyin. Ardından gerilim elipsi ve akım çemberinin kesişiminden farklı hızlarda erişilebilir momenti hesaplayın. Sonuçları fiziksel prototip kabulü olarak değil, Bölüm 19--23'ün kontrol tasarımına giriş olarak kullanın.
+\chapterbibliography

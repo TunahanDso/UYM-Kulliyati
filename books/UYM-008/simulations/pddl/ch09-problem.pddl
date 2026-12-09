@@ -1,0 +1,5 @@
+(define (problem sample-delivery-01)
+ (:domain sample-delivery)
+ (:init (at-s) (empty) (sample-s))
+ (:goal (and (delivered)))
+)

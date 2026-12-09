@@ -1,0 +1,123 @@
+\chapter{Gömülü algılama, bant genişliği ve hesaplama bütçesi}
+\label{ch:007-embedded}
+\begin{chaptergoalbox}
+Okuyucu sensör veri hızını ve bellek hareketini hesaplayabilmeli; throughput, uçtan uca gecikme ve deadline ayrımını kurabilmeli; CPU/GPU/MCU kaynaklarını göreve göre seçebilmeli; sınırlı kuyruk ve backpressure politikalarını değerlendirebilmeli; gerçek zamanlı kabulü ölçülebilir bir protokole dönüştürebilmelidir.
+\end{chaptergoalbox}
+
+\section{Gömülü algılama bir kaynak tahsis problemidir}
+Algılama kalitesi yalnız algoritmanın ideal doğruluğu değildir. Sonuç fiziksel karar anına yetişmeli, geçerli zaman ve koordinat sözleşmesini korumalı, enerji ve sıcaklık sınırları altında sürekli çalışabilmelidir. Yüksek ortalama FPS, düşük uçtan uca gecikme veya deadline garantisi anlamına gelmez. GPU bir batch'i hızlı tamamlayabilir, fakat batch dolana kadar ölçümler bekleyebilir. Sensör verisinin taşınması, renk dönüşümü, kopya, bellek tahsisi ve kayıt işlemi de bütçeye dahildir.
+
+Sert gerçek zamanlı görevde deadline ihlali kabul edilmez veya sistem tanımlı güvenli davranışa geçer. Firm gerçek zamanlı görevde geç çıktı artık yararsızdır; soft gerçek zamanlı görevde kalite zamanla azalabilir. Aynı platformda motor güvenlik gözetimi sert, görüntü nesne tespiti firm, kullanıcı arayüzü soft gereksinime sahip olabilir. İşletim sistemi seçimi, iş önceliği ve izolasyon bu farklı sözleşmelere göre yapılır. Normal bir masaüstü işletim sisteminde ortalama gecikme ölçmek sert gerçek zaman garantisi vermez.
+
+\section{Veri hızı, serileştirme ve depolama}
+Sıkıştırılmamış görüntü genişliği $W$, yüksekliği $H$, kanal sayısı $C$, kanal başına $b$ bit ve kare hızı $f$ ise ideal payload hızı
+\[
+D_{\rm img}=WHCb f/8
+\]
+bayt/saniyedir. Satır padding'i, paket başlıkları, CRC, yeniden gönderim ve protokol overhead dahil değildir. 1920x1080 RGB8 ve 30 Hz için kare başına 6220800 bayt, saniyede 186624000 bayt veya yaklaşık 1,493 Gbit/s gerekir. Bu akış ham payload olarak nominal 1 Gbit/s bağlantıya sığmaz. YUV, RAW Bayer veya sıkıştırma farklı veri hacmi ve işleme semantiği taşır.
+
+\begin{table}[htbp]
+\centering
+\caption{Öğretici çok sensörlü payload bütçesi; protokol giderleri hariç}
+\begin{tabular}{lrr}
+\toprule
+Kaynak & Varsayım & MB/s\\
+\midrule
+Kamera RGB8 & 1920x1080, 30 Hz &186,624\\
+LiDAR & 1000000 nokta/s, 24 B/nokta &24\\
+IMU & 200 Hz, 64 B/örnek &0,0128\\
+Radar hedef listesi & 20 Hz, 100 hedef, 48 B &0,096\\
+\midrule
+Toplam &&210,7328\\
+\bottomrule
+\end{tabular}
+\end{table}
+Bu örnekte sürekli 60 s kayıt yaklaşık 12,644 GB ham kapasite gerektirir. Ortalama sıkıştırma oranı sabit değildir; yoğun sahne ve yüksek gürültü daha yüksek bitrate üretebilir. Sıkıştırma gecikmesi, kayıp, zaman semantiği ve renk doğruluğu görevle birlikte test edilmelidir. Kritik olaylarda ham veri saklama, sürekli düşük oranlı telemetri ve tetiklemeli halka tampon gibi seçenekler karşılaştırılabilir.
+
+\section{Bellek hareketi ve veri yerleşimi}
+Bir görüntü algoritması her aşamada tam kareyi okuyup yazıyorsa $L$ geçiş için ideal en az trafik yaklaşık $2LD_{\rm img}$ olur; cache, fusion ve tiling bunu değiştirebilir. Önceki görüntü örneğinde beş tam geçiş 1,866 GB/s mantıksal veri hareketi oluşturur. Gerçek DRAM trafiği profiler ile ölçülür. Array of structures (AoS) tek nokta alanlarını birlikte, structure of arrays (SoA) aynı bileşeni ardışık tutar. SIMD işlemi ve GPU coalesced erişim için SoA uygun olabilir; tüm alanları tek işlemde tüketen kodda AoS avantajlı olabilir. Stride, alignment ve endianness serileştirme sözleşmesine dahil edilir.
+
+Zero-copy, aynı tamponun sahiplik ve yaşam süresi protokolü ile paylaşılmasıdır; her API kopyasız çalışmaz. DMA tamponu tüketici işlemeyi bitirmeden üretici tarafından tekrar kullanılmamalıdır. Referans sayacı veya fence, cache coherency ve erişim izinleri platforma göre uygulanır. Paylaşılan tamponu değiştirilebilir bırakmak nondeterministic replay ve görüntü bozulmasına yol açabilir. Bounded pool çalışma zamanındaki dinamik tahsis ve parçalanma riskini azaltır; pool tükenmesinde açık drop veya backpressure politikası gerekir.
+
+\section{Aritmetik yoğunluk ve Roofline modeli}
+Bir kernel $O$ işlem ve bellek katmanında $M$ bayt trafik gerektirsin. Aritmetik yoğunluk $I=O/M$ işlem/bayt, tepe hesap kapasitesi $P_{\rm peak}$ işlem/saniye ve sürdürülebilir bant genişliği $B$ bayt/saniye ile Roofline üst sınırı
+\[
+P\le\min(P_{\rm peak},BI)
+\]
+olur \cite{williams2009roofline}. İşlem türü (FP32, INT8, MAC veya FLOP) ile tepe değerin konvansiyonu aynı olmalıdır. Bu bir üst sınırdır; kernel başlatma, senkronizasyon, düşük doluluk, branch divergence, cache ve DMA maliyetleri gerçek performansı düşürür.
+
+\begin{workedexamplebox}{Bellek sınırlı kernel}
+Varsayımsal işlemci 1 TFLOP/s ve 20 GB/s sürdürülebilir bellek bant genişliği sağlasın. $I=4$ FLOP/bayt için üst sınır 80 GFLOP/s, $I=100$ için 1 TFLOP/s olur. Kırılma yoğunluğu 50 FLOP/bayttır. 8 GFLOP iş yükü ilk durumda en az yaklaşık 100 ms, ikinci durumda en az 8 ms gerektirir. Bunlar gerçek cihaz ölçümleri değil, ideal alt zaman sınırlarıdır.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=.85\linewidth,height=6cm,xmin=.1,xmax=1000,ymin=1,ymax=2000,xlabel={Aritmetik yoğunluk (FLOP/B)},ylabel={Üst performans (GFLOP/s)}]
+\addplot[UYMBlue,thick,domain=.1:50,samples=100]{20*x};
+\addplot[UYMGreen,thick,domain=50:1000]{1000};
+\addplot[only marks,UYMRed] coordinates {(4,80)(50,1000)};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Varsayımsal 20 GB/s ve 1 TFLOP/s platformun Roofline üst sınırı.}
+\end{figure}
+
+\section{CPU, GPU, NPU ve MCU arasında bölümlendirme}
+CPU kontrol akışı, küçük matrisler, protokol, geometrik arama ve görev yönetimi için esnek olabilir. GPU geniş paralel görüntü ve tensör işlemlerinde avantaj sağlayabilir; küçük kernel ve host-device transferinde gecikme baskın olabilir. NPU desteklenen tensör operatörleri, veri tipi ve model derleyicisine bağımlıdır; desteklenmeyen operatör CPU fallback ile pahalı olabilir. MCU düşük seviye zaman damgası, donanım tetikleme, güvenlik gözetimi ve deterministik I/O için uygun olabilir. Bu görev paylaşımı donanım adına göre değil ölçülmüş zaman, enerji, bellek ve hata davranışına göre belirlenmelidir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=30mm,align=center,minimum height=13mm}]
+\node[block] (a) {Sensör/DMA\\zaman damgası};
+\node[block,right=of a] (b) {CPU\\veri ve geometri};
+\node[block,right=of b] (c) {GPU/NPU\\görü ve tensör};
+\node[block,below=of b] (d) {Füzyon ve\\sağlık};
+\node[block,below=of d] (e) {Bağımsız MCU\\gözetim};
+\draw[-{Latex}] (a)--(b);\draw[<->] (b)--(c);\draw[-{Latex}] (b)--(d);\draw[-{Latex}] (c)--(d);\draw[<->] (d)--(e);
+\end{tikzpicture}
+\caption{Örnek heterojen işlemci bölümlendirmesi; gerçek bağlantı ve güvenlik bağımsızlığı ayrıca doğrulanmalıdır.}
+\end{figure}
+
+\section{Kuyruk kararlılığı ve veri yaşı}
+Bir işçinin ortalama servis süresi $E[S]$, geliş hızı $\lambda$ ise kullanım $\rho=\lambda E[S]$ olur. Tek işçi, durağan süreç ve sınırsız kuyruklu klasik modelde $\rho<1$ kararlılık için temel gerekliliktir; deterministik deadline garantisi değildir. $\rho>1$ iken sonsuz bekleme kuyruğu büyüyebilir. Sınırlı kuyruğun taşmayı engellemesi kayıp ve gecikme problemini ortadan kaldırmaz. Little yasası kararlı sistemde ortalama sistemdeki iş sayısı $L=\lambda_{\rm eff}W$ ile etkin kabul hızı ve ortalama kalış süresini bağlar; reddedilen işler için aynı payda kullanılmamalıdır.
+
+Kamera 30 Hz, işlem ortalama 40 ms sürüyorsa kullanım yaklaşık 1,2'dir. 25 Hz ortalama kapasite, 30 Hz akışı bütün karelerle sürdüremez. FIFO drop-new eski işleri koruyup yeni kareleri reddeder. Replace-old bekleyen en eski kareyi çıkarır, çalışmakta olanı kesmez. Latest-only, kısa kuyruk veya zaman bütçeli erken çıkış veri yaşını düşürebilir. Ancak IMU gibi süreç integrasyonu için gerekli örnekleri görüntüyle aynı drop politikasına sokmak bilgi kaybına yol açar. İzleme zincirinde kare atlaması gerçek $\Delta t$ ve daha büyük hareket aralığı ile ele alınır. Kalibrasyon, reset ve arıza olayları kritik kontrol mesajıdır; sıradan görüntü kuyruğunda sessizce kaybolmamalıdır.
+
+\section{Gerçek zamanlı zamanlama ve yanıt süresi}
+Periyodik görev $i$ için periyot $T_i$, en kötü yürütme süresi $C_i$, göreli deadline $D_i$ tanımlansın. Tek işlemcili, bağımsız, preemptive, $D_i=T_i$, bloke olmayan ideal görevler için EDF altında $\sum C_i/T_i\le1$ schedulability ölçütüdür. Rate-monotonic sabit öncelikte yeterli kullanım sınırı $n(2^{1/n}-1)$ ile verilir \cite{liu1973}. Bu yeterli sınırın aşılması tek başına başarısızlık kanıtı değildir. Sabit öncelik yanıt süresi için bloklanma üst sınırı $B_i$ ile klasik iterasyon
+\[
+R_i^{(k+1)}=C_i+B_i+\sum_{j\in hp(i)}\left\lceil R_i^{(k)}/T_j\right\rceil C_j
+\]
+uygun bağımsız periyodik görev varsayımlarında kullanılır. Sabit noktada $R_i\le D_i$ gerekir. Release jitter, self-suspension, çok çekirdek, GPU ve paylaşılan bellek müdahalesi bu basit formu değiştirebilir.
+
+\begin{workedexamplebox}{Üç periyodik görev}
+Bir tek çekirdekte IMU görevi $T=5$ ms, $C=0,6$ ms; füzyon $T=20$ ms, $C=2$ ms; kamera ön işlemi $T=40$ ms, $C=12$ ms olsun. Toplam kullanım $0,12+0,1+0,3=0,52$'dir. Üç görev için RM yeterli sınırı yaklaşık 0,780'dir. İdeal varsayımlarda bu görevler yeterli koşulu sağlar. Ancak 12 ms'lik kamera kodu kesilemeyen kritik bölüm olarak çalışırsa 5 ms IMU deadline'ı tehlikeye girer. Ölçülen ortalama süreler WCET yerine konulmamalıdır.
+\end{workedexamplebox}
+
+\section{Quantization ve model yürütme}
+Affine quantization için gerçek değer $x\simeq s(q-z_0)$, $s>0$ ölçek ve $z_0$ zero-point olsun. Quantize işlemi $q=\operatorname{clip}(\operatorname{round}(x/s)+z_0,q_{\min},q_{\max})$ olarak uygulanabilir. Doygunluk dışı ideal yuvarlama hatası en fazla $s/2$ olur. Doygunlukta bu sınır geçersizdir. Kanal başına ağırlık ölçeği ile tensör başına aktivasyon ölçeği farklı olabilir. INT8 MAC için birikim daha geniş tamsayı tipinde yapılmalı; bias ölçeği, yeniden ölçekleme ve overflow doğrulanmalıdır. Quantization sonrası kalibrasyon ve küçük nesne/derinlik hata dilimleri yeniden değerlendirilir. Eğitim FP32 sonucunun bire bir aynı kalacağı varsayılmaz.
+
+\section{Enerji, termal sınır ve uzun süreli çalışma}
+Ortalama güç $P_{\rm avg}$ watt ve süre $t$ saniye için enerji $E=P_{\rm avg}t$ joule olur. 15 W tüketen işlem birimi iki saatte ideal 30 Wh enerji kullanır; dönüştürücü kaybı, sensörler ve aktüatörler hariçtir. Soğutma ve çevre sıcaklığı sürdürülebilir performansı etkiler. İşlemci saat düşürürse kısa benchmark'ta görülen FPS uzun süre korunamayabilir. Güç bütçesi yalnız nominal güç değil tepe akım, besleme transient'i, termal denge ve kontrollü düşük güç durumunu kapsamalıdır. Test başlangıç sıcaklığı, ortam koşulu, güç modu ve firmware sürümü kayıt altındadır.
+
+\section{Uçtan uca kabul ve profiler}
+Her olay için fiziksel ölçüm zamanı, kuyruk girişi, işlem başlangıcı, bitişi ve kullanım zamanı kaydedilir. P50/P95/P99 ve maksimum yaş, deadline miss oranı, kayıp oranı, başarılı zamanında çıktı sayısı ve işlemci/bellek tepe kullanımı ölçülür. Tamamlanan işlerde gecikme yüzdeliği, drop edilen işleri dışarıda bırakır; giriş başına zamanında sonuç oranı ayrıca hesaplanmalıdır. Warm-up, model yükleme ve ilk cache miss davranışı ayrı tutulur. GPU kernel süresi asenkron çağrının CPU dönüş süresiyle karıştırılmamalıdır. Farklı iş yüklerinin aynı anda çalışması, kayıt, replay, sensör burst ve sıcaklık testi dahil edilmelidir. Ortalama FPS ve sentetik çekirdek benchmark'ı tek başına saha kabulü değildir.
+
+\section{Sayısal laboratuvar: aşırı yükte iki kuyruk politikası}
+health\_compute\_lab.py aynı 900 karelik, 30 Hz geliş çizelgesi ve 25--55 ms aralığında uniform sentetik servis sürelerini kullanır. Tek non-preemptive işçi, en fazla altı bekleyen iş taşır. Drop-new 757 işi tamamlar, 143'ünü düşürür. Replace-old 752 işi tamamlar, 148'ini düşürür. Tamamlanan işlerin yaş P95'i sırasıyla 301,117 ve 244,190 ms; maksimum yaş 330,955 ve 253,556 ms olur. 100 ms içinde biten tamamlanmış iş oranları yaklaşık yüzde 0,925 ve 0,931'dir. Her iki politikada da yalnız yedi giriş zamanında tamamlanır; giriş başına oran $7/900\simeq0,778$ yüzdedir. Dolayısıyla replace-old yaş P95'ini azaltmasına rağmen 100 ms hedefi her iki politikada da karşılanmamıştır. Servis kapasitesini iyileştirmek, giriş hızını düşürmek veya daha küçük ve görevle uyumlu kuyruk denemek gerekir. Bu ayrık olay modeli gerçek donanım benchmark'ı değildir.
+
+\section{Kontrol listesi ve laboratuvar}
+\begin{itemize}
+\item Ham payload, protokol gideri, tampon ve bellek trafiği ayrı hesaplandı mı?
+\item Fiziksel olay yaşı ve deadline, çıkarım süresinden ayrılıyor mu?
+\item Drop politikası veri türünün fiziksel semantiğine uygun mu?
+\item İşlem ve bellek sınırları ölçümle, zamanlama varsayımları analizle doğrulandı mı?
+\item Termal kararlı çalışma, güç, model sürümü ve güvenlik gözetimi sınandı mı?
+\end{itemize}
+\section{Sorular ve uygulama}
+\begin{enumerate}
+\item İki 1280x720 RGB8 kamera ve 60 Hz için ham bant genişliğini hesaplayın.
+\item Roofline örneğinde bellek bant genişliğini iki katına çıkarın; hangi kernel için kazanım beklenir?
+\item Kuyruk deneyini 1, 2, 6 bekleyen iş ve farklı servis dağılımlarıyla tekrarlayın; drop ve giriş başına zamanında çıktı eğrileri oluşturun.
+\item Üç periyodik görev için sabit öncelik yanıt süresi iterasyonunu çözün; 4 ms bloklanmanın etkisini bulun.
+\end{enumerate}

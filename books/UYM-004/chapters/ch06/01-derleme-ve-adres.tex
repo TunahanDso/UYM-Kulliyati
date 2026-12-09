@@ -1,0 +1,40 @@
+\begin{chaptergoalbox}
+Kaynak kod, nesne dosyası, relocation ve ELF arasındaki ilişkiyi açıklamak; flash ve RAM bellek haritasını yarı açık adres aralıklarıyla tasarlamak; VMA ile LMA'yı ayırmak; linker script ve map dosyasıyla kaynak kabulü yapmak; gerçek ARM çapraz derlemesinin sınırlarını belirlemek.
+\end{chaptergoalbox}
+\section{Derleme zinciri}
+Ön işlemci include ve makroları işler, derleyici yüksek seviye ifadeleri hedef ISA'ya uygun makine koduna dönüştürür, assembler nesne dosyası üretir. Ayrı derlenen modüller semboller ve relocation kayıtları taşır. Linker, giriş section'larını çıkış section'larına yerleştirir, sembolleri çözer ve adres bağımlı alanları düzeltir. ELF imgesi başlık, section ve segment bilgileri, semboller ve isteğe bağlı debug verisi içerir. Ham binary adres bilgisi taşımaz; Intel HEX gibi formatlar adres kayıtları içerebilir. Programlayıcının yükleme adresi yanlışsa doğru kod yanlış flash alanına yazılabilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=25mm,minimum height=10mm,align=center,font=\small}]
+\node[b] (a) at (0,0) {C / ASM};
+\node[b] (b1) at (3.2,0) {Nesne\\dosyası};
+\node[b] (c) at (6.4,0) {Linker};
+\node[b] (d) at (9.6,0) {ELF / map};
+\node[b,draw=UYMAmber] (e) at (6.4,1.8) {Linker\\script};
+\foreach \i/\j in {a/b1,b1/c,c/d,e/c}{\draw[-{Latex}] (\i)--(\j);}
+\end{tikzpicture}
+\caption{Kaynak koddan adreslenmiş yürütme imgesine geçiş.}
+\label{fig:ch06-chain}
+\end{figure}
+\section{Adres uzayı ve fiziksel kapasite}
+Adres uzayı, işlemcinin adresleyebildiği bütün konumlardır; her adresin gerçek RAM veya flash olması gerekmez. MMIO, alias, ayrılmış bölgeler ve bus hata bölgeleri bulunabilir. Örnek MCU için Bölüm 2'nin 512 KiB flash ve 128 KiB RAM bütçesini koruyoruz. Gerçek bir parça haritası değil, varsayımsal tek banklı eğitim düzenidir.
+
+Bir bölgeyi \([a,a+n)\) yarı açık aralığıyla belirtmek sınır hatasını azaltır. Son geçerli bayt \(a+n-1\)'dir. 0x08000000 tabanlı 512 KiB flash üst sınırı 0x08080000, 0x20000000 tabanlı 128 KiB RAM üst sınırı 0x20020000'dır. Aralıklar çakışmamalı, erase sektörleri ve flash programlama granülerliği ayrı doğrulanmalıdır.
+
+\begin{table}[H]
+\centering
+\caption{Varsayımsal flash bölümlendirmesi.}
+\begin{tabular}{lrrr}
+\toprule
+Bölge & Başlangıç & Hariç üst sınır & KiB\\
+\midrule
+Bootloader &0x08000000&0x08008000&32\\
+Slot A &0x08008000&0x08038000&192\\
+Slot B &0x08038000&0x08068000&192\\
+Metadata &0x08068000&0x0806C000&16\\
+Rezerv &0x0806C000&0x08080000&80\\
+\bottomrule
+\end{tabular}
+\end{table}
+Bu yerleşim yalnız A slotu için linklenen örnek imgeyi kapsar. Aynı sabit adresli binary'yi B slotuna kopyalayıp doğrudan başlatmak genel olarak doğru değildir. B için ayrı linkleme, adres yeniden eşleme veya doğrulanmış konumdan bağımsız tasarım gerekebilir. Gerçek güncelleme akışı Bölüm 24'te ele alınacaktır.

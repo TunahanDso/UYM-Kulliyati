@@ -1,0 +1,6 @@
+\begin{tikzpicture}
+\begin{axis}[width=.82\linewidth,height=7cm,axis equal image,xmin=0,xmax=1.15,ymin=0,ymax=1.15,xlabel={$i_a/I$},ylabel={$i_b/I$},grid=major,domain=0:90,samples=91]
+\addplot[UYMBlue,thick] ({cos(x)},{sin(x)});
+\addplot[only marks,mark=*,UYMGreen,domain=0:90,samples=17] ({cos(x)},{sin(x)});
+\end{axis}
+\end{tikzpicture}

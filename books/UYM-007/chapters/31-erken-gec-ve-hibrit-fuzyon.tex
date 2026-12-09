@@ -1,0 +1,142 @@
+\chapter{Erken, geç ve hibrit sensör füzyonu}
+\label{ch:007-fusion-architecture}
+\begin{chaptergoalbox}
+Okuyucu füzyon seviyelerini fiziksel bilgi akışıyla ilişkilendirebilmeli; bilinen çapraz kovaryansla optimum doğrusal birleştirmeyi türetebilmeli; ortak önselin çift sayımını teşhis edebilmeli; bilinmeyen korelasyonda covariance intersection kullanabilmeli ve merkezi, dağıtık ve hibrit algılama mimarileri için açık veri sözleşmeleri oluşturabilmelidir.
+\end{chaptergoalbox}
+
+\section{Füzyonun amacı ve mimari boyutları}
+Sensör füzyonu farklı ölçümleri toplayıp bir ortalama üretmekten ibaret değildir. Aynı fiziksel duruma ilişkin farklı geometrik, zamansal ve istatistiksel bilgileri ortak bir kestirim veya karar altında düzenler. İki sensör aynı hatayı taşıyabilir, farklı birimleri ölçebilir veya farklı zamanlara ait olabilir. Bazen bir sensör diğerinin hiç gözleyemediği doğrultuyu sağlar. Bazen ikinci sensör yalnız birinci sensörün zaten kullandığı bilgiyi tekrar sunar. Bu ayrım kestirimin doğruluğu kadar raporlanan belirsizliğin güvenilirliği için de kritiktir.
+
+Erken (raw/data-level), orta (feature-level) ve geç (object/track/decision-level) füzyon, birleştirmenin temsil seviyesini tanımlar. Merkezi ve dağıtık mimari ise hesabın nerede yapıldığını belirtir. Loosely coupled ve tightly coupled terimleri, alt sistem kestirimlerinin mi yoksa daha temel gözlem faktörlerinin mi ortak modelde işlendiğiyle ilgilidir. Bu eksenler birbirinin eşanlamlısı değildir. Örneğin merkezi işlemcide geç füzyon yapılabilir; dağıtık sensörler yerel öznitelikleri merkezi bir faktör grafiğine gönderebilir.
+
+\section{Erken füzyon: fiziksel gözlemin korunması}
+Kamera görüntüsü ve LiDAR dönüşleri ortak fiziksel zamanda ve çerçevede ilişkilendirilebilir. LiDAR noktası $p_L$ için $p_C=T_{CL}p_L$, $\widetilde u\sim Kp_C$ ile görüntüye izdüşüm bulunur. Bu işlemde görünürlük, pozitif derinlik ve örtülme kontrolü gerekir. Aynı pikselde birden fazla nokta farklı derinlikte olabilir; z-buffer veya uygun yüzey modeli seçilmelidir. Bir RGB rengi ile LiDAR noktasını birleştirmek, ölçümlerin eşzamanlı ve aynı fiziksel yüzeye ait olduğunu kendiliğinden kanıtlamaz.
+
+Erken füzyon ayrıntılı ölçüm geometrisini korur ve kısmi gözlemleri kullanabilir; veri hacmi, kalibrasyon hassasiyeti ve ortak hesaplama maliyeti yüksektir. Farklı çözünürlük ve görüş alanları nedeniyle bütün sensörleri tek ızgaraya zorlamak örnekleme kaybı oluşturabilir. Ham verinin merkezi taşınamadığı sistemlerde yerel zaman damgalı öznitelikler daha uygun olabilir.
+
+\section{Orta seviye füzyon: ortak temsil}
+Kamera görüntü öznitelikleri ve LiDAR voxel öznitelikleri ortak BEV (bird's-eye view) düzlemine dönüştürülebilir. Bu dönüşümün geometrik ve öğrenilmiş bileşenleri ayrı tanımlanmalıdır. Kamera ışını boyunca derinlik belirsizliği yayılırken, LiDAR noktasının yüksekliği ve doluluk bilgisi farklı temsil gerektirir. Bir hücrede vektör birleştirmek, o hücrenin kesin işgal bilgisi taşıdığı anlamına gelmez. Görünürlük ve ölçüm yokluğu maskeleri ağ girdisinde korunmalıdır. Eksik sensörü sıfır özellik ile temsil etmek, gerçek sıfır ölçümden ayrılmalıdır.
+
+Öğrenilmiş attention veya gating, bağlama göre bilgi seçebilir; ağırlıkları fiziksel ölçüm kovaryansı olarak kabul etmek için ayrı kalibrasyon gerekir. Modality dropout eğitiminde sensör yokluğu taklit edilebilir, ancak arıza, gecikme, bias ve dağılım değişiminin tümü aynı dropout değildir.
+
+\section{Geç füzyon ve hedef düzeyinde birleştirme}
+Her sensör kendi algılama ve izleme zincirinden nesne konumu, sınıf, hız ve kovaryans üretir. Üst düzey modül zaman ve çerçeve eşlemesi, nesne kimliği eşleme ve ortak durum kestirimi yapar. Bu mimari sensör bağımsızlığı, düşük veri trafiği ve modüler doğrulamayı kolaylaştırabilir. Alt işlemci içindeki ham ölçüm bilgisi kaybolabilir; yerel izler ortak önsel veya ortak görüntüyü kullanıyorsa bağımsız değildir. Yerel sistemin raporladığı kovaryans hatalıysa üst füzyon doğru ağırlık veremez.
+
+Örneğin radar hedefin radyal hızını, kamera görüntü kutusunu, LiDAR üç boyutlu yüzey kümesini üretir. Bu çıktılar bir ortak hedef merkezine dönüştürülürken saçılma merkezi, kutu merkezi ve fiziksel yüzey farkı model hatası olabilir. Eşleme Bölüm \ref{ch:007-association}'deki kapılama ve hipotez yönetimiyle yapılmalıdır. Sınıf skorlarının çarpımı yalnız koşullu bağımsızlık ve uyumlu olasılık semantiği altında geçerlidir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=29mm,align=center,minimum height=12mm}]
+\node[block] (a) {Kamera};
+\node[block,right=of a] (b) {LiDAR};
+\node[block,right=of b] (c) {Radar/IMU};
+\node[block,below=of a] (d) {Ham gözlem};
+\node[block,below=of b] (e) {Öznitelik};
+\node[block,below=of c] (f) {Yerel durum};
+\node[draw=UYMGreen,rounded corners,fill=UYMGreen!10,text width=65mm,align=center,minimum height=13mm,below=10mm of e] (g) {Ortak zaman, çerçeve, hipotez ve bilgi yönetimi};
+\draw[-{Latex}] (a)--(d);\draw[-{Latex}] (b)--(e);\draw[-{Latex}] (c)--(f);
+\draw[-{Latex}] (d)--(g);\draw[-{Latex}] (e)--(g);\draw[-{Latex}] (f)--(g);
+\node[block,below=of g] (h) {Durum ve sağlık};
+\draw[-{Latex}] (g)--(h);
+\end{tikzpicture}
+\caption{Hibrit mimarinin şematik gösterimi. Her sensör için temsil seviyesi görev ve hesap bütçesiyle seçilebilir.}
+\end{figure}
+
+\section{Ortak durum ve ölçüm modelleri}
+Bir hedef durumunu $x=[p_x,p_y,v_x,v_y]^\trans$ ile ifade edelim. Kamera yönü $h_C(x)=\operatorname{atan2}(p_y,p_x)$, radar menzili $h_R(x)=\sqrt{p_x^2+p_y^2}$ ve radyal hız $h_D(x)=(p_xv_x+p_yv_y)/h_R(x)$ olabilir. Sensörler aynı başlangıç noktasında ve yönelimleri uyumlu kabul edilmiştir. Farklı sensör pozları için ölçüm fonksiyonunda ekstrinsik dönüşüm ve ego hız gerekir. Bir radar menzilini kamera açısıyla doğrudan ortalamak fiziksel olarak anlamsızdır; ortak durum üzerinden ölçüm fonksiyonları ve Jacobianlar kurulmalıdır.
+
+Statik durumda radar menzilinin pozisyon Jacobianı radyal, kamera yönünün Jacobianı teğetsel doğrultudadır. Menzil $r>0$ ve bağımsız gürültüler altında iki ölçüm birlikte iki boyutlu konumu yerel olarak gözleyebilir. Bu tamamlayıcılık sensör sayısıyla değil Jacobianların bilgi yönleriyle değerlendirilir. Durumun hız bileşenleri tek anda bu iki konum ölçümünden doğrudan gözlenmeyebilir; süreç modeli ve zaman boyunca hareket bilgisi gerekir.
+
+\section{Bilinen korelasyonla optimum doğrusal birleştirme}
+Aynı skaler fiziksel büyüklük için $z=\mathbf1 x+e$, $E[e]=0$, $\operatorname{Cov}(e)=R>0$ olsun. Yansız doğrusal kestirim $\widehat x=w^\trans z$, $\mathbf1^\trans w=1$ şartını sağlar. Varyans $w^\trans Rw$ minimize edilirse Lagrange çarpanı ile $Rw=\lambda\mathbf1$ ve
+\[
+w=\frac{R^{-1}\mathbf1}{\mathbf1^\trans R^{-1}\mathbf1},\qquad
+P_{\widehat x}=\frac1{\mathbf1^\trans R^{-1}\mathbf1}
+\]
+bulunur. $R$ çapraz terimleri içerir. Genel doğrusal ölçüm $z=Hx+e$ için tam sütun rütbesi altında BLUE çözümü $(H^\trans R^{-1}H)^{-1}H^\trans R^{-1}z$ olur. Bağımsız ölçüm varsayımı sadece $R$ gerçekten blok köşegen ise geçerlidir. Aynı önseli veya haritayı kullanan iki kestirimde bu şart genellikle sağlanmaz.
+
+\begin{workedexamplebox}{İki eşit varyanslı sensör}
+İki ölçümün her biri 1 metre kare varyans ve korelasyon katsayısı $\rho=0,8$ taşısın. Optimum ağırlıklar $1/2,1/2$ ve doğru birleşik varyans $(1+\rho)/2=0,9$ metre karedir. Bağımsız sanılırsa 0,5 metre kare raporlanır. Birleşik ortalama aynı olduğu halde raporlanan varyans yüzde 44,44 düşük kalır. $\rho\to1$ iken ek ölçüm yeni bağımsız bilgi sağlamaz. Bu örnekte hata sıfır ortalamalı ortak rassal bileşendir; sabit sistematik bias ayrıca değerlendirilmelidir.
+\end{workedexamplebox}
+
+\section{İki yerel vektör kestiriminin birleştirilmesi}
+İki yansız kestirim $\widehat x_1,\widehat x_2$, hata kovaryansları $P_1,P_2$ ve çapraz kovaryans $P_{12}=E[e_1e_2^\trans]$ olsun. $\widehat x=\widehat x_1+K(\widehat x_2-\widehat x_1)$ biçiminde kestirim yansız kalır. Fark kovaryansı
+\[
+S=P_1+P_2-P_{12}-P_{12}^\trans
+\]
+ile $S>0$ ise hata kovaryansını minimize eden kazanç
+\[
+K=(P_1-P_{12})S^{-1},\qquad
+P=P_1-(P_1-P_{12})S^{-1}(P_1-P_{12})^\trans
+\]
+olur. Bu sonuç ilk kestirim hatasıyla farkın çapraz kovaryansı $P_{12}-P_1$ üzerinden Gauss koşullandırmasına benzer; doğrusal en küçük varyans için ortak Gaussian olmak zorunlu değildir. $S$ tekil ise ortak bilgi doğrultuları ve destek uzayı incelenmeli, açık ters zorlanmamalıdır. Korelasyonlu iki kestirimi birleştirmeden önce aynı durum zamanı, boyut ve tangent koordinatlarına dönüştürmek gerekir.
+
+\section{Ortak önsel ve bilgi çift sayımı}
+Her alt filtre aynı önsel $p_0(x)$ ve koşullu bağımsız yeni ölçüm $z_i$ kullansın:
+\[
+p_i(x)\propto p_0(x)p(z_i\mid x).
+\]
+Ortak posterior
+\[
+p(x\mid z_1,z_2)\propto\frac{p_1(x)p_2(x)}{p_0(x)}.
+\]
+Paydadaki ortak önseli kaldırmamak aynı bilgiyi iki kez eklemektir. Gaussian bilgi biçiminde $\Lambda_i=P_i^{-1}$ ve $\eta_i=\Lambda_i\mu_i$ için
+\[
+\Lambda=\Lambda_1+\Lambda_2-\Lambda_0,\qquad
+\eta=\eta_1+\eta_2-\eta_0.
+\]
+Bu çıkarma yalnız gerçekten ortak olan ve doğru temsil edilen önsel ile koşullu bağımsız yeni bilgiler altında geçerlidir. Farklı lineerleştirme çevresindeki doğrusal olmayan posteriorları doğrudan çıkarmak geçerli olmayabilir. Geçmişte karşılıklı mesajlaşmış filtrelerde ortak bilgi basit tek önselden daha karmaşık olabilir.
+
+\begin{workedexamplebox}{Ortak önselin sayısal etkisi}
+$x$ konumu 0 m ortalamalı ve 4 m$^2$ varyanslı Gaussian önsele sahip, $z_1=2$ ve $z_2=3$ metre, bağımsız ölçüm varyansları 1 ve 2 metre kare olsun. Doğru birleşik bilgi 1,75 metre kare ters, bilgi vektörü 3,5 metre ters, ortalama 2 m ve varyans $4/7\simeq0,571429$ metre karedir. İki yerel posteriorun bilgisi doğrudan toplanırsa ortak önsel iki kez sayılır; ortalama 1,75 m ve varyans 0,5 metre kare olur. Daha küçük raporlanan varyans, daha doğru kestirim anlamına gelmez.
+\end{workedexamplebox}
+
+\section{Bilinmeyen korelasyon ve covariance intersection}
+Çapraz kovaryans bilinmiyorsa bağımsız kabul etmek tehlikelidir. Covariance intersection (CI) için $\omega\in[0,1]$ seçilerek
+\[
+P_{\rm CI}^{-1}=\omega P_1^{-1}+(1-\omega)P_2^{-1},\quad
+\widehat x_{\rm CI}=P_{\rm CI}
+[\omega P_1^{-1}\widehat x_1+(1-\omega)P_2^{-1}\widehat x_2]
+\]
+hesaplanır \cite{julier1997ci}. Her giriş kovaryansı kendi hata kovaryansının tutarlı üst sınırı ve aynı durumla ilgiliyse CI bilinmeyen çapraz korelasyona karşı konservatif bir kovaryans üst sınırı sağlayabilir. Bu özellik yanlış bias, yanlış eşleme veya yanlış durum tanımını düzeltmez. Ağırlık $\log\det P_{\rm CI}$ veya ölçekli trace gibi ölçütleri minimize ederek seçilebilir; farklı birimli durumlarda trace ölçek duyarlıdır. Skaler eşit varyanslı örnekte bütün ağırlıklar aynı varyansı verir. $\omega=1/2$ seçildiğinde önceki örnekte 1 metre kare raporlanır; gerçek 0,9 metre kareden biraz konservatiftir. CI'nin eksik korelasyon bilgisi nedeniyle optimum tam kovaryanslı çözümden daha büyük belirsizlik üretmesi kabul edilen bir bedeldir.
+
+\section{Ortak hata kaynaklarını modellemek}
+İki konum gözlemi $z_i=x+b+\epsilon_i$, ortak rassal bias $b$ ve bağımsız $\epsilon_i$ ile tanımlansın. $R=\sigma_b^2\mathbf1\mathbf1^\trans+\operatorname{diag}(\sigma_i^2)$ olur. Eşit bağımsız varyansla N sensör ortalamasında varyans $\sigma_b^2+\sigma_\epsilon^2/N$'dir. $N$ büyüdüğünde ortak bileşen kalır. Ortak kalibrasyon, saat, harita veya ego poz hatası bu yapıya benzer. Alternatif olarak bias ortak durum değişkeni olarak artırılır ve faktör grafiğinde açıkça kestirilir. Ancak $x+b$ toplamı tek başına gözleniyorsa $x$ ile bias ayrı ayrı belirlenmez. Bağımsız referans, hareket uyarımı veya fiziksel önsel gerekir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6cm,domain=1:30,samples=100,xlabel={Sensör sayısı},ylabel={Ortalama varyansı (m$^2$)},ymin=0,ymax=1.05,legend pos=north east]
+\addplot[UYMBlue,thick] {.8+.2/x};\addlegendentry{Ortak hata dahil}
+\addplot[UYMRed,dashed,thick] {1/x};\addlegendentry{Yanlış bağımsızlık}
+\end{axis}
+\end{tikzpicture}
+\caption{Ortak hata varyansı 0,8 ve bağımsız hata varyansı 0,2 olan ideal modelde sensör sayısının etkisi.}
+\end{figure}
+
+\section{Merkezi, dağıtık ve hibrit mimari seçimi}
+Merkezi filtre veya faktör grafiği ölçüm kimliklerini ve ortak değişkenleri tek yerde yönetebilir. Bu mimari korelasyonu modellemeyi kolaylaştırır fakat bant genişliği, tek hata noktası ve işlem yükü oluşturabilir. Dağıtık mimaride yerel kestirimler ağ üzerinden taşınır; gecikme, paket kaybı, ortak bilgi döngüleri ve çerçeve yönetimi açık protokol gerektirir. Aynı ölçümün farklı yollarla tekrar gelmesi kaynak kimliğiyle tespit edilmelidir. Dağıtık sistemde yalnız mesaj kimliğini kontrol etmek yeterli değildir: yeni mesaj, eski ölçümün posterior üzerindeki etkisini yeniden taşıyabilir.
+
+Hibrit sistemde IMU gibi yüksek hızlı gözlemler yerel öngörüye, kamera veya LiDAR öznitelikleri yerel ya da ortak geometrik optimizasyona, uzaktaki nesne izleri geç füzyona aktarılabilir. Her kanal için fiziksel zaman, işleme son zamanı, sıra numarası, kaynak ölçüm kimlikleri, ortak önsel/harita sürümü, kovaryans konvansiyonu, geçerlilik ve sağlık alanları belirlenir. Ortak kaynağı bilinmeyen kestirimler otomatik bağımsız sayılmaz. Zaman eşleme ve gecikmiş veri sonraki bölümlerde ayrıntılandırılacaktır.
+
+\section{Füzyon sözleşmesi ve kabul senaryoları}
+Ölçüm paketi fiziksel gözlem zamanı ve saat kimliği, kaynak/ölçüm kimliği, model ve kalibrasyon sürümü, çerçeve, değer, birim, kovaryans veya olabilirlik tanımı, geçerlilik durumu ve bağımlılık soyunu içermelidir. Durum paketi ayrıca kestirim zamanı, kullanılan ölçüm ufku, posterior/önsel türü, tangent koordinatları ve gözlenebilir altuzay taşımalıdır. Hatalı veya eskimiş paket geçersiz işaretlenir; son geçerli değeri yeni ölçüm gibi yayınlamak yeni bilgi üretmez. Sağlık ve kontrol politikası, algılamanın sayısal çıktısından ayrı ama ilişkili kanallardır.
+
+\section{Sayısal laboratuvar: ortak hata ve kapsama}
+Eşlik eden calibration\_fusion\_lab.py 200000 bağımsız sentetik iki sensör koşusu üretir. Ortak bileşen varyansı 0,8, bağımsız bileşen varyansı 0,2 metre karedir. Optimum ağırlıklar 0,5 ve 0,5, teorik varyans 0,9, deneysel varyans 0,901529 metre karedir. Nominal yüzde 95 aralık, yanlış bağımsızlık altında yüzde 85,5825; bilinen korelasyonla yüzde 94,936; eşit ağırlıklı CI ile yüzde 96,0825 kapsama sağlar. CI daha geniş aralıkla konservatif davranır. Ortak önsel örneği de analitik hesapla doğrulanır. Bu deney skaler Gaussian örnektir; gerçek çok sensörlü dinamik filtre, bilinmeyen bias, ağ gecikmesi veya yüksek boyutlu CI optimizasyonu değildir.
+
+\section{Kontrol listesi ve uygulama}
+\begin{itemize}
+\item Birleştirme seviyesi ve merkezi/dağıtık hesap ayrımı açık mı?
+\item Sensörlerin ölçüm fonksiyonları ortak durum ve fiziksel zamana bağlı mı?
+\item Ortak poz, harita, önsel ve kalibrasyon hataları belgeli mi?
+\item Çapraz kovaryans bilinmiyorsa konservatif politika var mı?
+\item Ölçüm soy ağacı, tekrar veri ve hata durumları test ediliyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item İki eşit varyanslı sensörde $\rho=0$, $0,5$ ve $0,95$ için birleşik varyansı hesaplayın.
+\item Ortak önsel örneğini üç bağımsız yeni ölçüm için genişletin ve kaç ortak önselin çıkarılacağını bulun.
+\item İki boyutlu anizotropik kovaryans için CI ağırlığını log determinant minimizasyonuyla seçin. Birim ölçek değişiminin trace kriterine etkisini araştırın.
+\item Radar-kamera-LiDAR mimarisi için ölçüm ve durum mesajlarını tasarlayın; bir sensör kaybı, tekrar paket ve ortak harita hatasında kabul davranışını tanımlayın.
+\end{enumerate}

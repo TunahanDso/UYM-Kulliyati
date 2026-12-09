@@ -1,0 +1,35 @@
+\section{C çalışma zamanının kurulması}
+C'de statik ömürlü başlatılmış nesneler başlangıç değerini, başlatılmamış statik nesneler sıfır değerini taşımalıdır. Gömülü sistemde bu sözleşmeyi flash ve RAM arasında startup kodu veya çalışma zamanı kütüphanesi kurar. Başlatılmış \texttt{.data} RAM'de yürütülür, ilk baytları flash imgesinde saklanır. \texttt{.bss} RAM'de yer alır, imgeye sıfırların tamamını eklemek yerine başlangıçta sıfırlanır. \texttt{.noinit} özel bir linker sözleşmesidir; içeriğinin reset sonrasında geçerli olduğu varsayılamaz. CRC, sürüm ve reset nedeni ile doğrulanmadan kullanılmaz.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw[fill=UYMLightBlue] (0,0) rectangle (4,4);
+\draw[fill=UYMBlue!25] (0,0) rectangle (4,1);
+\node at (2,2.7) {Flash: kod ve sabitler};
+\node at (2,.5) {.data ilk değerleri};
+\draw[fill=UYMLightBlue] (7,0) rectangle (11,4);
+\draw[fill=UYMGreen!20] (7,3) rectangle (11,4);
+\draw[fill=UYMAmber!20] (7,2) rectangle (11,3);
+\draw[fill=UYMGray!15] (7,1) rectangle (11,2);
+\node at (9,3.5) {.data};
+\node at (9,2.5) {.bss: sıfır};
+\node at (9,1.5) {.noinit: dokunma};
+\node at (9,.5) {stack / diğer};
+\draw[-{Latex},thick,UYMBlue] (4,.5)--(7,3.5) node[midway,above,sloped] {kopyala};
+\end{tikzpicture}
+\caption{Başlatılmış veri flash'tan kopyalanır; BSS sıfırlanır; noinit ayrı politikadır.}
+\label{fig:ch05-init}
+\end{figure}
+
+Başlangıç kodunun kendisi henüz kurulmamış global değişkenlere güvenemez. Sistem saatini ve FPU erişimini ayarlayan erken kodun hangi çalışma zamanı koşullarını gerektirdiği açık olmalıdır. CMSIS örneğinde Reset Handler genellikle SystemInit çağrısı ardından çalışma zamanı girişine geçer \cite{armstartup}. Bu sıranın özel uyarlamaları vardır. Bizim minimal örneğimiz donanım clock/FPU ayarı yapmaz; soft-float ve freestanding C ile yalnız data/bss başlangıcını gösterir. C++ constructor dizileri, Rust runtime, libc, heap ve TLS kullanılmaz. Bu nedenle genel bir C/C++ startup paketi değildir.
+
+Kopyalanacak \(N_d\), sıfırlanacak \(N_b\) bayt için teorik süre alt hesabı
+\[
+t_{\rm init}\ge N_d/B_d+N_b/B_b
+\]
+olabilir; burada \(B_d,B_b\) ilgili işlemlerin erişilebilen üst bant genişliği ve seri yürütme varsayımıdır. Örneğin 8 KiB kopya için 16 MB/s, 12 KiB sıfırlama için 32 MB/s üst bant genişliği varsayılırsa 512 ve 384 mikrosaniye, toplam en az 896 mikrosaniye bulunur. Loop, flash wait state ve clock kurulumu süreyi uzatır; ölçülmüş boot zamanı değildir.
+
+\section{Örnek ARM assembly}
+Kod harici maskelenebilir kesmeleri kapatır, linker sembollerinden kopya ve sıfırlama sınırlarını alır ve C girişine geçer. NMI ve HardFault bu maskelemenin dışında kalır. Default handler yalnız döngüde kalır; fiziksel güvenlik politikası değildir. Örnek imge hiçbir sürücüyü açmaz.
+\lstinputlisting{code/arm/ch05_startup.S}

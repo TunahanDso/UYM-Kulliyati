@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6.2cm,ybar,bar width=8pt,ymin=0,ymax=11,xlabel={Uzay harmonik sırası},ylabel={Temele göre genlik (\%)},symbolic x coords={3,5,7,9,11,13,15,17,19},xtick=data,grid=major,legend pos=north east]
+\addplot[fill=UYMBlue!65,draw=UYMBlue] coordinates {(3,0.00000000)(5,5.35898385)(7,3.82784561)(9,0.00000000)(11,9.09090909)(13,7.69230769)(15,0.00000000)(17,1.57617172)(19,1.41025891)};
+\addlegendentry{6 oluk}
+\addplot[fill=UYMGreen!60,draw=UYMGreen] coordinates {(3,0.00000000)(5,1.43593539)(7,1.02566814)(9,0.00000000)(11,9.09090909)(13,7.69230769)(15,0.00000000)(17,0.42233394)(19,0.37787774)};
+\addlegendentry{5 oluk}
+\end{axis}
+\end{tikzpicture}

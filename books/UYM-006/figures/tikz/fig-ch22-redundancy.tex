@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,scale=1.1]
+\coordinate(O)at(0,0);\coordinate(A)at(2,0);\coordinate(B)at(2.9,1.2);\coordinate(P)at(3.65,1.2);
+\draw[UYMBlue,line width=4pt](O)--(A)--(B)--(P);
+\foreach \p in {O,A,B,P}{\fill[white,draw=UYMBlue,thick](\p)circle(.075);}
+\node[below]at(O){$q_1$};\node[below]at(A){$q_2$};\node[above]at(B){$q_3$};
+\draw[->,UYMAmber,thick](P)--++(.8,0)node[right]{$v_x$};
+\draw[->,UYMGreen,thick](P)--++(0,.9)node[above]{$v_y$};
+\node[below]at(P){TCP};
+\end{tikzpicture}

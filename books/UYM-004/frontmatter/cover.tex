@@ -1,0 +1,38 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\definecolor{CoverNavy}{HTML}{07131F}
+\definecolor{CoverGold}{HTML}{C8A65D}
+\definecolor{CoverSteel}{HTML}{91B5C9}
+\begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm]
+\begin{scope}[shift={(current page.south west)}]
+\fill[CoverNavy] (0,0) rectangle (21,29.7);
+\foreach \x in {0,.7,...,21}{\draw[CoverSteel,opacity=.07] (\x,0)--(\x,29.7);}
+\foreach \y in {0,.7,...,29.4}{\draw[CoverSteel,opacity=.07] (0,\y)--(21,\y);}
+\draw[CoverGold] (1.05,1.05) rectangle (19.95,28.65);
+\node[text=CoverGold,font=\sffamily\bfseries\LARGE] at (10.5,27.8) {UYM SERİSİ};
+\node[text=white,font=\sffamily\large] at (10.5,26.8) {Ultra Yüksek Mekatronikçi};
+\node[text=white,font=\sffamily\bfseries\fontsize{31}{35}\selectfont] at (10.5,24.8) {MODERN GÖMÜLÜ};
+\node[text=CoverGold,font=\sffamily\bfseries\fontsize{31}{35}\selectfont] at (10.5,23.3) {SİSTEM MİMARİSİ};
+\draw[CoverGold] (2,22.4)--(19,22.4);
+\node[text=white,align=center,font=\sffamily\Large] at (10.5,21.1) {Fiziksel Sinyalden\\Deterministik Yürütmeye};
+\foreach \x/\t in {4.1/DONANIM,8.35/FIRMWARE,12.65/ZAMANLAMA,16.9/DOĞRULAMA}{\node[text=CoverGold,font=\sffamily\bfseries\small] at (\x,19) {\t};}
+\draw[CoverGold] (2,18.4)--(19,18.4);
+\fill[CoverSteel!10!CoverNavy,draw=CoverSteel] (3,6.4) rectangle (18,16.8);
+\foreach \x in {3.7,17.3}{\foreach \y in {7.1,16.1}{\draw[CoverGold] (\x,\y) circle (.25);}}
+\fill[CoverSteel!20!CoverNavy,draw=CoverGold] (7.7,9.3) rectangle (13.3,14.9);
+\foreach \y in {9.6,10,...,14.6}{\draw[CoverGold] (7.1,\y)--(7.7,\y) (13.3,\y)--(13.9,\y);}
+\foreach \x in {8,8.4,...,13}{\draw[CoverGold] (\x,8.7)--(\x,9.3) (\x,14.9)--(\x,15.5);}
+\node[text=white,font=\sffamily\bfseries\Huge] at (10.5,12.5) {MCU};
+\node[text=CoverSteel,font=\sffamily\small] at (10.5,11.4) {CONTROL CORE};
+\foreach \y/\t in {10/ADC,12/DMA,14/PWM}{\draw[CoverSteel] (4,\y-.5) rectangle (5.7,\y+.5);\node[text=white,font=\sffamily\small] at (4.85,\y) {\t};\draw[CoverGold] (5.7,\y)--(7.1,\y);}
+\foreach \y/\t in {10/RAM,12/TIMER,14/LINK}{\draw[CoverSteel] (15.2,\y-.5) rectangle (17,\y+.5);\node[text=white,font=\sffamily\small] at (16.1,\y) {\t};\draw[CoverGold] (13.9,\y)--(15.2,\y);}
+\node[text=CoverGold,font=\sffamily\bfseries\large] at (10.5,5.4) {TASLAK BASKI};
+\draw[CoverGold] (2,4.6)--(19,4.6);
+\node[text=white,font=\sffamily\bfseries\LARGE] at (10.5,3.7) {Tunahan Delisalihoğlu};
+\node[text=CoverGold,font=\sffamily\large] at (10.5,2.8) {Yıldız Teknik Üniversitesi};
+\node[text=white,font=\sffamily\large] at (10.5,2.2) {Mekatronik Mühendisliği};
+\node[text=CoverGold,font=\sffamily\bfseries] at (10.5,1.6) {2026 \quad | \quad UYM-004};
+\end{scope}
+\end{tikzpicture}
+\null
+\end{titlepage}

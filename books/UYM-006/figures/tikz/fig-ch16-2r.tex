@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,scale=1.15]
+\coordinate(O)at(0,2);\coordinate(A)at(2.5,2.7);\coordinate(P)at(4,1);
+\fill[UYMGray!15](-.5,.5)rectangle(5,1);\draw[thick](-.5,1)--(5,1);
+\draw[UYMBlue,line width=5pt](O)--(A);\draw[UYMGreen,line width=5pt](A)--(P);
+\foreach \p in {O,A,P}{\fill[white,draw=UYMBlue,thick](\p)circle(.08);}
+\draw[->,UYMAmber,thick](P)--++(0,1.15)node[above]{$\lambda_n$};
+\draw[->,UYMRed,thick](P)--++(-1,0)node[below]{$\lambda_t$};
+\node[above left]at(O){$q_1$};\node[above]at(A){$q_2$};
+\end{tikzpicture}

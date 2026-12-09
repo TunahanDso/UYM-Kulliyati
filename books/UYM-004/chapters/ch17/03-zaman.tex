@@ -1,0 +1,40 @@
+\section{Zaman damgası, veri yaşı ve çoklu sensör eşleme}
+Bir örnek için etkin fiziksel zaman \(t_s\), veri hazır zamanı \(t_r\) ve tüketim zamanı \(t_c\) farklıdır. Veri yaşının nominal değeri \(t_c-t_s\)'dir. Hazır bilgisi ne zaman kullanılabilir olduğunu gösterir, ölçümün ne zamana ait olduğunu değil. Enkoder snapshot ile akım örneği farklı fazlarda alınmışsa bunları tek anın durum vektörü gibi birleştirmek kestirim hatasına neden olabilir.
+
+Bölüm 11--16 için akım hesabı başındaki yaş sınırı 29 mikrosaniyedir. Zaman eşlemesinin toplam mutlak hata üst sınırı \(\epsilon_t\) biliniyorsa:
+\[
+ A_{\rm max}=A_{\rm nominal}+\epsilon_t\le29~\mu s.
+\]
+Örnekte \(\epsilon_t=2\) mikrosaniye ayrılır; dolayısıyla nominal kabul sınırı 27'dir. Bu, önceki 29 mikrosaniyelik ideal saat sözleşmesini gevşetmez, belirsizlik için daha sıkı hale getirir. Hata üst sınırı hedef donanımda ispatlanmadıkça bu sayı yalnız bütçedir. Fiziksel örneğe göre uygulanan PWM fazı ve 42 mikrosaniye başlatma sınırı ayrıca denetlenir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=.30cm,y=.9cm]
+\draw[->](0,0)--(38,0) node[right]{\(\mu s\)};
+\draw[fill=UYMLightBlue,draw=UYMBlue](0,1) rectangle(27,1.5);
+\draw[fill=UYMAmber!35,draw=UYMAmber](27,1) rectangle(29,1.5);
+\draw[dashed](29,0)--(29,2);
+\foreach \x in {0,10,20,27,29}{\draw(\x,0)--(\x,-.12);}
+\node[below] at (0,-.12){0};\node[below] at (10,-.12){10};
+\node[below] at (20,-.12){20};\node[below] at (27,-.12){27};
+\node[below] at (29,-.47){29};
+\node at (13.5,1.25){Nominal yaş};
+\node[above] at (28,1.5){2 \(\mu s\)};
+\node[above] at (29,2){Üst sınır};
+\end{tikzpicture}
+\caption{Nominal yaş ve zaman damgası hata payının ayrılması. 2 mikrosaniye öğretim varsayımıdır.}\label{fig:ch17-age}
+\end{figure}
+
+\subsection{Saat alanları ve senkronizasyon}
+Uzak bir sensör sayacı \(s\), yerel saat \(t\) ile yaklaşık \(t=\alpha s+\beta\) biçiminde eşlenebilir. \(\alpha\) saat hızları oranı, \(\beta\) ofsettir. İki eşzamanlı referans çifti ideal doğrusal dönüşümü belirler; değişen taşıma gecikmesiyle gelen iki paket bunu güvenilir biçimde belirlemeyebilir. Çok nokta tahmini, zaman senkronizasyon protokolü, donanım capture ve yeniden senkronizasyon periyodu seçilir. Saatin geri sıçraması, reset ve oturum değişimi ayrı hata durumlarıdır. Uzak saat yeniden başlarsa önceki eşleme katsayıları geçersiz olabilir.
+
+Bağıl hız hatası en çok 40 ppm kabul edilirse 100 ms boyunca ilave hata \(40\cdot10^{-6}\cdot0.1=4~\mu s\) olur. Başlangıç eşleme hatası 1 mikrosaniye ise toplam 5 mikrosaniye olabilir. 2 mikrosaniye bütçe için, diğer hata terimleri sıfır kabul edildiğinde yeniden eşleme aralığı \(1/40=0.025\) saniye veya daha kısa olmalıdır. Bu hesap gerçek protokolün gecikme asimetrisini kapsamaz.
+
+\subsection{Asenkron örneklerin fiziksel etkisi}
+Enkoder konumu \(t_p\), akım \(t_i\) anına ait ise konumu \(t_i\)'ye taşımak için örneğin \(\hat p(t_i)=p(t_p)+\hat v(t_i-t_p)\) kullanılabilir. Sabit hız yaklaşımında hız hatası \(\epsilon_v\) ve ivme üst sınırı \(a_{\max}\) ile ek konum hata sınırı
+\[
+ |\epsilon_p|\le\epsilon_v|\Delta t|+\tfrac12a_{\max}\Delta t^2
+\]
+olur; başlangıç konum ve zaman damgası hataları ayrıca eklenir. 0.6 m/s hızda 100 mikrosaniyelik eşlenmemiş fark 60 mikrometreye karşılık gelir. 5 m/s kare ivme sınırında, doğru hızla doğrusal taşımadan kalan ivme terimi 0.025 mikrometredir. Bu ideal hesap ortak vakanın 5 mikrometre tekrarlanabilirlik hedefinin neden zaman sözleşmesi gerektirdiğini gösterir, ürün performansını kanıtlamaz.
+
+\subsection{Ölçüm geçerliliği ve kestirim}
+Kayıp örnek, yeni olmayan sıra, bilinmeyen kalibrasyon sürümü, gelecekte görünen zaman, ADC doyumu, sıcaklık aralığı ihlali ve fiziksel sınır ayrı raporlanır. Bir tahminci ölçüm yokken modelle ilerleyebilir fakat tahmini ölçüm gibi işaretlememelidir. Kovaryans büyütme ve innovation gate kestirimin istatistiksel sözleşmesine bağlıdır. Akım döngüsünde kaçan çerçeve önceki hata kilidi politikasını izler; bağımsız aşırı akım koruması yalnız yazılım sensör kaydına dayanmaz.

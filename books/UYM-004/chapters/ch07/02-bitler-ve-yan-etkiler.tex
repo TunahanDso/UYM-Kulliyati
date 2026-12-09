@@ -1,0 +1,46 @@
+\section{Bit alanları ve taşma denetimi}
+32 bit register'da genişliği \(w\), başlangıç biti \(s\) olan bir alan için \(1\le w\le32,\ 0\le s,\ s+w\le32\). Matematiksel maske \(M=(2^w-1)2^s\). Uygun değer \(0\le v<2^w\) için sıradan RW register'da
+\[
+r'=(r\mathbin{\&}\neg M)\mathbin{|}(v\,2^s)
+\]
+olur. C'de 32 bit değeri 32 bit kaydırmak tanımsız davranıştır. Tam genişlik özel ele alınır ya da daha geniş tamsayıyla maske üretilir. Bu bölümün çekirdeği geçersiz alanı ve taşan değeri yazmadan reddeder. Signed kaydırma ve maskeye sığmayan değeri sessizce kırpmak yerine açık aralık sözleşmesi kullanılır.
+
+\begin{workedexamplebox}{RW register alanı}
+Register 0xA5A500F3, alan bit 4--6, yeni değer 5 olsun. Maske 0x70, yerleştirilen değer 0x50. Sonuç 0xA5A500D3. Alan dışındaki bitlerin XOR farkı sıfırdır. Bu hesap yalnız register'ın sıradan RW olduğu ve arada başka yazanın bulunmadığı varsayımıyla geçerlidir.
+\end{workedexamplebox}
+\section{Erişim türleri}
+\begin{table}[H]
+\centering
+\caption{Yaygın register erişim semantiği. Gerçek register kılavuzu belirleyicidir.}
+\begin{tabularx}{\textwidth}{p{2cm}XX}
+\toprule
+Tür & Yazma anlamı & Sürücü yaklaşımı\\
+\midrule
+RO & Yazma yasak/etkisiz & Yalnız belgelenen okuma\\
+RW & Yeni değer saklanır & Sahiplikli alan güncellemesi\\
+WO & Komut veya veri aktarır & Okuyarak birleştirme yok\\
+W1C & Bir yazılan flag temizlenir & Yalnız hedef bit maskesi\\
+W0C & Sıfır yazılan flag temizlenir & Belgelenen koruma maskesi\\
+RC & Okuma flag'i temizleyebilir & Tek sahipli okuma ve snapshot\\
+SET/CLR & Maske ile bit kur/temizle & Belgelenmiş alias kullanımı\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Bir register karışık alanlar içerebilir; bütün kelimenin tek erişim türünde olduğu varsayılmamalıdır. Reserved bitlerin korunması veya belirli değerde yazılması üreticiye göre değişir. C bit-field yerleşimi derleyici/ABI bağımlı olabilir ve beklenmedik read-modify-write oluşturabilir; register erişiminde açık maske ve belgelenmiş erişim genişliği tercih edilir.
+
+\section{W1C karşı örneği ve eşzamanlı olay}
+Sentetik durum register'ında iki flag, A ve B, başlangıçta set olsun (\(r=3\)). W1C güncellemesi \(r_{\rm next}=r\mathbin{\&}\neg w\). Yalnız A'yı temizlemek için \(w=1\) yazılır ve B kalır (\(r_{\rm next}=2\)). RAM alışkanlığıyla \(w=r\mathbin{\&}\neg1=2\) yazılırsa B temizlenir ve A kalır. \(w=r\mathbin{|}1=3\) yazılırsa ikisi de temizlenir. Her iki yanlış yöntem farklı arıza yaratır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \y/\t/\v/\c in {3/Başlangıç/11/UYMGray,2/Doğru maske 01/10/UYMGreen,1/Yanlış AND 10/01/UYMRed,0/Yanlış OR 11/00/UYMRed}{
+\node[anchor=east] at (4,\y+.35) {\t};
+\draw[fill=\c!20] (4.4,\y) rectangle (7.2,\y+.7);
+\node[font=\ttfamily\bfseries] at (5.8,\y+.35) {\v};}
+\node at (5.8,4.1) {B A};
+\end{tikzpicture}
+\caption{İki set flag içeren W1C register'ında yazılan kelimenin etkisi.}
+\label{fig:ch07-w1c}
+\end{figure}
+Bu modelde yeni B olayı okuma ile yazma arasında gelirse yalnız A maskesini yazmak B'yi korur. Aynı A flag'inin yeniden set olması halinde tek bit birden fazla olayı temsil edemeyebilir. Olay sayısının korunması gerekiyorsa FIFO, hardware capture veya sayaç gerekir. Doğru W1C maskesi aynı flag üzerindeki fiziksel eşzamanlı olay önceliğini kanıtlamaz.

@@ -1,0 +1,16 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=5mm,every node/.style={font=\small},st/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum height=8mm,text width=61mm,align=center}]
+\node[st](g0){G0: Konsept araştırması};
+\node[st,below=of g0](g1){G1: Mühendislik numunesi};
+\node[st,below=of g1](g2){G2: Üretim niyetli tasarım};
+\node[st,below=of g2](g3){G3: Pilot üretim};
+\node[st,below=of g3](g4){G4: Sınırlı üretim};
+\node[st,below=of g4](g5){G5: Hedef üretim hızı};
+\draw[->](g0)--(g1);\draw[->](g1)--(g2);\draw[->](g2)--(g3);
+\draw[->](g3)--(g4);\draw[->](g4)--(g5);
+\node[draw=UYMRed,rounded corners,align=center,text width=29mm,right=13mm of g3,font=\scriptsize](rev){Kanıt eksikse\\beklet / düzelt\\ve yeniden incele};
+\draw[->,UYMRed](g3)--(rev);\draw[->,UYMRed](rev.north) |- (g2.east);
+\end{tikzpicture}
+\caption{UYM öğretim vakasının aşamalı karar kapıları ve geri dönüş yolu.}
+\label{fig:ch03-gates}
+\end{figure}

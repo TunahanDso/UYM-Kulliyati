@@ -1,0 +1,41 @@
+\section{C11, Rust ve Python doğrulama laboratuvarı}
+C11 ve Rust örneği bir ACTIVE epoch gözetim kapısıdır. İlerleme sayıları 0--101, 0--6 ve 0--2; servis aralığı altı sınır değeri ve deadline bayrağı iki değer için toplam \(102\cdot7\cdot3\cdot6\cdot2=25704\) kombinasyon oluşturur. Geçerli sayılar yalnız 100, 5, 1; zaman sınırları 2500 ve 7000 dahil; deadline bayrağı doğru olmalıdır. Aynı epoch tekrarının reddi, sayaç devri, hata maskesi birikimi, ilk gözlenen nedenin korunması ve yetkili sıfırlama ayrı testlerdir. Sıfırlama gözetim durumunu yeniden kurar; fiziksel hareket izni vermez. Gerçek boot ve bakım durumları Bölüm 21 ile bütünleştirilmelidir.
+
+Python modeli hız aralığını 0--600 mm/s arasında 10 mm/s adımlarla tarar. Mesafeler nanometre cinsinden tamsayı ile tam hesaplanır: gecikme için \(v_{\rm mm/s}\cdot21200\), fren için \(100v_{\rm mm/s}^2\) nanometredir. Grafik CSV'sine mm cinsinden altı basamakla deterministik yazılır. 600 mm/s için sonuç 48.72 mm'dir. Hızın gecikmede sabit kalması ve sabit fren ivmesi önkoşuldur.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch22_guard.c \
+  -o /tmp/ch22-c
+/tmp/ch22-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch22_guard.rs -o /tmp/ch22-rust
+/tmp/ch22-rust
+python3 simulations/python/ch22_stopping.py
+\end{lstlisting}
+
+\subsection{Çözümlü mühendislik problemleri}
+\begin{workedexamplebox}{Pencere ve ilerleme}
+Son servis 1000 mikrosaniye, yeni epoch kontrolü 6000 mikrosaniye, sayılar 100/5/1 ve deadline denetimi geçerli olsun. 5000 mikrosaniyelik aralık pencere içindedir ve beklenen epoch ise izin üretilir. Aynı raporu 6001'de tekrar tüketmek yeni ilerleme sayılmaz; epoch ve pencere hataları kilitlenir.
+\end{workedexamplebox}
+\paragraph{1. Eksik akım işi.} 99 iç, 5 dış ve 1 sağlık denetimi varsa, zaman doğru olsa bile gözetim servis izni üretmez. Bu durum ayrı fiziksel koruma yolunu ikame etmez.
+\paragraph{2. Saat toleransı.} Nominal 8 ms son servis sınırı ve yüzde 10 hızlı watchdog clock'u için en erken gerçek üst sınır yaklaşık 7.273 ms'dir. 7.8 ms nominal servis planı güvenli ortak pencereyi aşar.
+\paragraph{3. Birikimli hata.} Önce deadline, sonra yerel koşul hatası gözlenirse ilk gözlem deadline olarak saklanır; maskede iki neden birlikte yer alır. Bu kayıt kök nedeni belirlediğini iddia etmez.
+\paragraph{4. Duruş mesafesi.} 0.6 m/s hızda sadece 36 mm fren mesafesi hesaplayıp 21.2 ms gecikmeyi dışarıda bırakmak 12.72 mm eksik bütçe oluşturur.
+
+\section{Hata enjeksiyonu ve hedef kabul}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Senaryo & Beklenen mantık & Hedef kanıt\\\midrule
+Akım görevi durmuş & Eksik epoch ilerlemesi & Servis yok; gerçek watchdog/reset zamanı\\
+Sürekli erken servis talebi & Pencere reddi & Gerçek pencere davranışı\\
+Scheduler veya ana clock kaybı & Bağımsız gözetim & Clock ve reset alanı ölçümü\\
+Aşırı akım olayı & Yerel hata kilidi & Bağımsız fiziksel inhibit süresi\\
+Yeniden bağlantı/reset & Kapalı çıkış & Otomatik yeniden hareket yok\\
+Fren ve yük etkisi & Risk politikası & Gerçek duruş mesafesi ve enerji\\\bottomrule
+\end{tabularx}
+\end{center}
+Kontrollü test ortamında güç katının güvenli şartları oluşturulur. Donanım watchdog'u gerçekten servis edilmediğinde resetin hangi bileşenleri kapsadığı, reset nedeni kaydının tutulduğu ve reset boyunca gate çıkışlarının fiziksel durumu doğrulanır. Testte yalnız CPU loguna bakmak bağımsız fiziksel çıkış kanıtı değildir. Hata algılama, inhibit ve mekanik duruş süreleri ayrı zaman damgalarıyla kayıt edilir. Ortak güç ve clock kaybı ile yanlış watchdog besleme senaryoları değerlendirilir. Host testlerinden WCET, ürün güvenliği veya sertifikasyon sonucu çıkarılmaz.
+
+\section{Bölüm özeti}
+Güvenilir bir sistem yalnız çalışan görevleri değil, doğru ilerleme kanıtı, zaman sözleşmesi ve hata tepkisini gözetir. Watchdog katmanları farklı arıza alanlarını kapsar; donanımsal koruma, reset ve fiziksel duruş ayrı kavramlardır. Sonraki bölümde güç düşümü, reset kaynakları ve brownout sırasında bu sözleşmelerin nasıl korunacağını inceleyeceğiz.

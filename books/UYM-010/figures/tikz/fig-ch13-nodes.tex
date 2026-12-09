@@ -1,0 +1,13 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=8mm,every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=36mm,minimum height=13mm,fill=UYMLightBlue}]
+\node[b] (a){N1\\Hareket};
+\node[b,right=of a] (m){Fiziksel eksen};
+\node[b,right=of m] (s){N2\\Ölçüm};
+\node[b,below=of m] (r){N3\\Koruyucu fren};
+\node[b,below=of a] (p){N4\\İzin ve erişim};
+\draw[-{Latex}] (a)--(m);\draw[-{Latex}] (m)--(s);
+\draw[-{Latex}] (s.south) |- (r.east);
+\draw[-{Latex}] (r)--(m);\draw[-{Latex}] (p)--(a);\draw[-{Latex}] (p)--(r);
+\end{tikzpicture}
+\caption{İşlevsel HAZOP düğümleri ve örnek arayüzleri.}
+\end{figure}

@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,axis equal image,xlabel={$x$ [m]},ylabel={$y$ [m]},xmin=-.7,xmax=.7,ymin=-.25,ymax=.45,grid=major,legend pos=south east]
+\addplot[UYMRed,thick,domain=0:360,samples=100] ({.2*cos(x)},{.2*sin(x)});
+\addplot[UYMGray,thick] table[x=direct_x,y=direct_y,col sep=comma]{simulations/data/ch23_point.csv};
+\addplot[UYMBlue,thick] table[x=via_x,y=via_y,col sep=comma]{simulations/data/ch23_point.csv};
+\legend{Etkin engel,Doğrudan,Ara hedefli}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,17 @@
+\begin{tikzpicture}[font=\small,>=Latex,blk/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum width=2.6cm,minimum height=1.1cm,align=center}]
+\foreach \y/\state in {0/ON,-2.3/OFF}{
+\node[blk] (in) at (0,\y) {Giriş\\$V_g$};
+\node[blk] (mag) at (4,\y) {Bağlı endüktör\\$W_m$};
+\node[blk] (out) at (8,\y) {Çıkış\\$C,R$};
+\node[left,font=\bfseries] at (-1.5,\y) {\state};
+\ifdim \y pt=0pt
+\draw[->,UYMGreen,very thick] (in)--(mag);
+\draw[dashed,UYMGray] (mag)--(out);
+\node[above,font=\scriptsize] at (6,\y+.1) {Diyot bloklar};
+\else
+\draw[dashed,UYMGray] (in)--(mag);
+\draw[->,UYMGreen,very thick] (mag)--(out);
+\node[above,font=\scriptsize] at (2,\y+.1) {Anahtar kesimde};
+\fi
+}
+\end{tikzpicture}

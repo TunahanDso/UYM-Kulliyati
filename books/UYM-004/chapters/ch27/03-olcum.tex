@@ -1,0 +1,34 @@
+\section{Belirsizlik altında zaman kabulü}
+Ortak 20 kHz çevrimde nominal trigger 0, sample 13, ready 17, en geç start 42, finish 48 ve update 50 mikrosaniyedir. Başlangıçtan bitişe kontrol maliyeti 6 mikrosaniye, sample--start yaşı en çok 29 ve finish--update hazırlık payı en az 2 mikrosaniye olarak bütçelenmişti. Bunlar gerçek ölçüm değil tasarım hedefidir.
+
+Her olay timestamp'i için kalibre edilmiş mutlak hata sınırı \(e=1\) mikrosaniye varsayalım. İki olay farkında hata korelasyonu bilinmiyorsa muhafazakâr sınır \(E=2e=2\) mikrosaniyedir. Ölçülen fark \(m\) için gerçek değer \(m-E\) ile \(m+E\) arasındadır. Fiziksel olarak negatif olamayan sürelerde alt sınır sıfıra kırpılabilir. Bu deterministik sınır, NIST TN 1297'deki istatistiksel genişletilmiş belirsizlikle aynı kavram değildir; belirsizlik modeli ve kapsamı raporlanmalıdır \cite{nist129727}.
+
+Bir maksimum \(L\) için:
+\[
+ \begin{array}{ll}
+ m+E\le L &: \text{PASS}\\
+ m-E>L &: \text{FAIL}\\
+ \text{diğer} &: \text{INCONCLUSIVE}.
+ \end{array}
+\]
+Minimum \(L\) için \(m-E\ge L\) PASS, \(m+E<L\) FAIL, diğerleri INCONCLUSIVE'dır. Örneğin 6 mikrosaniye yürütme bütçesinde ölçülen 4 PASS, 6 kararsız, 9 FAIL olur. Ölçüm 6 iken tam 6 mikrosaniyede çalışıldığı söylenemez. Ölçümün çözünürlüğü ile doğruluğu farklıdır. Daha hızlı örnekleme prob gecikmesi veya saat offset hatasını kendiliğinden azaltmaz.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=.85cm,>=Stealth]
+\draw[->](0,0)--(11,0) node[right]{mikrosaniye};
+\foreach \x in {0,2,4,6,8,10}{\draw(\x,0)--(\x,-.1);\node[below] at (\x,-.1){\x};}
+\draw[dashed,UYMAmber,thick](6,0)--(6,3.6);
+\foreach \a/\b/\m/\y/\c/\t in {2/6/4/1/UYMGreen/PASS,4/8/6/2/UYMAmber/Kararsız,7/11/9/3/UYMRed/FAIL}{
+\draw[thick,\c](\a,\y)--(\b,\y);\draw[\c](\a,\y-.15)--(\a,\y+.15);\draw[\c](\b,\y-.15)--(\b,\y+.15);
+\fill[\c](\m,\y) circle(2pt);\node[above] at (\m,\y){\t};}
+\end{tikzpicture}
+\caption{6 mikrosaniye üst sınır ve 2 mikrosaniye fark hata payı ile üç karar sınıfı.}\label{fig:ch27-uncertainty}
+\end{figure}
+
+\subsection{Dört zaman kapısı ve geçersiz iz}
+Laboratuvar yürütme süresi, örnek yaşı, trigger--finish süresi ve finish--update hazırlık payını birleştirir. Geçerli izde herhangi bir kapı kesin FAIL ise sonuç FAIL, tüm kapılar PASS ise PASS, diğer durumda INCONCLUSIVE olur. Olay eksikliği, yanlış kimlik, sıra boşluğu, kayıp bayrağı veya gözlenen kronolojinin ters dönmesi INVALID sonucudur. INVALID ayrı sınıftır; fiziksel ihlal yoktur anlamına gelmez. Çevrim içi gözlenen zamanlar trigger'a göre modüler farkla 0--60 mikrosaniye aralığında tutulur. Bu üst sınır öğretim ayrıştırma penceresidir, deadline değildir.
+
+Bu dört kapı bütün zaman sözleşmesini kapsamaz. Nominal sample fazı, READY fazı, mutlak update fazı ve ardışık trigger periyodu ayrıca doğrulanmalıdır. Özellikle 50 mikrosaniye nominal update'in tolerans bandı ayrı mühendislik gereksinimidir; bu bölümde mutlak faz için yeni tolerans seçilmiyor. Donanım işaretinin gerçekten fiziksel olayı temsil ettiği, zaman eşleme ve hata sınırları hedefte kanıtlanmadan PASS yalnız sentetik iz modeline aittir.
+
+\subsection{Örneklem istatistiği ve WCET}
+100000 çevrimde maksimum 5.8 mikrosaniye ölçmek, hiç görülmeyen bir cache/bus/kesme senaryosunda 6 mikrosaniyenin aşılmayacağını göstermez. Histogram, percentile, maksimum ve kayıp sayısı raporlanır; istatistiksel maksimum analitik WCET üst sınırı değildir. Bağımsız aynı dağılımlı Bernoulli deneylerinde sıfır hata gözlenirse yüzde 95 tek yönlü üst olasılık sınırı \(1-0.05^{1/n}\), büyük \(n\) için yaklaşık \(3/n\)'dir. 100000 bağımsız denemede yaklaşık \(3\cdot10^{-5}\) çıkar; ardışık kontrol çevrimleri genellikle bağımsız değildir. Bu yaklaşım sert gerçek zaman garantisi veya güvenlik bütünlük beyanı değildir.

@@ -1,0 +1,43 @@
+\section{Kanonik kayıt, güç kesintisi ve şema laboratuvarı}
+C11 ve Rust 32 bayt kayıt zarfını, CRC-32'yi, generation seçimini ve şema 2 semantik kabulünü uygular. Her dilde 256 tek bit değişimi, 33 prefix kesintisi, bilinmeyen şema, şema 1, hatalı fiziksel alan, eşit generation, yarım aralık ve wrap örnekleri vardır. CRC kontrol vektörü bağımsız standart referansla karşılaştırılır. Seçim önce zarf, sonra semantik olduğundan geçerli zarf içindeki uyumsuz yeni kayıt eski ayara geri dönmez.
+
+Semantik sınır taramasında ADC sıfırı için 0,1,2056,4094,4095; kazanç için 999,1000,4000,10000,10001; akım sınırı için 0,1,6000,6001; sıcaklık katsayısı için -5001,-5000,0,800,5000,5001; kalibrasyon kimliği için 0,1 kullanılır. Toplam \(5\cdot5\cdot4\cdot6\cdot2=1200\) kombinasyondur. Bu tarama tüm fiziksel kalibrasyon uzayının doğrulandığı anlamına gelmez.
+
+Python modeli bağımsız \texttt{struct} ve \texttt{binascii} kullanarak CRC ve kayıt yerleşimini doğrular. Üç geçiş (normal şema 2, bilinmeyen yeni şema, generation wrap) için 33 prefix kesintisi tarar; tamamlanmamış zarf eski kaydı korur. Tamamlanmış bilinmeyen şema seçilir fakat semantik ret üretir. 1, 10, 60, 1440, 86400 günlük commit için beş aşınma noktası hesaplanır; CSV altı kesir basamağına tamsayı yuvarlamayla yazılır.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch26_config.c \
+  -o /tmp/ch26-c
+/tmp/ch26-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch26_config.rs -o /tmp/ch26-rust
+/tmp/ch26-rust
+python3 simulations/python/ch26_config.py
+\end{lstlisting}
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Kalibrasyon ve şema}
+Sıfır kodu 2056, kazanç 4000 mikroamper/sayım, sıcaklık katsayısı 800 mikroamper/derece olsun. ADC kodu 2306 ve sıcaklık 35 derece ise akım \(4000(250)-800(10)=992000\) mikroamper, yani 992 mA olur. Şema 1'de sıcaklık katsayısı bilinmediği için bu düzeltme güvenilir biçimde yapılamaz.
+\end{workedexamplebox}
+\paragraph{1. Yazım ömrü.} 10000 erase çevrimi/bölge, iki bölge ve 255 commit/erase için 5.1 milyon ideal commit elde edilir. Dakikada bir yazım 1440 commit/gün, yaklaşık 3542 gün verir.
+\paragraph{2. Yarım kayıt.} Yeni generation 11, eski 10 olsun. Yeni marker eksikse eski 10 seçilir. Yeni marker ve CRC geçerli fakat şema bilinmiyorsa generation 11 seçilir ve bakım kipi gerekir.
+\paragraph{3. Rollback.} Yeni firmware şema 2'yi ortak kayda kalıcı yazmış, eski firmware yalnız şema 1'i destekliyorsa eski imge fiziksel olarak sağlam olsa bile hareket izni verilemez. Uyumluluk ve transaction tasarımı A/B güncellemesinin parçasıdır.
+\paragraph{4. Parametre değişimi.} Akım sınırı 6000'den 4000 mA'ya düşerken PI integralini ve PWM komutunu olduğu gibi bırakmak yeni sınırı ihlal edebilir. Hareketsiz aktivasyon, yeniden başlatılan kontrol durumu ve bağımsız sınır denetimi gerekir.
+
+\section{Hedef kabul matrisi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Olay & Beklenen politika & Hedef kanıt\\\midrule
+Konfigürasyon yazımında güç kaybı & Önceki tam kayıt veya bakım & Gerçek flash kesinti taraması\\
+Şema uyumsuzluğu & Hareket kapalı & Firmware/şema uyum testi\\
+Yanlış kalibrasyon & Ret veya bakım & İzlenebilir fiziksel referans\\
+Journal dolu & Güvenli checkpoint/GC & Erase ve güç kaybı testi\\
+Yoğun ayar değişimi & Sınırlı yazım oranı & Aşınma ve WCET izleri\\
+Yetkisiz değişim & Aday kabul edilmez & Gerçek yetki ve anahtar politikası\\\bottomrule
+\end{tabularx}
+\end{center}
+Gerçek flash/EEPROM/FRAM parçasının erase/program granülü, minimum besleme, endurance ve retention koşulları doğrulanır. Konfigürasyon yazma işlemi boyunca yerel hareket yetkisi ve gate durumu gözlenir. Firmware ve kalibrasyon sürüm çiftleri, rollback ve migration sırasındaki güç kesintileri birlikte sınanır. CRC, host prefix modeli ve sentetik alan sınırları fiziksel kalibrasyon, kriptografik yetki veya ürün kabulü değildir.
+
+\section{Kısım V kapanışı}
+Watchdog, güç ve reset, firmware güncellemesi, güven zinciri ve kalıcı konfigürasyon artık ortak servo sisteminin yaşam döngüsü sözleşmelerine bağlanmıştır. Kısım VI'da bu kararların ölçüm, test, kart entegrasyonu ve uçtan uca kabul kanıtlarıyla nasıl birleştirileceğini inceleyeceğiz.

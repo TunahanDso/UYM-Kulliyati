@@ -1,0 +1,351 @@
+\chapter{Bacaklı Robotların Kinematik ve Dinamik Temelleri}
+\label{chap:legged-robots}
+\begin{chaptergoalbox}
+Okuyucu yüzer tabanlı robotun konfigürasyonu ve genelleştirilmiş hızını ayıracak; bacak kinematiği ile temas Jacobianını kuracak; destek poligonu, kütle merkezi, centroidal momentum, CoP ve ZMP arasındaki ilişkileri türetecek; doğrusal ters sarkaç, capture point ve adım planlama modellerinin geçerlilik sınırlarını anlayacak; tek taraflı temas ve sürtünme kısıtları altında kuvvet dağıtımını formüle edecek; hibrit yürüyüş ve bütün gövde kontrolünü mühendislik açısından değerlendirecektir.
+\end{chaptergoalbox}
+
+\section{Bacaklı robotun temel farkı: hareketli ve eksik aktüasyonlu taban}
+Tekerlekli robot zemine yuvarlanma kısıtlarıyla bağlanırken, bacaklı robot zemine kesintili temaslar üzerinden kuvvet aktarır. Bir ayak destekten salınıma geçtiğinde mekanik sistemin kısıtları değişir; yeni ayak teması oluştuğunda hız sıçraması ve enerji kaybı meydana gelebilir. Robotun gövdesinde altı serbestlik derecesi bulunmasına rağmen bu altı doğrultuyu doğrudan tahrik eden eklemler yoktur. Gövde, eklem eylemleri ve çevre reaksiyonları üzerinden hareket eder. Uçuş fazında dış kuvvet yoksa iç eklem hareketleri toplam doğrusal momentumu değiştiremez. Bu nedenle sabit tabanlı robot için Bölüm 20'de verilen tam model iptalinin tamamını yüzer tabana doğrudan uygulamak mümkün değildir \cite{lynch2017,siciliano2009,featherstone2008}.
+
+\begin{assumptionbox}
+Analitik dinamik bölüm rijit gövde ve bağımsız aktüatörlü eklem varsayar. Sayısal deneyler birbirinden farklı üç indirgenmiş eğitim modelidir: iki eklemli düzlemsel bacak, 12 kg noktasal kütleli dört nokta temas modeli ve .35 m sabit kütle merkezi yüksekliğinde doğrusal ters sarkaç. Bu modeller tek bir tam robotun bütünleşik fizik simülasyonu değildir. Darbe, gerçek ayak geometrisi, tork ve hız sınırları, algılama belirsizliği ve motor dinamiği uygulanmaz.
+\end{assumptionbox}
+
+\section{Yüzer taban konfigürasyonu ve hız uzayı}
+Konfigürasyon \(Q=(T_{WB},q_j)\in SE(3)\times\R^n\), burada \(q_j\) aktüatörlü eklemlerdir. Genelleştirilmiş hız \(v=(V_B,\dot q_j)\in\R^{6+n}\); bu bölümde \(V_B=(\omega_B,u_B)\) açısal-ilk gövde twist'idir. Konumun yerel türevi ve genelleştirilmiş hız genel olarak aynı koordinat vektörü değildir. Örneğin birim quaternion ile poz gösteriminde konfigürasyon \(7+n\) sayıyla saklanır fakat teğet uzayın boyutu \(6+n\)'dir. 
+\[
+\dot T_{WB}=T_{WB}\widehat{V_B},\qquad \dot q_j=v_j .
+\]
+Sabit gövde twist'i altında grup güncellemesi \(T^+=T\exp(h\widehat{V_B})\) biçimindedir. Quaternion bileşenlerini bağımsız eklem koordinatı sayarak dört bağımsız açısal hız üretmek yanlış olur. Bölüm 4'ün grup integrasyonu ve Bölüm 11'in twist sözleşmesi korunmalıdır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch25-floating}
+\caption{Yüzer taban, gövde çerçevesi, aktüatörlü eklemler ve çevre temasları.}
+\end{figure}
+
+\(p_{BF_i}(q_j)\) ayak noktasının gövde koordinatı, \(p_{WF_i}=p_{WB}+R_{WB}p_{BF_i}\). Dünya doğrusal ayak hızı
+\[
+\dot p_{WF_i}=R_{WB}
+\left(u_B-[p_{BF_i}]_\times\omega_B+J_{i,B}\dot q_j\right).
+\]
+Buradan genelleştirilmiş temas Jacobianı
+\[
+J_{c,i}=\left[-R_{WB}[p_{BF_i}]_\times\quad R_{WB}
+\quad R_{WB}J_{i,B}\right].
+\]
+Sabit ve kaymasız nokta temasında \(J_{c,i}v=0\). Gövde hızını sıfır alarak yalnız eklem Jacobianıyla bu kısıtı çözmek genel olarak doğru değildir. Rijit düz taban teması ayak yönelimini de kısıtlayabilir; altı boyutlu temas Jacobianında wrench/twist dualitesi ve temas çerçevesi açıkça tanımlanmalıdır.
+
+\section{Düzlemsel bacak kinematiği}
+Sagittal düzlemde dünya ya da kalça yerel \(x\) ekseni ileri, \(z\) yukarı. Kalça orijin, \(q_1=0\) iken üst bacak aşağı doğru, \(q_2\) dizin göreli açısı. Pozitif eklem açıları bu düzlemde ayağı ileri doğru taşır. Üst ve alt bacak uzunlukları \(l_1,l_2\).
+\[
+x=l_1\sin q_1+l_2\sin(q_1+q_2),\quad
+z=-l_1\cos q_1-l_2\cos(q_1+q_2).
+\]
+Bu Bölüm 5'in 2R geometrisinin farklı eksen ve sıfır açı sözleşmesiyle yeniden kullanımıdır. 
+\[
+J=\begin{bmatrix}
+l_1\cos q_1+l_2\cos(q_1+q_2)&l_2\cos(q_1+q_2)\\
+l_1\sin q_1+l_2\sin(q_1+q_2)&l_2\sin(q_1+q_2)
+\end{bmatrix},\quad \det J=l_1l_2\sin q_2.
+\]
+Tam açık veya tam katlı diz tekildir. Ayak doğrusal hızı \(J\dot q\), dış ayak kuvvetinin genelleştirilmiş eklem katkısı \(J^\trans f\). Statik dengede yerçekimi dahil dış kuvvetleri karşılamak için aktüatör torku bunun ters işaretini de içerebilir; \(J^\trans f\)'yi doğrudan her durumda motor komutu olarak yorumlamak doğru değildir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch25-leg}
+\caption{İki eklemli sagittal bacağın açı ve eksen sözleşmesi.}
+\end{figure}
+
+Ters kinematikte \(d=\sqrt{x^2+z^2}\), erişim koşulu \(|l_1-l_2|\le d\le l_1+l_2\).
+\[
+c_2=\frac{d^2-l_1^2-l_2^2}{2l_1l_2},\quad
+q_2=\operatorname{atan2}(\pm\sqrt{1-c_2^2},c_2),
+\]
+\[
+q_1=\operatorname{atan2}(x,-z)-
+\operatorname{atan2}(l_2\sin q_2,l_1+l_2\cos q_2).
+\]
+İki çözüm dalı mekanik diz yönüne ve eklem sınırlarına göre seçilir. Eşit uzunluklu tam katlı \(d=0\) noktasında sonsuz kalça açısı ailesi oluşabilir; deney kodu bu özel aileyi çözmek yerine düzenli IK kapsamının dışında bırakır. Kayan nokta hatasına bağlı küçük \(c_2\) aşımı tolerans içinde kırpılabilir; belirgin erişim dışı hedef zorla kırpılarak tam çözüm ilan edilmemelidir.
+
+\begin{workedexamplebox}{Kalça yüksekliği ve diz bükülmesi}
+\(l_1=l_2=.25\) m, hedef \((0,-.35)\) m. \(c_2=-.02\), \(q_2\simeq1.59080\) rad ve pozitif diz dalında \(q_1\simeq-.79540\) rad. Negatif diz dalı bunun ayna simetriğidir. Ayağın zeminde sabit tutulması halinde kalça ileri hareket ettiğinde bacak açıları yeniden hesaplanmalıdır. Sadece geometrik erişim kontrolü motor torkunu veya diz çarpışmasını garanti etmez.
+\end{workedexamplebox}
+
+Üç boyutlu bacakta kalça abdüksiyon/adduksiyon, kalça pitch ve diz pitch eklemleri örnek bir 3R düzeni oluşturabilir. Bacak tabanında sabit geometrik ofsetler ve eksen dönüşümleri Bölüm 5'in \(P_iU_iC_i\) zinciriyle uygulanır. Dört ayaklı robotta dört ayrı ayak IK problemi gövde pozu verildiğinde çözülebilir, fakat gövde pozu ve destek kuvveti dağıtımı ortak dinamikle bağlıdır. İnsansı robotta ayak yönelimi, ayak bileği eklemleri ve daha geniş çalışma uzayı ek görevler getirir. Eklem sayıları her platform için sabit varsayılmamalıdır.
+
+\section{Yüzer tabanlı tam dinamik denklem}
+Genelleştirilmiş hız \(v\) ve \(a=\dot v\) kullanıldığında
+\[
+M(Q)a+b(Q,v)=S^\trans\tau+\sum_i J_{c,i}^\trans f_i .
+\]
+\(S=[0_{n\times6}\ I_n]\), \(b\) seçilen hız koordinatına uygun Coriolis, merkezkaç ve yerçekimi etkilerini içerir. \(M\succ0\) olmakla birlikte \(S^\trans\) tam satır ranklı değildir. İlk altı denklem gövde momentum dengesini temsil eder; bunlara doğrudan istenen altı tork uygulanamaz. Aktif kaymasız temaslar için \(J_cv=0\), 
+\[
+J_ca+\dot J_cv=0.
+\]
+Belirli temas modu ve aktüatör torku için ileri dinamik KKT sistemi:
+\[
+\begin{bmatrix}M&-J_c^\trans\\J_c&0\end{bmatrix}
+\begin{bmatrix}a\\f_c\end{bmatrix}
+=\begin{bmatrix}S^\trans\tau-b\\-\dot J_cv\end{bmatrix}.
+\]
+Bağımsız kısıt satırları ve düzenli \(M\) altında çözüm tektir. Kısıtlar bağımlıysa kuvvetler tek olmayabilir; temas uygunluğu ayrıca test edilir. Bu iki taraflı eşitlik hesabı negatif normal reaksiyon veya sürtünme konisi dışı kuvvet üretebilir. Böyle durumda varsayılan temas modu fiziksel olarak geçerli değildir. Bölüm 16'daki tek taraflı temas koşulları devreye girer. Bölüm 14'teki sabit taban RNEA/CRBA/ABA örnekleri doğrudan genel yüzer taban algoritması olarak kullanılamaz; serbest taban eklemi ve kısıt çözümü gerekir.
+
+\section{Temas, sürtünme ve darbe}
+Yerel düzlemsel zemin için boşluk \(\phi_i(Q)\ge0\), normal kuvvet \(f_{n,i}\ge0\). İdeal tek taraflı temas
+\[
+0\le\phi_i\perp f_{n,i}\ge0
+\]
+koşulunu sağlar. Ayrılmış ayakta reaksiyon yoktur. Aktif temasın normal hız ve ivme koşulları, seçilen sürekli/darbeli modelle tutarlı olmalıdır. Statik Coulomb sürtünme konisi
+\[
+\|f_{t,i}\|_2\le\mu_i f_{n,i}
+\]
+ile gösterilir. Kayma varsa sürtünme doğrultusu göreli hızla ilişkilidir; yalnız koni içinde bir kuvvet seçmek gerçek kayma yasasının tamamı değildir. Çokyüzlü iç yaklaşım \(|f_x|+|f_y|\le\mu f_n\) veya dört taraflı kare için \(|f_x|,|f_y|\le\mu f_n/\sqrt2\) muhafazakârdır. \(|f_x|,|f_y|\le\mu f_n\) karesi ise dairesel koninin dışına çıkar ve güvenli iç yaklaşım değildir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch25-cone}
+\caption{Normal kuvvet ve teğetsel sürtünme konisi; kesit geometrisi.}
+\end{figure}
+
+Yeni ayak temasında ideal darbe anında \(Q^+=Q^-\), fakat \(v^+\ne v^-\) olabilir. Dış temas impulsu \(\lambda\) için
+\[
+M(v^+-v^-)=J_c^\trans\lambda.
+\]
+Tam yapışmalı ve sıfır restitüsyonlu ideal darbe koşulu \(J_cv^+=0\) ile
+\[
+\lambda=-(J_cM^{-1}J_c^\trans)^{-1}J_cv^-
+\]
+elde edilir; bağımsız temas satırları varsayılmıştır. Normal impulsun işareti ve teğetsel impuls konisi ayrıca doğrulanmalıdır. Kayıp kinetik enerji bu özel plastik darbe modelinde
+\[
+K^--K^+=\tfrac12(J_cv^-)^\trans
+(J_cM^{-1}J_c^\trans)^{-1}(J_cv^-)\ge0.
+\]
+Gerçek esnek ayak, darbe süresi, çoklu temas sırası ve sürtünme farklı sonuç verebilir. Deneylerde bu impuls çözümü çalıştırılmamıştır.
+
+\section{Kütle merkezi ve centroidal dinamik}
+Bağlantı kütleleri \(m_i\), dünya kütle merkezi konumları \(c_i\), toplam kütle \(m=\sum_i m_i\):
+\[
+c=m^{-1}\sum_i m_ic_i,\qquad P=m\dot c.
+\]
+Kütle merkezi etrafındaki toplam açısal momentum
+\[
+L_c=\sum_i(I_{i,C}^W\omega_i^W+
+(c_i-c)\times m_i\dot c_i).
+\]
+Burada hem bağlantının kendi dönme momentumu hem kütle merkezi etrafındaki yörüngesel momentum bulunur. Genelleştirilmiş hızla \(h_c=(L_c,P)=A_G(Q)v\). \(A_G\) centroidal momentum matrisi, Bölüm 12'nin uzaysal atalet taşıması ve bağlantı Jacobianlarından kurulabilir. Türev \(\dot h_c=A_Ga+\dot A_Gv\); sadece \(A_Ga\) kullanmak değişen geometride eksiktir.
+
+İç eklem kuvvetleri toplam momentum denkleminde birbirini götürür. Dünya yerçekimi \(g_W=(0,0,-g)\) ve dış temas kuvvetleri \(f_i\), ayak temas momentleri \(m_i^c\):
+\[
+m\ddot c=mg_W+\sum_i f_i+f_{\rm ext},
+\]
+\[
+\dot L_c=\sum_i(p_i-c)\times f_i+\sum_i m_i^c+m_{{\rm ext},c}.
+\]
+Yerçekiminin toplam kütle merkezi etrafındaki momenti düzgün yerçekimi alanında sıfırdır. Temas kuvvetleri gövde ivmesini ve açısal momentum değişimini belirler. Centroidal model, tüm robotun iç eklem hareketini belirlemez; ayak erişimi, eklem limitleri, atalet dağılımı ve torklar ayrıca çözülür. Bu ayrım, basitleştirilmiş gövde planlayıcısının çıktısıyla tam bütün gövde kontrolünün görevlerini tanımlar.
+
+\section{Destek poligonu ve statik denge}
+Yatay, aynı düzlemdeki nokta temasları \(p_i=(x_i,y_i,0)\). Sadece yerçekimi ve statik denge halinde toplam normal kuvvet \(F_z=mg>0\), yatay net kuvvet sıfır, centroidal moment sıfır.
+\[
+\sum_i f_{z,i}=mg,\quad
+\sum_i x_i f_{z,i}=mg\,c_x,\quad
+\sum_i y_i f_{z,i}=mg\,c_y .
+\]
+\(f_{z,i}\ge0\) olduğundan
+\[
+(c_x,c_y)=\sum_i w_i(x_i,y_i),\quad
+w_i=f_{z,i}/mg,\quad \sum_iw_i=1.
+\]
+Dolayısıyla kütle merkezi izdüşümünün temasların konveks zarfında olması bu ideal statik normal kuvvet fizibilitesi için gerekli ve yeterlidir. Düz ayak alanları kullanılıyorsa her ayağın izinli basınç merkezi bölgesi konveks zarfa katılabilir. Nokta ayakta tek destek bir nokta, iki farklı ayak destek çizgisi, en az üç eşdoğrusal olmayan nokta destek alanı oluşturur. Destek poligonunun sınırında en az bazı temas kuvvetleri sıfıra inebilir; pozitif geometrik marj temas sağlamlığı için yararlı olsa da gerçek tork/denge garantisi değildir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch25-support}
+\caption{Dört nokta temasında destek poligonu, CoM izdüşümü ve geometrik marj.}
+\end{figure}
+
+Statik destek marjı için dışa dönük birim kenar normalleri \(n_k\), \(n_k^\trans p\le d_k\) ve iç nokta \(c_{xy}\) ile \(\min_k(d_k-n_k^\trans c_{xy})\) kullanılabilir. Bu iç bölgede en yakın sınır mesafesidir; dış bölgede negatif değer ihlali belirtir ancak genel Öklid işaretli uzaklığı değildir. Çizgi/nokta desteği için iki boyutlu iç alan bulunmaz; ayrı tolerans ve fiziksel temas modeli gerekir. Dinamik yürüyüşte CoM izdüşümü destek dışında olabilir; ivme ve momentum bu durumda dengeye katkı sağlar. Statik poligon testi dinamik düşme ölçütü değildir.
+
+\section{Basınç merkezi (CoP), ZMP ve moment dengesi}
+Zemin orijinindeki toplam temas wrench'i \((M_O,F)\), \(F_z>0\). Düzlem \(z=0\) üzerindeki \(p=(p_x,p_y,0)\) noktasında moment
+\[
+M_p=M_O-p\times F.
+\]
+Yatay moment bileşenlerini sıfırlayan nokta
+\[
+p_x=-M_{O,y}/F_z,\qquad p_y=M_{O,x}/F_z.
+\]
+Bu tanımda dikey yaw momenti sıfır olmak zorunda değildir. Düzlemsel normal basınç dağılımı ve uygun temas momenti sözleşmesi altında CoP aynı kuvvet ağırlıklı noktadır. ZMP ise toplam dinamik wrench'in yatay momentlerini sıfırlayan nokta olarak ele alınır. Yatay düz zemin, yalnız destek teması ve uygun kuvvet dengesi halinde CoP ve ZMP çakışabilir; genel eğimli, çok düzlemli temaslar ve diğer dış kuvvetlerde aynı yorum otomatik değildir.
+
+Yalnız zemin kuvvetleri ve yerçekimi için \(F=m(\ddot c-g_W)\),
+\(M_O=\dot L_c+c\times F\). Böylece
+\[
+p_x=c_x-\frac{c_z\ddot c_x+\dot L_{c,y}/m}{g+\ddot c_z},
+\quad
+p_y=c_y-\frac{c_z\ddot c_y-\dot L_{c,x}/m}{g+\ddot c_z}.
+\]
+Payda pozitif normal kuvvet gerektirir. Uçuşta \(F_z=0\) olduğundan ZMP tanımsızdır. Momentum türevi terimlerini ihmal etmek yalnız uygun sadeleştirme altında yapılabilir; kolları/gövdeyi hareket ettiren insansı robotta önemli olabilir.
+
+\begin{workedexamplebox}{CoM ve ZMP farkı}
+\(c_z=.35\) m, \(c_x=.1\) m, \(\ddot c_x=2\) m/s$^2$, \(\ddot c_z=0\), \(\dot L_c=0\). \(p_x=.1-.35(2/9.81)\simeq.02864\) m. Aynı CoM konumu farklı ivmelerde farklı ZMP gerektirir. ZMP desteğin içinde olsa bile sürtünme, tork, ayak erişimi veya gelecekteki frenleme yetersiz olabilir.
+\end{workedexamplebox}
+
+\section{Doğrusal ters sarkaç modeli (LIPM)}
+Sabit CoM yüksekliği \(h>0\), kütle merkezi etrafında sıfır yatay momentum türevi, yatay zemin ve pozitif normal kuvvet varsayılsın. ZMP bağıntısından
+\[
+\ddot c_{xy}=\omega_0^2(c_{xy}-p),\qquad
+\omega_0=\sqrt{g/h}.
+\]
+Bu Kajita ve çalışma arkadaşlarının doğrusal ters sarkaç yaklaşımıyla uyumlu sade modeldir \cite{kajita2001lipm}. CoM dikey hareketi, dağıtık bağlantı ataleti ve swing bacağı dinamiği ayrıntıları dışarıda kalır. Tek doğrultuda \(p\) sabit:
+\[
+\begin{bmatrix}x(t)-p\\\dot x(t)\end{bmatrix}
+=\begin{bmatrix}\cosh(\omega_0t)&\sinh(\omega_0t)/\omega_0\\
+\omega_0\sinh(\omega_0t)&\cosh(\omega_0t)\end{bmatrix}
+\begin{bmatrix}x(0)-p\\\dot x(0)\end{bmatrix}.
+\]
+Özdeğerler \(\pm\omega_0\); sistemin bir büyüyen, bir sönen modu vardır. Desteği sabit tutmak genel başlangıç koşulunda dengeyi geri getirmez. \(p\) seçimi bir kontrol girdisi gibi kullanılabilir, ancak gerçek ayak basınç merkezi ve temas bölgesiyle sınırlıdır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch25-lip}
+\caption{Sabit yükseklikte LIPM: ZMP, CoM ve yer reaksiyon kuvveti doğrultusu.}
+\end{figure}
+
+\subsection{Capture point ve ayrışan bileşen}
+\[
+\xi=x+\dot x/\omega_0,\qquad \eta=x-\dot x/\omega_0.
+\]
+\[
+\dot\xi=\omega_0(\xi-p),\quad \dot\eta=-\omega_0(\eta-p).
+\]
+\(\xi\) diverging component of motion, bu özel LIPM'de anlık capture point olarak yorumlanır. Pratt ve arkadaşları capture point yaklaşımını momentum etkileriyle de genişletmiştir \cite{pratt2006capture}. Sabit destek \(p=\xi(0)\) seçilirse büyüyen bileşen sıfır olur:
+\[
+x(t)=p+(x(0)-p)e^{-\omega_0t},\qquad
+\dot x(t)=\dot x(0)e^{-\omega_0t}.
+\]
+Bu, ideal modelde asimptotik duruş çözümüdür, sonlu zamanda tam duruş değildir. Eğer yeni destek ancak \(T_s\) sonra gerçekleşebiliyorsa eski destek \(p_0\) sabitken
+\[
+p_{\rm new}=\xi(T_s)=p_0+(\xi(0)-p_0)e^{\omega_0T_s}.
+\]
+Gecikmeyle gerekli ayak yeri üstel biçimde büyüyebilir. Gerçek adım erişimi, swing süresi, ayak çarpışması, temas darbesi ve sürtünme yeni destek seçimini sınırlar. Bu formül bunları içermez.
+
+\begin{workedexamplebox}{120 ms gecikmeli yakalama}
+\(h=.35\) m, \(x(0)=0\), \(\dot x(0)=.55\) m/s, \(p_0=0\). \(\omega_0=5.29420\) s$^{-1}$, \(\xi(0)=.103887\) m. \(T_s=.12\) s sonra \(\xi(T_s)=.196097\) m. Ayak yerinin .15 m ile sınırlandığı varsayımsal modelde tek gecikmeli sabit destek büyüyen modu iptal edemez. Bu sonuç gerçek robotun mutlaka düşeceğini kanıtlamaz; ikinci adım, gövde momentum stratejisi veya farklı yükseklik kontrolü başka seçenekler sağlayabilir.
+\end{workedexamplebox}
+
+\subsection{Adım ve ZMP planlama}
+Çok adımlı LIPM planında \(p_k\) destek dizisi ve \(T_k\) süreleri seçilebilir. Öngörü ufkunda durum geçişi \(z_{k+1}=A(T_k)z_k+B(T_k)p_k\), \(z=(x,\dot x)\). Sabit süreler halinde durum ve destek girdilerinde doğrusal dinamik, konveks poligon ve ayak yeri kısıtlarıyla QP oluşturulabilir. Süreler de değişkense hiperbolik terimler nedeniyle problem genel olarak doğrusal QP değildir. ZMP referans takibi, CoM hız hedefi, adım değişikliği ve terminal capture koşulu ayrı maliyet ve kısıtlardır. Ufkun sonunda yalnız düşük konum hatası istemek büyüyen \(\xi\) bileşenini sınırlamayabilir. LIPM preview veya MPC yaklaşımı model varsayımlarına bağlıdır. Genel çok adımlı optimizasyon bu bölümde uygulanmamıştır.
+
+\section{Temas kuvvetlerinin optimizasyonla dağıtılması}
+Dört nokta temasında \(f=(f_1,\dots,f_4)\in\R^{12}\) ve istenen centroidal wrench \(w_d=(\dot L_d,m(\ddot c_d-g_W))\).
+\[
+G_cf=w_d,\quad
+G_c=\begin{bmatrix}[p_1-c]_\times&\cdots&[p_4-c]_\times\\I_3&\cdots&I_3\end{bmatrix}.
+\]
+Minimum kuvvet değişimi veya normu için
+\[
+\min_f\tfrac12(f-f_{\rm ref})^\trans W_f(f-f_{\rm ref})
+\]
+normal kuvvet pozitifliği, sürtünme konisi, kuvvet üst sınırları, salınım ayağında sıfır kuvvet ve gerektiğinde yumuşak wrench artığıyla birleştirilir. Dairesel koni ile problem konik optimizasyon, muhafazakâr çokyüzlü yaklaşım ile QP olabilir. Fizibil olmayan wrench'in tam uygulanması mümkün değildir. Kuvveti norm bakımından küçültmek enerji tüketimini veya motor akımını otomatik minimize etmez; eklem Jacobianı ve aktüatör modeli gereklidir.
+
+Bu bölümün özel referans çözücüsü dört normal kuvveti minimize eder. Dikdörtgen ayak konumları \(p_i=(\pm a,\pm b,0)\), toplam \(F>0\) ve hedef basınç merkezi \((p_x,p_y)\) için
+\[
+A=\begin{bmatrix}1&1&1&1\\a&a&-a&-a\\b&-b&b&-b\end{bmatrix},
+\quad Af_z=F(1,p_x,p_y)^\trans,\quad f_z\ge0.
+\]
+Amaç \(\frac12\|f_z\|^2\). Belirli etkin destek altkümesinde \(A_I\) tam satır ranklı ise \(f_I=A_I^\trans(A_IA_I^\trans)^{-1}w\). Negatif çözüm ve eşitlik ihlali reddedilir, en düşük normlu fizibil aday seçilir. Dört temas için 15 boş olmayan altküme vardır. Kod rankı üçten düşük kümeleri atlar; dikdörtgen içindeki rastgele deneyler için yeterli olmuştur fakat sınırda sadece bir/iki destek noktasının geçerli olduğu durumlar genel amaçlı çözülmez. Bu eksiklik fiziksel temas kaldırma algoritması olarak kullanılmaması için açıkça kaydedilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch25-loads}
+\caption{Kuvvet merkezi yanal konumu sabitken ön-arka konum değişimi için normal kuvvet dağılımı.}
+\end{figure}
+
+İdeal sabit yükseklikte yatay ivme \(a_{xy}\) için özel oransal kuvvet dağıtımı
+\[
+f_i=\left(f_{z,i}a_x/g,\ f_{z,i}a_y/g,\ f_{z,i}\right),
+\quad c_{xy}=p_{xy}+ha_{xy}/g,\quad c_z=h.
+\]
+Böylece toplam kuvvet \(m(a_x,a_y,g)\) ve centroidal moment sıfır olur. Sürtünme koşulu her pozitif normal kuvvette \(\|a_{xy}\|\le\mu g\). Sıfır normal kuvvet için yatay bileşen de sıfırdır. Bu yapı aynı yönde sürtünme kuvveti dağıtımına özel bir yapıcı fizibilite örneğidir, genel yaw momenti veya bağımsız ayak kuvveti hedeflerini çözmez.
+
+\section{Yürüyüş, temas zamanlaması ve hibrit sistem}
+Her bacağın durumu destek veya salınım olabilir. Duty factor \(\beta=T_{\rm stance}/T_{\rm cycle}\), faz ofsetleri \(\varphi_i\) ile periyodik temas çizelgesi oluşturulur. Dört ayaklı robotta yürüyüş (walk) çoğunlukla ayakları sırayla kaldırır; trot çapraz ayakları, pace aynı yan ayakları, bound ön ve arka ayak gruplarını eşler. Bunlar tipik faz ilişkileridir; gerçek destek ve uçuş aralıkları duty factor ile değişir. İki destekli trot, statik destek çizgisiyle sınırlı görünse de dinamik olarak yürütülebilir. İnsansı yürüyüşte tek ve çift destek geçişleri ayrı dinamik modlardır. Koşuda uçuş fazı oluşabilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch25-gait}
+\caption{İdeal faz çizelgesi: dört ayaklı çapraz trot, duty factor .5. Çizelge dinamik kararlılık kanıtı değildir.}
+\end{figure}
+
+Hibrit durum \( (Q,v,\sigma) \), \(\sigma\) temas modu. Mod içinde sürekli dinamik \(\dot z=f_\sigma(z,u)\), temas olayı guard koşulu, darbe reset haritası \(z^+=\Delta_{\sigma\to\sigma'}(z^-)\). Örneğin salınım ayağı yere yaklaşırken \(\phi=0,\dot\phi<0\) temas adayıdır. Zaman çizelgesi yalnız planlanan temas anını verir; ölçülen zemin yüksekliği ve kuvveti farklı olabilir. Erken temas, geç temas, ayak kayması ve normal kuvvet kaybı için durum geçişleri gerekir. Kontrolör aynı anda hem salınım konumunu sert biçimde dayatıp hem destek temasının sıfır hızını dayatmamalıdır.
+
+\section{Salınım ayağı yörüngesi}
+İki ayak yeri \(p_A,p_B\) ve süre \(T\) için normalize \(s=t/T\). Beşinci derece zaman yasası \(r(s)=10s^3-15s^4+6s^5\) ile yatay referans \(p_{xy}=p_{A,xy}+r(s)(p_{B,xy}-p_{A,xy})\). Dikey bileşen için
+\[
+z(s)=z_A+r(s)(z_B-z_A)+H\,64s^3(1-s)^3 .
+\]
+Ek kaldırma terimi uçlarda konum, hız, ivme bakımından sıfırdır ve orta noktada \(H\) değerine ulaşır. Düz zeminde net tepe yükseklik \(H\); farklı uç yüksekliklerinde toplam tepe başka yerde olabilir. Uç noktalarda sıfır hız ve ivme ideal sabit zemin içindir. Hareketli gövdede ayak dünya referansı gövdeye çevrilmeli; bu durumda kalça yerel hız sıfır olmak zorunda değildir. Engeller için tüm ayak geometrisi ve diz yolu kontrol edilir. Bölüm 18'in jerk ve tork sınırları yine geçerlidir; geometrik swing eğrisi tek başına uygulanabilir hareket değildir.
+
+\section{Bütün gövde kontrolü (WBC)}
+Bir üst katman CoM, gövde yönelimi, ayak yerleri, temas çizelgesi ve momentum referansı üretir. Tam robot kontrolünde karar değişkeni \((a,\tau,f_c)\). 
+\[
+M a+b=S^\trans\tau+J_c^\trans f_c,\qquad
+J_ca+\dot J_cv=0
+\]
+sert dinamik ve temas eşitlikleri olarak uygulanabilir. Swing ayak ivmesi \(J_sa+\dot J_sv\), gövde yönelim ivmesi, centroidal momentum türevi \(A_Ga+\dot A_Gv\) ve duruş hedefi maliyet veya görev önceliği oluşturur. Normal kuvvet, sürtünme, tork ve hız/konum öngörü kısıtları Bölüm 22'nin optimizasyon çerçevesine eklenir. Birincil dinamik fizibilite sağlanamıyorsa istenen bütün görevleri zorlamak yerine nedenin belirlenmesi gerekir. İzinli yumuşak görevlerin artıkları raporlanır; güvenlik kısıtları sessizce gevşetilmez.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch25-wbc}
+\caption{Planlama, centroidal model, bütün gövde QP ve geri besleme katmanlarının ayrılması.}
+\end{figure}
+
+Kestirim sistemi IMU, eklem enkoderleri, temas/kuvvet sensörleri ve dış odometriyi birleştirebilir. Sabit temas ayağı bir kinematik referans sağlar; kayıyorsa bu varsayım yanlış poz/hız kestirimine yol açar. Uçuşta temas referansı yoktur. IMU bias, yerçekimi yönü ve zaman damgası tutarlılığı kontrol edilmelidir. Her temas modu için model sürümü, tahmin edilen ve ölçülen temas, kuvvet artıkları, çözüm durumu ve gerçekten uygulanmış tork kaydedilir. Kontrol başarısı yalnız istenen ayağın yere değmesi değildir; kayma, yük dağılımı, mekanik limit ve enerji de kabul ölçütleridir.
+
+\section{Sayısal deneyler ve sonuçlar}
+6025 tohumlu 2000 rastgele set kullanılmıştır. Bacak boyları .25 ve .25 m, düzenli diz aralığı .15--2.85 rad. İki IK dalı, merkezi farkla \(10^{-6}\) rad Jacobian ve güç dualitesi sınanır. Dört ayak dikdörtgeni \(a=.28,b=.18\) m, toplam kütle 12 kg, \(h=.35\) m, \(\mu=.5\). Kuvvet merkezi her eksende dikdörtgenin iç yüzde 99 aralığından seçilir. Yatay ivmenin normu \(0\le\|a_{xy}\|\le.95\mu g\) seçilir; oransal kuvvet dağıtımıyla centroidal moment test edilir. Ek olarak her sette \(p_x>a\) olan 2000 dış nokta denenmiş ve hiçbiri için normal kuvvet çözümü bulunmamıştır. Bu dış durumların geometrik olarak fizibil olmadığı konveks zarf ispatından da bilinir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Maksimum artık\\\midrule
+Bacak IK geri izdüşümü (m)&$1.495\times10^{-16}$\\
+Jacobian merkezi fark (m/s)&$1.081\times10^{-10}$\\
+Güç dualitesi (W)&$5.329\times10^{-15}$\\
+Normal kuvvet ve ilk moment eşitliği (karma)&$3.178\times10^{-14}$\\
+Tek taraflı normal kuvvet ihlali&0\\
+Centroidal moment (Nm)&$1.539\times10^{-14}$\\
+Sürtünme konisi ihlali (N)&0\\
+LIPM iki yarım adım farkı (karma)&$1.337\times10^{-15}$\\
+Capture point evrimi (m)&$4.441\times10^{-16}$\\\bottomrule
+\end{tabularx}
+\end{center}
+Dokuz metrik \(10^{-7}\) sayısal toleransını sağlamıştır. Bu tolerans farklı birimlerdeki metriklerin ortak fiziksel kabul sınırı değildir. Normal kuvvet ve ilk moment vektörü N ile Nm karışımıdır. İç nokta örnekleri sınırdaki dejenere destek çözümlerinin doğrulaması değildir. Erişim dışı bacak hedefi \((.6,0)\) m negatif kontrolünde IK çözümü reddedilmiştir.
+
+\subsection{Capture point karşılaştırması}
+Aynı LIPM başlangıcı \(x=0,\dot x=.55\) m/s ile dört koşul: destek sabit 0; anında ideal capture point'e geçiş; .12 s sonra güncel capture point'e geçiş; .12 s sonra sadece .15 m destek seçimi. Tüm koşullar kapalı formda hesaplanır. Destek değişiminde CoM konumu ve hızı sürekli kabul edilir; ayak darbesi ve swing dinamiği modellenmez. 1 s sonundaki değerler:
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule Koşul & $x$ (m)&$\dot x$ (m/s)\\\midrule
+Sabit destek&10.345794&54.775483\\
+Anında capture&.103366&.002761\\
+Gecikmeli capture&.194907&.006300\\
+Gecikmeli sınırlı destek&2.581108&12.881061\\\bottomrule
+\end{tabular}
+\end{center}
+Sabit ve sınırlı destek senaryolarındaki büyük konum/hızlar gerçek robot davranışı değildir: LIPM sabit yükseklik ve sınırsız kuvvet varsayımları altında matematiksel büyümeyi sürdürür. Gerçek ayak erişimi, sürtünme ve tork limitleri çok daha erken ihlal edilebilir. Bu sonuçlar negatif kontrol olarak korunur. Anında ve gecikmeli ideal capture koşulları büyüyen modu iptal etmiş, 1 s sonunda küçük fakat sıfır olmayan hızlar üretmiştir. Gecikme gerekli ideal destek yerini yaklaşık 9.221 cm artırmıştır. Adım atılabilirliği, düşmeme ve gerçek fiziksel toparlanma test edilmemiştir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch25-capture}
+\caption{İdeal capture karşılaştırmasında hız evrimi; logaritmik ölçek büyüyen ve sönen modları birlikte gösterir.}
+\end{figure}
+
+Normal kuvvet dağılımı için 101, LIPM karşılaştırması için 201 CSV veri satırı üretilmiştir. Deney V8 ortamında çalıştırılmış, Node dosya katmanı ayrıca yürütülmemiştir. Tam yüzer tabanlı RNEA, çok temaslı darbe çözümü, genel sürtünmeli QP, adım erişim ve çarpışma denetimi, fiziksel robot yürüyüşü, PDF derlemesi ve bağımsız teknik/görsel kabul henüz doğrulanmamıştır.
+
+\section{Mühendislik uygulamaları}
+\begin{enumerate}
+\item Yüzer taban konfigürasyon boyutu ile genelleştirilmiş hız boyutunu quaternion temsili üzerinden açıklayın.
+\item Dünya ayak hızındaki taban twist'i terimlerini türetin; sabit ayak kısıtını kurun.
+\item İki eklemli bacağın IK dallarını ve tekilliklerini bulun; kalça yüksekliği değiştiğinde erişim bölgesini inceleyin.
+\item Tam yapışmalı darbe çözümünden kinetik enerji kaybını çıkarın. Negatif normal impulsun anlamını tartışın.
+\item Centroidal momentum hesabında bağlantı dönme momentumu ve yörüngesel momentum terimlerini ayırın.
+\item Destek poligonu konveks zarf ispatını yapın. İki destek noktasında geometrik marjı yorumlayın.
+\item ZMP formülünü \(M_O=\dot L_c+c\times F\) eşitliğinden çıkarın; uçuş ve eğimli zemin sınırlarını tartışın.
+\item LIPM geçiş matrisinin özdeğerlerinden büyüyen ve sönen modları türetin.
+\item Capture point gecikme formülünü farklı yükseklik ve hızlarda sınayın. Ayak erişimi sınırlıysa birden çok adımlı plan tasarlayın.
+\item Dört ayak normal kuvvet QP'sini tek/iki noktalı sınır desteğine genişletin; bağımlı eşitlik satırlarını uygun rank ayrıştırmasıyla ele alın.
+\item Swing ayak polinomunun uç konum, hız ve ivme koşullarını doğrulayın; gerçek eklem hız ve tork limitlerini eklemek için yol önerin.
+\item Erken/geç temas, kayma ve kuvvet ölçümü kaybını içeren hibrit kontrol kabul planı oluşturun.
+\end{enumerate}
+\chapterbibliography

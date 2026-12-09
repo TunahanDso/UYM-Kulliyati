@@ -1,0 +1,44 @@
+\begin{chaptergoalbox}
+Firmware imgesinin yaşam döngüsünü ve yükleme adreslerini ayırmak; A/B güncellemede önceki doğrulanmış imgeyi korumak; güç kaybına dayanıklı metadata commit'i, deneme açılışı, geri dönüş ve kurtarma sözleşmesini sınamak.
+\end{chaptergoalbox}
+
+\section{Güncelleme bir yaşam döngüsü işlemidir}
+Bir firmware dosyasının hedefe aktarılması güncellemenin yalnız bir adımıdır. Dağıtım paketi, hedef donanım kimliği, imge boyutu, yükleme adresi, sürüm, imza doğrulaması, kurulum, deneme açılışı, sağlık onayı ve kurtarma ayrı aşamalardır. Bootloader, normal uygulamanın henüz çalışmadığı anda hangi imgenin yürütülebileceğine karar verir. Bölüm 5'in reset sözleşmesi ve Bölüm 23'ün güç koşulları korunur. Güncelleme veya boot sırasında hareket kapalıdır; doğrulanmış uygulamanın başlaması bile hareket yetkisi vermez.
+
+A/B yaklaşımında etkin doğrulanmış imge korunur, aday pasif bölgeye yazılır. MCUboot benzeri tasarımlar deneme, onay ve geri dönüş için imge ve trailer politikaları sunar \cite{mcuboot24}. Bu bölümde kullanılan model bunların doğrudan uygulaması değildir; belirli bir kütüphanenin trailer formatı veya swap algoritması kullanılmaz.
+
+\subsection{Ortak vakanın 512 KiB flash yerleşimi}
+Bölüm 6'nın öğretim yerleşimi aynen korunur. Flash başlangıcı 0x08000000, toplam 512 KiB varsayılır; adres aralıkları yarı açıktır.
+\begin{center}\small
+\begin{tabular}{llll}\toprule
+Bölge & Başlangıç & Bitiş (hariç) & KiB\\\midrule
+Boot & 0x08000000 & 0x08008000 & 32\\
+Slot A & 0x08008000 & 0x08038000 & 192\\
+Slot B & 0x08038000 & 0x08068000 & 192\\
+Metadata & 0x08068000 & 0x0806C000 & 16\\
+Rezerv & 0x0806C000 & 0x08080000 & 80\\\bottomrule
+\end{tabular}
+\end{center}
+A ve B aynı boyuttadır fakat yürütme adresleri farklıdır. Slot A için linklenmiş sabit adresli imgeyi doğrudan B'den yürütmek geçerli olmayabilir. İki ayrı link hedefi, konum bağımsız imge, donanım adres remap'i veya doğrulanmış swap yöntemi seçeneklerdir. Örnek doğrudan slot seçimi kabul eder ve her imgenin kendi yürütme adresine uygun biçimde linklendiğini varsayar. Bölüm 6'nın Slot A ELF deneyi Slot B'yi doğrulamaz.
+
+Her slot 196608 bayttır. Örnek slot içi 256 bayt header ve 1024 bayt trailer ayrılırsa payload tavanı 195328 bayt olur. Vektör tablosu, alignment, imzalı alanlar ve gerçek imge yapısı ayrıca belirlenir. Header/trailer boyutları herhangi bir ürün veya MCUboot formatına ait değildir. Flash erase sektörleri bu adres sınırlarıyla uyumlu değilse harita yeniden tasarlanır. Metadata için iki bağımsız erase birimi gerekir; 16 KiB toplam bütçenin iki 8 KiB sektöre fiziksel olarak bölünebilmesi henüz kanıtlanmış değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.025cm,y=1cm,font=\small]
+\foreach \a/\b/\t/\c in {0/32/Boot/UYMGray,32/224/Slot A/UYMBlue,224/416/Slot B/UYMGreen,416/432/M/UYMAmber,432/512/Rezerv/UYMGray}{
+\draw[fill=\c!20,draw=\c](\a,0) rectangle(\b,1);
+\node at ({(\a+\b)/2},.5){\t};}
+\foreach \x in {0,32,224,416,432,512}{\draw(\x,0)--(\x,-.12);}
+\node[below] at (0,-.1){0};
+\node[below] at (32,-.1){32};
+\node[below] at (224,-.1){224};
+\node[below] at (416,-.1){416};
+\node[below] at (432,-.42){432};
+\node[below] at (512,-.1){512};
+\node at (256,-.9){Flash ofseti (KiB)};
+\end{tikzpicture}
+\caption{Bölüm 6 ile uyumlu öğretim flash haritası. M: metadata. Gerçek erase geometrisi ayrıca doğrulanır.}\label{fig:ch24-map}
+\end{figure}
+
+\subsection{Dağıtım ve kurulum maliyeti}
+192 KiB'lık veri 115200 baud UART 8N1 üzerinden yalnız ham baytlar halinde en az \(196608\cdot10/115200\simeq17.067\) saniye ister. Çerçeve, onay, yeniden iletim, erase ve program süreleri dahil değildir. 921600 baud için ideal alt sınır yaklaşık 2.133 saniyedir. Bölüm 20'nin zaman kritik komut kanalıyla güncelleme aktarımı aynı öncelik ve kuyruk politikasını paylaşmamalıdır. Bu ortak vakada güncelleme açıkça yetkilendirilmiş hareketsiz bakım kipinde gerçekleştirilir. Linux ve MCU imge sürümleri için uyumluluk matrisi vardır; tek işlemcinin yeni sürüme geçmesi diğerini kendiliğinden uyumlu yapmaz.

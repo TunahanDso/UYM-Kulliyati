@@ -1,0 +1,246 @@
+\chapter{Diferansiyel sinyaller, EMC ve topraklama}
+\label{ch:uym009-emc}
+\begin{chaptergoalbox}
+Okuyucu diferansiyel ve ortak mod gerilimlerini ve akımlarını ayırabilecek, CMRR ve hat dengesizliğinden hata bütçesi oluşturabilecek, kapasitif ve endüktif kuplajı hesaplayabilecek, referans ve ekran bağlantılarını akım dönüş yollarıyla değerlendirebilecek, izolasyon ve geçici rejim koruması için gereksinim hazırlayabilecek ve EMC deneyinde kontrol sisteminin kabul ölçütlerini tanımlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Diferansiyel ve ortak mod dönüşümü}
+A ve B iletkenlerinin aynı yerel referansa göre gerilimleri $v_A,v_B$ (V), referans akım yönleri aynı $z$ yönünde $i_A,i_B$ (A) olsun. Bu bölümde A pozitif diferansiyel uç olarak tanımlanır; gerçek protokol ve üretici pin adlandırmaları ayrıca kontrol edilmelidir.
+\[
+v_d=v_A-v_B,\quad v_c=(v_A+v_B)/2,\qquad
+i_d=(i_A-i_B)/2,\quad i_c=i_A+i_B.
+\]
+Ters dönüşüm $v_A=v_c+v_d/2$, $v_B=v_c-v_d/2$, $i_A=i_d+i_c/2$, $i_B=-i_d+i_c/2$ biçimindedir. Bu seçim güç koruyan modal koordinatlar verir:
+\[
+v_Ai_A+v_Bi_B=v_di_d+v_ci_c.
+\]
+Eşit ve ters akımlarda $i_c=0$ olur. Ortak mod akımının dönüş yolu iki veri iletkeninin dışında ekran, şasi, toprak ve parazitik kapasiteler üzerinden kapanabilir. Bu nedenle yalnız A ve B arasındaki gerilim ölçümü tüm elektromanyetik durumu ortaya çıkarmaz.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[draw,rounded corners,minimum width=2cm,minimum height=2.4cm] (s) at (0,0) {Verici};
+\node[draw,rounded corners,minimum width=2cm,minimum height=2.4cm] (r) at (9,0) {Alıcı};
+\draw[UYMBlue,very thick] (1,.6)--(8,.6);
+\draw[UYMGreen,very thick] (1,-.6)--(8,-.6);
+\draw[-{Latex},UYMBlue,thick] (2,.85)--(4,.85) node[midway,above] {$i_A$};
+\draw[-{Latex},UYMGreen,thick] (2,-.85)--(4,-.85) node[midway,below] {$i_B$};
+\draw[<->] (6,-.6)--(6,.6) node[midway,right] {$v_d$};
+\draw[dashed,UYMGray] (1,-1.7)--(8,-1.7) node[midway,below] {Dış dönüş yolu};
+\draw[dashed] (1,-1.7)--(0,-1.2) (8,-1.7)--(9,-1.2);
+\node[above] at (4.8,1.5) {Ortak girişim};
+\draw[-{Latex},UYMRed] (4.3,1.3)--(4.3,.65);
+\draw[-{Latex},UYMRed] (5.1,1.3)--(5.1,-.55);
+\end{tikzpicture}
+\caption{Diferansiyel çift ve ortak mod dönüş yolu. Akım okları referans yönleridir.}
+\end{figure}
+İdeal alıcı yalnız $v_d$ bileşenine duyarlıdır. Her iki hatta eşit $n(t)$ eklenirse fark değişmez. Ancak asimetrik kuplaj, sonlandırma veya giriş empedansı ortak modu diferansiyel moda dönüştürür. Hat dengesi, alıcının ortak mod reddinden bağımsız bir tasarım konusudur.
+
+\section{CMRR ve giriş çalışma sınırları}
+Küçük sinyal doğrusal alıcı modeli $v_o=A_dv_d+A_cv_c$ olsun. Kazançlar boyutsuzdur. Ortak mod bastırma oranı (common-mode rejection ratio)
+\[
+\mathrm{CMRR}_{dB}=20\log_{10}|A_d/A_c|
+\]
+olarak tanımlanır. Girişe indirgenmiş hata $e_c=(A_c/A_d)v_c$ ve mutlak büyüklüğü $|v_c|10^{-\mathrm{CMRR}_{dB}/20}$ olur. Kazançlar frekans ve çalışma noktasına bağlıdır. CMRR, girişlerin izin verilen mutlak gerilim sınırları dışında çalışabileceğini söylemez. Sayısal transceiver için çoğu zaman garanti edilen eşik ve ortak mod aralığı, analog küçük sinyal CMRR değerinden daha doğrudan bir tasarım kriteridir.
+\begin{workedexamplebox}{Ortak mod hata bütçesi}
+Örnek doğrusal ölçüm alıcısında $v_c=5$ V ve CMRR 80 dB ise girişe indirgenmiş hata 0.5 mV'dur. 40 dB için 50 mV olur. Aynı devrede kuplaj asimetrisinin diferansiyel hata katkısı 20 mV ise, işaretler bilinmeden toplam üst sınır sırasıyla 20.5 ve 70 mV olur. Bu hesap doyuma girmeyen bir alıcıya aittir; çalışma aralığı dışındaki davranış için kullanılamaz.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.85\linewidth,height=6cm,xlabel={CMRR (dB)},ylabel={Girişe indirgenmiş hata (V)},xmin=20,xmax=100,grid=major]
+\addplot[UYMBlue,thick,domain=20:100,samples=100] {5*10^(-x/20)};
+\addplot[UYMRed,only marks,mark=*] coordinates {(40,.05)(80,.0005)};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{5 V ortak mod girişinin doğrusal CMRR modelindeki eşdeğer hatası.}
+\end{figure}
+
+\section{Hat dengesi ve mod dönüşümü}
+Bir gürültü kaynağının iki hatta küçük sinyal aktarım fonksiyonları $H_A(s),H_B(s)$ olsun. Gürültü $N(s)$ ise diferansiyel hata
+\[
+E_d(s)=[H_A(s)-H_B(s)]N(s)
+\]
+olur. Eşit aktarım fonksiyonlarında hata sıfırdır. $H_A=H(1+\epsilon)$ ve $H_B=H(1-\epsilon)$ ise $E_d=2\epsilon HN$. Burada $\epsilon$ boyutsuz göreli dengesizliktir. Bu ifade faz dahil karmaşık aktarım fonksiyonlarına uygulanabilir; yalnız iki hattın DC dirençlerinin eşit olması yüksek frekansta dengeyi garanti etmez.
+
+Hat uçlarına eklenen TVS, filtre kapasitörleri, konektör ve prob yükleri farklı parazitik elemanlar oluşturabilir. Diferansiyel iki hattın birinin uzun bir dal üzerinden dolaşması veya referans düzlemi kesintisinden geçmesi de dengeyi bozar. Bükümlü çift, dış alanla kuplajın iki iletkende benzer olmasına ve etkin döngü alanının küçülmesine yardım eder; tüm frekanslarda ideal iptal sağlamaz.
+
+\section{Kapasitif kuplaj ve yüksek dv/dt}
+Agresör ile kurban düğüm arasında sabit $C_m$ (F) kuplaj kapasitesi varsa
+\[
+i_m=C_m\frac{\dd(v_a-v_v)}{\dd t}.
+\]
+$C_m$ küçük ve kurban gerilimi agresöre göre yavaş değişiyorsa $i_m\simeq C_m\dd v_a/\dd t$. Basit dirençli kurban empedansı $R_v$ için ilk yaklaşım $v_v\simeq R_vi_m$ olur. Bu yaklaşım, kurban geriliminin kuplajı önemli ölçüde değiştirmediği ve diğer kapasitelerin etkisinin küçük olduğu durumda geçerlidir.
+
+Daha tutarlı toplu modelde kurbanın referansa kapasitansı $C_v$ ve direnci $R_v$ olsun. KCL:
+\[
+(C_m+C_v)\dot v_v+v_v/R_v=C_m\dot v_a.
+\]
+Sıfır başlangıç koşulunda $V_v/V_a=sR_v C_m/[1+sR_v(C_m+C_v)]$ elde edilir. Agresörün ideal $\Delta V$ adımında ilk kurban sıçraması $\Delta V C_m/(C_m+C_v)$, gevşeme zaman sabiti $R_v(C_m+C_v)$ olur. Bu yüksek frekans yaklaşımı toplu modelin geçerliliğiyle sınırlıdır.
+\begin{workedexamplebox}{Servo sürücüsünün kenar etkisi}
+48 V değişim 20 ns'de gerçekleşirse ortalama kenar eğimi $2.4\cdot10^9$ V/s'dir. İki veri hattına kuplaj kapasitelerinin 2.0 ve 2.2 pF olduğu basit modelde akım katkıları 4.8 ve 5.28 mA, fark 0.48 mA olur. Her hat için varsayımsal 50 ohm eşdeğer dirençle diferansiyel hata 24 mV büyüklüğündedir. Gerçek kurbanın RLC ve sınırlayıcıları sonucu değiştirebilir. Örnek tasarım taramasıdır, ölçülmüş servo sürücü özelliği değildir.
+\end{workedexamplebox}
+
+\section{Endüktif kuplaj, döngü alanı ve dönüş akımı}
+Faraday yasası $\mathcal E=-\dd\Phi_B/\dd t$ olup $\Phi_B$ weber cinsinden manyetik akıdır. Sabit karşılıklı endüktans $M$ (H) için kuplaj EMK büyüklüğü $|M\dd i_a/\dd t|$ olur; işaret sarım ve referans yönüne bağlıdır. Örneğin 5 nH karşılıklı endüktans ve 100 A/$\mu$s akım değişiminde 0.5 V indüklenebilir. Bu EMK doğrudan alıcı gerilimi değildir; döngü empedansı ve yük dağılımı gerekir.
+
+Homojen alan ve küçük döngü varsayımında $\Phi_B=BA\cos\theta$. Alan şiddeti $B$ tesla, döngü alanı $A$ m$^2$, $\theta$ alan ile yüzey normali açısıdır. Alanı veya döngüyü küçültmek kuplajı azaltabilir. Yüksek frekansta dönüş akımı en düşük toplam empedanslı yollara dağılır; kesintisiz yakın referans düzlemi küçük döngü endüktansı sağlar. Düzlem yarığı üzerinden geçen iz akımı dolaşmaya zorlayabilir ve ortak mod emisyonunu artırabilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[fill=UYMBlue!12,draw=UYMBlue] (0,0) rectangle (5,1.2);
+\draw[UYMRed,very thick,-{Latex}] (.4,1.6)--(4.6,1.6);
+\draw[UYMGreen,very thick,-{Latex}] (4.6,.95)--(.4,.95);
+\node at (2.5,-.4) {Kesintisiz referans};
+\draw[fill=UYMBlue!12,draw=UYMBlue] (6,0) rectangle (8.3,1.2);
+\draw[fill=UYMBlue!12,draw=UYMBlue] (8.7,0) rectangle (11,1.2);
+\draw[UYMBlue,fill=UYMBlue!12] (8.3,0) rectangle (8.7,.18);
+\draw[UYMRed,very thick,-{Latex}] (6.4,1.6)--(10.6,1.6);
+\draw[UYMGreen,very thick,-{Latex}] (10.6,.95)--(9.1,.95)--(9.1,.09)--(7.9,.09)--(7.9,.95)--(6.4,.95);
+\node at (8.5,-.4) {Kesintili referans};
+\end{tikzpicture}
+\caption{Kavramsal dönüş yolu karşılaştırması. Akım gerçek düzlemde çizgi boyunca değil uzaysal olarak dağılır.}
+\end{figure}
+
+\section{Ortak empedans kuplajı ve toprak potansiyel farkı}
+Güç ve sinyal akımları ortak bir empedans üzerinden dönüyorsa referans farkı $V_g(s)=Z_g(s)I_p(s)$ olur. $Z_g=R_g+sL_g$ yaklaşımında $v_g=R_gi_p+L_g\dot i_p$. $R_g=20$ m$\Omega$, $i_p=5$ A, $L_g=10$ nH ve $\dot i_p=50$ A/$\mu$s için aynı yönlü katkı 0.1+0.5=0.6 V'tur. Bu değer düşük DC direncin hızlı geçici rejimde yeterli bir toprak kalitesi ölçüsü olmadığını gösterir.
+
+Ayrı makinelerin referansları arasında $V_{gpd}$ farkı varsa, göndericide tanımlanan hat gerilimleri alıcı referansına göre kayar. İşaret, referans potansiyellerinin tanımına bağlıdır. Örnek olarak gönderici referansı alıcıdan 4 V yüksekse göndericide 3 ve 1 V olan iki hat alıcıda 7 ve 5 V olur; fark 2 V kalır, ortak mod 6 V olur. Gerilim aralığı ve mutlak pin sınırları tek tek kontrol edilmelidir. RS-485 uygulamalarında uzun kablolar ve farklı potansiyeller için izolasyon ve uygun dönüş yolu mimarisi önemlidir \cite{ti_isolation485}.
+
+Toprak döngüsü basit DC modelde $I_{\rm loop}=V_{gpd}/R_{\rm loop}$ ile ifade edilebilir. 1 V ve 0.2 ohm için 5 A elde edilir; gerçek ağda kaynak empedansı ve paralel yollar önemlidir. Bu hesap koruyucu topraklamanın sökülmesini gerektirmez. Koruyucu toprak (PE), dokunma güvenliği için tasarlanır; gürültü çözümü uğruna kesilmemelidir. Sinyal referansı, şasi ve koruyucu toprak aynı işlev değildir; aralarındaki bağlantılar güvenlik, EMC ve sistem gereksinimleri birlikte değerlendirilerek tanımlanır.
+
+\section{Ekranlama ve konektör sınırı}
+Ekran, elektrik alanı ve uygun koşullarda manyetik alan kuplajını azaltmak üzere kullanılır. Etkinliği malzeme, kalınlık, örgü açıklığı, frekans ve ekran sonlandırmasına bağlıdır. İdeal iletken ekran bile açık konektör veya uzun bağlantı ucu nedeniyle yüksek frekansta etkisini kaybedebilir. Basitleştirilmiş ekran transfer empedansı $Z_t=V_{\rm inner}/(I_{\rm shield}\ell)$, ohm/m cinsindendir. Verilen test geometrisinde düzgün ekran akımı varsayımıyla $V_{\rm inner}=Z_t I_{\rm shield}\ell$ olur; gerçek uzun kablo dalga davranışı ayrıca incelenir.
+
+Ekranın tek uçta mı iki uçta mı bağlanacağı evrensel bir kural değildir. Düşük frekanslı döngü akımı, yüksek frekanslı ekran sürekliliği ve potansiyel eşitleme farklı gereksinimler doğurabilir. Yüksek frekanslı uygulamalarda uygun şasi girişinde düşük endüktanslı çevresel bağlantı yararlı olabilir. Bir ekran kuyruğunun 50 nH eşdeğer endüktansına 30 MHz'de $2\pi fL\simeq9.42\,\Omega$ reaktans karşılık gelir. Bu sayı gerçek ekran performansının tamamını vermez. Konektör, şasi ve kablo birlikte değerlendirilmelidir.
+
+\section{Galvanik izolasyon ve ortak mod geçici rejimleri}
+Galvanik izolasyon, iki elektriksel alan arasında doğrudan iletken DC yolunu ortadan kaldırarak sinyalin optik, kapasitif veya manyetik yöntemle aktarılmasını sağlar. Veri yolunun izole edilmesi fakat beslemenin ortak referans üzerinden bağlanması istenen bariyeri bozabilir. İzole transceiver için sinyal ve güç izolasyonunu, saha referansını ve ekran bağlantısını birlikte çizmek gerekir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm,b/.style={draw=UYMBlue,rounded corners,minimum height=11mm,align=center,font=\small}]
+\node[b] (m) {MCU\\GND1};
+\node[b,right=of m] (iso) {Sinyal\\izolatörü};
+\node[b,right=of iso] (tr) {Transceiver\\GND2};
+\node[b,right=of tr] (bus) {A/B\\Saha};
+\node[b,below=of m] (p1) {Yerel güç};
+\node[b,right=of p1] (dc) {İzole\\DC/DC};
+\node[b,right=of dc] (p2) {Saha gücü};
+\draw[<->] (m)--(iso);\draw[<->] (iso)--(tr);\draw[<->] (tr)--(bus);
+\draw[-{Latex}] (p1)--(dc);\draw[-{Latex}] (dc)--(p2);\draw[-{Latex}] (p2)--(tr);
+\draw[dashed,UYMRed,thick] (iso.north)--(dc.south);
+\node[above,font=\small] at (iso.north) {Bariyer};
+\end{tikzpicture}
+\caption{İzole veri ve güç yollarının kavramsal mimarisi. Bariyeri geçen bileşenler uygun izolasyon gereksinimlerini sağlamalıdır.}
+\end{figure}
+Gerçek bariyerin parazitik kapasitesi $C_b$ vardır. $i_b=C_b\dd v_{\rm iso}/\dd t$ ile yer değiştirme akımı geçebilir. 2 pF ve 25 kV/$\mu$s için 50 mA anlık akım oluşur. Bu akımın yolu PCB ve sistem topolojisiyle belirlenir. Ortak mod geçici rejim bağışıklığı (CMTI), hızlı bariyer gerilim değişiminde veri aktarımının bozulmamasıyla ilgili cihaz özelliğidir; izolasyon dayanım gerilimi ile eş anlamlı değildir.
+
+Çalışma gerilimi, geçici dayanım, darbe dayanımı, temel/güçlendirilmiş izolasyon, hava açıklığı ve yüzey kaçak yolu ayrı özelliklerdir. Gerekli açıklık ve kaçak yolu gerilim, kirlilik derecesi, malzeme, rakım, aşırı gerilim kategorisi ve geçerli ürün güvenlik standardı olmadan belirlenemez. Bu bölüm belirli bir güvenlik sınıfı veya PCB mesafesi onaylamaz.
+
+\section{Ortak mod bobini ve filtreler}
+Eş iki sargılı bir ortak mod bobininin öz endüktansı $L$, karşılıklı endüktansı $M$ olsun. Akım referansları uygun nokta işaretine göre seçildiğinde sargı gerilimleri
+\[
+v_1=L\dot i_1+M\dot i_2,\quad v_2=M\dot i_1+L\dot i_2
+\]
+olur. Ortak modda $i_1=i_2$ ve sargı başına etkin endüktans $L+M$; diferansiyel modda $i_1=-i_2$ ve sargı başına $L-M$ olur. $L=100\,\mu$H, $M=99\,\mu$H için 199 ve 1 $\mu$H elde edilir. Bu değerler sargı başına tanımlıdır; diferansiyel çift uçları arasındaki seri toplam farklıdır. Parazitik kapasite, öz rezonans, doygunluk ve sargı dengesizliği ideal modelde bulunmaz.
+
+Simetrik filtrelerde bile bileşen toleransı mod dönüşümü oluşturabilir. Basit 50 ohm ve 100 pF birinci mertebe RC için $f_c=1/(2\pi RC)=31.83$ MHz bulunur. Ancak gerçek diferansiyel hat iki iletken ve sonlandırmayla birlikte modellenmelidir; tek RC hesabı doğrudan veri yolu bant genişliği garantisi değildir. Filtrenin gecikmesi, yükselme süresi ve alıcı örnekleme marjı incelenir.
+
+\section{ESD, EFT ve surge arasındaki fiziksel ayrım}
+Elektrostatik boşalma (ESD), birikmiş yükün kısa süreli aktarımıdır. Elektriksel hızlı geçici rejim/burst (EFT), tekrarlanan hızlı darbelerle bağışıklığı sınar. Surge, anahtarlama veya yıldırım kaynaklı daha uzun ve yüksek enerjili aşırı gerilim olaylarının temsilidir. IEC 61000-4-2, -4-4 ve -4-5 aileleri ilgili bağışıklık deneylerini tanımlar \cite{iec_esd2025,iec_eft2012,adi_emc1161}. Bu üç olayın zaman ölçekleri, kaynak empedansları ve kuplaj düzenleri farklıdır. Birine karşı dayanım diğerlerine otomatik olarak yeterlilik sağlamaz.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Olay & Baskın tasarım sorusu & Gözlenecek davranış\\
+\midrule
+ESD & Hızlı akımın şasiye yönlendirilmesi & Reset, bit hatası, hasar\\
+EFT & Tekrarlanan darbelerde filtre ve referans & Ardışık kayıp, yanlış komut\\
+Surge & Enerji, sınırlama ve bileşen koordinasyonu & Kalıcı hasar, güvenli geçiş\\
+\bottomrule
+\end{tabularx}
+\caption{Kavramsal EMC deney ayrımı; normatif test seviyeleri verilmemiştir.}
+\end{table}
+Test seviyesi, performans kriteri, port türü ve uygulanacak standart baskısı ürünün kullanım koşullarına göre belirlenmelidir. Bileşen veri sayfasındaki ESD değeri ile tamamlanmış cihazın IEC bağışıklık sonucu aynı değildir. İnsan güvenliği veya hareketli makine içeren testler uygun laboratuvar, yetkili personel ve bağımsız koruma önlemleri gerektirir.
+
+\section{Geçici rejim koruma zinciri}
+TVS diyot, belirli akımda gerilimi sınırlayan doğrusal olmayan elemandır. Sürekli izin verilen gerilim, kırılma gerilimi ve darbe akımındaki sınırlama gerilimi birbirinden ayrılır. Basit dinamik model $v_{\rm clamp}=V_0+r_di$ ve bağlantı endüktansı katkısı $L_p\dot i$ olsun. Örneğin $V_0=12$ V, $r_d=0.5$ ohm ve 10 A darbe akımında 17 V; $L_p=5$ nH ve 1 A/ns eğimde 5 V eklenerek 22 V elde edilir. Bu değer tek kutuplu ideal modeldir; gerçek TVS dalga şekli ve dinamik davranışı veri sayfası/test ile doğrulanır.
+
+Koruma bileşeni enerji bütçesi
+\[
+E=\int v(t)i(t)\,\dd t
+\]
+joule cinsindendir. 20 V ve 10 A sabit varsayımsal 10 $\mu$s darbe 2 mJ enerji taşır. Tepe güç 200 W'tır. Gerçek darbe şekli, tekrar oranı, sıcaklık ve termal empedans önemlidir. Aynı enerjiye sahip iki darbe aynı tepe sıcaklığı veya hasar etkisini oluşturmak zorunda değildir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,rounded corners,minimum height=12mm,align=center,font=\small}]
+\node[b] (k) {Konektör};
+\node[b,right=of k] (p) {Birincil\\koruma};
+\node[b,right=of p] (f) {Akım sınırlama\\ve filtre};
+\node[b,right=of f] (t) {Transceiver};
+\node[b,below=of p] (c) {Şasi / tasarlanmış\\darbe dönüşü};
+\draw[<->] (k)--(p);\draw[<->] (p)--(f);\draw[<->] (f)--(t);
+\draw[-{Latex},UYMRed,thick] (p)--(c);
+\end{tikzpicture}
+\caption{İşlevsel koruma zinciri. Gerçek bileşen sırası ve referans bağlantısı uygulamaya göre belirlenir.}
+\end{figure}
+Yüksek enerjili koruma için TVS, gaz deşarj elemanı veya seri akım sınırlayıcının koordinasyonu gerekebilir. Üretici referans tasarımları belirli transceiver ve koruma bileşenlerinin birlikte test edilmesinin önemini gösterir \cite{adi_emc1161,adi_emc1398}. Referans devreyi farklı PCB'ye kopyalamak aynı EMC sonucunu garanti etmez. TVS kapasitesi hat empedansını, kaçak akımı da bazı bias devrelerini etkileyebilir. Darbe dönüş yolunun lojik referansa yayılması önlenmeli, güvenlik bariyeri uygun olmayan koruma elemanıyla köprülenmemelidir.
+
+\section{PCB yerleşimi ve ölçüm mimarisi}
+Diferansiyel çiftin empedansı stack-up, iz genişliği, aralık, dielektrik ve referans düzlemine bağlıdır. Birbirine yakın ve tutarlı yönlendirme dengeye yardım eder. Uzunluk farkı $\Delta\ell$ için basit gecikme farkı $\Delta t=\Delta\ell/v_p$ olur. 20 mm ve $1.6\cdot10^8$ m/s için 125 ps hesaplanır. Gerekli tolerans kenar süresi ve protokol marjından türetilir, bütün çiftler için tek milimetre kuralı kullanılamaz.
+
+Konektör yakınında koruma ve sonlandırma yolları kısa, darbe dönüşü kontrollü olmalıdır. Güç anahtarlama düğümü ile haberleşme izleri arasında kuplaj azaltılır. Yerel bypass kapasitörlerinin yüksek frekans akım döngüsü kısa tutulur; kondansatörün nominal kapasitesi tek başına yeterli değildir. İzolasyon bariyeri boyunca bakır, montaj elemanları, ekran ve test noktaları gözden geçirilir. Bu kararlar mekanik gövde ve kablo yerleşiminden bağımsız ele alınamaz.
+
+Diferansiyel probun ortak mod çalışma aralığı ve frekansa bağlı CMRR değeri ölçülen sonucun parçasıdır. Akım pensi iki veri iletkenini birlikte çevrelediğinde ideal durumda ortak mod akımını ölçer; ekran da pens içinden geçerse ölçülen toplam değişir. Tek uçlu probun PE bağlı klipsi enerjili düğümlere rastgele takılmaz. Uygun ölçüm kategorisi, gerilim sınırı ve üretici yönergesi izlenir.
+
+\section{Dört eksenli servo hücresi: tasarım bütçesi}
+Birinci bölümdeki hücrede 48 V motor sürücüleri, yerel kontrolcü, 40 m diferansiyel saha hattı ve farklı metal gövdeler bulunduğunu varsayalım. Gürültü kaynakları PWM anahtarlaması, motor akım kenarları, röleler, güç dönüştürücüleri ve toprak potansiyel farklarıdır. İlk tasarımda kablo ekranı ve PE sürekliliği mekanik tasarımda tanımlanır; sinyal ve güç dönüş yolları ayrı analiz edilir. İzolasyonun gerekip gerekmediği port çalışma aralığı, güvenlik ve sistem topraklama mimarisinden türetilir.
+
+Örnek soyut alıcı için işaretli diferansiyel karar seviyesinin en küçük mutlak büyüklüğü 1.2 V, en kötü karar eşiği 0.2 V ve toplam diferansiyel hata üst sınırı 0.30 V olsun. Kalan genlik marjı $1.2-0.2-0.30=0.70$ V olur. Bu yalnız genlik bütçesidir; zaman marjı, ortak mod sınırı ve geçici mutlak sınırlar ayrı geçilmelidir. Bir arıza tüm ölçüm mesajlarını kaybettirirse üst kontrolcü birinci bölümdeki veri tazeliği ve timeout sözleşmesine göre hareket etmelidir. EMC bağışıklığı yalnızca hasar oluşmaması değildir: yanlış hareket, beklenmeyen reset ve eski komutun kabulü de gözlenmelidir.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Gereksinim & Deney yaklaşımı & Kabul kanıtı\\
+\midrule
+Normal haberleşme & Motor yükü altında izleme & Hata ve gecikme kayıtları\\
+Ortak mod marjı & Uygun probla ölçüm & Pin sınırlarına göre bütçe\\
+Geçici rejim & Yetkili EMC laboratuvarı & Port ve kriter bazında sonuç\\
+Kontrol güvenliği & Hata enjeksiyonu/SIL/HIL & Yetkisiz hareket olmaması, yerel güvenli geçiş\\
+Kurtarma & Yeniden başlatma ve bağlantı kaybı & Oturum ve veri tazeliği doğrulaması\\
+\bottomrule
+\end{tabularx}
+\caption{Örnek ön kabul matrisi. Geçerli normatif deney seviyeleri ayrıca seçilir.}
+\end{table}
+
+\section{Sayısal laboratuvar ve modelin sınırı}
+Python laboratuvarı modal güç eşitliğini, CMRR hata hesabını, kuplaj RC adım yanıtını, toprak empedansı, izolasyon yer değiştirme akımı, ortak mod bobini ve TVS ilk yaklaşımını sınar. Model ideal toplu parametreler ve küçük sinyal varsayımlarına dayanır. Monte Carlo veya gerçek elektromanyetik alan çözümü değildir. Ürün uygunluğu, cihaz güvenliği ve EMC performansı gerçek deney ile doğrulanmalıdır. Sonraki bölümde CRC ve çerçeve denetimi ele alınacaktır; fiziksel bağışıklığın yerine CRC kullanılamaz.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Diferansiyel ve ortak mod gerilimleri, referans yönleri ve çalışma aralığı tanımlandı mı?
+\item Hat dengesizliği ve alıcı CMRR katkısı ayrı mı?
+\item Motor sürücüsü, röle ve DC/DC kuplaj yolları modellenmiş mi?
+\item PE, şasi, ekran ve sinyal referansı işlevleri ve bağları belgelenmiş mi?
+\item İzolasyon güç ve sinyal yollarının tamamını kapsıyor mu?
+\item Koruma bileşenlerinin kapasitansı, darbe enerjisi ve dönüş yolu denetlendi mi?
+\item PCB referans sürekliliği ve konektör yerleşimi incelendi mi?
+\item EMC kabulü kontrol güvenliği, veri tazeliği ve kurtarma davranışını kapsıyor mu?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulamalar}
+\begin{enumerate}
+\item $v_A=7$ V, $v_B=3$ V, $i_A=20$ mA, $i_B=-18$ mA için modal büyüklükleri hesaplayıp güç eşitliğini doğrulayın.
+\item 4 V ortak mod ve 10 mV hata sınırı için gerekli en küçük doğrusal CMRR değerini bulun.
+\item $C_m=3$ pF, $C_v=27$ pF, $R_v=1$ k$\Omega$ için 10 V ideal adımın ilk kurban gerilimini ve zaman sabitini hesaplayın.
+\item 8 nH ortak endüktans ve 80 A/$\mu$s kenar için oluşan gerilimi bulun. DC direnç ölçümü neden yetersizdir?
+\item 1.5 pF bariyer kapasitesi ve 40 kV/$\mu$s geçici rejim için yer değiştirme akımını hesaplayın.
+\item 100 MHz'de 30 nH ekran bağlantısının endüktif reaktansını bulun.
+\item Ortak mod bobininde $L=50\,\mu$H, $M=48\,\mu$H için sargı başına modal endüktansları çıkarın.
+\item İzole bir servo hücresi portu için sinyal, güç, ekran ve PE bağlantı blok diyagramı hazırlayın. Bariyerin yanlışlıkla köprülenebileceği yolları işaretleyin.
+\item EMC sırasında bir sürücünün resetlenmesi ve komutun gecikmesi olayları için kontrol güvenliği kabul ölçütü yazın. Test sonrası otomatik yeniden hareketin hangi koşullarda engelleneceğini tanımlayın.
+\end{enumerate}
+\chapterbibliography

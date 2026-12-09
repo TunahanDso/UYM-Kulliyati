@@ -1,0 +1,13 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},v/.style={circle,fill=UYMBlue,inner sep=2.5pt}]
+\node[v,label=left:Giriş] (s) at (0,0){};
+\node[v,label=above:Üst] (u) at (3,1.5){};
+\node[v,label=below:Alt] (l) at (3,-1.5){};
+\node[v,label=right:Çıkış] (t) at (6,0){};
+\draw[thick] (s)--node[above left]{A}(u)--node[above right]{B}(t);
+\draw[thick] (s)--node[below left]{C}(l)--node[below right]{D}(t);
+\draw[UYMRed,thick] (u)--node[right]{E}(l);
+\end{tikzpicture}
+\caption{Beş kenarlı köprü: çalışan kenarlardan oluşan giriş-çıkış yolu görev başarısını tanımlar.}
+\end{figure}

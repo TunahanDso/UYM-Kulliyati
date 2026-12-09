@@ -1,0 +1,130 @@
+\chapter{Manyetometre, barometre ve çevresel ölçümler}
+\label{ch:007-environment}
+\begin{chaptergoalbox}
+Okuyucu manyetik alan algılayıcılarının fiziksel prensiplerini açıklayabilmeli; Dünya alanını bir koordinat çerçevesinde temsil edebilmeli; hard-iron ve soft-iron etkilerini ayırt edebilmeli; eğim düzeltmeli yön kestirimi ve barometrik yükseklik modelini türetebilmeli; çevresel sensörlerde çapraz duyarlılık ve zaman cevabı bütçesi kurabilmelidir.
+\end{chaptergoalbox}
+
+\section{Çevreyi ölçmek ve çevrenin sensörü değiştirmesi}
+Bir otonom aracın yönelimi, atmosfer basıncı, su sıcaklığı veya nemi farklı fiziksel niceliklerdir. Bununla birlikte sıcaklık bir basınç sensörünün hem ölçülen çevre durumunun parçası hem de ölçüm hatasının kaynağı olabilir. Benzer şekilde motor akımı araç dinamiğinin bir parçası iken manyetometrenin ölçtüğü alanı değiştirir. Ölçüm sistemi tasarımında ilgilenilen nicelik ile bozucu etken arasındaki ayrım, göreve ve ölçüm modeline bağlıdır.
+
+\section{Manyetik alanın fiziksel temeli}
+Manyetik akı yoğunluğu B tesla (T) cinsindendir. Dünya alanı gibi zayıf alanlar için mikrotesla kullanılır: bir mikrotesla $10^{-6}$ T'dir. Akım taşıyan uzun düz iletkenin ideal çevresel alan büyüklüğü
+\[
+B(r)=\frac{\mu_0 I}{2\pi r}
+\]
+olur; $I$ amper, $r$ metre, $\mu_0$ yaklaşık $4\pi10^{-7}$ H/m'dir. Örneğin 10 A akım ve 5 cm mesafede alan yaklaşık 40 mikrotesladır. Bu, Dünya alanıyla aynı mertebede olabilir. Gerçek besleme ve dönüş iletkenleri birlikte düşünülmelidir: yakın gidiş-dönüş hatları uzak alanda kısmi iptal sağlar; tek iletken modeli gerçek kablo demetinin tam alanı değildir.
+
+\section{Hall ve magnetorezistif algılama}
+Kalınlığı $d$ metre olan ideal Hall plakası için tek taşıyıcılı modelde
+\[
+V_H=\frac{IB_\perp}{n q d}
+\]
+elde edilir. $I$ amper, $B_\perp$ plakaya dik alan (T), $n$ taşıyıcı yoğunluğu (metre küp başına), $q$ işaretli taşıyıcı yükü (C) ve $V_H$ volt cinsindedir. Lorentz kuvveti nedeniyle taşıyıcıların yanal birikimi elektrik alanı oluşturur. Denge halinde yanal elektrik kuvveti manyetik kuvveti dengeler. Gerçek Hall elemanında geometri katsayısı, sıcaklık, ofset ve taşıyıcı özellikleri dikkate alınır.
+
+Anizotropik magnetorezistans (AMR), malzemenin direncinin akım ve mıknatıslanma doğrultusu arasındaki açıya bağlı değişmesidir. Basit model $R(\alpha)=R_\perp+\Delta R\cos^2\alpha$ biçimindedir. Wheatstone köprüsü küçük direnç değişimini diferansiyel gerilime dönüştürür. GMR ve TMR yapılarında farklı manyetik katmanların göreli yönleri direnç değişimini etkiler. Tek bir direnç ölçümü bütün vektör alanını belirlemez; çok eksenli düzenek ve uygun uyarım/kalibrasyon gerekir.
+
+\section{Dünya alanı, deklinasyon ve inklinasyon}
+Kuzey-doğu-aşağı (NED) çerçevesi seçilsin. Toplam alan büyüklüğü $F$, kuzeyden doğuya pozitif deklinasyon $D$, yataydan aşağıya pozitif inklinasyon $I$ için
+\[
+B_N=F\cos I\cos D,\quad
+B_E=F\cos I\sin D,\quad B_D=F\sin I.
+\]
+Yatay büyüklük $H=\sqrt{B_N^2+B_E^2}$, $D=\operatorname{atan2}(B_E,B_N)$ ve $I=\operatorname{atan2}(B_D,H)$ olur. Dünya alanı konum ve zamana bağlıdır; NOAA/BGS World Magnetic Model bu referansın modellenmesinde kullanılabilir \cite{noaawmm}. Yerel demir yapılar ve araç akımları gibi bozucular küresel modelin kapsamı dışındadır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.1,>=Latex]
+\draw[->,thick] (0,0)--(5,0) node[right]{Kuzey};
+\draw[->,thick] (0,0)--(2,2) node[above]{Doğu};
+\draw[->,thick] (0,0)--(0,-3) node[below]{Aşağı};
+\draw[->,thick,UYMBlue] (0,0)--(3.8,1.1) node[right]{$H$};
+\draw[->,very thick,UYMGreen] (0,0)--(3.8,-1.7) node[right]{$B$};
+\draw[dashed] (3.8,1.1)--(3.8,-1.7);
+\draw[UYMRed] (1,0) arc[start angle=0,end angle=16,radius=1];
+\node[UYMRed] at (1.45,.24){$D$};
+\node at (2.6,-.55){$I$};
+\end{tikzpicture}
+\caption{NED çerçevesinde alanın yatay ve düşey bileşenleri; şematik izdüşüm.}
+\end{figure}
+\begin{workedexamplebox}{Sentetik alan vektörü}
+$F=50$ mikrotesla, $D=6^\circ$, $I=60^\circ$ seçilirse yatay alan 25 mikrotesla, kuzey bileşeni 24,863, doğu bileşeni 2,613 ve aşağı bileşen 43,301 mikrotesladır. Vektör normu 50 mikrotesladır. Bu değerler belirli bir coğrafi konum için tahmin değildir.
+\end{workedexamplebox}
+
+\section{Hard-iron ve soft-iron kalibrasyonu}
+Gövde çerçevesindeki gerçek alan $B_B$ için ölçüm
+\[
+z=A B_B+b+n
+\]
+ile modellenebilir. $A$ boyutsuz, terslenebilir üçe üç ölçek ve kuplaj matrisi; $b$ mikrotesla cinsinden eklemeli ofset; $n$ ölçüm gürültüsüdür. Hard-iron etkisi kalıcı mıknatıslanma veya sabit akım gibi ek alanları, soft-iron etkisi alanı yönüne bağlı değiştiren malzeme etkilerini temsil eder. Sabit $A,b$ modeli çalışma koşullarının değişmediğini varsayar.
+
+Gürültüsüz sabit büyüklükteki alan için $(z-b)^\trans A^{-\trans}A^{-1}(z-b)=F^2$ olur. Sensör farklı üç boyutlu yönelimlerde döndürüldüğünde ideal küre, ham ölçüm uzayında ötelemiş elipsoide dönüşür. $M=A^{-\trans}A^{-1}$ pozitif tanımlıdır. Elipsoid uyumu merkez ve şekli belirleyebilir, ancak yalnız norm bilgisiyle genel ortogonal dönüşüm belirsizliği kalır. Referans yönelim veya başka bilinen vektör gerekir. Sadece yatay dairede döndürme üç boyutlu kalibrasyon için yeterli değildir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.8\linewidth,height=7cm,axis equal image,xlabel={x (mikrotesla)},ylabel={y (mikrotesla)},legend pos=outer north east]
+\addplot[UYMGreen,thick,domain=0:360,samples=101] ({25*cos(x)},{25*sin(x)});
+\addlegendentry{Düzeltilmiş}
+\addplot[UYMBlue,thick,dashed,domain=0:360,samples=101] ({12+30*cos(x)+2.5*sin(x)},{-8+20*sin(x)});
+\addlegendentry{Ham}
+\end{axis}
+\end{tikzpicture}
+\caption{Hard-iron ofseti ve doğrusal şekil bozulması; sentetik iki boyutlu kesit.}
+\end{figure}
+
+\section{Eğim düzeltmeli yön kestirimi}
+Gövde eksenleri ileri-sağ-aşağı, NED dünya eksenleri kuzey-doğu-aşağı olsun. Roll ve pitch ile gövde vektörünü yataylaştıran dönüşüm $R_y(\vartheta)R_x(\varphi)$ kullanılsın. ZYX konvansiyonunda tam gövde-dünya dönüşü $R_z(\psi)R_y(\vartheta)R_x(\varphi)$ olduğundan yataylaştırılmış alan $m_h=R_y(\vartheta)R_x(\varphi)B_B=R_z(-\psi)B_W$ olur. Buradan
+\[
+\psi=D-\operatorname{atan2}(m_{h,y},m_{h,x})
+\]
+elde edilir; sonuç seçilen açı aralığına sarılır. İşaretler başka eksen konvansiyonlarına doğrudan taşınmamalıdır. Durağan ivmeölçerden roll/pitch kestirimi yapılabilir, fakat doğrusal ivme varsa özgül kuvvet yerçekimi doğrultusuyla aynı olmayabilir.
+
+$H$ küçükse manyetik heading zayıf gözlenir. Yatay iki bileşenin bağımsız standart sapması $\sigma_B$ ise küçük hata altında açı standart sapması yaklaşık $\sigma_B/H$ radyandır. $H=25$ mikrotesla ve $\sigma_B=0,5$ mikrotesla için 0,02 rad veya 1,15 derece elde edilir. Norm testi alan bozulmasını gösterebilir ancak yönü değişip normu aynı kalan alanı yakalayamaz. Motor akımı, gövde yönelimi ve zamansal artıklar ayrıca izlenmelidir.
+
+\section{Basınç sensörünün fiziksel yapısı}
+Basınç Pa (N/metre kare) cinsindedir. Mutlak sensör vakum referansına, gauge sensör ortam basıncına, diferansiyel sensör iki basınç girişine göre ölçüm yapar. MEMS basınç sensöründe ince diyafram basınç farkıyla eğilir. Piezorezistif köprü gerinimi direnç değişimine; kapasitif düzenek açıklık değişimini kapasiteye dönüştürür. Küçük sehimli doğrusal plaka teorisinde karakteristik merkez sehim ölçeği $\Delta p a^4/(E t^3)$ ile orantılıdır; $a$ diyafram boyutu, $t$ kalınlık, $E$ Young modülüdür. Kesin katsayı sınır koşulları ve geometriye bağlıdır. Büyük sehimde membran gerilmeleri modeli değiştirir.
+
+\section{Barometrik yükseklik türetimi}
+Hidrostatik denge $\dd p/\dd h=-\rho g$, kuru ideal gaz $\rho=p/(R_dT)$ olsun. $R_d=287,05$ J/(kg K), $T$ kelvin, $h$ metre, $g$ m/s kare cinsindendir. İzotermal durumda
+\[
+\frac{\dd p}{p}=-\frac{g}{R_dT}\dd h,\qquad
+p=p_0e^{-g(h-h_0)/(R_dT)}.
+\]
+Böylece $\Delta h=R_dT\ln(p_0/p)/g$ elde edilir. Sabit sıcaklık varsayımı büyük yükseklik farklarında sınırlıdır. Sabit pozitif lapse rate $L$ (K/m), $T=T_0-L\Delta h$ için integrasyon
+\[
+p=p_0(1-L\Delta h/T_0)^{g/(R_dL)},\quad
+\Delta h=\frac{T_0}{L}\left[1-(p/p_0)^{R_dL/g}\right]
+\]
+verir. Bu model $T>0$ ve ilgili atmosfer tabakasında geçerlidir. Nem ve gerçek sıcaklık profili için sanal sıcaklık ve uygun atmosfer modeli gerekir \cite{nasa_atmosphere}.
+
+\begin{workedexamplebox}{Basınç değişimini yüksekliğe çevirmek}
+$p_0=101325$ Pa, $p=100000$ Pa, $T=288,15$ K, $g=9,80665$ m/s kare için izotermal yükseklik farkı 111,022 m'dir. Referans basıncının 100 Pa azalması, başka değişim yokken yaklaşık 8,328 m'lik görünür yükseklik farkına karşılık gelir. Hava koşullarına bağlı referans sürüklenmesi gerçek düşey hareketten ayrılmalıdır.
+\end{workedexamplebox}
+
+\section{Barometre belirsizliği ve akış etkisi}
+İzotermal modelin $p$ türevi $-R_dT/(gp)$, $p_0$ türevi $R_dT/(gp_0)$ ve sıcaklık türevi $(R_d/g)\ln(p_0/p)$ olur. Kovaryans Bölüm \ref{ch:007-uncertainty}'deki Jacobian yaklaşımıyla taşınır. Basınç gürültüsü 10 Pa ise deniz seviyesine yakın basınçta yaklaşık 0,83 m düşey belirsizlik oluşabilir. Bu yalnız belirtilen gürültü bileşenidir.
+
+Akış altında toplam ve statik basınç farklıdır. Düşük Mach sayılı ideal yaklaşımda dinamik basınç $q=\rho v^2/2$ olur. $\rho=1,2$ kg/metre küp ve $v=10$ m/s için 60 Pa elde edilir. Statik basınç girişinin akıştan etkilenmesi metre mertebesinde görünür yükseklik hatası oluşturabilir. Port geometrisi, rüzgar, pervane akışı, muhafaza havalandırması ve su koruması gerçek platformda sınanmalıdır.
+
+\section{Sıcaklık, nem ve diğer çevresel gözlemler}
+RTD direnç sensörü için sınırlı aralıkta $R(T)\simeq R_0[1+\alpha(T-T_0)]$ modeli kullanılır. $\alpha$ kelvinin tersi birimindedir. NTC termistör için basit beta modeli $R(T)=R_0\exp[\beta(1/T-1/T_0)]$ olup $\beta$ kelvindir. Her iki modelin doğruluğu kalibrasyon aralığına bağlıdır. Ölçüm akımı öz ısınma üretir: $P=I^2R$. Isıl direnç $R_{\rm th}$ K/W ise kararlı sıcaklık artışı yaklaşık $PR_{\rm th}$ olur.
+
+Bağıl nem, aynı sıcaklıkta su buharı kısmi basıncının doyma basıncına oranıdır. Yüzde 100 yakınında yoğuşma, kapasitif nem sensörlerinde histerezis ve kirlenme ölçüm hatası yaratabilir. Gaz sensörlerinde hedef gaz dışındaki maddelere çapraz duyarlılık ve sıcaklık etkisi dikkate alınır. Bir ölçüm vektörü $z=h(x,T,H,\ldots)$ ile ifade edilebilir; her çevresel değişkenin bilinmesi veya ayrı ölçülmesi her zaman mümkün değildir.
+
+Birinci dereceden termal tepki $\dot y=(x-y)/\tau$ ile modellenirse basamak cevabı $y(t)=x+(y_0-x)e^{-t/\tau}$ olur. Zaman sabiti $\tau$ saniyedir; bir zaman sabitinde değişimin yaklaşık yüzde 63,2'si görülür. Gerçek muhafaza, hava akımı ve temas koşulları tepkiyi değiştirebilir.
+
+\section{Mühendislik deneyi ve kontrol listesi}
+\begin{itemize}
+\item Alan çerçevesi, deklinasyon kaynağı ve model tarihi kaydedildi mi?
+\item Manyetik kalibrasyonda üç boyutlu yönelim kapsamı yeterli mi?
+\item Motor kapalı/açık ve farklı akımlarda heading artıkları incelendi mi?
+\item Basınç referansı, sıcaklık profili ve port geometrisi tanımlandı mı?
+\item Termal zaman sabiti, öz ısınma, histerezis ve yoğuşma sınandı mı?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item 20 A iletkenin ideal alanı 10 cm'de ne kadardır? Gidiş-dönüş hattı etkisini tartışın.
+\item Yatay alan 10 mikrotesla iken aynı manyetometre gürültüsünün heading hassasiyetine etkisini hesaplayın.
+\item Basınç ve sıcaklık kovaryansını barometrik yükseklik modeline taşıyın.
+\item Laboratuvar: sentetik küreyi doğrusal matris ve ofsetle bozun, bilinen parametrelerle düzeltin. Elipsoid uyumunun hangi parametreleri tek başına belirleyemediğini açıklayın. Farklı referans basınçları altında barometrik sürüklenmeyi hesaplayın. Eşlik eden environment\_gnss\_lab.py çekirdek hesapları doğrular.
+\end{enumerate}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,scale=2]
+\draw[->] (-.15,0)--(1.65,0) node[right] {$x$};
+\draw[->] (0,-.15)--(0,1.65) node[above] {$y$};
+\draw[UYMBlue,thick,->,domain=0:90,samples=40,variable=\t] plot ({sin(\t)},{1-cos(\t)});
+\draw[UYMAmber,thick,dashed,->] (0,0)--(1,1);
+\fill (0,0) circle (.025) node[below right] {$T_0$};
+\fill (1,1) circle (.025) node[above right] {$T_1$};
+\node[UYMBlue,right] at (.9,.35) {vida};
+\node[UYMAmber,above left] at (.55,.55) {doğrusal};
+\end{tikzpicture}

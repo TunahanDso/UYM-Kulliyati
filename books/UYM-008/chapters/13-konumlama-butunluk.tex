@@ -1,0 +1,237 @@
+\chapter{Konumlama, haritalama ve bütünlük arayüzleri}
+\label{ch:008-localization}
+\begin{chaptergoalbox}
+Okuyucu Bayes filtresinin tahmin ve ölçüm adımlarını kurabilmeli; Kalman ve genişletilmiş Kalman filtresinin varsayımlarını ve kovaryans güncellemelerini açıklayabilmeli; parçacık filtrelerinin çok kipli inançları nasıl temsil ettiğini gösterebilmeli; SLAM problemini konumlama ve haritalamanın ortak kestirimi olarak ifade edebilmeli; poz grafı, döngü kapatma ve referans çerçevesi değişikliklerini yorumlayabilmeli; kestirim doğruluğu, tutarlılık ve bütünlük arasında ayrım yaparak hareket planlayıcısına uygun bir veri sözleşmesi tanımlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Robot nerede olduğunu nasıl bilir?}
+Bölüm \ref{ch:008-world}'de ölçüm noktalarını haritaya dönüştürürken robotun pozunun bilindiğini varsaydık. Gerçekte poz, sensör ölçümlerinden ve fiziksel hareket modelinden kestirilir. Bir tekerleğin dönmesi robotun aynı miktarda ilerlediğini garanti etmez; kayma olabilir. GNSS ölçümü mutlak konuma bağlanabilir ancak yansıma, kapsama kaybı veya yanlılık içerebilir. Lidar eşlemesi bir koridorda yanal konumu iyi belirlerken koridor eksenindeki hareketi zayıf gözleyebilir.
+
+Konumlama, bilinen veya verilen bir haritada robot durumunun kestirimidir. Haritalama, robot hareketi hakkında bilgi kullanarak çevre temsilini üretir. Eşzamanlı konumlama ve haritalama (SLAM) bu iki bilinmeyeni birlikte ele alır. Bu bölüm algoritmaları sistem arayüzleri açısından bütünleştirir; bütün robot geometrileri için eksiksiz bir kestirim motoru sunmaz.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch13-estimator.tex}}
+\caption{Kestirim, bütünlük denetimi ve hareket yetkisi ayrı sorumluluklardır.}
+\label{fig:008-local-estimator}
+\end{figure}
+
+\section{Bayes filtresi: tahmin ve düzeltme}
+Sürekli veya ayrık durum $x_k$, kontrol girdisi $u_{k-1}$, ölçüm $z_k$ ve geçmiş bilgi $\mathcal I_k$ olsun. İnanç $b_k(x)=p(x_k=x\mid\mathcal I_k)$ ile gösterilsin. Markov hareket modeli ve durum koşullu ölçüm bağımsızlığı altında
+\begin{align}
+\bar b_k(x)&=\int p(x\mid x',u_{k-1})b_{k-1}(x')\,\mathrm dx',\\
+b_k(x)&=\eta_k p(z_k\mid x)\bar b_k(x).
+\end{align}
+$\eta_k$ normalizasyon katsayısıdır; sürekli yoğunlukta integral, ayrık durumda toplam kullanılır. Yoğunluğun birimi durum uzayının hacim biriminin tersidir. Olasılık kütlesi ise boyutsuzdur. Bu iki adım, hareketle yayılan belirsizlik ile yeni ölçümün sağladığı bilginin matematiksel birleşimidir \cite{thrun2005,barfoot2017}.
+
+Ölçüm yoksa tahmin adımı devam edebilir; fakat yeni bilgi alınmamıştır. Ölçümün eski olması, güncel durum üzerine normal bir ölçüm gibi uygulanabileceği anlamına gelmez. Ölçüm zamanına geri dönme, durum geçmişini yeniden yürütme veya gecikmeyi modelleme gibi yöntemler gerekir. Bölüm \ref{ch:008-timing}'deki monotonik zaman ve veri yaşı sözleşmeleri burada fiziksel konum hatasına doğrudan etki eder.
+
+\section{Doğrusal Gauss modeli ve Kalman filtresi}
+Doğrusal ayrık zamanlı model
+\begin{align}
+x_k&=F_k x_{k-1}+B_k u_{k-1}+w_k,\\
+z_k&=H_k x_k+v_k
+\end{align}
+olsun. $w_k$ süreç gürültüsü, $v_k$ ölçüm gürültüsü; sıfır ortalamalı, beyaz, karşılıklı ve başlangıç durumundan bağımsız Gauss değişkenleri varsayılır. Kovaryansları $Q_k$ ve $R_k$'dir. Durum bileşenlerinin birimleri farklı olabilir; örneğin konum metre, hız m/s, konum-hız kovaryansı m$^2$/s birimindedir.
+
+Tahmin denklemleri
+\begin{align}
+\hat x_k^-&=F_k\hat x_{k-1}^++B_k u_{k-1},\\
+P_k^-&=F_kP_{k-1}^+F_k^\top+Q_k
+\end{align}
+şeklindedir. Ölçüm yeniliği ve yenilik kovaryansı
+\begin{align}
+\nu_k&=z_k-H_k\hat x_k^-,\\
+S_k&=H_kP_k^-H_k^\top+R_k
+\end{align}
+ile bulunur. $S_k$ terslenebilir ise
+\begin{align}
+K_k&=P_k^-H_k^\top S_k^{-1},\\
+\hat x_k^+&=\hat x_k^-+K_k\nu_k.
+\end{align}
+Kovaryans için Joseph biçimi
+\begin{equation}
+P_k^+=(I-K_kH_k)P_k^-(I-K_kH_k)^\top+
+K_kR_kK_k^\top
+\label{eq:008-joseph}
+\end{equation}
+kullanılabilir. Bu biçim sonlu hassasiyetli hesapta simetri ve pozitif yarı tanımlılığı korumaya yardımcı olur; yuvarlama hatalarına karşı mutlak garanti değildir. Uygulamada açık matris tersi yerine doğrusal denklem çözümü tercih edilir \cite{kalman1960,barfoot2017}.
+
+\begin{derivationbox}{Skaler Gauss ölçüm füzyonu}
+Önsel konum $x\sim\mathcal N(\mu,P)$, doğrudan ölçüm $z=x+v$, $v\sim\mathcal N(0,R)$ olsun. $P,R>0$ ve bağımsızlık varsayımı altında sonsal negatif log-yoğunluğun sabit dışındaki kısmı
+\[
+J(x)=\frac{(x-\mu)^2}{2P}+\frac{(z-x)^2}{2R}
+\]
+olur. Türevi sıfırlarsak $(x-\mu)/P+(x-z)/R=0$ elde edilir. Dolayısıyla
+\[
+x^+=\frac{R\mu+Pz}{P+R}=\mu+K(z-\mu),\qquad K=\frac{P}{P+R}.
+\]
+İkinci türev $1/P+1/R$ olduğundan sonsal varyans $P^+=PR/(P+R)$ olur. Hassasiyetler toplanır, varyanslar değil.
+\end{derivationbox}
+
+\section{Çözümlü örnek: tek eksende konum ve hız}
+Bir robotun durumu $x=(p,v)^\top$, zaman adımı $\Delta t=1$ s olsun. Bilinen kontrol girdisi sıfır ve sabit hız geçişi
+\[
+F=\begin{bmatrix}1&1\\0&1\end{bmatrix},\quad H=\begin{bmatrix}1&0\end{bmatrix}
+\]
+olarak seçilsin. Matrisin üst sağ bileşeni 1 s anlamındadır. Eğitim örneğinde bağımsız adım süreç gürültüsü için $Q=\operatorname{diag}(0.04,0.01)$, başlangıç kovaryansı $P_0=\operatorname{diag}(0.25,0.04)$, başlangıç kestirimi $(0,1)^\top$ ve konum ölçüm varyansı $R=0.16$ m$^2$ olsun. Diyagonal Q burada varsayılmış ayrık gürültüdür; sürekli beyaz ivme modelinden türetilmiş değildir.
+
+Tahmin $\hat x^-=(1,1)^\top$,
+\[
+P^-=\begin{bmatrix}0.33&0.04\\0.04&0.05\end{bmatrix}
+\]
+olur. Ölçüm $z=1.4$ m ise yenilik 0.4 m, $S=0.49$ m$^2$ ve
+\[
+K=\begin{bmatrix}0.673469\\0.081633\end{bmatrix}
+\]
+bulunur. Sonuç $\hat p^+\approx1.269388$ m, $\hat v^+\approx1.032653$ m/s'dir. Hız doğrudan ölçülmemesine rağmen konum-hız çapraz kovaryansı sayesinde güncellenir. Joseph biçimi
+\[
+P^+\approx\begin{bmatrix}
+0.107755&0.013061\\
+0.013061&0.046735
+\end{bmatrix}
+\]
+verir. Konum standart sapması yaklaşık 0.328261 m'dir. Bu değer gerçek konum hatasının deterministik üst sınırı değildir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch13-fusion.tex}
+\caption{Bir boyutlu konum marjinallerinde önsel tahmin, ölçüm olabilirliği ve sonsal dağılım.}
+\label{fig:008-local-fusion}
+\end{figure}
+
+\section{Doğrusal olmayan hareket ve EKF}
+Düzlemsel robot için $x=(p_x,p_y,\psi)^\top$ ve kontrol $u=(v,\omega)^\top$ olsun. Basit Euler ayrıklaştırması
+\[
+f(x,u)=
+\begin{bmatrix}
+p_x+\Delta t\,v\cos\psi\\
+p_y+\Delta t\,v\sin\psi\\
+\psi+\Delta t\,\omega
+\end{bmatrix}
+\]
+şeklindedir. $v$ m/s, $\omega$ rad/s, $\psi$ rad'dır. Bu model kısa zaman adımı ve yeterli hareket modeli varsayımına bağlıdır. EKF, hareket ve ölçüm fonksiyonlarının Jacobian matrislerini güncel kestirim çevresinde hesaplar:
+\[
+F_k=\left.\frac{\partial f}{\partial x}\right|_{\hat x^+,u}
+=\begin{bmatrix}
+1&0&-\Delta t\,v\sin\psi\\
+0&1&\Delta t\,v\cos\psi\\
+0&0&1
+\end{bmatrix}.
+\]
+Ölçüm modeli $h(x)$ için $H_k=\partial h/\partial x$ kullanılır. Yenilik artık $z-h(\hat x^-)$ olur. Açı farkları uygun periyodik aralığa sarılmalıdır; 179 derece ile -179 derece arasındaki en kısa farkın büyüklüğü 2 derecedir, 358 derece değil.
+
+EKF birinci mertebe doğrusal yaklaşım nedeniyle genel doğrusal olmayan problemde tam Gauss sonsalı vermez. Büyük belirsizlik, kötü başlangıç noktası veya güçlü doğrusal olmayan ölçümde tutarsızlaşabilir. UKF gibi sigma noktası yöntemleri dönüşüm momentlerini başka bir yaklaşım ile hesaplar; bunlar da bütün çok kipli dağılımları temsil etmez. Lie grupları üzerinde kestirimde açı ve dönüşüm geometrisinin uygun yerel koordinatlarla ele alınması gerekir \cite{barfoot2017}.
+
+\section{Gözlenebilirlik ve sensör geometrisi}
+Doğrusal zamanla değişmeyen sistemde $n$ durum bileşeni için gözlenebilirlik matrisi
+\[
+\mathcal O=\begin{bmatrix}H\\HF\\\vdots\\HF^{n-1}\end{bmatrix}
+\]
+tam sütun rankına sahipse ideal model altında durum gözlenebilirdir. Konum-hız örneğinde $H=(1,0)$ ve $HF=(1,\Delta t)$ olduğundan determinant $\Delta t$'dir; sıfır olmayan adımda iki bileşen gözlenebilir. Bu matematiksel sonuç gürültü altında yeterli sayısal koşulluluğu garanti etmez. Çok kısa gözlem aralığında hızın kestirimi zayıf olabilir.
+
+Gerçek robotta GNSS kaybı, tekdüze koridor geometrisi, hareketsizlik veya sürekli aynı yönde hareket belirli durum bileşenlerinin gözlenebilirliğini azaltabilir. Kalibrasyon parametrelerinin ve sensör yanlılığının kestirilebilmesi de yeterli hareket ve sensör çeşitliliğine bağlıdır. Bir sensörün ölçüm yayımlaması bütün durumların gözlenebilir olduğu anlamına gelmez.
+
+\section{Parçacık filtresi ve çok kipli inanç}
+Bir koridorda birbirine benzeyen iki istasyon bulunduğunu düşünelim. Robotun ölçümü iki farklı konumla uyumlu olabilir. Tek ortalama ve kovaryans, gerçekte hiçbir olası pozun bulunmadığı ara bölgeyi merkezi kestirim olarak verebilir. Parçacık filtresi inancı ağırlıklı örneklerle yaklaşık temsil eder:
+\[
+b(x)\approx\sum_{i=1}^N w_i\delta(x-x_i),\qquad
+w_i\geq0,\quad\sum_iw_i=1.
+\]
+Hareket modelinden örnekleme sonrasında bootstrap parçacık filtresinde ağırlıklar $w_i'\propto w_i p(z\mid x_i')$ biçiminde güncellenir. Başka öneri dağılımları kullanıldığında önem ağırlığına düzeltme oranı gerekir. Ağırlık dejenerasyonu için yaygın gösterge
+\[
+N_{\rm eff}=\frac{1}{\sum_iw_i^2}
+\]
+olur. Bu sayı gerçek bağımsız örnek sayısının kesin ölçümü değildir; ağırlık yoğunlaşmasının göstergesidir. Yeniden örnekleme düşük ağırlıklı hipotezleri eleyebilir, ancak örnek çeşitliliğini azaltabilir. Monte Carlo Localization, bilinen harita ve ölçüm modeliyle bu yaklaşımı konumlamaya uygular \cite{thrun2005}.
+
+\section{SLAM: pozlar ve harita arasındaki ortak belirsizlik}
+SLAM problemi
+\[
+p(x_{0:k},m\mid z_{1:k},u_{0:k-1})
+\]
+ortak sonsalını veya ilgili marjinallerini kestirmeye çalışır. $m$ harita parametreleri, $x_{0:k}$ poz dizisidir. Aynı ölçüm hem haritayı hem pozu etkilediği için ikisi arasında korelasyon doğar. Bir haritayı güncellerken kullanılan ölçümü daha sonra bağımsız bir mutlak konum ölçümüymüş gibi kullanmak aynı bilgiyi iki kez sayabilir \cite{durrantwhyte2006,cadena2016}.
+
+Poz grafında düğümler robot pozlarını, kenarlar göreli ölçüm kısıtlarını temsil eder. İki boyutlu rijit pozlar $X_i\in SE(2)$, göreli ölçüm $Z_{ij}$ olsun. Örnek artık
+\[
+r_{ij}=\operatorname{Log}(Z_{ij}^{-1}X_i^{-1}X_j)
+\]
+biçiminde tanımlanabilir. Log burada Lie grubu yerel koordinat eşlemesidir, doğal logaritmanın skaler kullanımı değildir. Örnek ağırlıklı en küçük kareler problemi
+\[
+\min_{\{X_i\}}\sum_{(i,j)}r_{ij}^\top\Omega_{ij}r_{ij}
+\]
+olur; $\Omega_{ij}$ ölçüm bilgi matrisidir. Konum ve açı bileşenlerinin farklı birimleri bu matrisle uygun ölçeklenir. Yalnız göreli ölçümler varsa küresel rijit dönüşüm belirsizliği (gauge freedom) kalır; bir pozun sabitlenmesi veya uygun önsel gerekir.
+
+Döngü kapatma, robotun daha önce ziyaret ettiği bölgeyle yeni ölçüm arasında bir kısıt oluşturur. Doğru kısıt birikmiş sürüklenmeyi azaltabilir; yanlış veri eşlemesi bütün grafı bozabilir. Sağlam kayıp fonksiyonları hatalı kenarların etkisini sınırlandırabilir, fakat bütün yanlış eşleşmeleri ortadan kaldırmaz.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch13-graph.tex}
+\caption{Poz grafında ardışık odometri kenarları ve bir döngü kapatma kısıtı. Mutlak referans yoksa küresel çerçeve ayrıca sabitlenir.}
+\label{fig:008-local-graph}
+\end{figure}
+
+\section{Yenilik denetimi, tutarlılık ve bütünlük}
+Normalize yenilik karesi (NIS)
+\[
+d^2=\nu^\top S^{-1}\nu
+\]
+boyutsuzdur. Doğru doğrusal Gauss modelinde tek ölçüm yeniliği için $d^2$ ölçüm boyutu kadar serbestlik dereceli ki-kare dağılımına sahiptir. Bir boyut için yüzde 95 kantili yaklaşık 3.84146'dır. Yukarıdaki 0.4 m yenilik örneğinde $d^2=0.16/0.49\approx0.32653$ olup eşik altındadır. Aynı tahmine $z=3.0$ m ölçümü gelirse $d^2=4/0.49\approx8.16327$ olur ve örnek kapı bunu reddeder.
+
+Bu eşik sağlıklı ölçümlerin de ideal modelde yüzde 5'ini tekil testte reddedebilir. Uzun süreli çoklu testlerde yanlış alarm oranı ve bağımlılıklar ayrıca ele alınmalıdır. Eşik altındaki ölçüm kesin doğru değildir. Küçük yavaş yanlılık, ortak kaynak arızası veya yanlış fakat modelle tutarlı veri ilişkilendirme yenilik testinden geçebilir. Ölçüm reddedildiğinde kovaryansı ölçüm kabul edilmiş gibi küçültmek yanlış olur; örnek politika tahmin durumunu ve kovaryansını korur.
+
+Konum doğruluğu gerçek hata ile ilgilidir; tutarlılık bildirilen belirsizliğin gerçekleşen hata istatistiğiyle uyumudur. Bütünlük ise izin verilen hata sınırının aşılması ve bunun zamanında bildirilmemesi riskiyle ilgilidir. Referans gerçek durum bilinen testte NEES $(x-\hat x)^\top P^{-1}(x-\hat x)$ kullanılabilir. Bu gösterge canlı sistemde gerçek durum bilinmiyorsa doğrudan hesaplanamaz. Ayrıca testteki kovaryans uyumu, model dışı arıza altında bütünlük garantisi değildir.
+
+\section{Hareket planlayıcısına belirsizlik aktarmak}
+İki boyutlu konum kovaryansı $P_{xy}$ için Gauss varsayımı altında güven elipsi
+\[
+(x-\hat x)^\top P_{xy}^{-1}(x-\hat x)\leq\chi^2_{2,1-\epsilon}
+\]
+biçimindedir. $P_{xy}$ pozitif tanımlı ise elipsin büyük yarı ekseni $\sqrt{\chi^2_{2,1-\epsilon}\lambda_{\max}(P_{xy})}$ metredir. Örneğin $P_{xy}=\operatorname{diag}(0.04,0.01)$ m$^2$ ve yüzde 95 düzeyinde $\chi^2_{2,0.95}\approx5.991$ için büyük yarı eksen 0.4895 m olur. Bu elips, model koşullu olasılık bölgesidir; fiziksel hata koruma seviyesi olarak doğrudan sertifikalandırılamaz.
+
+Bir koridorda yönelimi ve gövde boyutu için ek hata payları bulunuyorsa konum elipsi tek başına yeterli değildir. Örnek muhafazakâr geometrik sözleşmede doğrulanmış konum hata üst sınırı $r_p$, gövde yarıçapı $r_b$ ve harita hata sınırı $r_m$ ile minimum engel açıklığı $d$ arasında $d\geq r_p+r_b+r_m$ aranabilir. Bu statik geometrik koşula dinamik fren mesafesi ve veri yaşı eklenmelidir. $r_p$ için yalnız filtre standart sapmasını kullanmak, sert güvenlik iddiası için yeterli değildir.
+
+\section{Poz, çerçeve ve bütünlük veri sözleşmesi}
+Kestirim arayüzü aşağıdaki bilgileri birlikte taşımayı hedeflemelidir.
+\begin{table}[htbp]
+\centering
+\caption{Örnek konumlama çıktısı sözleşmesi.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Alan & Anlam & Tüketici koşulu\\
+\midrule
+Poz / hız & Kestirim, birimler & Çerçeve ve eksen doğrulaması\\
+Kovaryans & Ortak hata modeli & Boyut, simetri, geçerlilik\\
+Ölçüm zamanı & Fiziksel bilgi zamanı & Yaş ve saat eşlemesi\\
+Kaynak sağlığı & Sensör ve filtre durumu & Arıza ve kayıp bilgisi\\
+Bütünlük sınırı & Ayrı hata koruma bilgisi & Alarm sınırı ve varsayımlar\\
+Harita dönemi & Referans sürümü & Plan dönemi uyumu\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Küresel harita referansındaki döngü kapatma düzeltmesi pozun görünürde sıçramasına neden olabilir. Yerel odometri çerçevesi kısa vadede süreklilik sağlayabilir; küresel dönüşüm ayrı güncellenebilir. Ancak iki çerçeve arasındaki dönüşümün zamanı ve sürümü açık olmalıdır. Yeni pozun eski harita sürümüyle kullanılması geometrik tutarsızlık yaratabilir. Bölüm \ref{ch:008-recovery}'deki plan yetki dönemi, konumlama ve harita sürümüyle birlikte korunmalıdır.
+
+\section{Laboratuvar ve sınırlar}
+\texttt{simulations/python/ch13-localization.py} dosyası iki durumlu doğrusal Kalman modelini, Joseph güncellemesini, yenilik kapısını ve bağımsız skaler Gauss hassasiyet formülünü içerir. Beş önsel varyans, beş ölçüm varyansı, dokuz önsel ortalama ve dokuz ölçüm üzerinde toplam 2025 skaler füzyon karşılaştırması yapılır. İki durumlu örnekte 0.4 m yenilik kabul, 2 m yenilik ret üretir. Reddedilen ölçümde tahmin ve kovaryans değişmez.
+
+Kovaryansın simetrisi, pozitif yarı tanımlılık için iki boyutlu ana minör koşulları ve ölçüm güncellemesinin bilgi etkisi ayrı denetlenir. Bu laboratuvar gerçek zamanlı SLAM uygulaması değildir. Gerçek sensör kalibrasyonu, zamansal korelasyon, poz grafı veri eşlemesi, bütünlük riski ve saha performansı ayrı deneyler gerektirir.
+
+\section{Özet ve mühendislik kontrol listesi}
+Konumlama ve haritalama, gerçek fiziksel durum yerine belirsizlik içeren kestirim üretir. Kalman filtresi belirli model altında bilgi füzyonu sağlar, EKF doğrusallaştırma yapar, parçacık filtresi birden fazla hipotezi temsil edebilir. SLAM ortak poz ve harita problemini çözer. Bütünlük denetimi kestirimden ayrı ele alınmalıdır.
+\begin{itemize}
+\item Süreç ve ölçüm modellerinin birimlerini ve bağımsızlık varsayımlarını belgeleyiniz.
+\item Ölçümün fiziksel zamanını, koordinat çerçevesini ve veri yaşını denetleyiniz.
+\item Reddedilen ölçümün kovaryansı yapay biçimde küçültmesini önleyiniz.
+\item Gözlenebilirlik, yanlış eşleşme ve ortak yanlılık senaryolarını inceleyiniz.
+\item Bütünlük sınırını filtre kovaryansıyla özdeşleştirmeyiniz.
+\item Harita ve poz sürüm değişikliğinde plan geçerliliğini yeniden değerlendirin.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Skaler önsel varyans 0.36 m$^2$, ölçüm varyansı 0.09 m$^2$ ve yenilik 0.5 m ise kazancı, düzeltmeyi ve sonsal varyansı hesaplayınız.
+\item Konum-hız örneğinde bir ölçüm kaybı sonrası yalnız tahmin adımını uygulayınız.
+\item EKF hareket Jacobianını sonlu farkla denetleyiniz. Büyük açı belirsizliğinin etkisini tartışınız.
+\item Parçacık ağırlıkları $(0.7,0.1,0.1,0.1)$ için etkin örnek büyüklüğünü hesaplayınız.
+\item Bir poz grafında yanlış döngü kapatma kenarı ekleyiniz. Yerel ve küresel çerçeveler için hata etkisini açıklayınız.
+\item Suüstü robotu için GNSS kaybı ve akıntı altında konumlama bütünlük sözleşmesi tasarlayınız. Normal görev yetkisinin kaldırılacağı koşulları tanımlayınız.
+\end{enumerate}

@@ -1,0 +1,198 @@
+\chapter{Alan Zayıflatma, MTPA ve Gerilim Sınırları}
+\label{chap:field-weakening}
+\begin{chaptergoalbox}
+Okuyucu PMSM sürücüsünde akım, gerilim ve moment kısıtlarının ortak geometrisini kurabilecek; maksimum moment/akım (MTPA) ve maksimum moment/gerilim (MTPV) koşullarını türetebilecek; alan zayıflatmanın fiziksel anlamını, karakteristik akım ve temel hız ilişkisini açıklayabilecek; dirençli modelde erişilebilir maksimum momenti sayısal olarak hesaplayabilecek; termal ve mekanik sınırları elektromanyetik çalışma zarfından ayırabilecek; uygulanabilir akım referanslarını FOC ve dış servo çevrimlerine bağlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Moment komutundan uygulanabilir çalışma noktasına}
+Bölüm 20 akım regülasyonu, Bölüm 21 konum ve hız çevrimleri üzerinde durdu. Bu çevrimler, istenen momentin motor ve eviricinin sınırları içerisinde üretilebildiği varsayımına dayanır. Gerçekte hız arttıkça geri EMK ve hız bağlaşım gerilimleri büyür; yalnız q ekseni akımını artırmak yeterli olmaz. Akım vektörünün d ekseni bileşeni kullanılarak etkin akı değiştirilir. Alan zayıflatma mıknatısın kalıcı olarak zayıflatılması değil, stator akımıyla çalışma sırasındaki toplam akı bağlanımının düzenlenmesidir. Demanyetizasyon ise ayrı ve istenmeyen bir fiziksel olaydır \cite{fw22,curves22}.
+
+Genlik değişmez dq sözleşmesini sürdürelim:
+\[
+\psi_d=\psi_f+L_di_d,\qquad \psi_q=L_qi_q,\quad \omega_e=p\omega_m,
+\]
+\[
+T_e=K[\psi_f-Ai_d]i_q,\qquad K=\tfrac32p,\quad A=L_q-L_d.
+\]
+Burada yaygın IPMSM türü $A>0$, $\psi_f>0$, $L_d,L_q>0$ varsayılır. Pozitif hızda pozitif momentli motor bölgesi için $i_q\ge0$ ve pozitif moment katsayısı ele alınır. Diğer kutupluluk yapıları ve jeneratör bölgeleri için optimizasyon işaretleri yeniden değerlendirilir. Sabit parametreli model, doyumlu akı haritası ve gerçek inverterden daha sınırlıdır.
+
+\section{Akım çemberi ve gerilim elipsi}
+Tepe dq akım sınırı $\sqrt{i_d^2+i_q^2}\le I_{\max}$; dengeli sinüzoidal faz RMS sınırı $I_{\max}/\sqrt2$. Bu geometrik sınır bir referans veya kararlı çalışma sınırıdır; dinamik aşırı akım koruması değildir. Gerilim sınırı ideal doğrusal SVPWM için $V_{\max}=V_{\rm dc}/\sqrt3$. Gerçek kullanılabilir değer, bara toleransı, minimum darbe ve akım çevriminin geçici gerilim ihtiyacı için azaltılır. Sıcaklık ve hıza göre iki sınır da değişebilir.
+
+Kararlı dq gerilimleri
+\[
+v_d=R_si_d-\omega_e L_qi_q,\quad
+v_q=R_si_q+\omega_e(\psi_f+L_di_d).
+\]
+İdeal $R_s=0$, $\omega_e\ne0$ varsayımında
+\[
+(\psi_f+L_di_d)^2+(L_qi_q)^2\le F^2,\qquad F=V_{\max}/|\omega_e|.
+\]
+$F$ bir akı bağlanımı sınırıdır (Wb-sarım), kuvvet değildir. Elips merkezi $(-\psi_f/L_d,0)$, yarı eksenleri $F/L_d,F/L_q$. Hız arttıkça elips küçülür, merkez değişmez. Hız sıfırken dirençsiz kararlı gerilim kısıtı ortadan kalkar; elips formülü sıfıra bölünerek kullanılmaz. Akım çemberi orijinde merkezlidir. İki bölgenin kesişimi kararlı elektriksel erişilebilirlik kümesidir \cite{curves22}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch22-geometry}
+\caption{Sentetik IPMSM'nin akım çemberi ve dirençsiz gerilim elipsleri. Elipsler farklı mekanik hızları temsil eder; tüm kesişim gerçek termal veya mekanik kabul alanı değildir.}
+\end{figure}
+
+Moment eş eğrileri $i_q=T_e/[K(\psi_f-Ai_d)]$ hiperbol benzeri eğrilerdir; izotropik sınırda $A=0$ sabit q akımı doğrularına dönüşür. Payda sıfıra yaklaştığında bu tersleme güvenilir değildir. Optimizasyon, istenen eş moment eğrisi ile izin verilen bölgelerin kesişimini bulmalıdır; her noktada en yüksek mümkün momenti istemek ayrı bir görevdir.
+
+\section{MTPA: sabit akımda en yüksek moment}
+Akım büyüklüğü $I$ sabit, $i_q=\sqrt{I^2-i_d^2}$ ve $A>0$ olsun. Maksimum pozitif moment için
+\[
+T_e(i_d)=K(\psi_f-Ai_d)\sqrt{I^2-i_d^2}.
+\]
+Türevin iç ekstremumu
+\[
+-A(I^2-i_d^2)-i_d(\psi_f-Ai_d)=0
+\quad\Longrightarrow\quad 2Ai_d^2-\psi_f i_d-AI^2=0.
+\]
+Pozitif moment için uygun negatif kök
+\[
+i_{d,\rm MTPA}=\frac{\psi_f-\sqrt{\psi_f^2+8A^2I^2}}{4A}
+=-\frac{2AI^2}{\psi_f+\sqrt{\psi_f^2+8A^2I^2}},
+\quad i_q=\sqrt{I^2-i_d^2}.
+\]
+İkinci ifade $A$ küçükken birbirine yakın sayıların çıkarılmasını önler. $A\to0$ sınırında $i_d\to0$; SPMSM'de ideal düşük hız MTPA q eksenindedir. Sabit pozitif dirençte bakır kaybı $(3/2)R_sI^2$ olduğundan istenen moment için minimum akım aynı zamanda minimum DC bakır kaybını sağlar. Ancak nüve, inverter ve rotor kayıpları dahil toplam kayıp minimumu zorunlu olarak MTPA değildir.
+
+\begin{workedexamplebox}{Sentetik makinenin tam akım MTPA noktası}
+$p=4$, $L_d=1{,}2$ mH, $L_q=2$ mH, $\psi_f=0{,}045$ Wb-sarım ve $I_{\max}=45$ A. Bu akım önceki bölümlerin kontrol deneylerinden farklı, eğitim amaçlı seçilmiş tepe sınırıdır. $i_d=-20{,}726204$ A, $i_q=39{,}942765$ A, $T_e=14{,}758284$ N m. Aynı 45 A tamamen q ekseninde kullanılırsa 12,15 N m elde edilir. Yaklaşık yüzde 21,47 moment artışı sabit parametreli matematiksel modele aittir. $R_s=0{,}3$ ohm için bu akımın bakır kaybı 911,25 W olduğundan sürekli termal kabul kesinlikle çıkarılamaz.
+\end{workedexamplebox}
+
+\section{Temel hız ve alan zayıflatma geçişi}
+Tam akım MTPA noktasında dirençsiz gerilim sınırı ilk kez etkinleştiğinde
+\[
+\omega_{m,b}=\frac{V_{\max}}{p\sqrt{(\psi_f+L_di_{d,b})^2+(L_qi_{q,b})^2}}.
+\]
+48 V bara ve yukarıdaki örnek için $\omega_{m,b}=84{,}098119$ rad/s (yaklaşık 803 rpm). Düşük moment komutlarının MTPA noktaları farklı olduğundan her yük seviyesinin gerilim kısıtına giriş hızı aynı değildir. $R_s$ ihmal edilmezse MTPA noktasında
+\[
+V_{\max}^2=R_s^2 I^2+2R_s\omega_e(\psi_f-Ai_d)i_q+
+\omega_e^2[(\psi_f+L_di_d)^2+(L_qi_q)^2].
+\]
+Pozitif motor momenti için çapraz terim pozitiftir; dirençli temel hız aynı koşulda daha küçüktür. Bara gerilimi zaten $R_sI$ değerinden düşükse tam akım noktası duruşta dahi erişilemeyebilir. Burada gerilim eşitliği yalnız kararlı duruma aittir; hızlanma sırasında $L_d\dot i_d,L_q\dot i_q$ gerilimleri de gerekir.
+
+Gerilim sınırına girildiğinde daha negatif d akımı toplam d akısını azaltabilir. Bunun bedeli q akımı bütçesinin azalması, bakır kaybı ve mıknatısın ters alan sınırına yaklaşılmasıdır. Akım çemberi ile gerilim elipsinin kesişiminde çalışan nokta, iki etkin kısıtlı maksimum moment bölgesidir. Elipsin küçülmesiyle daha düşük akımda daha yüksek moment veren bir gerilim-sınırlı nokta oluşabilir; her hızda tam akım kullanılması optimum değildir.
+
+\section{MTPV ve karakteristik akım}
+Dirençsiz yüksek hızda, akım kısıtı etkin değilken gerilim elipsi üzerinde maksimum moment arayalım. $x=\psi_d=\psi_f+L_di_d$, $y=\psi_q=L_qi_q$, $x^2+y^2=F^2$, $y\ge0$.
+\[
+T_e=\frac{K}{L_dL_q}(\psi_f L_q-Ax)\sqrt{F^2-x^2}.
+\]
+Türev sıfırlandığında
+\[
+2Ax^2-\psi_f L_qx-AF^2=0,\quad
+x^*=-\frac{2AF^2}{\psi_f L_q+\sqrt{(\psi_f L_q)^2+8A^2F^2}},
+\]
+\[
+i_{d,\rm MTPV}=(x^*-\psi_f)/L_d,\qquad
+i_{q,\rm MTPV}=\sqrt{F^2-(x^*)^2}/L_q .
+\]
+Bu çözüm pozitif momentli, sabit parametreli, dirençsiz, gerilim kısıtlı ve akım çemberi içinde kalan optimumdur. Akım çemberinin dışındaysa geçerli maksimum değildir; iki kısıtın ortak çözümü gerekir. $A=0$ sınırında $x^*=0$ ve $i_d=-\psi_f/L_d$.
+
+Karakteristik akım $I_{\rm ch}=\psi_f/L_d$. Dirençsiz modelde $I_{\max}<I_{\rm ch}$ ise gerilim elipsinin merkezi akım çemberi dışındadır. Sıfır momentte mümkün en küçük akı $\psi_f-L_dI_{\max}>0$, dolayısıyla mutlak kararlı hız üst sınırı
+\[
+|\omega_m|\le \frac{V_{\max}}{p(\psi_f-L_dI_{\max})}.
+\]
+Bu sınırın kendisinde pozitif moment yoktur. $I_{\max}\ge I_{\rm ch}$ olduğunda merkez erişilebilir veya sınırdadır; ideal modelde sınırsız yüksüz hız olasılığı, fiziksel motorun sınırsız mekanik hızda çalışabileceği anlamına gelmez. Dirençli modelde merkezde de $R_sI_{\rm ch}$ gerilim düşümü vardır. Mıknatıs sıcaklığı, mekanik rotor dayanımı, akım sınırı, gerilim geçicileri ve inverter koruması mutlaka değerlendirilir \cite{fw22,curves22}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch22-loci}
+\caption{Sentetik dirençsiz modelde MTPA akım lokusu, hızla değişen maksimum moment noktaları ve derin alan zayıflatmada MTPV'ye yaklaşım.}
+\end{figure}
+
+\section{Sabit moment, yaklaşık sabit güç ve yüksek hız}
+Mil gücü ile elektromanyetik dönüşüm gücü ayrıdır: $P_{\rm conv}=T_e\omega_m$, kararlı motor mil çıkışı bunun mekanik kayıplar düşülmüş halidir. Düşük hızda tam akım MTPA momenti yaklaşık sabit, dönüşüm gücü hızla lineer artar. Alan zayıflatma bölgesinde moment genellikle azalır ve güç yaklaşık sabit kalabilir; bu tam bir doğa yasası değildir. İki kısıtın kesişimi, direnç ve anizotropi nedeniyle güç değişebilir.
+
+Dirençsiz ve karakteristik akımı erişilebilir IPMSM'de $F\to0$ iken $x^*=O(F^2)$, $i_d\to-I_{\rm ch}$, $i_q\simeq F/L_q$. Dolayısıyla
+\[
+T_e\simeq K I_{\rm ch}F,\qquad
+P_{\rm conv}\to\tfrac32 I_{\rm ch}V_{\max}.
+\]
+Bu asimptotik değer ideal elektriksel dönüşüm gücüdür. Örnek makinede $I_{\rm ch}=37{,}5$ A ve 48 V bara için yaklaşık 1558,85 W. $R_s>0$ olduğunda aynı limitte $v_d\simeq-R_sI_{\rm ch}-\omega_e L_qi_q$, $v_q$ optimum noktada küçük olabilir. İzin verilen q akımı ve dönüşüm gücü düşer. Hız büyüdükçe nüve ve mekanik kayıpların artışı bu ideal güç platosunu fiziksel mil gücüne dönüştürmez.
+
+\section{Dirençli model: tek boyutlu kısıtlı optimizasyon}
+Gerilim normunun karesini açık yazalım:
+\[
+v_d^2+v_q^2=a i_q^2+b(i_d)i_q+c(i_d)+V_{\max}^2,
+\]
+\[
+a=R_s^2+\omega_e^2L_q^2,\quad
+b=2R_s\omega_e(\psi_f-Ai_d),\quad
+c=R_s^2i_d^2+\omega_e^2(\psi_f+L_di_d)^2-V_{\max}^2.
+\]
+Pozitif hız ve $\psi_f-Ai_d>0$ için $b\ge0$; $i_q\ge0$ üzerinde gerilim norm karesi monoton artar (sıfır hız ve dirençte sabit olabilir). $c>0$ ise seçilen d akımında hiçbir pozitif q akımı uygulanamaz. $c\le0$ ve $a>0$ için pozitif üst kök
+\[
+q_v=\frac{-b+\sqrt{b^2-4ac}}{2a}
+=\frac{-2c}{b+\sqrt{b^2-4ac}} .
+\]
+$c=0$ özel halinde $q_v=0$; $a=0$ ve $c<0$ ise gerilim sınırı etkin değildir. Akım kısıtından $q_i=\sqrt{I_{\max}^2-i_d^2}$. Her uygulanabilir d için en yüksek pozitif moment $q=\min(q_i,q_v)$ ile bulunur. Kalan problem
+\[
+\max_{-I_{\max}\le d\le I_{\max}}
+K(\psi_f-Ad)\min(q_i,q_v)
+\]
+olur. Bu indirgeme belirtilen işaret koşullarına dayanır; negatif hız veya negatif momentte gerilim çapraz terimi ve q aralığı yeniden kurulmalıdır. Daha genel modelde akı haritası ve gerilim kısıtı birlikte iki boyutlu optimizasyon gerektirebilir. Izgara araması deterministik ve yeniden üretilebilir, fakat sonlu ızgara küresel sürekli optimumun matematiksel ispatı değildir. Sınır teğetlerinde dar uygulanabilir aralıkların kaçırılabileceği göz önünde tutulur.
+
+\section{İstenen moment için referans optimizasyonu}
+Maksimum kapasite haritası kontrolörün her örnekte maksimum moment üretmesi için değildir. İstenen $T^*$ uygulanabilir aralıkla sınırlandıktan sonra minimum akım veya toplam kayıp hedeflenebilir:
+\[
+\min_{i_d,i_q} i_d^2+i_q^2,\quad
+T_e(i_d,i_q)=T^*,\quad
+\|\vect i\|\le I_{\max},\quad\|\vect v\|\le V_{\max}.
+\]
+Gerekirse d akım alt sınırı, termal sınır ve dinamik gerilim marjı eklenir. Eşitlik üzerinden q terslenerek d taraması yapılabilir. Kayıp optimizasyonu için Bölüm 18'in bakır, nüve, mekanik ve inverter kayıp haritaları kullanılır; mekanik kayıp yalnız hızın fonksiyonu ise aynı hızdaki optimum akım yönünü değiştirmeyebilir. Doyumlu makinede $T_e=K(\psi_d i_q-\psi_q i_d)$ ve $\psi_d(i_d,i_q,T),\psi_q(i_d,i_q,T)$ tablosu gerekir. Çapraz doyum, mıknatıs sıcaklığı, inverter sınırı ve enterpolasyon tutarlılığı denetlenir. Parametrelerin bağımsız ve sabit kabulü yüksek akımda güvenilir olmayabilir.
+
+\section{FOC ile alan zayıflatmanın birleştirilmesi}
+Üst referans yöneticisi hız, DC bara, sıcaklık, tahmini rotor akısı ve moment komutundan uygulanabilir $i_d^*,i_q^*$ üretir. Önceden hesaplanmış LUT, çevrimiçi optimizasyon veya gerilim marjını geri besleyen alan zayıflatma PI'sı kullanılabilir. Geri besleme örneğinde $e_v=V_{\rm target}-\|\vect v_{\rm raw}\|$; negatif hata daha negatif d referansı üretmek için uygun işaretli bir regülatöre girer. Bu işaret seçimi yalnız belirtilen pozitif motor bölgesi için geçerlidir. Akım çemberi q referansını yeniden sınırlar; d alt sınırı mıknatıs ve termal kabul verisinden belirlenir. Gerilim PI'sı ve akım PI'sı ayrı dinamiklerdir; gerilim büyüklüğü ölçümünün filtre ve gecikmesi kontrol kararlılığını etkiler. Alan zayıflatma integratörüne de anti-windup ve mod geçişi yönetimi gerekir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch22-manager}
+\caption{Kapasite ve akı yönetiminin kaskat FOC ile bağlanması. Dinamik donanım koruması optimizasyonun dışında bağımsız kalır.}
+\end{figure}
+
+Geri EMK bara kapasitesini aşan hızda kontrol kaybı veya evirici kapatılması, mıknatıslı makinenin enerjisini otomatik olarak yok etmez. Serbest dolaşım yolları DC baraya enerji aktarabilir. Gerilim sınırlandırması ve yazılım moment komutu, aşırı hız veya bara yükselmesi için tek güvenlik mekanizması değildir. Bölüm 24 ve 28 bu sistem sınırlarını genişletecektir.
+
+\section{Sayısal laboratuvar: maksimum moment çalışma zarfı}
+\texttt{simulations/python/ch22-envelope.py} yalnız standart Python kullanır. Sentetik 8 kutuplu IPMSM, $L_d=1{,}2$ mH, $L_q=2$ mH, $\psi_f=0{,}045$ Wb-sarım, $I_{\max}=45$ A, 48 V bara; $R_s=0$ ve $0{,}3$ ohm. Mekanik hız 0--1600 rad/s, 20 rad/s adımla 81 nokta; 162 toplam koşul. Her koşul için d akımı 9000 ve 18000 aralıkla taranır, q akımı yukarıdaki analitik sınırla bulunur. Toplam 4\,374\,324 d aday değerlendirmesi (uçlar dahil). İki ızgara iç içedir; ince ızgaranın momenti kaba ızgaradan küçük olamaz. Seçilmiş 12 koşulda ayrıca 5000 bağımsız, akım yarım dairesinde alan-uniform rastgele aday denenir (tohum 22, toplam 60000 aday); gerilim sınırını sağlayan hiçbir rastgele aday ince ızgara sonucunu 0,001 N m'den fazla aşmamalıdır. Bu ikinci yöntem örneklemeli meydan okumadır, optimum sertifikası değildir. Dirençsiz temel hız altında MTPA, MTPV noktasının akım kısıtını sağladığı bölgede analitik MTPV ayrıca denetlenir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch22-envelope}
+\caption{Dirençli ve dirençsiz sentetik modelde maksimum elektromanyetik moment ve dönüşüm gücü. Termal ve mekanik hız kısıtları uygulanmamıştır.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{İnce ızgaradan seçilmiş maksimum moment ve elektromanyetik dönüşüm gücü noktaları.}
+\begin{tabularx}{\linewidth}{rXXXX}
+\toprule
+$\omega_m$ (rad/s) & $T$, 0 ohm (N m)& $T$, 0,3 ohm (N m)& $P$, 0 ohm (W)& $P$, 0,3 ohm (W)\\
+\midrule
+0 & 14,7583 & 14,7583 & 0 & 0\\
+100 & 14,0518 & 8,9014 & 1405,18 & 890,14\\
+200 & 8,0528 & 4,5835 & 1610,57 & 916,71\\
+400 & 3,9420 & 2,3092 & 1576,81 & 923,68\\
+800 & 1,9543 & 1,1568 & 1563,43 & 925,45\\
+1600 & 0,9750 & 0,5787 & 1560,00 & 925,89\\
+\bottomrule
+\end{tabularx}
+\end{table}
+162 CSV satırı. En büyük iki ızgara farkı $7{,}71518\cdot10^{-4}$ N m; kabul eşiği 0,003 N m. Akım ve gerilim sınırı $10^{-9}$ sayısal toleransla sağlandı. Etkin kısıt sınıflandırması için 0,02 A/V yakınlık eşiği kullanıldı; dirençsiz 5 yalnız akım, 8 her iki, 68 yalnız gerilim; dirençli 3 yalnız akım, 1 her iki, 77 yalnız gerilim örneği. Bunlar hız adımı ve sınıflandırma toleransına bağlı sayılardır; sürekli geçiş hızlarının kesin ölçümü değildir.
+
+\begin{warningbox}{Matematiksel hız zarfı, ürün çalışma zarfı değildir}
+45 A tepe akım ve 1600 rad/s (yaklaşık 15279 rpm) yalnız hesap parametreleridir. Bu parametreler gerçek motorun sürekli akım, rotor dayanımı veya mıknatıs güvenliği değerleri değildir. Sargı direnci örneğinde bakır kaybı çok yüksek olabilir. Gerçek makine, termal model, akım sensörü, fiziksel hız sınırı, gerilim geçicileri, demanyetizasyon sınırı ve kapalı çevrim alan zayıflatma testi yapılmadan bu zarf uygulanamaz.
+\end{warningbox}
+
+\section{Alıştırmalar ve uygulama çalışması}
+\begin{enumerate}
+\item 72 V bara için ideal doğrusal SVPWM faz tepe sınırı? \emph{Cevap:} 41,569 V.
+\item $\psi_f=0{,}06$ Wb-sarım ve $L_d=2$ mH için karakteristik akım? \emph{Cevap:} 30 A.
+\item Aynı makine, $I_{\max}=20$ A, $p=3$, $V_{\max}=30$ V ve dirençsiz modelde sıfır moment hız sınırı? \emph{Cevap:} 500 rad/s.
+\item İzotropik sabit akılı PMSM'nin gerilim kısıtsız MTPA d akımı? \emph{Cevap:} sıfır.
+\item 5 N m elektromanyetik moment ve 100 rad/s hızda dönüşüm gücü? \emph{Cevap:} 500 W; mil gücü için mekanik kayıplar düşülür.
+\item MTPA neden toplam kayıp optimumu olmayabilir? \emph{Cevap:} nüve, rotor ve inverter kayıplarının akım yönü ve frekansla değişmesi nedeniyle.
+\end{enumerate}
+Betiği $I_{\max}<I_{\rm ch}$ koşuluna taşıyıp uygulanabilir nokta bulunmayan hızları açıkça işaretleyin. Negatif moment bölgesi için gerilim çapraz teriminin işaretini koruyarak genel q aralığı çözümünü geliştirin. Gerilim marjı, d akımı alt sınırı ve termal kayıp bütçesi ekleyin. Sabit moment referansı için minimum akım problemine geçip MTPA ve alan zayıflatma geçişinde akım referanslarının sürekliliğini denetleyin. Son olarak Bölüm 21'in servo modeline kapasite haritasını bağlayarak doyumlu hız takibini inceleyin. Bu uygulama gerçek donanım kabulünün yerine geçmez.
+\chapterbibliography

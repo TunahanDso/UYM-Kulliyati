@@ -1,0 +1,39 @@
+\section{Map dosyasından kaynak bütçesine}
+Map dosyasında giriş section, nesne dosyası ve çıkış adresleri görülür. Beklenmedik libc bağımlılığı, büyük sabit tablo, hizalama boşluğu veya gereksiz kütüphane dahil edilmesi kaynak artışına yol açabilir. Derleyici sürümü, optimizasyon, linker script hash'i, ELF ve map birlikte sürümlenmelidir. Flash kapasitesi yanında her bankın DMA erişimi, programlama granülerliği ve stack/heap sınırı değerlendirilir.
+\begin{table}[H]
+\centering
+\caption{Kaynak kabul matrisi.}
+\begin{tabularx}{\textwidth}{p{3cm}XX}
+\toprule
+Ölçüt & Bu deney & Kalan\\
+\midrule
+Flash slotu & ELF LOAD segment aralığı & Gerçek flash sektörleri\\
+RAM & Section ve stack sınırı & Bank ve stack ölçümü\\
+Başlangıç & Vektör ve data LMA & Hedef reset yürütme\\
+DMA & 32 bayt hizalama & Erişim, cache ve sahiplik\\
+Olumsuz test & Linker taşma reddi & Hedef çalışma zamanı taşması\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Fiziksel adres ve kapasite cihaz belgesine uyuyor mu?
+\item VMA/LMA, vektör, stack ve BSS sınırları doğru mu?
+\item NOLOAD alanları açık başlatma politikasına sahip mi?
+\item Flash yükleme segmentleri başka slot veya bootloader'a taşmıyor mu?
+\item Map, ELF, derleyici ve linker sürümü kaydedildi mi?
+\item Olumsuz bellek taşma testi var mı?
+\end{enumerate}
+\section{Çözümlü sorular}
+\begin{enumerate}
+\item Slot A 192 KiB ise 0x30000 bayt, 0x08008000 tabanından hariç üst sınır 0x08038000 olur.
+\item 0x20000031 adresinin 32 bayt hizalı sonraki değeri 0x20000040, padding 15 bayttır.
+\item 16 KiB stack rezervi ve 128 KiB RAM'de statik/heap için en çok 112 KiB adres alanı kalır; bank kısıtları hariç.
+\item .data 2 KiB ise hem RAM'de 2 KiB hem başlangıç flash imgesinde yaklaşık 2 KiB kullanılır; .bss yalnız RAM'de yer tutar.
+\end{enumerate}
+\section{Uygulama}
+Linker script'te DMA hizasını 64 yapın, ELF denetimini ve map'i karşılaştırın. Flash slotunu küçülterek taşma hatasını üretin. B slotu için ayrı linkleme yapılırken vektör adresini ve .data LMA'yı yeniden doğrulayın. Gerçek kartta yalnız güvenli test düzeneğinde reset handler ve \texttt{app\_main} girişlerinin debug gözlemini planlayın.
+\section{Bölüm özeti}
+Derleme ve linkleme fiziksel adres sözleşmesini oluşturur. VMA/LMA ayrımı çalışma zamanı başlangıcını, ASSERT statik sınırları, ELF denetimi gerçek yükleme imgesini doğrular. Gerçek RAM, flash, stack, DMA ve fiziksel davranış hedefte ayrıca sınanır.
+\nocite{gnuld,armstartup,yiu2013}
+\chapterbibliography

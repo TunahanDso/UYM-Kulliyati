@@ -1,0 +1,199 @@
+\chapter{Arıza, hata, başarısızlık ve ortak neden}
+\label{ch:faults}
+\begin{chaptergoalbox}
+Okuyucu arıza--hata--başarısızlık zincirini sistem sınırına göre kurabilecek; arızaları süre, köken ve gözlenebilirlik açısından sınıflandırabilecek; hata yayılımını dinamik modellerle inceleyebilecek; tanılama ve yanlış alarmı ayrı ölçebilecek; gizli arızalarda periyodik test etkisini türetebilecek; ortak nedenli arızalar için bağımlı olasılık ve beta faktörü modellerini ayırabilecek; hata enjeksiyonunu izlenebilir bir deney olarak tasarlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Bir sistemin içinde ne bozulur?}
+Bir kontrol sisteminin hedefini kaçırdığını gözlemek, başarısızlığın nereden kaynaklandığını açıklamak değildir. Algılayıcıda fiziksel bir kopma, hesaplamada taşma, yanlış bir birim dönüşümü, geçersiz bir model veya zamanında ulaşmayan komut benzer dış davranış üretebilir. Etkili bir çözüm, gözlenen sonucu kaynağına bağlamayı gerektirir.
+
+Avižienis ve arkadaşlarının güvenilir hesaplama taksonomisi arıza, hata ve başarısızlık arasındaki nedensel ayrımı sistematik biçimde kurar \cite{avizienis2004}. Bu kitabın terminolojisi Bölüm 1 ile uyumludur. Arıza (fault), bir hatanın nedeni; hata (error), sistem durumunun yanlış kısmı; başarısızlık (failure), sağlanan hizmetin belirtilen hizmetten sapmasıdır. Terimler incelenen sistem sınırı ve hizmet belirtimine göre yorumlanır.
+
+\input{figures/tikz/fig-ch04-chain}
+Bir enkoder kablosu kopabilir fakat yazılım hız kestirimini bir süre doğru sürdürebilir. Fiziksel arıza oluşmuş olsa bile hizmet başarısızlığı henüz gözlenmeyebilir. Arızanın etkinleşmesi, hatanın oluşması, hatanın yayılması ve dış hizmete yansıması ayrı olaylardır. Bir hata sınır içinde maskelenebilir; bu, arızanın ortadan kaldırıldığı anlamına gelmez.
+
+\begin{principlebox}{Bileşen sınırından sistem sınırına}
+Bir bileşenin hizmet başarısızlığı, onu kullanan başka bir bileşen için dış kaynaklı arıza nedeni olabilir. Ağ düğümünün eski bir paketi iletmesi kendi hizmet başarısızlığıdır; tüketici kontrolcüde yanlış durum oluşturabilir. Analiz her katmanda belirtimi ve arayüzü yeniden tanımlamalıdır.
+\end{principlebox}
+
+\section{Arıza sınıflandırmasının çok boyutlu yapısı}
+Arızaları tek bir listede birbirini dışlayan sınıflara ayırmak çoğu zaman yeterli değildir. Aynı arıza hem kalıcı hem gizli hem donanım kaynaklı olabilir. Bu nedenle bir arıza kaydında birbirinden bağımsız sınıflandırma alanları tutulur.
+
+\begin{table}[htbp]
+\centering
+\caption{Arıza özelliklerinin örnek sınıflandırması.}
+\begin{tabularx}{\linewidth}{p{29mm}XX}
+\toprule
+Boyut & Örnek sınıflar & Mühendislik etkisi\\
+\midrule
+Köken & Fiziksel, sistematik tasarım, dış etki & Önleme ve doğrulama yöntemi\\
+Süre & Geçici, kesintili, kalıcı & Tanılama ve onarım politikası\\
+Etkinlik & Etkin, henüz etkinleşmemiş & Tetikleyici koşulların taranması\\
+Gözlenebilirlik & Algılanmış, algılanmamış & Gizli arıza ve kanıt testi\\
+Hizmet etkisi & Eksik, yanlış, geç, fazla hizmet & Arayüz ve zaman sözleşmesi\\
+Güvenlik etkisi & Güvenli, tehlikeli, etkisiz & Bağlam ve güvenlik işlevine bağlı değerlendirme\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Geçici bir elektromanyetik bozucu etki, bellekte kalıcı bir hatalı durum bırakabilir. Kesintili bir temas sorunu titreşim koşulunda etkinleşebilir ve tezgâh testinde kaybolabilir. Kalıcı bir donanım arızası, yedek kanal tarafından uzun süre maskelenebilir. Arıza süresi ile hizmet kesintisi süresi aynı değildir.
+
+\subsection{Rastlantısal donanım ile sistematik tasarım}
+Fiziksel bozulmalar belirli koşullarda yaşam süresi dağılımlarıyla modellenebilir. Sistematik tasarım hataları ise belirli bir giriş, durum veya işlem sıralaması altında etkinleşebilir. Yazılım kaynak kodunun yaşlanmasıyla fiziksel aşınma arasında doğrudan analoji kurulamaz; yazılımın kullanım profili ve ortamı değiştiğinde gözlenen başarısızlık frekansı değişebilir. Bir sistematik hata için donanım arıza oranı gibi sabit bir değer seçmek gerekçesizdir.
+
+Örneğin bir milimetre değerinin metre olarak yorumlanması, belirli hareket kipinde tehlikeli komut üretebilir. İki işlemci aynı yazılımı ve aynı yanlış gereksinimi kullanıyorsa donanım yedekliliği bu tasarım hatasını çözmez.
+
+\section{Hata yayılımının dinamik modeli}
+Nominal ayrık zamanlı doğrusal model
+\[
+x_{k+1}=Ax_k+Bu_k,\qquad y_k=Cx_k
+\]
+olsun. Arızanın durum ve ölçüm üzerindeki etkilerini \(E f_k\) ve \(F f_k\) ile gösterelim:
+\begin{align}
+x^f_{k+1}&=Ax^f_k+Bu_k+Ef_k,\\
+y^f_k&=Cx^f_k+Ff_k.
+\end{align}
+Aynı kontrol girdisi altında nominal ile arızalı yörünge arasındaki fark \(e_k=x^f_k-x_k\) için
+\[
+e_{k+1}=Ae_k+Ef_k
+\]
+elde edilir. Tekrarlı açılım sonucunda
+\begin{equation}
+e_k=A^ke_0+\sum_{j=0}^{k-1}A^{k-1-j}Ef_j.
+\end{equation}
+Ölçüm farkı \(r_k=Ce_k+Ff_k\)'dir. Bu eşitlik hata yayılımının modelini verir; gerçek kapalı çevrimde kontrolcü farklı ölçümlerden farklı komutlar üretebilir. O durumda kontrolcü dinamikleri de durum modeline katılmalıdır.
+
+\begin{workedexamplebox}{Bir örnekleme arızasının birikmesi}
+Skaler bir hata modeli \(e_{k+1}=0.8e_k+0.02\), \(e_0=0\) olsun. Sabit bozucu etki için geometrik seri
+\[
+e_k=0.02\frac{1-0.8^k}{1-0.8}=0.1(1-0.8^k)
+\]
+olur. \(e_1=0.02\), \(e_3=0.0488\), \(e_4=0.05904\); kalıcı hata sınırı 0.1'dir. Tanılama eşiği 0.05 ise ideal, gürültüsüz örnekte ilk eşik aşımı dördüncü örnektir. Örnekleme periyodu 10 ms olduğunda arızanın örnekleme sınırında etkinleştiği varsayımıyla bu 40 ms'ye karşılık gelir. Arızanın fazı, filtreleme ve işlem gecikmeleri ayrıca incelenmelidir.
+\end{workedexamplebox}
+
+\input{figures/tikz/fig-ch04-propagation}
+Sistemin kararlı olması hatanın önemsiz olduğunu garanti etmez. Kararlı sistem sabit bir ofseti sonlu fakat kabul edilemez bir değerde tutabilir. Bir integratör için \(A=1\) durumunda sabit hata girdisi \(e_k=e_0+kEf\) olarak birikir. Güvenlik kısıtı yalnızca kararlılık koşulu değildir.
+
+\section{Tanılama: algılama, ayırma ve tanımlama}
+Hata algılama (detection) bir anormalliğin varlığını; hata ayırma (isolation) kaynağın veya arıza sınıfının belirlenmesini; hata tanımlama (identification) büyüklük ve dinamiğin kestirilmesini amaçlar. Her algılayıcı bu üçünü birden yapamaz.
+
+Bir artık sinyali \(r=y-\hat y\) ve karar \(D=\mathbf1_{\{|r|>\eta\}}\) ile tanımlansın. Gerçekte arıza varlığı \(F\) olsun. Dört olası sonuç doğru alarm, kaçırılan arıza, yanlış alarm ve doğru sessizliktir. Koşullu ölçütler
+\[
+P_D=P(D=1\mid F),\qquad
+P_{FA}=P(D=1\mid \neg F)
+\]
+şeklindedir. Bu iki ölçüt birbirinin tümleyeni değildir. Kaçırma olasılığı \(1-P_D\)'dir.
+
+\begin{workedexamplebox}{Alarm neden her zaman arıza demek değildir?}
+Bir öğretim modelinde arıza önseli \(P(F)=0.001\), algılama olasılığı \(P_D=0.95\), yanlış alarm olasılığı \(P_{FA}=0.01\) olsun. Bayes kuralından
+\[
+P(F\mid D=1)=
+\frac{0.95(0.001)}{0.95(0.001)+0.01(0.999)}
+\approx0.08684.
+\]
+Alarmın gerçek arızaya karşılık gelme olasılığı yaklaşık yüzde 8.68'dir. Bu sonuç alarmın yok sayılmasını değil; önsel olay sıklığı, alarm kalitesi ve fiziksel tepki politikasının farklı kavramlar olduğunu gösterir. Güvenlik tepkisi maliyet optimizasyonuna indirgenmez.
+\end{workedexamplebox}
+Tanılama kapsamı (diagnostic coverage) belirli bir arıza sınıfı ve güvenlik bağlamında algılanan kısmın nicel ölçüsüdür. Örnek olarak tehlikeli arızaların oranları \(\lambda_{DD}\) ve \(\lambda_{DU}\) ile tanımlanırsa öğretim düzeyinde
+\[
+DC=\frac{\lambda_{DD}}{\lambda_{DD}+\lambda_{DU}}
+\]
+yazılabilir. Bu oran tanılama zamanının uygunluğunu, tanılama mekanizmasının kendi arızalarını, testlerin temsil ediciliğini veya güvenli tepkinin başarısını tek başına göstermez. Standartlara özgü hesaplama koşulları ilgili bölümlerde incelenecektir.
+
+\section{Gizli arıza ve periyodik kanıt testi}
+Bir koruma kanalı yalnızca talep geldiğinde çalışıyor olabilir. Normal üretim, bu kanalın gerçekten sağlıklı olduğuna ilişkin yeterli bilgi vermeyebilir. Arızanın henüz tespit edilmemiş olması, olasılığın sıfır olduğu anlamına gelmez.
+
+Basit tek kanallı modelde algılanmamış tehlikeli arıza zamanı üstel dağılımlı, oranı \(\lambda_{DU}\) olsun. Her \(T\) saatte kusursuz test ve anlık tam onarım varsayalım. Testten sonra geçen \(t\) sürede kullanılamama olasılığı
+\[
+Q(t)=1-e^{-\lambda_{DU}t}.
+\]
+Talep zamanı test çevriminde tekdüze ve arıza sürecinden bağımsız ise ortalama
+\begin{align}
+\overline Q&=\frac1T\int_0^T(1-e^{-\lambda_{DU}t})\,\dd t\\
+&=1-\frac{1-e^{-\lambda_{DU}T}}{\lambda_{DU}T}.
+\end{align}
+\(z=\lambda_{DU}T\ll1\) için Taylor açılımı
+\[
+\overline Q=\frac z2-\frac{z^2}6+O(z^3).
+\]
+Bu basit model düşük talep bağlamında ortalama kullanılamama sezgisi sağlar; genel bir PFD hesabı veya sertifikasyon sonucu değildir.
+
+\begin{workedexamplebox}{Test aralığının etkisi}
+\(\lambda_{DU}=2\times10^{-6}\,\mathrm{h^{-1}}\) ve \(T=1000\,\mathrm h\) için \(z=0.002\), \(\overline Q\approx9.99334\times10^{-4}\). Test aralığı 500 saate indirildiğinde \(\overline Q\approx4.99833\times10^{-4}\). Yaklaşık yarıya düşme, küçük \(z\) ve kusursuz test varsayımlarına bağlıdır. Test kapsamı eksikse, bakım süresi varsa veya test yeni hata oluşturabiliyorsa bu model genişletilmelidir.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch04-proof}
+
+\section{Yedeklilik ve ortak nedenli arıza}
+İki koruma kanalı için \(F_A,F_B\) başarısızlık olayları olsun. İkisinin de başarısız olması gereken ideal koruma mimarisinde \(Q=P(F_A\cap F_B)\)'dir. Bağımsızlık altında \(Q=q_Aq_B\); bağımlılık altında \(Q=q_AP(F_B\mid F_A)\). Ortak güç, aynı yanlış gereksinim, ortak çevre, aynı kurulum ve bakım işlemi bağımlılık yaratabilir.
+
+Ortak nedenli arıza (common-cause failure) bir ortak kökenin birden fazla öğeyi etkilemesidir. Ortak kip (common mode) ise benzer başarısızlık biçimine işaret eder; aynı biçim farklı nedenlerden kaynaklanabilir. Neden ile gözlenen biçim ayrılmalıdır.
+
+\subsection{Koşullu olay modeli}
+Ortak olay \(C\) olasılığı \(c\) olsun. \(C\) gerçekleştiğinde iki kanal başarısız; gerçekleşmediğinde kanallar bağımsız, her birinin başarısızlık olasılığı \(q_i\) olsun. Tam model
+\begin{equation}
+Q=c+(1-c)q_i^2,\qquad q_{\rm marginal}=c+(1-c)q_i.
+\end{equation}
+Marjinal kanal olasılığı \(q\) sabit tutulup \(0\leq c\leq q<1\) seçilirse
+\[
+q_i=\frac{q-c}{1-c},\qquad Q=c+\frac{(q-c)^2}{1-c}.
+\]
+Bu ifade bağımsızlık durumunda \(q^2\), tam ortak olay durumunda \(q\) değerini verir. Dolayısıyla aynı kanal marjinal olasılığına sahip iki tasarım farklı sistem riskine sahip olabilir.
+
+\subsection{Beta faktörü ile oran modeli}
+Beta faktörü modelinde toplam bileşen arıza oranının bir bölümü ortak nedene ayrılır \cite{space-ccf}. İki özdeş kanal, onarımsız görev, sabit bağımsız arıza oranı \(\lambda_i=(1-\beta)\lambda\), iki kanalı etkileyen ortak şok oranı \(\lambda_c=\beta\lambda\) olsun. Bağımsız üstel saatler altında
+\[
+Q(t)=1-e^{-\lambda_ct}
++e^{-\lambda_ct}(1-e^{-\lambda_it})^2.
+\]
+Bu ifade ortak şokun oluşması veya ortak şok olmadan her iki bağımsız kanalın arızalanması ayrımından gelir. Tek kanalın marjinal güvenilirliği \(e^{-\lambda t}\) olarak korunur. Küçük \(\lambda t\) için öncü terimler \(\lambda_ct\) ve \((\lambda_it)^2\)'dir; ikinci mertebe tam açılımda ortak şok teriminin de karesel düzeltmesi vardır.
+
+\begin{workedexamplebox}{Aynı kanal güvenilirliği, farklı sistem güvenilirliği}
+\(\lambda=10^{-5}\,\mathrm{h^{-1}}\), \(t=1000\,\mathrm h\) olsun. Bağımsız iki kanal için
+\[
+Q_0=(1-e^{-0.01})^2\approx9.90058\times10^{-5}.
+\]
+\(\beta=0.1\) için \(\lambda_ct=0.001,\lambda_it=0.009\) ve
+\[
+Q_{0.1}=1-e^{-0.001}+e^{-0.001}(1-e^{-0.009})^2
+\approx0.00107970.
+\]
+Sistem başarısızlık olasılığı yaklaşık 10.9 kat artmıştır; kanal marjinal olasılığı değişmemiştir. Beta değerinin seçimi örnek içindir. Gerçek beta faktörü, mimari, çevre, veri ve geçerli yöntemle gerekçelendirilmelidir.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch04-common}
+
+\section{Hata sınırlama bölgeleri ve mimari bağımsızlık}
+Hata sınırlama bölgesi (fault containment region), belirli arızaların yayılımının sınırlandığı mimari bölgedir. Bir yazılım sürecinin çökmesi diğer süreci doğrudan durdurmayabilir; fakat ortak işlemci zamanını tüketebilir. Ayrı kartlar aynı besleme, konnektör, sıcaklık veya konfigürasyon kanalını paylaşabilir. Bağımsızlık yalnızca fiziksel ayırma değil, arayüz ve ortak kaynak analizidir.
+
+İki kontrol kanalının farklı üreticilerden olması çeşitlilik sağlayabilir; yine de ortak fiziksel model ve hatalı üst seviye gereksinim iki kanalda aynı sonuca yol açabilir. Çeşitlilik ek entegrasyon kusurları da yaratabilir. Hangi ortak nedenin hangi önlemle azaltıldığı açıkça kaydedilmelidir.
+
+\section{Hata enjeksiyonunun tasarımı}
+Hata enjeksiyonunda amaç sistemi rastgele bozmak değil, belirtilen bir arıza hipotezini denetimli biçimde etkinleştirmek ve beklenen tepkiyi ölçmektir. Gerçek donanımdaki riskli deneyler yalnızca yetkin personel ve kontrollü ortamla planlanır; burada yazılım modeli kullanılır.
+
+\begin{table}[htbp]
+\centering
+\caption{Öğretim ekseni için hata enjeksiyonu planı.}
+\begin{tabularx}{\linewidth}{p{15mm}XX}
+\toprule
+Kimlik & Enjeksiyon & Beklenen gözlem / açık sınır\\
+\midrule
+FI-41 & Hız ölçümünde sabit ofset & Artık eşiği aşımı; gerçek sensör modeli açık\\
+FI-42 & Ölçümün donması & Güncellik ihlalinin algılanması; saat modeli açık\\
+FI-43 & Tek örnekte geçici sapma & Filtre ve alarm tepkisi; yanlış alarm etkisi\\
+FI-44 & Ortak referans kaybı & İki kanalın aynı anda etkilenmesi; fiziksel yayılım modeli açık\\
+FI-45 & Gizli koruma kanalı arızası & Talep öncesi testin rolü; gerçek kanıt testi kapsamı açık\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Her deney için enjekte edilen arıza, konfigürasyon, başlangıç durumu, zaman, beklenen tepki, kabul ölçütü ve gözlem kaydı belirtilir. Algılama başarısı ile zamanında güvenli tepki ayrı ölçülür. Arıza enjeksiyonu listesindeki yüz vakanın tamamının geçmesi, listede bulunmayan arızaların da kapsandığı anlamına gelmez.
+
+\section{Sayısal laboratuvar ve alıştırmalar}
+Python laboratuvarı geometrik hata yayılımını, Bayesçi alarm değerlendirmesini, periyodik test integralini ve ortak şok modelini hesaplar. Ayrıca tek bir Monte Carlo çekirdeği ortak şok ve bağımsız arıza saatlerini örnekler. Simülasyon hatası ile model geçerliliği ayrı konulardır. Küçük olasılıklarda örnek sayısının yeterliliği Bölüm 3'teki yöntemlerle değerlendirilir.
+\begin{enumerate}
+\item \(e_{k+1}=0.9e_k+0.01,\ e_0=0\) için \(e_k\)'yi türetin. 0.05 eşiğinin ilk kez aşıldığı örneği bulun. Sonuç 7.
+\item \(P(F)=0.01,P_D=0.9,P_{FA}=0.02\) için \(P(F\mid D=1)\)'i bulun. Yaklaşık 0.3125.
+\item \(\lambda_{DU}=10^{-6}\,\mathrm{h^{-1}},T=2000\,\mathrm h\) için ortalama kullanılamamayı hesaplayın. Yaklaşık 0.00099933.
+\item İki kanalın marjinal başarısızlık olasılığı 0.02, ortak olay olasılığı 0.005 ise koşullu model ile sistem olasılığını bulun. Yaklaşık 0.00522613.
+\item Beta faktörü modelinin \(\beta=0\) ve \(\beta=1\) sınırlarını türetin. Neden tek kanal güvenilirliği sabit kalır?
+\item Aynı ölçüm verisini kullanan farklı yazılımlı iki kontrolcünün ortak nedenlerini sınıflandırın.
+\item Hata enjeksiyonu için algılama süresi ve fiziksel tepki süresinin ayrı kayıtlarını tasarlayın.
+\item Bir tanılama mekanizmasının kendisinin arızalanmasının üst seviye güvenlik iddiasını nasıl etkilediğini tartışın.
+\end{enumerate}
+\chapterbibliography

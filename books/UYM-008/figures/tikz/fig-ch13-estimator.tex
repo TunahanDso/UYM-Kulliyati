@@ -1,0 +1,9 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=29mm,minimum height=12mm,align=center}]
+\node[b] (m) at (0,2) {Hareket modeli};
+\node[b] (z) at (0,0) {Sensör ölçümü};
+\node[b] (f) at (4,1) {Bayes\\kestirimci};
+\node[b] (i) at (8,1) {Bütünlük\\denetimi};
+\node[b] (p) at (12,1) {Planlama ve\\yetki kapısı};
+\draw[-{Latex}] (m)--(f);\draw[-{Latex}] (z)--(f);\draw[-{Latex}] (f)--(i);\draw[-{Latex}] (i)--(p);
+\draw[-{Latex},dashed] (z.south)--++(0,-.6)-|(i.south);
+\end{tikzpicture}

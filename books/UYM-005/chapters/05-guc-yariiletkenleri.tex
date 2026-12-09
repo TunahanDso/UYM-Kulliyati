@@ -1,0 +1,257 @@
+\chapter{Güç Yarıiletkenleri: Diyot, MOSFET, IGBT, SiC ve GaN}
+\label{chap:power-semiconductors}
+
+\begin{chaptergoalbox}
+Okuyucu güç yarıiletkenlerinde taşıyıcı ve alan fiziğini, bloklama ile iletim arasındaki ödünleşimi, diyotların ileri ve ters geçişlerini, MOSFET ve IGBT'nin kapı denetimli yapısını, geniş bant aralıklı teknolojileri ve gerçek veri sayfası parametrelerini açıklayabilecektir. İletim, anahtarlama ve kapı sürme kayıplarının sınırlarını belirleyecek, sıcaklığa bağlı kayıp modelini çözecek ve gerilim, akım, güvenli çalışma alanı ile termal gereksinimleri aynı seçim matrisi üzerinde değerlendirecektir.
+\end{chaptergoalbox}
+
+\section{İdeal anahtardan fiziksel bileşene}
+İdeal anahtar iletimde sıfır gerilim, kesimde sıfır akım taşır ve geçişi anlıktır. Bu model, dönüştürücünün topolojik durumlarını ayırmak için güçlüdür. Fakat gerçek bir sürücüde iletim yolu direnç veya ileri gerilim düşümü içerir, kesimde kaçak akım vardır, geçiş sırasında gerilim ve akım aynı anda sıfırdan farklı olabilir. Bir anahtarın ideal şemadaki rolü ile yarıiletken kalıbının fiziksel sınırı farklı katmanlardır.
+
+Bir elemanın terminal gerilimi $v$ (V) ve pasif işaretli akımı $i$ (A) için anlık elektriksel port gücü $p=vi$ (W) olur. İç kapasitelerde enerji depolanabilir; bu nedenle anlık port gücünün her pozitif örneği doğrudan ısı, her negatif örneği de negatif ısı değildir. Periyodik kararlı durumda depolanan enerjinin çevrim başı ve sonu eşitse, bütün portların ortalama güç bilançosu kayıpları belirler. Bölüm 1'deki sistem sınırı bu nedenle yarıiletken düzeyinde de geçerlidir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch05-switch-states}
+\caption{İdeal anahtarın iletim ve bloklama durumları ile gerçek geçişteki güç çakışması. Çizim ölçülmüş cihaz dalgası değildir.}
+\end{figure}
+
+\section{Yarıiletken fiziğinin güç tasarımına etkisi}
+Katıda değerlik ve iletim bantları arasındaki yasak enerji aralığı $E_g$ (eV), serbest taşıyıcıların termal oluşumunu etkiler. Elektron yoğunluğu $n$, delik yoğunluğu $p_h$ (m$^{-3}$), hareketlilikler $\mu_n,\mu_p$ (m$^2$/Vs) ve temel yük büyüklüğü $q_e$ (C) ile basit düşük alan iletkenliği
+\[
+\sigma=q_e(n\mu_n+p_h\mu_p)
+\]
+S/m olur. Bu ifade sabit hareketlilik ve yerel dengeye yakın koşullar içindir; yüksek alan, hız doygunluğu, sıcaklık ve yoğun katkılama hareketliliği değiştirir.
+
+Donör katkılaması elektronları, akseptör katkılaması delikleri çoğunluk taşıyıcı haline getirir. p--n birleşiminde difüzyon, rekombinasyon ve elektrik alan dengesi tükenim bölgesini oluşturur. Ters kutuplama bu bölgeyi genişletir; ileri kutuplama taşıyıcı enjeksiyonuna izin verir. Güç elemanının ters gerilimi taşıyabilmesi için alanın kontrol edildiği bir sürüklenme bölgesine ihtiyaç vardır.
+
+\subsection{Tek taraflı birleşimde bloklama--direnç ödünleşimi}
+Ani, tek taraflı $p^+n^-$ birleşimi düşünelim. Hafif katkılı n bölgesindeki donör yoğunluğu $N_D$ (m$^{-3}$), geçirgenlik $\varepsilon$ (F/m), tükenim genişliği $w$ (m) olsun. Tükenim yaklaşımı, tam iyonlaşma, bir boyutlu alan ve kenar etkilerinin yokluğu ile Poisson denklemi
+\[
+\frac{\dd E}{\dd x}=\frac{q_e N_D}{\varepsilon}
+\]
+verir. Alan büyüklüğünün üçgen dağılımında $E_{\max}=q_e N_D w/\varepsilon$ ve bölgedeki gerilim büyüklüğü $V=q_e N_Dw^2/(2\varepsilon)$. Kritik alanı $E_c$ (V/m) kabul edip dahili potansiyeli yüksek ters gerilime göre ihmal edersek
+\[
+w_{\rm br}\simeq\frac{2V_{\rm br}}{E_c},\qquad
+N_D\simeq\frac{\varepsilon E_c^2}{2q_e V_{\rm br}}.
+\]
+Sürüklenme bölgesinin birim çip alanıyla çarpılmış direnci $R_{\rm sp}=w/(q_e\mu_nN_D)$ (ohm m$^2$) için
+\[
+R_{\rm sp}\simeq\frac{4 V_{\rm br}^2}{\varepsilon\mu_n E_c^3}.
+\]
+Bu ideal tek kutuplu sürüklenme bölgesi ölçeklemesi, kritik alanın neden önemli olduğunu gösterir. Paket, kanal, kontak, JFET bölgesi, yüzey sonlandırması ve sıcaklık dahil edilmemiştir. $E_c$ ve hareketlilik katkı yoğunluğuna bağlı olabileceği için denklem evrensel bir cihaz tasarım yasası değildir. Superjunction ve yanal GaN yapıları aynı bir boyutlu geometriyi paylaşmaz.
+
+\begin{intuitionbox}{Neden yüksek gerilimli bir silikon anahtarın iletim direnci artabilir?}
+Daha yüksek bloklama gerilimi için daha kalın ve daha hafif katkılı bir sürüklenme bölgesi gerekebilir. İkisi de iletim direncini artırır. SiC gibi daha yüksek kritik alan taşıyabilen malzemeler bu ödünleşimi değiştirebilir; fakat seçilecek cihazın toplam performansı yalnız malzemeden belirlenmez.
+\end{intuitionbox}
+
+\section{Güç diyotları}
+Bir diyot kontrollü kapıya sahip değildir; ileri akım ve ters bloklama, port gerilimi ve iç taşıyıcı durumuyla belirlenir. Anot-katot gerilimi $v_D$ ve anot yönlü akım $i_D$ için ideal p--n birleşiminin düşük/orta enjeksiyon modeli
+\[
+i_D=I_S\left[\exp\left(\frac{v_D}{n_d V_T}\right)-1\right],
+\quad V_T=\frac{k_B T}{q_e}
+\]
+şeklindedir. $I_S$ ters doyma akımı (A), $n_d$ ideallik katsayısı, $k_B$ Boltzmann sabiti (J/K), $T$ mutlak sıcaklık (K), $V_T$ termal gerilimdir (V). Güç diyotlarında yüksek enjeksiyon, seri direnç ve sıcaklık etkileri nedeniyle bu basit üstel model bütün iletim eğrisini açıklamaz.
+
+İleri iletim için çalışma aralığına uygun parçalı model $v_D\simeq V_0+r_di_D$ kullanılabilir. $V_0$ V, $r_d$ ohm. Bir çevrim boyunca yalnız ileri iletimdeki akımı $i_+(t)$ alırsak
+\[
+P_{\rm cond}\simeq V_0\overline{i_+}+r_d I_{+,\rm rms}^2.
+\]
+Ortalama ve RMS burada tüm çevrim üzerinden hesaplanır; iletim dışındaki değer sıfır kabul edilir.
+
+\begin{workedexamplebox}{Diyotun iletim kaybı}
+Diyot çevrimin yüzde 40'ında sabit 8 A taşısın. $V_0=0{,}7$ V ve $r_d=0{,}025$ ohm varsayılırsa $\overline{i_+}=3{,}2$ A, $I_{+,\rm rms}^2=25{,}6$ A$^2$, iletim kaybı 2,88 W olur. 8 A'i tüm çevrim RMS'i olarak kullanmak görev oranını yok sayar. Ters kaçak, kapasitif ve komütasyon kayıpları bu sayıya dahil değildir.
+\end{workedexamplebox}
+
+\subsection{Ters toparlanma}
+p--n diyot ileri iletimde azınlık taşıyıcı depolayabilir. Ters gerilim uygulandığında depolanan yükün uzaklaştırılması sırasında geçici ters akım görülür. Ters toparlanma yükü
+\[
+Q_{\rm rr}=\int_{t_1}^{t_2}|i_{\rm rr}(t)|\,\dd t
+\]
+C birimindedir. Ölçüm aralığı ve kapasitif akımın dahil edilme biçimi veri sayfası testine bağlıdır. Üçgen yaklaşımında $Q_{\rm rr}\simeq I_{\rm RM}t_{\rm rr}/2$; $I_{\rm RM}$ ters tepe akımı ve $t_{\rm rr}$ süre. $V_{\rm rev}Q_{\rm rr}$, ters gerilimin yaklaşık sabit kaldığı bir komütasyon için enerji ölçeğidir; toplam enerji hangi elemanlarda harcanır, gerilim-akım çakışması ve devreye bağlıdır. Doğrudan diyotun tüm ısısı kabul edilmez.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch05-diode-rr}
+\caption{Şematik ters toparlanma akımı ve yük integrali. Zaman ve akım ölçekleri temsili.}
+\end{figure}
+
+\subsection{Schottky ve SiC diyot}
+Schottky birleşimi metal--yarıiletken bariyerine dayanır. Çoğunluk taşıyıcılı iletim nedeniyle klasik azınlık taşıyıcı toparlanması azalır; buna rağmen birleşim kapasitesini şarj/deşarj etmek için akım gerekir. Kaçak akım, sıcaklık, bloklama sınıfı ve darbe akımı ayrıca incelenir. SiC Schottky diyotlar yüksek gerilimli dönüştürücülerde komütasyon kaybını azaltmak için değerlendirilebilir. JBS/MPS gibi karma yapılar, yalnız ideal Schottky denkleminden ibaret değildir. Serbest dolaşım diyodu seçerken ileri düşüm ile ters toparlanma aynı komütasyon koşullarında karşılaştırılır.
+
+\section{Güç MOSFET'i}
+MOSFET kapı gerilimiyle oluşturulan veya denetlenen kanal üzerinden akımı düzenler. Yaygın n-kanal enhancement elemanda kaynak--kapı referansına göre pozitif $V_{GS}$ ile kanal oluşur. Basitleştirilmiş uzun kanal modelinde $V_{GS}>V_{\rm th}$, $V_{DS}$ küçükken
+\[
+I_D\simeq \beta[(V_{GS}-V_{\rm th})V_{DS}-V_{DS}^2/2].
+\]
+$\beta$ A/V$^2$, $V_{\rm th}$ eşik gerilimi (V). Bu denklem taşıyıcı hareketliliğinin sabit olduğu ideal kanal sezgisidir; bir güç MOSFET'inin iletim direnci kanal dışında sürüklenme, metal ve kontak bileşenlerini içerir. Akım kontrolü yapılan aktif bölge ile anahtarın düşük dirençli açık durumu aynı değildir. Veri sayfasındaki eşik gerilimi çok küçük bir test akımında tanımlanabilir; cihazın tam iletimde olduğunu göstermez.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch05-mosfet}
+\caption{n-kanal güç MOSFET'inin basitleştirilmiş dikey yapı ve eşdeğer kapasitansları. Bir üreticinin kalıp geometrisi değildir.}
+\end{figure}
+
+\subsection{İletim ve sıcaklık}
+Düşük dirençli iletim bölgesinde $v_{DS}\simeq R_{DS(on)}i_D$. Tüm periyoda göre anahtarın RMS akımı $I_{\rm sw,rms}$ ise
+\[
+P_{\rm cond}=R_{DS(on)}(T_j,V_{GS})I_{\rm sw,rms}^2.
+\]
+Sabit iletim akımı $I$ ve görev oranı $D$ için $I_{\rm sw,rms}^2=DI^2$. $T_j$ birleşim sıcaklığıdır. Tam açılmış birçok güç MOSFET'inde direnç sıcaklıkla artar; bu eğilim aktif bölgedeki yerel termal kararlılığı garanti etmez. Eşik sıcaklık bağımlılığı ve termal sıcak noktalar SOA değerlendirmesini gerektirir \cite{infineonsoa2021,infineonratings}.
+
+\subsection{Kapı yükü ve kapasitans}
+Kapı ideal statik durumda yalıtılmış olsa da dinamik olarak yüklenir. $C_{GS}$, $C_{GD}$ ve $C_{DS}$ uç kapasitansları çalışma gerilimlerine bağlıdır. Yaygın veri sayfası tanımları $C_{\rm iss}=C_{GS}+C_{GD}$, $C_{\rm oss}=C_{DS}+C_{GD}$, $C_{\rm rss}=C_{GD}$'dir (belirtilen ölçüm koşullarında). Kapı yükü $Q_g$ (C) ve Miller bölgesi, anahtarlama geçişinin sürücü empedansı ve çalışma noktasıyla etkileşimini gösterir. Sabit kapasitans çarpımı tüm geçişe uygulanmamalıdır.
+
+Çıkış kapasitansının elektrostatik enerjisi
+\[
+E_{\rm oss}(V)=\int_0^V u\,C_{\rm oss}(u)\,\dd u
+\]
+olur. Yalnız $C_{\rm oss}$ sabitse $C_{\rm oss}V^2/2$ elde edilir. Bu enerji devreye göre geri kazanılabilir veya kaybedilebilir. Ölçülmüş $E_{\rm on}$ içinde zaten hesaba katılmış kapasitif enerjiyi ayrıca eklemek çift sayımdır.
+
+\subsection{Ters iletim ve gövde diyodu}
+Yaygın dikey Si ve SiC MOSFET'te yapısal p--n gövde diyodu bulunur. Ters akım kapı açıkken kanal üzerinden, kapalıyken diyot üzerinden akabilir; akım paylaşımı ve düşüm sıcaklık ve kapı koşullarına bağlıdır. Çift yönlü iletim, iki yönlü gerilim bloklama anlamına gelmez. Tek MOSFET, gövde diyodu yönünde ters gerilim bloklayamaz; iki yönlü bloklama için uygun topoloji gerekir.
+
+\section{IGBT: yalıtılmış kapılı bipolar güç anahtarı}
+IGBT, MOS kapı denetimini bipolar taşıyıcı enjeksiyonu ile birleştirir. Yüksek gerilim bloklayan sürüklenme bölgesinin iletkenliği enjeksiyonla artırılabilir. Açık durumda akım-gerilim karakteristiği, çalışma aralığında $v_{CE}\simeq V_{CE0}+r_{CE}i_C$ ile yaklaşık temsil edilebilir. $V_{CE0}$ V, $r_{CE}$ ohm, $i_C$ A. Tüm periyot üzerinden $P_{\rm cond}\simeq V_{CE0}I_{\rm avg}+r_{CE}I_{\rm rms}^2$. Sıcaklık katsayısı çalışma noktasına ve cihaza göre değişir; paralelleme otomatik akım eşitliği sağlamaz.
+
+Kesimde taşıyıcı yükü rekombinasyon ve uzaklaştırma yoluyla azalırken kuyruk akımı (tail current) oluşabilir. Bunun sonucu anahtarlama enerji kaybı ve frekans sınırlarıdır. Geleneksel IGBT tek başına ters akım için MOSFET benzeri gövde diyodu sağlamaz; antiparalel diyot, reverse-conducting yapı veya modül düzeni veri sayfasından belirlenmelidir.
+
+\begin{workedexamplebox}{İletim modeli karşılaştırması}
+Yalnız varsayımsal iletim eğrileri olarak MOSFET $R=0{,}04$ ohm, IGBT $V_{CE0}=0{,}9$ V ve $r_{CE}=0{,}015$ ohm seçilsin. Aynı sabit akım $I$ ve görev oranında eşit kayıp koşulu $0{,}04 I^2=0{,}9I+0{,}015 I^2$ olur. Sıfır dışındaki kesişim $I=36$ A'dır. Bu modelde 20 A için MOSFET 16 W ve IGBT 24 W (sürekli iletim); 50 A için sırasıyla 100 W ve 82,5 W. Cihaz gerilim sınıfı, sıcaklık, paket, anahtarlama ve SOA bilinmediğinden bunlar gerçek cihaz seçimi değildir.
+\end{workedexamplebox}
+
+\section{Si, SiC ve GaN teknolojilerinin mühendislik farkları}
+Geniş bant aralıklı yarıiletkenler (wide-bandgap, WBG) daha yüksek kritik elektrik alanı ve bazı koşullarda daha düşük kayıp veya daha yüksek frekansta çalışma olanağı sunar. Ancak bant aralığı tek başına $R_{DS(on)}$, termal direnç veya toplam dönüştürücü verimini belirlemez.
+
+\begin{table}[H]
+\centering
+\caption{Nitel teknoloji karşılaştırması. Gerilim sınıfları ve çalışma koşulları eşitlenmeden performans sıralaması yapılmaz.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Teknoloji & Başlıca avantaj & İncelenmesi gereken sınır \\
+\midrule
+Si MOSFET & Olgun üretim, düşük gerilimde düşük iletim direnci seçenekleri & Kapı/çıkış yükü, ters toparlanma, SOA \\
+Si IGBT & Yüksek güç ve gerilim sınıflarında uygun iletim seçenekleri & Kuyruk akımı, diyot, anahtarlama enerjisi \\
+SiC MOSFET & Yüksek gerilimde tek kutuplu düşük kayıp potansiyeli & Kapı koşulları, ters iletim, kısa devre dayanımı \\
+GaN HEMT & Düşük kapasitif yük ve hızlı geçiş potansiyeli & Kapı toleransı, ters iletim düşümü, dinamik direnç, yerleşim \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Yaygın yanal GaN HEMT yapısı, heteroeklemde oluşan yüksek hareketlilikli iki boyutlu elektron gazı kanalını kullanır. Enhancement-mode, depletion-mode ve cascode düzenleri farklı kapı gereksinimleri ve ters iletim özellikleri gösterir. Doğrudan sürülen enhancement GaN FET'te klasik silikon gövde diyodu ve ona ait azınlık taşıyıcı toparlanması yoktur; ters iletim kanal mekanizmasıyla gerçekleşebilir. Bu, sıfır ölü zaman kaybı veya sıfır kapasitif komütasyon akımı demek değildir. Cascode yapısındaki silikon elemanın etkileri ayrıca değerlendirilir \cite{tiganloss,tiganreverse}.
+
+GaN'da kapalı durum gerilim stresi ve tuzaklanma, bazı cihazlarda dinamik $R_{DS(on)}$ artışı oluşturabilir; statik düşük direnç değeri her anahtarlama çevrimini temsil etmeyebilir. SiC MOSFET'te de kapı sürme gerilimi, kısa devre ve ters iletim için üretici koşulları önemlidir. Hiçbir teknoloji ailesine genel bir avalanche veya kısa devre dayanımı varsayımı atanmamalıdır.
+
+\section{Veri sayfası okuma: sınır değer ile çalışma değeri}
+Bir bileşenin mutlak maksimum gerilimi normal çalışma hedefi değildir. Anahtar uçlarındaki gerilim, bara toleransı, rejenerasyon, parazitik endüktans, komütasyon aşımı ve ölçüm belirsizliği birlikte değerlendirilerek sınırlandırılır. Örneğin $v_{\rm overshoot}\simeq L_\sigma\dd i/\dd t$ basit bir yerel yaklaşım verir; $L_\sigma$ komütasyon yolunun parazitik endüktansı (H). Gerçek salınım, kapasitans ve dağıtık yapı nedeniyle daha karmaşık olabilir.
+
+\begin{table}[H]
+\centering
+\caption{Veri sayfası parametreleri ve okunması gereken koşullar.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Parametre & Ne anlatır? & Mutlaka kontrol et \\
+\midrule
+$V_{DS}$ / $V_{CES}$ & Bloklama gerilim sınırı & Sıcaklık, aşım, arıza \\
+$I_D$ / $I_C$ & Akım kapasitesi & Kılıf sıcaklığı, paket ve süre \\
+$R_{DS(on)}$ & Açık durum direnci & $T_j,V_{GS}$, tipik/maksimum \\
+$V_{CE(sat)}$ & IGBT iletim düşümü & Akım, sıcaklık, kapı gerilimi \\
+$Q_g,Q_{GD}$ & Kapı yükü & Test gerilimi ve akımı \\
+$E_{\rm on},E_{\rm off}$ & Geçiş enerjisi & Bara, akım, sıcaklık, sürücü \\
+$Q_{\rm rr}$ & Ters toparlanma yükü & Akım eğimi, ileri akım, sıcaklık \\
+$R_\theta,Z_\theta(t)$ & Termal direnç / empedans & Referans yüzey, soğutma, süre \\
+SOA & Güvenli çalışma alanı & Darbe, DC, sıcaklık ve tekrarlama \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+SOA, gerilim ve akımın aynı anda uygulanabildiği koşulları sınırlar. Tek başına maksimum akım ve maksimum gerilim ayrı ayrı sağlansa bile çarpımları ve darbe süresi cihazı termal veya elektriksel olarak aşırı zorlayabilir. DC ve kısa darbe eğrileri eşdeğer değildir; tekrarlanan darbe ile tek darbe termal birikimi farklıdır. Üretici tarafından verilen kapı gerilimi, başlangıç sıcaklığı ve soğutma şartları aynen okunmalıdır \cite{infineonratings,infineonsoa2021}.
+
+\section{Kayıp bütçesi: iletim, geçiş ve sürücü}
+Bir anahtarın bir çevrimdeki ölçülmüş geçiş enerjileri $E_{\rm on}$ ve $E_{\rm off}$ (J) için, her çevrimde bir açma ve bir kapama varsayımıyla
+\[
+P_{\rm sw}=f_s(E_{\rm on}+E_{\rm off}).
+\]
+$f_s$ Hz. Gerçek dönüştürücüde her elemanın geçiş sayısı, akım ve gerilim çalışma noktasına göre değişebilir. Sert anahtarlama verisi yumuşak anahtarlamaya otomatik taşınmaz. Kapı sürme kaynağı için tek kutuplu yaklaşık enerji $P_g\simeq Q_gV_g f_s$; bu güç sürücü ve kapı dirençlerinde dağılır, tamamının güç yarıiletkeninin birleşiminde harcandığı varsayılamaz. Ayrıntılı zamanlama, ölü zaman, Miller etkisi ve koruma Bölüm 6'nın konusudur.
+
+\section{Elektrotermal sabit nokta ve aday seçimi}
+Tek düğümlü kararlı termal yaklaşım $T_j=T_a+R_\theta P_{\rm loss}$ şeklindedir. $T_a$ ortam (derece C), $R_\theta$ K/W. Bu örnekte cihaz ve soğutma yolunun toplam etkin direnci kullanılacaktır. Ortak soğutucu, PCB ve birden fazla eleman için termal etkileşim matrisi gerekebilir.
+
+$R(T)=R_{25}[1+\alpha(T-25)]$ eğitim modelinde $\alpha$ K$^{-1}$, $p_{25}=DI^2R_{25}$ ve $P_{\rm sw}=f_sE_{\rm sw}$. O halde
+\[
+T_j=T_a+R_\theta[p_{25}(1+\alpha(T_j-25))+f_sE_{\rm sw}],
+\]
+\[
+T_j=\frac{T_a+R_\theta[p_{25}(1-25\alpha)+f_sE_{\rm sw}]}
+{1-R_\theta p_{25}\alpha}.
+\]
+Boyutsuz termal geri besleme kazancı $G=R_\theta p_{25}\alpha$ olur. Pozitif ısıl kapasiteyle kurulan aynı tek düğüm modelinde $G<1$ yerel kararlılık için gereklidir. $G\geq1$ olduğunda bu doğrusal sıcaklık modelinde kararlı sabit nokta yoktur. Bu koşul gerçek cihazın termal kaçak eşiği olarak kullanılamaz; modelin kendi sınırıdır.
+
+\begin{workedexamplebox}{İki sentetik anahtarın frekansa göre karşılaştırılması}
+A ve B gerçek ürün değil, eşit gerilim sınıfı ve uygun SOA varsayılan soyut adaylardır. $I=15$ A, $D=0{,}5$, $T_a=40\,^\circ$C, $R_\theta=12$ K/W. A için $R_{25}=8$ mOhm, $\alpha=0{,}004$ K$^{-1}$, çevrim geçiş enerjisi 40 mikro J; B için 14 mOhm, 0,003 K$^{-1}$, 12 mikro J. Her iki enerji de bu eğitim örneğinde sıcaklıktan bağımsız kabul edilmiştir.
+\[
+p_{25,A}=0{,}9\ {\rm W},\quad p_{25,B}=1{,}575\ {\rm W},
+\quad G_A=0{,}0432,\quad G_B=0{,}0567.
+\]
+20 kHz'de A: 1,8332 W ve 62,00 derece C; B: 1,9992 W ve 63,99 derece C. 100 kHz'de A: 5,1777 W ve 102,13 derece C; B: 3,0169 W ve 76,20 derece C. A düşük frekansta, B yüksek frekansta bu dar kayıp modelinde avantajlıdır. Kesişim yaklaşık 25,709 kHz. Cihaz başına kayıp, tam dönüştürücü kaybı değildir. Anahtarlama enerjisinin sabit kabulü, gerçek ürün için geniş frekans ve sıcaklık aralığında doğrulanmalıdır.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch05-loss-sweep}
+\caption{Sentetik A ve B adaylarının hesaplanan kayıp ve kararlı birleşim sıcaklığı. Kesişim teknoloji sınıfının evrensel sınırı değildir.}
+\end{figure}
+
+\section{Yeniden üretilebilir deney ve seçim denetimi}
+\texttt{simulations/python/ch05-devices.py} betiği 5--100 kHz arasında 1 kHz adımla iki aday için 192 çalışma noktası üretir. Her noktada elektrotermal denklem artığı kontrol edilir. Frekans artışı, soğutmanın iyileşmesi, ortam sıcaklığı artışı ve kesişim ikiye bölme yöntemiyle sınanır. Aşırı akımla $G\geq1$ oluşturulan yapay vaka reddedilir. Bu kontrol bir akım koruması değil, model alanı kontrolüdür.
+
+\begin{table}[H]
+\centering
+\caption{Yerel Python deneyi, sentetik aday başına toplam kayıp ve sıcaklık.}
+\begin{tabular}{rrrrr}
+\toprule
+$f_s$ (kHz)& $P_A$ (W)&$T_{j,A}$ (C)&$P_B$ (W)&$T_{j,B}$ (C)\\
+\midrule
+5&1,2061&54,47&1,8084&61,70\\
+20&1,8332&62,00&1,9992&63,99\\
+50&3,0874&77,05&2,3809&68,57\\
+100&5,1777&102,13&3,0169&76,20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Uygulama: motor eviricisi için bileşen seçme süreci}
+Önce DC bara çalışma ve arıza aralığı, faz akımının tepe/RMS değerleri, anahtarlama frekansı, motor geri EMK'sı ve görev profili tanımlanır. Ardından topolojiye göre her elemanın bloklama gerilimi, iletim süresi, ters iletim ve komütasyon olayları bulunur. Adayların veri sayfaları aynı sıcaklık ve sürme koşullarında karşılaştırılır; tipik değerlerden kurulan nominal model, garantili maksimum sınırların yerine geçmez.
+
+Daha sonra toplam kayıp, birleşim sıcaklığı, soğutma toleransı, gerilim aşımı ve SOA ortak çalışma noktalarında değerlendirilir. Gate driver uyumu, izolasyon, parazitikler, EMC, kısa devre ve arıza kapanması bir sonraki tasarım aşamasıdır. Yalnız düşük $R_{DS(on)}$ veya yalnız hızlı anahtarlama seçmek, sistem optimizasyonu değildir. Gerçek donanımın kabulünde kontrollü laboratuvar ölçümleri ve uygun güvenlik koşulları gerekir.
+
+\section{Özet, kontrol listesi ve çalışmalar}
+Güç yarıiletkeninin iletim ve bloklama özellikleri malzeme fiziği ile geometriden doğar. Diyot, MOSFET, IGBT ve WBG cihazlar farklı taşıyıcı mekanizmalarına ve kapasitif davranışa sahiptir. Cihaz seçimi gerçek akım dalgası, geçiş enerjisi, termal geri besleme ve güvenli çalışma alanına bağlıdır.
+
+\begin{itemize}
+\item Gerilim sınıfı ve aşım bütçesi, bütün çalışma ve arıza durumlarında açık mı?
+\item İletim RMS akımı ile tepe akım ayrı mı?
+\item Eşik gerilimi ile önerilen kapı sürme gerilimi ayrıldı mı?
+\item Ölçülmüş anahtarlama enerjisine aynı $Q_{\rm rr}$ veya $E_{\rm oss}$ ikinci kez ekleniyor mu?
+\item Termal yol, sıcaklığa bağlı direnç ve SOA aynı çalışma noktası için kontrol edildi mi?
+\item Ters iletim, diyot ve cihaz mimarisi veri sayfasından doğrulandı mı?
+\end{itemize}
+
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item İdeal sürüklenme direncinin $E_c^{-3}$ ölçeklemesi, neden yalnız malzemeye bakarak ticari cihaz karşılaştırmasına yetmez?
+\item GaN'da klasik ters toparlanma yükünün yokluğu neden ölü zaman kaybını ortadan kaldırmaz?
+\item MOSFET eşik gerilimi neden tam açık durum garantisi değildir?
+\item Sıcaklık arttıkça iletim kaybı yükselen bir cihazda termal sabit nokta nasıl değişir?
+\end{enumerate}
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 12 A sabit iletim, $D=0{,}25$, 10 mOhm direnç. \emph{Cevap:} 0,36 W.
+\item 25 mikro J açma, 15 mikro J kapama, 50 kHz, çevrimde birer geçiş. \emph{Cevap:} 2 W.
+\item 40 nC kapı yükü, 10 V tek kutuplu sürme, 100 kHz. \emph{Cevap:} yaklaşık 0,04 W kapı besleme gücü.
+\item 30 nH parazitik endüktans ve 200 A/mikro saniye akım değişimi. \emph{Cevap:} basit yaklaşımda 6 V.
+\item $T_a=45$ derece C, $R_\theta=8$ K/W, sıcaklıktan bağımsız 4 W kayıp. \emph{Cevap:} 77 derece C.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Python deneyinde adayların 25 derece C dirençlerini ve anahtarlama enerjilerini ayrı ayrı değiştirin. Kesişim frekansının ve birleşim sıcaklığının soğutma direncine duyarlılığını raporlayın. Frekansla değişen gerçek geçiş enerjisi verisi elde edilirse sabit enerji modelinin geçerli olup olmadığını tartışın. Gerçek parça numarası seçilecekse veri sayfası koşullarını tabloya ekleyin; yalnız sentetik sonuçla donanım enerjilendirmeyin.
+\chapterbibliography

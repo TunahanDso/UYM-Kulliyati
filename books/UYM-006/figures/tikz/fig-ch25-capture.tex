@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.86\linewidth,height=5.7cm,xlabel={Zaman [s]},ylabel={CoM hızı [m/s]},grid=major,legend pos=north west]
+\addplot[UYMRed,thick] table[x=t,y=fixed_v,col sep=comma]{simulations/data/ch25_capture.csv};
+\addplot[UYMBlue,thick] table[x=t,y=capture_v,col sep=comma]{simulations/data/ch25_capture.csv};
+\addplot[UYMGreen,thick] table[x=t,y=delayed_v,col sep=comma]{simulations/data/ch25_capture.csv};
+\addplot[UYMAmber,thick] table[x=t,y=limited_v,col sep=comma]{simulations/data/ch25_capture.csv};
+\legend{Sabit destek,Anında capture,Gecikmeli capture,Sınırlı destek}
+\end{semilogyaxis}
+\end{tikzpicture}

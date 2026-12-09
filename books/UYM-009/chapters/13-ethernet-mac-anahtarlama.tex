@@ -1,0 +1,231 @@
+\chapter{Ethernet fiziksel katmanı, MAC ve anahtarlama}
+\label{ch:uym009-ethernet}
+\begin{chaptergoalbox}
+Okuyucu Ethernet MAC ve PHY görevlerini ayırabilecek, MII/RMII/RGMII veri hızlarını ve saat marjlarını hesaplayabilecek, etiketsiz Ethernet çerçevesi ve FCS sözleşmesini açıklayabilecek, tam çift yönlü anahtarlama ile tarihsel ortak ortam erişimini karşılaştırabilecek, MAC öğrenme ve kuyruk davranışını modelleyebilecek ve endüstriyel bir hücre için fiziksel hat, port kapasitesi ve gecikme kabul planı hazırlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Ethernet bir kontrol protokolü değildir}
+Ethernet, IEEE 802.3 ailesinde ortak MAC sözleşmesi ve farklı fiziksel katmanlarla tanımlanan bir yerel ağ teknolojisidir \cite{ieee8023}. Ethernet çerçevesi, IP datagramı, UDP mesajı ve motor kontrol komutu farklı veri birimleridir. IP kullanılmadan doğrudan EtherType ile çalışan endüstriyel protokoller de vardır. Bu yüzden Ethernet bağlantısı bulunan bir cihazın her endüstriyel Ethernet protokolünü desteklediği varsayılamaz. EtherCAT, PROFINET, EtherNet/IP ve TSN sonraki bölümlerde ayrı hizmet ve zaman sözleşmeleriyle incelenecektir.
+
+Bir Ethernet portunun nominal hızı, fiziksel hattın veri aktarım kapasitesini ifade eder. Uygulama goodput'u, protokol masrafı, kuyruklar, boşluklar, işlemci ve uç cihaz döngüsü nedeniyle farklıdır. Tam çift yönlü 100 Mbit/s bağlantı iki yönde bağımsız 100 Mbit/s taşır; tek yönlü bir mesaj için 200 Mbit/s serileştirme hızı elde edilmez.
+
+\section{MAC, PHY ve fiziksel bağlantı}
+MAC çerçeveleme, adres, iletim ve alım yönetimi ile FCS işlemlerinden sorumludur. PHY fiziksel ortamın kodlama, sinyal üretimi, saat kurtarma, eşitleme ve bağlantı yönetimi görevlerini yürütür. PCS, PMA ve PMD gibi alt katmanların görev dağılımı PHY tipine göre ayrıntılanır. MCU veya SoC içindeki MAC, kart üzerindeki PHY'ye lojik veri arayüzüyle bağlanabilir. PHY ile kablo arasındaki manyetik elemanlar, ortak mod bobini, izolasyon ve konektör tasarımı seçilen fiziksel katman ve ürünün referans şemasına göre yapılır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm,b/.style={draw=UYMBlue,rounded corners,minimum height=12mm,align=center,font=\small}]
+\node[b,fill=UYMLightBlue] (a) {CPU / DMA};
+\node[b,right=of a] (m) {MAC};
+\node[b,right=of m] (p) {PHY};
+\node[b,right=of p] (c) {Magnetics\\ve kablo};
+\draw[<->] (a)--(m);
+\draw[<->] (m)--(p);
+\draw[<->] (p)--(c);
+\node[below=of p,draw,rounded corners,font=\small] (d) {MDIO yönetimi};
+\draw[<->] (d)--(p);
+\end{tikzpicture}
+\caption{Tipik bakır Ethernet donanımı. Optik veya tek çiftli PHY'lerin ortam arayüzü farklı olabilir.}
+\end{figure}
+PHY bağlantı durumunun aktif olması üst uygulamanın çalıştığını göstermez. Bir portun link-up göstergesi varken yanlış VLAN, IP, uygulama portu veya protokol durumu nedeniyle veri alışverişi başarısız olabilir. Link, MAC, ağ ve uygulama teşhisi ayrı yürütülür.
+
+\section{Fiziksel katman ailesi ve kodlama matematiği}
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule
+PHY & Hız & Ortam & Kodlama / özellik\\
+\midrule
+10BASE-T & 10 Mbit/s & 2 çift & Manchester\\
+100BASE-TX & 100 Mbit/s & 2 çift & 4B/5B, MLT-3\\
+1000BASE-T & 1 Gbit/s & 4 çift & 4D-PAM5, eşzamanlı çift yön\\
+100BASE-FX & 100 Mbit/s & Fiber & Optik seri bağlantı\\
+100BASE-T1 & 100 Mbit/s & 1 çift & Tek çiftli Ethernet ailesi\\
+\bottomrule
+\end{tabularx}
+\caption{Seçili Ethernet PHY türleri. Kablo, mesafe, konektör ve güç özellikleri ilgili standarda bağlıdır.}
+\end{table}
+10BASE-T'de Manchester kodu, bit içi geçişle zaman referansı taşır. 100BASE-TX için dört MAC biti beş kod bitine dönüştürülür; nominal 100 Mbit/s veri hızından 125 Mbit/s kod bit akışı elde edilir. Scrambling, NRZI ve MLT-3 dönüşümleri fiziksel sinyalin spektrum ve geçiş davranışını düzenler. Basitleştirilmiş MLT-3 kodlayıcı, giriş biti 1 olduğunda $0,+1,0,-1,0$ döngüsünde ilerler, 0 olduğunda seviyeyi korur. Sürekli birler için dört sembolde bir tam dalga oluştuğundan temel tekrar frekansı 125/4=31.25 MHz'dir; bu, hattın tüm spektral enerjisinin 31.25 MHz altında olduğu anlamına gelmez. Gerçek 100BASE-TX akışı kod grupları, denetim sembolleri ve scrambler içerir.
+
+1000BASE-T dört çiftin her birini 125 MBaud ölçeğinde kullanır. Net veri hızı için çift başına sembol başına ortalama iki veri biti eşdeğerinde $4\cdot125\cdot2=1000$ Mbit/s hesabı yapılabilir; beş seviyeli sinyalin her sembolü bağımsız iki veri biti değildir. 4D kodlama, trellis ve diğer fiziksel katman işlevleri birlikte kullanılır. Aynı çiftte iki yönlü sinyal bulunabildiği için echo cancellation ve eşitleme önemlidir. PHY mimarisi, Bölüm~\ref{ch:uym009-emc} ortak mod ve Bölüm~\ref{ch:uym009-transmission-lines} iletim hattı analizini ortadan kaldırmaz.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.78cm,y=.85cm]
+\foreach \i/\v in {0/1,1/0,2/1,3/1,4/0,5/1,6/1,7/0,8/1}{
+\node[above] at (\i+.5,2.8) {\v};
+\draw[gray!40,dashed] (\i,-1.3)--(\i,2.7);}
+\draw[UYMBlue,thick] (0,2.4)--(1,2.4)--(1,1.9)--(2,1.9)--(2,2.4)--(4,2.4)--(4,1.9)--(5,1.9)--(5,2.4)--(7,2.4)--(7,1.9)--(8,1.9)--(8,2.4)--(9,2.4);
+\draw[UYMGreen,thick] (0,0)--(0,1)--(2,1)--(2,0)--(3,0)--(3,-1)--(5,-1)--(5,0)--(6,0)--(6,1)--(8,1)--(8,0)--(9,0);
+\node[left] at (0,2.2) {Bit};
+\node[left] at (0,0) {MLT-3};
+\end{tikzpicture}
+\caption{İdeal MLT-3 seviye yürüyüşü. Tam PHY kodlama zinciri değildir.}
+\end{figure}
+
+\section{MII, RMII, GMII ve RGMII}
+MAC--PHY arayüzü, fiziksel kablonun kendisi değildir. MII 100 Mbit/s için her yönde dört veri biti ve 25 MHz saat kullanır. RMII iki veri biti ve 50 MHz referans saatle aynı nominal kapasiteyi elde eder. GMII 1 Gbit/s için sekiz bit ve 125 MHz, RGMII ise dört bit ve her iki saat kenarını kullanarak 125 MHz'de 1 Gbit/s sağlar \cite{mc_mii,mc_ethmcu}.
+\[
+R=w f_{\rm clk}n_e
+\]
+burada $w$ veri genişliği, $f_{\rm clk}$ Hz, $n_e$ saat çevrimi başına örnekleme kenarı sayısıdır. Bu, arayüzün ham nominal veri kapasitesidir; kontrol sinyalleri ve alt hız modları ayrı kurallara sahiptir.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Arayüz & Bit & MHz & Kenar & Mbit/s\\
+\midrule
+MII &4&25&1&100\\
+RMII &2&50&1&100\\
+GMII &8&125&1&1000\\
+RGMII &4&125&2&1000\\
+\bottomrule
+\end{tabular}
+\caption{Nominal en yüksek örnek hız modlarında veri arayüzü hesabı.}
+\end{table}
+RGMII gigabit modunda 8 ns saat periyodu ve 4 ns kenar aralığı bulunur. Saat ile veri arasında hedeflenen faz farkı, PHY/MAC iç gecikmesi veya PCB gecikmesiyle oluşturulabilir. Gecikmenin iki tarafta birden yanlışlıkla etkinleştirilmesi veya hiç oluşturulmaması hata doğurur \cite{ti_rgmii}. Basit ideal örnekte saat veri değişiminden 2 ns sonra örneklesin; setup 0.8 ns, hold 0.8 ns ve her yön için toplam belirsizlik 0.4 ns ise iki marj da $2-0.8-0.4=0.8$ ns'dir. Gerçek duty cycle distortion, rise/fall ve minimum/maksimum tedarikçi zamanlaması ayrıca değerlendirilir. Bu varsayımsal değerler bir RGMII standardı limit tablosu değildir.
+
+MDIO/MDC yönetim arayüzü üzerinden PHY kimliği, link, auto-negotiation, hata ve çeşitli konfigürasyon register'ları okunabilir. Clause 22 ve Clause 45 erişim biçimleri karıştırılmamalıdır. Yönetim bus'ının hızı veri yolunun Ethernet hızını belirlemez. Reset ve strap ayarları, yönetim adresi, saat kaynağı, pin yönü ve lojik gerilim alanı hedef kartta doğrulanır.
+
+\section{Auto-negotiation, kablo ve bağlantı teşhisi}
+Auto-negotiation desteklenen ortak hız ve duplex özelliklerinin seçilmesini sağlar; bazı PHY türlerinde master/slave saat rolü gibi ek koşullar bulunur. Bir taraf zorla ayarlanırken diğer tarafta otomatik seçim kullanılması, özellikle tarihsel 10/100 uygulamalarında duplex uyuşmazlığı doğurabilir. Link aktif görünse bile hata ve performans sorunları yaşanabilir. Hız, duplex, EEE ve akış kontrolü durumu iki uçtan kaydedilir.
+
+Bükümlü çift Ethernet için kategori, insertion loss, return loss, NEXT/FEXT, konektör ve montaj kalitesi önemlidir. Birçok klasik 100BASE-TX ve 1000BASE-T kurulumunda uygun 100 m kanal bütçesi kullanılır; bu sınır tüm PHY ailelerine genellenmez. Fiber bağlantı elektromanyetik bağışıklık ve galvanik ayrım sağlayabilir, fakat optik güç bütçesi, dalga boyu, transceiver ve konektör kayıpları kontrol edilmelidir. Tek çiftli Ethernet ile klasik iki/dört çiftli Ethernet fiziksel olarak doğrudan bağlanmaz; uyumlu PHY gerekir. PoE ve diğer güç iletim biçimleri ilgili ayrı güç sözleşmeleridir.
+
+\section{Ethernet MAC adresi ve adres sınıfları}
+MAC adresi 48 bittir; ilk oktetin en düşük anlamlı biti individual/group (I/G), ikinci düşük biti universal/local (U/L) ayrımında kullanılır. FF:FF:FF:FF:FF:FF broadcast adresidir. Örnek 02:00:00:00:00:01 yerel yönetilen bireysel adrestir. MAC adresi bir güvenlik kimliği değildir; yazılımla değiştirilebilir. Kaynak adresi normal Ethernet çerçevesinde bireysel olmalıdır. Adres tahsisi, ürün seri numarası ve uygulama oturum kimliği farklı kavramlardır.
+
+Anahtar kaynak MAC adresini giriş portuyla ilişkilendirir; hedef MAC üzerinden çıkış kararını verir. IP adresi veya TCP portunun yorumlanması temel katman-2 iletme işlemi için gerekli değildir. VLAN kapsamı bir sonraki bölümün konusudur; burada tek VLAN'lı örnek kullanılır.
+
+\section{MAC çerçevesi, EtherType ve padding}
+Etiketsiz Ethernet çerçevesinde hedef ve kaynak adresler 6'şar bayt, Length/Type 2 bayt, veri/padding 46--1500 bayt ve FCS 4 bayttır. MAC çerçevesinin toplamı 64--1518 bayttır; 7 bayt preamble ve 1 bayt SFD bu sayıya dahil değildir \cite{cisco_frames}. 1500 ve altındaki Length değerleri ile 1536 ve üzerindeki EtherType değerleri farklı anlam taşır; aradaki değerler normal Length/Type yorumu için kullanılmaz. Örneğin IPv4 EtherType 0800h'dir \cite{rfc894}. VLAN etiketleri ve jumbo çerçeveler ayrı kapsam ve donanım desteği gerektirir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.75cm,y=1cm]
+\foreach \x/\w/\t/\n in {0/2/Pre+SFD/8,2/2/DA/6,4/2/SA/6,6/1.5/Type/2,7.5/5/Veri+pad/46--1500,12.5/1.5/FCS/4,14/1.5/IFG/12}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\x,0) rectangle ({\x+\w},.9);
+\node[font=\scriptsize] at ({\x+\w/2},.55) {\t};
+\node[font=\scriptsize] at ({\x+\w/2},.22) {\n};}
+\draw[<->,UYMGreen] (2,-.3)--(14,-.3) node[midway,below] {MAC çerçevesi: 64--1518 bayt};
+\end{tikzpicture}
+\caption{Etiketsiz çerçeve ve hat işgalini oluşturan ek süreler. IFG veri baytı değil, boşluk süresidir. Alanlar ölçekli değildir.}
+\end{figure}
+Kısa veri alanı minimum çerçeve boyuna erişmek için pad ile uzatılır. Padding üst uygulamanın gerçek kayıt uzunluğunu belirlemez. Ethernet II çerçevesinde gerçek uygulama uzunluğu IP toplam uzunluğu veya özgün üst protokol alanından çıkarılır. Eğitim kodu sıfır padding kullanır; gönderilecek bellekte gizli veya eski veri bırakılmamalıdır.
+
+\section{FCS ve CRC-32}
+Ethernet FCS, CRC-32/ISO-HDLC ailesinin 32 bit denetimine dayanır. Normal üreteç 04C11DB7h, yansıtılmış uygulama polinomu EDB88320h, başlangıç ve son XOR FFFFFFFFh'dir. Bölüm~\ref{ch:uym009-framing} GF(2) modeliyle aynı prensip kullanılır. ASCII 123456789 kontrol vektörü CBF43926h olur. Eğitim kodunda standart Python zlib.crc32 sonucu, oktet dizisinde düşük anlamlı bayt önce FCS'ye eklenir; fiziksel bit sırası ile sayısal polinom gösterimi karıştırılmamalıdır. Denetim hedef adresten pad sonuna kadar olan alanı kapsar, preamble ve IFG'yi kapsamaz.
+
+CRC rastgele bozulmaları tespit etmek için tasarlanmıştır; kötü niyetli değişikliklere karşı kimlik doğrulama sağlamaz. Bir store-and-forward anahtar FCS hatalı çerçeveyi iletmeden bırakabilir; cut-through anahtar çerçeve sonu gelmeden gönderime başlamış olabilir. Uç bilgisayarın packet capture dosyasında FCS çoğu zaman bulunmaz; NIC'in FCS çıkarma davranışı ve offload ayarları kaydedilmelidir.
+
+\section{Hat işgal süresi ve goodput}
+Etiketsiz, klasik 10/100/1000 Mbit/s tam çift yönlü MAC bütçesinde veri alanına konulacak üst katman bayt sayısı $n$ için
+\[
+L_f=18+\max(46,n),\qquad
+L_{\rm occ}=L_f+8+12,
+\quad C=\frac{8L_{\rm occ}}{R}.
+\]
+12 bayt eşdeğeri IFG, 96 bit süresi boşluktur. $C$ ardışık çerçeve başlangıçları arasındaki servis işgal bütçesidir; fiziksel son FCS bitinin alıcıya varışında IFG sona ermek zorunda değildir. Yalnız MAC hızını kullanıyoruz; PHY kodlama ek yükü nominal MAC hızına ikinci kez eklenmez. Diğer Ethernet hızları ve özel PHY davranışları için uygun IFG ve saat kuralları incelenir.
+\begin{workedexamplebox}{100 Mbit/s port}
+Minimum 64 bayt MAC çerçevesi için 84 bayt eşdeğer işgal ve 6.72 mikro saniye; maksimum 1518 bayt çerçeve için 1538 bayt ve 123.04 mikro saniye bulunur. Minimum çerçevede teorik 148809.5 çerçeve/s, maksimumda 8127.4 çerçeve/s mümkündür. 1500 bayt üst katman alanı için goodput $100\cdot1500/1538=97.529$ Mbit/s; 8 bayt uygulama yükünün doğrudan özel EtherType ile gönderildiği minimum çerçevede yalnız $100\cdot8/84=9.524$ Mbit/s'dir. IP/UDP/TCP gibi üst başlıklar eklendiğinde uygulama goodput'u değişir.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.7cm,xlabel={Üst katman veri alanı (bayt)},ylabel={Goodput / hat hızı (\%)},xmin=0,xmax=1500,ymin=0,ymax=100,grid=major]
+\addplot[UYMBlue,thick,domain=0:1500,samples=151] {100*x/(max(46,x)+38)};
+\end{axis}
+\end{tikzpicture}
+\caption{Tek etiketsiz çerçeve ve IFG ile ideal goodput oranı.}
+\end{figure}
+
+\section{CSMA/CD ve modern tam çift yönlü ağlar}
+Tarihsel paylaşımlı yarı çift yönlü Ethernet'te carrier sense multiple access with collision detection (CSMA/CD) kullanılır. Düğüm ortam boş görünüyorsa gönderime başlayabilir; iki uç arasındaki yayılım nedeniyle eşzamanlı gönderim çakışabilir. Çakışma sonrasında jam ve rastgele binary exponential backoff mekanizması devreye girer. 10/100 Mbit/s klasik slot time 512 bit süresidir; minimum çerçeve ve izinli çakışma alanı birbiriyle ilişkilidir. Basit modelde $2d_{\rm prop}+d_{\rm hardware}$ slot süresinden küçük olmalıdır. Bu eşitlik tek başına gerçek ağ çapı standardı değildir.
+
+Modern anahtarlanmış full-duplex noktadan noktaya bağlantılarda normal CSMA/CD çakışması ve backoff yoktur. Buna rağmen aynı çıkış portuna birden fazla girişten çerçeve gelirse kuyruk oluşur. Bir anahtarı hub gibi değerlendirmek de, full-duplex nedeniyle hiçbir bekleme olmayacağını düşünmek de yanlıştır.
+
+\section{MAC öğrenme, iletme ve döngüler}
+Tek VLAN'lı ideal learning bridge için kaynak adres ve giriş portu çifti forwarding database (FDB) içine zaman damgasıyla kaydedilir. Hedef biliniyorsa ilgili çıkışa iletilir; hedef giriş portundaysa filtrelenir. Bilinmeyen unicast, broadcast ve yönetilmeyen multicast, uygun port kümesine giriş portu hariç flood edilebilir. Gerçek anahtarlarda VLAN, multicast üyelikleri, güvenlik politikaları ve statik FDB bu davranışı sınırlar \cite{cisco_switch,cisco_flood}.
+
+FDB kaydı yaşlandığında veya cihaz farklı porta geçtiğinde tablo güncellenir. Eğitim laboratuvarında aging ve MAC move modellenmiştir. FDB kapasitesi dolduğunda ürün davranışı farklı olabilir. Ethernet katman-2 çerçevesinde IP TTL benzeri genel atlama sayacı yoktur. Kontrolsüz fiziksel döngü, broadcast storm ve çoğalan çerçeveler oluşturabilir. RSTP veya endüstriyel halka/yedeklilik mekanizmaları ayrı protokol ve toparlanma garantileri gerektirir. Yedek kabloyu bağlamak tek başına güvenilirlik sağlamaz.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum width=24mm,minimum height=9mm}]
+\node[b] (s) at (0,1) {Switch};
+\node[b] (a) at (-4,-1) {A};
+\node[b] (b) at (0,-1) {B};
+\node[b] (c) at (4,-1) {C};
+\draw[->,UYMBlue,thick] (a)--node[left,font=\small]{P1}(s);
+\draw[->,UYMGreen,thick] (s)--node[right,font=\small]{P2}(b);
+\draw[dashed] (s)--node[right,font=\small]{P3}(c);
+\node[above,font=\small] at (s.north) {FDB: A/P1, B/P2};
+\end{tikzpicture}
+\caption{Bilinen B hedefi yalnız P2'ye iletilir; C portuna normal unicast gönderilmez.}
+\end{figure}
+
+\section{Store-and-forward ve cut-through zaman modeli}
+Bir store-and-forward anahtar giriş çerçevesinin tamamını alıp denetimden sonra iletebilir. Cut-through ile başlık okunduktan sonra çıkış başlayabilir; port hızı, kuyruk ve hata işleme davranışı önemlidir \cite{cisco_cut}. İki eşit hızlı bağlantı, tek anahtar, boş kuyruk ve tam fiziksel çerçeve süresi $S=8(L_f+8)/R$ için ilk bit gönderiminden son bit varışına store-and-forward yaklaşımı $2S+d_{\rm proc}+d_{\rm prop,total}$ olur. IFG'nin ilk iletimin sonuna otomatik eklenmesi gerekmez; port servis işgali hesabında kullanılır. Cut-through için anahtar başlık ve karar gecikmesi $h$, çıkış aynı hızda ve boş ise yaklaşık $S+h+d_{\rm prop,total}$ elde edilir. Farklı hızlar, PHY elastic buffer ve veri açlığı bu modeli değiştirir.
+
+100 Mbit/s ve 1518 bayt çerçevede $S=122.08$ mikro saniyedir. Tek anahtar 3 mikro saniye karar/işleme ve toplam 0.2 mikro saniye yayılım varsayımıyla store-and-forward 247.36 mikro saniye sürer. Cut-through için ilk bitten 2 mikro saniye sonra çıkış başladığı ideal varsayımda 124.28 mikro saniye olur. Bu örnek süreler üretici performans garantisi değildir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.9cm,y=.8cm]
+\node[left] at (0,2.5) {Giriş};
+\node[left] at (0,1.5) {Store};
+\node[left] at (0,.5) {Cut};
+\draw[fill=UYMBlue!20,draw=UYMBlue] (0,2.1) rectangle (5,2.9);
+\draw[fill=UYMGreen!20,draw=UYMGreen] (5.3,1.1) rectangle (10.3,1.9);
+\draw[fill=UYMGreen!20,draw=UYMGreen] (.8,.1) rectangle (5.8,.9);
+\draw[->] (0,-.3)--(11,-.3) node[right] {$t$};
+\draw[dashed] (5,2.1)--(5,1.1);
+\end{tikzpicture}
+\caption{Boş ve eşit hızlı portlarda iki iletim yönteminin ideal zaman ekseni.}
+\end{figure}
+
+\section{Çıkış kuyruğu, head-of-line ve engelleme}
+Bir çıkış portunda birden fazla giriş akışı toplanır. FIFO modelinde $a_k$ tam alınmış çerçevenin kuyrukta hazır olma zamanı, $C_k$ port işgali, $b_k$ iletim başlangıcı olsun:
+\[
+b_k=\max(a_k,b_{k-1}+C_{k-1}),\qquad
+W_k=b_k-a_k.
+\]
+Bu, Bölüm~\ref{ch:uym009-timing} Lindley modelinin Ethernet çıkışına uygulanmasıdır. Dört çerçeve aynı anda hazır olsun: önce 1500 bayt veri alanlı, ardından üç minimum çerçeve. 100 Mbit/s'de başlangıçlar 0, 123.04, 129.76, 136.48 mikro saniye olur. Son çerçevenin port işgali dahil bitişi 143.20 mikro saniyedir. Bu süreler ingress, processing ve yayılım hariçtir.
+
+Kesintisiz öncelik kuyruğunda yeni yüksek öncelikli çerçeve başlamış düşük öncelikli çerçeveyi kesemez; maksimum normal etiketsiz çerçeve için yaklaşık 123.04 mikro saniye port engellemesi bütçelenebilir. Öncelik etiketleri tek başına deterministik hizmet sağlamaz. Giriş FIFO'sunda ilk çerçeve tıkanmış çıkışı beklerken arkadaki farklı çıkışa gidecek çerçevenin de beklemesi head-of-line blocking olarak adlandırılır. Sanal çıkış kuyrukları ve uygun switch fabric mimarisi bu sorunu azaltabilir.
+
+\section{Tampon boyutu, microburst ve akış kontrolü}
+İki 1 Gbit/s girişin bir 1 Gbit/s çıkışa 100 mikro saniye boyunca aynı anda tam hız yük verdiğini varsayalım. İdeal akış modeliyle fazla giriş $(2-1)\cdot10^9\cdot100\cdot10^{-6}=100000$ bit, 12.5 kB backlog oluşturur. Paketleşme, mevcut doluluk, bellek rezervi ve anahtarlama gecikmesi eklenir. Uzun dönem ortalama port yükü düşük olsa bile kısa burst tampon taşmasına neden olabilir. Switch kapasitesi, paket/s, port başına kuyruk ve paylaşımlı tampon politikası ayrı değerlendirilir.
+
+IEEE 802.3 PAUSE gibi link akış kontrolü, aşırı yükte kaybı azaltabilir fakat aynı bağlantıdaki kritik trafiği de bekletebilir. EEE düşük güç durumundan uyanma gecikmesi yaratabilir. Kullanılabilirlik ve gerçek zaman gereksinimine göre bu özelliklerin etkisi ölçülür. Bir sonraki bölümlerde QoS, trafik şekillendirme, zaman duyarlı kapılar ve frame preemption gibi farklı mekanizmalar ele alınacaktır.
+
+\section{DMA, işletim sistemi ve zaman damgası}
+MCU Ethernet sürücüsü tipik olarak DMA descriptor ring ve paket tamponları kullanır. Descriptor sahipliği CPU ile DMA arasında açık biçimde aktarılır. Cache bulunan sistemde cache line hizası, clean/invalidate ve memory barrier gereksinimleri hedef platforma göre uygulanır. RX tamponu uygulama tarafından tutuluyorsa DMA'ya erken iade edilmemelidir. TX descriptor'ın tamamlanması fiziksel eylemin veya uzak uygulama tesliminin kanıtı değildir.
+
+Kesme birleştirme ve polling işlemci yükünü azaltabilir, ancak gecikme dağılımını değiştirir. Donanım zaman damgası, yazılım callback zamanından farklı bir fiziksel olayla ilişkilidir. PTP ve saat senkronizasyonu Bölüm 20'de ayrıntılanacaktır. Linux veya .NET socket üzerinden iyi ortalama gecikme elde etmek sert gerçek zaman garantisi değildir. Sürücü kuyrukları, scheduler, interrupt yükü ve kullanıcı alanı gecikmesi ölçülür.
+
+\section{Dört eksenli hücrede port bazlı bütçe}
+Dört eksenin her biri her 1 ms'de 32 bayt ölçüm, kontrolcü her eksene 32 bayt komut üretsin. Özel EtherType ile doğrudan uygulama verisi varsayılırsa sekiz minimum çerçevenin her biri 84 bayt eşdeğer port işgali taşır. Ölçümler kontrolcünün tek 100 Mbit/s portuna birleştiğinde bir yön için $4\cdot6.72=26.88$ mikro saniye; dört komutun diğer yöndeki toplamı da 26.88 mikro saniyedir. Full-duplex portta iki yön kapasitesi ayrıdır, fakat ölçümden sonra hesaplanması gereken komutlar nedensel olarak gecikmelidir. Bu nedenle yalnız çift yön toplam kapasitesiyle deadline değerlendirilmez.
+
+Her iki yönde birer maksimum düşük öncelikli çerçevenin engellemesi oluşursa örnek kritik yol bütçesine toplam 246.08 mikro saniye eklenebilir. 600 mikro saniyelik önceki hedef için sensör edinimi, anahtar sayısı, kuyruk üst sınırı, kontrol hesabı ve aktüatör uygulaması ayrıca bütçelenir. 1 Gbit/s uplink tek başına 100 Mbit/s cihaz portundaki engellemeyi kaldırmaz. Topoloji ve trafik sözleşmesi gerçek zamanlı protokol seçiminin parçasıdır.
+
+\section{Ölçüm ve kabul yaklaşımı}
+Fiziksel testlerde uygun kablo test cihazı ve PHY hata sayaçları, bağlantı hız/duplex bilgisi ve port kesintileri kaydedilir. MAC düzeyinde FCS, runt/giant, drop, buffer overflow, broadcast ve MAC move olayları izlenir. Uçtan uca gecikme için ölçüm noktaları ve saat belirsizliği açıklanır. Mirror port veya packet capture kendi kayıp ve timestamp belirsizliğini ekleyebilir. Kablo kopması ve döngü oluşması yalnız kontrollü izole test ağında incelenir.
+
+Python laboratuvarı etiketsiz Ethernet II çerçevesi, FCS, minimum padding, 1501 farklı üst veri uzunluğu, tek bit hata enjeksiyonu, tek VLAN ideal FDB ve FIFO çıkış kuyruğu modelleri içerir. Bu bir gerçek NIC sürücüsü, tam IEEE bridge veya PHY simülatörü değildir. Donanım ve normatif uygunluk testleri ayrı kabul adımlarıdır.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item PHY standardı, kablo ve MAC--PHY saat sözleşmesi eşleşiyor mu?
+\item Çerçeve boyu, padding, FCS, preamble ve IFG ayrı sayıldı mı?
+\item MAC öğrenme, flooding, döngü ve yeniden toparlanma davranışı tanımlı mı?
+\item Her port için çıkış kuyruk ve microburst bütçesi çıkarıldı mı?
+\item DMA sahipliği ve saat damgası ölçüm noktaları doğrulandı mı?
+\item Uygulama deadline'ı ortalama hat yükünden bağımsız sınandı mı?
+\end{itemize}
+\begin{enumerate}
+\item MII ve RGMII arayüzlerinin nominal veri hızlarını saat ve veri genişliğinden türetin.
+\item 100 ve 1000 Mbit/s için 8, 100 ve 1500 bayt üst veri alanının işgal sürelerini hesaplayın.
+\item CRC-32 laboratuvarına iki bit hata enjeksiyonu ekleyin ve sonuçların kapsamını açıklayın.
+\item Üç portlu bridge'de bilinmeyen hedef, MAC move ve aging sonrası iletim kararlarını çıkarın.
+\item Dört adet 100 Mbit/s giriş, tek 100 Mbit/s çıkış ve 200 mikro saniye burst için ideal backlog'u hesaplayın.
+\item İki store-and-forward anahtar ve üç 100 Mbit/s bağlantının minimum çerçeve gecikmesini uygun varsayımlarla hesaplayın.
+\item Dört eksenli hücrede düşük öncelikli trafik için engelleme üst sınırını ve tazelik bütçesini ayrı raporlayın.
+\item Ring topolojisi oluşturulacaksa döngü önleme ve failover kabul senaryosunu tasarlayın.
+\end{enumerate}
+\chapterbibliography

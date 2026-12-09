@@ -1,0 +1,112 @@
+\chapter{Kalman filtresi, bilgi filtresi ve sayısal kararlılık}
+\label{ch:007-kf}
+\begin{chaptergoalbox}
+Okuyucu doğrusal Gauss Bayes filtresini Kalman denklemlerine dönüştürebilmeli; süreç gürültüsünü sürekli zamandan ayrık zamana aktarabilmeli; Joseph kovaryans güncellemesini türetebilmeli; bilgi filtresini ve karekök yöntemlerinin amacını açıklayabilmeli; NIS ve NEES ile tutarlılığı sınayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Algılama için durum kestirimi}
+UYM-003'teki kontrol ve gözleyici temeli burada farklı sensör zamanları, ölçüm fonksiyonları ve belirsizlik açısından ele alınır. Kalman filtresi doğrusal Gauss dinamik sistemin sonsal ortalamasını ve kovaryansını özyinelemeli üretir. Gauss olmayan uygun ikinci moment modellerinde doğrusal en küçük ortalama kare hata kestirimi olarak da yorumlanabilir; genel doğrusal olmayan veya çok kipli dağılımda tam Bayes filtresi değildir \cite{kalman1960,thrun2005}.
+
+\section{Durum uzayı ve öngörü}
+$x_k=F_kx_{k-1}+B_ku_k+w_k$, $z_k=H_kx_k+v_k$ olsun. Süreç gürültüsü $w_k$ kovaryansı $Q_k$, ölçüm gürültüsü $v_k$ kovaryansı $R_k$ ile sıfır ortalamalıdır. Başlangıç durumuyla ve birbirleriyle bağımsız beyaz süreçler varsayılır. Bilinen giriş deterministik kabul edilir. Önceki sonsal $(\widehat x^+,P^+)$ ise
+\[
+\widehat x_k^-=F_k\widehat x_{k-1}^++B_ku_k,\qquad
+P_k^-=F_kP_{k-1}^+F_k^\trans+Q_k.
+\]
+$P$ durum hata kovaryansıdır; örneğin konum-hız vektöründe köşegen birimleri metre kare ve metre kare/saniye kare, çapraz terim metre kare/saniyedir. $Q$ süreç modelinin ayrık aralıkta temsil etmediği değişimi, $R$ ölçüm hata kovaryansını taşır. Sensör gürültüsünü gerekçesiz biçimde hem $Q$ hem $R$ içine eklemek aynı kaynağı iki kez sayabilir.
+
+\section{Ölçüm güncellemesinin türetilmesi}
+Yenilik (innovation) $\nu=z-H\widehat x^-$, yenilik kovaryansı $S=HP^-H^\trans+R$ olsun. Aday doğrusal güncelleme $\widehat x^+=\widehat x^-+K\nu$ ile hata
+\[
+e^+=(I-KH)e^- - Kv
+\]
+olur. Bağımsızlık varsayımıyla
+\begin{equation}
+P^+=(I-KH)P^-(I-KH)^\trans+KRK^\trans.
+\label{eq:007-joseph}
+\end{equation}
+Bu Joseph biçimidir. Açılımın izinin $K$'ya göre türevi $2KS-2P^-H^\trans$ olur; sıfıra eşitlenince
+\[
+K=P^-H^\trans S^{-1}
+\]
+elde edilir. Optimal kazanç kullanıldığında cebirsel olarak $P^+=(I-KH)P^-$ veya $P^-=P^++KSK^\trans$ yazılabilir. Sonlu hassasiyette Joseph biçimi simetri ve pozitif yarı tanımlılığı daha iyi koruyabilir; yine de sayısal hata veya yanlış model karşısında koşulsuz garanti değildir.
+
+\begin{workedexamplebox}{Konum-hız ölçüm güncellemesi}
+Öngörü $\widehat x^-=[10;2]^\trans$ (m, m/s), $P^-=\left[\begin{smallmatrix}4&1\\1&1\end{smallmatrix}\right]$, $H=[1,0]$, $R=1$ metre kare ve gözlem $z=12$ m olsun. $\nu=2$ m, $S=5$ metre kare, $K=[0,8;0,2]^\trans$ elde edilir. Sonsal konum 11,6 m, hız 2,4 m/s'dir. Sonsal kovaryans $\left[\begin{smallmatrix}0,8&0,2\\0,2&0,8\end{smallmatrix}\right]$ olur. Konum ölçümü hız sensörü olmadan hız kestirimini de değiştirir; bunun nedeni çapraz kovaryanstır.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=31mm,minimum height=14mm,align=center}]
+\node[block] (p) {Durum ve kovaryans\\öngörüsü};
+\node[block,right=of p] (i) {Yenilik ve\\kovaryansı};
+\node[block,right=of i] (u) {Kazanç ve\\sonsal};
+\draw[-{Latex},thick] (p)--(i);
+\draw[-{Latex},thick] (i)--(u);
+\node[above=of i] (z) {Sensör $z,H,R$};
+\draw[-{Latex}] (z)--(i);
+\draw[-{Latex}] (u.south)--++(0,-.7)-|(p.south);
+\end{tikzpicture}
+\caption{Kalman filtresinde veri modeli, öngörü, yenilik ve güncelleme.}
+\end{figure}
+
+\section{Sürekli süreç gürültüsünün ayrıklaştırılması}
+Sabit doğrusal sürekli model $\dot x=A x+G w(t)$ ve ideal beyaz gürültü spektral yoğunluğu $Q_c$ altında $F=e^{A\Delta t}$ ve
+\[
+Q_d=\int_0^{\Delta t} e^{A\tau}GQ_cG^\trans e^{A^\trans\tau}\dd\tau.
+\]
+Beyaz gürültü yoğunluğu, örnek başına varyans değildir. Bir boyutlu konum-hız modelinde $\dot p=v$, $\dot v=w$ ve ivme beyaz gürültü yoğunluğu $q$ (metre kare/saniye küp) için
+\[
+F=\begin{bmatrix}1&T\\0&1\end{bmatrix},\qquad
+Q_d=q\begin{bmatrix}T^3/3&T^2/2\\T^2/2&T\end{bmatrix}.
+\]
+Bu sonuç $e^{A\tau}G=[\tau,1]^\trans$ dış çarpımının integralidir. Farklı model olan aralık boyunca sabit rastgele ivme için $\Gamma=[T^2/2,T]^\trans$ ve $Q_d=\sigma_a^2\Gamma\Gamma^\trans$ kullanılır. Bu iki model farklı zaman ölçeklemesi taşır; birbirine karıştırılmamalıdır.
+
+\section{Çoklu sensör ve sıralı güncelleme}
+Aynı fiziksel anda iki koşullu bağımsız doğrusal gözlem için yığılmış $H=[H_1^\trans,H_2^\trans]^\trans$ ve blok köşegen $R$ ile tek güncelleme yapılabilir. Alternatif olarak birinci sonsal ikinci güncellemenin önseli olur. Tam aritmetikte sonuçlar eşdeğerdir. Çapraz kovaryans varsa ayrı bağımsız güncellemeler doğru değildir; ortak model veya uygun koşullandırma gerekir. Farklı fiziksel zamanlarda önce durum ilgili ana ilerletilmelidir. Eski ölçümü güncel zamanın ölçümü gibi kullanmak hareket kaynaklı hata oluşturur.
+
+\section{Bilgi filtresi}
+Pozitif tanımlı $P$ için bilgi matrisi $\Lambda=P^{-1}$ ve bilgi vektörü $\eta=\Lambda\widehat x$ olsun. Doğrusal ölçüm Gauss olabilirliğinin negatif log ifadesi açıldığında
+\[
+\Lambda^+=\Lambda^-+H^\trans R^{-1}H,\qquad
+\eta^+=\eta^-+H^\trans R^{-1}z.
+\]
+Bağımsız ölçümlerin bilgi katkıları toplanır. Kestirim $\Lambda\widehat x=\eta$ çözümüyle geri elde edilir. Öngörü genel durumda basit toplama değildir; süreç modeli ve gürültü üzerinden yeni kovaryans veya uygun blok eliminasyonu gerekir. Tekil kovaryans ya da gauge freedom varsa ters tanımı doğrudan kullanılamaz. Faktör grafikleri ve seyrek bilgi sistemlerinde bu yapı önemlidir. Aynı önseli içeren iki filtre çıktısının bilgi matrisini doğrudan toplamak ortak önseli iki kez sayabilir.
+
+\section{Sayısal kararlılık ve karekök temsil}
+Kazanç hesabında $S^{-1}$ açıkça oluşturmak yerine $SK^\trans=HP^-$ çözülür. Pozitif tanımlı $S$ için Cholesky faktörü kullanılabilir. Joseph biçimi sonrası $P\leftarrow(P+P^\trans)/2$ küçük asimetriyi giderebilir ancak negatif özdeğerleri gizlemek için kullanılamaz. Negatif kovaryans özdeğeri büyükse model, ölçek ve sayısal çözüm incelenmelidir. Kovaryans kırpma veya jitter ekleme kaydedilmeli ve etkisi sınanmalıdır.
+
+Karekök filtre $P=LL^\trans$ faktörünü taşır. Öngörüde $Q=L_qL_q^\trans$ ise $P^-=[FL,L_q][FL,L_q]^\trans$ yazılır. Bu bloğun transpozuna QR ayrışımı uygulanarak yeni üçgensel faktör elde edilebilir. Güncellemede uygun ortogonal dönüşümler veya karekök bilgi biçimi kullanılır. Faktör taşıma, dinamik aralığı ve pozitif yarı tanımlı yapıyı daha iyi yönetebilir; bu bölümde öngörü özdeşliği verilir, tam karekök güncellemesi ayrı geliştirme uygulamasıdır.
+
+\section{NIS ve NEES ile tutarlılık}
+NIS (normalized innovation squared)
+\[
+\epsilon_\nu=\nu^\trans S^{-1}\nu
+\]
+ölçüm boyutu $m$ ve doğru doğrusal Gauss modelinde ki-kare $m$ dağılımına sahiptir. NEES (normalized estimation error squared)
+\[
+\epsilon_x=(x-\widehat x)^\trans P^{-1}(x-\widehat x)
+\]
+durum boyutu $n$ için ki-kare $n$ dağılımıyla ilişkilidir. NEES gerçek referans durum gerektirir; saha verisinde kusursuz gerçek durum genellikle yoktur. NIS için büyük değer aykırı ölçüm, model hatası veya küçük $R/Q$ göstergesi olabilir; tek başına nedeni belirlemez. Çok küçük değerler aşırı büyük kovaryans veya korelasyon gösterebilir. Yenilik dizisinin otokorelasyonu da incelenmelidir.
+
+Bağımsız Monte Carlo tekrarlarında toplam NIS veya NEES uygun serbestlik dereceli ki-kare toplamıyla değerlendirilebilir. Aynı koşudaki ardışık NEES değerleri genellikle bağımsız değildir; bağımsızlık yokken tüm zaman örneklerini bağımsız tekrar saymak yanlış güven aralığı verir. Kapılama sonrası seçilmiş yeniliklerin dağılımı kesilmiş olur; kabul edilen örneklerden nominal NIS dağılımı beklemek doğru değildir.
+
+\section{Hata modları ve güvenilir uygulama}
+Ölçüm kaybolduğunda öngörü sürer; kovaryans model doğrultularında büyüyebilir. Geçersiz ölçüme sıfır atamak güncelleme değildir. Kovaryansın aşırı küçük seçilmesi, yanlış ölçüme aşırı güvene; aşırı büyük seçilmesi yavaş veya gürültülü kestirime neden olabilir. Gerçek bias için yalnız beyaz gürültü artırımı kalıcı hatayı açıklamayabilir; artırılmış durum ve fiziksel kalibrasyon düşünülmelidir. Gözlenebilirlik eksikliğinde kovaryansı yapay küçültmek bilgi üretmez.
+
+\section{Kontrol listesi ve laboratuvar}
+\begin{itemize}
+\item Durum, ölçüm birimleri ve zaman aralığı tanımlı mı?
+\item Süreç gürültüsü doğru ayrıklaştırıldı mı?
+\item Kazanç lineer sistem çözümüyle bulunuyor mu?
+\item Joseph veya uygun karekök güncellemesi kullanılıyor mu?
+\item Korelasyonlu ölçümler bağımsız varsayılmadan ele alınıyor mu?
+\item NIS, NEES, yenilik otokorelasyonu ve ölçüm kaybı ayrı sınanıyor mu?
+\end{itemize}
+\section{Sorular ve uygulama}
+\begin{enumerate}
+\item Verilen konum-hız örneğinde NIS değerini bulun ve hızın neden değiştiğini açıklayın.
+\item $T$ iki katına çıktığında sürekli beyaz ivme modelindeki üç farklı kovaryans elemanının ölçeğini bulun.
+\item İki bağımsız ölçüm için yığılmış, sıralı ve bilgi filtresi güncellemelerinin eşdeğerliğini gösterin.
+\item Monte Carlo deneyinde gerçek süreç gürültüsü ile filtredeki $Q$ farklı seçilirse NIS ve NEES değişimini ölçün. Ölçüm kaybı ve korelasyonlu ölçüm senaryolarını ayrıca inceleyin.
+\end{enumerate}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex]
+\fill[UYMLightBlue](-1,-1)rectangle(1,1);\draw[UYMBlue,thick](-1,-1)rectangle(1,1);
+\begin{scope}[shift={(2,0)},rotate=45]
+\foreach \r in {.5,.85,1.2,1.65}{\draw[UYMGray] (0,0)ellipse({\r/sqrt(3)} and \r);}
+\end{scope}
+\fill[UYMAmber](2,0)circle(.06)node[right]{$\hat v$};
+\fill[UYMRed](1,0)circle(.06)node[below left]{Kırpma};
+\fill[UYMGreen](1,.5)circle(.06)node[above left]{QP};
+\draw[->](-1.6,0)--(3.5,0)node[right]{$v_1$};\draw[->](0,-1.6)--(0,2)node[above]{$v_2$};
+\end{tikzpicture}

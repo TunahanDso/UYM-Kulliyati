@@ -1,0 +1,147 @@
+\chapter{Görüntü işleme, filtreler, kenar ve morfoloji}
+\label{ch:007-image-processing}
+\begin{chaptergoalbox}
+Okuyucu ayrık görüntüyü fiziksel örnekleme zincirinin çıktısı olarak tanımlayabilmeli; uzaysal ve frekans alanında filtreleme ilişkisini türetebilmeli; gradyan, Canny, eşikleme ve matematiksel morfolojiyi uygulayabilmeli; görüntü ön işlemenin ölçüm belirsizliği ve geometrik doğruluğa etkisini nicel olarak değerlendirebilmelidir.
+\end{chaptergoalbox}
+
+\section{Görüntü verisinin matematiksel sözleşmesi}
+Gri görüntü $I[v,u]$ iki boyutlu örnek dizisidir. $u$ sütun, $v$ satır indeksidir. Bölüm \ref{ch:007-optics}'teki kamera çerçevesinde sağ ve aşağı pozitif kabul edilir. Piksel değeri RAW elektron karşılığı, doğrusal ışınım kestirimi veya işlenmiş gamma kodlu değer olabilir. Bu temsiller farklı anlam taşır. Bir görüntü algoritması için veri tipi, dinamik aralık, renk uzayı, kanal sırası, satır stride'ı, zaman damgası ve geçerlilik alanı belgelenmelidir. Örneğin sekiz bit işaretsiz dizide çıkarma işleminin taşması, negatif gradyanların kaybolmasına neden olabilir. Hesap uygun işaretli veya kayan nokta ara tipte yapılmalıdır.
+
+Görüntü işleme (image processing) ölçümü iyileştirmeyi veya dönüştürmeyi; makine görüsü (machine vision) bu ölçümden görev bilgisi üretmeyi hedefler. Gürültüsü az görünen görüntü daha iyi geometrik ölçüm anlamına gelmeyebilir: güçlü yumuşatma bir çatlağı veya küçük hedefi yok edebilir. İşlem seçimi son görevin hatasıyla değerlendirilmelidir.
+
+\section{Ayrık evrişim ve korelasyon}
+Sonlu çekirdek $h[a,b]$ için ayrık evrişim
+\[
+J[v,u]=\sum_{a,b}h[a,b]I[v-a,u-b]
+\]
+olarak tanımlanır. Korelasyonda indeks işaretleri tersine çevrilmez. Simetrik çekirdeklerde iki işlem eşittir, antisimetri içeren türev çekirdeğinde işaret farklılaşabilir. Kütüphane fonksiyonunun gerçekte hangi işlemi yaptığı doğrulanmalıdır. Normalize DC kazancı bir olan çekirdekte $\sum h=1$, sabit görüntü iç bölgede korunur. Türev çekirdeğinde $\sum h=0$ ile sabit bölge cevabı sıfır olur.
+
+Sınırda sıfır doldurma, sabit uç değer, yansıtma veya periyodik uzatma farklı fiziksel varsayımlar içerir. Sıfır doldurma sabit parlak görüntü kenarında yapay kenar oluşturabilir. DFT tabanlı evrişim doğal olarak daireseldir; doğrusal evrişim için uygun boyutta padding ve crop gerekir. Geçersiz pikselleri sıfır kabul etmek ile onları maskelenmiş ölçüm olarak taşımak aynı değildir.
+
+\begin{workedexamplebox}{Üçe üç ortalama ve gürültü}
+Bağımsız sıfır ortalamalı piksel gürültüsünün varyansı $\sigma^2$ ve çekirdek dokuz eşit $1/9$ ağırlıktan oluşuyorsa çıkış varyansı $\sigma^2/9$, standart sapması $\sigma/3$ olur. Ancak komşu iki çıkış aynı giriş piksellerini paylaşır; yatay komşu pencerelerin altı ortak pikseli vardır. Kovaryans $6\sigma^2/81$, korelasyon katsayısı $2/3$ olur. Gürültü azaltma, ölçümleri birbirinden bağımsız hale getirmez.
+\end{workedexamplebox}
+
+\section{Gauss filtresi ve ölçek uzayı}
+Sürekli iki boyutlu izotropik Gauss çekirdeği
+\[
+G_\sigma(x,y)=\frac1{2\pi\sigma^2}
+\exp[-(x^2+y^2)/(2\sigma^2)]
+\]
+olup $\sigma$ piksel ölçeğidir. Ayrık uygulamada kesilmiş çekirdek örneklenip yeniden normalize edilir. Ayrılabilirlik $G_\sigma(x,y)=g_\sigma(x)g_\sigma(y)$ sayesinde $K$ uzunluklu çekirdek doğrudan $O(K^2)$ yerine iki $O(K)$ geçişle uygulanabilir. İdeal sürekli modelde Gauss ölçekleri evrişim altında varyanslarını toplar. Ayrık kesilmiş uygulamada bu özdeşlik yaklaşık olabilir.
+
+Uzaysal frekanslar $f_x,f_y$ çevrim/piksel ise sürekli modelin genlik cevabı
+\[
+H(f_x,f_y)=\exp[-2\pi^2\sigma^2(f_x^2+f_y^2)]
+\]
+olur. Yüksek frekansın bastırılması gürültüyü ve ince ayrıntıyı birlikte azaltabilir. Alt örnekleme öncesi anti-alias filtre gerekir. İki kat küçültme sonrası yeni Nyquist sınırı eski koordinatta 0,25 çevrim/pikseldir; yalnız her ikinci pikseli seçmek yüksek frekansları düşük frekans gibi gösterebilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6cm,domain=0:.5,samples=100,xlabel={Uzaysal frekans (çevrim/piksel)},ylabel={Genlik cevabı},legend pos=north east,ymin=0,ymax=1.05]
+\addplot[UYMBlue,thick] {exp(-2*pi*pi*.25*x*x)};
+\addlegendentry{$\sigma=0,5$}
+\addplot[UYMGreen,thick] {exp(-2*pi*pi*x*x)};
+\addlegendentry{$\sigma=1$}
+\addplot[UYMRed,dashed,thick] {exp(-2*pi*pi*4*x*x)};
+\addlegendentry{$\sigma=2$}
+\end{axis}
+\end{tikzpicture}
+\caption{İdeal sürekli Gauss filtresinin tek frekans doğrultusundaki genlik cevabı.}
+\end{figure}
+
+\section{Gürültü modeli ve doğrusal olmayan filtreler}
+Bağımsız beyaz Gauss gürültüsünde doğrusal filtre çıkış varyansı $\sigma_n^2\sum_{a,b}h[a,b]^2$ olur. Renkli gürültüde çekirdek vektörü $h$ ve giriş kovaryansı $R$ için $h^\trans Rh$ kullanılır. Foton sayım gürültüsü sinyal seviyesine bağlıdır; sabit varyans varsayımı tüm görüntü için uygun olmayabilir. Median filtre, sıralı pencerenin ortanca değerini seçer ve seyrek impuls gürültüsünde etkili olabilir. İnce çizgileri silebilir; doğrusal frekans cevabı yoktur.
+
+Bilateral filtre uzaysal yakınlık ile yoğunluk benzerliğini birleştirir:
+\[
+J(p)=\frac{\sum_{q\in\mathcal N(p)}w_s(p,q)w_r(I_p,I_q)I_q}
+{\sum_{q\in\mathcal N(p)}w_s(p,q)w_r(I_p,I_q)}
+\]
+ve $w_s=\exp(-\|p-q\|^2/(2\sigma_s^2))$, $w_r=\exp(-(I_p-I_q)^2/(2\sigma_r^2))$ seçilebilir. $\sigma_s$ piksel, $\sigma_r$ yoğunluk ölçeğindedir. Aşırı küçük $\sigma_r$ gürültülü pikselleri de birbirinden ayırabilir. Aşırı büyük değer Gauss yumuşatmaya yaklaşır. Kenar koruyan filtre de ölçüm hatası ve yeni korelasyon üretebilir.
+
+\section{Gradyan, yön ve kenar geometrisi}
+Sürekli yoğunluk alanında $\nabla I=[I_u,I_v]^\trans$ en hızlı artış yönünü verir. Ayrık merkezî fark $I_u\simeq(I[v,u+1]-I[v,u-1])/2$ yoğunluk/piksel ölçeğindedir. Sobel çekirdeği bir doğrultuda türev, dik doğrultuda ağırlıklı yumuşatma gerçekleştirir. Korelasyon konvansiyonu için normalize yatay türev
+\[
+S_u=\frac18\begin{bmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{bmatrix},\quad S_v=S_u^\trans.
+\]
+Gradyan büyüklüğü $\sqrt{I_u^2+I_v^2}$ ve yönü $\operatorname{atan2}(I_v,I_u)$ ile hesaplanır. Kenar teğeti gradyana diktir. İşaretsiz yön ve işaretli yön histogramları farklı periyot kullanır. İki eksendeki türevlerin ölçeği, görüntü piksel boyutları eşit değilse fiziksel uzunlukla ilişkilendirilmelidir.
+
+İdeal tek boyutlu basamak $I(x)=A\,\mathbf1_{x\ge x_0}$ Gauss ile yumuşatılırsa türevi $A g_\sigma(x-x_0)$ olur. Tepe konumu ideal simetrik modelde $x_0$'dır, tepe genliği $A/(\sqrt{2\pi}\sigma)$ ile azalır. Gürültü, komşu kenar, asimetrik optik PSF ve örnekleme bu konumu değiştirebilir. Kenar algılamak ile alt piksel konum ölçümü yapmak farklı problemdir.
+
+\section{Canny kenar algılama}
+Canny yaklaşımı tespit, konumlama ve aynı kenara gereksiz çoklu cevap verme arasındaki dengeyi ele alır \cite{canny1986}. Yaygın ayrık işlem zinciri Gauss yumuşatma, gradyan, maksimum olmayan cevapların bastırılması, çift eşik ve histerezis bağlantısıdır. Maksimum olmayan bastırma gradyan doğrultusundaki komşu cevapları karşılaştırır. Yüksek eşik güçlü kenar tohumu, düşük eşik bağlı zayıf adaylar oluşturur; bağlantısız zayıf adaylar elenir. Eşikler yoğunluk ölçeği, türev normalizasyonu ve gürültüye bağlıdır. Her görüntü için aynı sayı kullanılmasının fiziksel bir gerekçesi olmalıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=23mm,minimum height=15mm}]
+\node[block] (a) {Gürültülü\\görüntü};
+\node[block,right=of a] (b) {Gauss ve\\gradyan};
+\node[block,right=of b] (c) {Yönlü\\maksimum};
+\node[block,right=of c] (d) {Çift eşik ve\\histerezis};
+\draw[-{Latex}] (a)--(b);\draw[-{Latex}] (b)--(c);\draw[-{Latex}] (c)--(d);
+\end{tikzpicture}
+\caption{Canny'nin yaygın ayrık uygulama zinciri.}
+\end{figure}
+
+\section{Eşikleme ve bölütleme}
+İkili maske $M(p)=\mathbf1_{I(p)\ge T}$ ile oluşturulabilir. Global eşik düzgün aydınlatma varsayımına duyarlıdır. Otsu yöntemi histogram üzerinde sınıflar arası varyansı maksimize eden eşiği seçer:
+\[
+\sigma_B^2(T)=\omega_0(T)\omega_1(T)[\mu_0(T)-\mu_1(T)]^2.
+\]
+$\omega_i$ sınıf kütlesi, $\mu_i$ koşullu ortalamadır. Bu kriter nesnenin fiziksel sınıfını bilmez; dengesiz alan oranı, gölge veya çok kipli zemin yanlış eşik üretebilir. Adaptif eşik yerel ortalama veya yerel istatistik kullanır; pencere boyutu nesnenin karakteristik boyutuyla uyumlu olmalıdır. Renk uzayı dönüşümü aydınlatma etkisini azaltabilir ancak renk sabitliği garantisi değildir. Maskenin doğruluğu referans etiket ve görev metriğiyle ölçülür.
+
+\section{Matematiksel morfoloji}
+İkili nesne kümesi $A$, orijini tanımlı yapısal eleman $B$ olsun. Erozyon ve dilasyon
+\[
+A\ominus B=\{p:p+B\subseteq A\},\qquad
+A\oplus B=\{a+b:a\in A,b\in B\}
+\]
+olarak tanımlanır. Açma $(A\ominus B)\oplus B$, kapama $(A\oplus B)\ominus B$ olur. Açma küçük çıkıntıları ve bileşenleri azaltabilir; kapama dar boşlukları ve delikleri doldurabilir. Bunlar ideal küme işlemlerinde idempotenttir. Simetrik olmayan yapısal elemanda yansıtma, anchor ve kütüphane konvansiyonu kontrol edilmelidir. Gri seviye düz yapısal elemanda erozyon yerel minimum, dilasyon maksimum işlemiyle ilişkilidir. Morfolojik gradyan dilasyon ile erozyon farkıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.52]
+\foreach \x in {0,...,6}{
+\foreach \y in {0,...,6}{
+\draw[gray!45] (\x,\y) rectangle ++(1,1);
+\draw[gray!45] ({\x+9},\y) rectangle ++(1,1);
+\draw[gray!45] ({\x+18},\y) rectangle ++(1,1);
+}}
+\foreach \x in {1,...,5}{\foreach \y in {1,...,5}{
+\fill[UYMBlue!65] (\x,\y) rectangle ++(1,1);
+\fill[UYMGreen!65] ({\x+18},\y) rectangle ++(1,1);}}
+\fill[white] (3,3) rectangle ++(1,1);
+\fill[UYMBlue!65] (6,6) rectangle ++(1,1);
+\foreach \x in {1,...,5}{\foreach \y in {1,...,5}{
+\fill[UYMGreen!65] ({\x+9},\y) rectangle ++(1,1);}}
+\fill[white] (12,3) rectangle ++(1,1);
+\node[below] at (3.5,0){Girdi};
+\node[below] at (12.5,0){İzole nokta giderimi};
+\node[below] at (21.5,0){Delik doldurma};
+\end{tikzpicture}
+\caption{Morfolojik temizleme hedeflerinin kavramsal gösterimi; gerçek açma/kapama sonucu yapısal elemana bağlıdır.}
+\end{figure}
+
+\section{Bağlı bileşenler, konturlar ve metrik ölçüm}
+Dört komşuluk yalnız ortak kenarı, sekiz komşuluk köşe temasını da bağlantı kabul eder. Aynı maske farklı komşulukta farklı bileşen sayısı verebilir. Bir bileşenin alanı piksel sayısı, merkezi birinci momentlerden $u_c=M_{10}/M_{00}$, $v_c=M_{01}/M_{00}$ ile bulunabilir. Burada $M_{ij}=\sum u^iv^j M[v,u]$ ve $M_{00}>0$ gerekir. Merkez, kontur ve kutu bilgisi fiziksel hedefin gerçek merkeziyle aynı olmayabilir. Perspective görüntüde sabit piksel alanını sabit metre kareye çevirmek derinlik veya düzlem kalibrasyonu olmadan geçersizdir. Endüstriyel ölçümde alt piksel sınır kestirimi, lens distorsiyonu, aydınlatma, referans numune ve belirsizlik bütçesi birlikte kullanılmalıdır.
+
+\section{Deney ve uygulama sınırı}
+Eşlik eden laboratuvar 256x256 boyutlu sentetik basamak görüntüsüne standart sapması 0,12 olan Gauss gürültüsü ekler. $\sigma=1,2$ piksel Gauss filtresi düz bölge standart sapmasını 0,119584'ten 0,028513'e düşürür; ortalama sütun profilindeki en büyük türev 128. sütun sınırında kalır. Bu, tek görüntüde ideal düz kenar testidir; tüm yerel kenarların alt piksel doğruluğunu göstermez. İkili 64x64 maske, 32x32 blok, bir izole piksel ve bir tek piksel delik içerir; 3x3 kare açma ve kapama ile beklenen 1024 piksellik alan geri kazanılır. Gerçek nesne ölçeği küçükse aynı işlem geçerli parçaları da silebilir.
+
+\section{Kontrol listesi ve sorular}
+\begin{itemize}
+\item RAW/işlenmiş yoğunluk, tip, kanal sırası ve sınır politikası tanımlı mı?
+\item Filtre bant genişliği, gürültü ve geometrik bias ayrı ölçülüyor mu?
+\item Alt örnekleme öncesi aliasing kontrolü var mı?
+\item Morfolojik çekirdek fiziksel görev ölçeğine göre seçildi mi?
+\item Çıktı koordinatı ve ölçüm kovaryansı sonraki modüle aktarılıyor mu?
+\end{itemize}
+\section{Laboratuvar çalışmaları}
+\begin{enumerate}
+\item 5x5 ortalama filtresinde bağımsız giriş gürültüsü ve yatay komşu çıkış kovaryansını türetin.
+\item Gauss ölçeğini 0,5, 1,2 ve 3 piksel seçerek gürültü ve iki yakın kenarın ayrımını karşılaştırın.
+\item Farklı yapısal eleman boyutlarında küçük kusur maskesinin kaybolduğu sınırı ölçün.
+\item Düzlemsel referans hedef üzerinde piksel alanını fiziksel alana dönüştürün; eğik kamera ve distorsiyon etkisini raporlayın.
+\end{enumerate}

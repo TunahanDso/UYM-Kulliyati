@@ -1,0 +1,52 @@
+\section{C11 uygulaması}
+Kaynak dosyada beklenen sonuçlarla sınır testleri vardır. Sıfır oturum kimliği ayrılmıştır. Kabul sırasında önceki komutun ömrü aşılmışsa yeni paketle kurtarma yapılmaz. Bu kural tick geciktiğinde süre ihlalinin maskelenmesini önler; gerçek donanımda tick deadline ve saat sarılması ayrıca izlenir.
+\lstinputlisting[firstline=1,lastline=72]{code/c/ch04_session.c}
+
+\section{Kabul matrisi}
+\begin{table}[H]
+\centering
+\caption{Komut kabulü ve tutma için host test grupları.}
+\begin{tabularx}{\textwidth}{p{1.8cm}XX}
+\toprule
+Test & Enjeksiyon & Beklenen davranış\\
+\midrule
+T04-01 & Açılış, yetkisiz arm & Hareket izni yok\\
+T04-02 & İlk komut yok, 20 ms + 1 & FAULT\\
+T04-03 & 100 Hz paket, 1 kHz tick & Komut korunur\\
+T04-04 & Yaş eşitliği ve +1 & Sınırda geçerli, sonra FAULT\\
+T04-05 & Zaman ve sıra sarılması & Modüler ileri fark\\
+T04-06 & Yanlış oturum / tekrar & FAULT\\
+T04-07 & Geç veya gelecek komut & FAULT\\
+T04-08 & Kuvvet sınırı / hazır kaybı & FAULT\\
+T04-09 & Arıza sonrası yeni paket & Kilit korunur\\
+T04-10 & Tick gecikmesi sonrası paket & Süre ihlali maskelenmez\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Host regresyonu sentetik zaman, kuvvet ve oturum alanları kullanır. Gerçek saat senkronizasyonu, haberleşme güvenliği, donanım inhibit gecikmesi ve HIL yoktur.
+
+\section{Mimari karar kaydı}
+Mimari karar kaydı (ADR), bağlam, alternatif, gerekçe, olumsuz sonuç ve yeniden değerlendirme koşullarını içerir. MCU + Linux seçimi Bölüm 3'ün varsayımsal uygunluk kapılarına ve üst seviye hesap ihtiyacına dayanır. İki güncelleme zinciri ve iletişim karmaşıklığı getirir. Üst seviye işlevler tek MCU'da yeterli güvenilirlikle çalışırsa karar yeniden değerlendirilebilir.
+İkinci karar 100 Hz komut akışı ile 1 kHz yerel kontrolü ayırmaktır. 20 ms ömür ve 16 ms zarf sağlanamazsa iletişim iyileştirmesi veya güvenlik analiziyle yeni ömür değerlendirmesi gerekir. Üçüncü karar hatada kilitli davranıştır; kurtarma ayrı yetki ve güvenli fiziksel koşul ister. Kayıtlar depoda sürümlenir.
+
+\section{Bölüm özeti}
+Gereksinim, tasarım ve kanıt ayrı kavramlardır. Sistem hedefi bileşenlere tahsis edilir; arayüz semantiği ve zamanı belirlenir. Paket kabulü ile yerel tutma ayrılır. Saat, oturum ve sıra sözleşmeleri hata davranışını belirler. Mimari kararın gerekçesi ve yeniden değerlendirme eşiği izlenebilir olmalıdır.
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Gereksinim kimliği, ölçütü, kaynağı ve koşulu açık mı?
+\item Sorumlu bileşen ve bağımsız kabul yöntemi belirli mi?
+\item Yaş bütçesi periyot, jitter, taşıma ve saat hatasını kapsıyor mu?
+\item Paket kabulü ile tick ayrı mı?
+\item Oturum, sıra ve yeniden başlatma politikası belgeli mi?
+\item Eşzamanlılık ve fiziksel inhibit ayrı tasarlandı mı?
+\end{enumerate}
+\section{Çözümlü sorular}
+\begin{enumerate}
+\item 8 ms periyot, 2 ms jitter, 4 ms gecikme, 1 ms saat hatası: üst yaş 15 ms, 20 ms sınırda 5 ms pay.
+\item 25 ms ömür, 2 ms denetim, 3 ms sürücü: kaba süre 30 ms. 0.6 m/s hızda 18 mm tepki mesafesi; fren dahil değil.
+\item Son sıra \(2^{32}-1\), yeni sıra 0: modüler fark 1, geçerli. Fark \(2^{31}\) ise belirsiz ve reddedilir.
+\end{enumerate}
+\section{Uygulama çalışması}
+Üç saat alanı (MCU, Linux, sürücü) için ICD hazırlayın. Paket kaybı, saat sapması ve yeniden başlatma senaryolarını matrise ekleyin. Kontrol değişikliğinin hangi gereksinim ve ADR kayıtlarını etkilediğini belirleyin. Fiziksel çıkışa bağlamadan seri çağrı host testlerini genişletin.
+\nocite{uym001,uym002,uym003,lee2017,buttazzo2011}
+\chapterbibliography

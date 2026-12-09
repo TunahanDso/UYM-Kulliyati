@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,scale=1.05]
+\draw[->] (-1.5,0)--(1.5,0) node[right] {$\dot q_1$};\draw[->] (0,-1.5)--(0,1.5) node[above] {$\dot q_2$};
+\draw[UYMBlue,thick,fill=UYMLightBlue,fill opacity=.6] (0,0) circle (1);
+\draw[UYMAmber,->,very thick] (1.8,0)--(3.1,0) node[midway,above] {$J$};
+\begin{scope}[shift={(5.3,0)},rotate=25]
+\draw[UYMBlue,thick,fill=UYMLightBlue] (0,0) ellipse (1.6 and .65);
+\draw[->,UYMGreen,thick] (0,0)--(1.6,0) node[right] {$\sigma_1u_1$};
+\draw[->,UYMAmber,thick] (0,0)--(0,.65) node[above] {$\sigma_2u_2$};
+\end{scope}
+\end{tikzpicture}

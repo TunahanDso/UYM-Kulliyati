@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=6.3cm,ybar,bar width=11pt,ymin=0,ymax=45,ylabel={Kayıp (Wh)},symbolic x coords={A,B,C},xtick=data,legend style={at={(.5,-.2)},anchor=north,legend columns=3,font=\scriptsize},nodes near coords,nodes near coords style={font=\scriptsize},enlarge x limits=.24]
+\addplot[fill=UYMBlue!60,draw=UYMBlue] coordinates {(A,12.4) (B,13.9) (C,13.4)};
+\addplot[fill=UYMAmber!50,draw=UYMAmber] coordinates {(A,27) (B,16.5) (C,22)};
+\addplot[fill=UYMRed!45,draw=UYMRed] coordinates {(A,40) (B,18) (C,24)};
+\legend{Ortalama,CVaR 0.8,En kötü}
+\end{axis}
+\end{tikzpicture}

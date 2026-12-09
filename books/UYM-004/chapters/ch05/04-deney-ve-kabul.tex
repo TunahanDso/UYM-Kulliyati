@@ -1,0 +1,37 @@
+\section{Sentetik reset kabul deneyi}
+Python modeli beş başlangıç koşulunun tüm 32 kombinasyonunu, dört reset kaynağı, iki eski RUN durumu ve iki kalıcı kayıt geçerliliğiyle birleştirir: 512 senaryo. Bütün koşullar sağlandığında DISARMED, herhangi biri eksikse FAULT beklenir. Eski komut ve oturum her durumda temizlenir. Bu politika modelinin testi, C veya ARM kodunun gerçek reset davranışını yürüttüğünü göstermez. Ayrı ELF denetimi gerçek makine kodunun yerleşimini kontrol eder; gerçek donanım testi hâlâ gereklidir.
+\begin{table}[H]
+\centering
+\caption{Boot kabul kanıtlarının sınırı.}
+\begin{tabularx}{\textwidth}{p{3cm}XX}
+\toprule
+Kanıt & Kontrol & Açık kalan\\
+\midrule
+Politika modeli & 512 giriş kombinasyonu & Gerçek reset ve zamanlama\\
+ARM ELF & MSP, Thumb vektörü, slot & İşlemcide yürütme\\
+Hedef kart & Reset nedeni, clock, RAM & Fiziksel inhibit testi\\
+Fiziksel tesis & Çıkış ve bağımsız koruma & Diğer risk senaryoları\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Reset kaynakları, domain ve pin durumları ayrı mı?
+\item Boot alias, vektör, stack ve çalışma zamanı sözleşmesi açık mı?
+\item Global veri erken başlangıçtan önce kullanılmıyor mu?
+\item Eski komut, oturum ve hareket yetkisi temizleniyor mu?
+\item Watchdog, bootloader ve fiziksel inhibit ayrı doğrulanıyor mu?
+\end{enumerate}
+\section{Çözümlü sorular}
+\begin{enumerate}
+\item 128 KiB RAM 0x20000000'da başlarsa üst sınır 0x20020000 olur; son bayt 0x2001FFFF'tir.
+\item Reset vektörü 0x08008041 ise örnek Thumb komut adresi 0x08008040'tır.
+\item 4 KiB data ve 8 KiB bss, 8 ve 16 MB/s üst hızlarda seri başlangıç alt hesabı 512+512=1024 mikrosaniyedir.
+\item Watchdog resetinde eski RUN kaydı doğrulansa bile yeni hareket yetkisi olarak kullanılmaz; ayrı self-test ve yetki gerekir.
+\end{enumerate}
+\section{Uygulama}
+Beş boot kapısından birini sırayla bozun, politika çıktısını inceleyin. Hedef cihaz seçildiğinde reset register ve boot pin tablosunu ekleyin; sürücüye enerji vermeden osiloskopla reset ve inhibit sırasını ölçmeye yönelik kabul prosedürü hazırlayın.
+\section{Bölüm özeti}
+Reset, güç, başlangıç kodu, çalışma zamanı ve fiziksel hareket otoritesinin ayrı sınırları vardır. Vektör tablosu ve linker sembolleri makine kodunun ilk sözleşmesini oluşturur; gerçek kartta başlangıç davranışı ölçülmelidir.
+\nocite{armstartup,armregisters,yiu2013,uym003}
+\chapterbibliography

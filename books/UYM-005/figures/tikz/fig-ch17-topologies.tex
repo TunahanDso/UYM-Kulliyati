@@ -1,0 +1,26 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\begin{scope}
+\draw[very thick,UYMGray] (0,0) circle (2.2);
+\draw[fill=UYMGray!15] (0,0) circle (1.7);
+\foreach \y in {-.7,0,.7}{
+\draw[fill=white,draw=UYMBlue,rounded corners=2pt] (-1.15,\y-.13) rectangle (1.15,\y+.13);}
+\draw[->,UYMGreen,thick] (0,0)--(2.35,0) node[right]{$d$};
+\draw[->,UYMRed,thick] (0,0)--(0,2.35) node[above]{$q$};
+\node at (0,-2.65) {SynRM: akı bariyerleri};
+\end{scope}
+\begin{scope}[shift={(6,0)}]
+\draw[very thick,UYMGray] (0,0) circle (2.2);
+\foreach \a in {0,60,...,300}{
+\begin{scope}[rotate=\a]
+\draw[fill=UYMBlue!20,draw=UYMBlue] (1.6,-.3) rectangle (2.15,.3);
+\draw[UYMAmber,line width=2pt] (1.72,-.4)--(2.02,-.4) (1.72,.4)--(2.02,.4);
+\end{scope}}
+\draw[fill=UYMGray!25] (0,0) circle (.85);
+\foreach \a in {0,90,180,270}{
+\begin{scope}[rotate=\a]
+\draw[fill=UYMGray!25,draw=UYMGray] (.65,-.29) rectangle (1.42,.29);
+\end{scope}}
+\draw[fill=UYMGray] (0,0) circle (.2);
+\node at (0,-2.65) {SRM: 6/4 kutup};
+\end{scope}
+\end{tikzpicture}

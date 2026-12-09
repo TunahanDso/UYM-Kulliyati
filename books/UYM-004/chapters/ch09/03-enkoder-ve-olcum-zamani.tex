@@ -1,0 +1,34 @@
+\section{Enkoder: kenarlardan konum ve hıza}
+Artımlı kuadratür enkoderin A ve B kanalları ideal olarak elektriksel çeyrek çevrim faz farkına sahiptir. Tanımımızda ileri yön durum dizisi \(00\to01\to11\to10\to00\), geri yön ters dizidir. Gerçek yön mekanik eksen işaretiyle kalibre edilir. Tek adımda iki bit değişmesi kaçırılmış geçiş, gürültü veya eşzamanlı örnekleme belirsizliği olabilir; işareti tahmin etmek yerine hata sayacı artırılır. Donanım quadrature sayacı kullanılabilir ancak filtre ve maksimum kenar frekansı doğrulanmalıdır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \x/\s in {0/00,1/01,2/11,3/10,4/00}{
+\draw[dashed,gray] (2*\x,0)--(2*\x,3.2);
+\node[above] at (2*\x,3.2) {\s};
+}
+\draw[UYMBlue,thick] (0,2)--(4,2)--(4,3)--(8,3)--(8,2);
+\draw[UYMGreen,thick] (0,.4)--(2,.4)--(2,1.4)--(6,1.4)--(6,.4)--(8,.4);
+\node[left] at (0,2.5) {A};
+\node[left] at (0,.9) {B};
+\draw[-{Latex}] (0,-.15)--(8.7,-.15) node[right] {$t$};
+\end{tikzpicture}
+\caption{Örnek ileri yön için ideal A/B kuadratür durumları; kenarlar şematiktir.}
+\label{fig:ch09-quadrature}
+\end{figure}
+
+\subsection{Mekanik çözünürlük ile doğruluk ayrımı}
+Motor enkoderi her devirde kanal başına 1024 çevrim üretsin. Dört kenarlı çözmede \(C=4096\) sayım/devir, doğrudan bağlı vidanın ilerlemesi \(p=5\,\mathrm{mm/dev}\) olsun. Bir sayım \(\Delta x=p/C=1{,}2207\,\mu\mathrm{m}\), açısal adım \(2\pi/C=1{,}534\,\mathrm{mrad}\)'dır. \(x=x_0+p(n-n_0)/C\) bağıntısında \(n\) genişletilmiş sayım, \(x_0\) homing referansıdır. Bu çözünürlük 5 mikrometre tekrarlanabilirliği kanıtlamaz: vida hatası, boşluk, esneklik, sıcaklık, montaj ve referans belirsizliği de ölçülmelidir.
+
+300 mm hareket 60 vida devri, toplam 245760 sayımdır. 0,6 m/s hız 120 dev/s veya 7200 rpm gerektirir; bu mekanik seçim motorun ve vidanın hız kabiliyetleri açısından ayrıca sorgulanmalıdır. Kenar hızı 491520 sayım/s, ortalama kenar aralığı yaklaşık 2,0345 mikrosaniyedir. Her kenarı yazılım ISR ile saymak işlemciyi gereksiz yükleyebilir. Örnek 168 MHz MCU için 200 çevrim/kenar maliyeti tek başına yaklaşık yüzde 58,5 CPU tüketir; bu bir ölçülmüş ISR maliyeti değil, seçim hesabıdır.
+
+\subsection{Modüler sayım ve iki hız kestirimi}
+\(b\) bit sayaçta \(M=2^b\) olsun. İki snapshot arasındaki yönlü fark önce \(d=(n_2-n_1)\bmod M\) olarak elde edilir. \(d<M/2\) ise \(d\), \(d>M/2\) ise \(d-M\) seçilir; tam yarım aralık belirsizdir. Geçerli fiziksel farkın mutlak değeri \(M/2\)'den küçük olmalıdır. 16 bit sayaç ve azami 491520 sayım/s için snapshot aralığı kesin olarak 66,67 ms'nin altında tutulmalıdır; jitter ve hız aşımı için pay bırakılır. 65530'dan 4'e geçiş ileri 10, tersi geri 10 sayımdır. Reset, homing veya sayaç yeniden yapılandırılması normal sarma gibi işlenmez.
+
+Sabit pencere \(T_w\) için hız \(v=\Delta x\,\Delta n/T_w\). 1 ms pencere ve bir sayım yaklaşık 1,2207 mm/s hız basamağı demektir. Düşük hızda iki ardışık kenar arasındaki \(\Delta t\) ile \(v=\pm\Delta x/\Delta t\) daha hassas olabilir; ancak kenar gelmediğinde eski değeri süresiz tutmak tehlikelidir. Timeout, yön değişimi ve zaman tabanı çözünürlüğü sözleşmeye girer. Yüksek hızda pencere yöntemi, düşük hızda zaman aralığı yöntemi veya bir kestirici seçilebilir; yöntem değişiminde süreklilik ve belirsizlik test edilir.
+
+\subsection{Ölçüm paketi, fiziksel an ve uygulama anı}
+Akım, enkoder sayımı ve kontrol çıkışı aynı ISR içinde okunmuş olsalar bile farklı fiziksel zamanları temsil edebilir. EMB-006 için her çevrimde monoton örnek kimliği, ADC tetik/etkin örnekleme zamanı, hazır zamanı, enkoder snapshot zamanı, hesap bitişi, beklenen PWM update ve uygulanan komut kimliği kaydedilir. Yalnız yazılımın okuduğu anı zaman damgası yapmak değişken ISR gecikmesini ölçüm hatasına çevirir. Veri yaşı hesaplanırken sayaç yarım aralık sözleşmesi korunur; epoch değişimi eski paketi geçersiz kılar.
+
+50 mikrosaniye iç döngü için varsayımsal çizelge: tetik 12, edinim bitişi 13, dönüşüm hazır 15, hesap bitişi 28, preload yazımı 30, update 50 mikrosaniye. Etkin örnekleme sonu 13 kabul edilirse örnekten uygulamaya 37 mikrosaniye geçer; hazırdan uygulamaya 35 mikrosaniye farklı metriktir. Update kaçırılırsa komut sonraki periyoda sarkabilir. Politika, geç kalmış komutun sessizce uygulanması yerine kaçırılan deadline kaydı ve sistemin güvenlik durum makinesine bildirim içermelidir. Gerçek kartta tetik ve update olayları ile bağımsız akım/konum ölçümleri ortak zaman tabanına taşınmadan kabul verilmez.

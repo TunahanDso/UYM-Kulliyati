@@ -1,0 +1,49 @@
+\documentclass[11pt,openany,oneside]{book}
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={UYM-006 -- Modern Robotik: Kinematik, Dinamik ve Hareket},pdfauthor={Tunahan Delisalihoğlu}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{frontmatter/cover}
+\clearpage
+\hypersetup{pageanchor=true}
+\frontmatter
+\input{frontmatter/preface}
+\tableofcontents
+\mainmatter
+\part{Robotik Sistem Düşüncesi}
+\input{chapters/01-robotik-sistem-problemini-kurmak}
+\input{chapters/02-konfigurasyon-uzayi-serbestlik-derecesi-ve-kisitlar}
+\input{chapters/03-koordinat-sistemleri-ve-rijit-cisim-donusumleri}
+\input{chapters/04-so3-se3-ustel-haritalar-ve-lie-cebirleri}
+\part{Kinematik ve Geometrik Modelleme}
+\input{chapters/05-seri-robotlarda-ileri-kinematik}
+\input{chapters/06-denavit-hartenberg-ve-ustel-carpim}
+\input{chapters/07-ters-kinematik-analitik-ve-sayisal-cozumler}
+\input{chapters/08-diferansiyel-kinematik-ve-jacobian}
+\input{chapters/09-tekillikler-manipule-edilebilirlik-ve-calisma-uzayi}
+\input{chapters/10-kapali-zincir-ve-paralel-robot-kinematigi}
+\part{Robot Dinamiği ve Fiziksel Etkileşim}
+\input{chapters/11-hiz-ivme-twist-ve-wrench}
+\input{chapters/12-rijit-cisimlerin-ataleti-ve-enerjisi}
+\input{chapters/13-lagrange-yontemi-ile-robot-dinamigi}
+\input{chapters/14-newton-euler-ve-ozyinelemeli-dinamik-algoritmalar}
+\input{chapters/15-surtunme-esneklik-disli-boslugu-ve-aktuator-dinamigi}
+\input{chapters/16-temas-carpisma-ve-kisitli-dinamik}
+\part{Hareket Üretimi ve Kontrol}
+\input{chapters/17-yol-ve-yorunge-zaman-olcekleme}
+\input{chapters/18-polinomlar-s-egrileri-ve-jerk-sinirlari}
+\input{chapters/19-gorev-uzayi-ve-eklem-uzayi-kontrolu}
+\input{chapters/20-hesaplanmis-tork-ve-model-tabanli-kontrol}
+\input{chapters/21-kuvvet-empedans-ve-admitans-kontrolu}
+\input{chapters/22-artiklik-cok-amacli-optimizasyon-ve-kisitli-kontrol}
+\input{chapters/23-carpisma-onleme-ve-guvenli-hareketin-temelleri}
+\part{Robot Aileleri ve Gerçek Zaman}
+\input{chapters/24-tekerlekli-robotlar-ve-nonholonomik-kinematik}
+\input{chapters/25-bacakli-robotlarin-kinematik-ve-dinamik-temelleri}
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\end{document}

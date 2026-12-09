@@ -1,0 +1,21 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,minimum width=2.5cm,minimum height=9mm}]
+\node[blk] (pwm) at (0,1) {PWM\\interlock};
+\node[blk] (hi) at (3,2.5) {Üst sürücü};
+\node[blk] (lo) at (3,-.5) {Alt sürücü};
+\node[blk] (fault) at (0,-1) {Donanım\\arıza kilidi};
+\draw[->] (pwm)--(hi);\draw[->] (pwm)--(lo);
+\draw[UYMRed,->,thick] (fault)--(pwm);
+\draw[UYMRed,->,dashed] (fault.south)--(0,-2)--(3,-2)--(lo.south);
+\draw[UYMRed,->,dashed] (fault.west)--(-1.7,-1)--(-1.7,3.35)--(3,3.35)--(hi.north);
+\draw[thick] (6,4) node[above] {$+V_{\rm dc}$}--(6,3);
+\draw[fill=UYMLightBlue] (5.55,2) rectangle (6.45,3);
+\node at (6,2.5) {$S_H$};
+\draw[thick] (6,2)--(6,0);
+\draw[fill=UYMLightBlue] (5.55,-1) rectangle (6.45,0);
+\node at (6,-.5) {$S_L$};
+\draw[thick] (6,-1)--(6,-1.8) node[below] {$0$};
+\draw[->,UYMGreen,thick] (hi)--(5.55,2.5);
+\draw[->,UYMGreen,thick] (lo)--(5.55,-.5);
+\fill (6,1) circle (2pt);
+\draw[->,thick] (6,1)--(8.3,1) node[right] {Yük $i$};
+\end{tikzpicture}

@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=27mm,minimum height=10mm,align=center}]
+\node[n] (s) at (0,0) {$J_s$\\Uzay};
+\node[n] (b) at (7,0) {$J_b$\\Gövde};
+\node[n] (g) at (3.5,-2.4) {$J_g$\\TCP};
+\draw[->,thick] (s)--(b) node[midway,above] {$\operatorname{Ad}_{T^{-1}}$};
+\draw[->,thick,UYMGreen] (s)--(g) node[midway,left] {$p$ kaydırması};
+\draw[->,thick,UYMAmber] (b)--(g) node[midway,right] {$\operatorname{diag}(R,R)$};
+\end{tikzpicture}

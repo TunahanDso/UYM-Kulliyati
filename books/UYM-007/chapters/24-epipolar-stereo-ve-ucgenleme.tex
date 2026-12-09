@@ -1,0 +1,159 @@
+\chapter{Epipolar geometri, stereo görüş ve üçgenleme}
+\label{ch:007-stereo}
+\begin{chaptergoalbox}
+Okuyucu iki görünüşün epipolar kısıtını türetebilmeli; essential ve fundamental matrisleri ayırt edebilmeli; doğrultulmuş stereo görüntülerden metrik derinlik ve belirsizlik hesaplayabilmeli; doğrusal üçgenleme, cheirality ve düşük parallax sorunlarını analiz edebilmelidir.
+\end{chaptergoalbox}
+
+\section{İki görüntünün ortak geometrisi}
+Bölüm \ref{ch:007-optics}'te tek bir pikselin üç boyutlu noktayı değil, bir görüş ışınını tanımladığı gösterildi. İkinci kamera farklı bir merkezden aynı fiziksel noktayı görürse iki ışının kesişimi derinlik bilgisi sağlayabilir. Bu işlem yalnız doğru eşleme, bilinen kamera modeli, uygun görüş geometrisi ve fiziksel olarak uyumlu zamanlar altında anlamlıdır. Bir pikselin iki kamerada görünmesi garanti değildir; örtülme ve görüş alanı sınırları eşleme olasılığını etkiler.
+
+İlk kamera koordinatını referans alalım. İkinci kameraya dönüşüm $p_2=Rp_1+t$ olsun. $R\in SO(3)$ ve $t$ metre cinsindedir; ikinci kamera merkezi ilk çerçevede $C_2=-R^\trans t$ olur. Kalibre edilmiş, distorsiyondan arındırılmış homojen ışınlar $x_1=K_1^{-1}\widetilde u_1$, $x_2=K_2^{-1}\widetilde u_2$ biçiminde tanımlansın ve son bileşenleri bir olsun. Derinlikler $\lambda_1,\lambda_2>0$ için
+\[
+\lambda_2x_2=\lambda_1Rx_1+t.
+\]
+Bu denklem iki görüşün bütün metrik geometrisini içerir; ölçeğin ne zaman bilindiği ayrıca sorgulanmalıdır.
+
+\section{Essential matrisin türetilmesi}
+$x_2$, $Rx_1$ ve $t$ aynı düzlemde bulunur. Vektörel üçlü çarpım sıfır olduğundan
+\[
+x_2^\trans[t]_\times Rx_1=0,\qquad E=[t]_\times R.
+\]
+Bu essential matristir. $t\ne0$ için $[t]_\times$ rütbesi iki ve tekil değerleri $\|t\|,\|t\|,0$ olur; rotasyon sağ çarpımı bu değerleri değiştirmez. Essential matris homojen ölçeğe kadar gözlenebilir. Kalibre edilmiş iki görünüşten genel durumda üç rotasyon ve iki öteleme doğrultusu serbestliği belirlenir; mutlak öteleme büyüklüğü belirlenemez \cite{hartley2004,nister2004}. Bilinen stereo baz uzunluğu bu ölçeği sağlar.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\coordinate (A) at (0,0); \coordinate (B) at (8,0); \coordinate (P) at (4.9,5);
+\fill[UYMLightBlue] (A)--(B)--(P)--cycle;
+\draw[thick,UYMBlue] (A)--(P)--(B)--cycle;
+\draw[very thick] (1.2,-.4)--(1.2,2.4);
+\draw[very thick] (6.8,-.4)--(6.8,2.4);
+\foreach \p in {A,B,P}{\fill (\p) circle(2.2pt);}
+\fill[UYMRed] (1.2,1.2245) circle(2.2pt) node[right]{$x_1$};
+\fill[UYMRed] (6.8,1.9355) circle(2.2pt) node[left]{$x_2$};
+\node[below] at (A){$C_1$};\node[below] at (B){$C_2$};\node[above] at (P){$P$};
+\node at (4,1){Epipolar düzlem};
+\end{tikzpicture}
+\caption{İki optik merkez ve dünya noktasının tanımladığı epipolar düzlemin şematik kesiti.}
+\end{figure}
+
+\section{Fundamental matris ve epipolar doğrular}
+Piksel koordinatları için $x_i=K_i^{-1}\widetilde u_i$ yerine konursa
+\[
+\widetilde u_2^\trans F\widetilde u_1=0,\qquad F=K_2^{-\trans}EK_1^{-1}
+\]
+elde edilir. İlk görüntüdeki bir nokta ikinci görüntüde $l_2=F\widetilde u_1$ doğrusu üzerinde eşleme aramayı gerektirir. Ters doğrultuda $l_1=F^\trans\widetilde u_2$ olur. Epipoller $Fe_1=0$ ve $F^\trans e_2=0$ koşullarını sağlar; diğer kameranın merkezinin görüntü izdüşümüdür. Epipol sonsuzda olabilir. Distorsiyonlu ham görüntüde ideal doğrusal epipolar kısıt doğrudan kullanılmamalıdır.
+
+\section{Sekiz nokta algoritması ve sayısal normalizasyon}
+Bir eşleme $\widetilde u_1=(u,v,1)^\trans$, $\widetilde u_2=(u',v',1)^\trans$ için $F$ satır sırasıyla vektörleştirildiğinde doğrusal kısıt satırı
+\[
+[u'u,\ u'v,\ u',\ v'u,\ v'v,\ v',\ u,\ v,\ 1]
+\]
+olur. En az sekiz genel konumlu eşlemeyle $Af=0$ sistemi kurulur. Koordinatlar önce merkezlenip ortalama merkez uzaklığı $\sqrt2$ olacak şekilde ölçeklenebilir. Böylece büyük piksel değerlerinin oluşturduğu koşulluluk sorunu azaltılır. En küçük sağ tekil vektör matrise dönüştürülür ve SVD ile en küçük tekil değer sıfırlanarak rütbe iki koşulu uygulanır. Normalizasyonlar $T_1,T_2$ ise $F=T_2^\trans F_n T_1$ ile özgün piksel koordinatlarına dönülür. Kalibre edilmiş beş nokta çözücüsü essential matrisin ek kısıtlarını kullanır; genel durumda birden fazla aday çözüm üretebilir \cite{nister2004}. Minimal çözüm tek başına aykırı veri dayanıklılığı sağlamaz.
+
+\section{Geometrik hata ve Sampson yaklaşımı}
+Cebirsel artık $a=\widetilde u_2^\trans F\widetilde u_1$ ölçekten etkilenir. Birinci mertebe geometrik düzeltme maliyetinde
+\[
+d_S^2=\frac{a^2}{(F\widetilde u_1)_1^2+(F\widetilde u_1)_2^2+
+(F^\trans\widetilde u_2)_1^2+(F^\trans\widetilde u_2)_2^2}
+\]
+Sampson uzaklığı kullanılır. İzotropik ve eşit piksel belirsizliği altında yerel geometrik hata yaklaşımıdır. Genel kovaryansla payda $J_a P J_a^\trans$ biçiminde yazılabilir; bu durumda normalize istatistik boyutsuzdur. Payda sıfıra yakınsa yaklaşım geçersizleşebilir. RANSAC eşikleri kullanılan metriğin birimleri ve fiziksel belirsizlikle uyumlu olmalıdır.
+
+\section{Essential ayrıştırma ve poz adayları}
+$E=U\operatorname{diag}(s,s,0)V^\trans$ biçiminde fiziksel essential manifoldu üzerinde olsun. SVD işaretleri uygun düzenlenerek $U,V$ proper rotasyonlar olarak seçilebilir. $W=\left[\begin{smallmatrix}0&-1&0\\1&0&0\\0&0&1\end{smallmatrix}\right]$ ile rotasyon adayları $UWV^\trans$ ve $UW^\trans V^\trans$, öteleme doğrultuları $\pm U_{:,3}$ olur. Dört aday, ortak noktaların iki kamerada pozitif derinlikte bulunması (cheirality) ile sınanır. Saf dönmede $t=0$ ve $E=0$ olduğundan bu ayrıştırma öteleme bilgisi taşımaz. Küçük baz ve uzak hedeflerde pozitif derinlik testi gürültüye hassas hale gelebilir.
+
+\section{Stereo doğrultma ve disparite}
+Paralel, aynı odaklı, yatay bazlı ideal doğrultulmuş kameralar için sol kamera merkezi $(0,0,0)$ ve sağ merkez $(B,0,0)$ olsun. Eşit iç parametrelerle
+\[
+u_L=fX/Z+c_x,\quad u_R=f(X-B)/Z+c_x,\quad v_L=v_R.
+\]
+Disparite $d=u_L-u_R=fB/Z$ piksel ve
+\begin{equation}
+Z=\frac{fB}{d},\quad X=\frac{(u_L-c_x)Z}{f},\quad Y=\frac{(v_L-c_y)Z}{f_y}.
+\label{eq:007-disparity}
+\end{equation}
+$f$ piksel, $B$ metre, $Z$ metre cinsindedir. Principal point farkı varsa disparite denkleminde düzeltilmelidir. Doğrultma görüntüleri ortak sanal kamera geometrisine dönüştürür; görüntü sınırları, enterpolasyon ve geçerli alan maskeleri birlikte taşınır. Negatif veya sıfır düzeltilmiş disparite, seçilen konvansiyonda sonlu pozitif derinlik üretmez.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\coordinate (L) at (0,0);\coordinate (R) at (3,0);\coordinate (P) at (5,5);
+\draw[thick,UYMBlue] (L)--(P)--(R);
+\draw[UYMGray,very thick] (-.8,1)--(4,1);
+\draw[dashed] (P)--(5,0);
+\fill[UYMRed] (1,1) circle(2.2pt) node[above left]{$u_L$};
+\fill[UYMRed] (3.4,1) circle(2.2pt) node[right]{$u_R$};
+\fill (L) circle(2pt) node[below]{$C_L$};
+\fill (R) circle(2pt) node[below]{$C_R$};
+\fill (P) circle(2pt) node[above]{$P$};
+\draw[<->] (0,-.7)--(3,-.7) node[midway,below]{$B$};
+\draw[<->] (5.5,0)--(5.5,5) node[midway,right]{$Z$};
+\end{tikzpicture}
+\caption{Paralel stereo görüşte baz uzunluğu ve iki ışının geometrisi. Piksel koordinatları kendi kamera merkezlerine göre ölçülür.}
+\end{figure}
+
+\section{Derinlik belirsizliği ve ters derinlik}
+$Z=fB/d$ için türevler $\partial Z/\partial d=-fB/d^2=-Z^2/(fB)$, $\partial Z/\partial f=B/d$, $\partial Z/\partial B=f/d$ olur. Bağımsız disparite, odak ve baz hataları altında birinci mertebe
+\[
+\sigma_Z^2\simeq
+\frac{Z^4}{f^2B^2}\sigma_d^2+
+\frac{B^2}{d^2}\sigma_f^2+\frac{f^2}{d^2}\sigma_B^2.
+\]
+Korelasyonlar varsa tam Jacobian kovaryans çarpımı kullanılır. $d=u_L-u_R$ için $\sigma_d^2=\sigma_L^2+\sigma_R^2-2\operatorname{Cov}(u_L,u_R)$ olur. Sabit disparite hatasında derinlik standart sapması yaklaşık mesafenin karesiyle artar. Ters derinlik $\rho=1/Z=d/(fB)$ ise sabit kalibrasyonda dispariteye doğrusal bağlıdır. Uzak hedeflerde ters derinlik temsili daha uygun olabilir; sıfıra yakın değerleri fiziksel sonlu derinliğe dönüştürürken dikkat gerekir.
+
+\begin{workedexamplebox}{Baz ve derinlik çözünürlüğü}
+$f=800$ px, $B=0,2$ m ve $\sigma_d=0,25$ px olsun. 2 m'de disparite 80 px ve derinlik standart sapması 0,00625 m; 10 m'de disparite 16 px ve standart sapma 0,15625 m; 20 m'de disparite 8 px ve standart sapma 0,625 m olur. Baz iki katına çıkarsa bu ideal hata yarıya iner, fakat örtülme, mekanik kalibrasyon ve eşleme farkları artabilir. Disparite sıfıra yaklaştığında birinci mertebe Gauss yaklaşımı yetersiz kalır.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6cm,domain=1:25,samples=100,xlabel={Derinlik (m)},ylabel={Standart sapma (m)},legend pos=north west]
+\addplot[UYMBlue,thick] {.25*x*x/(800*.2)};
+\addlegendentry{Baz 0,2 m}
+\addplot[UYMGreen,dashed,thick] {.25*x*x/(800*.4)};
+\addlegendentry{Baz 0,4 m}
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit 0,25 px disparite belirsizliği ile derinlik hatasının ikinci dereceden artışı.}
+\end{figure}
+
+\section{Yoğun stereo ve maliyet hacmi}
+Seyrek öznitelik eşlemesi yalnız seçili noktalarda derinlik üretir. Yoğun stereo her geçerli piksel için disparite hipotezlerini değerlendirir. $C(p,d)$ maliyeti mutlak yoğunluk farkı, yerel normalize korelasyon, Census/Hamming veya öğrenilmiş eşleme özellikleriyle hesaplanabilir. Pencere büyüdükçe gürültü azaltılabilir, ancak derinlik süreksizliğinde iki farklı yüzey karışabilir. Semiglobal matching (SGM) komşu disparitelerin tutarlılığını çok doğrultulu yol maliyetleri ile yaklaşık değerlendirir \cite{hirschmuller2008}. Bir yol için tipik güncelleme
+\[
+L_r(p,d)=C(p,d)+\min\{L_r(p-r,d),L_r(p-r,d\pm1)+P_1,
+\min_iL_r(p-r,i)+P_2\}-\min_iL_r(p-r,i)
+\]
+şeklindedir. $P_2>P_1\ge0$ ve maliyet birimleri tutarlı olmalıdır. İki $\pm1$ aday ayrı değerlendirilir. Yolların toplamından minimum maliyetli disparite seçilir; bu tam global optimizasyon değildir. Sol-sağ tutarlılık, uniqueness, doku ve örtülme maskeleri kullanılmalıdır. Geçersiz dispariteyi sıfır metre olarak raporlamak yanlış fiziksel ölçümdür.
+
+\section{Genel üçgenleme ve doğrusal başlangıç}
+İki kamera matrisi $P_i$ ile homojen dünya noktası $\widetilde X$ için $\widetilde u_i\times P_i\widetilde X=0$ olur. Her görüntüden iki bağımsız satır seçilerek
+\[
+A=\begin{bmatrix}
+u_1P_{1,3}-P_{1,1}\\
+v_1P_{1,3}-P_{1,2}\\
+u_2P_{2,3}-P_{2,1}\\
+v_2P_{2,3}-P_{2,2}
+\end{bmatrix},\qquad A\widetilde X=0
+\]
+elde edilir. $P_{i,j}$ kamera matrisinin j. satırıdır. En küçük sağ tekil vektör çözümünden homojen son bileşen sıfır değilse metrik koordinat çıkarılır. Bu cebirsel çözüm uygun normalizasyonla iyi bir başlangıç olabilir. Geometrik maksimum olabilirlik için yeniden projeksiyon maliyeti
+\[
+\min_X\sum_i\|u_i-\pi(P_i,X)\|_{R_i^{-1}}^2
+\]
+optimize edilir. Kamera pozları ve kalibrasyon biliniyor varsayımı altında yerel nokta kovaryansı ters bilgi matrisiyle yaklaşık hesaplanabilir. Kamera pozları belirsizse ortak kovaryans veya marjinalizasyon gerekir.
+
+\section{Parallax ve dejenerasyon}
+Görüş ışınları arasındaki açı küçükse konumun ışın doğrultusundaki belirsizliği artar. İki ışının neredeyse paralel olması yüksek derinlik hatası üretirken yeniden projeksiyon artığı küçük kalabilir. Saf dönme, çok uzak hedef, çok küçük baz, yanlış eşleme ve hareketli nesne ayrı hata modlarıdır. Düzlemsel sahne iki görünüşte homografiyle açıklanabilir ve genel fundamental matris kestirimini zayıflatabilir. Bir modelin düşük artık vermesi alternatif fiziksel açıklamaları tek başına dışlamaz.
+
+\section{Zamanlama ve stereo saha kabulü}
+Hareketli sahnede iki kamera zaman farkı dispariteyi değiştirir. Piksel hızı 300 px/s ve 2 ms zaman farkı için 0,6 px görünür eşleme farkı oluşabilir; bu, önceki 0,25 px nominal disparite gürültüsünden büyüktür. Global shutter, ortak tetikleme, rolling shutter satır zamanları ve kalibrasyon sürümü kontrol edilmelidir. Sualtında kırılmalı port geometrisi doğrultma modelini değiştirebilir. Çıktı nokta koordinatı, çerçeve, zaman, disparite güveni, geçerlilik ve kovaryans taşımalıdır.
+
+\section{Sayısal doğrulama ve uygulama}
+Eşlik eden multiview\_lab.py, dört derinlikte bağımsız 100000 disparite örneğiyle birinci mertebe belirsizliği sınar. 20 m'de teorik 0,625 m, deneysel 0,627560 m standart sapma bulunmuştur. Genel iki kamera geometrisinde gürültüsüz 200 noktanın doğrusal üçgenlemesinde en büyük hata $4,64\cdot10^{-14}$ m'den küçüktür. Bu yalnız ideal aritmetik ve konvansiyon kontrolüdür; gerçek stereo hassasiyeti değildir.
+\section{Sorular ve kontrol listesi}
+\begin{enumerate}
+\item $R=I,t=(-B,0,0)^\trans$ için essential matrisi yazın ve epipolar satır eşitliğini gösterin.
+\item 5, 10 ve 20 m derinliklerde iki farklı bazın hata bütçesini hesaplayın.
+\item Saf dönme ve düzlemsel sahnede hangi poz bilgilerinin gözlenebilir olduğunu tartışın.
+\item Gürültülü üçgenlemeye farklı parallax değerleri ekleyin; pozitif derinlik oranı, yeniden projeksiyon artığı ve metrik hatayı ayrı raporlayın.
+\end{enumerate}

@@ -1,0 +1,16 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=12mm,every node/.style={font=\small\sffamily,align=center},state/.style={draw,rounded corners,minimum width=28mm,minimum height=10mm}]
+\node[state,fill=UYMLightBlue] (idle) {Hazır\\(izinsiz)};
+\node[state,right=of idle] (run) {Üretim};
+\node[state,below=of run,fill=red!6] (stop) {Koruyucu\\duruş};
+\node[state,below=of idle] (maint) {Bakım};
+\draw[-{Latex}] (idle)--node[above]{Yeni başlatma} (run);
+\draw[-{Latex}] (run)--node[right]{İhlal} (stop);
+\draw[-{Latex}] (stop)--node[above,sloped]{Sıfırlama} (idle);
+\draw[-{Latex}] (idle)--node[left]{Bakım talebi} (maint);
+\draw[-{Latex}] (maint)--node[below,sloped]{Çıkış} (stop);
+\end{tikzpicture}
+\caption{Basit kip geçiş modeli. Sıfırlama ve yeni başlatma ayrı olaylardır; fiziksel duruş doğrulaması ve enerji izolasyonu bu diyagramla kanıtlanmaz.}
+\label{fig:ch02-modes}
+\end{figure}

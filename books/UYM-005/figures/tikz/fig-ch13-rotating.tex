@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6.2cm,xmin=0,xmax=360,ymin=-1.65,ymax=1.65,xlabel={Elektriksel uzay açısı (derece)},ylabel={$F_1/F_m$},grid=major,domain=0:360,samples=181,legend pos=south east]
+\addplot[UYMBlue,thick]{1.5*cos(x)};\addlegendentry{$\omega_et=0^\circ$}
+\addplot[UYMGreen,dashed,thick]{1.5*cos(x-60)};\addlegendentry{$\omega_et=60^\circ$}
+\addplot[UYMRed,dotted,thick]{1.5*cos(x-120)};\addlegendentry{$\omega_et=120^\circ$}
+\end{axis}
+\end{tikzpicture}

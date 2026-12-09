@@ -1,0 +1,18 @@
+\begin{tikzpicture}[every node/.style={font=\small}]
+\draw[gray] (0,0) rectangle (5,3.8);
+\fill[UYMRed!45] (3,2) circle (1);
+\fill[UYMBlue!25,draw=UYMBlue] (1.2,1.2) circle (.4);
+\draw[-{Latex},UYMBlue] (1.2,1.2)--(1.7,1.2);
+\node[above] at (2.5,3.8) {Çalışma uzayı};
+\node[below] at (1.2,.8) {Robot};
+\draw[-{Latex},thick] (5.25,1.9)--(6.2,1.9);
+\begin{scope}[xshift=6.5cm]
+\draw[gray] (0,0) rectangle (5,3.8);
+\fill[UYMRed!15] (3,2) circle (1.4);
+\fill[UYMRed!45] (3,2) circle (1);
+\draw[UYMRed,dashed,thick] (3,2) circle (1.4);
+\fill[UYMBlue] (1.2,1.2) circle (2.5pt);
+\node[above] at (2.5,3.8) {Yapılandırma uzayı};
+\node[below,font=\scriptsize] at (3,.55) {Genişletilmiş engel};
+\end{scope}
+\end{tikzpicture}

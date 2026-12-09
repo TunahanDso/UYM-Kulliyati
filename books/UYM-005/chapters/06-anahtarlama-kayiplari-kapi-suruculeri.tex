@@ -1,0 +1,262 @@
+\chapter{Anahtarlama Kayıpları, Kapı Sürücüleri ve Koruma}
+\label{chap:gate-drive}
+
+\begin{chaptergoalbox}
+Bu bölüm sonunda okuyucu sert anahtarlama geçişindeki enerji integralini kurabilecek; kapı yükü ve Miller platosundan geçiş süresi tahmin edebilecek; yarım köprüde gecikme, ölü zaman ve ters iletim bütçesini ayırabilecek; bootstrap ve izole sürücü beslemesini değerlendirebilecek; parazitik endüktans, ortak kaynak endüktansı, Miller enjeksiyonu ve gerilim aşımını analiz edebilecek; donanımsal koruma gecikmesini, termal geçici rejimi ve ölçüm belirsizliğini bir kabul planına bağlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Komuttan fiziksel anahtarlamaya}
+Bir mikrodenetleyicinin PWM çıkışı güç anahtarının gerçek iletim durumu değildir. Lojik işaret önce sürücünün girişine ulaşır; yayılma gecikmesi, kapı akımı, yarıiletkenin iç yükleri ve komütasyon devresi ile fiziksel bir gerilim ve akım değişimine dönüşür. Bölüm 5'teki kayıp modellerinin geçerli olması bu olayların zaman ölçeklerinin doğru tanımlanmasına bağlıdır.
+
+Bir yarım köprüde üst anahtar ve alt anahtar aynı DC baranın uçlarına bağlıdır. İkisinin iletimde olması barayı çok düşük empedanslı bir yolla kısa devre edebilir (shoot-through). İkisinin kesimde olması ise endüktif yük akımını aniden sıfırlamaz: akım uygun ters iletim veya diyot yoluna komüte olur. Güç anahtarının gerilim, akım ve enerji sınırları bu geçiş boyunca denetlenmelidir. Yarım köprünün temel topolojisi \cref{fig:ch06-halfbridge} üzerinde gösterilmiştir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch06-halfbridge}
+\caption{Yarım köprüde lojik, kapı sürme, güç ve donanımsal arıza yolları. Anahtarların ters iletim yolu cihaz tipine bağlıdır.}
+\label{fig:ch06-halfbridge}
+\end{figure}
+
+\section{Kapı yükü ve Miller platosu}
+Kapı yükü $q_g$ (C), sürücü akımı $i_g$ (A) ile $\dot q_g=i_g$ bağıntısını sağlar. Sabit küçük işaret kapasitansında $q=Cv$ yazılabilir; güç MOSFET'inin gerilim bağımlı kapasitansları nedeniyle bu yaklaşım bütün geçişe uygulanmaz. Genel kapı şarj eğrisi belirli drain gerilimi ve akım koşullarında ölçülür. Eşik geçişi, akımın oluşması, Miller bölgesi ve tam açık kapı gerilimine ulaşma ayrı olaylardır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch06-miller}
+\caption{Kapı gerilimi ve drain geriliminin şematik geçişi. Miller platosu gerçek cihazda tamamen yatay olmayabilir.}
+\end{figure}
+
+\subsection{Sürücü çıkış empedansı ve geçiş süresi}
+Pozitif sürme gerilimi $V_{\rm on}$, kapama gerilimi $V_{\rm off}$, yaklaşık plato gerilimi $V_p$ (V) olsun. Açma ve kapama yollarının toplam etkin dirençleri $R_{\rm on}$ ve $R_{\rm off}$ (ohm) ayrı tanımlanır. Bu değerler sürücünün etkin çıkış direncini, dış direnci ve cihaz içi kapı direncini kapsar. Plato boyunca sabit akım yaklaşımı
+\[
+i_{g,\rm on}\simeq\frac{V_{\rm on}-V_p}{R_{\rm on}},
+\qquad |i_{g,\rm off}|\simeq\frac{V_p-V_{\rm off}}{R_{\rm off}}
+\]
+verir. Belirli çalışma noktasındaki Miller yükü $Q_{GD}$ ile
+\[
+t_{v,\rm on}\simeq\frac{Q_{GD}}{i_{g,\rm on}},\qquad
+t_{v,\rm off}\simeq\frac{Q_{GD}}{|i_{g,\rm off}|}.
+\]
+Bu süreler drain gerilim değişiminin yaklaşık süreleridir; lojik girişten fiziksel akımın kesilmesine kadar geçen toplam süre değildir. Sürücünün tepe kaynak ve yutma akımı da bu sabit akım modeline bir sınır koyabilir. Sürücü seçiminde üreticinin gerçek çıkış eğrisi ve yük koşulları kullanılmalıdır \cite{tigatedrivers,ti_miller_ch06}.
+
+\begin{workedexamplebox}{Miller süresi tahmini}
+$V_{\rm on}=10$ V, $V_{\rm off}=0$ V, $V_p=4$ V, $Q_{GD}=12$ nC ve her iki yönde toplam 7 ohm etkin direnç kabul edilsin. Açma akımı yaklaşık 0,857 A, kapama akımı 0,571 A; gerilim geçiş süreleri 14 ns ve 21 ns bulunur. Bu bir katalog cihazının garantili anahtarlama süresi değildir. Yük akımı, sıcaklık ve gerçek gerilim salınımı değişirse plato ve yük de değişebilir.
+\end{workedexamplebox}
+
+\section{Sert anahtarlama kaybının integrali}
+Bir cihazın drain-source gerilimi $v_{DS}$ (V), drain akımı $i_D$ (A) ve geçiş aralığı $[t_a,t_b]$ için elektriksel terminal enerjisi
+\[
+E_{\rm tr}=\int_{t_a}^{t_b}v_{DS}(t)i_D(t)\,\dd t.
+\]
+Enerji ısıya ve iç depolamaya ayrılabilir. Ölçümde pencere, işaret, parazitik kapasitans enerjisi ve komütasyon ortağı tanımlanmalıdır. Bir periyot boyunca net depolanan enerji değişimi sıfırsa terminal enerjisinin ilgili portlar üzerindeki net toplamı kaybı verir.
+
+\subsection{İki farklı geçiş modeli}
+Endüktif yükün yaklaşık sabit $I$ akımında, drain gerilimi $V$'den sıfıra doğrusal olarak $t_v$ sürede düşüyorsa
+\[
+E_v=\int_0^{t_v}VI(1-t/t_v)\,\dd t=\frac12VIt_v.
+\]
+Akımın sıfırdan $I$'ye ayrıca $t_i$ sürede çıktığı ve o sırada gerilimin $V$ olduğu ardışık modelde
+\[
+E_{\rm overlap}=\frac12VI(t_i+t_v).
+\]
+Buna karşılık aynı zaman aralığında gerilim doğrusal azalırken akım eşzamanlı doğrusal yükseliyorsa
+\[
+E_{\rm overlap}=VI\int_0^{t_r}(1-t/t_r)(t/t_r)\,\dd t
+=\frac16VIt_r.
+\]
+Bu iki katsayı farklı dalga şekli varsayımlarına aittir. Her anahtarlama olayı için otomatik olarak $1/2$ katsayısı kullanmak doğru değildir. Ters toparlanma akımı ve salınımlar bu basit şekillerin dışında ek enerji oluşturabilir. Veri sayfasındaki ölçülmüş $E_{\rm on}$ ve $E_{\rm off}$ kullanılıyorsa ölçüm koşuluna dahil edilmiş enerji ayrıca toplanmamalıdır.
+
+\begin{workedexamplebox}{Gerilim geçişi kaybı}
+48 V, 15 A sabit yük akımı, önceki örnekteki 14 ns ve 21 ns gerilim geçiş süreleri için, akım yükselme/düşme evreleri ihmal edilirse bir açma ve bir kapama toplamı $E_v=12{,}6$ mikro J olur. 40 kHz'de $P_v=0{,}504$ W. Bu yalnız bir temsilî anahtarın gerilim rampası çakışma kaybıdır; bütün yarım köprü veya toplam yarıiletken kaybı değildir.
+\end{workedexamplebox}
+
+\section{Kapı sürücü mimarileri}
+\begin{table}[H]
+\centering
+\caption{Kapı sürme mimarilerinin işlevsel karşılaştırması.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Mimari & Uygun kullanım & Temel sınırlama \\
+\midrule
+Alt kol sürücüsü & Kaynağı kontrol referansında olan anahtar & Ortak kaynak gerilimi, dönüş yolu \\
+Seviye kaydırmalı üst kol & Yüzen kaynak referansı & Negatif switch-node geçişleri, CMTI benzeri bağışıklık koşulları \\
+Bootstrap & Üst kol için yenilenebilir yüzen besleme & Şarj yenileme süresi, uzun açık kalma \\
+İzole sürücü + izole besleme & Ayrı referanslı güç alanı & İzolasyon sınıfı, geçiş kapasitansı, besleme tasarımı \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Sürücü giriş ve çıkışının galvanik izolasyonu ile kapı beslemesinin izolasyonu farklı gereksinimlerdir. İzolasyonun tek seferlik dayanım gerilimi, izin verilen sürekli çalışma gerilimi değildir. Ortak mod geçici bağışıklığı (CMTI), iki referans arasındaki hızlı gerilim değişiminde lojik ve hata çıktısının doğru çalışmasıyla ilgilidir. İzolasyon mesafeleri, ortam ve uygulama sınıfı için uygun güncel standartlar ayrıca belirlenir. Buradaki devreler bu standartlara uygunluk iddiası taşımaz.
+
+\subsection{Bootstrap yük bütçesi}
+Üst anahtar sürücüsü kaynak referansına göre yüzen bir besleme ister. Basit bootstrap yapısında, anahtarlama düğümü uygun düşük seviyedeyken diyot üzerinden kapasite şarj edilir. Üst kol açıkken kapasiteden kapı yükü, sürücü besleme akımı ve kaçak yükü çekilir. Etkin kapasite $C_b$ (F), açık kalma süresi $t_{\rm on}$, sürücü durgun akımı $I_q$ (A), diğer yük $Q_{\rm leak}$ (C) için
+\[
+\Delta V_b\simeq\frac{Q_g+I_qt_{\rm on}+Q_{\rm leak}}{C_b}.
+\]
+Kapasitenin nominal etiketi yerine DC bias, sıcaklık ve tolerans altındaki etkin değeri kullanılır. ESR kaynaklı anlık gerilim sıçraması, diyot düşümü, şarj akımı, sürücü UVLO eşiği ve yenileme zaman sabiti ayrıca denetlenir. Sıfırdan başlatma sırasında kapasite ön şarj edilmemiş olabilir. Sürekli yüzde 100 üst kol görev oranı basit bootstrap için garantili çalışma değildir; şarj pompası veya bağımsız besleme gerektirebilir \cite{tigatedrivers}.
+
+\begin{workedexamplebox}{Yalnız yük boşalması hesabı}
+$Q_g=45$ nC, $I_q=120$ mikro A, $t_{\rm on}=20$ mikro s ve ek kaçak yük 2 nC olsun. Toplam yük 49,4 nC'dir. 220 nF etkin kapasitede düşüm 0,2245 V; 100 nF'ta 0,494 V bulunur. Bu sonuç tek açık kalma aralığı içindir; gerçek şarj yenileme hesabı ve UVLO toleransı olmadan bileşen seçimi yapılamaz.
+\end{workedexamplebox}
+
+\section{Ölü zaman, akım yönü ve zamanlama bütçesi}
+Ölü zaman (dead time), tamamlayıcı iki lojik komut arasında iki anahtarın da kapalı tutulduğu aralıktır. Amaç, önceki anahtarın fiziksel iletiminin sona ermesinden önce diğerinin iletime başlamasını önlemektir. Sürücünün yayılma gecikmesi, eşikler, sıcaklık, PWM çözünürlüğü ve ters toparlanma olayları hesaba katılır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch06-deadtime}
+\caption{Komut ölü zamanı ile gerçek akım çakışmama aralığının farkı. Şekil bir komütasyon yönünü gösterir.}
+\end{figure}
+
+Önceki anahtarın kapama komutundan akımın sonlanmasına kadar en büyük süre $t_{\rm off,max}$, diğerinin açma komutundan fiziksel iletimin başlangıcına kadar en küçük süre $t_{\rm on,min}$, ek zaman belirsizliği ve pay $t_m$ olsun. Bir komütasyon yönü için
+\[
+t_d\geq t_{\rm off,max}-t_{\rm on,min}+t_m
+\]
+gerekir. Her iki komütasyon yönü ve en kötü koşullar ayrıca incelenir. PWM donanımında komut ölü zamanı ayarlanması tek başına koruma kanıtı değildir.
+
+Endüktif akımın her iki ölü zaman aralığında yaklaşık aynı $I$ büyüklüğünde ve sabit $V_F$ düşümlü ters iletim yolundan aktığı, çevrimde iki eşit ölü zaman olduğu basit modelde
+\[
+P_{\rm dead}\simeq 2 f_s t_d V_F |I|.
+\]
+Bu ifade ters iletim yolu için güç bütçesidir. Akım yönü değiştiğinde ileten eleman değişir. GaN ters kanal iletimi, MOSFET gövde diyodu ve IGBT antiparalel diyodu farklı gerilim ve komütasyon davranışlarına sahiptir. Ölü zaman aşırı uzun olursa verim düşebilir, evirici ortalama gerilimi akım yönüne bağlı bozulabilir ve düşük hız momentinde dalgalanma oluşabilir.
+
+\section{Parazitik devre, Miller enjeksiyonu ve yerleşim}
+\subsection{Güç ve kapı döngüleri}
+Akım komütasyonu sırasında parazitik seri endüktans $L_\sigma$ (H), yaklaşık $L_\sigma\dd i/\dd t$ gerilim farkı oluşturur. Tek ideal LC modunun rezonans frekansı ve endüktörde depolanan enerji
+\[
+f_r=\frac{1}{2\pi\sqrt{L_\sigma C_p}},\qquad
+E_\sigma=\frac12 L_\sigma I^2.
+\]
+$C_p$ ilgili düğümün etkin kapasitesi (F). Örneğin 12 nH ve 600 pF için yaklaşık 59,31 MHz; 15 A için 1,35 mikro J enerji bulunur. Bu enerji mutlaka her çevrimde bütünüyle kayıp olmaz. Rezonans, gerilim aşımının büyüklüğünü tek başına belirlemez; sönüm, sürücü ve nonlinear $C_{\rm oss}$ gerekir.
+
+Kapı akımının geri dönüş yolunda güç akımına ortak kaynak endüktansı varsa kaynak terminalinin sürücüye göre gerilimi değişir. Böylece çipin gerçek $V_{GS}$ değeri sürücü pininden ölçülenden farklı olabilir. Kelvin kaynak bağlantısı, kapı sürücü döngüsünü güç akımı yolundan ayırmayı amaçlar; kalan ortak endüktansın sıfır olduğu varsayılmaz.
+
+\subsection{Miller kaynaklı istemsiz açılma}
+Kapalı cihazın drain gerilimi hızla yükseldiğinde $C_{GD}$ üzerinden kapıya yer değiştirme akımı taşınabilir:
+\[
+i_M\simeq C_{GD}\frac{\dd v_{DS}}{\dd t}.
+\]
+Yalnız dirençli kapama yolu için kaba gerilim ölçeği $\Delta V_g\simeq i_M R_{\rm sink}$. Bu, kapı kapasitansı, gerilim bağımlı $C_{GD}$, sürücü endüktansı ve geçiş süresi ihmal edildiği için bir ilk tahmindir. Daha açıklayıcı sabit parametreli küçük işaret modelinde $C_g\dot v_g+v_g/R_{\rm sink}=i_M$, başlangıç $v_g=0$ ve sabit enjeksiyon akımı için
+\[
+v_g(t)=i_M R_{\rm sink}\bigl(1-e^{-t/(R_{\rm sink}C_g)}\bigr).
+\]
+$C_g$ etkin toplam kapı kapasitesidir. Kapama direncinin büyütülmesi, bazı geçişlerde istemsiz açılma riskini artırabilir. Aktif Miller clamp, uygun ayrı kapama yolu veya cihazın izin verdiği negatif kapama beslemesi bu riski azaltmak için değerlendirilebilir. Hiçbir yöntem ölçüm ve en kötü durum doğrulamasının yerini almaz \cite{ti_miller_ch06}.
+
+\section{Snubber ve geçiş şekillendirme}
+RC snubber, salınan modun enerjisini sönümleyen bir direnç-kapasite ağıdır. RCD clamp ve aktif clamp ise farklı enerji yönlendirme mekanizmalarına sahiptir. Tek ideal LC modunun karakteristik empedansı $Z_0=\sqrt{L_\sigma/C_p}$ ohm olup sönüm tasarımında bir ilk ölçek sağlar; gerçek optimum direnç, snubber bağlantı şekline ve ek kapasiteye bağlıdır. Bu ölçek bütün topolojiler için doğrudan bileşen değeri değildir.
+
+Bir snubber kapasitesi $C_s$ her çevrimde ideal olarak 0 ile $V$ arasında şarj/deşarj ediliyor ve iki geçişin enerjisi tamamen dirençte harcanıyorsa
+\[
+P_s\simeq C_sV^2 f_s.
+\]
+Kısmi salınım, enerji geri kazanımı ve farklı geçiş sayısı sonucu değiştirir. Örnek 1 nF, 48 V, 40 kHz için 0,09216 W; direnç darbe enerjisi, tepe gerilimi ve sıcaklığı ayrıca incelenmelidir. Snubber eklemek her zaman toplam verimi artırmaz; aşım ve EMC ile kayıp arasında ölçülebilir bir ödünleşim kurulur.
+
+\section{Donanımsal korumalar ve zaman bütçesi}
+\begin{table}[H]
+\centering
+\caption{Koruma katmanları ve kapsamadıkları durumlar.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Koruma & İşlev & Sınır \\
+\midrule
+UVLO & Besleme yetersizken sürüşü engelleme & Eşik toleransı ve arıza sırası \\
+Donanım interlock & Çakışan girişleri engelleme & Fiziksel akım gecikmesini tek başına çözmez \\
+Hızlı akım karşılaştırıcı & Aşırı akıma hızlı tepki & Sensör bant genişliği, gürültü \\
+DESAT & Açık komutlu cihazda yüksek uç gerilimini algılama & Körleme aralığı, topoloji ve eşik \\
+Termal koruma & Ölçülen sıcaklık sınırını izleme & Geçici birleşim sıcaklığını gecikmeli görür \\
+Arıza kilidi & Yeniden başlatmayı denetimli hale getirme & Enerji depolarını fiziksel olarak boşaltmaz \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+DESAT (desaturation) koruması açık komutu verilmiş cihazın iletim uç gerilimini izler. Normal açma sırasında gerilim henüz düşmemiş olabilir; yanlış tetiklemeyi önlemek için körleme süresi (blanking) kullanılır. Bu aralık fazla uzun olduğunda gerçek kısa devre algısı gecikebilir. SiC, IGBT ve diğer cihazlarda eşik, kısa devre dayanım süresi ve kapama profili farklı olabilir. Ters iletim ve geçici anahtarlama koşulları ayrıca değerlendirilir \cite{adi_oc_ch06,adi_gate_ch06}.
+
+Bir arızanın başlangıcından tehlikeli akımın kesilmesine kadar üst sınır
+\[
+t_{\rm response,max}=t_{\rm mask,max}+t_{\rm detect,max}
++t_{\rm prop,max}+t_{\rm fall,max}
+\]
+olarak bütçelenebilir; terimler birbirini kapsamıyorsa ve arıza körleme başlangıcında gerçekleşiyorsa konservatif seri toplamdır. Gerçek cihazın izin verdiği süreye karşı payla değerlendirilir. Örneğin tamamen sentetik 0,4; 0,25; 0,15; 0,6 mikro s değerleri 1,4 mikro s toplam verir. Varsayımsal 2 mikro s sınırla 0,6 mikro s zaman payı vardır; gerilim ve enerji sınırları ayrıca denetlenmeden güvenlik sonucu çıkarılamaz. Hızlı kapama aşırı $L_\sigma\dd i/\dd t$ gerilimine yol açabilir; yumuşak veya kademeli kapama bunu azaltırken arıza akımını daha uzun süre taşıyabilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch06-fault}
+\caption{Donanım arıza işaretinin kapı engelleme ve denetimli sıfırlama akışı. Güvenli durum, enerji depoları ve mekanik yük açısından ayrıca tanımlanır.}
+\end{figure}
+
+\section{Geçici termal davranış ve tekrar eden darbeler}
+Tek termal RC modelinde $C_\theta\dot T_j=P-(T_j-T_a)/R_\theta$. Sabit güç adımı için $T_j(0)=T_a$ iken
+\[
+T_j(t)-T_a=PR_\theta(1-e^{-t/(R_\theta C_\theta)}).
+\]
+Gerçek cihazın veri sayfasında geçici termal empedans $Z_\theta(t)$ belirli sınır koşulları için verilir. Tek dikdörtgen darbe için $\Delta T_j=P Z_\theta(t_p)$ yaklaşımı; periyodik darbelerde önceki darbelerin etkisini ve referans sıcaklık değişimini içermez. Doğrusal zamanla değişmeyen termal ağ varsayımında güç adımlarının süperpozisyonu yapılabilir. Birden fazla çipli modül ve değişen soğutucu sıcaklığı için çok düğümlü model gerekebilir.
+
+\section{Ölçüm ve doğrulama yaklaşımı}
+Çift darbe testi (double-pulse test) kontrollü bir endüktif komütasyonda açma ve kapama geçişlerini karakterize etmek için kullanılır. İlk darbenin akımı oluşturması ve sonraki geçişin belirli akımda incelenmesi, ölçüm koşulunu tanımlar; cihazın bütün çalışma alanını kanıtlamaz. Bu bölüm bir enerjili yüksek gerilim test kurulum talimatı değil, ölçüm planının matematiksel çerçevesidir. Gerçek test yalnız uygun laboratuvar, cihaz, güvenlik prosedürü ve uzman gözetimi altında yürütülür.
+
+Gerilim ve akım kanallarının zaman hizası önemlidir. Ölçülen $i(t+\delta)$ ile $v(t)$ çarpılırsa küçük $\delta$ için enerji hatası birinci mertebede
+\[
+\Delta E\simeq\delta\int_{t_a}^{t_b}v(t)\dot i(t)\,\dd t.
+\]
+Burada $\delta$ s. Hızlı akım kenarlarında birkaç nanosaniye fark kayıp tahminini değiştirebilir. Prob bant genişliği, ortak mod bağışıklığı, akım sensörü doygunluğu, ofset, entegrasyon aralığı ve örnekleme belirsizliği raporlanır. Yalnız osiloskop ekranının görünümü kabul kriteri değildir.
+
+\section{Sayısal tasarım taraması}
+\texttt{simulations/python/ch06-switching.py} betiği 48 V, 15 A, 40 kHz sabit koşulda dış kapı direncini 1--20 ohm ve ölü zamanı 20--300 ns arasında tarar. 20 direnç ve 29 ölü zaman değeri toplam 580 noktadır. Her iki yönde 2 ohm sabit iç/sürücü direnci, 12 nC Miller yükü, 10 V/0 V sürme, 4 V plato ve 0,9 V ters iletim düşümü varsayılır.
+
+Geçiş kaybı yalnız bir temsilî anahtarın gerilim rampalarından, ölü zaman kaybı ise bacağın iki ters iletim aralığından hesaplanır. Toplam sütunu kısmi bütçedir; diğer anahtarın geçişi, tam iletim, kapı beslemesi, ters toparlanma ve çıkış kapasitesi dahil değildir. Zamanlama payı için sentetik $t_{\rm off,max}=35\,{\rm ns}+t_{v,\rm off}$, $t_{\rm on,min}=10$ ns, $t_m=15$ ns kullanılır. Bu varsayımlar gerçek bir sürücünün ölçülen gecikmeleri değildir.
+
+\begin{table}[H]
+\centering
+\caption{100 ns komut ölü zamanında yerel Python deneyinin sonuçları.}
+\begin{tabular}{rrrrr}
+\toprule
+$R_{g,\rm ext}$ (ohm)& $P_v$ (W)&$P_{\rm dead}$ (W)& Kısmi kayıp (W)& Pay (ns)\\
+\midrule
+1&0,216&0,108&0,324&51\\
+5&0,504&0,108&0,612&39\\
+10&0,864&0,108&0,972&24\\
+20&1,584&0,108&1,692&-6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch06-sweep}
+\caption{100 ns ölü zamanda dış kapı direncine karşı kısmi kayıp ve sentetik zamanlama payı. Negatif pay modelin zamanlama koşulunu ihlal eder.}
+\end{figure}
+
+Daha küçük kapı direnci bu modelde kaybı azaltır, ancak gerilim aşımı, Miller enjeksiyonu ve EMC etkileri modele dahil olmadığından en küçük direnç gerçek tasarım optimumu değildir. Deney, kayıp bütçesi ile zamanlama koşulunun farklı sonuç değişkenleri olduğunu göstermek için tasarlanmıştır.
+
+\section{Bölüm özeti ve mühendislik denetimi}
+Kapı sürücüsü yalnız gerilim seviyesi dönüştürücü değildir; yarıiletkenin yükünü ve zamanlamasını denetler. Ölü zaman ve ters iletim, parazitik devre, sıcaklık ve arıza yönetimi aynı tasarımın parçasıdır. Hesaplar farklı ölçüm sınırlarını ve geçiş varsayımlarını açıkça belirtmelidir.
+
+\begin{itemize}
+\item Açma ve kapama toplam kapı empedansı ayrı değerlendirildi mi?
+\item Gerilim rampası ile toplam fiziksel açma/kapama gecikmesi ayrıldı mı?
+\item Bootstrap etkin kapasitesi ve şarj yenileme koşulu belirlendi mi?
+\item İki komütasyon yönünde zamanlama payı incelendi mi?
+\item Parazitik güç/kapı döngüleri, Miller etkisi ve cihaz gerilim sınırı denetlendi mi?
+\item Donanımsal arıza yolu, kilit ve güvenli yeniden başlama koşulu belirlendi mi?
+\item Ölçüm gecikmesi, prob ve termal sınırlar kabul kaydına işlendi mi?
+\end{itemize}
+
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item Sabit akımda gerilim rampasının enerji katsayısı neden eşzamanlı ters rampalardan farklıdır?
+\item Ölü zamanı artırmak hangi kayıpları ve kontrol hatalarını büyütebilir?
+\item Bir Miller clamp'in çipe yakın olması neden önemlidir?
+\item DESAT körleme süresi ve yumuşak kapama arasındaki ödünleşim nedir?
+\item Bootstrap kapasitesinin büyük seçilmesi neden tek başına sürekli açık kalma sorununu çözmez?
+\end{enumerate}
+
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 48 V, 10 A, 20 ns sabit akımlı tek gerilim rampası. \emph{Cevap:} 4,8 mikro J.
+\item 15 nC Miller yükü, 0,5 A kapı akımı. \emph{Cevap:} 30 ns.
+\item 100 nC toplam yük ve 470 nF etkin bootstrap kapasitesi. \emph{Cevap:} yaklaşık 0,213 V düşüm.
+\item 20 nH ve 100 A/mikro s akım eğimi. \emph{Cevap:} 2 V endüktif gerilim ölçeği.
+\item 20 kHz, iki adet 100 ns ölü zaman, 8 A ve 1 V ters düşüm. \emph{Cevap:} 0,032 W.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Python betiğinde açma ve kapama dirençlerini ayrı değişkenler haline getirin. İki yönlü komütasyon için farklı zamanlama toleransları ekleyin. Kısmi kayıp ile en küçük zamanlama payını ayrı amaçlar olarak inceleyin; geçersiz noktaları dışlayın. Gerilim aşımı için ancak açıkça belirtilmiş akım eğimi varsayımıyla ek bir sınır modeli kurun. Sonuçları gerçek cihaz önerisi olarak değil, model tabanlı duyarlılık çalışması olarak raporlayın.
+\chapterbibliography

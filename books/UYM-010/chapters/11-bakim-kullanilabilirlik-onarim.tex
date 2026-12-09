@@ -1,0 +1,134 @@
+\chapter{Bakım yapılabilirlik, kullanılabilirlik ve onarım}
+\label{ch:maintenance}
+\begin{chaptergoalbox}
+Okuyucu bakım yapılabilirlik dağılımını ve onarım kantillerini hesaplayabilecek; aktif onarım ile toplam hizmet kesintisini ayırabilecek; yenileme-ödül teoremiyle uzun dönem kullanılabilirliği türetebilecek; yaşa bağlı değiştirme politikasının maliyet ve kesinti hedeflerini ayrı optimize edebilecek; kusurlu onarım ve kestirimci bakım kararlarını değerlendirebilecek; bakım sonrası güvenlik kanıtının hangi koşullarda yeniden üretilmesi gerektiğini açıklayabilecektir.
+\end{chaptergoalbox}
+\section{Bakım yapılabilirlik bir tasarım özelliğidir}
+Önceki bölümde onarım oranı \(\mu\) üretici matrisine doğrudan giriyordu. Fiziksel sistemde bu oran modül erişilebilirliği, hata tanılaması, yedek parça, personel, konfigürasyon ve onarım sonrası doğrulamaya bağlıdır. Aynı kart modüler bir muhafazada ve erişimi güç bir mekanik kasada farklı kesinti süreleri yaratabilir. Güvenilirlik belirtilen işlevin süre boyunca korunmasıyla, bakım yapılabilirlik belirtilen bakım koşullarında işlevin geri kazandırılmasıyla, kullanılabilirlik ise hizmete hazır olma durumuyla ilgilidir \cite{ieee-availability}. Sık arızalanıp hızlı onarılabilen bir robot, kesintisiz görev şartını otomatik karşılamaz.
+
+\section{Onarım sürelerinin dağılımı}
+Tanımlı bakım prosedürünün başlangıcından kabul edilmiş geri kazanıma kadar geçen süre \(D\geq0\) olsun. Bakım yapılabilirlik fonksiyonu \(M_D(t)=P(D\leq t)\)'dir. Mutlak sürekli dağılımda yoğunluk \(g_D=M_D'\), henüz tamamlanmamış onarımların koşullu tamamlanma hızı
+\[
+\mu_D(t)=\frac{g_D(t)}{1-M_D(t)}
+\]
+olur. Sabit \(\mu>0\) için \(M_D(t)=1-e^{-\mu t}\) ve
+\[
+\mathbb E[D]=\int_0^\infty[1-M_D(t)]\dd t=1/\mu.
+\]
+Bu bölümde MTTR aktif düzeltici onarımın ortalama süresi olarak kullanılır. Diğer terminoloji konvansiyonları farklı olabildiğinden zaman ölçümünün başlangıcı ve sonu veri sözlüğünde yazılmalıdır.
+\begin{workedexamplebox}{Ortalama onarım süresi ile hizmet hedefi}
+MTTR 4 saat olan üstel modelde 4 saatte tamamlanma olasılığı \(1-e^{-1}=0.63212\) ve yüzde 95 kantil \(-4\log(.05)=11.9829\) saattir. Ortalama 4 saat olması, onarımların yüzde 95'inin 4 saatte bitmesi anlamına gelmez. Deterministik 4 saatlik model aynı ortalamaya rağmen başka bir kantil üretir.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch11-repair}
+
+\section{Kesinti süresinin ayrıştırılması}
+Ardışık ve örtüşmeyen adımlar için
+\[
+D_{\rm total}=D_{\rm detect}+D_{\rm wait}+D_{\rm repair}
++D_{\rm verify}+D_{\rm restart}.
+\]
+Paralel yürütülen işlerde kritik yol veya zaman çizelgesi gerekir. Beklenen değerler bağımsızlık olmadan toplanabilir; varyans için kovaryanslar da gerekir.
+\begin{table}[htbp]\centering
+\caption{Örnek kesinti bileşenleri.}
+\begin{tabular}{lr}\toprule
+Faaliyet&Ortalama (h)\\\midrule
+Algılama&0.5\\Lojistik/personel bekleme&12\\Aktif onarım&3\\Doğrulama&1\\Yeniden başlatma&0.5\\\midrule
+Toplam&17\\\bottomrule
+\end{tabular}
+\end{table}
+Aktif MTTR 3 saat iken ortalama toplam kesinti (MDT) 17 saattir. Kart değişimini hızlandırmak tek başına 12 saatlik lojistik gecikmeyi azaltmaz.
+\input{figures/tikz/fig-ch11-downtime}
+
+\section{Yenileme-ödül teoremi}
+Bir çevrim \(U_i,D_i\) çalışma ve kesinti çiftinden oluşsun. Çevrimler bağımsız özdeş dağılımlı, toplam süre ortalaması pozitif ve sonlu olsun. Tamamlanan \(n\) çevrimde zaman oranı
+\[
+A_n=\frac{\sum_{i=1}^n U_i}{\sum_{i=1}^n(U_i+D_i)}.
+\]
+Büyük sayılar yasasıyla oran hemen hemen kesin olarak
+\begin{equation}
+A_\infty=\frac{\mathbb E[U]}{\mathbb E[U]+\mathbb E[D]}
+\end{equation}
+değerine yakınsar. Yenileme-ödül teoremi bu sonucu takvim zamanı içindeki uzun dönem ödül oranına genişletir \cite{renewal-reward}. Çevrim içi bağımlılık bu oranı bozmaz; çevrimler arası yenileme varsayımı önemlidir. Belirli bir andaki geçici kullanılabilirlik ayrı analizdir.
+
+MTBF çalışma süresi esaslı başarısızlıklar arası ortalama olarak tanımlanırsa yalnızca arıza sonrası onarımdan oluşan yenileme modelinde \(A_\infty=\mathrm{MTBF}/(\mathrm{MTBF}+\mathrm{MDT})\). MTBF takvim süresi olarak verilmişse aynı paydada kesintiyi tekrar eklemek çift saymadır.
+
+\subsection{İçsel, sağlanmış ve operasyonel kullanılabilirlik}
+İçsel kullanılabilirlik ideal destek koşullarındaki düzeltici bakım etkisini; sağlanmış kullanılabilirlik düzeltici ve önleyici aktif bakım etkisini; operasyonel kullanılabilirlik tanımlı işletim ve destek koşullarındaki gerçek kesintileri kapsar. Sektörel tanımlar farklı olabileceğinden pay ve payda açıkça belirtilir. Ortalama 1000 saat çalışma ve 3 saat aktif onarım için \(A_i=1000/1003\approx0.997009\); toplam 17 saat kesinti için \(A_o=1000/1017\approx0.983284\). İkinci oran sürekli durağan işletim varsayımıyla yılda yaklaşık 146.43 saat beklenen kesintidir; kesin yıllık garanti değildir.
+
+\section{Bakım stratejileri ve sanal yaş}
+Düzeltici bakım arıza sonrası geri kazanımı, yaşa bağlı önleyici bakım belirli maruziyet eşiğinde müdahaleyi, durum temelli bakım ölçülen sağlık göstergesine göre müdahaleyi, kestirimci bakım gelecekteki durum veya kalan ömür tahminiyle karar vermeyi amaçlar.
+
+Kusursuz onarım öğeyi istatistiksel olarak yeni hale getirir. Minimal onarım işlevi geri getirir ancak arıza yoğunluğunu yeni öğe düzeyine sıfırlamaz. Kusurlu onarım için basit öğretim modeli \(v^+=\rho v^-\), \(0\leq\rho\leq1\) olabilir: \(\rho=0\) yeni gibi, \(\rho=1\) yaş azaltmayan onarım. Bu belirli bir sanal yaş modelidir, bütün arıza mekanizmalarını kapsamaz. Uygun minimal onarım varsayımında homojen olmayan Poisson süreci yoğunluğu \(h(t)\), beklenen olay sayısı \(H(t)=\int_0^t h(u)\dd u\) olabilir. Kusursuz yenilenmede ise ardışık yeni yaşam süreleri örneklenir. Aynı Weibull hazardını her onarımdan sonra takvim yaşına uygulamak, ancak mekanizmanın yaşını koruduğu gerekçesiyle yapılmalıdır.
+
+\section{Yaşa bağlı değiştirme politikası}
+Yeni öğenin başarısızlık zamanı \(T\), planlanan değiştirme yaşı \(\tau\) olsun. \(T\leq\tau\) ise düzeltici, aksi halde önleyici değiştirme uygulanır. Her müdahale yeni gibi yenileme sağlar; çalışma yaşı bakımda ilerlemez. Bu problem yenileme-ödül yaklaşımıyla çözülebilir \cite{age-replacement-weibull,maintenance-review}.
+\[
+L(\tau)=\mathbb E[\min(T,\tau)]=\int_0^\tau R(u)\dd u.
+\]
+Önleyici ve düzeltici maliyetler \(c_p,c_f\), süreler \(d_p,d_f\) için
+\begin{align}
+\overline C&=c_pR(\tau)+c_fF(\tau),\\
+\overline D&=d_pR(\tau)+d_fF(\tau).
+\end{align}
+Takvim saati başına maliyet ve kullanılabilirlik
+\begin{equation}
+J(\tau)=\frac{\overline C}{L+\overline D},\qquad
+A(\tau)=\frac{L}{L+\overline D}.
+\end{equation}
+Maliyet çalışma saati başına tanımlanırsa payda \(L\) olur. Güvenlik gereksinimleri ve zorunlu bakım sınırları ekonomik maliyete indirgenmemelidir.
+
+\begin{derivationbox}{İç nokta optimum koşulları}
+\(L'=R\), \(\overline C'=(c_f-c_p)f\), \(\overline D'=(d_f-d_p)f\) olduğundan
+\[
+J'=\frac{\overline C'(L+\overline D)-\overline C(R+\overline D')}{(L+\overline D)^2},\qquad
+A'=\frac{R\overline D-L\overline D'}{(L+\overline D)^2}.
+\]
+İç optimumda ilgili pay sıfırdır. Sınırlar, \(\tau\to\infty\) arızaya kadar çalışma ve olası birden fazla durağan nokta ayrıca değerlendirilir. Izgara araması sürekli global optimum kanıtı değildir.
+\end{derivationbox}
+
+\section{Çözülmüş mühendislik deneyi}
+Weibull \(k=2,\eta=1000\,\mathrm h\), \(c_p=200,c_f=1200,d_p=4\,\mathrm h,d_f=48\,\mathrm h\) seçilsin. Bunlar eğitim parametreleridir. 50--4000 saat aralığı 5 saat adımla taranır; arızaya kadar çalışma ayrıca hesaplanır.
+\begin{table}[htbp]\centering
+\caption{İki farklı bakım hedefi ve arızaya kadar çalışma.}
+\begin{tabular}{lrrr}\toprule
+Politika&\(\tau\) (h)&\(J\) (birim/h)&\(A\)\\\midrule
+Maliyet en düşük (ızgara)&460&0.884151&0.971959\\
+Kullanılabilirlik en yüksek (ızgara)&305&0.951006&0.973960\\
+Arızaya kadar çalışma&\(\infty\)&1.284484&0.948621\\\bottomrule
+\end{tabular}
+\end{table}
+\input{figures/tikz/fig-ch11-policy}
+Maliyet odaklı politika yaklaşık yüzde 31.17 daha düşük maliyet verir. Kullanılabilirlik odaklı politika daha sık değiştirme ile kesintiyi azaltır fakat maliyeti artırır. Çevrimin arıza ile bitme olasılığı sırasıyla 0.190712 ve 0.088829'dur. Bunlar tehlikeli olay veya görev başına arıza olasılığı değildir.
+
+Laboratuvar Simpson integrasyonu ve ızgara araması kullanır. Her politikada 200000 yenileme çevrimi ortak tohumla örneklenir. Toplam 600000 politika-çevrimi üç politikaya uygulanan 200000 bağımsız temel ömür örneğidir. Maliyet kestirimi toplam maliyet/toplam takvim süresi, kullanılabilirlik kestirimi toplam çalışma/toplam süre olarak hesaplanır. Çevrim başına oranların aritmetik ortalaması aynı sonucu vermez.
+
+\section{Kestirimci bakım ve kalan yaşam süresi}
+Sağlık göstergesi \(Z(t)\), geçmiş veri \(\mathcal D_t\) ve koşullu kalan ömür \(L_t=T-t\mid T>t,\mathcal D_t\) olsun. Bakım hazırlığı ve güvenli geçiş için \(b\) süre gerekirse örnek karar
+\[
+P(L_t\leq b\mid\mathcal D_t)>\gamma
+\]
+şeklinde tanımlanabilir. Eşik yanlış alarm, gecikme, güvenlik hedefi ve belirsizlikle gerekçelendirilir; evrensel bir sayı değildir. Tahmin eksik olduğunda veya giriş dağılımı değiştiğinde yedek politika tanımlanmalıdır.
+\input{figures/tikz/fig-ch11-cbm}
+Aynı cihazın ardışık kayıtlarının rastgele eğitim ve test kümelerine dağıtılması veri sızıntısı yaratabilir. Cihaz veya zaman bloklarıyla ayrım, kalibrasyon, değişen koşullarda performans ve müdahale sonrası veri takibi gerekir. Geçmişte iyi tahmin yapan bir model yeni bakım politikasıyla oluşan dağılımda aynı performansı garanti etmez.
+
+\section{Bakım lojistiği ve güvenlik yaşam döngüsü}
+Bakım kaynaklarının sınırlı olması bir sıra problemi yaratır. Tek kaynaklı \(M/M/1\) öğretim modelinde bağımsız Poisson talep oranı \(a\), üstel hizmet hızı \(b>a\) ise ortalama sistemde kalış \(1/(b-a)\), aktif hizmet \(1/b\) ve sıra bekleme \(a/[b(b-a)]\)'dir. \(a=0.08,b=0.1\) saat başına örneğinde 10 saat hizmet, 40 saat bekleme ve toplam 50 saat elde edilir. Sonlu makine popülasyonunda talep oranı çalışır öğe sayısına bağlı olduğundan bu açık kuyruk modeli doğrudan aktarılmaz.
+
+Bakım sırasında enerji izolasyonu, erişim kontrolü, sürüm, kalibrasyon ve yeniden devreye alma koşulları güvenlik gereksinimlerinden türetilir. Bakım yeni hata da yaratabilir: yanlış kablo, uyumsuz parametre, atlanan test. Bölüm 5'in izlenebilirliği değiştirilen öğeyi etkilenen gereksinime ve kanıta bağlar. Gizli arızayı ortaya çıkaran kanıt testi ile aşınan öğenin yaşa bağlı değiştirilmesi farklı amaçlardır. Maliyet açısından uygun bir aralık güvenlik açısından uygun kabul edilemez.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item MTTR 2 saat olan üstel onarımda yüzde 90 tamamlanma kantilini bulun (4.605 h).
+\item Aynı ortalamalı sabit ve üstel onarım sürelerinin yüzde 95 kantillerini karşılaştırın.
+\item 500 saat çalışma, 2 saat aktif onarım ve 18 saat bekleme için kullanılabilirlik oranlarını hesaplayın.
+\item Kesinti bileşenlerinin bağımlılığının toplam ortalama ve varyansa etkisini açıklayın.
+\item Yenileme-ödül oranını birim çalışma ödülüyle türetin.
+\item \(c_f=c_p,d_f=d_p\) olduğunda erken değiştirmenin maliyet oranına etkisini inceleyin.
+\item Düzeltici maliyeti iki katına çıkararak ızgara optimumunu tekrar hesaplayın.
+\item Önleyici kesinti 20 saat olursa kullanılabilirliği eniyileyin.
+\item Minimal ve kusursuz onarımın Weibull \(k>1\) için farkını açıklayın.
+\item Sağlık göstergesiyle kalan ömür dağılımı için veri ve doğrulama planı yazın.
+\item Kuyruk talep oranı \(a\to b\) iken bekleme süresini yorumlayın.
+\item Motor sürücüsü değişimi sonrası güvenlik kanıtlarının yeniden doğrulanması için izlenebilir kontrol listesi hazırlayın.
+\end{enumerate}
+\chapterbibliography

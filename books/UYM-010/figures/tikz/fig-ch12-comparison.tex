@@ -1,0 +1,9 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,ymode=log,log origin=infty,bar width=12pt,width=.86\linewidth,height=64mm,symbolic x coords={Bagimsiz,Kismi,Tam},xtick=data,xticklabels={Bağımsız,Kısmi,Tam},ymin=0.0000005,ymax=.01,ylabel={Sistem başarısızlık olasılığı},legend pos=north west]
+\addplot[fill=UYMBlue!45,draw=UYMBlue] coordinates {(Bagimsiz,.000295047177)(Kismi,.002865619321)(Tam,.002663117061)};\addlegendentry{2oo3}
+\addplot[fill=UYMRed!40,draw=UYMRed] coordinates {(Bagimsiz,.000000985124)(Kismi,.000554720713)(Tam,.002497293719)};\addlegendentry{1oo3}
+\end{axis}
+\end{tikzpicture}
+\caption{Kanal marjinalleri sabitken olay çokluğu ve görev mantığının etkisi.}
+\end{figure}

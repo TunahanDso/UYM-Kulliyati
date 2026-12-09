@@ -1,0 +1,47 @@
+\documentclass[11pt,openany,oneside]{book}
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={UYM-005 — Güç Elektroniği, Elektrik Makineleri ve Hareket Sistemleri},pdfauthor={Tunahan Delisalihoğlu}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{frontmatter/cover}
+\hypersetup{pageanchor=true}
+\frontmatter
+\chapter*{Bu cilt hakkında}
+Bu çalışma UYM külliyatının beşinci cildinin geliştirme taslağıdır. Elektriksel enerjinin kontrollü mekanik harekete dönüşümünü, alan fiziğinden güç yarıiletkenlerine, makine modellerinden gerçek zamanlı sürücüye kadar sistem düzeyinde inceler. Yalnızca yazılmış bölümler bu derlemeye dahildir; henüz yazılmamış bölümlerin yerine boş sayfalar konmaz. Sayısal örnekler eğitim modelleridir; ürün güvenlik kabulü değildir.
+\tableofcontents
+\mainmatter
+\part{Enerji dönüşümünün fiziksel temelleri}
+\input{chapters/01-enerji-guc-sistem-sinirlari}
+\input{chapters/02-ac-guc-ve-harmonikler}
+\input{chapters/03-manyetik-alanlar-ve-devreler}
+\input{chapters/04-elektromekanik-enerji-kuvvet-moment}
+\part{Güç elektroniği bileşenleri ve dönüştürücüler}
+\input{chapters/05-guc-yariiletkenleri}
+\input{chapters/06-anahtarlama-kayiplari-kapi-suruculeri}
+\input{chapters/07-buck-boost-buck-boost}
+\input{chapters/08-izole-dc-dc-ve-manyetik-tasarim}
+\input{chapters/09-dogrultucular-pfc-dc-bara}
+\input{chapters/10-eviriciler-pwm-svpwm}
+\input{chapters/11-donusturucu-dinamigi-ve-denetim}
+\part{Elektrik makineleri}
+\input{chapters/12-fircali-dc-makineler}
+\input{chapters/13-uc-fazli-sargilar-doner-alan}
+\input{chapters/14-asenkron-makineler-ve-esdeger-devreler}
+\input{chapters/15-senkron-makineler-ve-uyarma}
+\input{chapters/16-pmsm-ve-bldc}
+\input{chapters/17-reluktans-adim-ve-lineer-motorlar}
+\input{chapters/18-makine-kayiplari-termal-karakterizasyon}
+\part{Elektriksel hareket kontrolü}
+\input{chapters/19-clarke-park-donusumleri-ve-dq}
+\input{chapters/20-akim-kontrolu-ve-foc}
+\input{chapters/21-hiz-konum-ve-moment-cevrimleri}
+\input{chapters/22-alan-zayiflatma-mtpa-ve-gerilim-sinirlari}
+\input{chapters/23-sensorlu-ve-sensorsuz-rotor-kestirimi}
+\input{chapters/24-rejeneratif-frenleme-ve-dort-bolgeli-calisma}
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\end{document}

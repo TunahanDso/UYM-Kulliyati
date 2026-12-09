@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={Tekil değer $\sigma$},ylabel={Kazanç},xmin=0,xmax=.5,ymin=0,ymax=45,grid=major,legend pos=north east]
+\addplot[UYMRed,thick,domain=.024:.5,samples=150]{1/x};
+\addplot[UYMBlue,thick,domain=0:.5,samples=150]{x/(x*x+.05*.05)};
+\addplot[UYMAmber,thick,domain=0:.5,samples=150]{x/(x*x+.1*.1)};
+\legend{Pseudoinverse,DLS $\lambda=.05$,DLS $\lambda=.1$}
+\end{axis}
+\end{tikzpicture}

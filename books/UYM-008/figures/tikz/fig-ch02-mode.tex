@@ -1,0 +1,8 @@
+\begin{tikzpicture}[node distance=16mm, every node/.style={font=\small}, b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=27mm,minimum height=12mm,align=center}]
+\node[b] (normal) {Normal\\görev};
+\node[b,right=of normal] (exit) {Geri\\çekilme};
+\node[b,right=of exit] (wait) {Güvenli\\bekleme};
+\draw[-{Latex},thick] (normal)--node[above,font=\scriptsize]{Yetki kaybı}(exit);
+\draw[-{Latex},thick] (exit)--node[above,font=\scriptsize]{Durum kanıtı}(wait);
+\draw[-{Latex},thick] (wait.south) -- ++(0,-.8) -| node[pos=.25,below,font=\scriptsize]{IN, sağlık, yetki, süre} (normal.south);
+\end{tikzpicture}

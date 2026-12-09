@@ -1,0 +1,174 @@
+\chapter{Otonomi problemini kurmak}
+\label{ch:008-autonomy}
+\begin{chaptergoalbox}
+Okuyucu otomasyon ile otonomi arasındaki farkı operasyonel koşullar üzerinden açıklayabilmeli; fiziksel durum, gözlem, inanç, görev, politika ve eylem değişkenlerini ayırabilmeli; bir otonomi mimarisinin zaman ve güvenlik sözleşmelerini kurabilmeli; gecikmeli güvenli duruş sınırını türetebilmeli ve yeniden üretilebilir bir hesapla denetleyebilmelidir.
+\end{chaptergoalbox}
+
+\section{Bir makinenin bağımsız hareket etmesi yeterli midir?}
+Bir konveyör, fotosel tetiklendiğinde ürünü durdurur. Bir depo robotu ise farklı koridorlar arasından yol seçer, insan geçişi nedeniyle durur, geçici engeli aşmak için alternatif güzergâh arar ve enerji rezervi yetersizse görevini erteler. Her iki makine de insanın sürekli müdahalesi olmaksızın çalışabilir. Fark, çevrimde insan bulunup bulunmamasından çok, sistemin değişen koşullara karşı hangi karar yetkisini üstlendiğidir.
+
+Otomasyon belirlenmiş koşullarda tekrarlanabilir işi yürütür. Otonomi, hedefler ve yetki sınırları altında değişen duruma göre eylem seçme kapasitesidir. Öğrenme kullanmak zorunlu değildir: deterministik bir graf arama algoritmasıyla çalışan robot otonom olabilir. Benzer biçimde büyük bir yapay zekâ modeline sahip olmak, fiziksel sınırlar ve güvenli geri çekilme tanımlanmamışsa tek başına otonomi yeterliliği sağlamaz.
+
+\begin{definitionbox}{Göreve bağlı otonomi}
+Otonomi, belirlenmiş bir operasyon alanında, ölçülebilir görev hedefleri ve yetki sınırları altında, mevcut bilgiye dayanarak eylem seçme ve sonuçlarını gözetme kapasitesidir. Bu kitapta otonomi mutlak bir özellik değil, görev ve koşul bağımlı bir sistem yetkinliği olarak incelenir.
+\end{definitionbox}
+
+\section{Sistem sınırı: fizik, bilgi ve yetki}
+Robotun fiziksel gövdesi enerji depolama, eyleyici ve mekanik hareket zincirlerini içerir. Çevre bu zincire kuvvet, sürtünme, akıntı, rüzgâr ve temas biçiminde etki eder. Bilgisayar gözlemleri birleştirerek dünya hakkında bir temsil üretir. Görev yönetimi bu temsilden hareketle bir amaç seçer; planlayıcı uygulanabilir referans üretir; kontrolcü referansı fiziksel girişe dönüştürür. Güvenlik katmanı eylemin izin verilen zarfı aşıp aşmadığını kontrol eder.
+
+Bir görev tanımı en az dört soruyu yanıtlamalıdır: hangi koşullarda çalışılabilir; hangi sonuç başarıdır; hangi durumlar kabul edilemez; hangi koşulda yetki geri alınır? Örneğin kapalı depoda görev, ürünü B noktasına taşımak; çalışma alanı belirli haritalı koridorlar; yasak durum insanla temas; geri çekilme koşulu konum kestiriminin güvenilmez olmasıdır. Bu görev açık hava veya merdiven için otomatik olarak geçerli değildir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch01-autonomy.tex}}
+\caption{Otonomi çevriminde bilgi, yetki ve fiziksel eylem akışı. Özgün sistem şeması.}
+\label{fig:008-autonomy}
+\end{figure}
+
+\section{Matematiksel problem: durumdan inanca}
+Ayrık zamanlı fiziksel model
+\begin{equation}
+x_{k+1}=f_k(x_k,u_k,w_k),\qquad z_k=h_k(x_k,v_k)
+\label{eq:008-plant}
+\end{equation}
+olarak yazılsın. Burada $k$ ayrık örnek indeksidir; $x_k$ durum vektörü (örneğin metre, radyan ve metre/saniye bileşenleri), $u_k$ uygulanan giriş (örneğin newton ve newton metre), $w_k$ süreç etkisi, $z_k$ ölçüm, $v_k$ ölçüm hatasıdır. Son iki büyüklüğün birimleri ilgili modelin tanımına bağlıdır. $f_k$ bir örnek aralığındaki fiziksel geçişi, $h_k$ ölçüm dönüşümünü ifade eder. İki fonksiyonun bilinmesi gerçek durumun eksiksiz bilindiği anlamına gelmez.
+
+Gözlem geçmişi $\mathcal{I}_k=(z_{0:k},u_{0:k-1})$ olsun. İnanç (belief), bu geçmişe koşullu durum dağılımıdır:
+\begin{equation}
+b_k(x)=p(x_k=x\mid\mathcal{I}_k).
+\end{equation}
+Sürekli durumda bu ifade bir olasılık yoğunluğu olarak yorumlanır; integrali birdir. Ayrık durumda olasılıkların toplamı birdir. Belirli bir ölçümden sonra Bayes güncellemesi, Markov durum modeli ve koşullu bağımsız ölçümler varsayımıyla,
+\begin{align}
+\bar b_k(x)&=\int p(x\mid \xi,u_{k-1})b_{k-1}(\xi)\,d\xi,\\
+b_k(x)&=\frac{p(z_k\mid x)\bar b_k(x)}
+{\int p(z_k\mid \eta)\bar b_k(\eta)\,d\eta}
+\end{align}
+biçimindedir. $\xi,\eta$ durum uzayındaki integrasyon değişkenleridir; $\bar b_k$ ölçüm öncesi dağılım, $p(z_k\mid x)$ ölçüm olabilirliğidir. Paydanın pozitif ve sonlu olduğu kabul edilir. Model, veri eşleme hatalarını veya korelasyonları otomatik olarak çözmez; bunların ölçüm modeli içinde temsil edilmesi gerekir \cite{thrun2005}.
+
+Fiziksel durum ile robotun inancı arasındaki fark kritik bir mühendislik sonucuna sahiptir. Bir haritada boş görünen alan gözlenmemiş olabilir. Gözlenmemiş, boş ve işgal edilmiş durumları aynı sembole indirmek, planlayıcının bilinmeyen alanı güvenli sanmasına neden olur.
+
+\section{Politika, hedef ve fiziksel uygulanabilirlik}
+Görev yönetimi $g_k$ hedefini üretir; bu hedef bir konum, teslimat eylemi veya görev kipidir. Karar politikası $\pi$, mevcut bilgi ve hedefe bağlı olarak önerilen eylemi seçer:
+\begin{equation}
+a_k=\pi(b_k,g_k),\qquad u_k=\mathcal{S}(a_k,b_k).
+\end{equation}
+$a_k$ aday komuttur, $\mathcal{S}$ komutu fiziksel girişe dönüştüren ve sınırlandıran gözetim zincirini sembolize eder. Komut ile giriş aynı birime sahip olmak zorunda değildir; örneğin aday komut metre/saniye cinsinden hız, son giriş newton cinsinden çekiş kuvveti olabilir. Bu gösterim güvenlik garantisi değildir; $\mathcal{S}$ için ayrı model, arıza varsayımları ve doğrulama gerekir.
+
+Bir sonlu ufuklu karar problemi örneği
+\begin{equation}
+\min_{\pi}\ \mathbb E_\pi\left[\sum_{j=k}^{k+N-1}\ell(x_j,u_j)+\phi(x_{k+N})\right]
+\end{equation}
+şeklinde ifade edilebilir. $N$ pozitif örnek sayısı, $\ell$ adım maliyeti, $\phi$ terminal maliyetidir. Maliyet terimlerinin ortak ölçek veya uygun birim taşıması gerekir. Enerji tüketimi joule, süre saniye, izleme hatası metre olarak doğrudan toplanamaz; ağırlıklar bu nicelikleri ortak maliyet birimine dönüştürür. Fiziksel giriş ve durum kısıtları ayrıca yazılır. Sert güvenlik kısıtının yalnız sonlu bir maliyet cezasıyla temsil edilmesi, ihlali başka bir ödülle takas edilebilir kılar. Böyle bir takas güvenlik gereksinimiyle çelişebilir.
+
+Yol (path) geometrik konumların dizisi, yörünge (trajectory) ise zamanla parametrelenmiş durum veya konum dizisidir. Aynı geometrik yol farklı hızlarda takip edilebilir; yanal ivme, frenleme ve eyleyici sınırları nedeniyle her yörünge uygulanabilir değildir \cite{lavalle2006,lynch2017}. Görev planı ile hareket planı arasındaki arayüz de bu farkı saklamamalıdır.
+
+\section{Katmanlar arası mühendislik sözleşmeleri}
+Bir mesaj yalnız sayısal değerden oluşursa alıcı, değerin hangi koşullarda geçerli olduğunu bilemez. Bir konum mesajı çerçeve, zaman damgası, belirsizlik ve kalite bilgisi taşımalıdır. Bir komut geçerlilik süresi ve kaynak yetkisi içermelidir. Bir zaman aşımı durumu, eski komutu sonsuza kadar uygulamak anlamına gelmemelidir.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek sözleşmeler; frekanslar ve süreler tasarıma özgüdür.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Arayüz & Asgari veri & Reddedilme koşulu örneği\\
+\midrule
+Algılama & Ölçüm, birim, çerçeve, zaman, kalite & Eski veri, geçersiz kalibrasyon\\
+Kestirim & Durum, belirsizlik, geçerlilik & Zaman tutarsızlığı, kayıp bütünlük\\
+Görev & Hedef, öncelik, iptal koşulu & Yetkisiz veya alan dışı görev\\
+Planlama & Zamanlı referans, varsayım, ufuk & Süresi dolmuş veya uygulanamaz plan\\
+Kontrol & Sınırlı giriş, kaynak, son kullanım & Doygunluk, zaman aşımı\\
+Gözetim & İzin/ret, gerekçe, hata kipi & Güvenli eylem bulunamaması\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Zaman damgası sensörün ölçüm anını mı, mesajın alınma anını mı ifade ediyor? İki saat ortak referansta değilse fark doğrudan veri yaşı olarak kullanılamaz. Kontrol döngüsünün nominal frekansı, uçtan uca gecikmenin üst sınırı değildir. Sensör örneklemesi, kuyruk, hesaplama, ağ ve eyleyici tepki süreleri birlikte bütçelenmelidir. Siber-fiziksel sistemlerin sürekli ve ayrık davranışlarının birlikte modellenmesi bu nedenle gereklidir \cite{alur2015}.
+
+\section{Çözümlü örnek: gecikmeli güvenli duruş}
+Düz bir koridorda statik bir engelle karşılaşan robotu ele alalım. Robotun hızı $v\geq0$ (m/s), ölçümden frenlemenin başlamasına kadar geçen en kötü süre $\tau$ (s), frenleme boyunca garanti edilen en küçük yavaşlama büyüklüğü $a>0$ (m/s$^2$) olsun. Fren başlangıcına kadar hızın artmadığını, frenleme sırasında sabit $-a$ ivmenin muhafazakâr alt sınır olduğunu, yolun düz ve engelin hareketsiz olduğunu varsayalım. $d$ engelle robotun temas sınırı arasındaki muhafazakâr açıklık (m), $m$ ek mesafe rezervi (m) olsun.
+
+Gecikme boyunca kat edilen yol $d_\tau=v\tau$ olur. Frenleme başladıktan sonra hız $v(t)=v-at$ ve duruş zamanı $t_b=v/a$ olur. İntegrasyonla
+\begin{align}
+d_b&=\int_0^{v/a}(v-at)\,dt\\
+&=\left[vt-\frac{at^2}{2}\right]_0^{v/a}
+=\frac{v^2}{2a}.
+\end{align}
+Böylece gerekli açıklık
+\begin{equation}
+d_{\mathrm{req}}=v\tau+\frac{v^2}{2a}+m
+\label{eq:008-stop}
+\end{equation}
+elde edilir. Her üç terimin birimi metredir. $d\geq d_{\mathrm{req}}$ model altında duruş için yeterli açıklık koşuludur; eşitlik sınırdır ve gerçek uygulamada model hatası ayrıca bütçelenmelidir. $d<m$ ise pozitif hız için bu koşul sağlanamaz; sıfır hız bile rezerv gereksinimini karşılamaz.
+
+$d=2$ m, $m=0.30$ m, $v=2$ m/s, $\tau=0.25$ s ve $a=1.5$ m/s$^2$ alalım. Gecikme yolu $0.50$ m, fren yolu $4/3$ m, rezerv $0.30$ m olduğundan toplam $2.1333$ m bulunur. Açıklık açığı $0.1333$ m'dir. Planlayıcının geometrik olarak çarpışmasız yolu, bu hızda frenleme açısından yeterli değildir.
+
+$d\geq m$ için izinli üst hız ikinci dereceden eşitsizliğin pozitif kökünden bulunur:
+\begin{align}
+v^2+2a\tau v-2a(d-m)&\leq0,\\
+v_{\max}&=-a\tau+\sqrt{a^2\tau^2+2a(d-m)}.
+\label{eq:008-vmax}
+\end{align}
+Örnekte $v_{\max}\approx1.91424$ m/s'dir. Bu değer yalnız modelin varsayımları altında sınırdır; sürücünün daha düşük bir çalışma hızı seçmesi uygun olabilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=3.2cm,y=1.8cm]
+\draw[->] (0,0)--(3.1,0) node[right] {$v$ (m/s)};
+\draw[->] (0,0)--(0,4.4) node[above] {$d_{\rm req}$ (m)};
+\foreach \x in {1,2,3}{\draw (\x,0)--(\x,-.05) node[below] {\x};}
+\foreach \y in {1,2,3,4}{\draw[gray!30] (0,\y)--(3,\y); \node[left] at (0,\y) {\y};}
+\draw[UYMBlue,thick,domain=0:3,samples=60] plot(\x,{.25*\x+\x*\x/3+.3});
+\draw[red!70!black,dashed] (0,2)--(3,2);
+\fill[UYMBlue] (1.91424,2) circle (1.5pt);
+\node[anchor=west,font=\small] at (.08,2.12) {$d=2$ m};
+\end{tikzpicture}
+\caption{Hız ile gerekli duruş açıklığı arasındaki doğrusal olmayan ilişki; $\tau=0.25$ s, $a=1.5$ m/s$^2$, $m=0.30$ m.}
+\label{fig:008-stopping}
+\end{figure}
+
+\section{Duyarlılık, sınır durumları ve yanlış model}
+Denklem \eqref{eq:008-stop} için kısmi türevler
+\begin{equation}
+\frac{\partial d_{\rm req}}{\partial \tau}=v,\quad
+\frac{\partial d_{\rm req}}{\partial v}=\tau+\frac{v}{a},\quad
+\frac{\partial d_{\rm req}}{\partial a}=-\frac{v^2}{2a^2}
+\end{equation}
+olur. İlk türevin birimi m/s, ikincinin saniye, üçüncünün s$^2$'dir. $v=2$ m/s iken gecikmenin 0.10 s artması tam olarak 0.20 m ek açıklık gerektirir. Yavaşlama garantisinin 1.5'ten 1.0 m/s$^2$'ye düşmesi fren yolunu 1.3333 m'den 2 m'ye çıkarır.
+
+$v=0$ iken formül yalnız rezervi verir. $\tau=0$ iken gecikme terimi kaybolur. Pozitif hızda $a$ sıfıra yaklaşırsa fren yolu sınırsız büyür; sıfır yavaşlama için formül tanımsızdır. Bu kontroller işaret ve boyut hatalarını yakalamaya yardımcı olur.
+
+Hareketli engel, gecikmede hızlanma, eğim, kayma veya aktüatör rampası varsa örnek model doğrudan kullanılamaz. Gecikme boyunca en fazla $q\geq0$ m/s$^2$ ivme olabiliyorsa fren başlangıcı hızı $v+q\tau$ ve gecikme yolu $v\tau+q\tau^2/2$ olur. Duruş şartının daha muhafazakâr biçimi
+\begin{equation}
+d\geq v\tau+\frac{q\tau^2}{2}+
+\frac{(v+q\tau)^2}{2a}+m
+\end{equation}
+olarak türetilir. Burada da frenleme garantisinin gerçekten geçerli olduğu varsayılır. İleri gelen hareketli engeller için bağıl hareketin ayrı üst sınırı gerekir. Sensör belirsizliği için ya $d$ güvenli alt sınır olarak seçilir ya da rezerv içinde açıkça ayrılır; aynı hata iki kez bütçelenmemelidir.
+
+\section{Gözetim ve güvenli geri çekilme}
+Aday hız güvenli zarfı aşıyorsa, gözetim modülü yeni komutu sınırlandırabilir. Fakat robot hâlihazırda 2 m/s hızla ilerliyorsa komutun 1.91 m/s'ye kırpılması mevcut durumu anında değiştirmez. Güvenli duruş zarfının ihlali durumunda tasarlanmış frenleme ve hata yönetimi devreye girmelidir. Fiziksel imkânsızlık yazılım filtresi ile ortadan kaldırılamaz.
+
+Kestirim geçersizse normal görev sürdürülmemelidir. Duruş her platform için aynı güvenli kip değildir: hava aracında kontrollü iniş, suüstü aracında akıntı altında uygun manevra gerekebilir. Kip seçimi risk analizine ve bağımsız algılama/eyleyici yetkinliğine dayanmalıdır. Güvenlik gözetiminin planlayıcıyla aynı hatalı dünya modeline bağımlı olması ortak nedenli arıza oluşturabilir.
+
+\section{Doğrulama laboratuvarı}
+Kitabın \texttt{simulations/python/ch01-stopping.py} dosyası yalnız standart Python kitaplığıyla çalışır. Analitik fren yolu, küçük zaman adımlarıyla integrasyon ve ters hız sınırı karşılaştırılır; sıfır hız, sıfır gecikme ve yetersiz açıklık sınanır. Laboratuvar modelin aritmetik denetimidir, fiziksel frenleme testi değildir. Gerçek sistemde ölçülmüş gecikme üst sınırı, yük ve yüzey koşullarında yavaşlama alt sınırı ve algılama bütünlüğü gereklidir.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Otonomi, hedefe bağlı karar yetkisi ile fiziksel eylemin güvenilir biçimde bütünleştirilmesidir. Gerçek durum ve inanç aynı şey değildir. Güvenlik kısıtları, zaman ve birim sözleşmeleri ile model sınırları karar sürecinin ayrılmaz parçalarıdır.
+
+\begin{itemize}
+\item Operasyon alanını ve geri çekilme kipini tanımla.
+\item Ölçüm, durum, referans, aday komut ve uygulanan girişi ayır.
+\item Her arayüzde zaman, birim, çerçeve ve geçerlilik kontrolünü tanımla.
+\item Uçtan uca gecikmeyi ve garanti edilen frenleme sınırını ölç.
+\item Komut sınırı ile fiziksel durumun anında değişmesi arasındaki farkı gözet.
+\item Varsayımları ihlal eden koşulları test senaryosu haline getir.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Bir robotun hedefe ulaşma başarısı yüzde 99 olsa bile hangi nedenlerle güvenli olduğu söylenemez?
+\item Bilinmeyen alan ile boş alanı aynı temsil eden haritanın karşı örneğini kurunuz.
+\item Açıklık 3 m, rezerv 0.4 m, gecikme 0.4 s ve yavaşlama 1.2 m/s$^2$ ise izinli üst hızı hesaplayınız. Gecikmeyi yarıya indirmenin etkisini karşılaştırınız.
+\item Laboratuvarı değiştirerek gecikme sırasında hızlanmayı ekleyiniz. Analitik model ile adım integrasyonunu karşılaştırınız.
+\item Bir depo robotunun mesaj sözleşmesini tasarlayınız; eski plan, kayıp konum ve fren arızası durumlarında hangi bileşenin hangi yetkiyi kullanacağını açıklayınız.
+\end{enumerate}

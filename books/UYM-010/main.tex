@@ -1,0 +1,35 @@
+\documentclass[11pt,openany,oneside]{book}
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={UYM-010 -- İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama},pdfauthor={Tunahan Delisalihoğlu}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{frontmatter/cover}
+\clearpage
+\hypersetup{pageanchor=true}
+\frontmatter
+\input{frontmatter/preface}
+\tableofcontents
+\mainmatter
+\part{Kavramsal ve Matematiksel Temel}
+\input{chapters/01-guvenlik-problemi}
+\input{chapters/02-sistem-siniri-baglam}
+\input{chapters/03-risk-belirsizlik-kabul}
+\input{chapters/04-ariza-hata-ortak-neden}
+\input{chapters/05-yasam-dongusu-gereksinim}
+\part{Güvenilirlik Mühendisliği}
+\input{chapters/06-yasam-suresi-sagkalim}
+\input{chapters/07-yasam-suresi-dagilimlari}
+\input{chapters/08-sansurlu-veri-kestirim}
+\input{chapters/09-sistem-guvenilirligi}
+\input{chapters/10-markov-yari-markov}
+\input{chapters/11-bakim-kullanilabilirlik-onarim}
+\input{chapters/12-ortak-neden-bagimlilik}
+\part{Tehlike ve Risk Analizi}
+\input{chapters/13-pha-hazop}
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\end{document}

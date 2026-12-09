@@ -1,0 +1,166 @@
+\chapter{MEMS ivmeölçerler, jiroskoplar ve atalet ölçüm birimleri}
+\label{ch:007-imu}
+\begin{chaptergoalbox}
+Okuyucu MEMS algılayıcının mekanik ve elektriksel dönüşümünü açıklayabilmeli; özgül kuvveti kinematik ivmeden ayırabilmeli; jiroskop Coriolis modelini türetebilmeli; IMU bias, gürültü yoğunluğu ve Allan sapmasını değerlendirebilmeli; strapdown atalet entegrasyonunu ve hata büyümesini hesaplayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Atalet ölçümü neden dış referans istemez?}
+Atalet ölçüm birimi (inertial measurement unit, IMU) tipik olarak üç eksen ivmeölçer ve üç eksen jiroskop içerir. İvmeölçer özgül kuvveti, jiroskop açısal hızı ölçer. Bu ölçümler konum veya mutlak yönelim değildir. Atalet navigasyonu, ölçümleri zamanla bütünleştirerek hareket bilgisini çıkarır; başlangıç koşulu ve hata modeli gerektirir. Dış düzeltme olmadığında hata birikir \cite{woodman2007}.
+
+\section{MEMS ivmeölçerin mekanik modeli}
+Bir kütle-yay-sönümleyici düzeninde gövdeye göre kütle yer değiştirmesi $x$ metre, kütle $m$ kg, sönüm $c$ N s/m, yay sabiti $k$ N/m olsun. Tek eksende algılanan özgül kuvvet $f$ m/s kare için
+\[
+m\ddot x+c\dot x+kx=-mf
+\]
+yazılır. İşaret, pozitif gövde eksenine karşı kütle hareketinden gelir. Transfer fonksiyonu
+\[
+\frac{X(s)}{F(s)}=-\frac1{s^2+2\zeta\omega_n s+\omega_n^2},\quad
+\omega_n=\sqrt{k/m},\quad\zeta=c/(2\sqrt{km})
+\]
+olur. $s$ saniyenin tersi, $\omega_n$ rad/s, $\zeta$ boyutsuzdur. Düşük frekansta $x\simeq-f/\omega_n^2$; rezonans yakınında bu statik ilişki yetersizdir. Kapalı çevrim force-rebalance mimarisi kütleyi denge noktasına yakın tutan geri besleme kuvvetinden ölçüm üretebilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.9]
+\draw[thick] (0,0) rectangle (10,4);
+\draw[decorate,decoration={zigzag,segment length=5pt,amplitude=3pt},thick] (0,2.6)--(3.9,2.6);
+\draw[decorate,decoration={zigzag,segment length=5pt,amplitude=3pt},thick] (6.1,2.6)--(10,2.6);
+\draw[fill=UYMLightBlue,thick] (4,1) rectangle (6,3);
+\node at (5,2){$m$};
+\foreach \y in {1.2,1.6,2,2.4,2.8}{
+\draw[UYMBlue,thick] (2.8,\y)--(3.5,\y);
+\draw[UYMGreen,thick] (6.5,\y)--(7.2,\y);}
+\draw[->,thick,UYMRed] (5,.5)--(6.8,.5) node[right]{$+x$};
+\node[above] at (5,4){Gövde / sabit çerçeve};
+\end{tikzpicture}
+\caption{MEMS proof mass, mekanik yaylar ve diferansiyel kapasitif okuma. Şematik, ölçekli değildir.}
+\end{figure}
+\section{Kapasitif okuma}
+İdeal paralel plaka yaklaşımında permittivite $\varepsilon$ F/m, alan $A$ metre kare, başlangıç açıklığı $d$ metre olsun:
+\[
+C_+=\frac{\varepsilon A}{d-x},\qquad C_-=\frac{\varepsilon A}{d+x}.
+\]
+Fark
+\[
+C_+-C_-=\frac{2\varepsilon Ax}{d^2-x^2}\simeq\frac{2\varepsilon A}{d^2}x
+\]
+olur. Yaklaşım $|x|\ll d$ gerektirir. İdeal diferansiyel oran $(C_+-C_-)/(C_++C_-)=x/d$ tamdır; parazitik kapasiteler, saçak alan ve elektrot eşitsizlikleri gerçek devrede bu sonucu değiştirir. Kapasitif ön uç uyarım, demodülasyon ve filtreleme içerebilir. Ölçüm bant genişliği yalnız mekanik rezonans tarafından değil elektronik zincir tarafından da belirlenir.
+
+\begin{workedexamplebox}{Mikromekanik yer değiştirme}
+Doğal frekans $f_n=2$ kHz ise $\omega_n=2\pi f_n=12566,37$ rad/s. 1 g özgül kuvvetin büyüklüğü 9,80665 m/s kare kabul edildiğinde düşük frekanslı yer değiştirme büyüklüğü $9,80665/\omega_n^2\simeq62,1$ nm olur. Bu küçük hareket elektronik okuma hassasiyetini ve mekanik üretim toleranslarının önemini gösterir. Sayılar örnek modeldir, belirli bir sensörün veri sayfası değildir.
+\end{workedexamplebox}
+
+\section{Özgül kuvvet, yerçekimi ve çerçeve}
+W yerel dünya çerçevesi, B gövde çerçevesi ve $R_{WB}$ gövdeden dünyaya dönüş olsun. $a_W$ kinematik ivme ve $g_W$ yerçekimi ivmesi ise
+\begin{equation}
+f_B=R_{WB}^\trans(a_W-g_W)
+\label{eq:007-specific-force}
+\end{equation}
+elde edilir. Yerel yukarı eksenli dünya için $g_W=[0,0,-g]^\trans$. Yatay ve hareketsiz sensör $f_B=[0,0,g]^\trans$ ölçer. Serbest düşmede $a_W=g_W$ olduğundan ideal özgül kuvvet sıfırdır. Yerçekimini iki kez eklemek veya çıkarmak atalet entegrasyonunu tamamen bozabilir.
+
+Dünya dönmesi ve taşıma hızı terimleri burada ihmal edilmiştir; yerel düşük hassasiyetli kısa süreli robot modeli için bu varsayım açıkça yapılır. Uzun süreli yüksek hassasiyetli navigasyonda Dünya dönüşü, Coriolis ve konuma bağlı yerçekimi ayrıca modellenir.
+
+\section{Titreşimli MEMS jiroskop ve Coriolis etkisi}
+Gövdeye bağlı dönen çerçevede hareket eden kütlenin göreli hızı $v$ m/s ve gövde açısal hızı $\omega$ rad/s olsun. Coriolis eylemsizlik kuvveti
+\[
+F_C=-2m\,\omega\times v
+\]
+olur. Sürülen x ekseninde $x_d=A_d\cos(\omega_dt)$, $v_x=-A_d\omega_d\sin(\omega_dt)$ ve z ekseninde $\omega_z$ için y doğrultusundaki kuvvet $F_y=-2m\omega_z v_x$ olur. Algılama modu
+\[
+m\ddot y+c_s\dot y+k_sy=-2m\omega_z\dot x_d
+\]
+ile temsil edilebilir. Açısal hız yavaş değişiyorsa taşıyıcı frekanstaki cevap genliği
+\[
+|Y|=\frac{2|\omega_z|A_d\omega_d}
+{\sqrt{(\omega_s^2-\omega_d^2)^2+(2\zeta_s\omega_s\omega_d)^2}}
+\]
+olur. $\omega_s=\sqrt{k_s/m}$ algılama modu doğal frekansı, $\zeta_s=c_s/(2\sqrt{k_sm})$ sönüm oranıdır. Birim kontrolünde pay m/s kare, payda saniyenin karesi tersidir; sonuç metredir. Senkron demodülasyon taşıyıcı üzerindeki işaretli açısal hız bilgisini çıkarır. Quadrature mekanik kuplaj, sıcaklık ve sürüş genliği değişimi hataya neden olabilir. Mod eşleme hassasiyeti artırabilir fakat kararlılık ve çevresel tolerans tasarımı gerektirir.
+
+\section{Altı eksenli ölçüm modeli}
+Ölçek ve eksenler arası kuplajı içeren model
+\[
+\widetilde f=M_a f_B+b_a+n_a,\qquad
+\widetilde\omega=M_g\omega_B+b_g+n_g
+\]
+olsun. $M_a,M_g$ boyutsuz üçe üç kalibrasyon matrisleri; $b_a,n_a$ m/s kare; $b_g,n_g$ rad/s birimindedir. Kalibrasyon sonrası $\widehat f=M_a^{-1}(\widetilde f-\widehat b_a)$ ve benzeri jiroskop düzeltmesi yapılabilir. Ters matrisin koşulluluğu ve kalibrasyon sürümü kontrol edilir. Bias sıcaklığa, zamana ve çalışma koşullarına bağlı olabilir. Basit rassal yürüyüş modeli ayrık zamanda $b_{k+1}=b_k+w_k$, $\operatorname{Cov}(w_k)=Q_b\Delta t$ şeklindedir; $Q_b$ bias varyansı/saniye birimindedir. Bu model her gerçek bias mekanizmasını temsil etmez.
+
+\section{Gürültü yoğunluğu ve bant genişliği}
+Tek taraflı beyaz gürültü genlik spektral yoğunluğu $N_f$ (m/s kare)/karekök Hz ise çıkışın varyansı
+\[
+\sigma_f^2=N_f^2\int_0^\infty |H(f)|^2\dd f=N_f^2B_{\rm ENBW}
+\]
+olur. $H$ birim DC kazançlı filtre, $B_{\rm ENBW}$ eşdeğer gürültü bant genişliğidir. Birinci dereceden düşük geçiren filtre için integral $\pi f_c/2$ verir. Katalog kesim frekansını doğrudan gürültü bant genişliği kabul etmek yanlış olabilir. Örnek başına standart sapma, örnekleme oranı ve sürekli gürültü yoğunluğu arasındaki dönüşüm kullanılan tek/çift taraflı spektrum tanımına ve filtreye bağlıdır.
+
+\begin{workedexamplebox}{İvme gürültüsü}
+Tek taraflı yoğunluk 100 mikro-g/karekök Hz ve birinci dereceden 20 Hz kesim için $B_{\rm ENBW}=31,416$ Hz, $\sigma_f=560,5$ mikro-g, yaklaşık 0,00550 m/s kare bulunur. Yalnız beyaz gürültü ve ideal filtre varsayılmıştır.
+\end{workedexamplebox}
+
+\section{Allan varyansı}
+Eşit aralıklı $N$ ölçüm $y_k$ ve $\tau=mT_s$ küme süresi için bitişik, örtüşmeyen blok ortalamaları $\bar y_j(\tau)$ tanımlansın. $K=\lfloor N/m\rfloor$ blok olduğunda
+\[
+\sigma_A^2(\tau)=\frac1{2(K-1)}\sum_{j=0}^{K-2}
+(\bar y_{j+1}-\bar y_j)^2.
+\]
+$K\ge2$ gereklidir. Allan sapması $\sigma_A$ ölçümle aynı birimdedir. Beyaz bağımsız örneklerde beklenen Allan varyansı $\sigma^2/m$, log-log eğim eksi yarımdır. Rassal yürüyüş benzeri bileşenler uzun küme sürelerinde artış gösterebilir. Sabit bias fark alma ile yok olur; Allan analizi tek başına mutlak ofseti belirlemez. Uzun $\tau$ değerlerinde azalan bağımsız blok sayısı nedeniyle kestirim güvenilirliği düşer. Bias instability katsayısı, model ve kullanılan tanıma göre raporlanmalıdır; eğrinin minimumunu otomatik olarak tüm bias bileşenlerine eşitlemek doğru değildir.
+
+\section{Strapdown entegrasyonu}
+Yerel dünya yaklaşımında
+\[
+\dot R_{WB}=R_{WB}[\omega_B]_\times,\quad
+\dot v_W=R_{WB}f_B+g_W,\quad
+\dot p_W=v_W.
+\]
+Parça boyunca sabit gövde açısal hızı varsayımıyla $R_{k+1}=R_k\exp([\omega_k]_\times\Delta t)$ elde edilir. Orta nokta yönelimi $R_{k+1/2}=R_k\exp([\omega_k]_\times\Delta t/2)$ kullanılarak $a_k=R_{k+1/2}f_k+g_W$ hesaplanabilir. İvme aralıkta yaklaşık sabit ise
+\[
+v_{k+1}=v_k+a_k\Delta t,\quad
+p_{k+1}=p_k+v_k\Delta t+\tfrac12a_k\Delta t^2.
+\]
+Bu, hızlı yönelim ve kuvvet değişimlerinde coning/sculling düzeltmelerini ikame etmez. Zaman damgası ve gerçek örnek aralığı kullanılır; kayıp örneği varsayılan sıfırla doldurmak fiziksel anlamı bozabilir.
+
+\section{Bias hatasının büyümesi}
+Bir eksende yönelim kesin, sabit ivme biası $b_a$ ve başlangıç hatası sıfırsa $\delta v=b_at$, $\delta p=b_at^2/2$ olur. Yatay düzlemde sabit küçük jiroskop biası $b_g$ bir tilt ekseninde $\delta\theta\simeq b_gt$ üretir. Yerçekimi sızıntısı $\delta a\simeq gb_gt$ büyüklüğündedir; entegrasyonla
+\[
+|\delta v|\simeq \frac{g|b_g|t^2}{2},\qquad
+|\delta p|\simeq\frac{g|b_g|t^3}{6}.
+\]
+Bu kısa süreli küçük açı modeli, düz hareketsiz referans ve dış düzeltme yokluğu varsayar; yaw hatası için aynı yerçekimi sızıntısı doğrudan geçerli değildir.
+
+\begin{workedexamplebox}{On saniyelik atalet sürüklenmesi}
+Sabit ivme biası 0,01 m/s kare için 10 saniyede konum hatası 0,5 m'dir. Tilt ekseni jiroskop biası 0,1 derece/s ise $b_g=0,00174533$ rad/s, 10 saniye sonunda tilt 1 derece, yaklaşık konum hatası 2,85 m olur. Daha iyi ivmeölçer tek başına yönelim kaynaklı hata sorununu çözmez.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Zaman (s)},ylabel={Konum hata büyüklüğü (m)},domain=0:15,samples=100,legend pos=north west]
+\addplot[UYMBlue,thick] {.005*x^2};
+\addlegendentry{İvme biası 0,01 m/s kare}
+\addplot[UYMGreen,dashed,thick] {9.80665*pi/180*.1*x^3/6};
+\addlegendentry{Tilt jiroskop biası 0,1 derece/s}
+\end{axis}
+\end{tikzpicture}
+\caption{Kısa süreli küçük açı modelinde ikinci ve üçüncü dereceden sürüklenme.}
+\end{figure}
+
+\section{Altı konum kalibrasyonu ve sınırları}
+İdeal eksen başına $\widetilde f_i=s_if_i+b_i$ modeliyle sensör o eksende sırasıyla $+g$ ve $-g$ özgül kuvvet görecek şekilde durdurulur. Ortalama okumalar $y_+,y_-$ için $b_i=(y_++y_-)/2$, $s_i=(y_+-y_-)/(2g)$ bulunur. Bu iki nokta kazanç ve ofseti belirler; eksenler arası kuplaj, pozlama hatası, sıcaklık ve doğrusalsızlığı tek başına çözmez. Çok yönlü kalibrasyonda referans yönelimleri veya özgül kuvvet normu kullanılabilir; yalnız norm kısıtı genel dönüşümün ortogonal belirsizliğini ortadan kaldırmaz. Durağan jiroskop ortalaması düşük hassasiyetli uygulamada bias kestirimine yardımcı olur; yüksek hassasiyette Dünya dönüşü ve referans yönelim dikkate alınmalıdır.
+
+\section{Montaj, titreşim ve arıza}
+IMU rijit bağlantısının esnekliği rezonans yaratabilir. Titreşim rectification, doygunluk, kliplenme ve aliasing ortalamada bile hataya neden olabilir. Lever arm etkisi Bölüm \ref{ch:007-frames}'teki kinematik modelle giderilir. Durgunluk tespiti yalnız ivme normunun $g$ yakınında olmasıyla kesinleştirilemez; doğrusal ve dönel hareket, süre, jiroskop ve başka gözlemler değerlendirilir. Hatalı sıfır hız güncellemesi hareketi bastırabilir.
+
+\section{Özet ve kontrol listesi}
+\begin{itemize}
+\item Özgül kuvvet ve yerçekimi işaretleri durağan ve serbest düşme sınırında sınandı mı?
+\item Ölçek, ofset, eksen kuplajı ve sıcaklık parametreleri belgelendi mi?
+\item Gürültü yoğunluğu ve ENBW tanımı eşleşiyor mu?
+\item Allan analizi yeterli veri ve blok sayısı ile yapıldı mı?
+\item Entegrasyon fiziksel örnek zamanı ve doğru dönüş tarafıyla çalışıyor mu?
+\item Montaj, lever arm, titreşim, doygunluk ve veri kaybı ayrı test edildi mi?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item Yatay hareketsiz sensör ve serbest düşme için özgül kuvveti farklı çerçeve kabulleriyle hesaplayın.
+\item 50 mikro-g/karekök Hz ve 10 Hz ENBW için RMS ivme gürültüsünü bulun.
+\item 0,02 derece/s tilt biasının 30 saniyelik küçük açı konum hatasını hesaplayın; yaklaşımın geçerliliğini tartışın.
+\item Laboratuvar: sabit bias ve beyaz gürültü enjekte edilmiş IMU dizileri oluşturun. Atalet entegrasyonu, Allan sapması ve bias düzeltmesi etkisini karşılaştırın. Donanım verisiyle yapılacak tekrar için referans hareket ve sıcaklık kaydı planlayın.
+\end{enumerate}

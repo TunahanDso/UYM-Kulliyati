@@ -1,0 +1,40 @@
+\section{Kaynak protokolleri ve zaman sınırları}
+Mutex kaynak sahipliği için kullanılır; sahibi olan görev serbest bırakır. Semaphore kaynak sayısını veya olayları temsil eder; mutex ile aynı sahiplik ve öncelik mirası kurallarına sahip olmak zorunda değildir. Binary semaphore iki durumu taşıyabilir, ancak olaylar birleştirilebilir. Saymalı semaphore kapasite sınırına sahiptir. Olay bayrakları birden çok koşulu temsil eder; geçmiş olay sayısını zorunlu olarak saklamaz. Kuyruk veri ve sıra aktarır. Spinlock beklerken işlemciyi harcar; tek çekirdekte sahibi kesilmişse yüksek öncelikli bekleyici sahibin çalışmasını engelleyebilir.
+
+\subsection{Deadlock, livelock ve açlık}
+Karşılıklı dışlama, elde tutup bekleme, zorla geri alamama ve dairesel bekleme klasik deadlock koşullarıdır. A kaynağı X'i tutup Y'yi, B ise Y'yi tutup X'i beklerse ilerleme durabilir. Bütün görevler kaynakları aynı katı sırada alırsa dairesel bekleme önlenebilir. Bunun nedeni bir bekleme döngüsünde kaynak sıralarının sürekli artması gerekeceği ve başlangıca dönmenin olanaksız olmasıdır. Kilit sırası, hata ve iptal yollarında da geçerli olmalıdır. Livelock'ta durumlar değişir fakat faydalı ilerleme olmaz; açlıkta bir iş sürekli ertelenir. Zaman aşımı eklemek tek başına veri tutarlılığını veya güvenli yeniden denemeyi sağlamaz.
+
+\subsection{Öncelik terslenmesinin sayısal izi}
+H yüksek, M orta, L düşük öncelikli tek seferlik işler olsun. L, ortak mutex'i \(t=0\)'da alır ve 8 mikrosaniye işlemci süresiyle bırakır. H, \(t=1\)'de salınır, aynı mutex'e ihtiyaç duyar ve aldıktan sonra 2 mikrosaniye çalışır. M, \(t=2\)'de salınır, mutex'i kullanmaz ve 12 mikrosaniye çalışır. Diğer maliyetleri sıfır kabul edelim. H bloklandığı için M, L'yi kesebilir; H dolaylı olarak M'nin bitmesini bekler.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Protokol & Mutex bırakma & H bitiş & H yanıt\\\midrule
+Miras yok &20&22&21\\
+Öncelik mirası &8&10&9\\
+Anlık öncelik tavanı &8&10&9\\\bottomrule
+\end{tabular}
+\end{center}
+Bütün değerler mikrosaniyedir. Miras uygulandığında H bloklanınca L geçici olarak H'nin etkin önceliğini alır. M artık L'yi kesemez. Mutex bırakıldığında bu örnekte L eski önceliğine döner ve H çalışır. Tavan örneğinde L, mutex'i alır almaz kaynağın en yüksek kullanıcı önceliğine yükselir; eşit öncelikli H'nin çalışan L'yi kesmediği kabul edilir. Anlık tavan ile özgün priority ceiling protocol aynı uygulama kuralı değildir; ikisini ayrı adlandırmak gerekir \cite{sha15,buttazzo2011}.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=0.43cm,y=0.8cm,>=Stealth]
+\node[anchor=west] at (0,3.0){Miras yok};
+\node[anchor=west] at (0,1.5){Öncelik mirası};
+\foreach \a/\b/\lab in {0/2/L,2/14/M,14/20/L,20/22/H}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\a,2.1) rectangle (\b,2.7);
+\node at ({(\a+\b)/2},2.4){\lab};}
+\foreach \a/\b/\lab in {0/8/L,8/10/H,10/22/M}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\a,.6) rectangle (\b,1.2);
+\node at ({(\a+\b)/2},.9){\lab};}
+\draw[->] (0,0)--(23,0) node[right]{\(\mu s\)};
+\foreach \x in {0,2,8,10,14,20,22}{\draw(\x,0)--(\x,-.1) node[below]{\x};}
+\draw[dashed] (1,0)--(1,2.7);
+\end{tikzpicture}
+\caption{Üç işli ideal iz. H'nin salımı 1 mikrosaniyede; kilit talebi ve bağlam değişimi sıfır maliyetli modellenmiştir.}\label{fig:ch15-inversion}
+\end{figure}
+
+Öncelik mirası, her türlü deadlock'u engellemez ve genel halde yalnız bir alt kritik bölümle bloklanma garantisi vermez. Zincirleme kilitler ve birden çok kaynak, etkin öncelik yayılımı ve bırakma kurallarını gerektirir. Tek işlemci, uygun sabit öncelikler, protokol kurallarına uygun kaynak kullanımı ve sınırlı kritik bölümler altında tavan tabanlı protokoller daha güçlü bloklanma sınırları sağlayabilir. Bir RTOS'un basitleştirilmiş öncelik mirası uygulamasının teorik protokolle bire bir aynı olduğu varsayılmaz.
+
+\subsection{Servo için bütçe kararı}
+Bölüm 14'te \(C=9\), üst kesme \(4\), \(D=31~\mu\mathrm{s}\) idi. Tek üst kesme varsayımıyla \(R=13+B\). Yukarıdaki 19 mikrosaniyelik dolaylı mutex beklemesi benzer bir hızlı yola taşınırsa \(R=32\) olur ve sınır aşılır. Bu, farklı zaman izlerinin doğrudan ölçüm karşılığı değil, bloklanma bütçesi üzerine karşı örnektir. En az 5 mikrosaniye tasarım payı için \(B\le13\), nominal 3 mikrosaniye hedefi için ise kritik bölge sınırı ayrı ispatlanmalıdır. Bu nedenle akım görevi, haberleşme ve kayıt görevinin uzun kilitlerini almamalıdır. Veri devri tek yönlü ve sınırlı kapasitede yapılır; doluluk bir politika olayıdır, sınırsız bekleme değildir.

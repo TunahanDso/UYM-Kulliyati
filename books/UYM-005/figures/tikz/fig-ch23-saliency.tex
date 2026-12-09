@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.2cm},width=.88\linewidth,height=4.5cm,xmin=0,xmax=360,domain=0:360,samples=361,grid=major,xlabel={Elektriksel açı (derece)}]
+\nextgroupplot[ylabel={Fark (1/H)},legend pos=south east]
+\addplot[UYMBlue,thick]{(1/.0012-1/.002)*cos(2*x)};\addlegendentry{$G_{\alpha\alpha}-G_{\beta\beta}$}
+\addplot[UYMGreen,dashed,thick]{(1/.0012-1/.002)*sin(2*x)};\addlegendentry{$2G_{\alpha\beta}$}
+\nextgroupplot[ylabel={Eksen (derece)},ymin=-100,ymax=100]
+\addplot[UYMRed,thick] coordinates {(0,0)(89.99,89.99)};
+\addplot[UYMRed,thick] coordinates {(90,-90)(269.99,89.99)};
+\addplot[UYMRed,thick] coordinates {(270,-90)(360,0)};
+\end{groupplot}
+\end{tikzpicture}

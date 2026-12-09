@@ -1,0 +1,15 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,every node/.style={font=\small\sffamily,align=center},block/.style={draw,rounded corners,minimum width=37mm,minimum height=12mm}]
+\node[block,fill=UYMLightBlue] (a) {Parametre ve\\model bilgisi};
+\node[block,right=of a] (b) {Koşullu fiziksel\\değişkenlik};
+\node[block,right=of b] (c) {Risk çıktısı\\dağılımı};
+\node[block,below=of b,fill=green!5] (d) {Karar ölçütü\\ve kanıt};
+\draw[-{Latex},thick] (a)--(b);
+\draw[-{Latex},thick] (b)--(c);
+\draw[-{Latex},thick] (c.south) |- (d.east);
+\draw[-{Latex},dashed] (d.west) -| (a.south);
+\end{tikzpicture}
+\caption{Model bilgisi ve koşullu değişkenliğin risk kararına aktarımı. Kesikli ok yeni kanıt ihtiyacını temsil eder.}
+\label{fig:ch03-uncertainty}
+\end{figure}

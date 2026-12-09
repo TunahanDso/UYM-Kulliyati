@@ -1,7 +1,13 @@
 id: UYM-009
 title: "Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri"
+subtitle: "Fiziksel sinyalden deterministik ağlı kontrole"
 series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
-status: planned
+status: in_progress
+edition: "0.12.0"
 source_format: latex
+current_part: 2
+current_chapter: 12
+planned_chapters: 41
+draft_chapters: 12

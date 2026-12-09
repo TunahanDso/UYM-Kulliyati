@@ -1,0 +1,214 @@
+\chapter{Makine Kayıpları, Termal Modeller ve Karakterizasyon}
+\label{chap:machine-thermal}
+\begin{chaptergoalbox}
+Okuyucu elektrik makinesinde kayıp kaynaklarını fiziksel sınırlarıyla ayırabilecek; bakır, nüve, mekanik ve ek yük kayıplarını modelleyebilecek; sıcaklığa bağlı direnç, verim haritası ve görev çevrimini birlikte değerlendirebilecek; çok düğümlü termal ağın diferansiyel denklemlerini kurabilecek; termal pozitif geri besleme sınırını türetebilecek; ölçüm belirsizliği ve parametre tanılanabilirliğini dikkate alan karakterizasyon planı geliştirebilecektir.
+\end{chaptergoalbox}
+
+\section{Kayıp muhasebesinin sistem sınırı}
+Bir motorun terminal aktif gücü ile mil çıkış gücü arasındaki fark, kararlı durumda makine içindeki toplam kayıptır. Evirici, DC bara, kablo, redüktör ve yardımcı soğutma beslemeleri ölçüm sınırına göre ayrıca eklenir. Anlık pasif elektrik portu gücü $P_e=\sum_k v_ki_k$, pozitif dış mil gücü $P_m=T_L\omega_m$ olsun. Genel bilanço
+\[
+P_e-P_m=P_{\rm loss}+\dot W_{\rm mag}+\dot W_{\rm kin}.
+\]
+Burada $W_{\rm mag}$ ve $W_{\rm kin}$ geri kazanılabilir manyetik ve mekanik depolardır. Termal enerji bilançosunda kayıplar ısı kaynağıdır; ısı deposunun türevi ile kayıp gücü aynı nicelik değildir. Kararlı motor rejiminde $\eta_m=P_m/P_e$, jeneratör rejiminde $\eta_g=(-P_e)/(-P_m)$ (iki gücün negatif olduğu durumda). Duruşta faydalı mekanik güç sıfır olsa da tutma momenti ve bakır kaybı olabilir. Sıfır giriş gücünde verim oranı tanımsızdır. Geçici rejimde depolanan enerji değişimi nedeniyle anlık güç oranı kararlı verim değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch18-loss-flow}
+\caption{Makine sınırı içinde elektromekanik güç ve ısı muhasebesi. Sürücü ve redüktör kayıpları ayrı portlarda tutulur.}
+\end{figure}
+
+\section{Bakır kaybı, sıcaklık ve akım dağılımı}
+Dengeli üç fazın faz RMS akımı $I_{\rm rms}$, faz direnci $R_s$ ise $P_{\rm Cu}=3R_sI_{\rm rms}^2$. Genlik değişmez, sıfır sırasız dq dönüşümünde anlık $P_{\rm Cu}=(3/2)R_s(i_d^2+i_q^2)$; RMS faz akımını bu ikinci denklemde tekrar tepe değeri gibi kullanmak hatadır. Rotor sargısı, alan devresi, kafes çubukları ve fırça temas kaybı ayrı bileşenlerdir. Direncin sıcaklık bağımlılığı oda sıcaklığı çevresinde
+\[
+R_s(T)=R_s(T_0)[1+\alpha(T-T_0)],\qquad
+\alpha_{\rm Cu,20}\simeq 0{,}00393\ {\rm K}^{-1}.
+\]
+Referans sıcaklığı değişirse bağıl katsayı da değişir: $R(T_1)=R(T_0)[1+\alpha_0(T_1-T_0)]$ ve $\alpha_1=\alpha_0/[1+\alpha_0(T_1-T_0)]$. Bu yaklaşık doğrusal model malzeme saflığı, bağlantı direnci ve sıcaklık aralığıyla sınırlıdır.
+
+\begin{workedexamplebox}{Sıcak sargının kaybı}
+20 derece C'de 0,25 ohm olan faz direnci, 100 derece C'de yaklaşık 0,3286 ohm olur. Faz RMS akımı 8 A ise üç faz bakır kaybı 48 W'tan 63,09 W'a çıkar. Akım kontrollü sürücü aynı akımı koruduğu için sıcaklık artışı ek ısı üretir. Sabit gerilimli saf dirençte ise $V^2/R$ azalır; termal geri besleme işareti sürüş koşuluna bağlıdır.
+\end{workedexamplebox}
+
+Alternatif akımda iletken kesitinde akım yoğunluğu düzgün olmayabilir. Homojen, doğrusal, iyi iletken yarı uzayda harmonik alan için elektromanyetik deri derinliği
+\[
+\delta_s=\sqrt{2\rho/(\omega\mu)}=\sqrt{\rho/(\pi f\mu)}
+\]
+olur. Bakır için $\rho\simeq1{,}72\cdot10^{-8}$ ohm m, $\mu\simeq\mu_0$ alındığında 10 kHz'de yaklaşık 0,66 mm. Bu tek başına bir oluk içindeki AC direnç oranını belirlemez. Komşu iletkenlerin kaçak alanı yakınlık etkisi, paralel yollar arasındaki akım paylaşımı ve dolaşan akımlar ek kayıp oluşturabilir. Litz telde ince yalıtılmış ve uygun biçimde transpoze edilmiş teller, saç tokası (hairpin) sargılarda iletken katman sıralaması ve transpozisyon AC kayıpları üzerinde etkilidir. Doluluk oranı, uç sargısı uzunluğu, üretilebilirlik ve ısı iletim yolu da değişir.
+
+Doğrusal ve zamanla değişmeyen empedans varsayımında harmonik bakır kaybı $P_{\rm Cu}=3\sum_h R_{\rm ac}(f_h,T)I_{h,\rm rms}^2$. PWM yan bantları, ortak mod akımları ve yakınlık etkisi ayrıntılı alan modeli gerektirebilir. DC dirençle yalnız temel akımı çarpmak yüksek frekans kaybını eksik tahmin edebilir.
+
+\section{Nüve kaybı: histerezis, klasik girdap ve ek kayıp}
+Histerezis çevriminin hacim başına çevrim enerjisi $\oint H\,\dd B$ (J/m$^3$), frekansla çarpımı güç yoğunluğudur. Klasik ince sac girdap akımı kaybının türetimi için sac kalınlığı $t$, kalınlık koordinatı $z\in[-t/2,t/2]$, düzlem içinde homojen $B(t_{\rm time})$ ve zayıf deri etkisi varsayalım. Faraday yasasıyla elektrik alan büyüklüğü $|E(z)|=|z\dot B|$, yerel Joule kaybı $E^2/\rho$. Kalınlık ortalaması ve sinüzoidal $B=\hat B\sin(2\pi f t_{\rm time})$ ile
+\[
+p_{\rm eddy}=\frac{t^2}{12\rho}\langle\dot B^2\rangle
+=\frac{\pi^2t^2 f^2\hat B^2}{6\rho}.
+\]
+Bu W/m$^3$ birimindedir; W/kg için malzeme yoğunluğuna bölünür. Sac kalınlığını yarıya indirmek bu ideal bileşeni dörtte bire indirir, bütün nüve kaybını değil. Gerçekte sac yalıtım hasarı, kesim gerilmeleri, alan dönmesi, harmonikler ve malzeme anizotropisi önemlidir.
+
+Bertotti'nin kayıp ayrıştırma yaklaşımıyla uyumlu yaygın fenomenolojik sinüzoidal model
+\[
+p_{\rm Fe}=k_h f\hat B^{\,a}+k_c f^2\hat B^2+
+k_{\rm ex}(f\hat B)^{3/2}.
+\]
+Katsayıların birimleri seçilen kütle/hacim normalizasyonu ve üsse bağlıdır. Bu katsayılar malzemenin ölçüm eğrilerinden uygun frekans, akı ve sıcaklık alanında belirlenir; her ferromanyetik malzeme için evrensel değildir \cite{bertotti18}. PWM beslemesinde minör çevrimler ve dönel akı, tek sinüzoidal tepe değeriyle temsil edilemeyebilir. Yerel FEM akı dalgalarıyla kayıp tahmini yapılırken ölçüm temelli düzeltme ve sac üretim etkileri ayrı denetlenir.
+
+\section{Mekanik, rotor ve ek yük kayıpları}
+Basit pozitif kayıp modeli $P_{\rm mech}=T_c|\omega_m|+B\omega_m^2+k_w|\omega_m|^3$; sırasıyla yaklaşık Coulomb sürtünme, viskoz kayıp ve bazı fan/rüzgar kayıpları. Bu kuvvet yasaları bütün hızlarda geçerli değildir; duruşta statik sürtünme ayrı bir mekanik olaydır. Yatak ön yükü, yağ sıcaklığı, keçeler, fan geometrisi ve hava yoğunluğu parametreleri etkiler. Sızdırmaz sualtı tahrikinde keçeler ve akışkan kaybı, açık hava motorundan farklıdır.
+
+Asenkron makinede rotor bakır kaybı Bölüm 14'teki $sP_{\rm ag}$ bağıyla; PMSM'de rotor mıknatıs ve iletken kılıf girdap kaybı stator harmonikleriyle ilişkilendirilebilir. Rotorun temel senkron alanı kendine göre sabit olsa da oluk ve PWM harmonikleri rotor kaybı üretir. Ek yük kayıpları, kaçak alan ve harmonik etkilerle ilişkili olabilir; bütün açıklanamayan ölçüm artığını tek bir fiziksel mekanizmaya atamak doğru değildir. Ölçüm belirsizliği de artığa dahildir.
+
+\section{Verim haritası ve kayıp yüzeyi}
+Motor rejiminde hız ve mil momenti pozitif seçilerek
+\[
+\eta(T_L,\omega,T_w)=\frac{T_L\omega}{T_L\omega+
+P_{\rm Cu}+P_{\rm Fe}+P_{\rm mech}+P_{\rm add}}.
+\]
+Sıcaklık ve sürücü stratejisi ayrı bağımsız değişkenlerdir. Aynı moment/hız noktasında farklı $i_d,i_q$, PWM frekansı veya soğutma farklı kayıp üretir. Harita noktalarının her birinde sıcaklık kararlı ise bu bir sıcak kararlı haritadır; kısa test taramasındaki sıcaklık geçmişi farklı olabilir. Motor ve jeneratör haritaları ayrı işaretli bölgelerde oluşturulur. Erişilemeyen gerilim, akım, mekanik hız veya termal bölgeler maskelenmelidir. Ölçüm aralığı dışında kontrolsüz ekstrapolasyon yapılmamalıdır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch18-map}
+\caption{Sentetik kararlı sıcaklıkla hesaplanan verim haritası. Akım, gerilim, mekanik hız ve sıcaklık kabul maskeleri uygulanmamıştır.}
+\end{figure}
+
+Görev çevrimi verimi motor yönlü enerji giriş ve çıkış integrallerinden $\eta_{\rm duty}=\int P_m\dd t/\int P_e\dd t$ bulunabilir. Noktasal verimlerin aritmetik ortalaması genel olarak yanlış sonuç verir. Rejeneratif görevde tüketilen ve geri dönen enerji, DC kaynak kabulü ve yardımcı tüketimler ayrıca raporlanır. Aynı RMS akım, değişken sıcaklık ve farklı soğutma altında aynı toplam bakır enerjisini veya tepe sıcaklığı garanti etmez.
+
+\section{Isı transferi ve toplu parametreli ağ}
+Isı iletiminde basit düz katman $R_\theta=\ell/(kA)$, konveksiyon $R_\theta=1/(hA)$; ışıma için $P_{\rm rad}=\varepsilon\sigma A(T_K^4-T_{a,K}^4)$ mutlak Kelvin sıcaklıklarıyla hesaplanır. Termal kapasite $C_\theta=mc_p$ (J/K), ısıl direnç K/W. Kontak, emprenye, oluk izolasyonu, stator-gövde teması, hava aralığı ve rotor-mil yolları ağda ayrı dirençler oluşturabilir. Bir düğümün sıcaklığı ilgili bölgenin yaklaşık ortalamasıdır, otomatik olarak en sıcak nokta değildir. Toplu parametreli ağlar kararlı ve geçici sıcaklık analizi için kullanılır \cite{mellor18}.
+
+Tek düğümde $C_\theta\dot T=P-(T-T_a)/R_\theta$; sabit $P$ ve $T_a$ için $T(t)=T_a+PR_\theta+[T(0)-T_a-PR_\theta]e^{-t/(R_\theta C_\theta)}$. Zaman sabiti $\tau=RC$ saniyedir. Tek üstel modelin çok düğümlü makineyi bütün zaman aralıklarında temsil etmesi beklenmemelidir.
+
+\section{İki düğümlü sargı--gövde modeli}
+Sargı $T_w$, gövde $T_h$, ortam $T_a$; sargı bakır kaybı $P_{\rm Cu}(T_w)$, gövdede toplandığı varsayılan diğer kayıp $P_o$. $R_{wh}$ sargı-gövde, $R_{ha}$ gövde-ortam direnci:
+\[
+C_w\dot T_w=P_{\rm Cu}(T_w)-(T_w-T_h)/R_{wh},
+\]
+\[
+C_h\dot T_h=(T_w-T_h)/R_{wh}+P_o-(T_h-T_a)/R_{ha}.
+\]
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch18-network}
+\caption{İki düğümlü termal ağ. Gövdeye atanan diğer kayıplar bu modelin sadeleştirmesidir; rotor ve yatak sıcaklığı ayrı hesaplanmaz.}
+\end{figure}
+İki denklemi toplayınca iç ısı akışı iptal olur:
+\[
+\frac{\dd}{\dd t}[C_w(T_w-T_a)+C_h(T_h-T_a)]
+=P_{\rm Cu}+P_o-(T_h-T_a)/R_{ha}
+\]
+(sabit ortam ve kapasite). Daha genel ağda $\matr C\dot{\vect T}=-\matr G\vect T+\vect P+\vect g_aT_a$. $\matr G$ iletkenlik Laplasyeni ve ortam bağlantılarından oluşur; her bağlı termal bileşen ortamla pozitif iletkenlik üzerinden bağlıysa sabit kayıplı ağ pozitif tanımlı ve asimptotik kararlıdır. Farklı ortam sıcaklıkları veya hızla değişen konveksiyon için sınır terimleri yeniden kurulur.
+
+\begin{derivationbox}{Sıcaklığa bağlı kayıp ve termal kararlılık}
+$P_{\rm Cu}=P_0(1+\alpha\Delta T_w)$, $\Delta T_w=T_w-T_a$ ve $P_0$ ortam sıcaklığındaki bakır kaybı olsun. Kararlı ağdan
+\[
+T_w-T_h=R_{wh}P_{\rm Cu},\quad
+T_h-T_a=R_{ha}(P_{\rm Cu}+P_o).
+\]
+\[
+\Delta T_w=
+\frac{(R_{wh}+R_{ha})P_0+R_{ha}P_o}
+{1-\alpha P_0(R_{wh}+R_{ha})}.
+\]
+$g=\alpha P_0(R_{wh}+R_{ha})$ boyutsuz termal geri besleme kazancıdır. Doğrusal iki düğümlü sistemin durum matrisi
+\[
+A=\begin{bmatrix}
+(\alpha P_0-G_{wh})/C_w&G_{wh}/C_w\\
+G_{wh}/C_h&-(G_{wh}+G_{ha})/C_h
+\end{bmatrix}.
+\]
+Determinantın pozitif olması $\alpha P_0<G_{wh}G_{ha}/(G_{wh}+G_{ha})=1/(R_{wh}+R_{ha})$ gerektirir. Bu koşul aynı zamanda izi negatif yapar. Böylece $g<1$ yerel ve bu doğrusal modelde global üstel kararlılık koşuludur. $g\ge1$ durumunda pozitif kayıplı fiziksel kararlı sıcaklık çözümü yoktur; gerçek malzemenin sonsuz sıcaklığa ulaşacağına ilişkin nicel tahmin değildir. Akım sınırlaması, değişken soğutma, malzeme bozulması ve koruma model dışındadır.
+\end{derivationbox}
+
+\begin{workedexamplebox}{Termal denge}
+$T_a=25$ derece C, $R_{wh}=0{,}6$ K/W, $R_{ha}=0{,}9$ K/W, $P_0=9{,}375$ W, $P_o=9$ W, $\alpha=0{,}00393$ K$^{-1}$. $g=0{,}0552656$, $T_w=48{,}459$ derece C, $T_h=42{,}315$ derece C. Sıcak bakır kaybı 10,239 W. Sargı-gövde farkı 6,144 K olduğundan yalnız gövde ölçümüyle sargı sınırı belirlemek güvenilir değildir. Bu sayılar sentetik parametrelerdir.
+\end{workedexamplebox}
+
+\section{Soğutma, görev çevrimi ve sıcak nokta}
+Doğal konveksiyon, mil fanı, bağımsız cebri hava, su ceketi, yağ püskürtme ve doğrudan sargı soğutması farklı termal yollar oluşturur. Mil fanıyla soğuyan motorda düşük hızda hava akışı azalabilir; aynı akımda sıcaklık yükselir. Su ceketi gövdeyi iyi soğutsa da sargı izolasyonu veya rotor hava aralığı yolu baskın kalabilir. Akışkan sıcaklığı, debi, kirlenme ve pompa gücü sistem düzeyinde hesaba katılır. Soğutma sisteminin kaybı nominal sürekli moment hesabını geçersiz kılabilir.
+
+Yalıtımın termal sınıfı bütün motorun sürekli çalışma sıcaklığını tek başına belirlemez. Mıknatıs, yatak gresi, enkoder, yapıştırıcı ve sürücü daha düşük sıcaklık sınırına sahip olabilir. Ortalama sargı sıcaklığı ile sıcak nokta arasındaki fark, model çözünürlüğüne ve gerçek dağılıma bağlıdır. Bir termal sensörün yerleşimi, cevap gecikmesi ve hata durumu koruma stratejisine dahil edilmelidir.
+
+\section{Sargı sıcaklığının dirençten kestirimi}
+Bilinen referans direnç $R_0$ ve $T_0$ için $\hat T_w=T_0+(R/R_0-1)/\alpha_0$. DC ölçüm sargının direnç ağırlıklı ortalama sıcaklığını verir; sıcak noktayı doğrudan ölçmez. Dört telli ölçüm, temas/kablo direncini azaltmaya yardım eder. İnverter üzerinden çevrimiçi direnç kestiriminde ölü zaman gerilim hatası, düşük hız geri EMK, akım sensörü ofseti ve endüktif gerilim düşümü ayrılmalıdır. Yıldız/üçgen bağlantısı ve paralel faz kolları referans direnciyle aynı tanıma getirilir.
+
+Birinci mertebe belirsizlik yayılımı, bağımsız $R,R_0,\alpha_0,T_0$ için
+\[
+u_T^2=\frac{u_R^2}{(\alpha_0R_0)^2}
++\frac{R^2u_{R_0}^2}{(\alpha_0R_0^2)^2}
++\frac{(R/R_0-1)^2u_{\alpha}^2}{\alpha_0^4}+u_{T_0}^2.
+\]
+Korelasyon varsa kovaryans terimleri eklenir. Düşük dirençlerde küçük mutlak ölçüm hatası önemli sıcaklık hatasına dönüşebilir. Örneğin 0,25 ohm referans ve 1 mOhm mutlak direnç belirsizliği yalnız bu kanaldan yaklaşık 1,02 K standart belirsizlik verir.
+
+\section{Karakterizasyon düzeneği ve deney sırası}
+Dinamometre, test makinesine bilinen hız veya moment yükü uygular; moment transdüseri ve hız sensörü mekanik gücü, uygun bant genişlikli güç analizörü elektrik terminal gücünü ölçer. PWM faz gerilimi/akımı ve DC bara gücü farklı ölçüm sınırlarına aittir. Ortak zaman tabanı, sensör kalibrasyonu, gerilim-akım faz hatası, kablo düşümü ve filtre bant genişliği özellikle düşük güç faktöründe önemlidir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch18-bench}
+\caption{Elektrik makinesi karakterizasyonunun kavramsal ölçüm mimarisi; canlı bağlantı veya deney güvenliği prosedürü değildir.}
+\end{figure}
+
+Bir karakterizasyon dosyasında motor kimliği, bağlantı, sıcaklık, soğutma, hız/moment, DC ve AC elektrik portları, örnekleme, kalibrasyon ve ölçüm penceresi kayıt altına alınmalıdır. Yüksüz hız taraması mekanik ve nüve kaybının toplamını gözler; ayrı mekanik kayıp ölçümü veya uygun değişken akı deneyleri olmadan bu bileşenler benzersiz ayrılamaz. Yük noktaları, sıcaklık düzeltmeli bakır kaybı ve toplam kayıpla karşılaştırılır. IEC 60034-2-1:2024 döner makineler için deneyle kayıp/verim belirleme yöntemlerini (çekiş araçları makineleri hariç), IEC 60034-2-3:2024 ise dönüştürücü beslemeli AC motorlar için özel yöntemleri ve interpolasyonu kapsar \cite{iec218,iec2318}. Bu bölüm standart metninin tamamının veya uygunluk testinin yerine geçmez.
+
+\subsection{Ölçüm belirsizliği ve yüksek verim}
+$P_{\rm out}=T_L\omega$ için bağımsız ölçümde $u_{P_{\rm out}}^2=\omega^2u_T^2+T_L^2u_\omega^2$. $\eta=P_{\rm out}/P_{\rm in}$ için
+\[
+u_\eta^2\simeq\frac{u_{P_{\rm out}}^2}{P_{\rm in}^2}
++\frac{P_{\rm out}^2u_{P_{\rm in}}^2}{P_{\rm in}^4}.
+\]
+Örneğin 1000 W giriş, 950 W çıkış, her birinde 5 W bağımsız standart belirsizlik için verim 0,95, standart belirsizlik yaklaşık 0,00690; kayıp 50 W, standart belirsizlik 7,07 W. Kayıp fark ölçümünün bağıl belirsizliği yüzde 14,1 olur. Yüksek verimli makinede küçük kaybın iki büyük gücün farkından elde edilmesi zordur. Sistematik hatalar bağımsız rastgele hatalar gibi ortalama alınarak yok olmaz.
+
+\section{Parametre tanılama ve model kabulü}
+Bir termal ağın parametre vektörü $\vect\theta$ için tahmin, ölçülen sıcaklıklarla modelin ağırlıklı artığını minimize edebilir:
+\[
+\hat{\vect\theta}=\arg\min_{\vect\theta>0}\sum_k
+(\vect y_k-\hat{\vect y}_k)^\trans W_k(\vect y_k-\hat{\vect y}_k).
+\]
+Tek kararlı sargı ölçümü yalnız bir toplam termal direnç bileşimini belirleyebilir; kapasite için geçici cevap gerekir. Sargı ve gövde ayrı ölçülür, bağımsız kayıp uyarımları ve soğuma kayıtları kullanılırsa parametre ayrımı iyileşebilir. Duyarlılık matrisi $S_{kj}=\partial\hat y_k/\partial\theta_j$ yakın doğrusal bağımlı sütunlara sahipse farklı parametreler benzer çıktı üretir. Pozitif parametre kısıtları fiziksel tutarlılığı iyileştirir, tek başına tanılanabilirlik sağlamaz. Model tanılama ve kabul veri kümeleri ayrılmalı; artıkların zamana, hıza ve yüke bağımlılığı kontrol edilmelidir.
+
+\section{Sayısal laboratuvar: sıcak verim haritası ve aralıklı yük}
+\texttt{simulations/python/ch18-thermal.py} standart Python kütüphanesiyle iki düğümlü termal ağ ve sentetik kayıp yüzeyi üretir. $T_a=25$ derece C, $R_0=0{,}25$ ohm (25 derece C referansı), $\alpha=0{,}00393$ K$^{-1}$ (bu referansta yaklaşık değer), $C_w=120$ J/K, $C_h=600$ J/K, $R_{wh}=0{,}6$ K/W, $R_{ha}=0{,}9$ K/W. Mil momenti için eğitim amaçlı ampirik akım vekili $I=T_L/0{,}3$ A; bu katsayı elektromanyetik moment sabiti değildir ve yüksüz mıknatıslanma/kayıp karşılayıcı akımı temsil etmez. Hızla değişen kayıplar $P_{\rm Fe}=0{,}025|\omega|+0{,}0003\omega^2$, $P_{\rm mech}=0{,}015|\omega|+0{,}0002\omega^2$ W; her ikisi gövde düğümüne atanır. Bu, fiziksel motor akım dinamiği değil, ampirik kayıp modelidir.
+
+0,1--3 N m arasında 30 moment, 10--300 rad/s arasında 30 hız: 900 kararlı nokta. En yüksek örneklenmiş verim 2 N m, 190 rad/s noktasında yüzde 89,2418; sargı 78,324 derece C. Bu noktanın gerçek motor için erişilebilirliği veya optimumluğu kanıtlanmamıştır. Sıcaklık, akım ve gerilim sınırları haritaya uygulanmamıştır.
+
+Geçici deneyde 100 rad/s sabit hız, 1800 s süre; bir koşulda 1,5 N m sabit mil momenti vekili, diğerinde 60 s periyotla 15 s boyunca 3 N m ve 45 s boyunca sıfır moment. Her iki komutun RMS akım vekili 5 A, ancak ortalama momentleri ve faydalı mekanik enerjileri farklıdır. Hızın ideal dış mekanizma tarafından sabit tutulduğu ve diğer kayıpların sabit kaldığı varsayılır. RK4 ile 0,5 ve 0,25 s adımlar, toplam 21600 adım; iki termal enerji integrali aynı RK4 ara aşamalarında çözülür.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch18-response}
+\caption{Eşit RMS akım vekilli iki yük profilinde sargı ve gövde sıcaklıkları.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Yerel Python deneyinin sıcaklık ve doğrulama sonuçları.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Ölçüt & Sabit yük & Aralıklı yük\\
+\midrule
+Tepe sargı sıcaklığı (derece C)&46,944832&48,898934\\
+Son sargı sıcaklığı (derece C)&46,944832&45,225768\\
+Son gövde sıcaklığı (derece C)&40,992752&40,991115\\
+Enerji artığı (J)&$2{,}565\cdot10^{-10}$&$8{,}185\cdot10^{-11}$\\
+Adım inceltme farkı (K)&$4{,}115\cdot10^{-11}$&$8{,}715\cdot10^{-11}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Üç CSV dosyasında toplam 4502 veri satırı. Enerji artığı $10^{-5}$ J, adım inceltme farkı $10^{-6}$ K eşiklerinin altında. Kararlı çözümde $g\ge1$ örneği reddedildi. 1800 s sonundaki sıcaklık kararlı periyodik durum kabulü değildir. Aralıklı yükün tepe sıcaklığı daha yüksek, son sıcaklığı daha düşük; gövde sıcaklıklarının yakın olması sıcak nokta eşitliği anlamına gelmez. Bu sonuç belirli termal zaman sabitleri, akım vekili ve soğutma varsayımına aittir.
+
+\section{Denetim listesi ve uygulamalar}
+\begin{wrongmodelbox}{Tek verim, tek sıcaklık ve tek akım}
+Etiketteki nominal verimi tüm hız ve yüklerde sabit kullanmak, gövde sıcaklığını doğrudan sargı sıcaklığı kabul etmek veya RMS akımları eşit iki görev profilinin tepe sıcaklıklarını eşit varsaymak üç ayrı model hatasıdır.
+\end{wrongmodelbox}
+\begin{enumerate}
+\item 0,2 ohm faz direnci ve 6 A faz RMS akımı için üç faz bakır kaybı? \emph{Cevap:} 21,6 W.
+\item Aynı frekans ve akıda ideal klasik girdap kaybı için sac kalınlığı yüzde 50 azaltılırsa? \emph{Cevap:} dörtte bir.
+\item 0,8 K/W, 200 J/K tek termal düğüm zaman sabiti? \emph{Cevap:} 160 s.
+\item 20 W sabit kayıpta 0,8 K/W termal direnç sıcaklık artışı? \emph{Cevap:} 16 K.
+\item 10 saniye 4 A, 30 saniye 0 A akımın RMS değeri? \emph{Cevap:} 2 A.
+\item 500 W mekanik çıkış, 560 W elektrik girişinde verim? \emph{Cevap:} yüzde 89,286.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Betiğin termal direncini iki katına çıkararak sabit nokta ve geçici tepkiyi karşılaştırın. Aynı RMS akım vekili için 6, 60 ve 600 s periyotlu yük profillerinde tepe sıcaklığı ve enerji kaybını ayrı raporlayın. Haritaya varsayımsal sargı sıcaklık ve akım sınırı ekleyerek erişilebilir bölgeyi maskeleyin. Sentetik sıcaklık ölçümlerine belirsizlik ekleyip iki düğümün direnç ve kapasitesini ayrı eğitim/kabul deneyleriyle tanılamaya çalışın. Gerçek motor kabulünde bağımsız sıcaklık, hız, moment ve güç ölçümü gerekir.
+
+\chapterbibliography

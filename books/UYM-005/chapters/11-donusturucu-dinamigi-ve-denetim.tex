@@ -1,0 +1,251 @@
+\chapter{Dönüştürücü Dinamiği, Ortalama Modeller ve Denetim}
+\label{chap:converter-control}
+\begin{chaptergoalbox}
+Okuyucu anahtarlamalı sistemin durum uzayı ortalama modelini kurabilecek, çalışma noktası etrafında küçük işaret modelini Jacobian matrisleriyle türetebilecek, buck ve boost dönüştürücülerin kontrol--çıkış, kaynak--çıkış ve yük--çıkış transfer fonksiyonlarını çıkarabilecek, sağ yarı düzlem sıfırının fiziksel nedenini açıklayabilecek, döngü kazancı ve kararlılık paylarını yorumlayabilecek ve sayısal PI denetiminin doyum, örnekleme ve anti-windup davranışını simülasyonla sınayabilecektir.
+\end{chaptergoalbox}
+
+\section{Topolojik kazanç neden kontrol modeli değildir?}
+Bölüm 7'de ideal CCM buck için $V=DV_g$, boost için $V=V_g/(1-D)$ elde edildi. Bu bağıntılar periyodik kararlı durumun düşük dalgalanma yaklaşımıdır. Görev oranı aniden değiştiğinde endüktör akımı ve kondansatör gerilimi süreksiz olarak yeni değerlerine geçemez. Yük akımı, kaynak ve referans değişimleri sırasında enerji depoları dinamik olarak yeniden dengelenir. Kontrol tasarımının görevi yalnız doğru kararlı gerilimi üretmek değil; geçici davranışı, kararlılığı, fiziksel sınırları ve bozucu reddini belirlemektir.
+
+\section{Durum uzayı ortalama modeli}
+İki anahtarlama durumunda ideal sürekli iletimde
+\[
+\dot{\vect x}=\matr A_q\vect x+\matr B_q\vect u,\qquad
+\vect y=\matr C_q\vect x+\matr E_q\vect u,\quad q\in\{0,1\}.
+\]
+Durumlar örneğin endüktör akımı ve kondansatör gerilimi, girdiler kaynak gerilimi ve dış yük akımıdır. $d$ ON aralığının periyot oranıdır. Durum ve girdi dalgalanmalarının küçük, modülasyon dinamiğinin anahtarlamaya göre yavaş olduğu koşullarda
+\[
+\dot{\bar{\vect x}}\simeq[d\matr A_1+(1-d)\matr A_0]\bar{\vect x}
++[d\matr B_1+(1-d)\matr B_0]\bar{\vect u}.
+\]
+Çıkış için benzer ortalama alınır. $d$ ile durumun çarpımı nedeniyle her anahtarlama alt sistemi doğrusal olsa da ortalama sistem genelde bilineerdir. Bu yöntem anahtarlama harmoniklerini, DCM olaylarını, kapı gecikmesini veya periyot ölçeğindeki kararsızlığı kendiliğinden açıklamaz \cite{mitavg24,mitavg25,erickson2020}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch11-model-chain}
+\caption{Fiziksel anahtarlama durumlarından ortalama ve küçük işaret modeline geçiş. Her adımın ayrı geçerlilik sınırı vardır.}
+\end{figure}
+
+\section{Çalışma noktası ve doğrusallaştırma}
+Ortalama model $\dot{\vect x}=\vect f(\vect x,\vect u,d)$ ve $\vect y=\vect g(\vect x,\vect u,d)$ olsun. Kararlı çalışma noktasında $\vect f(\vect X,\vect U,D)=0$. Sapmaları $\vect x=\vect X+\hat{\vect x}$, $\vect u=\vect U+\hat{\vect u}$, $d=D+\hat d$ ile tanımlayalım. Taylor açılımının birinci mertebesi:
+\[
+\dot{\hat{\vect x}}=\matr A\hat{\vect x}+\matr B\hat{\vect u}+\vect b_d\hat d,\quad
+\hat{\vect y}=\matr C\hat{\vect x}+\matr E\hat{\vect u}+\vect e_d\hat d,
+\]
+\[
+\matr A=\left.\frac{\partial\vect f}{\partial\vect x}\right|_*,\quad
+\matr B=\left.\frac{\partial\vect f}{\partial\vect u}\right|_*,\quad
+\vect b_d=\left.\frac{\partial\vect f}{\partial d}\right|_*.
+\]
+$*$ nominal çalışma noktasını gösterir. İki küçük sapmanın çarpımı ve yüksek mertebe terimleri atılır. Sıfır başlangıç sapmasıyla Laplace uzayında
+\[
+\hat{\vect x}(s)=(s\matr I-\matr A)^{-1}
+(\matr B\hat{\vect u}+\vect b_d\hat d).
+\]
+Bu ifade kutup, sıfır, bozucu kanalları ve frekans cevabını sistematik olarak bulmayı sağlar. Nominal noktanın dışında yeniden doğrusallaştırma gerekebilir; kararlı küçük işaret modeli büyük işaretli tüm çalışma bölgesinde kararlılık kanıtı değildir.
+
+\section{Buck: iki durumlu model ve transfer fonksiyonları}
+İdeal buck için $i$ endüktör akımı, $v$ çıkış gerilimi, $j_\ell$ direnç yüküne paralel ek akım bozucusu (pozitif tüketim) olsun:
+\[
+L\dot i=dv_g-v,\qquad C\dot v=i-v/R-j_\ell.
+\]
+Nominal $j_\ell=0$, $V=DV_g$, $I=V/R$. Birinci mertebe:
+\[
+\begin{bmatrix}\dot{\hat i}\\\dot{\hat v}\end{bmatrix}=
+\begin{bmatrix}0&-1/L\\1/C&-1/(RC)\end{bmatrix}
+\begin{bmatrix}\hat i\\\hat v\end{bmatrix}+
+\begin{bmatrix}V_g/L\\0\end{bmatrix}\hat d+
+\begin{bmatrix}D/L\\0\end{bmatrix}\hat v_g+
+\begin{bmatrix}0\\-1/C\end{bmatrix}\hat j_\ell.
+\]
+$\hat i=(Cs+1/R)\hat v+\hat j_\ell$ elimine edilirse
+\[
+Q_b(s)=LCs^2+(L/R)s+1,
+\quad G_{vd}=\frac{V_g}{Q_b(s)},\quad
+G_{vg}=\frac{D}{Q_b(s)},\quad
+Z_o=-\frac{\hat v}{\hat j_\ell}=\frac{Ls}{Q_b(s)}.
+\]
+$G_{vd}$ V/duty, $G_{vg}$ boyutsuz, $Z_o$ ohm. İdeal modelde DC çıkış empedansı sıfırdır; gerçek iletim direnci bunu değiştirir.
+
+\subsection{Doğal frekans ve sönüm}
+Standart ikinci mertebe payda $s^2+2\zeta\omega_n s+\omega_n^2$ ile
+\[
+\omega_n=1/\sqrt{LC},\quad
+\zeta=\frac{1}{2R}\sqrt{\frac LC}.
+\]
+24 V, $D=0{,}5$, $L=100$ mikro H, $C=220$ mikro F, $R=2$ ohm için $f_n=1073{,}02$ Hz, $\zeta=0{,}16855$; düşük sönüm nedeniyle rezonans mümkündür. $R$ büyüdükçe bu ideal modelde sönüm azalır. Diyotlu devrede hafif yükte DCM sınırına geçilebileceği için aynı model sınırsız kullanılamaz.
+
+\begin{derivationbox}{Kondansatör ESR sıfırı}
+İdeal L, kapasite $C$ ile seri ESR $r_c$ ve paralel yük $R$ için yük terminal empedansı
+\[
+Z_p=R\frac{1+s r_c C}{1+s(R+r_c)C}.
+\]
+Kontrol gerilimi ile çıkış arasındaki filtre $Z_p/(sL+Z_p)$ olduğundan
+\[
+G_{vd}=\frac{V_g(1+s r_c C)}
+{1+s(L/R+r_c C)+s^2 LC(1+r_c/R)}.
+\]
+Sıfır $s=-1/(r_cC)$ sol yarı düzlemdedir. Bu, ESR'nin yalnız kayıp değil transfer fonksiyonu etkisi de olduğunu gösterir. Frekansa ve sıcaklığa bağlı gerçek ESR/ESL için daha kapsamlı model gerekir.
+\end{derivationbox}
+
+\section{Boost: bilineer model ve sağ yarı düzlem sıfırı}
+$D'=1-D$ olmak üzere
+\[
+L\dot i=v_g-(1-d)v,\quad C\dot v=(1-d)i-v/R-j_\ell.
+\]
+Nominal $V=V_g/D'$, $I=V/(RD')$. Küçük işaret denklemleri
+\[
+L\dot{\hat i}=-D'\hat v+V\hat d+\hat v_g,\qquad
+C\dot{\hat v}=D'\hat i-I\hat d-\hat v/R-\hat j_\ell.
+\]
+İkinci denklemdeki $-I\hat d$ terimi çok önemlidir. Görev oranı artırıldığında endüktör akımı henüz değişmemişken çıkışa enerji aktarım süresi azalır. Bu nedenle gerilimin ilk değişimi, yeni kararlı durumun yönünün tersine olabilir.
+
+\begin{derivationbox}{Transfer fonksiyonunun çıkarılması}
+Birinci Laplace denkleminden $Ls\hat i=-D'\hat v+V\hat d+\hat v_g$. İkinci denklemi $Ls$ ile çarpıp yerine koyarsak
+\[
+Q_{\rm boost}(s)\hat v=(D'V-LIs)\hat d+D'\hat v_g-Ls\hat j_\ell,
+\]
+\[
+Q_{\rm boost}(s)=LCs^2+(L/R)s+D'^2.
+\]
+Dolayısıyla
+\[
+G_{vd}=\frac{V_g}{D'^2}\frac{1-s/\omega_z}
+{1+(L/(RD'^2))s+(LC/D'^2)s^2},
+\quad \omega_z=\frac{RD'^2}{L}.
+\]
+$G_{vg}=D'/Q_{\rm boost}$ ve $Z_o=Ls/Q_{\rm boost}$. Sıfır $s=+\omega_z$ sağ yarı düzlemdedir; ters tepki ve ek faz gecikmesi üretir. Aynı genlik eğrisine sahip bir sol yarı düzlem sıfırıyla faz davranışı farklıdır. DC kazanç $V_g/D'^2$, kararlı gerilim bağıntısının duty türeviyle aynıdır.
+\end{derivationbox}
+
+$\omega_n=D'/\sqrt{LC}$ ve $\zeta=\sqrt{L/C}/(2RD')$. 24 V giriş, $D=0{,}4$, $R=10$ ohm, önceki L ve C değerleri için $V=40$ V, $I=6{,}6667$ A, $f_z=5729{,}58$ Hz. Yük ağırlaştıkça veya duty arttıkça $\omega_z$ küçülebilir. Tek çevrimli gerilim denetiminin bant genişliği, ilgili en kötü sağ yarı düzlem sıfırı ve kutuplar üzerinden belirlenmelidir. Bir sağ yarı düzlem sıfırını kararsız kontrolör kutbuyla iptal etmek güvenilir iç kararlılık yöntemi değildir \cite{tiboost11}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch11-boost-step}
+\caption{İdeal ortalama boost modelinde duty 0,40'tan 0,41'e yükselirken ilk ters tepki ve yeni kararlı gerilim.}
+\end{figure}
+
+\section{Frekans cevabı ve döngü tasarımı}
+Bir doğrusal transfer fonksiyonu için $G(j\omega)$, sinüzoidal küçük işaretin genlik ve faz değişimini verir. Bode genliği $20\log_{10}|G(j\omega)|$, fazı $\arg G(j\omega)$ olur; Hz ve rad/s eksenleri ayrılır. Açık çevrim güç katı $G_{vd}$ ile kapalı çevrim döngü kazancı aynı büyüklük değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch11-bode}
+\caption{İdeal buck ve boost kontrol--çıkış transfer fonksiyonları. Sağ yarı düzlem sıfırı boost'un yüksek frekans fazını daha da geciktirir.}
+\end{figure}
+
+Negatif birim geri besleme, kontrolör $K(s)$, PWM kazancı $M(s)$ ve sensör $H(s)$ ile döngü kazancı $\mathcal L(s)=K(s)M(s)G_{vd}(s)H(s)$. Basit birim ölçüm halinde kapalı çevrim referans cevabı $\mathcal T=\mathcal L/(1+\mathcal L)$, duyarlılık $\mathcal S=1/(1+\mathcal L)$. Genel sensör ölçeğinde referans ve fiziksel çıkış arasında $H$ ayrıca bulunur. Bozucu çıkış kanalı $\mathcal S$ ile şekillenir. Yüksek düşük frekans döngü kazancı hatayı azaltabilir; ancak ölçüm gürültüsü, yüksek frekans model hataları ve doyum sınırları nedeniyle her frekansta yüksek kazanç hedeflenmez.
+
+Kazanç geçişinde $|\mathcal L|=1$, faz payı $180^\circ+\angle\mathcal L$ (uygun açılmış faz). Faz geçişinde $\angle\mathcal L=-180^\circ$, kazanç payı $-20\log_{10}|\mathcal L|$. Çoklu geçişlerde tek pay yeterli olmayabilir. Açık çevrim kararsız kutupları varsa Nyquist çevreleme sayısı da değerlendirilmelidir. Bir Bode eğrisinin rahat görünmesi, doğrusal olmayan doyumlu sistemin bütün başlangıç durumlarından kararlılığını kanıtlamaz.
+
+\section{PI, PID ve kompanzasyon ağları}
+Gerilim hatası $e=v^*-v$ ve görev oranına etki eden PI için
+\[
+d_{\rm raw}=d_{\rm ff}+K_p e+z,\qquad \dot z=K_i e.
+\]
+$K_p$ duty/V, $K_i$ duty/(V s), $z$ duty. Buck için ideal ileri besleme $d_{\rm ff}=v^*/v_g$; kaynak gerilimi küçük veya ölçümü geçersizse bölme korunmalıdır. İleri besleme bozucuya hızlı karşılık verebilir; geri besleme model ve ölçüm hatalarını düzeltir.
+
+PID'nin türev terimi hızlı değişimi güçlendirir; filtreli türev $K_d s/(1+s/\omega_f)$ gürültü yükselmesini sınırlar. Referans sıçramasında türev tekmesi oluşmaması için ölçüm türevi kullanılabilir. Tip II kompanzasyon integratör, sıfır ve yüksek frekans kutbu; Tip III iki faz yükseltici sıfır ve iki yüksek frekans kutbuyla LC çift kutbunu telafi etmeyi amaçlar. Katsayılar yük, kaynak, ESR ve sensör aralığında doğrulanmalıdır; topoloji adından evrensel kontrol katsayısı çıkmaz.
+
+\begin{workedexamplebox}{Buck PI için sürekli ideal yerel kararlılık}
+Birim ölçüm, doğrudan duty çıkışı, $K(s)=K_p+K_i/s$ için karakteristik polinom
+\[
+LCs^3+(L/R)s^2+(1+V_gK_p)s+V_gK_i=0.
+\]
+Pozitif katsayılarla üçüncü derece Routh--Hurwitz koşulu
+\[
+(L/R)(1+V_gK_p)>LCV_gK_i
+\]
+veya $K_i<(1+V_gK_p)/(RCV_g)$ olur. 24 V, $R=2$ ohm, $C=220$ mikro F, $K_p=0{,}02$ duty/V ve $K_i=15$ duty/(V s) için üst sınır yaklaşık 140,15 duty/(V s). Bu sürekli, doyumsuz, ideal modelin yerel koşuludur; örneklenmiş kontrolörün veya gerçek dönüştürücünün kararlılık ispatı değildir.
+\end{workedexamplebox}
+
+\section{Kademeli akım ve gerilim çevrimleri}
+Gerilim çevrimi endüktör akımı referansı üretebilir, daha hızlı iç çevrim akımı kontrol eder. Akım sınırının doğrudan uygulanması ve güç katının bazı dinamiklerinin sadeleşmesi avantajdır. Bununla birlikte boost çıkışına duty değişiminin ters tepki mekanizması fiziksel olarak ortadan kalkmış sayılmaz. Ortalama akım kontrolü ile tepe akım kontrolü ayrıdır. Tepe akım modunda çevrimden çevrime akım haritası, PWM örneklemesi ve eğim kompanzasyonu incelenir; klasik sabit frekanslı tepe akım denetiminde belirli koşullarda yüzde 50'nin üzerindeki duty için alt harmonik kararsızlık oluşabilir. Ortalama sürekli model bunu yakalamayabilir \cite{mitcurrent27}.
+
+\section{Sayısal denetim, doyum ve anti-windup}
+Örnekleme periyodu $T_c$, kontrolörün giriş ölçümünü aldığı ve duty komutunu güncellediği zaman aralığıdır. PWM periyoduna eşit olmak zorunda değildir. Örnekle-tut, ADC, hesaplama ve register güncellemesi gecikme oluşturur. Saf gecikme $e^{-sT_d}$ genliği değiştirmez, $\omega$ frekansta $-\omega T_d$ radyan faz ekler. 50 mikro s gecikme 1 kHz'de 18 derece faz kaybıdır.
+
+Doğrusal sürekli durum modeli sabit girdiyle tam ZOH ayrıklaştırılırsa
+\[
+A_d=e^{AT_c},\quad B_d=\int_0^{T_c}e^{A\tau}B\,\dd\tau.
+\]
+$A$ terslenebilir ise $B_d=A^{-1}(A_d-I)B$; genel durumda matris üstel blok yöntemi kullanılabilir. Ayrık kararlılık için kapalı çevrim özdeğerleri birim çember içinde olmalıdır. Euler ayrıklaştırma ve Tustin dönüşümü farklı frekans davranışları oluşturur; örnekleme hızı seçimi yalnız Nyquist sınırından ibaret değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch11-loop}
+\caption{Örneklenmiş PI, duty doyumu ve geri hesaplamalı anti-windup mimarisi.}
+\end{figure}
+
+Duty fiziksel aralığı $[d_{\min},d_{\max}]$ ile sınırlandırılır:
+\[
+d[k]=\operatorname{sat}(d_{\rm raw}[k]),\qquad
+z[k+1]=z[k]+T_c\{K_ie[k]+K_{\rm aw}(d[k]-d_{\rm raw}[k])\}.
+\]
+$K_{\rm aw}$ s$^{-1}$. Doyum yokken geri hesaplama terimi sıfırdır. Doyumda erişilemeyen komutla uygulanan komut arasındaki fark integratörün gereksiz birikimini azaltır. Koşullu entegrasyon başka bir seçenektir. Anti-windup, hatalı akım ölçümünü, bara aşımını veya donanımsal kısa devreyi önleyen bir güvenlik katmanı değildir.
+
+\section{Sabit güç yükü ve kaynak etkileşimi}
+DC motor sürücüsü veya ikinci regülatör sınırlı bir aralıkta yaklaşık sabit güç tüketebilir. $i=P/v$ ise küçük işaret eğimi $\hat i=-P\hat v/V^2$, artımsal direnç $-V^2/P$. Bu davranış kaynak filtresinin sönümünü azaltabilir. Tek başına ideal direnç yüküyle tasarlanan çevrim, gerçek kaynağın ve yükün kapalı çevrim empedanslarıyla birlikte incelenmelidir. Örneğin giriş LC filtresi, negatif artımsal empedanslı dönüştürücüyle rezonans oluşturabilir. Sistem kararlılığı, ayrı ayrı kararlı iki alt sistemin bağlantısından otomatik olarak çıkmaz.
+
+\section{Sayısal laboratuvar: boost ters tepki ve buck denetimi}
+\texttt{simulations/python/ch11-control.py} standart Python kütüphanesi kullanır. $V_g=24$ V, $L=100$ mikro H, $C=220$ mikro F. Boost için $R=10$ ohm ve başlangıç $(I,V)=(6{,}6667,40)$, duty 0,40'tan 0,41'e adım. 40 ms boyunca RK4, 10 ve 5 mikro s çözünürlük. İlk gerilim eğimi $-303{,}0303$ V/s, minimum 39,9957919 V, son 40,6779686 V; ideal son denge 40,6779661 V. İki çözünürlüğün en büyük örnek hizalı gerilim farkı $8{,}6761\cdot10^{-8}$ V.
+
+Buck deneyinde ideal senkron, ters akıma izin veren model seçilmiştir. Başlangıç 12 V, 6 A; yük 20 ms'de 2 ohm'dan 1,5 ohm'a iner. Referans 40--50 ms'de 30 V (duty sınırı nedeniyle erişilemez), 50--80 ms'de 13 V, diğer zamanlarda 12 V. $T_c=50$ mikro s, $K_p=0{,}02$, $K_i=15$, $K_{\rm aw}=300$, duty aralığı 0,05--0,85. İleri besleme $v^*/24$. Her kontrol aralığında duty sabit tutularak bitki 5 veya 10 RK4 alt adımıyla çözülür. Anti-windup kapalı bir üçüncü koşul aynı yük ve referansla karşılaştırılır. AW koşulunda örneklenen minimum endüktör akımı -5,275304 A'dır; ideal DC kaynağın ters akımı kabul ettiği varsayılmıştır; fiziksel batarya veya tek yönlü bara değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch11-buck-response}
+\caption{Örneklenmiş PI deneyinde erişilemeyen referans ve doyum sonrası toparlanma; anti-windup ile ve olmadan karşılaştırma. Çizim seyreltilmiş simülasyon örnekleridir.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Yerel deneyin doğrulanmış sayısal sonuçları.}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Ölçüt & Sonuç\\
+\midrule
+Boost ilk eğim & -303,030303 V/s\\
+Boost minimum / son & 39,995792 / 40,677969 V\\
+Boost adım inceltme farkı & $8{,}6761\cdot10^{-8}$ V\\
+Buck 51 ms (AW / yok) & 11,478632 / 20,400000 V\\
+Buck 55 ms (AW / yok) & 12,436537 / 20,400000 V\\
+Maksimum $|z|$ (AW / yok) & 0,121831 / 1,451564 duty\\
+Buck son (AW) & 11,999999 V\\
+Buck adım inceltme farkı & $4{,}1171\cdot10^{-6}$ V\\
+\bottomrule
+\end{tabularx}
+\end{table}
+İki boost koşulu ve üç buck koşulu toplam 72000 RK4 adımı içerir; 12803 CSV örneği yazılır. Anti-windup integratör büyüklüğünü azaltmış, erişilebilir referansa dönüldüğünde doyumdan daha hızlı çıkmayı sağlamıştır. Bunun karşılığında örnekte ilk toparlanmada gerilim hedefin altına düşer; tek ölçütle üstünlük kararı verilmez. Bu deney anahtarlama dalgalanmasını, MCU hesaplama gecikmesini, gerçek akım sınırını veya termal etkileri içermez.
+
+\section{Özet, denetim listesi ve çalışmalar}
+\begin{itemize}
+\item Anahtarlama, ortalama ve küçük işaret modelleri ayrılmış mı?
+\item Nominal nokta ve girdi/çıkış işaretleri doğrulanmış mı?
+\item Sağ yarı düzlem sıfırı ve en kötü yükte döngü payları incelenmiş mi?
+\item ADC, PWM ve hesaplama gecikmesi modele dahil mi?
+\item Duty doyumu, akım sınırı ve integratör davranışı sınanmış mı?
+\item Modelin izin verdiği ters akım gerçek kaynak tarafından kabul ediliyor mu?
+\item Fiziksel koruma ve kontrol başarımı ayrı kabul ölçütlerine sahip mi?
+\end{itemize}
+
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item Kararlı durum duty kazancı, dinamik transfer fonksiyonunun hangi bilgisini içermez?
+\item Boost'un ters tepkisinin fiziksel nedeni nedir?
+\item Neden sürekli PI kararlılık koşulu sayısal kontrolöre doğrudan taşınamaz?
+\item Anti-windup neden bir donanımsal akım korumasının yerine geçmez?
+\item Sabit güç yükünün negatif artımsal direnci bir kaynak filtresini nasıl etkiler?
+\end{enumerate}
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 24 V buck için ideal $G_{vd}(0)$? \emph{Cevap:} 24 V/duty.
+\item 24 V boost, $D=0{,}5$ için $G_{vd}(0)$? \emph{Cevap:} 96 V/duty.
+\item Boost $R=8$ ohm, $D=0{,}5$, $L=100$ mikro H için sağ yarı düzlem sıfırı? \emph{Cevap:} 20000 rad/s, yaklaşık 3183 Hz.
+\item 100 mikro s saf gecikme 500 Hz'de kaç derece faz gecikmesi oluşturur? \emph{Cevap:} 18 derece.
+\item 48 V'ta 240 W sabit güç yükünün artımsal direnci? \emph{Cevap:} -9,6 ohm.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Betiği farklı $K_i$, $K_{\rm aw}$ ve örnekleme süreleriyle yeniden çalıştırın. Doyumdan çıkış, tepe akım, aşım, yerleşme süresi ve integratör büyüklüğünü birlikte raporlayın. Boost modelinde $R$ ve $D$ değiştirerek RHP sıfırının ve ilk ters tepkinin değişimini inceleyin. Bir sonraki adım olarak Bölüm 7'nin anahtarlamalı modeliyle ortalama modelin geçerliliğini aynı çalışma noktalarında karşılaştırın. Gerçek donanım kabulü ayrı ölçüm ve güvenlik planı gerektirir.
+
+\chapterbibliography

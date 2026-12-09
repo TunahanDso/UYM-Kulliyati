@@ -1,0 +1,39 @@
+\section{Çalışma zamanı veri zinciri ve yetki}
+Timer tetik ADC örneklemesine, DMA tamamlanması sahipliği devredilmiş sensör snapshot'ına dönüşür. Sıra, kalibrasyon ve yaş kontrolü sonrası fiziksel birime çevirme, kestirim ve kontrol uygulanır. Bölüm 17'nin sentetik kalibrasyonu \(I=4[c-2056-0.2(T-25)]\) mA, Bölüm 18'in PI ve anti-windup yaklaşımı, Bölüm 19'un Q15 ve kestirim referansları farklı test modülleridir. Aynı fiziksel motor üzerinde bütünleşik olarak yürütülmüş değillerdir. Kalman referans modeli host Python'dadır; MCU WCET ve bellek maliyeti açık kalır.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum height=9mm}]
+\node[st](a) at (0,0){ADC / DMA};
+\node[st](b) at (4,0){Snapshot\\kalibrasyon};
+\node[st](c) at (8,0){Kestirim};
+\node[st](d) at (8,-2){Dış kontrol\\1 kHz};
+\node[st](e) at (4,-2){Akım PI\\20 kHz};
+\node[st](f) at (0,-2){PWM update};
+\node[st,draw=UYMAmber](g) at (4,-4){Yetki / fault\\yerel sınırlar};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);\draw[->](e)--(f);
+\draw[->,UYMAmber](g)--(e);\draw[->,UYMAmber](g) to[bend left=20](f);
+\end{tikzpicture}
+\caption{Veri ve yetki zinciri. Gerçek zamanlı fiziksel çıkışın her iki yolun şartlarını sağlaması gerekir.}\label{fig:ch30-runtime}
+\end{figure}
+
+Her snapshot zaman, çerçeve kimliği ve kalibrasyon kimliği taşır. SPSC kuyruklarında sahiplik ve acquire/release sözleşmesi korunur; hızlı yol paylaşılmış kilit veya bloklayan kayıtla durdurulmaz. Kontrol referansı yerel hız, akım, konum ve hata politikalarından geçer. PI integrali hata, reset veya kalibrasyon değişimi sonrasında doğrulanmış yeniden başlatma kuralına tabidir. Sıfır hedef ile gate inhibit aynı şey değildir.
+
+\subsection{Bütünleşik mantık laboratuvarının sınırı}
+Son laboratuvar BOOT, READY, ACTIVE ve FAULT durumlarıyla üst seviye yetkiyi birleştirir. PROVE olayı güvenilir boot, uygun konfigürasyon, güç kararlılığı, self-test ve yeni oturum kanıtının dış katmandan geldiğini varsayar. ARM açık yetkidir. ACTIVE'e girildiğinde henüz komut ve heartbeat görülmemişse izin yoktur. Her iki akış için ayrı sıra ve zaman saklanır. Komut üretim damgası eşlenmiş yerel zamandır; heartbeat tazeliği alım zamanıdır. İlk kayıt gelene kadar yaş giriş anından sayılır.
+
+Her olayda önce yerel koşul, reset ve eski kayıtların timeout'u değerlendirilir. Süresi geçmiş komut yeni paketle kurtarılamaz. Kimliği doğrulanmamış ağ trafiği modelde yeni kayıt oluşturmaz ve mevcut zamanı yenilemez; yetkili oturumdan gelen yanlış sıra, yanlış session, yaş veya aralık hatası kilitli FAULT oluşturur. 32 bit zaman modüler yakın aralık sözleşmesiyle kullanılır: olaylar seri ve kronolojiktir, karşılaştırılan zamanlar yarım aralıktan yakın kabul edilir ve bir tam devir boyunca gözetimsiz kalan eski damga yeniden geçerli sayılmaz. Bu önkoşullar dış zaman/oturum gözetimine aittir; sıra sayacı son değere geldiğinde yeni oturum gerekir, örnekte son sıra reddedilir. Bu, Bölüm 25'in son sıra kabul edip oturumu kapatan örnek alıcısından daha muhafazakâr bir bütünleştirme kararıdır. Ürün protokolü iki uçta aynı kuralı kullanmalıdır.
+
+Yerel koşul kaybı BOOT veya READY'de de FAULT oluşturur; bu, Bölüm 21'in yalnız ACTIVE gözetimi yapan küçük modelinden geniştir. Reset olayı da muhafazakâr olarak FAULT yapar. Yetkili CLEAR ancak yerel koşul sağlandığında BOOT'a döner; ardından yeniden PROVE ve ARM gerekir. Gerçek güç kaybında RAM'deki hata durumu kaybolabilir; fiziksel latch veya güvenilir retained kayıt ve yeni oturum politikası hedef tasarım gereksinimidir. Bu host bileşeni donanım reseti, kalıcı hata veya gerçek gate işlemi yapmaz.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=24mm,minimum height=9mm}]
+\node[st](b) at (0,0){BOOT};
+\node[st](r) at (4,0){READY};
+\node[st](a) at (8,0){ACTIVE};
+\node[st,draw=UYMAmber](f) at (4,-2.5){FAULT};
+\draw[->](b)--node[above]{PROVE}(r);\draw[->](r)--node[above]{ARM}(a);
+\draw[->,UYMAmber](b)--(f);\draw[->,UYMAmber](r)--(f);\draw[->,UYMAmber](a)--(f);
+\draw[->](f) to[bend left=30] node[below,sloped]{CLEAR}(b);
+\end{tikzpicture}
+\caption{Bütünleşik öğretim yetki makinesi; ACTIVE tek başına yeterli değildir, iki taze kayıt da gerekir.}\label{fig:ch30-state}
+\end{figure}

@@ -1,0 +1,13 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw,rounded corners,minimum width=22mm,minimum height=8mm,fill=UYMLightBlue}]
+\node[b] (a) at (0,0){A};\node[b] (b) at (3,0){B};
+\draw[thick] (-2,0)--(a)--(b)--(5,0);
+\node[anchor=east] at (-2,0){Seri};
+\node[b] (c) at (1.5,-1.6){A};\node[b] (d) at (1.5,-2.8){B};
+\draw[thick] (-2,-2.2)--(-.4,-2.2)--(-.4,-1.6)--(c)--(3.4,-1.6)--(3.4,-2.2)--(5,-2.2);
+\draw[thick] (-.4,-2.2)--(-.4,-2.8)--(d)--(3.4,-2.8)--(3.4,-2.2);
+\node[anchor=east] at (-2,-2.2){Paralel};
+\end{tikzpicture}
+\caption{İki bileşenli seri ve aktif paralel güvenilirlik blok diyagramları. Fiziksel elektrik bağlantısı değildir.}
+\end{figure}

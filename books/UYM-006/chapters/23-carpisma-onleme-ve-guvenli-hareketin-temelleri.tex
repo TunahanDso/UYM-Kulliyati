@@ -1,0 +1,283 @@
+\chapter{Çarpışma Önleme ve Güvenli Hareketin Temelleri}
+\label{chap:safe-motion}
+\begin{chaptergoalbox}
+Okuyucu robot geometrisinin bütününü kapsayan uzaklık fonksiyonları oluşturacak; sürekli hareketin çarpışma kontrolünü örnekleme kontrolünden ayıracak; güvenli küme değişmezliğini ve kontrol bariyer fonksiyonlarını (CBF) türetecek; hız ve ivme seviyesinde güvenlik filtrelerini kısıtlı optimizasyona aktaracak; dinamik engel, belirsizlik, frenleme ve gecikme etkilerini inceleyecek; güvenlik ile hedefe ulaşma arasındaki farkı tekrarlanabilir negatif kontrollerle değerlendirecektir.
+\end{chaptergoalbox}
+
+\section{Hareket fizibilitesi, çarpışmasızlık ve sistem güvenliği}
+Bölüm 17--22 robotun referans üretmesini, takip etmesini ve fiziksel komut sınırları altında görev seçmesini sağladı. Ancak eklem limitlerine uygun bir konfigürasyonun çevreyle çarpışmaması gerekmez. İki uç konfigürasyonun geçerli olması aradaki hareketin geçerli olduğunu da göstermez. Güvenli hareket üç farklı katmanı gerektirir: geometrik yol planlama, dinamik açıdan frenlenebilir hareket ve bağımsız yürütme/izleme politikası. Çarpışma önleme bir hareketin uygulanabilirliğinin yalnız bir bölümüdür; elektriksel, mekanik, termal ve insanla etkileşim riskleri ayrıca değerlendirilir \cite{lynch2017,siciliano2009,ames2017cbf}.
+
+\begin{assumptionbox}
+Geometrik deneyler ortak 2R modelinin sıfır kalınlıklı bağlantı merkez çizgilerini ve sabit dairesel engeli kullanır. Engel fiziksel yarıçapı 0.06 m ve örnek tampon 0.02 m olarak yorumlanarak 0.08 m etkin yarıçap kullanılmıştır. Gerçek bağlantı kalınlığı, takım, kablo, taban ve model belirsizliği bu deneyde ayrıca modellenmez. CBF simülasyonlarında komutlanan hız kusursuz gerçekleştirilir. Gerçek ivme, frenleme, sensör gecikmesi ve güvenlik donanımı yoktur. Güvenlik ifadesi yalnız belirtilen matematiksel model ve koşullarla sınırlıdır.
+\end{assumptionbox}
+
+\section{Geometrik temsiller ve uzaklık sözleşmesi}
+Robotun \(i\). bağlantısının yerel kapalı geometrik kümesi \(B_i\), dünya pozu \(T_i(q)\), çevre nesnesi \(O_j(t)\) olsun. Ayrık küme uzaklığı
+\[
+d(B,O)=\inf_{x\in B,y\in O}\|x-y\|_2
+\]
+çakışma halinde sıfırdır; kendiliğinden negatif penetrasyon değeri vermez. İşaretli uzaklık veya penetrasyon derinliği farklı bir geometrik sözleşmedir. Bu bölümde merkez çizgisi ile daire merkezi arasındaki uzaklıktan yarıçap çıkarılarak özel bir işaretli boşluk elde edilir. Genel iki üçgen ağın penetrasyon derinliği bu formülle temsil edilemez.
+
+Kapsül, doğru parçası ile yarıçapı \(r\) olan kürenin Minkowski toplamıdır. Bir kapsül ve küre için merkez çizgisi ile küre merkezi uzaklığından iki yarıçap çıkarılır. İki kapsül için iki doğru parçası arasındaki minimum uzaklıktan yarıçap toplamı çıkarılır. Dıştan saran küre, kapsül ve kutular, gerçek geometrinin tamamını kapsıyorsa çarpışma açısından muhafazakâr olabilir; gereğinden büyük saran hacim ulaşılabilir görevleri azaltır. İçten yaklaşık geometri güvenli dış zarf olarak kullanılamaz.
+
+Geniş fazda AABB veya BVH gibi uzaysal indeksler aday çiftleri azaltır. Dar fazda kapsül uzaklığı, konveks uzaklık algoritmaları veya ağ özellikleri değerlendirilir. Bölüm 16'nın GJK/EPA ayrımı burada korunur: mesafe, kesişim ve penetrasyon aynı çıktı değildir. En yakın özellik değişiminde gradyan süreksiz olabilir. Sürekli çarpışma algılama, belirli hareket aralığındaki çarpışma olayını arar; yalnız örnek anındaki dar faz değildir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch23-capsule}
+\caption{Bağlantı merkez çizgisi, kapsül yarıçapı ve engel tamponunun geometrik yorumu.}
+\end{figure}
+
+\section{Nokta--doğru parçası uzaklığı ve gradyanı}
+Bağlantı uçları \(a(q),b(q)\), engel merkezi \(o\), \(d=b-a\), \(\|d\|>0\).
+\[
+s_*=\operatorname{clip}\left(\frac{(o-a)^\trans d}{d^\trans d},0,1\right),
+\quad p_*=a+s_*d,\quad r=p_*-o.
+\]
+Boşluk \(h=\|r\|-R\); \(R\) toplam etkin yarıçaptır. Sıfır uzunluklu segment ayrıca nokta olarak ele alınmalıdır. İç projeksiyonda \(r^\trans d=0\), uç projeksiyonunda \(s_*=0\) veya 1 yerel sabittir. \(\|r\|>0\) ve düzenli en yakın özellik halinde
+\[
+\nabla_q h^\trans=\frac{r^\trans}{\|r\|}
+\left((1-s_*)J_a+s_*J_b\right).
+\]
+Zincir kuralındaki \(r^\trans d\,\partial_qs_*/\|r\|\) iç projeksiyonda sıfırdır. Bu, \(s_*\)'yi tüm zaman boyunca sabit varsaymak değildir; uzaklığın birinci türevinde optimum koşulun sonucudur. \(r=0\) olduğunda norm türevlenemez; sayısal bölme koruması gerçek gradyanı geri getirmez. Özellikler arası geçişlerde uygun tek taraflı veya genelleştirilmiş türev kullanımı gerekebilir.
+
+Hareketli engel için
+\[
+\dot h=n^\trans((1-s_*)J_a+s_*J_b)\dot q-n^\trans\dot o-\dot R,
+\quad n=r/\|r\|.
+\]
+Engelin dönmesi veya şekil değiştirmesi halinde en yakın özellik hızı ve geometri türevleri de hesaba katılır. İki robot bağlantısı birbirine yaklaşırken her iki noktanın Jacobianı kullanılır. Bir robotun kendi kendine çarpışma çiftleri, mekanik tasarıma göre seçilir; komşu bağlantıların kasıtlı ortak mafsal kesişimi ile istenmeyen çarpışma ayrılır. Çiftleri sırf hesap kolaylığı için devre dışı bırakmak kabul gerekçesi değildir.
+
+\section{Sürekli yol sertifikası ve Lipschitz sınırı}
+Bölüm 2'deki geometrik güvenceyi şimdi ortak robotun tam bağlantı uzaklığına uygulayalım. Eklem segmenti \(q(s)=q_A+s\Delta q,\ s\in[0,1]\). 2R robotta herhangi bir bağlantı noktası için
+\[
+\left\|\frac{dp}{ds}\right\|\le
+(L_1+L_2)|\Delta q_1|+L_2|\Delta q_2|=:K.
+\]
+İlk bağlantıda daha küçük \(L_1|\Delta q_1|\) sınırı kullanılabilir; ortak \(K\) ikisini de kapsar. Aynı yerel bağlantı noktasının iki konfigürasyondaki yer değiştirmesi bu sınırla kontrol edildiğinden, en yakın nokta değişse bile minimum merkez uzaklığı \(K\)-Lipschitz olur. Sabit \(R\) çıkarılması Lipschitz sabitini değiştirmez. Birden fazla bağlantı boşluğunun minimumu da ortak sınırı korur.
+
+Her \(s\) en yakın uçtan en fazla \(1/2\) parametre uzaklığındadır:
+\[
+h(s)\ge\min(h(0),h(1))-K/2.
+\]
+Dolayısıyla sağ taraf sıfırdan büyük veya eşitse bütün segment etkin engelin dışında ya da sınırındadır. Bu yeterli koşuldur; negatif olması çarpışma ispatı değildir. Genel aralık \([s_a,s_b]\) için \(K(s_b-s_a)/2\) kullanılır. Aşağıdaki özyinelemeli mantık muhafazakâr üç durumlu sınıflandırma oluşturur.
+\begin{enumerate}
+\item Uçlardan birinde \(h<0\) görülürse etkin tampon ihlali tespit edilir.
+\item Alt sınır sıfır veya pozitifse segment analitik olarak kabul edilir.
+\item Aksi halde ikiye böl ve her iki alt aralığı denetle.
+\item Derinlik/zaman bütçesi dolduğunda kanıt yoksa \texttt{UNKNOWN} döndür.
+\end{enumerate}
+Bir alt aralıkta ihlal tespit edilirse bütün segment ihlal içerir. Her iki alt aralık kabul edilirse birleşim kabul edilir. Diğer durumda sonuç bilinmeyendir. \texttt{UNKNOWN} bir çarpışma bulgusu olmadığı gibi güvenli kabul de değildir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch23-certificate}
+\caption{Uç boşluklarından sürekli segment için Lipschitz alt zarfı; kanıtlanamayan aralık ikiye bölünür.}
+\end{figure}
+
+Bu ispat gerçek aritmetiktedir. Kayan nokta işlemlerinde mesafe hatası için muhafazakâr tolerans veya dışa yuvarlanmış interval gerekir. Deney kodu normal çift duyarlık kullanır; makine aritmetiğinde biçimsel sertifikalı interval uygulaması değildir. Ayrıca hareket zaman yasası doğrusal eklem segmentinden sapıyorsa yeni hız veya yer değiştirme sınırı gerekir. Spline kontrol noktaları arasında doğrusal segment kontrol etmek spline'ın bütününü sertifikalandırmaz.
+
+\section{Geometrik karşı örnek: TCP güvenliği tüm robot güvenliği değildir}
+Ortak \(L_1=.4,L_2=.3\) m ve \(q_2=0\) sabit. Engel merkezi \(o=(.2,0)\) m, etkin yarıçap \(R=.08\) m. \(q_1\) başlangıçta \(-.7\), hedefte \(+.7\) rad. TCP, tabandan .7 m uzaklıkta daire yayı çizer; merkezden uzaklığı en az .5 m. TCP boşluğu en az .42 m'dir. Buna rağmen \(q_1=0\) iken ilk bağlantı merkez çizgisi engel merkezinden geçer ve \(h=-.08\) m. İki uçta da ilk bağlantı boşluğu \(.2\sin(.7)-.08\simeq.04884\) m pozitiftir. Uç kontrolü ve yalnız TCP kontrolü bu hareketi kabul edebilir; tam segment kontrolü ihlali tespit eder.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch23-arm-geometry}
+\caption{TCP dışarıda kalırken ilk bağlantının engelle kesiştiği 2R karşı örneği.}
+\end{figure}
+
+Örnekte \(q_2=0\) ve \(|q_1|\le.7\) bölgesinde engel merkezinin birinci bağlantıya dik projeksiyonu segment içindedir. İkinci bağlantının en yakın noktası başlangıç ucudur. Birinci bağlantı daha yakın olduğundan bu özel hareket için
+\[
+h(q_1)=.2|\sin q_1|-.08.
+\]
+Yaklaşma dalında \(q_1<0\), \(h=-.2\sin q_1-.08\), \(h'=-.2\cos q_1<0\). Güvenli sınır \(q_1=-\arcsin(.4)\simeq-.411517\) rad. Bu dalda ileri komut sürekli engel sınırına yaklaşabilir ama onu geçmeden hedefe ulaşamaz. Bu sonuç 2R robotun tüm konfigürasyon uzayındaki ulaşılabilirliğini değil, \(q_2=0\) ile kısıtlanmış görevi açıklar.
+
+\section{Güvenli küme ve değişmezlik}
+Durum \(z\), kontrol afine sistem
+\[
+\dot z=f(z)+g(z)u,\quad u\in\mathcal U.
+\]
+Güvenli küme \(\mathcal C=\{z:h(z)\ge0\}\). İleri değişmezlik, başlangıç \(z(0)\in\mathcal C\) olduğunda çözümün tanımlı olduğu bütün gelecek zamanda kümede kalmasıdır. Bu tanım hedefe ulaşmayı, sistemin durmasını veya optimum hareketi içermez. Düzgün sınır ve uygun çözüm varlığı koşullarında Nagumo teğet koni yaklaşımı, sınırda vektör alanının güvenli kümeden dışarı yönelmemesini gerektirir. Düzenli \(h=0\) sınırında bu koşul \(\nabla h^\trans\dot z\ge0\) olarak görülür.
+
+Kontrol bariyer fonksiyonu yaklaşımı güvenli kümenin içindeki dinamiği de kısıtlar. Ames ve çalışma arkadaşlarının CBF-QP çerçevesi güvenlik eşitsizlikleri ile kontrol hedeflerini aynı optimizasyon probleminde birleştirir \cite{ames2017cbf}. Düzgün \(h\), pozitif \(\alpha\) ile
+\[
+L_fh(z)+L_gh(z)u\ge-\alpha h(z)
+\]
+seçelim. Burada \(L_fh=\nabla h^\trans f,\ L_gh=\nabla h^\trans g\). Sürekli çözümlerde eşitsizlik hemen hemen her anda sağlanıyorsa
+\[
+\frac{d}{dt}(e^{\alpha t}h(z(t)))\ge0,\qquad
+h(z(t))\ge h(z(0))e^{-\alpha t}.
+\]
+Bu karşılaştırma ispatı başlangıç güvenli, kontrol fizibil ve kapalı çevrim çözümü mevcut olduğu sürece ileri değişmezliği verir. Daha genel genişletilmiş sınıf-\(\mathcal K\) fonksiyonları kullanılabilir. \(\alpha\)'nın artması iç bölgede daha hızlı yaklaşmaya izin verir; tek başına daha güvenli davranış anlamına gelmez. Kontrol sınırları içinde eşitsizliği sağlayan bir giriş yoksa bu koşulu uygulayan bir kontrolör de yoktur.
+
+\section{Hız seviyesinde CBF-QP}
+İdeal eklem hız bitkisi \(\dot q=v\). Hareketli güvenlik fonksiyonu \(h(q,t)\) ile
+\[
+\nabla_qh^\trans v+\partial_th\ge-\alpha h.
+\]
+Birden çok bağlantı ve engel için her düzenli çiftin bariyer eşitsizliği ayrı uygulanabilir. Minimum boşluğun aktif çifti değiştiğinde sadece eski çifti korumak diğer çiftin ihlaline yol açabilir. Nominal hız \(v_{\rm nom}\), pozitif tanımlı \(W\):
+\[
+\min_v\ \tfrac12(v-v_{\rm nom})^\trans W(v-v_{\rm nom})
+\]
+\[
+\text{öyle ki }\quad
+-\nabla_qh_i^\trans v\le\alpha_i h_i+\partial_t h_i,\qquad
+v_{\min}\le v\le v_{\max}.
+\]
+Bölüm 22'nin eklem konumundan gelen hız kutusu da eklenebilir. QP nominal komutu güvenli anlık komut kümesine projekte eder. Tek, sınırsız, Öklid metrikli eşitsizlik \(a^\trans v\ge b\) için çözüm
+\[
+v^*=v_{\rm nom}+
+\frac{\max(0,b-a^\trans v_{\rm nom})}{a^\trans a}\,a
+\]
+(\(a\ne0\)). \(a=0,b>0\) ise fizibil değildir; \(a=0,b\le0\) ise kısıt etkisizdir. Çoklu bariyeri sırayla kırpmak bütün eşitsizlikleri aynı anda korumayabilir. Ortak QP veya yakınsama özelliği kanıtlanmış projeksiyon yöntemi gerekir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch23-filter}
+\caption{Nominal hızın güvenlik yarı uzayına ve aktüatör hız kutusuna projeksiyonu.}
+\end{figure}
+
+\section{İvme ve tork seviyesinde yüksek bağıl derece}
+Gerçek robotta tork komutu konumu doğrudan değil ivmeyi değiştirir. \(h=h(q)\) için
+\[
+\dot h=\nabla h^\trans\dot q,\qquad
+\ddot h=\nabla h^\trans M^{-1}(\tau-b)+
+\dot q^\trans\nabla^2h\,\dot q .
+\]
+Burada \(b=C\dot q+G\); dış kuvvet ve model hatası yok varsayılır. Hareketli \(h\) için karma ve zaman türevleri eklenir. İlk türev tork içermez; konum bariyeri genel olarak bağıl derece ikidir (kontrol katsayısının sıfır olduğu tekil durumlar ayrıca incelenir). 
+\[
+\psi_1=\dot h+k_1h,\quad
+\dot\psi_1+k_2\psi_1\ge0,\qquad k_1,k_2>0.
+\]
+Açılım
+\[
+\ddot h+(k_1+k_2)\dot h+k_1k_2h\ge0
+\]
+torkta doğrusal eşitsizliktir. Başlangıçta \(h\ge0,\psi_1\ge0\), eşitsizlik tüm hareket boyunca fizibil ve sağlanmış ise önce \(\psi_1\ge0\), ardından \(h\ge0\) elde edilir. Sadece \(h\ge0\) başlangıcı yeterli değildir; sınır yakınında yüksek yaklaşma hızı kaçınılmaz ihlal yaratabilir. Bu yüksek bağıl derece örneği türevi düzgün bariyer ve tam model için verilmiştir; en yakın özellik geçişleri, temas, tork gecikmesi ve belirsizlik ayrı analiz ister. Bölümün sayısal CBF çekirdeği hız seviyesindedir, tork seviyesinde kapalı çevrim deney yapılmamıştır.
+
+\section{Frenlenebilirlik ve gecikme bütçesi}
+Güvenli geometrik küme ile dinamik olarak güvenli kalınabilecek durum kümesi aynı değildir. Tek doğrultuda boşluk \(d>0\), yaklaşma hızı \(v_c=\max(0,-\dot d)\), garanti edilmiş fren ivmesi \(a_b>0\). İdeal gecikmesiz sabit frenle durma mesafesi \(v_c^2/(2a_b)\). Algılama, hesaplama, haberleşme ve sürücü toplam gecikmesi \(T_r\) boyunca hız sabit kalıyorsa:
+\[
+d_{\rm req}=d_0+v_cT_r+\frac{v_c^2}{2a_b}.
+\]
+\(d_0\) ölçüm/geometri tamponudur. Gecikme sırasında yaklaşma ivmesi en fazla \(a_c\ge0\) ise daha muhafazakâr model
+\[
+d_{\rm req}=d_0+v_cT_r+\tfrac12a_cT_r^2+
+\frac{(v_c+a_cT_r)^2}{2a_b}.
+\]
+Engel de hareket ediyorsa bağıl hız ve bağıl frenlenebilirlik gerekir. Engel, robot durduktan sonra da yaklaşmaya devam edebilir; bu sonlu durma mesafesi formülü tek başına sınırsız geleceğe ilişkin çarpışmasızlık sağlamaz. Frenleme kapasitesi konfigürasyon, yük, sürtünme, aktüatör arızası ve termal durumla değişebilir. En iyi ölçülmüş fren ivmesi yerine kabul edilmiş en kötü durum alt sınırı kullanılır. Jerk sınırlı frenlemede ivme anında \(-a_b\)'ye geçemediğinden ek mesafe gerekir; Bölüm 18'in genel başlangıç ivmesi ve fren profili konusu önem kazanır.
+
+\begin{workedexamplebox}{Eğitim amaçlı durma mesafesi}
+\(v_c=.4\) m/s, \(T_r=.08\) s, \(a_b=1.2\) m/s$^2$, \(d_0=.025\) m. Sabit hız gecikmesi varsayımıyla \(d_{\rm req}=.025+.032+.066667=.123667\) m. Gecikme boyunca .5 m/s$^2$ ek yaklaşma olasıysa sonuç \(.025+.032+.0016+.44^2/2.4=.139267\) m olur. Bunlar eğitim modeli hesaplarıdır, gerçek robot güvenlik mesafesi veya standarda uygunluk değeri değildir.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch23-braking}
+\caption{Algılama/eylem gecikmesi ve frenleme boyunca tüketilen geometrik boşluk.}
+\end{figure}
+
+\section{Belirsizlik, dinamik engel ve sağlam bariyer}
+Engel merkezi tahmini \(\hat o\), hata normu en fazla \(\epsilon_o\). Robot geometrisi için Hausdorff sapması \(\epsilon_r\) sınırı varsa nominal ayrık mesafeden \(\epsilon_o+\epsilon_r\) çıkarılması gerçek mesafeye muhafazakâr alt sınır sağlar. Zaman damgası yaşı \(\Delta t\) ve engel hız üst sınırı \(V_o\) varsa en kötü durumda ek \(V_o\Delta t\) konum belirsizliği eklenebilir. Bağımsız hata sınırları arasında istatistiksel bağımsızlık varsaymadan üçgen eşitsizliğiyle toplanabilirler. Gauss varyansı bir deterministik üst sınır değildir; olasılıksal risk modeli ayrıca gerekir.
+
+\(h=\|p-o\|^2-R^2\) nokta robot bariyeri. Sabit \(R\) ve hareketli merkez:
+\[
+\dot h=2(p-o)^\trans(v-v_o).
+\]
+Dolayısıyla hız QP'si için \(2r^\trans v\ge-\alpha h+2r^\trans v_o\). \(v_o=\hat v_o+w,\ \|w\|\le\epsilon_v\) ise sağ tarafa \(2\|r\|\epsilon_v\) eklemek bütün izinli hız hatalarına karşı anlık sağlam koşul verir. Genel kontrol afine modelde \(\dot z=f+gu+w,\ \|w\|\le\bar w\) için \(\nabla h^\trans(f+gu)\ge-\alpha h+\|\nabla h\|\bar w\) benzer yeterli eşitsizliktir. Modeldeki tüm hataların bu büyüklükte toplamsal bozucu olduğu kanıtlanmadan formül garanti oluşturmaz.
+
+Engel tahmininin değişmesi, tamponun büyümesi veya birden fazla engelin yaklaşması fizibil kümeyi boşaltabilir. Bu durumda güvenlik filtresi matematiksel olarak imkansız bir komutu üretmemelidir. Fizibil olmama ayrı durum kodudur; bağımsız frenleme, erişilebilir kaçış, durma ya da tehlikeyi azaltma politikası önceden tasarlanmalıdır. Durmak her senaryoda çarpışmayı önlemez.
+
+\section{Örneklemeli bariyer ve sürekli zaman farkı}
+Bir CBF'nin yalnız kontrol örneklerinde sağlanması sürekli eşitsizliği garanti etmez. Örnek \(h=x,\dot x=u,\ x\ge0\). Sürekli \(u=-4x\) güvenli üstel çözüm üretir. Ancak \(u_k=-4x_k\) ZOH ile .3 s tutulursa
+\[
+x_{k+1}=(1-4\cdot.3)x_k=-.2x_k.
+\]
+\(x_k=.1\) m için sonraki durum \(-.02\) m'dir. Anlık CBF sağlandığı halde örnek aralığında ihlal oluşur. Bu negatif kontrol çok basit bir bitkide dahi sürekli ve ayrık kabulün ayrılması gerektiğini gösterir.
+
+Bir çözüm, doğrudan ayrık bariyer koşulu
+\[
+h(F_h(z_k,u_k))\ge(1-\gamma)h(z_k),\quad 0\le\gamma\le1
+\]
+ile örnek sonunu korumaktır. Ancak iç zaman güvenliği için ayrıca sürekli erişilebilir tüp veya hareket sertifikası gerekir. Diğer bir yaklaşım, \(\dot h+\alpha h\) değişiminin kontrol aralığındaki üst sınırını hesaplayıp örnekte pozitif rezerv zorlamaktır. Bu rezerv dinamik, girdi ve ölçüm hatası sınırlarına dayanmalıdır.
+
+Nokta robotun sabit daire ve sabit tutulan \(v\) için karesel bariyeri özel bir analitik özellik taşır:
+\[
+h(p+\tau v)=h(p)+2\tau r^\trans v+\tau^2\|v\|^2
+\ge(1-\alpha\tau)h(p)
+\]
+örnek başındaki CBF eşitsizliği sağlanmışsa. \(0\le\tau\le h_s\), \(\alpha h_s\le1\), başlangıç güvenli ve aritmetik ideal ise bu örnek için iç zaman güvenliği de elde edilir. Dairenin sabit hızla doğrusal hareketinde \(v-v_o\) ile aynı ispat yapılabilir; öngörülmeyen ivme veya yön değişimi yeni hata terimi doğurur. 2R uzaklığı karesel sabit nokta modeli değildir; aynı örnekleme ispatı ona doğrudan taşınamaz.
+
+\section{Güvenli olmak hedefe ulaşmak değildir}
+Yerel güvenlik filtresi nominal kontrolü en az değiştirerek kısıt ihlalini önlemeye çalışır. Bir engelin tam karşısına ilerleyen nokta robotunda hedef yönü ve engel normali aynı doğrultuda olabilir. Filtre yaklaşma bileşenini sıfıra yaklaştırırken teğetsel hareket oluşturmayabilir. Robot engel önünde güvenli biçimde takılır. Bu bir yerel güvenlik filtresinin eksik global planlama özelliğidir; mutlaka sayısal hata değildir.
+
+Potansiyel alanlarda çekici hedef enerjisi ve itici engel enerjisi benzer yerel minimumlar oluşturabilir. RRT, PRM veya graf araması gibi global geometrik planlama yöntemleri farklı homotopi yolları arayabilir. Örnek tabanlı planlayıcının probabilistik tamlığı belirli varsayımlar altında asimptotik bir özelliktir, sonlu süre içinde yol bulunacağı garantisi değildir. Planlanan yolun sürekli çarpışma kontrolü, Bölüm 17--18 zaman parametrelemesi ve yerel izleme filtresi ayrı katmanlar olarak çalışmalıdır. Dinamik engellerde yalnız statik global yol yeterli olmayabilir; zamanla genişleyen işgal hacimleri ve yeniden planlama gerekir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch23-point}
+\caption{Nokta robotunda doğrudan hedef yönüyle oluşan güvenli takılma ve ara hedefli alternatif yol.}
+\end{figure}
+
+\section{Sayısal deneyler ve negatif kontroller}
+Ortak JSON'dan \(L_1,L_2\) okunur. Tohum 6023 ile 1800 rastgele konfigürasyon ve bileşenleri \([-0.3,0.3]\) rad aralığındaki eklem farkları denenmiştir. İki bağlantı uzaklığının gradyanı merkezi farkla \(10^{-6}\) rad adımı kullanılarak, merkez uzaklığı .005 m üzerinde kalan 3580 düzenli örnekte karşılaştırılır. Maksimum fark \(1.6154\times10^{-10}\) (m/rad ölçeğinde karma norm) bulunmuştur. Lipschitz eşitsizliğinde pozitif ihlal görülmemiştir. Özyinelemeli yol sınıflandırıcısı en fazla 10 alt bölme derinliği kullanır:
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule Yol sınıfı & Sayı\\\midrule
+Analitik alt sınırla kabul &1429\\
+Etkin tampon ihlali gözlenen &370\\
+Bilinmeyen &1\\\bottomrule
+\end{tabular}
+\end{center}
+Kabul edilen her segment ayrıca 101 eşit aralıklı örnekle karşılaştırılmış, çelişki görülmemiştir. Bu tarama analitik ispatın yerine geçmez; kayan nokta ve uygulama hataları için ek regresyondur. İhlal sınıfı fiziksel 0.06 m dairenin değil, 0.08 m etkin daire sınırının geçilmesini ifade eder. Fiziksel çarpışma ve güvenlik tamponu ihlali ayrı kaydedilmelidir.
+
+2R sabit \(q_2=0\) deneyinde \(q_1=-.7\) rad'dan \(+.7\) rad'a nominal .5 rad/s ile gidilir. \(h_s=.01\) s, toplam 3 s. Birinci bağlantı CBF'sinde \(\alpha=4\) s$^{-1}$, yaklaşma dalında \(v\le4h/(-h')\) üst sınırı uygulanır. Diğer bağlantı bu özel geometride daha uzak kalır. Sayısal filtre güvenli başlangıçtan ileri komutu sınırlar; genel iki yönlü skaler QP veya ihlal durumundan kurtarma yasası değildir.
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule Metrik &Nominal&CBF\\\midrule
+En küçük etkin bağlantı boşluğu (m)&-.080000&$4.0553\times10^{-7}$\\
+En küçük TCP boşluğu (m)&.420000&.442854\\
+Son $q_1$ (rad)&.700000&-.411519\\\bottomrule
+\end{tabular}
+\end{center}
+Nominal hareket ilk tampon ihlalini .58 s örneğinde üretmiştir. Filtreli hareket hiçbir örnekte negatif boşluk göstermemiş, ancak hedefe ulaşamamıştır. Sınır boşluğunun mikrometre altına inmesi fiziksel güvenlik rezervi değildir; etkin tamponun kendisi zaten varsayımsaldır. 2R ZOH CBF hareketi için bu deneyde sürekli aralık sertifikası ayrıca çalıştırılmamıştır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch23-arm-gap}
+\caption{2R deneyinde nominal ve CBF filtreli minimum bağlantı boşluğu; TCP kontrolünün yetersizliği.}
+\end{figure}
+
+\subsection{Dinamik engel için anlık QP fizibilitesi}
+1500 rastgele nokta robotu bağıl konum, engel hızı ve nominal hız örneği alınır. Daire \(R=.2\) m, \(\alpha=3\) s$^{-1}$, her hız bileşeni \([-.4,.4]\) m/s. İki boyutlu Öklid projeksiyonu Bölüm 22'nin bir veya iki etkin bağımsız satır taraması ile çözülür. Örneklerde başlangıç bariyerinin negatif olması da mümkündür; bunlar güvenli küme değişmezlik deneyi değil anlık eşitsizlik fizibilitesi testidir. 54 örnekte uygulanabilir çözüm bulunmamış, 1446 kabul edilen çözümde maksimum eşitsizlik ihlali \(1.6653\times10^{-15}\) olmuştur. Aktif satır pivot toleransı nedeniyle numerik aday kaybı teorik olarak mümkündür; bu küçük referans çözücü biçimsel fizibilite sertifikası üretmez.
+
+\subsection{Güvenli takılma ve yeniden yönlendirme}
+Nokta robotu \((-.6,0)\) m'den \((.6,0)\) m hedefine, merkezdeki .2 m etkin yarıçaplı engel çevresinde hareket eder. Nominal hız, hedef farkının 2 katının bileşen bazında .4 m/s ile sınırlanmasıdır. CBF-QP \(\alpha=3\), kontrol .01 s ve toplam 6 s. İkinci koşuda ilk 2.2 s ara hedef \((0,.35)\) m, daha sonra gerçek hedef kullanılır. Ara hedef elle seçilmiştir; global yol planlayıcı çalıştırılmamıştır.
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule Metrik &Doğrudan&Ara hedefli\\\midrule
+En küçük boşluk (m)&$1.630\times10^{-8}$&.049792\\
+Son hedef hatası (m)&.800000&.000795\\
+1 cm hedef toleransına ilk giriş (s)&--&4.75\\\bottomrule
+\end{tabular}
+\end{center}
+İki koşuda da örneklenen boşluk negatif değildir. Bu özel nokta modelinde yukarıdaki karesel ZOH alt sınırı \(\alpha h_s=.03<1\) ile sürekli aralık güvenliğini de matematiksel olarak destekler (gerçek aritmetik ve tam QP fizibilitesi varsayımlarıyla). Doğrudan hedef deneyi güvenli kalmış ama görevi gerçekleştirmemiştir. Ara hedefli deney hedef toleransına girmiştir; diğer engel düzenlerinde bu el seçimi yeterli olmayabilir. İki CSV dosyasında 151 2R ve 121 nokta robotu zaman örneği bulunur.
+
+\section{Sistem mimarisi ve bağımsız kabul}
+Robot yazılımında dünya modeli, geometrik planlayıcı, zaman ölçekleme, nominal kontrol, güvenlik filtresi, sürücü ve bağımsız izleyici farklı sorumluluklara sahiptir. Dünya modeli zaman damgası ve belirsizlik taşır; planlayıcı yol sertifikasını model sürümüne bağlar. Güvenlik filtresi güncel ölçüm ve engel durumuyla çalışır. Eski sertifikanın yeni çevreye aktarılması otomatik değildir. Çözücü durum kodu, bariyer değeri, minimum mesafe çifti, komut rezervi, hesap süresi ve gerçekten uygulanmış komut telemetride ayrılmalıdır.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch23-architecture}
+\caption{Planlama, güvenlik filtresi ve bağımsız yürütme denetiminin sorumluluk ayrımı.}
+\end{figure}
+Mühendislik kabulünde en az şu senaryolar gerekir: geometrik model hatası, sensör kaybı/gecikmesi, hareketli engel, durdurma mesafesi, aktüatör doyumu, QP fizibil olmaması, zaman aşımı, başlangıçta güvenli küme dışı durum ve birincil görevde takılma. Test önceliği yalnız çarpışma sayısını azaltmak değil, bilinmeyen durumu güvenli diye işaretlememektir. Gerçek sistemin risk analizi ve geçerli güvenlik standartlarının bağımsız doğrulaması bu eğitim algoritmasının kapsamı dışındadır.
+
+Bu bölümün V8 deneyleri geçmiştir. Tam bağlantı kapsülleriyle üç boyutlu çarpışma, öz çarpışma, tork seviyesinde yüksek bağıl derece CBF, gerçek zamanlı çözücü performansı, biçimsel kayan nokta sertifikası, donanım güvenliği, Node dosya katmanı ve PDF derlemesi doğrulanmamıştır.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Nokta--segment uzaklığı gradyanını iç ve uç projeksiyonlarda türetin. Sıfır uzaklıkta neden sıradan gradyan kullanılamadığını açıklayın.
+\item 3R robot için ortak bağlantı noktası yer değiştirme Lipschitz sınırını uzunluklar ve eklem farkları cinsinden kurun.
+\item İki uç konfigürasyonu geçerli olup ara konfigürasyonu ihlal eden bir yol üretin; üç durumlu sertifika ile sınıflandırın.
+\item CBF karşılaştırma eşitsizliğini integre edin; başlangıç güvenli küme dışında ise sonucun ne söylediğini tartışın.
+\item Hareketli daire için sağlam CBF eşitsizliğini engel hız belirsizliğiyle türetin.
+\item Yüksek bağıl dereceli bariyerde başlangıç \(\psi_1<0\) iken yalnız \(h>0\) olmasının yetersizliğini frenleme örneğiyle gösterin.
+\item Gecikme ve fren ivmesi değiştiğinde örnek durma mesafesini yeniden hesaplayın; jerk sınırının etkisini tartışın.
+\item ZOH negatif kontrolünü farklı adımlarla sınayın. Örnek sonu fizibilitesi ile bütün aralık fizibilitesini ayırın.
+\item Nokta robotunun ara hedefini değiştirerek güvenli takılma veya fizibil olmayan görev oluşturun. Hedefe ulaşma ve bariyer ölçütlerini ayrı raporlayın.
+\item Bir 6R robot için tüm bağlantı, takım, taşınan yük ve çevre çiftlerini içeren geometrik kabul planı hazırlayın.
+\item Bağımsız güvenlik izleyicisi için stale veri, bilinmeyen çarpışma durumu ve çözücü zaman aşımı durumlarını açıkça tanımlayın.
+\end{enumerate}
+\chapterbibliography

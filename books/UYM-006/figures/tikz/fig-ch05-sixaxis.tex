@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,scale=1.2]
+\draw[fill=UYMLightBlue,draw=UYMBlue] (-.6,0) rectangle (.6,.65);
+\draw[UYMBlue,line width=7pt,line cap=round] (0,.65)--(0,1.5)--(2,3)--(4,2.5);
+\draw[UYMGreen,line width=5pt] (4,2.5)--(5,2.5);
+\foreach \p in {(0,.65),(0,1.5),(2,3),(4,2.5)}{\fill[white,draw=UYMBlue,thick] \p circle (.13);}
+\node[left] at (0,.65) {$q_1:z$};\node[left] at (0,1.5) {$q_2:y$};
+\node[above] at (2,3) {$q_3:y$};\node[above right] at (4,2.5) {$q_4:x,\ q_5:y,\ q_6:x$};
+\node[below] at (4,2.5) {$p_w$};\node[right] at (5,2.5) {TCP};
+\node[above left] at (1,2.25) {$a$};\node[below] at (3,2.75) {$b$};
+\end{tikzpicture}

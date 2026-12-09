@@ -1,0 +1,16 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum width=2.3cm,minimum height=10mm}]
+\node[draw,circle,inner sep=2pt] (sum) at (0,0) {$\Sigma$};
+\node[blk] (pi) at (2.2,0) {PI + ileri\\besleme};
+\node[blk] (sat) at (5,0) {Duty\\doyumu};
+\node[blk] (plant) at (8,0) {Ortalama\\güç katı};
+\draw[->] (-1.5,0) node[left] {$v^*$}--(sum);
+\draw[->] (sum)--node[above] {$e$}(pi);
+\draw[->] (pi)--node[above] {$d_{\rm raw}$}(sat);
+\draw[->] (sat)--node[above] {$d$}(plant);
+\draw[->] (plant)--(9.8,0) node[right] {$v$};
+\draw[->] (9.5,0)--(9.5,-2.4)--(0,-2.4)--(sum.south);
+\node at (-.25,-.5) {$-$};
+\node[blk] (aw) at (4,-1.4) {$K_{\rm aw}(d-d_{\rm raw})$};
+\draw[->,UYMGreen] (sat.south)--(5,-.8)--(aw.north east);
+\draw[->,UYMGreen] (aw.west)--(2.2,-1.4)--(pi.south);
+\end{tikzpicture}

@@ -1,0 +1,14 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[fill=UYMGray!12,draw=UYMGray] (0,-1.45)--(6,-1.45) arc(-90:90:.48 and 1.45)--(0,1.45)--cycle;
+\draw[fill=UYMGray!20,draw=UYMGray] (0,0) ellipse (.48 and 1.45);
+\draw[fill=UYMAmber!15,draw=UYMAmber,line width=2pt] (0,0) ellipse (.6 and 1.65);
+\draw[UYMAmber,line width=2pt] (6,0) ellipse (.6 and 1.65);
+\foreach \ang in {-80,-60,-40,-20,0,20,40,60,80}{
+\draw[UYMAmber,line width=1.5pt] ({.6*cos(\ang)},{1.65*sin(\ang)})--({6+.6*cos(\ang)},{1.65*sin(\ang)});
+}
+\draw[thick,UYMGray] (-1.4,0)--(-.45,0) (6.6,0)--(7.55,0);
+\draw[->] (1.2,2.25) node[above,align=center]{Kısa devre\\uç halkası}--(.15,1.62);
+\draw[->] (4.1,2.25) node[above]{Rotor çubukları}--(3.8,1.43);
+\draw[->] (7.2,-1.25) node[below]{Mil}--(7.2,-.08);
+\node[align=center] at (3,-2.1) {Kafes ve sac nüve; şematik};
+\end{tikzpicture}

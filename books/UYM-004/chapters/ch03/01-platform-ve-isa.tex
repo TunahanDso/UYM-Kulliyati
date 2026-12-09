@@ -1,0 +1,35 @@
+\begin{chaptergoalbox}
+Okuyucu bu bölümde ISA, çekirdek, yonga, kart ve yazılım platformunu ayrı kavramlar olarak tanıyacak; MCU, MPU, SoC, DSP ve FPGA rollerini ayıracak; bir kontrol gereksinimini çevre birimi, bellek, zamanlama ve güç bütçesine dönüştürecek; sert uygunluk koşullarıyla ağırlıklı tercihleri ayırarak izlenebilir platform seçimi yapacaktır.
+\end{chaptergoalbox}
+
+\section{Bir işlemci seçmek, bir ürün seçmek değildir}
+Bölüm~\ref{chap:processor-resources} işlemci ve bellek kaynaklarını tanımladı. Aynı komut kümesini uygulayan iki çekirdeğin pipeline, cache, interrupt latency ve çevre birimleri farklı olabilir. Komut kümesi mimarisi (ISA), yazılım ile işlemci arasındaki komut, register ve davranış sözleşmesidir. ABI, fonksiyon çağrısı, register kullanımı, veri yerleşimi ve ikili bağlantı sözleşmesidir. Mikro mimari, ISA'nın donanımda nasıl gerçekleştirildiğidir. Yonga bunların yanında bellek, saat, güç, I/O ve veri yolu bileşenlerini içerebilir; kart ise pin çıkışı, güç, reset, bağlantı ve fiziksel ortamı belirler. Bir işlemcinin ISA uyumluluğu çevre birimi register uyumluluğu veya aynı binary'nin her kartta çalışacağı anlamına gelmez.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners=2pt,minimum width=9cm,minimum height=8mm,align=center,font=\small}]
+\node[b] (a) at (0,0) {Uygulama ve fiziksel gereksinimler};
+\node[b] (b1) at (0,-1.05) {RTOS / işletim sistemi / çıplak metal};
+\node[b] (c) at (0,-2.1) {ABI, derleyici ve çalışma zamanı};
+\node[b] (d) at (0,-3.15) {ISA ve mikro mimari};
+\node[b] (e) at (0,-4.2) {Yonga: bellek, bus, timer, ADC, DMA};
+\node[b,draw=UYMAmber] (g) at (0,-5.25) {Kart: güç, pin, sürücü, EMC, termal};
+\foreach \i/\j in {a/b1,b1/c,c/d,d/e,e/g}{\draw[-{Latex}] (\i)--(\j);}
+\end{tikzpicture}
+\caption{Platform seçiminin birbirine karıştırılmaması gereken katmanları.}
+\label{fig:ch03-layers}
+\end{figure}
+
+\section{MCU, MPU, SoC ve özel yürütme birimleri}
+Mikrodenetleyici (MCU), çoğunlukla program belleği, çalışma belleği ve çevre birimlerini tek yongada bütünleştirir. Düşük güç, hızlı başlangıç ve fiziksel I/O bağlantısı önemli avantajlardır; gerçek zaman davranışı yine de yazılım ve veri yollarına bağlıdır. Mikroişlemci (MPU) sınıfındaki uygulama işlemcileri sıklıkla harici DRAM, MMU ve karmaşık işletim sistemi kullanır. MMU sanal adres çevirisi ve süreç izolasyonuna hizmet edebilir; MCU'daki bellek koruma birimi (memory protection unit, aynı MPU kısaltmasına sahip olabilir) sanal bellekle aynı kavram değildir.
+
+SoC (system-on-chip) geniş bir bütünleşim tanımıdır, MCU'nun karşıtı değildir. Radyo, GPU, DSP, farklı işlemci çekirdekleri ve güvenlik birimleri bir SoC'de bulunabilir. DSP, çarp-topla ve sinyal işleme gibi hesaplara uygun donanım özellikleriyle seçilebilir. FPGA, hesaplamayı özel paralel veri yollarına ve donanım durum makinelerine dönüştürür; zamanlama kapanışı, HDL doğrulaması ve kaynak kapasitesi gerektirir. Yüksek paralellik tek başına kısa uçtan uca gecikme garantisi değildir; ADC, clock domain crossing ve iletişim de hesaba katılır.
+
+\section{Aileler ve kanıtın kaynağı}
+PIC16F887, 8 bit MCU sınıfı ve ADC/PWM içeren somut bir öğretim örneğidir \cite{pic887}. AVR tabanlı MCU'lar da küçük bare-metal uygulamalarını öğrenmek için kullanılabilir; gerçek seçim belirli parça numarasının register, bellek ve çevre birimi tablosundan yapılır. ARM Cortex-M bir işlemci çekirdeği ailesidir; STM32 ise farklı çekirdek ve çevre birimlerini içeren MCU ailelerini kapsar. STM32G4 serisinde karma sinyal, DSP/FPU ve motor kontrolüne yönelik çevre birimleri bulunur \cite{stg4}. Bu özelliklerin bütün G4 parçalarında aynı olduğu varsayılmaz. ESP32 örneğinde radyo ve bağlantı işlevleri platform seçiminde önemlidir \cite{esp32}. RISC-V açık standart ISA'dır; belirli bir MCU'nun zamanlama, flash, FPU veya çevre birimi garantisi değildir \cite{riscv}.
+
+Linux ve PREEMPT\_RT, üst seviye hesap ve görev yönetiminde kullanılabilir \cite{linuxrt}. Gerçek zamanlı çekirdek yapılandırması, sürücüler, IRQ ve yük koşulları ölçülmeden sert deadline kanıtı değildir. SBC, işlemci kartını ifade eder; Linux kullanması zorunlu değildir. Platform değerlendirmesinde işletim sistemi, toolchain ve bakım ömrü ayrı incelenir.
+
+\begin{wrongmodelbox}{En yüksek MHz her zaman en iyi seçimdir}
+Daha hızlı bir işlemci, uygun timer tetiklemesi, bağımsız acil kesme, ölçüm ADC'si veya yeterli erişilebilir RAM içermeyebilir. Yazılımla taklit edilen bir çevre birimi, hesap bütçesi ve hata davranışını değiştirebilir. Önce işlevsel ve fiziksel uygunluk sınanır.
+\end{wrongmodelbox}

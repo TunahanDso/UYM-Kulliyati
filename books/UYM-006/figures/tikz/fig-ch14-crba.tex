@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=28mm,minimum height=10mm}]
+\node[n](a)at(0,0){$I_1^C$};\node[n](b)at(3,0){$I_2^C$};\node[n](c)at(6,0){$\mathcal I_3$};
+\draw[->,thick,UYMAmber](c)--(b)node[midway,above]{$X_3^\trans I_3^CX_3$};
+\draw[->,thick,UYMAmber](b)--(a)node[midway,above]{$X_2^\trans I_2^CX_2$};
+\node[below]at(3,-.7){Bileşik ataletlerin biriktirilmesi};
+\node[n](d)at(6,-2){$h_3=I_3^CS_3$};\node[n](e)at(3,-2){$X_3^\trans h_3$};\node[n](f)at(0,-2){$X_2^\trans X_3^\trans h_3$};
+\draw[->,thick](d)--(e);\draw[->,thick](e)--(f);
+\node[below]at(3,-2.7){Üçüncü sütunun ata projeksiyonları};
+\end{tikzpicture}

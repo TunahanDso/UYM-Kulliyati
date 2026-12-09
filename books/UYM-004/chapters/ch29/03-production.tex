@@ -1,0 +1,35 @@
+\section{Üretim tasarımı ve izlenebilir kabul}
+DFM (design for manufacturability) üretilebilirliği; DFT (design for testability) ölçülebilirliği tasarıma taşır. Prototipte erişilebilen bir debug pini seri üretimde fixture ile erişilemiyorsa test süresi ve hata ayrımı etkilenir. Test noktası, board ID, üretim programlama, güç yolu ölçümü, sınır scan desteği ve kalibrasyon bağlantıları tasarımın parçasıdır. ICT, flying probe, AOI ve fonksiyonel test farklı kusurları yakalar; biri diğerinin tüm kapsamını sağlamaz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Üretim adımı & Kaydedilen bilgi & Ret veya karantina nedeni\\\midrule
+Girdi kontrolü & BOM/lot/revizyon & Uyuşmazlık veya hasar\\
+Montaj & AOI/elektriksel kontrol & Kısa, açık, yanlış yön\\
+Programlama & İmge hash, cihaz kimliği & Doğrulama veya yetki hatası\\
+Kalibrasyon & Referans, katsayı, belirsizlik & Aralık veya referans hatası\\
+Fonksiyonel test & Ham iz ve fixture sürümü & FAIL/INVALID/BLOCKED\\
+Serbest bırakma & Yetkili inceleme ve kayıt & Eksik kanıt veya açık sapma\\\bottomrule
+\end{tabularx}
+\end{center}
+Üretim anahtarları Bölüm 25'in güvenli provisioning politikasına tabidir. Seri numarası ile anahtarın kendisi aynı logda saklanmaz; yalnız gerekli kimlik ve güvenilir işlem kaydı tutulur. Üretim testinde debug kilidinin durumu ve servis yetkisi doğrulanır. Servis için yeniden açma politikası güvenlik sınırlarını değiştirebilir.
+
+\subsection{First pass yield ve test kapasitesi}
+Örnek 100 karttan 92'si ilk seferde geçiyor, 5 kart kontrollü rework sonrası geçiyor ve 3 kart ret ise first pass yield yüzde 92, son verim yüzde 97'dir. Ret kartlar karantinada tutulur; rework işlemi ve tekrar test kaydı korunur. Aynı testin tekrar çalıştırılıp tesadüfen geçmesi başarısızlığı silmez. Tek üretim lotu ürün güvenilirliği veya saha arıza oranı verisi değildir.
+
+Örnek seri fixture süresi kart başına 180 saniye, vardiya 8 saat ve kullanılabilir süre yüzde 80 ise ideal kapasite \(8\cdot3600\cdot0.8/180=128\) kart/vardiyadır. Rework, fixture değişimi, operatör, kalibrasyon ve arıza duruşları ayrı etkiler. Hızlı bir test üretim hacmine uygun olsa bile kabul gereksinimlerini atlamamalıdır.
+
+\subsection{Kabul, uygunsuzluk ve değişiklik yönetimi}
+Her kart için as-built revizyonu, imge hash'i, kalibrasyon kimliği, test koşulları ve sonuçlar bir kabul dosyasında bağlanır. Düzeltici işlem: uygunsuzluğu kaydet, kapsamı belirle, karantinaya al, kök neden hipotezini deneyle sınama, değişiklik kontrolü, etkilenen regresyonlar ve yetkili kapatma. Risk değerlendirmesi gerektiren sapmalar otomatik kabul edilmez. Üretim kabulü ile tip/validasyon testi ayrılır. EMC, ESD, sıcaklık, titreşim ve uzun süreli dayanım testlerinin kapsamı ürünün kullanım ortamı ve geçerli gereksinimlerden çıkar; bu kitap gerçek test uygulanmış gibi bir standart uyumu beyan etmez.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum width=29mm,minimum height=9mm}]
+\node[st](a) at (0,0){Kart kimliği};
+\node[st](b) at (3.2,0){İmge ve\\kalibrasyon};
+\node[st](c) at (6.4,0){Fixture ve\\ham test};
+\node[st](d) at (6.4,-2){Kabul kaydı};
+\node[st,draw=UYMAmber](e) at (2,-2){Karantina\\ve inceleme};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--node[right]{PASS}(d);\draw[->,UYMAmber](c)--(e);
+\end{tikzpicture}
+\caption{Üretim kabul kanıtının cihaz, yazılım ve ölçüm kimliğine bağlanması.}\label{fig:ch29-production}
+\end{figure}

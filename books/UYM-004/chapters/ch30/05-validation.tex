@@ -1,0 +1,45 @@
+\section{Uçtan uca yetki senaryoları ve kanıt}
+C11 ve Rust üst seviye yetki modeli aynı kanonik olay tablosunu kullanır. Olay türleri tick, proof, arm, command, heartbeat, reset, clear; durum kodları 0 BOOT, 1 READY, 2 ACTIVE, 3 FAULT'tur. Her satırda olay sonrası mantıksal izin ve hedef mA üretilir. 13 senaryoda 94 olay vardır. Python bağımsız oracle ve sabit CSV, C/Rust çıktılarının byte-exact karşılaştırılması için hazırlanmıştır. Bu deney bütün kontrol, güç ve boot sürücülerini linkleyen üretim firmware'i değildir.
+
+Senaryolar normal çalışma, komut kaybı, heartbeat kaybı, yanlış sıra, yerel hata ve yetkili kurtarma, reset sonrası eski oturum, ilk komut yokluğu, doğrulanmamış trafik, eşlenmiş yaş sınırı, timestamp wrap, geçersiz boot kanıtı, gelecek zaman ve aralık dışı komut olarak ayrılmıştır. Özellikle 19900 mikrosaniye yaş geçerli, 19901 geçersiz; heartbeat 30000 geçerli, 30001 geçersizdir. Çıkış izni komutun ve heartbeat'in ikisinin görülmesini gerektirir. Geçersiz auth trafiği mevcut komutu yenilemez. Yaş sınırı gerçek gate gecikmesi değildir.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch30_authority.c \
+  -o /tmp/ch30-c
+rustc --edition=2021 -D warnings \
+  code/rust/ch30_authority.rs -o /tmp/ch30-rust
+/tmp/ch30-c > /tmp/ch30-c.csv
+/tmp/ch30-rust > /tmp/ch30-rust.csv
+python3 simulations/python/ch30_authority.py
+diff -u data/ch30_authority.csv /tmp/ch30-c.csv
+diff -u data/ch30_authority.csv /tmp/ch30-rust.csv
+\end{lstlisting}
+
+\subsection{Çözümlü bütünleşik problemler}
+\begin{workedexamplebox}{Komut tazeliğinden fiziksel sınıra}
+Nominal 19900 mikrosaniye eşik, 1000 tick fazı, 100 clock, 50 jitter ve 150 inhibit payı ile 21200 mikrosaniye üst zarf verir. Gerçek fiziksel 20 ms sınırı istenirse aynı varsayımlarla nominal eşik en çok 18700 mikrosaniye olmalıdır. Bu değişiklikten önce 100 Hz komut taşımasının en kötü yaş zarfı tekrar doğrulanır.
+\end{workedexamplebox}
+\paragraph{1. Kaynak bütçesi.} 32+192+192+16+16+64=512 KiB. Bu aritmetik tutarlılık fiziksel erase uyumluluğunu ispatlamaz. 128 KiB RAM'de 16 KiB stack ayrıldığında diğer alanlara 112 KiB kalır.
+\paragraph{2. Mekanik hız.} 5 mm vida ve 0.6 m/s hız 7200 dev/dak gerektirir; sürücünün gerçek tork-hız, kritik devir ve termal sınırları seçilmeden mekanik kabul verilemez.
+\paragraph{3. Yetki.} Geçerli komut var fakat heartbeat yoksa ACTIVE olsa bile mantıksal izin sıfırdır. Timeout sonrası yeni paket, CLEAR ve yeni oturumun yerine geçmez.
+\paragraph{4. Güncelleme.} Aday imge imzalı ve sağlıklı olsa bile kalibrasyon şeması veya güvenlik tabanı işlemi kesintide belirsizse hareket kapalı recovery gerekir.
+
+\section{Nihai gereksinim ve kabul tablosu}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+ID & Kitaptaki kanıt & Açık hedef kapanışı\\\midrule
+EMB-001 & ch05/21/23/30 mantık & Fiziksel reset/gate\\
+EMB-002 & ch20/25/30 mesaj ve yetki & Gerçek oturum/IPC\\
+EMB-003 & ch22/30 latch ve reset & Kalıcı hata ve inhibit\\
+EMB-004 & ch14/16/27 analiz/iz & Ölçülmüş WCET/faz\\
+EMB-005 & ch06 ELF ve bütçe & Nihai linker/stack\\
+EMB-006 & ch09/17/27 veri zamanı & Fiziksel sample/update\\
+EMB-007 & ch24/25/26 prefix/politika & Flash ve korunan işlem\\
+EMB-008 & ch18/22/29 model/plan & Gerçek fren, yük, ısıl\\\bottomrule
+\end{tabularx}
+\end{center}
+Gerçek ürün serbest bırakma için hedef BOM ve şema, üretim binary, HIL düzeneği, kalibre ölçüm sistemi, gerçek flash kesinti taraması, fiziksel güvenlik ve risk değerlendirmesi, yazılım/konfigürasyon transaction'ı ve çevre koşulu kabulü gereklidir. CI'nın geçtiği kaynak commit'i ile PDF ve ölçüm kayıtları aynı kimliğe bağlanır. Çalıştırılmayan testler açık kalır.
+
+\section{Kitabın kapanışı}
+Gömülü sistem mimarisi, kontrol algoritmasını işlemciye taşımaktan ibaret değildir. Fiziksel olayların zamanını, sayısal temsili, sahipliği, bellek ve kaynak sınırlarını, hareket yetkisini, hata tepkisini ve yaşam döngüsünü ölçülebilir sözleşmelerle tanımlar. Bu kitabın otuz bölümü, bağımsız öğretim deneylerinden izlenebilir bir bütünleşik tasarım vakasına ulaşır. Gerçek donanım seçimi ve kabulü bir sonraki mühendislik çalışmasının görevidir; açık tasarım borçları bir başarısızlığı gizlemek yerine ilerleme planını belirler.

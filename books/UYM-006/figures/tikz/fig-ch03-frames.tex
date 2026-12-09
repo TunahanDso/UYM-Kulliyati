@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,scale=1.1]
+\coordinate(A) at (0,0);\coordinate(B) at (2.3,.8);\coordinate(P) at (4.2,2.8);
+\draw[UYMBlue,->,thick] (A)--(5,0) node[right] {$x_A$};
+\draw[UYMBlue,->,thick] (A)--(0,3.4) node[above] {$y_A$};
+\draw[UYMGreen,->,thick] (B)--++(35:2.1) node[right] {$x_B$};
+\draw[UYMGreen,->,thick] (B)--++(125:1.8) node[above] {$y_B$};
+\draw[UYMAmber,->,thick] (A)--(B) node[midway,below] {\({}^At_B\)};
+\draw[UYMBlue,->] (A)--(P) node[midway,above left] {\({}^Ap\)};
+\draw[UYMGreen,->] (B)--(P) node[midway,right] {\({}^Bp\)};
+\fill[UYMRed] (P) circle (.06) node[above] {$P$};
+\node[below left] at (A) {$A$};\node[below right] at (B) {$B$};
+\end{tikzpicture}

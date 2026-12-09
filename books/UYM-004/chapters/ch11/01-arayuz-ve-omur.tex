@@ -1,0 +1,26 @@
+\begin{chaptergoalbox}
+Dört kanallı bir ADC çerçevesini C11 ile işleyip bir akım örneği üretmek. Her bayt erişimini, her aritmetik ara değeri ve örneğin yaşını bir sınırla ilişkilendirmek. Bir çerçeve reddedildiğinde önceki sonucu korumak ve çağıranın eski sonucu yeniymiş gibi uygulamasını önlemek.
+\end{chaptergoalbox}
+
+\section{Sürücüden hangi bilgiyi istemeliyiz?}
+Akım denetleyicisine yalnızca \texttt{uint16\_t *adc} verirsek ilk kanalı okuyabiliriz. Ancak adresin ait olduğu yarı hâlâ CPU'nun mu? Hangi PWM çevriminde örneklendi? Dizi kaç öğe içeriyor? Bir önceki bölümde bu sorular fiziksel olayların sırasıyla yanıtlanıyordu. Şimdi aynı yanıtları bir C çağrısının önkoşullarına ve dönüş değerine dönüştürelim.
+
+Bu örnekte sürücü dört kanalı tetik sırasıyla, kanal başına iki bayt ve düşük anlamlı bayt önce olacak şekilde sunar. Her kanal sağa yaslı 12 bittir. İlk kanal şönt yükseltecinden gelir. Diğer üçü de aynı çözünürlükte ölçüm kanalıdır. Üst dört bitin sıfır olması bu arayüzün seçimidir. Durum bilgisini aynı sözcükte veren bir ADC için sürücü önce o biçimi çözmelidir. İşlemci tipini değiştirince protokolün bayt sırası kendiliğinden değişmez.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}XX@{}}\toprule
+Girdi & Anlamı & Sorumluluk\\\midrule
+Adres ve uzunluk & Sekiz okunabilir bayt & Çağıran gerçek depolama alanını ve çağrı sonuna kadar sahipliği sağlar.\\
+Sıra numarası & Çerçevenin üretim sırası & Sürücü aynı tamamlanma olayının verisiyle ilişkilendirir.\\
+Örnek zamanı & İlk kanalın fiziksel edinim anı & Timer ile aynı mikrosaniye sayacına bağlanır.\\
+Beklenen sıra ve şimdi & Tüketicinin kabul bağlamı & Tüketici kendi durumundan alır.\\
+Çıktı nesnesi & Akım, örnek zamanı ve kimlik & Çağıran ayrı, yazılabilir ve hizalı bir nesne sunar.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Bir adresin ömrü}
+Kesmede yerel olarak oluşturulmuş bir dizinin adresini kuyruğa koyup kesmeden dönmek, tüketiciye kullanılabilir bir nesne bırakmaz. Statik bir DMA yarısında ise nesne varlığını korur fakat içeriğin ait olduğu nesil değişebilir. İlk durumda depolama ömrü, ikincide kullanım penceresi sona erer. Aynı hata raporunda ikisine de bozuk veri denebilir. Düzeltmeleri farklıdır.
+
+Tüketici bu bölümde tamamlanmış, gerekiyorsa önbellek bakımı yapılmış bir çerçeveyi çağrı boyunca ödünç alır. Donanımın aynı anda yazmayacağı üst katmanda güvenceye alınır. Girdi işaretçisinin \texttt{const} olması yalnızca bu erişim yolundan değişiklik yapmayı sınırlar. Başka bir görev, kesme veya DMA için kilit oluşturmaz. Nesli okumadan önce ve sonra kontrol etmek de kendi başına tutarlı bir kopya garantisi vermez.
+
+\paragraph{Sekiz baytlık karar.} Bu vakada tüketiciye ait küçük bir kopya, büyük kaydedici tamponunu uzun süre tutmaktan daha basit olabilir. Kopyayı çıkarırken de yarının geçerli olması gerekir. Sabit sekiz baytın kopyalanması ve tanıtıcının teslimi hedef kartta zaman bütçesine yazılır. Aşağıdaki işlev dinamik bellek ayırmaz ve girdi adresini dönüşten sonra saklamaz.

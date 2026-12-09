@@ -1,0 +1,227 @@
+\chapter{Teknoloji ve Üretim Olgunluğu, Aşamalı Karar Kapıları}
+\label{ch:maturity-gates}
+\begin{chaptergoalbox}
+Okuyucu, teknolojik ve üretimsel olgunluğu birbirinden ayırabilecek; TRL ve MRL seviyelerini kanıta dayalı yorumlayabilecek; kritik teknoloji ve prosesleri belirleyebilecek; farklı test ortamlarının temsil yeterliliğini sorgulayabilecek; pilot üretim risklerini nicel modellerle inceleyebilecek ve aşamalı karar kapılarını ölçülebilir çıkış kriterleriyle kurabilecektir.
+\end{chaptergoalbox}
+
+\section{Olgunluk bir tamamlanma yüzdesi değildir}
+Bir mekatronik ürün geliştirilirken mekanik tasarımın tamamlanması, elektronik kartın çalışması ve yazılımın temel işlevleri yerine getirmesi projenin ilerlediğini gösterir. Ancak bu üç gözlemin hiçbiri tek başına ürünün hedef ortamda çalışmaya veya seri üretime hazır olduğunu kanıtlamaz. Bir prototipin laboratuvarda çalışması, yüksek sıcaklık altında aynı davranışı göstereceğini; yüksek sıcaklıkta çalışması ise yüzlerce örneğin aynı özelliklerle üretilebileceğini garanti etmez.
+
+Olgunluk kavramı, bir iddianın hangi nesne, hangi konfigürasyon, hangi kullanım ortamı ve hangi gözlemler için geçerli olduğuyla ilgilidir. Bu nedenle olgunluk değerlendirmesi bir proje takviminden türetilemez. Bir ürünün çizimlerinin yüzde 90'ı tamamlanmış olabilir; fakat kalan yüzde 10, örneğin kritik frenleme mekanizmasına aitse ürünün operasyonel olgunluğu düşük kalabilir.
+
+\begin{definitionbox}{Olgunluk değerlendirmesi}
+Belirli bir teknoloji, ürün veya üretim süreci için tanımlanmış bir kullanım ve üretim bağlamında, önceden belirlenmiş ölçütlerin hangi seviyeye kadar kanıtlarla sağlandığının sistematik değerlendirilmesidir.
+\end{definitionbox}
+Olgunluk seviyesi sıralı bir kategoridir. TRL 6 ile TRL 3 arasındaki farkın, TRL 9 ile TRL 6 arasındaki farkla aynı mühendislik çabasını gerektirdiği söylenemez. Benzer biçimde TRL 8, yüzde 88,9 tamamlanma olarak yorumlanmamalıdır. Seviyelerin sayısal kodu aritmetik ölçek değildir.
+
+\input{figures/tikz/fig-ch03-readiness-map}
+
+\section{Teknoloji hazırlık seviyeleri: TRL}
+NASA tarafından kullanılan dokuz seviyeli teknoloji hazırlık yaklaşımı, bir teknolojinin temel ilkesinden operasyonel ortamda kanıtlanmış uygulamasına uzanan aşamaları ayırır \cite{nasa-trl,nasa-trl-context}. Aşağıdaki yorumlar endüstriyel mekatronik için uyarlanmış öğretim açıklamalarıdır; NASA'nın uzay görevlerine özgü kabul şartlarının yerine geçmez.
+
+\begin{longtable}{p{.09\textwidth}p{.36\textwidth}p{.45\textwidth}}
+\caption{TRL seviyelerinin endüstriyel servo ekseni bağlamında yorumlanması}\\
+\toprule
+TRL & Olgunluğun niteliği & Örnek kanıt türü\\
+\midrule\endfirsthead
+\toprule TRL & Olgunluğun niteliği & Örnek kanıt türü\\ \midrule\endhead
+1 & Fiziksel temelin anlaşılması & Hareket ve enerji dönüşümünün temel ilkeleri\\
+2 & Uygulama fikrinin oluşturulması & Servo ekseni konsepti ve fiziksel model\\
+3 & Kritik fikrin analitik/deneysel gösterimi & Kontrol ilkesinin basit düzenekte sınanması\\
+4 & Laboratuvarda bileşen doğrulaması & Motor, sürücü ve enkoderin kontrollü entegrasyonu\\
+5 & İlgili çevre koşullarında bileşen doğrulaması & Temsil edici yük ve sıcaklık deneyleri\\
+6 & İlgili ortamda sistem düzeyinde gösterim & Entegre prototipin temsil edici hücrede çalışması\\
+7 & Operasyonel ortamda prototip gösterimi & Gerçek üretim görevine yakın saha demonstrasyonu\\
+8 & Tamamlanmış sistemin kalifikasyonu & Dondurulmuş tasarımın tanımlı test programı\\
+9 & Gerçek görevde kanıtlanmış sistem & Tanımlı konfigürasyonun gerçek kullanım kanıtları\\
+\bottomrule
+\end{longtable}
+
+Seviye bir nesneye bağlanmadan ifade edilmemelidir. Bir motor tedarikçisinin ürünü yıllarca sahada kullanılmış olabilir; fakat aynı motorun yeni bir yük profili, özel sürücü ve farklı muhafaza içinde kullanılması yeni entegrasyon soruları doğurur. NASA da teknolojinin yeni ortam veya mimariye aktarılması halinde önceki olgunluk değerlendirmesinin doğrudan taşınamayabileceğine dikkat çeker \cite{nasa-trl-context}.
+
+\subsection{Laboratuvar, ilgili ve operasyonel ortam}
+Laboratuvar ortamı deney değişkenlerini ayrıştırmaya olanak tanır. İlgili ortam (relevant environment) hedef kullanımın kritik özelliklerini temsil eder. Operasyonel ortam ise gerçek görevin, kullanıcıların, çevrenin ve arayüzlerin birlikte bulunduğu bağlamdır. Bir ortamın temsil yeterliliği yalnızca sıcaklık aralığıyla ölçülmez: mekanik yük, titreşim, elektromanyetik koşullar, besleme geçicileri, görev çevrimi, bakım ve haberleşme trafiği de önemlidir.
+
+Örneğin önceki bölümlerde tanımlanan 5 kg nominal yüklü eksen, laboratuvarda sabit sıcaklıkta denenmiş olsun. Bu test, 5 kg ile hareket edebildiğini gösterebilir; yüksek görev çevriminde termal denge, besleme dalgalanmasındaki davranış ve entegrasyon zamanlaması açık kalabilir. Bir çevre kapsama matrisi her koşulun hedef aralığını, deneydeki aralığı, ölçüm referansını, kombinasyonları ve açık boşlukları kaydeder.
+
+\begin{principlebox}{Kanıtı değil, iddiayı sınırlamak}
+Test kapsamı dar olduğunda gözlenen sonucu reddetmek gerekmez; ancak sonucu testin temsil etmediği koşullara genişletmek doğru değildir. Olgunluk iddiası, mevcut kanıtların sınırına göre yazılmalıdır.
+\end{principlebox}
+
+\section{Üretim hazırlık seviyeleri: MRL}
+Üretim hazırlık seviyeleri (Manufacturing Readiness Levels), üretim becerilerinin teknolojiyle birlikte gelişimini değerlendirmeye yarayan on seviyeli bir çerçevedir. ABD savunma tedariki kökenli çerçeve, üretim riskini proses, malzeme, kalite, iş gücü, tesis, maliyet ve tedarik boyutlarında ele alır. Burada TWI'nin yayımladığı açıklamalar esas alınmış ve genel mekatronik bağlamına uyarlanmıştır \cite{twi-mrl}. Bu uyarlama resmî bir MRL değerlendirmesi veya müşteri onayı değildir.
+
+\begin{longtable}{p{.09\textwidth}p{.36\textwidth}p{.45\textwidth}}
+\caption{MRL seviyeleri için endüstriyel yorum ve örnek kanıt}\\
+\toprule MRL & Üretim hazırlığı & Servo ekseni bağlamı\\ \midrule\endfirsthead
+\toprule MRL & Üretim hazırlığı & Servo ekseni bağlamı\\ \midrule\endhead
+1 & Üretim etkilerinin tanınması & Temel malzeme ve imalat sorunları\\
+2 & Üretim konseptleri & Aday işleme, montaj ve test yaklaşımları\\
+3 & Üretim fikrinin deneysel kanıtı & Deneysel yatak işleme ve montaj çalışmaları\\
+4 & Laboratuvar üretim kabiliyeti & Atölyede deneysel numune oluşturulması\\
+5 & Üretimle ilişkili ortamda prototip parça & Hedefe yakın prosesle kritik parçalar\\
+6 & Üretimle ilişkili ortamda prototip sistem & Alt sistem veya eksen montajı\\
+7 & Temsil edici üretim ortamı & Hedefe yakın araç, iş gücü ve proses\\
+8 & Pilot hat kabiliyeti & Düşük hacme geçiş için pilot hat kanıtı\\
+9 & Düşük hacim üretiminin gösterilmesi & Hedef tam hız üretimine geçiş hazırlığı\\
+10 & Tam hız üretiminin gösterilmesi & Süreklilik ve iyileştirme mekanizmaları\\
+\bottomrule
+\end{longtable}
+
+Bir eksenin işlevsel prototipi çok olgun olabilir; buna karşın CNC parçası yalnız bir ustanın elle yaptığı ayarla uygun çıkıyor, kalibrasyon dosyası cihazdan cihaza elle taşınıyor ve test fikstürü bulunmuyorsa üretim olgunluğu geridedir. Bu fark, teknoloji riskinden ayrı bir yatırım ve geliştirme planı gerektirir.
+
+\subsection{Üretim olgunluğunun çok boyutlu profili}
+Bu kitapta üretim hazırlığına ilişkin dokuz inceleme alanı kullanılacaktır: teknoloji ve sanayi altyapısı, tasarımın üretilebilirliği, malzeme ve tedarik, proses kontrolü, kalite ve ölçüm, maliyet ve finansman, iş gücü, tesis ve ekipman, üretim yönetimi. Bu gruplama MRL yaklaşımından esinlenen bir iç değerlendirme aracıdır. Resmî MRL ölçütlerinin tam karşılığı değildir.
+
+Her alan için iddia, gerekli kanıt, mevcut kanıt, konfigürasyon, açık boşluk, sorumlu ve kapanış ölçütü kaydedilir. Örneğin elektronik kartta üretim kabiliyeti ile kartın elektromanyetik uygunluğu farklı kanıtlar gerektirir. Montaj fikstürünün mevcut olması da ölçüm sisteminin yeterli olduğuna ilişkin kanıt değildir.
+
+\section{Kritik teknoloji ve proseslerin ayrıştırılması}
+Olgunluk analizi ürün ağacına ve arayüzlere bağlanmalıdır. Servo ekseni örneğinde mekanik mil-kılavuz yapısı, güç elektroniği, enkoder, kontrol yazılımı, kablo demeti, ısı yönetimi, kalibrasyon ve test fikstürü ayrı inceleme nesneleridir. Kritik unsur, başarısızlığı sistem hedefini ciddi ölçüde tehlikeye sokan veya olgunlaşması belirsiz olan unsur olarak seçilir. Kritikliğin yalnız yeni teknolojiye ait olması gerekmez; tek kaynaklı standart bir bileşen de tedarik açısından kritik olabilir.
+
+\begin{table}[htbp]\centering\small
+\caption{Varsayımsal kritik unsur profili; seviyeler değerlendirme örneğidir}
+\begin{tabularx}{\textwidth}{XccX}
+\toprule
+Unsur & TRL & MRL & Açık kanıt boşluğu\\
+\midrule
+Mil ve kılavuz grubu & 7 & 6 & Hedef montaj fikstürü\\
+Sürücü elektroniği & 6 & 5 & Termal görev ve kart prosesi\\
+Enkoder/kalibrasyon & 5 & 4 & Sıcaklıkta tekrar edilebilir kalibrasyon\\
+Kontrol yazılımı & 6 & -- & Saha arayüzü ve sürüm doğrulaması\\
+Montaj/test fikstürü & -- & 4 & Temsil edici üretim deneyi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Çizgi, ilgili ölçeğin bu inceleme nesnesi için ayrı uygulanmadığını belirtir; sıfır değildir. Tablo kurgusal bir durumdur. Sayıları ortalayıp ürünün TRL veya MRL değerini ilan etmek yanlıştır. Örneğin kalibrasyonun TRL 5 olması, diğer alt sistemlerin TRL 7 olmasıyla ortadan kalkmaz. Ayrıca bütün bileşenler olgun olsa dahi entegrasyon seviyesi düşük kalabilir.
+
+Kritik unsurların iç değerlendirmesinde gerekli seviye $r_i^\star$, kanıtlanmış seviye $r_i$ olsun. Basit bir geçiş filtresi:
+\[
+I_{\mathrm{ready}}=\prod_{i=1}^{n}\mathbf{1}(r_i\geq r_i^\star)
+\]
+şeklinde yazılabilir. $\mathbf{1}(\cdot)$ koşul doğruysa bir, değilse sıfırdır; $n$ değerlendirilen kritik unsur sayısıdır. Bu boyutsuz filtre bütün gerekli seviye şartlarının sağlanmasını arar; kendi başına gerçek ürün olgunluğu veya güvenlik kararı üretmez. TRL ile MRL ayrı değerlendirilir. Kanıtı bilinmeyen unsur geçiş için sağlanmış kabul edilmez.
+
+\section{Aşamalı karar kapıları}
+Karar kapısı (stage gate), takvimde işaretlenmiş bir toplantı değil, sonraki aşamanın kaynaklarını ve yetkilerini açmak için yapılan kanıt incelemesidir. Her kapı giriş koşulları, inceleme dosyası, çıkış ölçütleri ve karar yetkisi içermelidir.
+
+\input{figures/tikz/fig-ch03-gate-flow}
+
+\begin{table}[htbp]\centering\small
+\caption{UYM öğretim vakası için önerilen iç karar kapıları}
+\begin{tabularx}{\textwidth}{p{.12\textwidth}XX}
+\toprule
+Kapı & Karar & Örnek zorunlu kanıt\\
+\midrule
+G0 & Konsepti araştır & İhtiyaç, kullanım senaryosu, problem sınırı\\
+G1 & Mühendislik numunesine yatırım & Kritik fiziksel ilke, ön riskler, alternatifler\\
+G2 & Üretim niyetli tasarımı geliştir & Sistem gereksinimleri, entegre prototip ve proses stratejisi\\
+G3 & Pilot üretime izin ver & Kontrollü tasarım, ölçüm planı, güvenli pilot çalışma ve tedarik\\
+G4 & Sınırlı üretime geç & Pilot kanıtları, açık risk kararı, gerekli uygunluk ve servis hazırlığı\\
+G5 & Hedef üretim hızına çık & Kapasite, kalite, maliyet ve saha geri besleme kanıtı\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bu kapılar kitaba özgü örnek yönetim yapısıdır. TRL ve MRL seviyeleriyle sabit, evrensel birebir eşleşme iddia edilmez. Geçiş koşulları ürünün tehlike düzeyi, sözleşmesi ve sektörüne göre farklılaşır. Her kapı için kararlar geç, sınırlı kapsamda koşullu geç, beklet veya yeniden tasarla olabilir. Koşullu geçiş yalnız açık riskin kabul edilebilir olduğu, kapsamın sınırlandırıldığı ve kapanış sorumlusunun belirlendiği durumda anlamlıdır. Zorunlu güvenlik, uygunluk veya yasal ön koşullar koşullu onayla atlanmaz.
+
+\subsection{Karar dosyasının yapısı}
+İlk kapı için tek sayfalık özette hedef ve alternatifler, sonraki aşamanın maliyeti, kritik varsayımlar ve beklenen kanıtlar bulunabilir. G3 aşamasında ise çizim revizyonları, prototip raporları, süreç akışı, kontrol planı taslağı, kalibrasyon yöntemi, ölçüm ekipmanı, pilot risk analizi, iş talimatı, malzeme erişimi ve sorumlu listesi gerekir.
+
+Bir test raporunun yalnız var olması yeterli değildir. Raporun ürün revizyonuyla bağlantısı, ölçümün geçerliliği, sonuçların gereksinimle kıyaslanması ve açık uygunsuzluklar incelenir. Örneğin revizyon A kartına ait termal test sonucu, güç dönüştürücüsü değiştirilmiş revizyon B için otomatik geçerli sayılamaz.
+
+\section{Pilot üretim öncesi nicel risk analizi}
+Olgunluk puanından risk olasılığı doğrudan elde edilmez. Risk, belirli olayın olasılığı, etkisi, belirsizliği ve karşı tedbirleriyle incelenir. Ekonomik etkisi parasal olarak modellenebilen bir risk için beklenen kayıp:
+\[
+L_{\mathrm{exp}}=pL
+\]
+olarak yazılır. $p$ olay olasılığı (boyutsuz), $L$ olay meydana geldiğinde oluşan ek kayıp (PB), $L_{\mathrm{exp}}$ beklenen kayıptır (PB). Güvenlik riskleri yalnız parasal değerle kabul edilmez; ilgili tehlike analizleri ve zorunlu kriterler ayrı uygulanır.
+
+\begin{workedexamplebox}{Kalibrasyon fikstürünün pilot riskine etkisi}
+100 adetlik pilot üretimden önce 60\,000 PB ek maliyetle kalibrasyon fikstürü geliştirme seçeneği olsun. Fikstür olmadan büyük yeniden işleme olayı olasılığı $p_0=0{,}35$, fikstürle $p_1=0{,}08$ varsayılsın. Olayın ek kaybı $L=300\,000$ PB olsun. Beklenen kayıplar sırasıyla 105\,000 ve 24\,000 PB'dir. Fikstür dahil ikinci seçenek maliyeti 84\,000 PB; beklenen fark 21\,000 PB'dir.
+
+Başabaş koşulu $C_f<(p_0-p_1)L$ olduğundan 60\,000 PB yatırım için gerekli asgari olasılık düşüşü 0,20'dir. Bu sonuç, olasılıkların güvenilir tahmini ve kaybın karşılaştırılabilir olması varsayımına bağlıdır. Tahminler gerçek deney sonucu değildir.
+\end{workedexamplebox}
+
+\input{figures/tikz/fig-ch03-risk-sensitivity}
+
+\subsection{Bilginin beklenen değeri}
+Bir sonraki aşamaya yatırım yapmadan önce belirsizliği azaltan küçük bir deney tasarlanabilir. Basitleştirilmiş örnekte bir prosesin uygun olma olasılığı 0,70, uygun olmama olasılığı 0,30 olsun. Üretime geçişin uygun durumda getirisi 180\,000 PB, uygun değilse kaybı 260\,000 PB; durdurmanın göreli değeri sıfır kabul edilsin. Test olmadan beklenen değer:
+\[
+V_0=\max(0,\ 0{,}70\cdot180\,000-0{,}30\cdot260\,000)
+=48\,000\ \mathrm{PB}.
+\]
+Kusursuz bilgi olsaydı uygun durumda üretime geçilip aksi halde durulurdu:
+\[
+V_{\mathrm{PI}}=0{,}70\cdot180\,000=126\,000\ \mathrm{PB}.
+\]
+Kusursuz bilginin beklenen değeri $EVPI=V_{\mathrm{PI}}-V_0=78\,000$ PB'dir. Bu tutar kusurlu bir test için ödenmesi gereken bedel değil, bilgi değerinin ideal üst sınırıdır.
+
+Gerçek testin uygun prosesi pozitif gösterme olasılığı 0,90, uygun olmayan prosesi negatif gösterme olasılığı 0,80 olsun. Pozitif sonuç olasılığı $P(+)=0{,}70\cdot0{,}90+0{,}30\cdot0{,}20=0{,}69$; negatif sonuç olasılığı 0,31'dir. Bayes kuralıyla:
+\[
+P(U\mid+)=\frac{0{,}63}{0{,}69}=0{,}9130,\qquad
+P(U\mid-)=\frac{0{,}07}{0{,}31}=0{,}2258.
+\]
+$U$ uygun proses olayını belirtir. Pozitif sonuç sonrası üretime geçmek, negatif sonuç sonrası durmak beklenen değer açısından en iyi eylemdir. Test bedeli hariç beklenen karar değeri:
+\[
+V_{\mathrm{SI}}=0{,}63\cdot180\,000-0{,}06\cdot260\,000
+=97\,800\ \mathrm{PB}.
+\]
+Örnekleme bilgisinin beklenen değeri $EVSI=97\,800-48\,000=49\,800$ PB'dir. Test 20\,000 PB ise net karar iyileşmesi 29\,800 PB olur. Tüm sonuçlar risk-nötr karar, tanımlı iki durum, değişmeyen maliyetler ve belirtilen test performansı varsayımlarına dayanır. Test, ürün emniyetini doğrulamak için zorunlu ise ekonomik beklenen değer tek başına yapılıp yapılmayacağını belirlemez.
+
+\section{Pilot verimi ve istatistiksel karar sınırı}
+Pilot partide 30 adet eksenin tamamının bir EOL testini geçtiğini varsayalım. Birinci bölümün sıfır başarısızlık hesabına göre bağımsız Bernoulli denemelerinde yüzde 95 tek taraflı üst kusur olasılığı $1-0{,}05^{1/30}\approx0{,}0950$ olur. Yani sıfır gözlenen kusur, yüzde 1'den az gerçek kusur oranı iddiasını desteklemek için yeterli değildir. Yüzde 1 hedefi için aynı varsayımlarda en az 299 kusursuz bağımsız ürün gerekir.
+
+Daha genel olarak pilot partide $k$ kusurlu ürün ve $n$ toplam ürün görülürse örnek kusur oranı $\hat q=k/n$ olur. Örneğin 100 ürünün altısının nihai olarak hurdaya ayrılması $\hat q=0{,}06$ verir. Bu oran nihai üretim başarısızlığını ölçer; ilk geçişte yeniden işleme ihtiyacı farklı bir olaydır. Özellikle küçük örneklerde normal dağılım yaklaşımı yanıltıcı olabilir. Karar ölçütünün güven seviyesi, örnekleme planı ve kullanılacak aralık yöntemi deneyden önce belirlenmelidir.
+
+Pilot parti aynı operatör, aynı malzeme lotu ve aynı vardiyada üretildiğinde gelecekteki vardiyalar arası değişkenlik hakkında sınırlı bilgi taşır. Üretim temsil yeterliliği açısından operatör, tedarikçi lotu, makine, çevre ve yazılım sürümü planlı biçimde ele alınmalıdır.
+
+\section{Kapasite ile olgunluk arasındaki bağ}
+Bir pilot hattın bir vardiyada gerekli üretim adedini sağlayabilmesi, uzun dönem tam kapasite üretimini kanıtlamaz. Basitleştirilmiş seri akışta en yavaş istasyonun çevrim süresi $t_b$ (s/adet), planlı süre $H$ (s), etkin kullanılabilirlik $A$ ve nihai verim $y$ (boyutsuz) olsun:
+\[
+Q_{\mathrm{good}}\approx\frac{HAy}{t_b}.
+\]
+Bu üst düzey tarama modeli blokaj, aç kalma, yeniden işleme kaynaklarının paylaşılması ve çevrim süresi dağılımını ayrıntılı içermez.
+
+Örneğin pilot hattın üç istasyonu 55, 72 ve 65 s çevrim sürelerine sahip olsun. Sekiz saatlik planlı vardiyada $A=0{,}85$ ve $y=0{,}94$ için $Q_{\mathrm{good}}\approx319{,}6$ iyi ürün/vardiya. Hedef 350 iyi ürün ise diğer koşullar sabitken gerekli darboğaz süresi:
+\[
+t_b^\star\leq\frac{28\,800\cdot0{,}85\cdot0{,}94}{350}
+\approx65{,}75\ \mathrm{s}.
+\]
+72 saniyelik istasyonun iyileştirilmesi gerekir. Ancak bu istasyonu 60 saniyeye düşürmek hattın yeni darboğazını 65 saniyelik istasyona taşır. Bu nedenle tek makinenin iyileştirilmesi ile hattın kapasitesinin iyileştirilmesi aynı karar değildir.
+
+\section{Bütünleşik vaka: G3 pilot üretim kararı}
+Servo ekseni için önceki bölümdeki 1,80 s görev süresi, 0,10 mm konum hata sınırı ve 5 kg yük gereksinimleri korunmaktadır. Kurgusal G3 incelemesinde mekanik geometri için temsil edici numune, sürücü için laboratuvar testleri ve yazılım için entegre demonstrasyon bulunduğu varsayılsın. Buna karşın kalibrasyon tekrarlanabilirliği, sıcaklık altında konum hatası ve hedef montaj fikstüründe ölçüm yöntemi henüz kanıtlanmamıştır.
+
+Bu durumda ürünün tam pilot üretime hazır olduğu ilan edilmez. Ayrı ve güvenli koşullarda sınırlı mühendislik numunesi deneyi için izin verilebilir; bu, pilot ürünlerin müşteriye sevki veya seri üretim onayı değildir. Kapanış işleri şunlardır: bağımsız ölçüm referansı, temsil edici termal görev, revizyon kontrollü kalibrasyon yöntemi, fikstür deneyleri ve kabul protokolü. Her işin sahibi, ölçütü, kapsamı ve kanıt konumu kaydedilir.
+
+\begin{fieldbox}{Olgunluk kaydı yaşayan bir mühendislik nesnesidir}
+Yeni tedarikçi, PCB revizyonu, farklı motor, yazılım mimarisi veya üretim yeri değişikliği önceki kanıtı kısmen geçersiz kılabilir. Olgunluk incelemesi bu nedenle yalnız ilk geliştirme sırasında değil, kritik değişikliklerde de yeniden yapılmalıdır.
+\end{fieldbox}
+
+\section{Yeniden üretilebilir uygulama}
+Bölümle verilen Python betiği risk azaltma eşiğini, Bayes güncellemesini, bilgi değerini, sıfır kusur güven sınırını ve kapasite modelini yeniden hesaplar. CSV olgunluk matrisi örnek kanıt boşluklarını ve kapı durumunu kaydeder. Veriler öğretim amaçlıdır; gerçek bir ürünün ölçülmüş TRL, MRL veya üretim sonucu değildir.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+TRL teknolojinin, MRL üretim kabiliyetinin kanıtlanma düzeyini inceler. İkisi sıralı ölçeklerdir; ortalama puanlar kritik eksikleri gizleyebilir. Karar kapıları kanıt, risk, kaynak ve yetkiyi birleştirir. Pilot veri yorumunda örnekleme ve temsil şartları, ekonomik kararlarda olasılık ve maliyet varsayımları açık olmalıdır.
+\begin{itemize}
+\item Olgunluk iddiasının nesnesi, revizyonu ve hedef ortamı belirli mi?
+\item Kritik teknoloji, proses ve arayüzler ayrı değerlendirildi mi?
+\item Laboratuvar kanıtı ile operasyonel kanıt karıştırılmadı mı?
+\item Üretim hazırlığı kalite, tedarik, ekipman ve iş gücünü içeriyor mu?
+\item Karar kapılarının zorunlu kriterleri ve yetki sınırları yazılı mı?
+\item Pilot örnekleme planı ve ölçüm sistemi temsili yeterli mi?
+\item Risk azaltıcı deneyin değeri ve ekonomik varsayımları açık mı?
+\item Değişiklik halinde hangi kanıtların yeniden inceleneceği tanımlı mı?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Kritik kalibrasyon teknolojisi TRL 4, diğer üç bileşen TRL 8 ise ortalama neden sistemin hazır olduğunu göstermez?
+\item Fikstür maliyeti 90\,000 PB'ye çıkarsa önceki risk örneğinde beklenen ekonomik karar nasıl değişir?
+\item Kusursuz bilgi örneğinde uygun proses olasılığını 0,50 alın; test öncesi en iyi karar ve EVPI değerini bulunuz.
+\item Sıfır başarısızlıkla yüzde 95 güven düzeyinde yüzde 2 kusur üst sınırı için asgari örnek sayısı nedir?
+\item Üç istasyonlu hat için ikinci istasyonun süresini 60 s yapınız. Yeni darboğazı ve beklenen iyi ürün miktarını hesaplayınız.
+\item Kendi seçtiğiniz mekatronik ürün için en az beş kritik unsur ve her biri için kanıt boşluğu belirleyiniz. G3 kapısı için zorunlu çıkış kriterlerini hazırlayınız.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 2. fikstür dahil beklenen maliyet 114\,000 PB, fikstürsüz 105\,000 PB; salt beklenen maliyet açısından 9\,000 PB daha yüksek. 3. test öncesi durma, EVPI 90\,000 PB. 4. 149 ürün. 5. darboğaz 65 s, yaklaşık 354,02 iyi ürün/vardiya.
+\chapterbibliography

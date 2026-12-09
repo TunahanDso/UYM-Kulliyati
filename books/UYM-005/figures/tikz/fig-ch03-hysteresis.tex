@@ -1,0 +1,17 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[->] (-4,0)--(4,0) node[right] {$H$};
+\draw[->] (0,-2.8)--(0,2.8) node[above] {$B$};
+\fill[UYMBlue!12] (-3,-2) .. controls (-1.7,-2.15) and (.2,-1.85) .. (1,0)
+.. controls (1.8,1.85) and (2.7,2) .. (3,2)
+.. controls (1.7,2.15) and (-.2,1.85) .. (-1,0)
+.. controls (-1.8,-1.85) and (-2.7,-2) .. (-3,-2);
+\draw[UYMBlue,thick,->] (-3,-2) .. controls (-1.7,-2.15) and (.2,-1.85) .. (1,0)
+.. controls (1.8,1.85) and (2.7,2) .. (3,2);
+\draw[UYMBlue,thick,->] (3,2) .. controls (1.7,2.15) and (-.2,1.85) .. (-1,0)
+.. controls (-1.8,-1.85) and (-2.7,-2) .. (-3,-2);
+\node[above] at (-1,0) {$-H_c$};
+\node[below] at (1,0) {$H_c$};
+\node[right] at (0,1.35) {$B_r$};
+\node[left] at (0,-1.35) {$-B_r$};
+\node[align=center] at (2.8,-1.4) {Çevrim alanı\\kayıp enerjisi};
+\end{tikzpicture}

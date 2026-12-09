@@ -1,0 +1,200 @@
+\chapter{Rejeneratif Frenleme ve Dört Bölgeli Çalışma}
+\label{chap:regenerative-braking}
+\begin{chaptergoalbox}
+Okuyucu hız ve moment işaretlerinden elektromekanik güç yönünü belirleyebilecek; motor, jeneratör, dinamik fren ve mekanik fren arasındaki farkı açıklayabilecek; kinetik ve potansiyel enerjiden frenleme momenti, güç ve süre gereksinimlerini türetebilecek; DC bara kapasitesinin sınırlı enerji alımını hesaplayabilecek; batarya, aktif ön uç, ortak DC bara ve fren kıyıcısının enerji akışlarını karşılaştırabilecek; rejeneratif moment sınırını enerji kabulüyle birleştirebilecek ve çok kaynaklı frenleme deneyinde enerji muhasebesini doğrulayabilecektir.
+\end{chaptergoalbox}
+
+\section{Dört bölgeli elektromekanik güç akışı}
+Bölüm 12'de DC makineler, Bölüm 16'da PMSM ve Bölüm 21'de servo ekseninin moment-hız dinamiği incelendi. Dört bölgeli çalışmanın ortak temeli, motorun momentinin ve açısal hızının işaretleridir. Bu bölümde pozitif mekanik eksen, pozitif motor momenti ve makineye giren elektrik gücü önceki sözleşmeyle aynıdır:
+\[
+P_{\rm conv}=T_e\omega_m,\qquad
+J\dot\omega_m=T_e-B\omega_m-T_L.
+\]
+$T_L$ yükün işaretli momentidir; pozitif hızda pozitif $T_L$ dışarıya mekanik güç aktarımı anlamına gelir. Sürtünme $B\omega_m$ hareketin tersine etki eder. Rotor dönüşüm gücü pozitifse elektrikten mekaniğe, negatifse mekanikten elektriğe elektromanyetik dönüşüm gerçekleşir. Ancak negatif dönüşüm gücü DC kaynağa net enerji dönmesini garanti etmez. Bakır, nüve ve evirici kayıpları ile manyetik enerji değişimi hesaba katılmalıdır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch24-quadrants}
+\caption{Hız yatay, moment düşey eksende dört bölge. İşaretler elektromanyetik dönüşüm gücüne aittir; bataryanın net güç yönü kayıplarla değişebilir.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Dört bölgenin işaret ve güç sözleşmesi.}
+\begin{tabularx}{\linewidth}{lrrX}
+\toprule
+Bölge & $\omega_m$ & $T_e$ & Elektromanyetik dönüşüm\\
+\midrule
+I & + & + & İleri motor\\
+II & + & - & İleri fren/jeneratör\\
+III & - & - & Geri motor\\
+IV & - & + & Geri fren/jeneratör\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Bu numaralandırma Bölüm 12'nin saat yönüyle belirlenen sözleşmesini izler. Sıfır hızda tutma momenti olabilir, ancak $T_e\omega_m=0$ olduğundan sürekli mekanik güç dönüşümü yoktur. Aktif akım kontrolü elektrik enerjisi tüketebilir. Yön değiştiren bir eksende negatif moment pozitif hızı azaltır, sıfırdan geçtikten sonra negatif hızda motor momentine dönüşebilir; fren durumunun yalnız moment işaretinden belirlenmesi hatalıdır.
+
+\section{Frenleme türleri ve sistem sınırı}
+Rejeneratif frenleme, mekanik enerjinin elektrik portuna döndürülüp batarya, başka yük veya şebeke tarafından kullanılabilmesidir. Dinamik dirençli frenlemede makine jeneratör gibi davranabilir, fakat elektrik enerjisi ısıya çevrilir. DC enjeksiyonlu asenkron makine frenlemesi ve bazı kısa devre frenleme yöntemlerinde enerji makine veya devre dirençlerinde harcanır; kontrollü DC bara rejenerasyonuyla aynı değildir. Ters akım (plugging) bazı topolojilerde kaynaktan da enerji tüketerek fren momenti üretir. Bu yöntemlerde akım, ısınma ve hız yönü sınırları ayrı doğrulanmalıdır.
+
+Mekanik sürtünme freni kinetik veya potansiyel enerjiyi doğrudan ısıya dönüştürür. Yay baskılı tutma freni sürekli dinamik fren olarak kullanılmak üzere tasarlanmış olmayabilir. Servonun sıfır hızda akım kullanarak yükü tutması ile enerjisiz mekanik yük tutma farklı görevlerdir. Düşey yükte elektrik kesintisinden sonra hareketi önleyecek tutma sistemi, rejeneratif fren kapasitesinden bağımsız belirlenir.
+
+\section{Kinetik enerji, fren süresi ve güç boyutlandırması}
+Rijit bir eksen için $E_k=J\omega_m^2/2$. Sabit atalet ve dış enerji girişi olmayan duruşta frenleme ile çıkarılacak enerji
+\[
+E_{\rm stop}=\tfrac12 J(\omega_0^2-\omega_1^2).
+\]
+Pozitif hızda sabit büyüklüklü toplam fren momenti $T_b>0$, sürtünme ve dış yük ihmal edilirse $\dot\omega=-T_b/J$, $t_b=J(\omega_0-\omega_1)/T_b$, fren gücü $P_b=T_b\omega$. Duruşa kadar $\omega_1=0$ olduğunda tepe güç $T_b\omega_0$, ortalama güç $T_b\omega_0/2$. Aynı enerji daha kısa sürede çıkarılırsa tepe güç büyür; enerji ve güç sınırları bu nedenle ayrı hesaplanır.
+
+Sabit fren gücü $P_b>0$ için $\dot E_k=-P_b$,
+\[
+\omega(t)=\sqrt{\omega_0^2-2P_bt/J},\quad T_b=P_b/\omega.
+\]
+Sıfır hıza yaklaşırken gereken moment tekilleşir. Gerçek fren profili düşük hızda moment veya akım sınırına geçer. Sabit güç ve sabit moment rejimlerinin birlikte kullanılmasıyla duruş süresi analitik parçalara ayrılabilir. Örneğin $T_{\max}$ ve $P_{\max}$ sınırında $\omega_c=P_{\max}/T_{\max}$; $\omega_0>\omega_c$ ise ideal duruş süresi
+\[
+t_b=\frac{J(\omega_0^2-\omega_c^2)}{2P_{\max}}+\frac{J\omega_c}{T_{\max}}.
+\]
+Bu model dış yük, sürtünme, gerilim geçicileri ve fren devreye girme süresini içermez.
+
+\begin{workedexamplebox}{500 J enerjiye sahip eksen}
+$J=0{,}1$ kg m$^2$, $\omega_0=100$ rad/s ve 2 s sabit yavaşlama ile $|\dot\omega|=50$ rad/s$^2$, $T_b=5$ N m. Başlangıç kinetik enerjisi 500 J, tepe mekanik fren gücü 500 W, ortalama 250 W. İdeal sabit yüzde 90 mekanikten bara yönüne dönüşüm verimiyle 450 J bara enerjisi, 50 J dönüşüm kaybı olur. Bu örneğin moment ve hız değerleri belirli bir ürünün kabulü değildir.
+\end{workedexamplebox}
+
+Bir doğrusal yükte $E_k=mv^2/2$, düşey sistemde $E_g=mgh$; yük aşağı inerken potansiyel enerji azalması sürekli jeneratör gücü doğurabilir. 100 kg yükün 2 m alçalması yaklaşık 1962 J potansiyel enerji açığa çıkarır ($g=9{,}81$ m/s$^2$). Sabit hızda da enerji akışı vardır. Mobil sistemlerde tekerlek ve motor dönel enerjisi, aracın doğrusal enerjisi, yol eğimi ve aerodinamik/yol kayıpları birlikte ele alınır. Aktarma veriminin geri sürüş yönündeki değeri, ileri sürüş veriminin tersine eşit varsayılamaz.
+
+\section{Makine ve eviricinin işaretli güç bilançosu}
+Genlik değişmez dq modelinde $P_e=(3/2)(v_di_d+v_qi_q)$, sıfır sıra yoktur. Doğrusal PMSM için
+\[
+P_e=\tfrac32 R_s(i_d^2+i_q^2)
++\frac{\dd}{\dd t}\left[\tfrac34(L_di_d^2+L_qi_q^2)\right]+T_e\omega_m.
+\]
+Nüve kaybı eklenmemiş ideal modeldir. Kararlı jeneratör durumunda $P_e<0$ olması için $-T_e\omega_m$ bakır ve diğer makine kayıplarından büyük olmalıdır. DC baraya aktarılan net güç, eviricinin kendi kaybı çıkarıldıktan sonra kalandır. Düşük hızda küçük mekanik fren gücü, yüksek akımlı bakır kaybını karşılamayabilir. Örneğin $T_e=-1$ N m, $\omega_m=5$ rad/s ve toplam elektriksel kayıp 8 W ise elektromanyetik dönüşüm -5 W, kararlı elektrik giriş gücü yaklaşık +3 W'dır; fren momenti varken kaynak hâlâ güç verir.
+
+PMSM'nin negatif moment referansı Bölüm 22'deki pozitif motor zarfından basit işaret değişimiyle çıkarılamaz. Gerilim normunda $2R_s\omega_e(\psi_f-Ai_d)i_q$ çapraz terimi jeneratör bölgesinde işaret değiştirir. Akım, gerilim, mıknatıs ve termal sınırlar her hız-moment bölgesi için ayrı hesaplanır. Duruş yaklaşırken $P=T\omega$ kullanılarak moment terslenirken sıfıra bölünmemelidir.
+
+\section{DC bara enerji durumu}
+Bara kondansatörü için $E_C=CV_{\rm dc}^2/2$, $C$ sabit ve pozitif. Bara enerji giriş gücü $P_{\rm reg}$, kaynak tarafından kabul edilen güç $P_{\rm sink}$, direnç gücü $P_R$, diğer yükler $P_{\rm aux}$ ve harici kaynak girişi $P_{\rm src}$ ise
+\[
+C V_{\rm dc}\dot V_{\rm dc}=\dot E_C=
+P_{\rm reg}+P_{\rm src}-P_{\rm sink}-P_R-P_{\rm aux}.
+\]
+Bu ortalama modelde ESR, ESL, anahtarlama dalgalanması ve kapasitansın gerilim/sıcaklık bağımlılığı yoktur. Kaynak kabulü eksi kaynak girişi olarak da modellenebilir; iki kez sayılmamalıdır. Enerji durumuyla entegrasyon, gerilim denklemindeki $1/V_{\rm dc}$ tekilliğini önler ancak negatif enerji durumunu fiziksel hale getirmez. Simülasyonda $E_C\ge0$ denetlenmelidir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch24-energy-ports}
+\caption{Rejeneratif mekanik port, DC bara, elektriksel enerji alıcıları ve ayrı mekanik fren yolu.}
+\end{figure}
+
+Gerilim $V_0$'dan $V_{\max}$'a yükselirken kondansatörün ek enerji kapasitesi
+\[
+\Delta E_{\rm head}=\tfrac12 C(V_{\max}^2-V_0^2).
+\]
+Sabit net giriş $P_{\rm net}>0$ için sınırın aşılmasına kalan süre $\Delta E_{\rm head}/P_{\rm net}$; değişken güçte $\int P_{\rm net}\dd t$ kullanılır. Tek bir fren olayının tüm enerjisini kapasiteye almak için $C\ge2E_{\rm reg}/(V_{\max}^2-V_0^2)$. Bu yalnız enerji eşitsizliğidir; kapasitör dalgalanma akımı, ESR ısısı, ömür, başlatma akımı ve maliyet ayrıca kontrol edilir.
+
+\begin{workedexamplebox}{Bara kondansatörü neden fren deposu değildir?}
+48 V başlangıç, 60 V örnek üst sınırı ve 20 mF için kullanılabilir ek enerji 12,96 J'dur. 450 W sabit net girişte 28,8 ms içinde bu enerji dolar. 450 J fren enerjisinin tamamını alabilmek için ideal en az 0,694444 F gerekir. 20 mF ile hiç enerji çıkışı yoksa 450 J ek enerji ideal gerilimi 217,495 V'a çıkarır. Gerçek devrenin bu gerilime ulaşabileceği varsayılmaz: cihaz sınırı, arıza ve koruma çok daha önce devreye girebilir.
+\end{workedexamplebox}
+
+\section{Enerji alıcısı mimarileri}
+Ortak DC bara, frenleyen eksenin enerjisini aynı anda motor rejimindeki başka eksenlerin tüketmesine izin verebilir. Enerji eşleşmesi zamanla değiştiği için ortak bara tek başına bütün fren koşullarında yeterli değildir. Diyot doğrultuculu pasif AC ön uç, normal işleyişte DC baradan şebekeye kontrollü güç iadesi yapamaz. Aktif ön uç uygun kontrol ve şebeke koşullarında iki yönlü aktif güç aktarabilir; akım, şebeke gerilimi, filtre, bağlantı ve koruma kısıtları vardır. Şebeke kaybında bu yol kullanılabilir olmayabilir. Batarya ve süperkapasitör gibi depolar, iki yönlü DC/DC ile baradan farklı gerilim seviyelerinde çalışabilir. Dönüştürücü ve depo kapasitesi ayrı sınırlardır. Fren kıyıcısı, geri dönüştürülemeyen enerjiyi dirençte harcayarak bara yükselmesini azaltan bir yoldur \cite{abbbrake24,siemensbrake24}.
+
+\section{Batarya şarj kabulü ve depolama sınırı}
+Bataryanın nominal enerji kapasitesi (Wh) şarj kabul gücü (W) değildir. Hücre gerilimleri, sıcaklık, doluluk (SOC), sağlık (SOH), BMS akım sınırı, kablo ve dönüştürücü kapasitesi aynı anda kabulü kısıtlayabilir. Basit şarj işareti pozitif $I_b$ için
+\[
+V_b=V_{\rm oc}(z,T)+R_b I_b,\quad
+\dot z=\eta_Q I_b/Q_n,
+\]
+$Q_n$ coulomb, $0\le z\le1$, $\eta_Q$ coulomb verimi. Bir hücre/paket gerilim sınırı modelinde $I_b\le(V_{b,\max}-V_{\rm oc})/R_b$ ($R_b>0$). Ayrıca üretici/BMS akım sınırı ve dönüştürücü sınırı uygulanır. $V_{\rm oc}$ limitine ulaşırsa pozitif akım bütçesi sıfıra yaklaşabilir. Bu basit Thevenin modeli hücre dengesizliği, polarizasyon, difüzyon ve güvenlik doğrulamasının yerine geçmez.
+
+Terminal şarj gücü $P_b=V_b I_b$, ideal kimyasal enerji artışı yaklaşık $V_{\rm oc} I_b$, ohmik ısı $R_bI_b^2$ olur (coulomb kaybı ihmalinde). Terminalden 400 J alınması depoda 400 J kullanılabilir enerji artışı garantisi değildir. DC/DC giriş kabulü de kendi verimiyle terminal gücünden ayrılır. Üst yöneticiye BMS'nin güncel izin verdiği şarj gücü veya akımı, mesaj yaşı ve geçerliliği taşınmalıdır. Bayat veya geçersiz bir kabul mesajı sınırsız kabul olarak yorumlanmaz. BMS kontaktörünün açılmasıyla sink aniden yok olabilir; bara enerjisi ve bağımsız koruma bu geçişe göre tasarlanır. Soğuk ve dolu batarya için güvenli şarj kabulü üretici verisinden belirlenir, burada evrensel eşik önerilmez.
+
+\section{Fren kıyıcısı ve direnç enerji bütçesi}
+İdeal anahtarlı direnç, etkin görev oranı $d_R\in[0,1]$ ile $P_R=d_R V_{\rm dc}^2/R_{\rm br}$, anahtar iletimindeki akım $I_{\rm on}=V_{\rm dc}/R_{\rm br}$. Ortalama direnç gücü ve anlık anahtar akımı farklıdır. Histerezisli denetimde üst eşikte iletim etkinleşir, alt eşikte bırakılır; iki eşik arası enerji bandı $C(V_{\rm on}^2-V_{\rm off}^2)/2$. Ortalama modelde gerilim veya enerji hatasına bağlı görev oranı da hesaplanabilir. Anahtarlama gecikmesi, PWM çözünürlüğü, direnç paraziti, aşırı gerilim ve soğutma nedeniyle ortalama model gerçek dalgalanmayı temsil etmez \cite{abbbrake24,siemensbrake24}.
+
+\begin{derivationbox}{Direnç seçiminin iki yönlü kısıtı}
+İzin verilen en yüksek iletim akımı $I_{\rm sw,max}$ ve en yüksek bara gerilimi $V_{\rm hi}$ için $R_{\rm br}\ge V_{\rm hi}/I_{\rm sw,max}$. Belirli $V_{\rm design}$ noktasında kalan maksimum gücü $P_{\rm excess}$ harcamak ve en çok $d_{\max}$ görev oranı kullanmak için $R_{\rm br}\le d_{\max}V_{\rm design}^2/P_{\rm excess}$. Bu iki eşitsizlik ortak bir direnç aralığı bırakmayabilir; o durumda başka topoloji, daha düşük fren gücü veya ek enerji alıcısı gerekir. Üreticinin minimum direnç ve anahtar SOA kısıtı ayrıca belirleyicidir. Tek bir nominal güç değeri direnç seçiminde yeterli değildir.
+\end{derivationbox}
+
+Fren olayındaki direnç enerjisi $E_R=\int P_R\dd t$. Tekrarlı görev çevrimi $T_{\rm cycle}$ için ortalama $E_R/T_{\rm cycle}$; darbe güç-zaman eğrisi ve soğutma aralıkları ayrıca kontrol edilir. Basit termal model $C_R\dot T_R=P_R-(T_R-T_a)/R_{\theta R}$. Çok kısa darbede adyabatik $\Delta T_R\simeq E_R/C_R$, uzun sürede sıcaklık sınırı ve çevreye ısı atımı belirleyicidir. Enerji 450 J, çevrim süresi 10 s ise yalnız olay başına ortalama 45 W; tepe gücü ve izin verilen darbe eğrisi bilinmeden 45 W nominal direnç seçilemez. Direnç açık devre, kısa devre, termal sensör arızası ve kıyıcı anahtar arızaları ayrı hata senaryolarıdır.
+
+\section{Rejeneratif moment yönetimi ve mekanik fren paylaşımı}
+İstenen toplam fren moment büyüklüğü $T_b^*$, elektromanyetik fren büyüklüğü $T_{\rm reg}$ ve mekanik fren büyüklüğü $T_{\rm fr}$ olsun. İdeal rijit, pozitif hız ve kayıpsız mekanik paylaşımda $T_b^*=T_{\rm reg}+T_{\rm fr}$. Elektriksel kabul $P_{\rm accept}$, mekanikten baraya dönüşüm verimi $\eta_g$, hız $\omega>0$ için yaklaşık
+\[
+T_{\rm reg}\le\min(T_{\rm mach,max}(\omega),\,
+P_{\rm accept}/(\eta_g\omega)).
+\]
+Bu sabit verimli, pozitif net rejenerasyon bölgesindeki güç sınırıdır; gerçek kayıp haritası ve gerilim sınırından daha genel bir hesap yapılmalıdır. Geçici bara tamponu için güvenli tahmin ufku $\Delta t$ boyunca $\Delta E_{\rm head}/\Delta t$ ek kabul terimi olarak kullanılabilir; aynı kapasitör baş boşluğunu her örnekte yeniden var saymak birikimli enerji ihlaline neden olur. Kıyıcı veya başka yüklerin anlık kullanılabilirliği de ölçülür. Mekanik fren referansı $T_{\rm fr}^*=\max(0,T_b^*-T_{\rm reg})$; bu cebirsel paylaşım gerçek fren momentinin anında oluştuğunu varsayar. Uygulamada aktüatör gecikmesi, sürtünme değişimi, basınç/hidrolik dinamikleri, tutunma ve güvenli yavaşlama ayrı kapalı çevrim gerektirir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch24-blend}
+\caption{İstenen frenleme, enerji kabulü, makine kapasitesi ve mekanik fren paylaşımı. Bağımsız güvenlik katmanı normal paylaşım optimizasyonundan ayrıdır.}
+\end{figure}
+
+Sıfıra yakın hızda mekanik fren veya tutma stratejisine geçiş sarsıntı ve konum hatası yaratmayacak şekilde tasarlanır. Geri kazanımı maksimize etmek duruş mesafesi, yol tutuşu, yük güvenliği veya akü şarj sınırından daha üstün bir hedef değildir. Bir arıza anında istenen mekanik fren devreye giremiyorsa güvenli toplam momentin sağlanacağı varsayılamaz; sistemin arıza analizi ve bağımsız fren kapasitesi gerekir.
+
+\section{Sayısal laboratuvar: beş enerji paylaşım koşulu}
+\texttt{simulations/python/ch24-braking.py} önceki 500 J örneği için sabit 50 rad/s$^2$ yavaşlamayı ve ortalama DC bara enerji durumunu kullanır. $C=20$ mF, $V_0=48$ V, $\eta_g=0{,}9$, ideal 4 ohm fren direnci. Duruş süresi 2 s. Enerji durumları $E_C,E_b,E_R$, ayrı mekanik fren ve dönüşüm kayıp integralleri. Rotor hızı analitik profilden verilir; gerçek akım ve mekanik fren dinamiği yoktur. Her zaman adımında orta nokta hızından fren gücü hesaplanır; lineer hız profili boyunca toplam mekanik enerji integrali tamdır. Bara enerji durumları RK4 ile çözülür. Batarya yolu ideal kontrol edilebilir elektriksel sink olarak modellenir; hücre modeli ve DC/DC kaybı yoktur. Kabul gücü sabit sınırdır, terminale aktarılan enerji raporlanır.
+
+Batarya emme gücü $P_b=\min(P_{b,\max},\max(0,P_{\rm reg}+g(E_C-E_0)))$; kıyıcı etkin koşullarda $P_R=\min(2E_C/(CR_{\rm br}),g\max(0,E_C-E_{\rm on}))$, $g=100$ 1/s, $E_{\rm on}=C(52)^2/2$. Bu enerji geri beslemeli ortalama oransal kıyıcı modelidir; 52 V kesin üst sınır değildir. Elektriksel enerji alıcısı mevcut olmadığında mekanik paylaşım etkinse tüm fren gücü mekanik frene atanır. Beş koşul:
+\begin{enumerate}
+\item Batarya 300 W kabul ve kıyıcı: bütün moment elektromanyetik, kalan enerji dirençte.
+\item Batarya kabulü sıfır, kıyıcı etkin: bütün moment elektromanyetik, enerji direnç ve bara arasında.
+\item 150 W kabul, kıyıcı yok, mekanik paylaşım: $P_{\rm reg}=\min(0{,}9P_b^*,150)$ W; burada $P_b^*$ toplam mekanik fren gücünü ifade eder.
+\item Kabul yok, yalnız mekanik fren: kinetik enerji mekanik frenle harcanır.
+\item Kabul yok, kıyıcı yok, tüm fren elektromanyetik: korumasız matematiksel karşı örnek, gerçek deney önerisi değildir.
+\end{enumerate}
+İki zaman adımı 200 ve 100 mikro saniye; beş koşul ve iki çözünürlük toplam 150000 RK4 adımı, 10 ms örnekli beş CSV toplam 1005 satır. Enerji artığı her entegrasyon örneğinde
+\[
+r_E=E_k(0)-E_k(t)-E_{\rm fr}-E_{\rm loss}-E_b-E_R-[E_C(t)-E_C(0)]
+\]
+ile hesaplanır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch24-bus}
+\caption{Yerel deneylerden bara gerilimleri; korumasız örnek farklı düşey ölçekte gösterilir.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{2 s sonunda enerji paylaşımı (J) ve örneklenmiş tepe bara gerilimi.}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Koşul & $V_{\rm pk}$ (V) & $E_b$ & $E_R$ & $E_{\rm fr}$ & $E_{\rm loss}$ & $\Delta E_C$\\
+\midrule
+300 W + kıyıcı &53,277&404,011&45,989&0&50&0\\
+Kıyıcı &56,036&0&445,977&0&50&4,023\\
+150 W + paylaşım &48&250&0&222,222&27,778&0\\
+Mekanik &48&0&0&500&0&0\\
+Alıcı yok &217,495&0&0&0&50&450\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch24-allocation}
+\caption{Başlangıçtaki 500 J enerjinin beş koşuldaki dağılımı. Batarya enerjisi terminal enerjisidir, kimyasal depolama enerjisi değildir.}
+\end{figure}
+Bütün enerji artıkları $10^{-8}$ J eşiğinin altında; ortak CSV noktalarında en büyük gerilim inceltme farkı $4{,}707\cdot10^{-5}$ V. Alıcısız tepe gerilim analitik kondansatör enerji hesabıyla uyuşur. 300 W kabul durumunda bara terminaline 404,011 J aktarılır, başlangıç kinetik enerjisine oranı yüzde 80,802. Mekanik paylaşım durumunda 250 J (yüzde 50) terminale gider. Bu oranlar bataryadan yeniden alınabilen enerji verimi veya gerçek araç menzil kazanımı değildir. Fren direnci etkin koşulların ikisi de 60 V örnek denetim sınırının altında kalmıştır; bu yalnız ortalama sentetik modelin testidir. Kıyıcının anahtar akımı, darbe sıcaklığı ve gerçek geçici gerilim kabulü yapılmamıştır.
+
+\section{Frenleme kabulü ve yanlış modeller}
+\begin{wrongmodelbox}{Negatif moment her zaman geri kazanım değildir}
+Negatif moment yalnız pozitif hızda frenleme anlamına gelir. Negatif elektromanyetik güç de ancak kayıplar çıkarıldıktan sonra net elektriksel güç üretir. Geri dönen elektrik enerjisinin kullanılabilmesi için kabul edebilen bir enerji alıcısı gerekir. Bir sürücünün dört bölgeli moment üretebilmesi bataryanın dört bölgeli enerji kabulü veya güvenli duruşu garanti etmez.
+\end{wrongmodelbox}
+Kabul dosyasında başlangıç hız ve enerjisi, duruş süresi, moment/hız zarfı, bara gerilim tepe ve dalgalanması, alıcı güç sınırı, BMS mesaj geçerliliği, kıyıcı direnç enerji ve termal bütçesi, mekanik fren kapasitesi ve arıza halinde duruş mesafesi ayrı kaydedilir. Elektriksel enerji bilançosu için DC bara ve batarya portunun aynı zaman tabanıyla ölçülmesi gerekir. Enerji muhasebesi kapanması güvenlik kabulü değil, tutarlılık denetimidir. Şebeke kaybı, kaynak kabulünün düşmesi, kontaktör açılması, fren direnci arızası ve hız sensörü kaybı senaryoları güvenli koşullarda ayrıca doğrulanmalıdır.
+
+\section{Alıştırmalar ve uygulama çalışması}
+\begin{enumerate}
+\item $J=0{,}05$ kg m$^2$, $\omega=200$ rad/s: kinetik enerji? \emph{Cevap:} 1000 J.
+\item 10 N m fren momenti, 80 rad/s pozitif hız: dönüşüm gücü? \emph{Cevap:} -800 W.
+\item 10 mF, 48 V başlangıç ve 60 V sınırında ek enerji? \emph{Cevap:} 6,48 J.
+\item 500 J fren enerjisi, 20 s tekrar süresi: olay ortalama gücü? \emph{Cevap:} 25 W; tepe ve darbe kabulü ayrı.
+\item 200 W kabul, yüzde 80 dönüşüm verimi, 100 rad/s hız: ideal rejeneratif moment üst sınırı? \emph{Cevap:} 2,5 N m; makine zarfı ayrıca uygulanır.
+\item $V=52$ V, $R_{\rm br}=4$ ohm, görev oranı 0,25: ortalama güç ve iletim akımı? \emph{Cevap:} 169 W ve 13 A.
+\end{enumerate}
+Betiğe zamana bağlı batarya kabulü ve kıyıcı güç sınırı ekleyin. Bölüm 22'nin işaretli akım/gerilim zarfıyla fren momentini sınırlandırın; gerçek hızın dinamik olarak hesaplandığı modelde duruş süresini yeniden ölçün. Direnç sıcaklığına bağlı koruma ve mekanik fren gecikmesi ekleyip normal çalışma ile arıza durumunu ayırın. Enerji bilançosuna potansiyel enerjiyi ekleyerek düşey yükün alçalma profilini inceleyin. Gerçek test için üretici sınırları, bağımsız donanım koruması ve uzman gözetimi gerekir.
+\chapterbibliography

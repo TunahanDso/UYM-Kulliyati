@@ -1,0 +1,12 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=65mm,xlabel={Zaman (h)},ylabel={Sağkalım},xmin=0,xmax=20000,ymin=0,ymax=1.03,grid=major,legend pos=north east]
+\addplot[UYMRed,thick,domain=0:20000,samples=150]{exp(-sqrt(x/5000))};\addlegendentry{\(k=0.5\)}
+\addplot[UYMBlue,thick,domain=0:20000,samples=100]{exp(-x/10000)};\addlegendentry{\(k=1\)}
+\addplot[UYMGreen,thick,domain=0:20000,samples=100]{exp(-(x/11283.791671)^2)};\addlegendentry{\(k=2\)}
+\addplot[UYMAmber,thick,domain=0:20000,samples=100]{exp(-(x/11198.465217)^3)};\addlegendentry{\(k=3\)}
+\end{axis}
+\end{tikzpicture}
+\caption{MTTF 10000 saat olarak sabitken farklı Weibull şekillerinin sağkalımı.}
+\end{figure}

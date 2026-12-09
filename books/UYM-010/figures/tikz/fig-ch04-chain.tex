@@ -1,0 +1,13 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\small\sffamily,align=center},b/.style={draw,rounded corners,minimum height=12mm,minimum width=32mm}]
+\node[b,fill=UYMLightBlue] (f) {Arıza};
+\node[b,right=of f] (e) {İç durum\\hatası};
+\node[b,right=of e,fill=red!7] (s) {Hizmet\\başarısızlığı};
+\node[b,below=of e,fill=green!7] (d) {Algılama,\\sınırlama};
+\draw[-{Latex},thick] (f)--node[above,font=\scriptsize]{Etkinleşme} (e);
+\draw[-{Latex},thick] (e)--node[above,font=\scriptsize]{Yayılım} (s);
+\draw[-{Latex},UYMGreen,thick] (e)--(d);
+\end{tikzpicture}
+\caption{Arıza, hata ve hizmet başarısızlığı zinciri; sınırlama yayılımı kesebilir.}
+\end{figure}

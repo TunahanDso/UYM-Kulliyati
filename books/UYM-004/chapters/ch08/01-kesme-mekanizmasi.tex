@@ -1,0 +1,35 @@
+\begin{chaptergoalbox}
+Donanım olayı ile ISR yürütmesini ayırmak; Cortex-M exception ve NVIC mekanizmasını anlamak; timer çözünürlüğü, prescaler, capture ve overflow hesaplamak; sürüklenmeyen periyodik zaman tabanı ve geciken görev politikası kurmak; modüler zaman ve olay kaybını host deneyinde sınamak.
+\end{chaptergoalbox}
+\section{Polling ve kesme}
+Polling, olay durumunu belirli aralıkla okur. İdeal periyodik sorgu aralığı \(T_p\) ise olayın fark edilmesi yaklaşık 0 ile \(T_p\) arasındadır; yürütme ve bus gecikmesi eklenir. Kesme, çevre biriminin CPU'ya servis isteği iletmesini sağlar; olay oluştuğu anda ISR'nin mutlaka çalışması anlamına gelmez. CPU maskesi, daha yüksek öncelik, bus erişimi, exception entry ve handler maliyeti gecikmeyi belirler.
+
+Cortex-M NVIC'de enabled, pending ve active durumları ayrıdır. Sayısal olarak küçük öncelik değeri daha yüksek öncelik ifade eder. Uygulanan öncelik bit sayısı cihaza bağlıdır; priority grouping, preemption ve subpriority alanlarını belirler \cite{armcmsis}. NMI ve HardFault normal IRQ maskelemesiyle aynı değildir. PRIMASK maskelenebilir exception'ları engeller; BASEPRI uygun Cortex-M çekirdeklerinde öncelik eşiğine göre maskeleme sağlar. Bir kritik bölge çıkışında önceki maske geri yüklenmelidir; koşulsuz açma iç içe kritik bölgeyi bozabilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,x=.85cm,y=1cm]
+\draw[-{Latex}] (0,0)--(13,0) node[right] {$t$};
+\foreach \x/\t in {1/Olay,3/Pending,6/ISR giriş,9/ISR çıkış,11/Uygulama}{
+\draw[UYMGray] (\x,-.15)--(\x,.25);
+\node[rotate=25,anchor=east] at (\x,-.2) {\t};}
+\draw[UYMAmber,very thick] (1,.7)--(6,.7);
+\draw[UYMBlue,very thick] (6,.7)--(9,.7);
+\draw[UYMGreen,very thick] (9,.7)--(11,.7);
+\node at (3.5,1.05) {Gecikme};
+\node at (7.5,1.05) {Servis};
+\node at (10,1.05) {Bekleme};
+\draw[<->] (1,1.7)--(11,1.7) node[midway,above] {Uçtan uca tepki};
+\end{tikzpicture}
+\caption{Olay, interrupt pending, handler ve fiziksel çıkış zamanları.}
+\label{fig:ch08-latency}
+\end{figure}
+
+\section{Bağlam saklama ve ISR maliyeti}
+Cortex-M exception entry sırasında temel stack frame R0--R3, R12, LR, PC ve xPSR kelimelerini içerir (32 bayt); stack hizalama, FPU genişletilmiş bağlamı ve yazılımın sakladığı register'lar ek maliyet getirir. FPU lazy stacking koşullarında farklı yürütme yolları oluşabilir. Arm'ın sıfır wait-state ve belirli varsayımlı Cortex-M4 örneğinde 12 çevrim interrupt latency verilir \cite{armlatency}; 168 MHz'de yaklaşık 71.43 ns. Bu sayı ISR bitişi, gerçek flash/bus gecikmesi veya fiziksel tepki değildir. Tail chaining ve late arrival davranışı bazı geçişleri hızlandırabilir; en kötü durum kabulü için bütün ilgili yollar ele alınmalıdır.
+
+ISR'de uzun hesap, bloklayan log, dinamik bellek tahsisi veya belirsiz sürücü çağrısı yüksek öncelikli kaynakları işgal edebilir. Asgari ISR: kaynağı tanı, donanım semantiğine göre acknowledge et, edinim zamanını veya capture değerini kaydet, sınırlı işi tamamla ya da göreve aktar. Kontrol algoritmasının ISR'de yürütülüp yürütülmeyeceği deadline ve bağlam ölçümlerine göre seçilir. Aynı flag birden fazla olayı birleştiriyorsa pending bit sayacı değildir.
+
+\begin{workedexamplebox}{Gecikme ile yanıt süresi farkı}
+Olaydan ISR girişine 4 mikrosaniye, ISR yürütmesi 10 mikrosaniye, PWM latch'a 6 mikrosaniye bekleme varsayılırsa uçtan uca süre 20 mikrosaniye. Sadece ISR girişini ölçmek 4 mikrosaniye verir. Önceki Bölüm 3'ün 25 mikrosaniye penceresi için 5 mikrosaniye pay kalır. Değerler örnektir; gerçek donanım ölçümü değildir.
+\end{workedexamplebox}

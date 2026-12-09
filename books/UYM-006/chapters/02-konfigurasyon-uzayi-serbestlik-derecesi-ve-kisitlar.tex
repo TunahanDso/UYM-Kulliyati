@@ -1,0 +1,230 @@
+\chapter{Konfigürasyon Uzayı, Serbestlik Derecesi ve Kısıtlar}
+\label{chap:configuration-space}
+\begin{chaptergoalbox}
+Okuyucu bir mekanizmanın fiziksel konfigürasyonu ile koordinat temsilini ayıracak; manifold, yerel koordinat, periyodiklik ve sınır kavramlarını kullanacak; bağımsız kısıtların rankından yerel hareketliliği hesaplayacak; açık ve kapalı zincirleri karşılaştıracak; holonomik, nonholonomik ve eşitsizlik kısıtlarını ayırt edecek; ideal 2R robot için çarpışma ve yol bağlantısı problemini konfigürasyon uzayına taşıyacaktır.
+\end{chaptergoalbox}
+
+\section{Fiziksel düzen ve matematiksel temsil}
+Bir robotun konfigürasyonu, modeldeki tüm cisimlerin uzaydaki düzenini belirler. Bir konfigürasyonun koordinatları ise bu düzenin sayısal tarifidir. İki farklı sayısal tarif aynı fiziksel düzeni gösterebilir. Örneğin ideal tek dönel eklemde \(0\) ve \(2\pi\) aynı yönelimi ifade eder. Ancak çok turlu enkoder, kablo sarımı veya vidalı mekanizma söz konusu olduğunda dönme sayısı fiziksel olarak önem kazanabilir. Dolayısıyla açıyı otomatik olarak modülerleştirmek model kararına bağlıdır.
+
+Konfigürasyon uzayı \(\mathcal C\), mekanizmanın mümkün fiziksel düzenlerinin kümesidir. Serbestlik derecesi (degree of freedom, DOF), düzeni yerel olarak tanımlamak için gereken bağımsız sürekli koordinat sayısıdır. Bir eklemde iki farklı kilit konumu bulunması, iki sürekli serbestlik derecesi olduğu anlamına gelmez. Ayrık modlar ayrı bir değişkenle gösterilebilir. Konfigürasyon uzayı ve hareketlilik için \cite{lynch2017,siciliano2009} temel kaynaklardır.
+
+\begin{definitionbox}{Yerel koordinat ve manifold}
+\(d\) boyutlu düzgün manifoldun her noktasının uygun bir komşuluğu açık bir \(\R^d\) kümesiyle düzgün biçimde koordinatlandırılabilir. Tek bir koordinat haritasının bütün uzayı kaplaması gerekmez. Mekanik sınırlar varsa sınır veya köşeler içeren kümeler; tekil kısıt noktaları varsa düzgün manifold olmayan kümeler ortaya çıkabilir.
+\end{definitionbox}
+
+Bir çemberi \((c,s)=(\cos\theta,\sin\theta)\) ile ifade etmek iki sayı kullanır fakat yalnız bir bağımsız koordinat vardır. Çünkü \(c^2+s^2=1\). Düzlemde serbest rijit cisim için \((x,y,\theta)\) üç yerel koordinattır; global yapı \(\R^2\times S^1\)'dir. Üç boyutta serbest rijit cisim altı yerel serbestliğe sahiptir; üçü konum, üçü yönelimdir. SO(3) ve SE(3) sonraki bölümlerde ayrıntılandırılacaktır.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch02-periodic}
+\caption{Çember ve 2R açılarının periyodik temsili. Karşılıklı kenarlar yalnız tam dönüşü serbest ideal eklemler için özdeşleştirilir.}
+\label{fig:ch02-periodic}
+\end{figure}
+
+\section{Topoloji, uzaklık ve periyodik koordinatlar}
+Boyut, topolojiyi tek başına belirlemez. Açık bir doğru ile çember bir boyutludur; fakat çemberde uç yoktur ve çevresinde kapanan yollar bulunur. İki ideal tam döner eklem için \(\mathcal C=S^1\times S^1\) bir torustur. Dikdörtgen açı çizelgesi bu torusun kesilmiş görünümüdür; karşılıklı kenarlar aynıdır. Mekanik sınırları olan iki eklem için ise \([q_{1,\min},q_{1,\max}]\times[q_{2,\min},q_{2,\max}]\) modeli uygun olabilir. Uç noktalar fiziksel olarak ayrı ise özdeşleştirilmez.
+
+Periyodik bir dönel eklemde kısa işaretli açı farkı
+\[
+e_\theta=\operatorname{atan2}(\sin(\theta_d-\theta),\cos(\theta_d-\theta))
+\]
+ile elde edilebilir. Birim radyandır; antipodal noktada iki eşit kısa yol vardır. \(179^\circ\)'den \(-179^\circ\)'ye fark \(-358^\circ\) değil, kısa yönde \(2^\circ\)'dir. Bu yol, mekanik limitli bir sistemde izinli olmayabilir.
+
+\begin{workedexamplebox}{Karışık birimlerden uzaklık metriği}
+Bir dönel ve bir prizmatik eklemde \(q=(\theta,d)\) olsun. Açı farkını metre ile doğrudan toplamak fiziksel anlam taşımaz. Örneğin referans uzunluğu \(\ell=0.40\ \mathrm{m/rad}\) seçerek
+\[
+D(q_a,q_b)=\sqrt{\ell^2 e_\theta^2+(d_b-d_a)^2}
+\]
+metre birimli bir ağırlıklı uzaklık tanımlayabiliriz. \(e_\theta=0.1\ \mathrm{rad}\), \(d_b-d_a=0.03\ \mathrm m\) için \(D=0.05\ \mathrm m\). Bu, uç noktanın gerçek yol uzunluğu değildir. Ağırlık, planlama amacına göre seçilen tasarım parametresidir.
+\end{workedexamplebox}
+
+\section{Rijit cisimlerden eklem kısıtlarına}
+Düzlemde serbest bir rijit cisim üç, uzayda altı bağımsız harekete sahiptir. Düzlemde bir dönel eklem iki cismin bağlantı noktalarının \(x,y\) bileşenlerini eşitler; iki bağıl kısıt bırakırken bir bağıl dönmeye izin verir. Prizmatik eklem düzlemde göreli dönmeyi ve rayın dikine ötelemeyi engeller, tek bir doğrusal harekete izin verir. Uzayda ideal eklemlerin tipik serbestlikleri aşağıdadır.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{lccX}
+\toprule Eklem & \(f_i\) & \(6-f_i\) & İzinli göreli hareket\\\midrule
+Dönel (R)&1&5&Eksen çevresinde dönme\\
+Prizmatik (P)&1&5&Eksen boyunca öteleme\\
+Helisel (H)&1&5&Dönme ile bağlı öteleme\\
+Silindirik (C)&2&4&Bağımsız eksen dönmesi ve ötelemesi\\
+Üniversal (U)&2&4&İki dönme\\
+Küresel (S)&3&3&Üç yerel dönme serbestliği\\
+Düzlemsel&3&3&Düzlemde iki öteleme ve bir dönme\\
+\bottomrule
+\end{tabularx}
+\caption{Uzaysal ideal eklemler. Kısıt sayıları yerel ve düzenli eklem modelleri içindir.}
+\end{table}
+
+\begin{derivationbox}{Grübler--Kutzbach hareketlilik bağıntısı}
+Sabit gövde dahil \(N\) bağlantı, \(J\) eklem ve serbest cisim boyutu \(m\) olsun. Sabit gövde çıkarılınca \(m(N-1)\) bağımsız serbest cisim koordinatı kalır. \(i\). eklem \(f_i\) bağıl serbestlik bırakıyorsa \(m-f_i\) kısıt getirir. Tüm bu kısıtlar bağımsız ise
+\[
+d=m(N-1)-\sum_{i=1}^J(m-f_i)
+=m(N-1-J)+\sum_{i=1}^Jf_i.
+\]
+Düzlemsel mekanizmalarda \(m=3\), uzaysal mekanizmalarda \(m=6\). Bağıntı düzenli, bağımsız kısıt varsayımına dayanır; fiziksel olarak bütün mekanizmaların hareketliliğini tek başına garanti etmez.
+\end{derivationbox}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{Xrrrrr}
+\toprule Mekanizma & \(m\)&\(N\)&\(J\)&\(\sum f_i\)&\(d\)\\\midrule
+Düzlemsel açık 2R&3&3&2&2&2\\
+Düzlemsel dört çubuk&3&4&4&4&1\\
+Düzlemsel krank--biyel--kızak&3&4&4&4&1\\
+Uzaysal seri 6R&6&7&6&6&6\\
+\bottomrule
+\end{tabularx}
+\caption{Bağımsız kısıt varsayımı altında hareketlilik örnekleri.}
+\end{table}
+
+\section{Holonomik kısıtlar ve rank}
+Genel koordinat vektörü \(q\in\R^n\) için zamandan bağımsız holonomik eşitlikler
+\[
+\Phi(q)=0,\qquad \Phi:\R^n\rightarrow\R^k
+\]
+şeklinde yazılsın. \(q_0\) çözümünde \(D\Phi\) tam satır ranklı ise örtük fonksiyon teoremi yerel çözüm kümesinin \(n-k\) boyutlu olduğunu verir. Bağımlı eşitlikler varsa ve rank \(r\) komşulukta sabitse boyut \(n-r\)'dir. Rankın değiştiği noktada bu çıkarım uygulanamaz.
+
+\[
+A(q)=\frac{\partial\Phi}{\partial q},\qquad A(q)\dot q=0.
+\]
+İkinci denklem, konfigürasyon kısıtının zamana göre türevidir. Düzenli noktada izinli hızlar \(\ker A\) teğet uzayında bulunur. Zaman bağımlı eşitlik için \(\Phi(q,t)=0\) türevi \(A\dot q+\partial_t\Phi=0\) olur; hız kümesi artık genel olarak orijinden geçen doğrusal uzay değildir.
+
+\begin{workedexamplebox}{Bağımlı kısıt ve yanlış serbestlik sayımı}
+\(q=(x,y)\), \(\Phi_1=x^2+y^2-R^2\), \(\Phi_2=2\Phi_1\) olsun. \(R>0\) için
+\[
+A=\begin{bmatrix}2x&2y\\4x&4y\end{bmatrix}
+\]
+çember boyunca rank 1'dir. İki denklem olmasına rağmen yalnız bir bağımsız kısıt vardır. Dolayısıyla \(d=2-1=1\). Buna karşılık \(\Phi=x^2+y^2=0\) yalnız orijini tanımlar. Orijinde \(A=0\); null uzayın boyutu iki olsa da çözüm kümesi bir noktadır. Tekil noktada doğrusal hız testi fiziksel sonlu hareketi garanti etmez.
+\end{workedexamplebox}
+
+\section{Kapalı zincir: dört çubuk mekanizması}
+Sabit iki mafsal arasındaki uzaklık \(g\), üç hareketli çubuğun uzunlukları \(a,b,c\) olsun. Açılar \(u,v,w\) taban eksenine göre mutlak olarak ölçülsün. Birinci sabit noktadan hareketli mafsallar üzerinden ikinci sabit noktaya gidersek kapanma eşitliği
+\[
+a e(u)+b e(v)-c e(w)-\begin{bmatrix}g\\0\end{bmatrix}=0,
+\quad e(\alpha)=\begin{bmatrix}\cos\alpha\\\sin\alpha\end{bmatrix}
+\]
+olarak yazılır. \(w\), ikinci sabit noktadan ortak hareketli mafsala doğru ölçülür. Burada üç açı ve iki bağımsız skaler eşitlik düzenli konfigürasyonda bir yerel serbestlik bırakır.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch02-fourbar}
+\caption{Dört çubukta çevrim kapanması; mutlak açıların ve vektör yönlerinin tanımı.}
+\end{figure}
+\[
+A=\begin{bmatrix}
+-a\sin u&-b\sin v&c\sin w\\
+a\cos u&b\cos v&-c\cos w
+\end{bmatrix}.
+\]
+Giriş \(u\) verilirse \(v,w\) hızlarını çözmek için son iki sütun kullanılır. Bu alt matrisin determinantı \(bc\sin(v-w)\)'dir. \(v-w=0\) veya \(\pi\) iken giriş açısı yerel koordinat olarak geçersiz hale gelebilir. Bu durum, tam \(A\) matrisinin rank kaybıyla aynı olmak zorunda değildir. Bütün sütunların doğrusal bağımlılığı ayrı incelenmelidir.
+
+\begin{workedexamplebox}{Paralelkenar ve ölü nokta}
+\(a=c=0.30\ \mathrm m,\ b=g=0.50\ \mathrm m\) olsun. \(v=0,\ w=u\) ailesi kapanma eşitliğini sağlar. \(u=\pi/3\) noktasında son iki sütunun determinantı \(-0.15\sin(\pi/3)\simeq-0.1299\ \mathrm{m^2/rad^2}\)'dir. \(\dot u=0.2\ \mathrm{rad/s}\) için \(\dot v=0,\dot w=0.2\) kapanma hızını sağlar. \(u=0\)'da bütün çubuklar doğrusal, tam matris rankı 1 olur. Yerel dalların ve geçilebilir hareketlerin doğrusal olmayan eşitlik üzerinden incelenmesi gerekir. Fiziksel çubuk çarpışmaları ideal modele dahil değildir.
+\end{workedexamplebox}
+
+\section{Nonholonomik kısıt ve anlık hareket}
+Tekerlekli robotun gövde konfigürasyonu \(q=(x,y,\theta)\) olsun. Düzlemde yanal kaymayı yasaklayan ideal kısıt
+\[
+-\sin\theta\,\dot x+\cos\theta\,\dot y=0
+\]
+şeklindedir. Bu eşitlik, konfigürasyonun bir yüzeye hapsedilmesi değildir. İzinli anlık hareket
+\[
+\dot q=g_1(q)v+g_2(q)\omega,\quad
+g_1=(\cos\theta,\sin\theta,0)^\trans,\quad
+g_2=(0,0,1)^\trans
+\]
+ile gösterilebilir. \(v\) metre/saniye, \(\omega\) radyan/saniyedir. Robotun konfigürasyon uzayı üç boyutlu, anlık hız dağılımı iki boyutludur.
+
+Bu dağılımın integrallenebilirliğini anlamak için \([X,Y]=DY\,X-DX\,Y\) işaret kuralıyla
+\[
+[g_1,g_2]=(\sin\theta,-\cos\theta,0)^\trans
+\]
+hesaplanır. Bu vektör \(g_1,g_2\)'nin doğrusal gerdiği düzleme ait değildir. Frobenius koşulunun ihlali, bu dağılımın yerel holonomik yapraklarla temsil edilemeyeceğini gösterir. İdeal modelde hareket sıralarının bileşimi yanal net yer değiştirme üretebilir. Bu çıkarım engeller, dönüş yarıçapı, tek yönlü sürüş veya fiziksel hız sınırları için otomatik bir erişilebilirlik garantisi değildir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch02-unicycle}
+\caption{İzinli ileri hız ile yasaklanan anlık yanal hız. Sonlu manevra sonucu farklıdır.}
+\end{figure}
+
+\begin{workedexamplebox}{Sıfır anlık yan hız, sıfır net yan hareket değildir}
+İdeal diferansiyel sürüş robotu \((0,0,0)\)'dan başlasın. \(+\pi/2\) kadar yerinde dönsün, \(0.20\ \mathrm m\) ileri gitsin ve \(-\pi/2\) dönsün. Son konfigürasyon \((0,0.20,0)\)'dır. Her aşamada yanal kayma sıfırdır. Başlangıç ve bitiş yönelimi aynıdır. Bu örnek sonlu manevranın anlık hız kısıtından farklı olduğunu gösterir. Yerinde dönme varsayımı otomobil geometrisi için geçerli değildir.
+\end{workedexamplebox}
+
+\section{Eşitsizlik kısıtları ve izinli yönler}
+Eklem sınırı \(q_{\min}\le q\le q_{\max}\), temas açıklığı \(h(q)\ge0\) ve sürücü hız sınırı birbirinden farklıdır. İlk ikisi konfigürasyon eşitsizliği, sonuncusu hız kısıtıdır. \(h(q)>0\) iken temas kısıtı etkin değildir. \(h(q)=0\) sınırında düzenli bir kısıt için birinci mertebeden izinli hızlar \(\nabla h^\trans\dot q\ge0\) koşulunu sağlamalıdır. Bu koşul eğrilik veya çoklu temas altında tek başına sonlu hareketin yeterli testi değildir.
+
+Örneğin \(q_1=q_{1,\max}\) iken \(\dot q_1\le0\) gerekir. Bunun bir eşitlik gibi \(\dot q_1=0\) alınması, eklemin sınırdan uzaklaşmasını gereksiz yere engeller. Tek taraflı temas modelinin kuvvet ve ivme düzeyindeki tamamlayıcılık ilişkileri ileride işlenecektir.
+
+\section{Ortak 2R vaka: engelleri konfigürasyon uzayına taşımak}
+Önceki bölümdeki \(L_1=0.40\ \mathrm m,L_2=0.30\ \mathrm m\) robotu ele alalım. Dairesel engelin merkezi \(o=(0.30,0.10)^\trans\ \mathrm m\), yarıçapı \(R=0.06\ \mathrm m\) olsun. Çubuklar sıfır kalınlıklı çizgi parçaları, taban sabittir. Bu basit model fiziksel çarpışma garantisi vermez. Sonlu çubuk yarıçapı \(\rho\) ve ek açıklık \(s\) için bu modelde etkili engel yarıçapı \(R+\rho+s\) seçilebilir.
+
+Bir bağlantı parçasının uçları \(a,b\) olsun. Engel merkezine en yakın nokta
+\[
+t^\star=\operatorname{clip}\left(
+\frac{(o-a)^\trans(b-a)}{\|b-a\|^2},0,1\right),
+\qquad p^\star=a+t^\star(b-a)
+\]
+ile bulunur. Türetim: \(\|a+t(b-a)-o\|^2\) fonksiyonunun türevini sıfırlayarak sınırsız en küçük değer elde edilir, sonra \(t\in[0,1]\) aralığına izdüşürülür. \(a=b\) için nokta uzaklığı kullanılır. \(t^\star\) boyutsuz, \(p^\star\) metre birimindedir.
+\[
+h(q)=\min_{i=1,2}\operatorname{dist}(o,\text{bağlantı}_i(q))-R.
+\]
+\(h(q)\le0\) çarpışma veya temas olarak reddedilsin. Böylece Kartezyen uzaydaki daire, iki boyutlu açı uzayında genellikle eğrisel bir engel kümesine dönüşür.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch02-obstacle}
+\caption{Uç nokta engel dışında olsa bile birinci bağlantı engelle kesişebilir.}
+\end{figure}
+\begin{workedexamplebox}{Uç nokta testi neden yetersiz?}
+\(q_1=\operatorname{atan2}(0.10,0.30)\), \(q_2=0\) seçelim. İlk çubuk engel merkezinin içinden geçer: merkezin tabana uzaklığı \(\sqrt{0.10}\simeq0.3162\ \mathrm m<L_1\). Uç noktanın merkeze uzaklığı \(0.70-0.3162\simeq0.3838\ \mathrm m>R\). Yalnız TCP testi bu çarpışmayı kaçırır. Tam bağlantı testi ise negatif açıklık \(-0.06\ \mathrm m\) verir.
+\end{workedexamplebox}
+
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch02-cspace-map}
+\caption{Sayısal 2R konfigürasyon uzayı: 5 derece aralıklı 73 çarpı 73 örnek. Renk yalnız örnek noktasındaki ideal model sınıfını gösterir; hücrelerin tamamı için güvenlik kanıtı değildir. Karşılıklı kenarlar yalnız periyodik modelde özdeş kabul edilir.}
+\end{figure}
+Deneyde 5329 konfigürasyon örneği, iki ayrı açı koordinatı üzerinden taranmıştır. İlk bağlantının engel ile kesiştiği konfigürasyonlarda ikinci eklem açısını değiştirmek çarpışmayı ortadan kaldırmaz. Bu nedenle engel kümesinde ikinci açı boyunca uzanan bir bölge gözlenebilir. İkinci bağlantıya ait çarpışmalar ise iki açının birlikte değişmesine bağlıdır. Harita, yol planlamasının başlangıç verisidir; gerçek güvenli bölge sertifikası değildir.
+
+\section{Yol doğrulama ve örnekleme sınırları}
+İki serbest konfigürasyon arasında interpolasyonun da serbest olması gerekmez. Açılar \(q(s)=q_a+s(q_b-q_a)\) ile doğrusal değiştirilebilir; ideal periyodik eklemler için kısa açı farkı, fiziksel limitli eklemler için doğrudan izinli koordinatlar kullanılır. Sonlu sayıda örnekte çarpışma görülmemesi, örnekler arasında çarpışma olmadığı anlamına gelmez.
+
+2R için \(\|p_1'(s)\|\le L_1|q'_1|\) ve \(\|p_2'(s)\|\le (L_1+L_2)|q'_1|+L_2|q'_2|\). Bir bağlantı üzerindeki her nokta uç noktaların afin bileşimi olduğu için aynı ikinci üst sınır iki bağlantının tüm noktalarını kapsar. Durağan engel için mesafe fonksiyonu 1-Lipschitz olduğundan açıklığın değişimi de bu sınırla sınırlanır. Doğrusal interpolasyonda \(K=(L_1+L_2)|\Delta q_1|+L_2|\Delta q_2|\) metre birimindedir (\(s\) boyutsuz).
+\[
+\min_i h(q(i/M))>K/(2M)
+\]
+ise bu ideal modelde bütün yolun pozitif açıklığa sahip olduğu kanıtlanır; herhangi bir \(s\)'nin en yakın örneğe uzaklığı en fazla \(1/(2M)\)'dir. Eşitsizlik sağlanmazsa sonuç belirsizdir; daha ince bölme veya sürekli çarpışma hesabı gerekir. Model hatası, kayan nokta güvence payı ve fiziksel toleranslar bu matematiksel sınırın dışındadır.
+
+\begin{principlebox}{Üç değerli doğrulama}
+Çarpışma bulundu, model altında çarpışmasızlığı kanıtlandı ve örnekleme yetersiz kaldı durumlarını birbirinden ayır. Belirsiz sonucu güvenli olarak etiketleme.
+\end{principlebox}
+
+\section{Sayısal deney ve mühendislik kabulü}
+Bölümün JavaScript sayısal deneyinde periyodik açı farkı, ideal hareketlilik sayımı, dört çubuk kapanma ve hız ilişkisi, tekerlekli robot manevrası, segment uzaklığı, bağlantı çarpışması ve interpolasyon sınırı test edilir. Sabit tohumlu örnekler tekrar üretilebilir. Açı uzayı örneklerinin CSV olarak çıkarılması, engel kümesinin sayısal görselleştirilmesine imkân verir. Kod Node.js ile çalıştırılabilir; deney fiziksel robot testi değildir.
+
+\begin{fieldbox}{Mimari veri sözleşmesi}
+Model sürümü, eklem türü, periyodiklik, izinli aralık, birim, bağlantı geometrisi, engel verisinin zaman damgası ve çarpışma marjı planlayıcı ile kontrolcü arasında ortak olmalıdır. Planlayıcı torus üzerinde yol üretirken sürücünün sınırlı enkoder açısı kullanması, tutarlı görünen ama fiziksel olarak uygulanamayan komut oluşturabilir.
+\end{fieldbox}
+
+\section{Özet ve kontrol listesi}
+\begin{itemize}
+\item Konfigürasyonun fiziksel anlamı ve koordinat temsilinin tekilliği ayrılır.
+\item Hareketlilik sayımı bağımsız kısıtlar ve düzenli rank varsayımıyla kullanılır.
+\item Kapanma eşitliği ve hız kısıtı ayrı doğrulanır; giriş koordinatı tekilliği tam rank kaybından ayrılır.
+\item Nonholonomik sistemlerde konfigürasyon boyutu, anlık hız boyutu ve erişilebilirlik aynı kavram değildir.
+\item Engel geometrisi tüm bağlantılar için incelenir. Sonlu örnekleme kanıt değilse sonuç belirsiz olarak kaydedilir.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Tek dönel eklemin bir turdan az mekanik hareketi varsa neden \(S^1\) yerine aralık kullanılır? Çok turlu kablo sisteminde hangi ek durum gereklidir?
+\item Uzaysal bir RRP seri robotun hareketliliğini hesaplayın. Uç noktanın her yönelimini kontrol edebileceği sonucuna varılabilir mi?
+\item \(x^2+y^2=R^2\) kısıtı için bir teğet hız bazı çıkarın. \(R=0\) durumunda çıkarımın neden bozulduğunu açıklayın.
+\item Dört çubuk örneğinde \(u=\pi/2\) için kapanma ve hız matrisini hesaplayın. Bağımsız bir sayısal farkla doğrulayın.
+\item Nonholonomik robotta ileri gitme ve dönme sırası değiştirilince uç konfigürasyonu nasıl değişir? Yerinde dönemeyen araçla karşılaştırın.
+\item 2R robotun engel yarıçapına 10 mm bağlantı kalınlığı payı ve 5 mm açıklık ekleyin. Engel uzayı örneklerini yeniden üretin.
+\item Serbest iki poz seçin; önce az örnekle, sonra Lipschitz sınırı ile yolun durumunu sınıflandırın. Belirsiz sonucu çarpışmasız diye yorumlamayın.
+\end{enumerate}
+\chapterbibliography

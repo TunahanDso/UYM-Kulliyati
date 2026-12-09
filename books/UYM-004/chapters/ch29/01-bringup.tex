@@ -1,0 +1,43 @@
+\begin{chaptergoalbox}
+Kart üstü entegrasyonun aşamalarını ve geri dönüş koşullarını kurmak; elektriksel, zaman ve mekanik ölçümleri ayrı kabul kapılarına bağlamak; üretim izlenebilirliği ve belirsizlikli kabul kararını yeniden üretilebilir deneyle sınamak.
+\end{chaptergoalbox}
+
+\section{Prototipin çalışması ile ürünün kabulü farklıdır}
+Önceki bölümlerde 168 MHz Cortex-M, 128 KiB RAM, 512 KiB flash, 48 V örnek güç barası ve Linux üst katmanı varsayıldı. Gerçek parça, kart ve güç katı seçilmedi. Bu nedenle aşağıdaki kart üstü entegrasyon planı bir uygulanmış test raporu değil, hedef ürün için kademeli kabul tasarımıdır. Ürün güvenliği, risk analizi ve yetkili laboratuvar gerektirir. Bir breadboard üzerinde LED yakmak, aktüatörlü sistemin güvenli olduğunu göstermez.
+
+Her aşamada test edilen kart revizyonu, cihaz kimliği, firmware ve konfigürasyon hash'i, test düzeneği, cihaz kalibrasyonu, ölçüm koşulları, ham kayıt ve kabul kararı bağlanır. Aynı firmware'in farklı kartta veya farklı kalibrasyonla çalışması önceki kabulü otomatik devralmaz. Güvenlik açısından anlamlı değişiklikte etkilenen testler yeniden açılır. Bölüm 28'in NOT RUN, BLOCKED, INVALID ve INCONCLUSIVE durumları PASS sayılmaz.
+
+\subsection{Kademeli bring-up kapıları}
+Aşama 0 doküman ve enerjisiz incelemedir. Şema/netlist, PCB revizyonu, BOM, bileşen yönü, kritik ağlar, kısa devre, izolasyon mesafeleri ve reset/gate kutupları değerlendirilir. Ölçüm cihazı, besleme ve bağlantıların hedef gerilim kategorisine uygunluğu doğrulanır. Aşama 1 düşük enerjili mantık beslemesidir; motor çıkışı fiziksel olarak engellenmiş durumda rail, akım, reset, clock, boot ve debug kontrol edilir. Enerji sınırı, akım limiti ve ölçüm düzeni hedef risk incelemesinden çıkar; bu kitap sabit bir güvenli akım veya gerilim beyan etmez.
+
+Aşama 2 çevrebirim ve I/O, motor gücü olmadan sınanır: ADC referansı ve offset, timer/encoder fazı, DMA sahipliği, CAN/UART hata durumları, watchdog ve güvenli boot. Test sinyali gerçek sensörün yerini tutmaz; arayüz aralığı ve izolasyon doğrulanır. Aşama 3 HIL ve kontrollü düşük enerjili güç katı deneyidir; fiziksel gate ve bağımsız inhibit ölçülür, sürücü seçimine özgü korumalar denetlenir. Aşama 4 mekanik entegrasyon ve artan yük/hız deneyleri, aşama 5 ise üretim kabul kanıtlarının tamamlanmasıdır. Her aşama önceki kanıt, geçerli fixture ve ayrı yetkili ilerleme kararı ister. Bir testte sorun bulunduğunda fiziksel enerji güvenli şekilde sınırlandırılır; test kaydı korunur, kök neden ve tekrar test planı oluşturulur.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum width=33mm,minimum height=10mm}]
+\node[st](a) at (0,0){0\\Enerjisiz};
+\node[st](b) at (4,0){1\\Mantık gücü};
+\node[st](c) at (8,0){2\\I/O};
+\node[st](d) at (8,-2){3\\HIL / düşük enerji};
+\node[st](e) at (4,-2){4\\Mekanik / yük};
+\node[st](f) at (0,-2){5\\Üretim kabulü};
+\node[st,draw=UYMAmber](g) at (4,-4){Ret / inceleme\\enerji kısıtlı};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);\draw[->](e)--(f);
+\draw[->,UYMAmber,dashed](b)--(g);\draw[->,UYMAmber,dashed](d)--(g);\draw[->,UYMAmber,dashed](e)--(g);
+\end{tikzpicture}
+\caption{Kademeli entegrasyon kapıları; aşama geçişi fiziksel enerji verme komutu değildir.}\label{fig:ch29-stages}
+\end{figure}
+
+\subsection{Entegrasyon sırasında ölçüm sırası}
+Rail ve reset kararlılığı doğrulanmadan haberleşme arızasının yazılıma ait olduğu varsayılmaz. Timer tetik, ADC örnekleme ve PWM update Bölüm 27'deki ortak zaman izine bağlanır. Linux yük testleri, DMA ve kesme girişimi sırasında hızlı kontrol deadline'ları gözlenir. Sürücü fault veya güç kaybında fiziksel gate davranışı, yazılımın log mesajından bağımsız ölçülür. Bir probun toprak bağlantısı, izolasyon ve ortak mod gerilimleri test düzeneğinin parçasıdır; uygun olmayan ölçüm bağlantısı hem kartı hem operatörü riske atabilir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Kontrol & Gözlenen büyüklük & Açık kanıt\\\midrule
+Besleme & Rail, ripple, transient & Gerçek yük ve sıcaklık\\
+Reset & POR/BOR, gate kutbu & Osiloskop zaman izi\\
+Clock & Frekans, drift, faz & Kalibre referans\\
+I/O & ADC, encoder, PWM & Fiziksel sinyal ve ölçek\\
+İletişim & Hata, sıra, kayıp & Gerçek hat ve stres\\
+Mekanik & Konum, hız, duruş & Bağımsız referans ve yük\\\bottomrule
+\end{tabularx}
+\end{center}

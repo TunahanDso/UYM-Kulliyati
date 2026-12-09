@@ -1,0 +1,195 @@
+\chapter{Görev planlama: sembolik arama ve kısıtlar}
+\label{ch:008-symbolic}
+\begin{chaptergoalbox}
+Okuyucu sembolik durum, önerme, eylem, önkoşul, etki ve hedef ilişkisini biçimsel olarak kurabilmeli; STRIPS geçiş semantiğini uygulayabilmeli; ilerleyen ve gerileyen arama arasındaki farkı gösterebilmeli; PDDL alan ve problem dosyalarını okuyabilmeli; maliyetli arama, silme gevşetmesi ve hiyerarşik görev ayrıştırmasının varsayımlarını açıklayabilmeli; enerji kısıtı altında üretilen bir planı bağımsız yürütme denetimiyle doğrulayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Hedefi eylem dizisine dönüştürmek}
+Bir robotun misyonu bir malzemeyi istasyona teslim etmek olsun. Sisteme önceden yalnız bir hareket dizisi öğretildiyse istasyonun kullanılamaması, malzemenin başka konuma taşınması veya bir önkoşulun eksik olması yeni bir programlama ihtiyacı yaratabilir. Sembolik planlama, hangi eylemlerin hangi koşullarda uygulanabildiğini ve dünyayı nasıl değiştirdiğini tanımlayarak hedefe götüren diziyi çalışma zamanında aramayı amaçlar.
+
+Bölüm \ref{ch:008-mission}'deki görev grafında önceden belirlenmiş görevlerin seçimi ve sıralanması incelendi. Burada ise gerekli ara görevlerin kendileri hedefe ve durum modeline göre keşfedilebilir. Bölüm \ref{ch:008-bt}'deki davranış ağacı planı yürütebilir; planlayıcının olası dünya durumları üzerinde yaptığı aramayla aynı şey değildir. Bir planın bulunması, bütün hareketlerin fiziksel olarak uygulanabilir olduğunu veya güvenli tamamlanacağını ispatlamaz.
+
+\section{Önermeler, semboller ve dünya durumları}
+Sonlu bir atom kümesi $\mathcal F=\{f_1,\ldots,f_n\}$ tanımlayalım. Her atom, örneğin \texttt{at(robot,station)} veya \texttt{loaded(sample)}, mantıksal bir önermedir. Klasik iki değerli, kapalı dünya varsayımında durum $s\subseteq\mathcal F$, doğru olan atomların kümesidir; kümede olmayan atom yanlış kabul edilir. Dolayısıyla olası durumların sayısı en fazla $2^n$'dir. Fiziksel olarak tutarsız kombinasyonlar bu üst sınırın içindedir. Robotun aynı anda iki farklı istasyonda bulunamaması bir durum değişmeziyle ifade edilir.
+
+Yüklem, nesnelerle parametrelenebilen atom şablonudur. Nesneler sonlu olduğunda bütün parametre atamalarını açarak zemine indirgenmiş (grounded) atomlar ve eylemler elde edilebilir. Nesne sayısının büyümesi bu açılımı maliyetli hale getirir. Tip kısıtları ve erişilebilirlik analizi, anlamsız kombinasyonları azaltabilir.
+
+Kapalı dünya varsayımı fiziksel gözlem dünyasına körlemesine uygulanmamalıdır. Kameranın bir nesneyi görmemesi, nesnenin bulunmadığını kanıtlamaz. Gerçek sistemde doğrulanmış doğru, doğrulanmış yanlış ve bilinmeyen durumlar ayrılabilir; klasik planlayıcıya yalnız model sözleşmesi içinde yeterli kanıtı olan semboller aktarılır. Bölüm \ref{ch:008-odd}'deki UNKNOWN semantiği, Bölüm \ref{ch:008-mdp}'deki inanç durumuyla da ilişkilidir. Belirsizliği yok saymak yerine bilgi edinme, koşullu planlama veya olasılıksal karar yöntemleri gerekebilir.
+
+\section{STRIPS eylem modeli}
+Klasik STRIPS yaklaşımında bir eylem, önkoşullar ve dünya durumunu değiştiren etkiler ile temsil edilir \cite{fikes1971,ghallab2004}. Bu bölümde pozitif önkoşullu basit model kullanılıyor:
+\begin{equation}
+a=(\operatorname{Pre}(a),\operatorname{Add}(a),
+\operatorname{Del}(a),c(a)).
+\end{equation}
+Önkoşul, ekleme ve silme kümeleri $\mathcal F$'nin alt kümeleridir; ekleme ve silme kümelerinin ayrık olduğu varsayılır. $c(a)\geq0$ ortak maliyet biriminde eylem maliyetidir. Bir eylem
+\begin{equation}
+\operatorname{Pre}(a)\subseteq s
+\end{equation}
+ise uygulanabilirdir. İdeal sembolik geçiş
+\begin{equation}
+\gamma(s,a)=(s\setminus\operatorname{Del}(a))
+\cup\operatorname{Add}(a)
+\label{eq:008-strips-transition}
+\end{equation}
+ile tanımlanır. Etkisi belirtilmemiş atomlar değişmeden kalır. Bu çerçeve varsayımı, dış dünya değişikliklerini hesaba katmayan klasik deterministik modelin özelliğidir.
+
+Örneğin robot başlangıç istasyonunda, tutucusu boş ve malzeme erişilebilir ise alma eylemi
+\begin{align}
+\operatorname{Pre}(\mathrm{pick})&=\{at_S,empty,sample_S\},\\
+\operatorname{Add}(\mathrm{pick})&=\{loaded\},\\
+\operatorname{Del}(\mathrm{pick})&=\{empty,sample_S\}
+\end{align}
+olabilir. Bu atomların hiçbirinin fiziksel birimi yoktur. Gerçek tutucu kuvveti, konum toleransı ve yük ağırlığı ayrı nicel sözleşmelerdir. Eğer fiziksel eylem başarısız olursa modelin bütün ekleme etkileri otomatik olarak gerçek sayılmaz.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch09-transition.tex}}
+\caption{Sembolik geçiş modeli ve gerçek fiziksel yürütme arasındaki doğrulama sınırı.}
+\label{fig:008-symbolic-transition}
+\end{figure}
+
+\section{Klasik planlama problemi}
+Planlama problemi
+\begin{equation}
+\mathcal P=(\mathcal F,\mathcal A,s_0,G)
+\end{equation}
+ile tanımlansın. $\mathcal A$ sonlu eylem kümesi, $s_0$ başlangıç durumu ve $G\subseteq\mathcal F$ pozitif hedef atomlarıdır. Plan $\pi=(a_1,\ldots,a_m)$ uygulanabilir bir eylem dizisidir. Her adımda $s_i=\gamma(s_{i-1},a_i)$ tanımlı olmalı ve son durumda $G\subseteq s_m$ sağlanmalıdır. Hedef, başlangıçta sağlanmışsa boş plan geçerli olabilir.
+
+Toplamsal maliyet için
+\begin{equation}
+J(\pi)=\sum_{i=1}^m c(a_i)
+\end{equation}
+en küçük yapılabilir. Adım sayısı en az plan ile maliyeti en düşük plan genel halde aynı değildir. Maliyet metre, saniye, Wh veya açık tanımlı fayda kaybı biriminde olabilir. Farklı birimler doğrudan toplanmamalıdır. Bu bölümün laboratuvarında maliyet ve enerji Wh, görev süresi ise ayrı dakika kısıtıdır.
+
+\section{İleri yönlü arama ve durum kimliği}
+İleri yönlü (progression) arama başlangıç durumundan başlar. Her genişlemede mevcut durumda uygulanabilir eylemler bulunur ve Denklem \ref{eq:008-strips-transition} ile ardıl durumlar üretilir. Birim maliyette genişlik öncelikli arama en az eylemli planı bulabilir. Negatif olmayan değişken maliyetler için uniform-cost search (UCS), birikimli maliyeti en küçük düğümü öncelikli genişletir. Sonlu graf ve doğru durum anahtarı altında, hedef ilk kez öncelik kuyruğundan çıkarıldığında optimal maliyet elde edilir.
+
+Durum anahtarı yalnız sembolik atomlardan oluşursa kalan enerji ve süre gibi kaynaklar gözden kaçabilir. Aynı atom kümesine ulaşan iki planın biri daha uzun fakat düşük enerji tüketimli, diğeri daha kısa fakat yüksek enerji tüketimli olabilir. Gelecekteki uygulanabilirlik bu kaynaklara bağlıysa arama düğümünde kaynakların da temsil edilmesi gerekir. Örneğin $(s,t,e)$ düğümünde $t$ kullanılan süre (dk), $e$ tüketilmiş enerji (Wh) olarak tutulabilir. Aynı sembolik durum için süre ve enerji tüketimi birlikte daha küçük veya eşit olan bir etiket diğerine baskın olabilir; bu budama ancak gelecekteki maliyetler ve uygulanabilirlik için gerekli bütün geçmiş bilgisi düğümde temsil ediliyorsa geçerlidir.
+
+\section{Geri yönlü arama ve hedef geriletme}
+Pozitif hedef kümesi $G$ için bir eylem seçildiğinde, eylem hedefteki en az bir atomu eklemeli ve hedef atomlarından hiçbirini silmemelidir. Bu koşullar altında hedefin geriletilmesi (regression)
+\begin{equation}
+\operatorname{Reg}(G,a)=
+(G\setminus\operatorname{Add}(a))\cup\operatorname{Pre}(a)
+\end{equation}
+biçimindedir. Geriletilmiş koşulları sağlayan her durum, eylem uygulandığında orijinal hedefi sağlar. Bu sonuç pozitif hedef, deterministik add/delete etkileri ve dış değişiklik olmaması varsayımlarına dayanır.
+
+Örneğin $G=\{delivered\}$ ve bırakma eyleminin önkoşulu $\{at_L,loaded\}$, ekleme etkisi $\{delivered,empty\}$ ise geriletilmiş hedef $\{at_L,loaded\}$ olur. Bir taşıma eylemi ile $at_L$ elde edilirse geriye onun önkoşulları kalır. Geri yönlü arama hedefle ilgisi olmayan çok sayıda eylemi görmezden gelebilir; buna karşılık karmaşık koşullu etkiler ve kaynak kısıtları geriletme modelini büyütür.
+
+\section{Sezgisel arama ve silme gevşetmesi}
+A* aramasında $f(n)=g(n)+h(n)$, burada $g$ düğüme ulaşma maliyeti ve $h$ hedefe kalan maliyetin tahminidir. Kabul edilebilir (admissible) sezgisel fonksiyon gerçek optimal kalan maliyeti aşmaz. Tutarlılık için her geçişte $h(n)\leq c(n,n')+h(n')$ ve hedefte $h=0$ aranır. Kabul edilebilir fakat tutarsız sezgiselle graf aramasında gerektiğinde düğümlerin yeniden açılması önemlidir. Ayrıntılı graf araması Bölüm 14'te ele alınacaktır.
+
+Silme gevşetmesi (delete relaxation), eylemlerin silme etkilerini yok sayarak daha kolay bir problem oluşturur \cite{hoffmann2001}. Gerçek planın her adımı gevşetilmiş problemde de uygulanabildiği için aynı maliyet modeli altında optimal gevşetilmiş plan maliyeti gerçek optimum için alt sınırdır. Ancak gevşetilmiş bir plan fiziksel veya sembolik olarak gerçek dünyada geçerli olmak zorunda değildir. Robotun aynı anda iki konumda bulunması gibi etkiler gevşetilmiş durumda mümkün hale gelebilir.
+
+Basit $h_{\max}$ yaklaşımında başlangıçta doğru atomların maliyeti sıfırdır. Diğerleri için eylemler üzerinden
+\begin{equation}
+h(f)=\min_{a:f\in\operatorname{Add}(a)}
+\left[c(a)+\max_{p\in\operatorname{Pre}(a)}h(p)\right]
+\end{equation}
+bağıntısı sabit noktaya doğru gevşetilir; boş maksimum sıfırdır ve erişilemeyen atom maliyeti sonsuz kabul edilir. Hedef için $h_{\max}(G)=\max_{f\in G}h(f)$ alınabilir. Pozitif önkoşullar ve negatif olmayan maliyetlerde bu, paylaşılabilen alt hedef maliyetlerini toplamaktan kaçınan muhafazakâr bir alt sınırdır. Bir eylemin birden fazla hedefi aynı anda sağladığı durumda alt hedef maliyetlerini doğrudan toplamak gerçek maliyeti aşabilir. FF gibi pratik planlayıcıların gevşetilmiş plan sezgiselleri farklı nitelikler taşır; her sezgisel yöntem optimal arama garantisi vermez.
+
+\section{PDDL, GOAP ve HTN}
+Planning Domain Definition Language (PDDL), planlama alanı ile problem örneğini ayıran bir modelleme dilidir. Alan dosyasında tipler, yüklemler ve eylem şablonları; problem dosyasında nesneler, başlangıç durumu ve hedef belirtilir. PDDL2.1 zaman ve sayısal değişkenler için genişletmeler sunar \cite{fox2003}. Bir PDDL ayrıştırıcısının dosyayı kabul etmesi planın fiziksel dünyaya uygunluğunu doğrulamaz. Kütüphanelerin desteklediği dil alt kümeleri değişebilir.
+
+Goal-Oriented Action Planning (GOAP), özellikle çevrimiçi davranış seçimi uygulamalarında hedefe yönelik eylem önkoşulları ve etkiler üzerinden plan üretme yaklaşımıdır. Bir GOAP yürütücüsünün optimal olup olmadığı seçilen arama ve maliyet modeline bağlıdır. Hierarchical Task Network (HTN) ise üst düzey görevleri yöntemler aracılığıyla ilkel alt görevlere ayrıştırır. Örneğin teslimat görevi, uygun istasyon seçimi, yük alma, transfer ve yük bırakma alt görevlerine ayrılabilir. Yöntemler alan bilgisini aramaya dahil eder; bu durum arama maliyetini azaltabilir fakat yanlış ayrıştırma kuralları uygulanabilir çözümleri dışarıda bırakabilir.
+
+\begin{table}[htbp]
+\centering
+\caption{Yürütme ve plan üretimi yöntemlerinin kapsamı.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Yöntem & Temel girdi & Temel sonuç\\
+\midrule
+STRIPS / PDDL & Atomlar, eylemler, hedef & Sembolik plan modeli\\
+GOAP & Hedefler, eylemler, maliyet & Hedefe yönelik eylem dizisi\\
+HTN & Üst görev, ayrıştırma yöntemleri & İlkel görev ağı veya dizisi\\
+FSM / BT & Olay, koşul, beceri & Planın veya davranışın yürütülmesi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Çözümlü örnek: zaman ve enerji kısıtlı teslimat}
+Robot $S$ istasyonunda, tutucusu boş ve örnek malzeme $S$'de olsun. Hedef, malzemenin $L$ laboratuvarına teslim edilmesidir. Transfer iki seçenek içerir: doğrudan taşıma veya $H$ ara istasyonu üzerinden taşıma. Eylemlerin süre ve enerji değerleri eğitim amaçlı üst sınırlardır. Başka hareket veya dış olay yoktur. Başlangıç atomları $at_S,empty,sample_S$ ve hedef $delivered$ olarak tanımlanır.
+
+\begin{table}[htbp]
+\centering
+\caption{Teslimat alanının eylem şeması. Enerji Wh, süre dk.}
+\begin{tabularx}{\linewidth}{lXXrr}
+\toprule
+Eylem & Önkoşul & Etki (ekle; sil) & Wh & dk\\
+\midrule
+Pick & $at_S,empty,sample_S$ & $loaded$; $empty,sample_S$ & 1 & 1\\
+Direct & $at_S,loaded$ & $at_L$; $at_S$ & 8 & 2\\
+Via H & $at_S,loaded$ & $at_H$; $at_S$ & 3 & 3\\
+H to L & $at_H,loaded$ & $at_L$; $at_H$ & 2 & 3\\
+Drop & $at_L,loaded$ & $delivered,empty$; $loaded$ & 1 & 1\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Doğrudan plan üç eylem içerir:
+\begin{align}
+\pi_d&=(Pick,Direct,Drop),\\
+E_d&=1+8+1=10\ {\rm Wh},\\
+T_d&=1+2+1=4\ {\rm dk}.
+\end{align}
+Ara istasyon planı dört eylem içerir:
+\begin{align}
+\pi_h&=(Pick,ViaH,HtoL,Drop),\\
+E_h&=1+3+2+1=7\ {\rm Wh},\\
+T_h&=1+3+3+1=8\ {\rm dk}.
+\end{align}
+Dolayısıyla enerji minimizasyonu için 8 dk zaman ve en az 7 Wh görev bütçesi bulunduğunda ara istasyon planı tercih edilir. Zaman sınırı 6 dk ve enerji bütçesi 10 Wh ise yalnız doğrudan plan uygulanabilirdir. Zaman sınırı 6 dk, bütçe 9 Wh ise hiçbir plan uygulanabilir değildir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch09-routes.tex}
+\caption{İki planın farklı enerji ve zaman maliyetleri. Atom kümeleri teslimat durumunu, kenarlar sembolik transfer eylemlerini gösterir.}
+\label{fig:008-symbolic-routes}
+\end{figure}
+
+Bu modelde görev bütçesi, Bölüm \ref{ch:008-mission}'deki geri dönüş ve emniyet rezervleri ayrıldıktan sonraki bütçedir. Gerçek istasyona ulaşılıp ulaşılamayacağı, ara konumlarda güvenli geri çekilme olanağı ve güç sınırları ayrıca doğrulanmalıdır. Kaynaklar tüketildikçe monoton azalıyor ve yeni enerji kazanımı yok; bu nedenle bütçe aşan bir ön ek budanabilir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch09-feasibility.tex}
+\caption{Zaman ve görev enerjisi bütçesine göre uygulanabilir optimal plan bölgeleri. Düşük enerji planının yeterli zaman olmadan seçilemeyeceği görülür.}
+\label{fig:008-symbolic-feasibility}
+\end{figure}
+
+\section{PDDL dosyaları ve model eşleme}
+Laboratuvarla birlikte verilen \texttt{simulations/pddl/ch09-domain.pddl} ve \texttt{ch09-problem.pddl} dosyaları aynı atom ve eylem yapısını klasik STRIPS alt kümesinde temsil eder. Bu dosyalar yalnız sembolik erişilebilirliği modeller; Wh ve dk sınırları dosyalara dahil değildir. Python planlayıcı bu nicel kısıtları ayrı olarak uygular. Dolayısıyla klasik PDDL dosyasında bulunan bir planın nicel kısıtlı problemde geçerli olduğu doğrudan söylenemez.
+
+Bir planlama dosyasındaki \texttt{at-l} atomu fiziksel konum kestiriminin sonucu olarak yorumlanırken konum çerçevesi, hata sınırı ve istasyon kimliği denetlenmelidir. \texttt{loaded} atomu için tutucu konumu tek başına yeterli olmayabilir; yük varlığı ve işlem kimliği gerekir. Sembolik etkiler, ancak fiziksel beceriden gelen doğrulanmış sonuçla gerçek yürütücü durumuna işlenmelidir.
+
+\section{Plan yürütme, fiziksel doğrulama ve yeniden planlama}
+Planın her adımı başlamadan önce güncel önkoşullar, plan dönemi, veri tazeliği ve yetki yeniden denetlenir. Planlayıcı başlangıçta geçerli olan bir sembolü sonuna kadar geçerli varsayabilir; gerçek dünya dış olaylara açıktır. Bir istasyon kapanabilir, yük kayabilir veya enerji tahmini değişebilir. Planın tahmini ardıl durumu ile gözlenen sonuç uyuşmuyorsa bir sonraki eylemi körlemesine yürütmek yanlış olur.
+
+Plan doğrulayıcı, başlangıçtan itibaren bütün eylemleri sembolik geçişle yeniden oynatır; uygulanabilirliği, değişmezleri, toplam maliyeti ve hedefi sınar. Bu doğrulayıcı mümkün olduğunca plan üretiminden ayrılmalıdır. Fiziksel yürütme sırasında ise beceri arayüzü, komut kapısı ve sonuç kanıtı gereklidir. Sembolik plan bulunamadı, hesaplama bütçesi tükendi ve fiziksel güvenlik koşulu kaybedildi sonuçları farklı semantik durumlar olarak raporlanmalıdır.
+
+\section{Sayısal laboratuvar ve doğrulama}
+\texttt{simulations/python/ch09-planning.py} dosyası sonlu atom kümeleri üzerinde UCS çalıştırır, arama düğümünde zaman ve tüketilmiş enerjiyi tutar ve bütün eylem dizisini bağımsız olarak yeniden oynatan doğrulayıcı içerir. Eylem süreleri pozitif tamsayı olduğundan sonlu zaman bütçesi arama derinliğini sınırlar. Enerji maliyetleri negatif değildir. İki yolun analitik maliyetleri, geniş bir bütçe matrisi üzerinde bağımsız referans sonuçla karşılaştırılır.
+
+Doğrulama kapsamında 0--12 dk ve 0--15 Wh arasındaki 208 bütçe çifti ele alınır. Ek olarak hedef sağlanmadan sonlanan plan, uygulanabilir olmayan Drop başlangıcı, yetersiz bütçe ve geçersiz etkiler reddedilir. Enerji ve süre değişkenleri tamsayıdır; sürekli veya belirsiz kaynak tüketimine yönelik bir garanti verilmez.
+
+\section{Özet ve mühendislik kontrol listesi}
+Sembolik planlama hedef ile beceri arasındaki otomatik eylem üretim katmanıdır. STRIPS önkoşul ve etkileri; ileri ve geri arama durum ilişkilerini; sezgisel arama hesaplama maliyetini düzenler. Zaman, enerji, güvenlik ve fiziksel tamamlanma ayrı sözleşmelerdir.
+\begin{itemize}
+\item Fiziksel gözlem ile sembolik atom arasındaki kanıt eşlemesini tanımla.
+\item Bilinmeyen gözlemi otomatik yanlış olarak yorumlama.
+\item Önkoşul, ekleme, silme ve maliyet kümelerinin tutarlılığını denetle.
+\item Durum anahtarında gelecekteki uygulanabilirliği etkileyen kaynakları koru.
+\item Üretilen planı bağımsız olarak yeniden oynat ve hedefi doğrula.
+\item Her fiziksel eylemden önce geçerlilik ve yetkiyi yeniden kontrol et.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Pick eyleminin silme kümesinden $sample_S$ atomunu çıkarmanın hangi tutarsızlığa yol açabileceğini açıklayınız.
+\item Teslimat hedefini Drop, H to L ve Via H eylemleriyle geriletiniz. Başlangıç koşuluna ulaşmak için hangi eylem gerekir?
+\item Doğrudan transfer enerjisi 4 Wh'ye düşerse yeni optimal planı zaman bütçesine göre belirleyiniz.
+\item Robotun ara istasyonda şarj olabileceği bir modeli kurunuz. Monoton enerji tüketimi varsayımının hangi kısmı değişir?
+\item Aynı konuma ulaşan iki planın zaman ve enerji bakımından baskınlık ilişkisini örnekleyiniz.
+\item Bir yük algılayıcı UNKNOWN bildirirken sembolik planın nasıl bekletileceğini veya bilgi edinme görevi üreteceğini tasarlayınız.
+\end{enumerate}

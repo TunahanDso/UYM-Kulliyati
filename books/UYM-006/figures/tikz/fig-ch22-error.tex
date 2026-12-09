@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.6cm,xlabel={Zaman [s]},ylabel={TCP hata normu [mm]},grid=major,legend pos=north east]
+\addplot[UYMGray,thick] table[x=t,y expr=1000*\thisrow{clip_error},col sep=comma]{simulations/data/ch22_tracking.csv};
+\addplot[UYMAmber,thick] table[x=t,y expr=1000*\thisrow{weighted_error},col sep=comma]{simulations/data/ch22_tracking.csv};
+\addplot[UYMBlue,thick] table[x=t,y expr=1000*\thisrow{priority_error},col sep=comma]{simulations/data/ch22_tracking.csv};
+\legend{Kırpma,Kutu QP,Kesin öncelik}
+\end{axis}
+\end{tikzpicture}

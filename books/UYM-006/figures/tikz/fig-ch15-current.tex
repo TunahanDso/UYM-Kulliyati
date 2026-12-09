@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=5.5cm,xlabel={Zaman [s]},ylabel={Akım [A]},grid=major,legend pos=north east]
+\addplot[UYMBlue,thick] table[x=t,y=i1,col sep=comma]{simulations/data/ch15_motion.csv};
+\addplot[UYMAmber,thick] table[x=t,y=i2,col sep=comma]{simulations/data/ch15_motion.csv};
+\legend{Motor 1,Motor 2}
+\end{axis}
+\end{tikzpicture}

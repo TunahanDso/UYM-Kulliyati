@@ -1,0 +1,14 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=65mm,xlabel={Kalan mesafe (m)},ylabel={Hız (m/s)},xmin=.1,xmax=.8,ymin=0,ymax=1.8,grid=major,legend pos=north west]
+\addplot[fill=green!12,draw=none,domain=.1:.8,samples=80] {-.16+sqrt(.0256+4*(x-.1))} \closedcycle;
+\addplot[UYMBlue,thick,domain=.1:.8,samples=80] {-.16+sqrt(.0256+4*(x-.1))};
+\addlegendentry{Model hız sınırı}
+\addplot[UYMRed,dashed,domain=.1:.8] {1.2};
+\addlegendentry{Örnek işletim sınırı}
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit frenleme ve gecikme modelinde ayrım mesafesine bağlı hız üst sınırı. Yeşil alan yalnızca mesafe koşulunu temsil eder.}
+\label{fig:ch02-envelope}
+\end{figure}

@@ -1,0 +1,13 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,block/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=85mm,align=center,minimum height=10mm,font=\small}]
+\node[block](need){Paydaş ihtiyacı: iyi parça/saat};
+\node[block,below=of need](sc){SC-01: yüklü taşıma senaryosu};
+\node[block,below=of sc](req){REQ-02A: görev süresi};
+\node[block,below=of req](alloc){Alt sistem tahsisi: hareket, kontrol, arayüz};
+\node[block,below=of alloc](test){Test protokolü ve konfigürasyonlu sonuç};
+\draw[<->,thick](need)--(sc);\draw[<->,thick](sc)--(req);
+\draw[<->,thick](req)--(alloc);\draw[<->,thick](alloc)--(test);
+\end{tikzpicture}
+\caption{Gereksinimden kanıta iki yönlü izlenebilirlik örneği.}
+\label{fig:ch02-trace}
+\end{figure}

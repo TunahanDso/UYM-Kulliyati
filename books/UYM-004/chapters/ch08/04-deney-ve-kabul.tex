@@ -1,0 +1,38 @@
+\section{C11 release hesabı ve sentetik deney}
+Kod, periyodik zaman tabanında modüler farkı, sınırları, geciken release sayısını ve sonraki fazı hesaplar. Tam yarım aralık ve geçersiz periyot ayrı hata sonucudur. Çarpım 64 bit ile yapılır ve 32 bit modüler zaman alanına dönüştürülür. İşlev clock okumaz ve ISR yürütmez; tek bir zaman snapshot'ı alır. Bu ayrım host testini tekrar edilebilir kılar.
+\lstinputlisting[firstline=1,lastline=42]{code/c/ch08_timer.c}
+\section{Kabul matrisi}
+\begin{table}[H]
+\centering
+\caption{Zaman tabanı test ve hedef kabul ayrımı.}
+\begin{tabularx}{\textwidth}{p{3cm}XX}
+\toprule
+Ölçüt & Host kanıtı & Hedefte kalan\\
+\midrule
+Periyot hesabı & PSC/ARR ve tick aritmetiği & Clock ağacı, gerçek frekans\\
+Sarma & Modüler release ve capture & Overflow/capture yarışı\\
+Gecikme & Atlanan release sayısı & ISR, ADC, PWM zaman izi\\
+Faz & 1000 release simülasyonu & Jitter ve gerçek deadline\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Çözümlü sorular}
+\begin{enumerate}
+\item 72 MHz timer'dan 1 MHz tick: PSC=71; 20 kHz kenar hizalı update için ARR=49.
+\item 16 bit sayaç 65530'dan 4'e geçmişse modüler fark 10; bir tam sarma daha olmuşsa 65546 olabilir.
+\item 1 ms periyot, release 1000, now 3999 mikrosaniye: üç release geçmiş, iki atlanmış, sonraki 4000.
+\item 50 ppm hata 10 s'de 500 mikrosaniyedir; saat senkronizasyonu ve drift takibi gerekir.
+\end{enumerate}
+\section{Mühendislik kontrol listesi}
+\begin{enumerate}
+\item Timer giriş saati ve count modu cihaz belgesine uyuyor mu?
+\item Olay, pending, ISR, uygulama ve ölçüm zamanı ayrı mı?
+\item Acknowledge yan etkileri ve ortak IRQ kaynakları doğrulandı mı?
+\item Modüler saat yarım aralık ve reset sözleşmesi açık mı?
+\item Missed release politikası ve fiziksel güvenlik tepkisi tanımlı mı?
+\item Ölçülmüş gecikme ile analitik üst bütçe ayrı mı?
+\end{enumerate}
+\section{Uygulama ve özet}
+Periyodik betiğe 2.5 ms çalışma gecikmesi enjekte edin; release sayısı ve uygulama fazını karşılaştırın. Gerçek kartta timer çıkışı ile ISR giriş GPIO'su arasındaki zaman izini güvenli test düzeninde ölçmeyi planlayın. Kesmeler CPU servis mekanizması, timer fiziksel olay zaman tabanıdır. Faz, gecikme, jitter, deadline ve veri yaşı ayrı sözleşmelerdir.
+\nocite{armcmsis,armlatency,armbarrier,buttazzo2011}
+\chapterbibliography

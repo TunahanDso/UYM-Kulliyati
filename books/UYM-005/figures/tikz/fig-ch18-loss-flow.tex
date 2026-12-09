@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.7cm,minimum height=12mm}]
+\node[blk] (a) at (0,0) {Elektrik portu\\$P_e$};
+\node[blk] (m) at (4,0) {Elektromekanik\\dönüşüm};
+\node[blk] (s) at (8,0) {Mil portu\\$P_m$};
+\node[blk] (l) at (4,-2) {Kayıplar\\$P_{\rm loss}$};
+\node[blk] (t) at (4,-4) {Termal depolar\\ve ortam};
+\draw[->,thick] (a)--(m);\draw[->,thick] (m)--(s);
+\draw[->,UYMRed,thick] (m)--(l);\draw[->,UYMRed,thick] (l)--(t);
+\node[align=center] (e) at (4,1.7) {Manyetik ve kinetik\\enerji depoları};
+\draw[<->,UYMGreen] (m)--(e);
+\end{tikzpicture}

@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,scale=1.1]
+\draw[fill=UYMLightBlue,draw=UYMBlue,thick](0,0)ellipse(3 and .8);
+\draw[fill=UYMLightBlue,draw=UYMBlue,thick](.5,3)ellipse(2 and .6);
+\foreach \a/\b in {15/45,75/45,135/165,195/165,255/285,315/285}{
+\draw[UYMGray,line width=2.6pt]({3*cos(\a)},{.8*sin(\a)})--({.5+2*cos(\b)},{3+.6*sin(\b)});
+\fill[UYMBlue]({3*cos(\a)},{.8*sin(\a)})circle(.05);}
+\node[right]at(3.2,0){Taban};\node[right]at(2.7,3){Platform};
+\end{tikzpicture}

@@ -1,0 +1,28 @@
+\section{İşlemciler arası haberleşme (IPC)}
+Ayrı kartlarda UART/RS-485, CAN FD, SPI veya Ethernet kullanılabilir. Aynı SoC içindeki çekirdekler için mailbox interrupt, paylaşılan bellek ve mesaj halkası seçilebilir. Linux remoteproc uzak işlemcinin firmware yaşam döngüsünü yönetebilir; RPMsg virtio tabanlı mesaj kanalını sunar \cite{remoteproc21,rpmsg21}. Bunlar tek başına güvenlik sınırı veya zaman garantisi değildir. Linux'un uzaktaki işlemciyi resetleme ya da paylaşılan belleği yazma yetkisi gerçek kontrol hata alanını değiştirebilir.
+
+\subsection{Mesaj ile paylaşılan belleğin farkı}
+Mesaj taşımada paket sahibi, kapasite, timeout, sıra ve kopyalama maliyeti belirlenir. Paylaşılan bellekte ise adres alanı, cache tutarlılığı, memory barrier, DMA ve erişim yetkisi ayrıca belirlenir. Bölüm 15'teki tek üreticili tek tüketicili halka, C/Rust atomik bellek modeli üzerinde kurulmuştu. Farklı işlemcilerin ortak belleğinde aynı dil atomikleri, donanım tutarlılığı ve interconnect sözleşmesi doğrulanmadan doğrudan yeterli sayılamaz. Üretici payload'ı tamamlamadan hazır göstergesi yayınlamaz; tüketici sahipliği alıp işi bitirmeden tampon geri verilmez.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=9mm,align=center}]
+\node[st](a) at (0,0){Linux\\üretici};
+\node[st](b) at (4,0){Sınırlı\\mesaj halkası};
+\node[st](c) at (8,0){MCU\\tüketici};
+\node[st](d) at (8,-1.8){Yerel\\kontrol};
+\draw[->](a)--node[above]{yayınla}(b);
+\draw[->](b)--node[above]{sahiplen}(c);
+\draw[->](c)--(d);
+\draw[->](c) to[bend left=35] node[below]{tamponu iade et}(b);
+\end{tikzpicture}
+\caption{Paylaşılan bellek için kavramsal sahiplik. Cache temizleme/geçersizleştirme ve bariyerler hedef platforma özgüdür.}\label{fig:ch21-ipc}
+\end{figure}
+
+Komut kuyruğu dolduğunda eski komutları sınırsız saklamak tazelik şartını bozar. Bu kitaptaki tam sıra eşitliği politikası kayıp komuttan sonra otomatik latest-wins geçişine izin vermez. Komut kanalı dolduğunda yeni komut kabul edilmez ve kontrol tarafı zaman aşımıyla veya ayrı hata sinyaliyle güvenli politikaya geçer. Telemetri için sınırlı kayıplı kuyruk kullanılabilir. En yüksek öncelikli görev, telemetri tüketicisi çalışmadığı için durmamalıdır.
+
+100 Hz komut ve 30 ms tüketici blackout süresinde uç noktalar dahil en çok dört salım olabilir. Dört yuvalı halka bir yuva boş bırakıyorsa kapasitesi üçtür; dördüncü kayıt reddedilir. Beş yuva kapasite dört sağlasa bile 30 ms blackout, 20 ms komut ömrü ile uyumlu değildir. Tampon büyütmek zaman sözleşmesinin yerine geçmez.
+
+\subsection{Heartbeat, liveness ve komut tazeliği}
+Heartbeat bağlantının veya ilgili görevin canlılığına ilişkin bir işarettir; komutun yeni, doğru ve yetkili olduğunu kanıtlamaz. Bu bölümün örnek heartbeat ömrü 30 ms, komut ömrü 20 ms'dir. Heartbeat, komutun üretim zamanını veya son geçerli komut kaydını yenileyemez. Ağ aktarımında gerçek üretim damgası Bölüm 20'nin eşlenmiş saat alanına taşınır. Heartbeat için yerel alınma zamanı kullanılır; bu, uzaktaki görevin üretim anını değil alıcının gözlemlediği son geçerli heartbeat'i temsil eder. Her iki kanalın oturum ve sıra politikası belirlenmelidir.
+
+Heartbeat yalnız süreç içindeki zamanlayıcıdan üretilirse kontrol planlayıcısı kilitliyken de devam edebilir. Sağlık bilgisi gerekli işlerin ilerleme kanıtıyla ilişkilendirilebilir. Buna rağmen yanlış davranan görev geçerli heartbeat üretebilir. Komut sınırları ve fiziksel koruma ayrı kalmalıdır.

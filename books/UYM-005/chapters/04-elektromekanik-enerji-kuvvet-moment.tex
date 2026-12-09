@@ -1,0 +1,309 @@
+\chapter{Elektromekanik Enerji Dönüşümü, Kuvvet ve Moment}
+\label{chap:em-conversion}
+
+\begin{chaptergoalbox}
+Bu bölümde Lorentz kuvveti ile alan gerilmesi arasındaki modelleme ilişkisi, elektromekanik enerji bilançosu, sabit akımda eşenerji ve sabit akı bağlanımında enerji türevleri, değişken relüktanslı ve kalıcı mıknatıslı aktüatörler, çok sargılı sistemlerde moment, hareketli sargının geri EMK'sı, elektromanyetik çekme kararsızlığı ve birleşik elektrik--mekanik simülasyon incelenecektir. Okuyucu kuvvetin işaretini ve birimini bağımsız olarak denetleyebilecek, model sınırlarını açıklayabilecek ve enerji tutarlı bir aktüatör modelini sayısal olarak doğrulayabilecektir.
+\end{chaptergoalbox}
+
+\section{Elektrik enerjisinden mekanik işe}
+Önceki bölümlerde devre enerjisi ve manyetik alan enerjisi ayrı ayrı incelendi. Burada hareketli geometrinin alanla etkileşimini modele ekliyoruz. Bir aktüatörün akımı sabit olsa bile konumu değiştikçe akı bağlanımı değişebilir. Buna karşılık terminal gerilimi sabitken akım değişir. Bu iki deney aynı fiziksel sınır koşullarına sahip değildir. Dolayısıyla kuvveti yalnız $Li^2/2$ ifadesini konuma göre türeterek hesaplamak, hangi değişkenin sabit tutulduğunu belirtmeden, yanlış sonuç verebilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-energy-ports}
+\caption{Elektromekanik dönüştürücünün enerji portları. Mekanik portun pozitif yönü sistemden dışarıdır.}
+\end{figure}
+
+\section{Lorentz kuvveti ve hareket elektromotor kuvveti}
+Elektrik yükü $q$ (C), hızı $\vect u$ (m/s), elektrik alanı $\vect E$ (V/m) ve manyetik akı yoğunluğu $\vect B$ (T) için Lorentz kuvveti
+\[
+\vect F=q(\vect E+\vect u\times\vect B)
+\]
+olur. Manyetik bileşen tek bir noktasal yükün hızıyla dik olduğundan $q(\vect u\times\vect B)\cdot\vect u=0$. Bu gözlem motorun iş üretemeyeceği anlamına gelmez: iletken, yük taşıyıcıları, elektriksel kaynak ve mekanik bağlar birlikte enerji aktarır.
+
+İnce bir iletkende akım $i$ (A), yönlü tel elemanı $\dd\vect \ell$ (m) ve dış alan için
+\[
+\dd\vect F=i\,\dd\vect\ell\times\vect B.
+\]
+Düz ve düzgün alan içindeki uzunluğu $\ell$ olan iletkende $F=i\ell B\sin\gamma$; $\gamma$ iletken yönü ile alan arasındaki açıdır. Hacimsel akım yoğunluğu $\vect J$ (A/m$^2$) ile kuvvet yoğunluğu $\vect f=\vect J\times\vect B$ (N/m$^3$) biçiminde yazılabilir. Bu son ifade serbest akım taşıyan bölgenin manyetik kuvvet bileşenidir; mıknatıslanmış malzemelerin bütün mekanik kuvvetini yalnız serbest akım üzerinden hesaplamak yeterli değildir.
+
+Bir noktaya göre toplam moment
+\[
+\vect \tau=\int_V \vect r\times\vect f\,\dd V
+\]
+olup $\vect r$ referans noktasından konum vektörüdür. Kuvvet N, moment Nm cinsindendir. Moment ekseni ve işaret sözleşmesi belirtilmelidir.
+
+\begin{workedexamplebox}{Düz iletken ve hareket EMK'sı}
+$B=0{,}6$ T, $\ell=0{,}08$ m, $i=5$ A ve dik alan için $F=0{,}24$ N. İletken kuvvet yönünde $u=2$ m/s hızla hareket ederse motional EMK büyüklüğü $e=B\ell u=0{,}096$ V olur. İdeal dönüşüm gücü $ei=0{,}48$ W ve $Fu=0{,}48$ W eşittir. Burada direncin Joule kaybı ve alan kayıpları dahil değildir. Bir gerçek motor için aktif iletken sayısı, geometri ve alan dağılımı ayrıca hesaba katılır.
+\end{workedexamplebox}
+
+\section{Alan gerilmesi: Maxwell tensörü}
+Havadaki manyetostatik alanın mekanik etkisi, kapalı bir kontrol yüzeyi üzerinde Maxwell gerilme tensörüyle ifade edilebilir:
+\[
+\matr T_m=\frac{1}{\mu_0}\left(\vect B\vect B^\trans-\frac12(\vect B^\trans\vect B)\matr I\right).
+\]
+$\matr I$ birim matris, $\matr T_m$ Pa (N/m$^2$) birimindedir. Hava/vakum içinden seçilen ve ilgili cismi çevreleyen kapalı $S$ yüzeyinin dışa bakan normali $\vect n$ olsun:
+\[
+\vect F=\oint_S\matr T_m\vect n\,\dd A,\qquad
+\vect\tau=\oint_S\vect r\times(\matr T_m\vect n)\,\dd A.
+\]
+Bu manyetik kuazi-statik biçim, elektrik alan gerilmesini ve elektromanyetik momentumun zamana bağlı katkısını ihmal eder. Yüksek frekanslı veya elektrik alanın belirleyici olduğu sistemlerde tam elektromanyetik bilanço gerekir. Ferromanyetik malzeme içinden gelişigüzel bir yüzey geçirilerek aynı basit hava tensörünün kullanılması geçerli değildir.
+
+Hava aralığında alan yüzeye dik ve yaklaşık düzgünse çekme basıncı $p_m=B^2/(2\mu_0)$ olur. Düz bir yüzeyin etkin alanı $A$ ise $F\simeq A B^2/(2\mu_0)$. Alanın teğetsel bileşeni bulunuyorsa normal ve kayma gerilmeleri ayrılmalıdır. Bu nedenle bir motorun momenti, yalnız en yüksek hava aralığı akı yoğunluğundan çıkarılamaz.
+
+\section{Bir hareketli sargının enerji bilançosu}
+Tek elektrik portu ve tek mekanik serbestlik derecesi olan tersinir bir manyetik dönüştürücü seçelim. $i$ akım (A), $\lambda$ akı bağlanımı (Wb-sarım), $x$ mekanik konum (m), $F_e$ alanın hareketli parçaya uyguladığı pozitif yönlü kuvvet (N), $W_m$ alan enerjisi (J) olsun. Histerezis, girdap akımı ve diğer alan kayıpları yok; sargı direnci $R$ ayrı temsil edilsin.
+
+Terminal denklemi
+\[
+v=Ri+\dot\lambda
+\]
+olduğundan elektriksel dönüştürme portu gücü $i\dot\lambda$'dır. Mekanik çıkış gücü $F_e\dot x$ olarak tanımlanır. Korunum
+\begin{equation}
+i\,\dd\lambda=\dd W_m+F_e\,\dd x
+\label{eq:ch04-differential}
+\end{equation}
+biçimindedir. Dönel bir sistemde $x,F_e$ yerine açı $\theta$ (rad) ve moment $\tau_e$ (Nm) kullanılır. Enerji, konum ve akı bağlanımının tek değerli fonksiyonu olarak yazılabiliyorsa
+\[
+\dd W_m=\left.\frac{\partial W_m}{\partial\lambda}\right|_x\dd\lambda+
+\left.\frac{\partial W_m}{\partial x}\right|_\lambda\dd x.
+\]
+Katsayıların karşılaştırılmasından
+\[
+i=\left.\frac{\partial W_m}{\partial\lambda}\right|_x,\qquad
+F_e=-\left.\frac{\partial W_m}{\partial x}\right|_\lambda
+\]
+elde edilir. Sabit akı bağlanımında sistemin mekanik kuvveti alan enerjisinin konumla azaldığı yöne doğrudur.
+
+\begin{derivationbox}{Legendre dönüşümü ve eşenerji}
+Uygun tersinir akı--akım bağıntısında eşenerjiyi
+\[
+W'_m(i,x)=i\lambda-W_m(\lambda,x)
+\]
+olarak tanımlayalım. Diferansiyeli
+\[
+\dd W'_m=\lambda\,\dd i+i\,\dd\lambda-\dd W_m
+=\lambda\,\dd i+F_e\,\dd x
+\]
+olur. Böylece
+\[
+\lambda=\left.\frac{\partial W'_m}{\partial i}\right|_x,\qquad
+F_e=\left.\frac{\partial W'_m}{\partial x}\right|_i.
+\]
+Sabit akım türevi pozitif, sabit akı türevi negatif işaretlidir. Bunlar farklı deney kısıtları altında aynı fiziksel kuvveti verir. Akı bağıntısı tek değerli değilse (histerezis gibi) bu iki değişkenli tersinir potansiyel bütün çevrimi temsil edemez.
+\end{derivationbox}
+
+\subsection{Sanal iş ve sınır koşulu}
+Sanal yer değiştirme, dinamik zaman adımı değildir. Hesaplanan çalışma noktasının yakınında, belirli elektriksel kısıt korunurken geometri küçük miktarda değiştirilir. Sayısal alan çözümünde $W'_m(i,x+\delta x)$ ve $W'_m(i,x-\delta x)$ aynı akım, aynı malzeme modeli ve tutarlı ağ koşullarında hesaplanır. Merkezi fark
+\[
+F_e\simeq\frac{W'_m(i,x+\delta x)-W'_m(i,x-\delta x)}{2\delta x}
+\]
+olur. Çok büyük $\delta x$ kesme hatası; çok küçük $\delta x$ sayısal çıkarma ve ağ hatası üretir. Birkaç adımla yakınsama araştırılır. Alan enerjisi ile eşenerji birbirinin yerine geçirilmemelidir.
+
+\section{Değişken endüktanslı aktüatör}
+Manyetik devrede $\lambda=L(x)i$ olsun. $L(x)>0$ ve malzeme her sabit geometride doğrusal ise
+\[
+W_m(\lambda,x)=\frac{\lambda^2}{2L(x)},\qquad W'_m(i,x)=\frac12L(x)i^2.
+\]
+İki türev aynı sonucu verir:
+\begin{equation}
+F_e=\frac12i^2\frac{\dd L}{\dd x}.
+\label{eq:ch04-reluctance-force}
+\end{equation}
+Dönel sistem için $\tau_e=\tfrac12 i^2\,\dd L/\dd\theta$. Akımın işaretinin değişmesi tek başına relüktans kuvvetinin yönünü tersine çevirmez. Akımın karesi yerine mutlak akım kullanmak boyutsal olarak da hatalıdır: H A$^2$/m = J/m = N.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-actuator}
+\caption{Tek hava aralığı baskın, hareketli demir nüveli eğitim aktüatörü. $x$ artarken aralık küçülür.}
+\end{figure}
+
+Nüve relüktansını, kaçak akıyı, saçaklanmayı ve doygunluğu ihmal eden tek aralıklı modelde $g=g_0-x>0$. $N$ sarım, etkin alan $A$ ve başlangıç aralığı $g_0$ ile
+\[
+K=\mu_0N^2A,\quad L(x)=\frac{K}{g_0-x},\quad
+F_e(i,x)=\frac{Ki^2}{2(g_0-x)^2}.
+\]
+$K$ H m birimindedir. Hava aralığındaki $B=\mu_0 Ni/g$ değeri gerilme denklemine konduğunda aynı kuvvet elde edilir. Bu bağımsız alan yöntemi ile enerji yönteminin basit geometrili bir denetimidir.
+
+\begin{workedexamplebox}{Çekme kuvveti ve değişken endüktans}
+$N=200$, $A=200$ mm$^2$, $g_0=3$ mm, $i=0{,}75$ A ve $x=0$ için $K=1{,}00531\cdot10^{-5}$ H m, $L=3{,}351$ mH, $B=0{,}06283$ T, $F_e=0{,}31416$ N bulunur. $x=0{,}6$ mm olduğunda aynı akım için aralık 2,4 mm, endüktans 4,189 mH ve kuvvet 0,49087 N olur. Kuvvet artış oranı $(3/2{,}4)^2=1{,}5625$'tir. Bu karşılaştırma sabit akım içindir; sabit gerilimli bir kaynağın geçici akımını temsil etmez.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-force}
+\caption{Sabit akımda aralık küçüldükçe relüktans kuvveti artar. Çizim yalnız modelin tanımlı konum aralığında verilmiştir.}
+\end{figure}
+
+\subsection{Hareket gerilimi ve bağlaşık model}
+$\lambda=L(x)i$ zamanla türetilirse
+\[
+v=Ri+L(x)\dot i+i L_x(x)\dot x,\qquad L_x=\frac{\dd L}{\dd x}.
+\]
+Son terim konuma bağlı endüktansın hareket gerilimidir. $iL_x\dot x$ volt birimindedir. Enerji denetiminde bu terimin tamamı mekanik güce eşit değildir: alan enerjisinin konum bağımlı değişimi de vardır. Gerçekten
+\[
+i\dot\lambda=L i\dot i+i^2 L_x\dot x,\qquad
+\dot W_m=L i\dot i+\frac12i^2 L_x\dot x.
+\]
+Aradaki fark $F_e\dot x$ olur. Hareket gerilimini atıp kuvveti korumak enerji üreten yapay bir model oluşturabilir.
+
+\subsection{Mekanik yük ve çekme kararsızlığı}
+Kütle $m$ (kg), yay katsayısı $k_s$ (N/m), viskoz sönüm $c$ (Ns/m) ve dış yük $F_\ell$ (N) için
+\[
+m\ddot x=F_e-k_sx-c\dot x-F_\ell.
+\]
+Sabit akımlı ve dış yüksüz dengede $k_s x=F_e(i,x)$. Küçük mekanik sapmalar için etkin rijitlik $k_{\rm eff}=k_s-\partial F_e/\partial x|_i$. Pozitif sönümle yerel mekanik kararlılık için $k_{\rm eff}>0$ gerekir. İdeal modelde $\partial F_e/\partial x=Ki^2/g^3$ ve denge yerine yazılırsa $k_{\rm eff}=k_s(1-2x/g)$. Sınır $x=g_0/3$ olur. Bu, yalnız ideal tek aralık, sabit akım, doğrusal yay ve sıfır dış yük için bir statik çekme sınırıdır; gerçek gerilim sürücüsünde elektriksel dinamikler ve kontrol çevrimi de kararlılığı belirler.
+
+\section{Kalıcı mıknatıslı ve çok sargılı dönüştürücüler}
+Tek sargı ve kalıcı mıknatıslı bir rotor için basit açısal model
+\[
+\lambda(i,\theta)=L(\theta)i+\lambda_{\rm pm}(\theta).
+\]
+Burada $\lambda_{\rm pm}$ mıknatısın sargıya bağladığı akıdır. Eşenerji akı bağıntısından
+\[
+W'_m=\frac12 L(\theta)i^2+i\lambda_{\rm pm}(\theta)+C_0(\theta)
+\]
+biçiminde elde edilir. $C_0(\theta)$, akım integrasyonuyla belirlenemeyen konuma bağlı sıfır akım eşenerjisidir. Dolayısıyla
+\[
+\tau_e=\frac12 i^2 L_\theta+i\lambda_{{\rm pm},\theta}
++C_{0,\theta}.
+\]
+İlk terim relüktans momenti, ikinci terim mıknatıs ve sargı etkileşimi, üçüncü terim sıfır akımda oluşabilen konum momentidir (örneğin oluklanma momenti). Simetrik ideal bir modelde $C_0$ sabit alınabilir; gerçek motor için bunun varsayım olduğu belirtilmelidir.
+
+$\lambda_{\rm pm}=\Lambda\cos(p\theta)$ örneğinde $p$ kutup çifti sayısı, $\Lambda$ bağlanım tepe değeridir. Mıknatıs momenti $-p\Lambda i\sin(p\theta)$ olur. Hareket EMK'sı $e_{\rm pm}=\lambda_{{\rm pm},\theta}\omega$ ile $\tau_{\rm pm}\omega=i e_{\rm pm}$ doğrulanır. Burada $\theta$ mekanik açı, $p\theta$ elektriksel açıdır; katsayının kaybolması yanlış kutup sayısı ölçeklemesine neden olur.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-rotor}
+\caption{Tek sargı ekseni ile ideal kalıcı mıknatıs rotor alanının göreli açısı. Gerçek çok fazlı sargı modeli değildir.}
+\end{figure}
+
+Çok sargılı, doğrusal ve karşılıklı etkileşimli durumda
+\[
+\vect\lambda=\matr L(\theta)\vect i+\vect\lambda_{\rm pm}(\theta),
+\qquad
+W'_m=\tfrac12\vect i^\trans\matr L\vect i+
+\vect i^\trans\vect\lambda_{\rm pm}+C_0.
+\]
+$\matr L$ simetrik ve pozitif yarı belirli kabul edilmiştir; enerji durum değişkeni olarak akı kullanılacaksa terslenebilirlik ayrıca gerekir. Moment
+\[
+\tau_e=\frac12\vect i^\trans\frac{\partial\matr L}{\partial\theta}\vect i+
+\vect i^\trans\frac{\partial\vect\lambda_{\rm pm}}{\partial\theta}
++\frac{\dd C_0}{\dd\theta}
+\]
+olur. Doğrusal olmayan tersinir çok sargılı haritada $\partial\lambda_j/\partial i_k=\partial\lambda_k/\partial i_j$ yerel karşılıklılık koşuludur. Bağımsız eğri uydurmaları bu koşulu bozabilir. Akı haritası tabanlı motor kontrolünde enerji potansiyelinden türetme veya karşılıklılık denetimi önemlidir. Clarke/Park dönüşümleri, moment ölçeği ve alan yönlendirmeli kontrol sonraki kısımlarda ayrı türetilecektir \cite{kirtley2005,mit6007}.
+
+\section{Bağlaşık aktüatörün sayısal doğrulanması}
+Doğrusal malzeme fakat konuma bağlı endüktans içeren bir eğitim problemi ele alalım. Akı bağlanımını elektriksel durum olarak seçmek hareket geriliminin ayrıca elle eklenmesini gerektirmez:
+\[
+\begin{aligned}
+i&=\lambda/L(x),&\dot\lambda&=v-Ri,\\
+\dot x&=u,&m\dot u&=F_e-k_sx-cu.
+\end{aligned}
+\]
+Dış yük yoktur. Sistem depolanan enerjisi
+\[
+E_s=\frac{\lambda^2}{2L(x)}+\frac12mu^2+\frac12k_sx^2
+\]
+ve denge $\dot E_s=vi-Ri^2-cu^2$ olur. Akım durumu yerine akı durumu seçilmesi, fiziksel modelin farklı olduğu anlamına gelmez; dönüşüm $L>0$ iken eşdeğerdir.
+
+\begin{table}[H]
+\centering
+\caption{Sayısal eğitim modelinin parametreleri.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Parametre & Değer & Açıklama \\
+\midrule
+$N,A,g_0$ & 200; 200 mm$^2$; 3 mm & Manyetik geometri \\
+$R$ & 4 ohm & Sabit sargı direnci \\
+$m$ & 0,08 kg & Hareketli kütle \\
+$k_s$ & 4000 N/m & Doğrusal yay \\
+$c$ & 3 Ns/m & Viskoz sönüm \\
+$v(t)$ & 0--40 ms: 3 V; sonra 0 V & İdeal gerilim portu \\
+$x(0),u(0),\lambda(0)$ & 0; 0; 0 & Başlangıç durumları \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\texttt{simulations/python/ch04-actuator.py} betiği 100 ms boyunca nominal 20 mikro saniye ve ince 10 mikro saniye adımlarla RK4 entegrasyonu gerçekleştirir. Gerilim değişimi iki zaman ağına da hizalanmıştır; adım içindeki dört türev değerlendirmesi aynı gerilim değerini kullanır. Sıfır gerilimli ikinci evre ideal sıfır gerilim portudur; açık devre, gerçek serbest dolaşım yolu veya sürücü kapatma davranışı ile özdeş değildir. Konumun $|x|<1$ mm sınırında kalması programatik olarak denetlenir. Temas, çarpma, yay doğrusal olmaması ve doygunluk model dışındadır.
+
+\begin{table}[H]
+\centering
+\caption{Yerel olarak çalıştırılan Python deneyinin sayısal sonuçları.}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Büyüklük & Sonuç \\
+\midrule
+Nominal / ince örnek sayısı & 5001 / 10001 (başlangıç ve son dahil) \\
+Tepe konum (nominal) & 0,144055 mm \\
+Tepe akım (nominal) & 0,752540 A \\
+Tepe kuvvet (nominal) & 0,346383 N \\
+Maksimum mutlak enerji artığı (nominal) & $1{,}23322\cdot10^{-11}$ J \\
+Maksimum mutlak enerji artığı (ince) & $7{,}64976\cdot10^{-13}$ J \\
+Toplam elektrik girişi (nominal) & 0,08805509 J \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-transient}
+\caption{Yerel Python deneyinin nominal adım çıktısından seyreltilmiş konum ve akım örnekleri. Kırmızı çizgi 40 ms gerilim değişimini gösterir. Konumun negatif değerlere geçmesi iki yönlü ideal yay modelinin sonucudur; fiziksel durdurucu yoktur.}
+\end{figure}
+
+Enerji artığı 100 ms sonunda $r_E=E_{\rm in}-E_{\rm Cu}-E_{\rm damp}-E_s$ ile hesaplanır; başlangıç enerjisi sıfırdır. Adım yarıya indiğinde maksimum artığın yaklaşık 16 kat azalması beklenen dördüncü mertebe davranışıyla uyumludur, ancak yalnız iki çözünürlükten genel yakınsama mertebesi garantisi çıkarılmaz. Üç ayrı konum ve üç ayrı akımda (negatif, sıfır, pozitif) enerji, eşenerji ve alan basıncı üzerinden hesaplanan kuvvetler de analitik kuvvetle karşılaştırılır.
+
+\section{Saha mühendisliği: model seçimi ve deney}
+Bir elektromanyetik aktüatörün gerçek karakterizasyonunda kuvvet--akım--konum haritası, akı bağlanımı veya diferansiyel endüktans, sargı sıcaklığı ve mekanik sürtünme ayrı ölçülür. Kuvvet sensörü kalibrasyonu, sıfır ofseti, mekanik hizalama ve akım kararlılığı kayıt altına alınır. Konum sabitlenirken yapılan ölçüm, hareketli aktüatörün dinamik performansını tek başına doğrulamaz. Alan modeli, farklı konumlarda yerel doygunluğu ve kaçak akıyı hesaba katmalıdır. Tek bir çalışma noktasına uydurulmuş $L(x)$ veya moment sabiti bütün görev profiline taşınmamalıdır.
+
+\begin{table}[H]
+\centering
+\caption{Kuvvet ve moment modelleme yöntemlerinin kullanım alanı.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Yöntem & Uygun kullanım & Kritik koşul \\
+\midrule
+Lorentz & Dış alanda akım taşıyan iletken & Alan ve akım dağılımı bilinmeli \\
+Maxwell tensörü & Hava aralığından toplam kuvvet/moment & Kapalı uygun yüzey, alan çözümü \\
+Sanal iş/eşenerji & Değişken geometri, tersinir alan modeli & Sabit akım veya akı kısıtı açık \\
+Deneysel harita & Gerçek cihaz ve belirsizlik & Ölçüm kalibrasyonu, kapsam ve sıcaklık \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{warningbox}{Hatalı kuvvet işareti ve ideal aralık}
+Sabit akımda enerji yerine sabit akı enerjisi türevi kullanmak veya $g=g_0-x$ yönünü ters yazmak çekme kuvvetini yanlış yöne çevirebilir. $g\to0$ iken ideal modelin sonsuz kuvvet vermesi fiziksel değildir. Nüve relüktansı, doygunluk, temas ve mekanik sınırlar daha önce devreye girer. Model tanım alanı dışında simülasyonun durdurulması bir ürün güvenlik fonksiyonu değildir.
+\end{warningbox}
+
+\section{Bölüm özeti, kontrol listesi ve çalışmalar}
+Elektromekanik kuvvet enerji dönüşümünün konumsal türevidir. Tersinir alanda sabit akı için enerji, sabit akım için eşenerji kullanılır. Değişken endüktans kuvveti akımın karesine, kalıcı mıknatıs etkileşimi ise uygun modelde akımın işaretine bağımlıdır. Hareket gerilimi ile kuvvetin aynı akı haritasından türetilmesi enerji tutarlılığını sağlar.
+
+\begin{itemize}
+\item Mekanik pozitif yön ve terminal işaretleri tanımlandı mı?
+\item Enerji türevinde hangi değişkenin sabit olduğu yazıldı mı?
+\item Kaçak, saçaklanma, doygunluk ve histerezis sınırları biliniyor mu?
+\item Akı ve moment haritaları karşılıklılık ve enerji bilançosuyla tutarlı mı?
+\item Sayısal adım yakınsaması ve fiziksel model doğrulaması birbirinden ayrıldı mı?
+\item Kalıcı mıknatısın sıfır akım momenti gerekiyorsa ayrı temsil edildi mi?
+\end{itemize}
+
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item Sabit akım deneyinde kaynak neden mekanik konum değişirken enerji sağlayabilir?
+\item Sıfır akımda oluklanma momenti varsa yalnız $\int_0^i\lambda\,\dd i$ neden yetersiz kalır?
+\item Tek aralık modelinde aralık kapandıkça hangi varsayımlar ilk bozulur?
+\item Küçük enerji artığı neden deneysel kuvvet doğruluğunu tek başına garanti etmez?
+\end{enumerate}
+
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 0,5 T düzgün dış alan, 0,2 m dik iletken ve 3 A akım için kuvvet? \emph{Cevap:} 0,3 N.
+\item $L_x=0{,}4$ H/m, $i=-2$ A için relüktans kuvveti? \emph{Cevap:} 0,8 N, pozitif $x$ yönünde.
+\item $B=0{,}1$ T ve 200 mm$^2$ etkin hava aralığı alanı için ideal kuvvet? \emph{Cevap:} yaklaşık 0,796 N.
+\item $\lambda_{\rm pm}=0{,}02\cos(4\theta)$ Wb-sarım, $\theta=\pi/8$, $i=3$ A için mıknatıs momenti? \emph{Cevap:} $-0{,}24$ Nm.
+\item 3 mm başlangıç aralıklı ideal sabit akım ve doğrusal yay modelinde statik çekme sınırı konumu? \emph{Cevap:} 1 mm; gerçek cihaz sınırı değildir.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Simülasyonda yay katsayısını yüzde 25 değiştirin ve konum, tepe kuvvet, bakır kaybı ile enerji artığını ayrı raporlayın. Ardından akı durumlu modeli akım durumlu biçimde yeniden kurarak hareket geriliminin dahil edilip edilmemesinin enerji artığına etkisini karşılaştırın. Konum sınırı ihlal edilirse modeli zorla sürdürmeyin; geçerlilik sınırını açıklayın. Gerçek donanım enerjilendirme bu çalışmanın parçası değildir.
+
+\chapterbibliography

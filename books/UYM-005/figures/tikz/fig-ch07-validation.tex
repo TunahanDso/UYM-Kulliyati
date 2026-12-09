@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6.2cm,ybar,bar width=14pt,ymin=0,ymax=65,ylabel={Çıkış büyüklüğü (V)},symbolic x coords={Buck,Boost,Buck-boost},xtick=data,legend pos=north west,nodes near coords,point meta=y,every node near coord/.append style={font=\scriptsize},legend style={font=\small}]
+\addplot[fill=UYMBlue!70,draw=UYMBlue] coordinates {(Buck,9.6)(Boost,39.9964)(Buck-boost,15.9965)};
+\addlegendentry{10 ohm}
+\addplot[fill=UYMGreen!55,draw=UYMGreen] coordinates {(Buck,19.2012)(Boost,56.5780)(Buck-boost,42.9326)};
+\addlegendentry{200 ohm}
+\end{axis}
+\end{tikzpicture}

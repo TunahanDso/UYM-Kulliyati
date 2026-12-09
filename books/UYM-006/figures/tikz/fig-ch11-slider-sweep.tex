@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={Zaman [s]},ylabel={İvme büyüklüğü [m/s$^2$]},grid=major,legend pos=north west]
+\addplot[UYMBlue,thick] table[x=time_s,y=centripetal_m_s2,col sep=comma]{simulations/data/ch11_rotating_slider.csv};
+\addplot[UYMAmber,thick,dashed] table[x=time_s,y=coriolis_m_s2,col sep=comma]{simulations/data/ch11_rotating_slider.csv};
+\addplot[UYMGreen,thick] table[x=time_s,y=total_acc_m_s2,col sep=comma]{simulations/data/ch11_rotating_slider.csv};
+\legend{Merkezcil,Coriolis,Toplam norm}
+\end{axis}
+\end{tikzpicture}

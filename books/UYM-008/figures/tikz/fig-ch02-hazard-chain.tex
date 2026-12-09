@@ -1,0 +1,13 @@
+\begin{tikzpicture}[node distance=6mm, every node/.style={font=\small}, b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=27mm,minimum height=12mm,align=center}]
+\node[b] (a) {Tehlike\\hareket enerjisi};
+\node[b,right=of a] (b) {Koşul\\yaya yaklaşımı};
+\node[b,right=of b] (c) {Olay\\temas};
+\node[b,right=of c] (d) {Sonuç\\yaralanma};
+\draw[-{Latex},thick] (a)--(b);
+\draw[-{Latex},thick] (b)--(c);
+\draw[-{Latex},thick] (c)--(d);
+\node[below=of b,align=center] (e) {Algılama ve\\hareket kısıtı};
+\node[below=of c,align=center] (f) {Frenleme ve\\enerji sınırlama};
+\draw[-{Latex},dashed] (e)--(b);
+\draw[-{Latex},dashed] (f)--(c);
+\end{tikzpicture}

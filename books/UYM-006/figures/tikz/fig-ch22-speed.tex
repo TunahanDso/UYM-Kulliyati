@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.6cm,xlabel={Zaman [s]},ylabel={Eklem hızı [rad/s]},grid=major,legend pos=south east]
+\addplot[UYMBlue,thick] table[x=t,y=priority_v1,col sep=comma]{simulations/data/ch22_tracking.csv};
+\addplot[UYMAmber,thick] table[x=t,y=priority_v2,col sep=comma]{simulations/data/ch22_tracking.csv};
+\addplot[UYMGreen,thick] table[x=t,y=priority_v3,col sep=comma]{simulations/data/ch22_tracking.csv};
+\addplot[UYMRed,dashed,domain=0:4]{.65};
+\addplot[UYMRed,dashed,domain=0:4,forget plot]{-.65};
+\legend{J1,J2,J3,Sınır}
+\end{axis}
+\end{tikzpicture}

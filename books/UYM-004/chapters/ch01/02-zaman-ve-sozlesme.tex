@@ -1,0 +1,27 @@
+\section{Zaman: ölçümden uygulamaya}
+Ölçüm edinim zamanı \(t_s\), hesap başlangıcı \(t_b\), hesap bitişi \(t_e\) ve uygulama zamanı \(t_a\) olsun. Ölçüm yaşı \(a_y=t_b-t_s\), hesap süresi \(C=t_e-t_b\), uçtan uca gecikme \(\tau=t_a-t_s\). Periyot \(T\) bunların hiçbirine eşit olmak zorunda değildir. Zaman damgası paket alındığında değil mümkünse fiziksel edinim noktasında oluşturulur.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw[-{Latex}] (0,0)--(12,0) node[right] {$t$};
+\foreach \x/\n in {1/s,4/b,6/e,9/a}{\draw[UYMGray] (\x,-.2)--(\x,.3);\node[below] at (\x,-.2) {$t_{\n}$};}
+\draw[<->,UYMBlue] (1,1)--(4,1) node[midway,above] {ölçüm yaşı};
+\draw[<->,UYMGreen] (4,1)--(6,1) node[midway,above] {$C$};
+\draw[<->,UYMAmber] (6,1)--(9,1) node[midway,above] {uygulama beklemesi};
+\draw[<->] (1,2.1)--(9,2.1) node[midway,above] {$\tau$};
+\end{tikzpicture}
+\caption{Ölçüm yaşı, hesap süresi ve uçtan uca gecikme.}
+\label{fig:ch01-time-contract}
+\end{figure}
+\begin{workedexamplebox}{1 kHz kontrolün gecikme bütçesi}
+Edinim 0, hesap başlangıcı 120, bitiş 200, PWM güncellemesi 250 mikrosaniye olsun. Yaş 120, hesap 80, uçtan uca gecikme 250 mikrosaniye. Periyot 1000 mikrosaniye. Yalnız işlem süresini ölçerek 80 mikrosaniye gecikme raporlamak yanlış olur. 200 rad/s'de 250 mikrosaniye saf gecikme yaklaşık 0.05 radyan veya \(2.86^\circ\) faz kaybıdır. ZOH etkisi ayrıca ve çift sayılmadan ele alınır. Bu sayılar ölçülmüş donanım verisi değildir.
+\end{workedexamplebox}
+\section{Monoton sayaç ve taşma}
+32 bit işaretsiz mikrosaniye sayacı \(2^{32}\) adımda sarılır: 4294.967296 s, yaklaşık 71.58 dakika. Modüler fark
+\[
+a=(t_{\rm now}-t_{\rm stamp})\bmod 2^{32}
+\]
+olur. Yaşın yarım aralıktan küçük olduğu sözleşmesi altında \(a<2^{31}\) geçmiş veya eşzamanlı, \(a\geq2^{31}\) gelecek veya belirsiz kabul edilir. Tam yarım aralık yön tayini için belirsizdir. Yeniden başlama ve farklı saat alanları bu varsayımı bozar; oturum kimliği ve saat senkronizasyonu gerekir. Damga 4294967290, şimdi 4 ise fark 10 mikrosaniye. İşaretli taşmaya güvenilmez; C işaretsiz çıkarma kullanılır.
+Sıra numarası için \(d=(n_{\rm new}-n_{\rm last})\bmod2^{32}\) ve \(0<d<2^{31}\) yeni kabul edilir. Bu sözleşme paketlerin yarım aralıktan fazla ayrılmadığını varsayar. CRC veya HMAC tek başına güncellik kanıtı değildir. Yeni oturumun güvenilir kurulması ayrıca gerekir.
+\section{Fiziksel tepki bütçesi}
+Komut ömrü 20 ms, denetim periyodu 1 ms, sürücü tepki üst sınırı varsayımsal 2 ms ise son geçerli damgadan tepkiye kadar kaba üst hesap 23 ms'dir; saat farkı hariç. \(v=0.6\,\mathrm{m/s}\) için 13.8 mm yol. İdeal sabit fren ivmesi 5 m/s² için \(v^2/(2a)=36\) mm, toplam 49.8 mm. Fren kuvveti, yön, yük, jerk ve bağımsız emniyet gerçek ölçüm ister. Bu gerçek güvenli mesafe değildir.

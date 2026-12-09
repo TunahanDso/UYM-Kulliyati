@@ -1,0 +1,14 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\newcommand{\nineD}[2]{\begin{scope}[shift={(#1)},rotate=#2]\draw (-.5,0)--(-.2,0) (.2,0)--(.5,0);\draw[fill=UYMBlue] (-.2,-.19)--(-.2,.19)--(.2,0)--cycle;\draw[thick] (.2,-.23)--(.2,.23);\end{scope}}
+\draw (0,2) node[left]{$a$}--(1.5,2);
+\draw (4.5,2)--(6,2) node[right]{$b$};
+\draw (1.5,2)--(1.5,2.5) (1.5,3.5)--(1.5,4)--(4.5,4)--(4.5,3.5) (4.5,2.5)--(4.5,2);
+\nineD{1.5,3}{90}\nineD{4.5,3}{90}
+\draw (1.5,2)--(1.5,1.5) (1.5,.5)--(1.5,0)--(4.5,0)--(4.5,.5) (4.5,1.5)--(4.5,2);
+\nineD{1.5,1}{90}\nineD{4.5,1}{90}
+\draw (3,4)--(3,4.65) node[above,UYMRed]{$+$};
+\draw (3,0)--(3,-.65) node[below,UYMRed]{$-$};
+\node at (3,2) {$v_d$};
+\node[align=center,font=\scriptsize] at (3,-1.2) {Yük $+$ ve $-$ uçları arasına bağlanır.};
+\foreach \p in {(3,4),(3,0),(1.5,2),(4.5,2)}{\fill \p circle(2pt);}
+\end{tikzpicture}

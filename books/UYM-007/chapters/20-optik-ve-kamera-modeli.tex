@@ -1,0 +1,147 @@
+\chapter{Optik, kamera modeli ve görüntü oluşumu}
+\label{ch:007-optics}
+\begin{chaptergoalbox}
+Okuyucu ışığın optik sistemde yayılımı ile sayısal görüntünün oluşumu arasındaki fiziksel zinciri kurabilmeli; ince mercek ve perspektif kamera modellerini ayırabilmeli; görüntü çözünürlüğü, foton gürültüsü, pozlama ve hareket bulanıklığını hesaplayabilmeli; üç boyutlu noktanın kamera projeksiyonu ve kovaryansını türetebilmelidir.
+\end{chaptergoalbox}
+
+\section{Görüntü bir fiziksel ölçümdür}
+Kamera, çevrenin üç boyutlu geometrisini doğrudan kaydetmez. Yüzeylerden gelen ışığın optik düzenek aracılığıyla algılayıcı düzleminde oluşturduğu dağılımı örnekler. Yüzey malzemesi, aydınlatma, gölgelenme, optik geçirgenlik, pozlama ve sensör elektroniği aynı görüntüyü etkiler. Pikseldeki bir gri değer genel durumda ne doğrudan nesne uzaklığı ne de yüzey yansıtıcılığıdır. Makine görüsü, görüntüden fiziksel dünya hakkında görevle ilgili çıkarım yapar; ters problemin hangi varsayımlarla çözülebildiği açıklanmalıdır.
+
+Işınım gücü watt, irradiance (bir yüzeye gelen ışınım gücü yoğunluğu) W/metre kare, radiance W/(metre kare steradyan) cinsindedir. Fotometrik lux ve candela, insan görme duyarlılığına göre spektral ağırlıklandırılmış büyüklüklerdir. Kameranın spektral duyarlılığı insanınki ile aynı olmak zorunda değildir. Aynı lux değerindeki iki farklı spektrum farklı kamera sinyalleri oluşturabilir.
+
+\section{Yansıma, kırılma ve yüzey görünümü}
+Geometrik optikte iki ortam arayüzünde kırılma $n_1\sin\theta_1=n_2\sin\theta_2$ Snell yasasıyla ifade edilir. Açılar yüzey normaline göre ölçülür. Mercek yüzeyleri ışın doğrultularını değiştirerek görüntü oluşumunu sağlar. Dalga boyu değiştikçe kırılma indisi değişebildiğinden kromatik aberasyon ortaya çıkabilir. Yansıma için ideal ayna modelinde geliş ve yansıma açıları eşittir. Lambert tipi ideal dağınık yüzeyde sabit aydınlatma altında çıkan radiance görüş yönünden bağımsızdır. Gerçek yüzeyler speküler yansıma, geçirgenlik ve yön bağımlılığı gösterebilir. Bu fark özellikle parlak metal, su yüzeyi ve cam üzerinde çalışan robotlar için önemlidir.
+
+\section{İnce mercek ve odak}
+Paraksiyal ince mercek modelinde pozitif yakınsak mercek, gerçek nesne ve gerçek görüntü için
+\[
+\frac1f=\frac1{s_o}+\frac1{s_i},\qquad m=-\frac{s_i}{s_o}
+\]
+olur. $f$ odak uzaklığı, $s_o$ nesne uzaklığı, $s_i$ görüntü uzaklığı aynı uzunluk birimindedir. $m$ boyutsuz yanal büyütmedir. Negatif işaret gerçek görüntünün ters oluşmasını ifade eder. Kalın mercek ve çok elemanlı objektifte asal düzlemler, pupil konumu ve odak ayarı dikkate alınmalıdır; fiziksel lens üzerinde ölçülen herhangi bir mesafe otomatik olarak $f$ değildir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,x=1cm,y=1cm]
+\draw[->,gray] (-5,0)--(5,0) node[right]{Optik eksen};
+\draw[UYMBlue,very thick,<->] (0,-2)--(0,2);
+\draw[->,thick] (-4,0)--(-4,1.6);
+\draw[->,thick,UYMGreen] (2,0)--(2,-.8);
+\draw[UYMRed,thick] (-4,1.6)--(0,1.6)--(2,-.8);
+\draw[UYMRed,thick] (-4,1.6)--(2,-.8);
+\fill (-1.333,0) circle(1.7pt) node[below]{$F_1$};
+\fill (1.333,0) circle(1.7pt) node[above]{$F_2$};
+\draw[<->] (-4,-2.3)--(0,-2.3) node[midway,below]{$s_o$};
+\draw[<->] (0,-2.3)--(2,-2.3) node[midway,below]{$s_i$};
+\node[above] at (-4,1.7){Nesne};
+\node[right] at (2,-.8){Görüntü};
+\end{tikzpicture}
+\caption{İdeal ince mercekte iki temel ışın; örnek oranlar $s_o=4$, $s_i=2$, $f=4/3$.}
+\end{figure}
+
+\begin{workedexamplebox}{Sonlu nesne mesafesinde görüntü}
+$f=12$ mm, $s_o=600$ mm için $s_i=fs_o/(s_o-f)=12,2449$ mm olur. 50 mm yüksekliğindeki cismin görüntü büyüklüğü yaklaşık 1,0204 mm'dir. Piksel adımı 3,45 mikrometre olan ideal algılayıcıda yaklaşık 296 piksel yüksekliğe karşılık gelir. Odak sonsuza ayarlanmışsa görüntü düzlemi yaklaşık $f$ uzaklığındadır; yakın nesne tam odakta olmayabilir.
+\end{workedexamplebox}
+
+\section{Diyafram, alan derinliği ve kırınım}
+Diyafram sayısı $N_f=f/D_e$ olup $D_e$ giriş pupil çapıdır. Aynı sahne, geçirgenlik ve pozlama altında görüntü düzlemindeki irradiance yaklaşık $1/N_f^2$ ile ölçeklenir. f/2'den f/4'e geçiş ideal durumda dörtte bir ışık anlamına gelir. Gerçek geçirgenlik kaybı için T-stop gibi ölçüler kullanılabilir. Alan derinliği, kabul edilen bulanıklık çapına, odak uzaklığına, odak mesafesine ve diyafram sayısına bağlıdır; tüm mesafelerin fiziksel olarak kusursuz odakta bulunduğu bölge değildir.
+
+Dairesel ideal açıklığın kırınım sınırlı Airy diskinin ilk sıfırlar arasındaki çapı görüntü düzleminde yaklaşık
+\[
+d_A=2,44\lambda N_f
+\]
+olur. $\lambda$ ve $d_A$ aynı uzunluk birimindedir. $\lambda=550$ nm ve f/8 için çap 10,736 mikrometre, 3,45 mikrometre pikselde yaklaşık 3,11 piksel olur. Diyaframı kısmanın alan derinliğini artırması, kırınım bulanıklığını da artırabilir. Bu tek dalga boylu ideal hesap gerçek aberasyon ve örnekleme etkisini içermez.
+
+\section{PSF, MTF ve örnekleme}
+Nokta yayılım fonksiyonu (PSF) noktasal kaynağın görüntüdeki cevabıdır. Yerel doğrusal ve öteleme değişmez modelde görüntü $g=h_{\rm PSF}*f+n$ biçiminde evrişimle ifade edilir. Optik transfer fonksiyonu PSF'nin Fourier dönüşümü, MTF normalize edilmiş genliğidir. MTF, farklı uzaysal frekansların kontrast aktarımını açıklar. Tek bir megapiksel değeri optik çözünürlüğü belirlemez. Piksel aralığı $d_p$ için görüntü düzleminde Nyquist uzaysal frekansı $1/(2d_p)$ olur. 3,45 mikrometre adımında yaklaşık 144,93 çevrim/mm elde edilir. Optik sistem bu sınırın üzerindeki kontrastı yeterince bastırmıyorsa uzaysal aliasing oluşabilir. PSF görüş alanına, odak ve dalga boyuna göre değişiyorsa global tek evrişim modeli sınırlıdır.
+
+\section{Foton dönüşümü ve CMOS ölçüm zinciri}
+Bir piksele gelen ortalama foton sayısı $\mu_p$, kuantum verimi $\eta$ ise ideal ortalama fotoelektron sayısı $\mu_e=\eta\mu_p$ olur. Monokromatik ışıkta foton enerjisi $E_p=h_Pc/\lambda$ ile hesaplanır; $h_P$ Planck sabitidir. Piksel alanı $A_p$, pozlama süresi $T_e$ ve düzgün irradiance $E$ için ideal $\mu_p=EA_pT_e/E_p$ yaklaşımı kullanılabilir. Geniş spektrumda spektral integral gerekir.
+
+Poisson foton istatistiğinde fotoelektron varyansı yaklaşık $\mu_e$ olur. Bağımsız okuma gürültüsü $\sigma_r$ elektron RMS ve ek karanlık akım gürültüsü $\sigma_d$ ile basit
+\[
+\mathrm{SNR}=\frac{\mu_e}{\sqrt{\mu_e+\sigma_r^2+\sigma_d^2}}
+\]
+modeli kullanılır. Elektron sayısı ve DN (digital number) aynı değildir. Dönüşüm kazancı, siyah seviye, ADC bit derinliği ve doygunluk belgelenmelidir. EMVA 1288 kamera performansını karşılaştırmak için tanımlı ölçüm yöntemleri sağlar \cite{emva1288}; buradaki basit model bir standart uygunluk testi değildir.
+
+\begin{workedexamplebox}{Foton sınırlı ve okuma sınırlı ölçüm}
+$\mu_e=100$ elektron, $\sigma_r=5$ elektron ve karanlık gürültüsü ihmal edilirse SNR $100/\sqrt{125}=8,944$ olur. $\mu_e=10000$ için yaklaşık 99,875 bulunur. Pozlamayı dört katına çıkarmak foton sınırlı rejimde SNR'yi yaklaşık iki katına çıkarır; doygunluk ve hareket bulanıklığı bu seçimi sınırlayabilir.
+\end{workedexamplebox}
+
+\section{Pozlama, kazanç, dinamik aralık ve hareket}
+Full-well kapasitesi pikselin taşıyabileceği yaklaşık yük sınırıdır. Basit doğrusal sensörde 20000 elektron kapasite ve 4 elektron okuma gürültüsü için kapasite/gürültü oranı 5000, $20\log_{10}(5000)\simeq73,98$ dB olur. Bu eğitim hesabı gerçek dinamik aralık ölçüm protokolünü ikame etmez. Analog kazanç ADC kullanımını değiştirebilir; piksele ulaşan foton sayısını artırmaz. Sayısal kazanç da kaybolmuş sinyali geri getirmez. HDR birden çok pozlama veya özel piksel mimarisi kullanabilir; hareketli sahnede hayaletlenme ve zaman uyuşmazlığı oluşabilir.
+
+Görüntüde yaklaşık sabit piksel hızı $\dot u$ altında hareket bulanıklığı uzunluğu $b=|\dot u|T_e$ piksel olur. Örneğin 300 piksel/s hareket ve 10 ms pozlama 3 piksel yayılma oluşturur. İstenen 0,5 piksel sınırında $T_e\le1,667$ ms gerekir. Bu basit doğrusal hareket modelidir; dönme, derinlik farkı ve ivme uzaysal olarak değişen PSF oluşturabilir. Kısa pozlama daha fazla ışık veya daha yüksek sensör duyarlılığı gerektirebilir.
+
+\section{Bayer dizisi, renk ve görüntü işlem zinciri}
+Renkli tek sensörlü kamerada Bayer gibi renk filtre dizisi her fotosite farklı spektral kanal örnekletir. Demosaicing eksik renkleri komşulardan kestirir. Beyaz dengesi kanal kazançlarını, renk dönüşümü spektral cevabın seçilen renk uzayına eşlenmesini, gamma veya tone mapping görüntü tonlarının dönüşümünü sağlar. Bu işlemler doğrusal olmayan ve uzaysal bağımlı olabilir. RAW verisi, işlenmiş sRGB görüntüsü ve sıkıştırılmış video aynı ölçüm modeliyle ele alınmamalıdır. Geometrik öznitelik için bazı işlemler faydalı, fotometrik karşılaştırma için bozucu olabilir. Otomatik pozlama ve beyaz dengesi ayarları zaman boyunca değişiyorsa görüntü yoğunluğu sabitliği varsayımı zayıflar.
+
+\section{Perspektif kamera ve koordinat konvansiyonu}
+Kamera çerçevesi $x$ sağ, $y$ aşağı, $z$ ileri seçilsin. Dünya noktası $p_W$ için $p_C=R_{CW}p_W+t_{CW}$, $p_C=[X,Y,Z]^\trans$ ve $Z>0$ olsun. Sanal görüntü düzlemi optik merkezin önüne alınarak ters görüntü işareti kamera modelinde düzenlenir. Normalize koordinatlar
+\[
+x=X/Z,\quad y=Y/Z
+\]
+olur. İç parametre matrisi
+\[
+K=\begin{bmatrix}f_x&s&c_x\\0&f_y&c_y\\0&0&1\end{bmatrix}
+\]
+ile
+\[
+\widetilde u\sim K[R_{CW}\mid t_{CW}]\widetilde p_W,\qquad
+u=f_xx+sy+c_x,\quad v=f_yy+c_y.
+\]
+$f_x,f_y,s,c_x,c_y$ piksel ölçeğindedir; $x,y$ boyutsuzdur. Fiziksel odak uzaklığı ve piksel adımı ile yaklaşık $f_x=f/d_x$, $f_y=f/d_y$ bulunur. Gerçek kalibre edilmiş değerler odak, görüntü kırpma ve yeniden örneklemeye bağlıdır. Homojen eşitlik ölçeğe kadar eşitliği belirtir, metrik derinliği vermez \cite{hartley2004}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\fill (0,0) circle(2pt) node[below left]{Optik merkez};
+\draw[->,gray] (0,0)--(9,0) node[right]{$Z$};
+\draw[->,gray] (0,0)--(0,3.5) node[above]{$X$};
+\draw[UYMBlue,very thick] (2,-1.5)--(2,2.5);
+\draw[dashed,gray] (7,2.8)--(7,0) node[below]{$Z$};
+\draw[UYMGreen,thick] (0,0)--(7,2.8);
+\fill[UYMRed] (7,2.8) circle(2.5pt) node[above]{$P_C$};
+\fill[UYMRed] (2,.8) circle(2.5pt) node[right]{$fX/Z$};
+\draw[<->] (0,-1)--(2,-1) node[midway,below]{$f$};
+\node[above] at (2,2.5){Sanal görüntü düzlemi};
+\end{tikzpicture}
+\caption{Perspektif bölmenin iki boyutlu kesitte benzer üçgenlerle gösterimi.}
+\end{figure}
+
+\section{Projeksiyon Jacobianı ve belirsizlik}
+Sıfır skew ve distorsiyonsuz model için
+\[
+J_\pi=\frac{\partial(u,v)}{\partial(X,Y,Z)}
+=\begin{bmatrix}f_x/Z&0&-f_xX/Z^2\\0&f_y/Z&-f_yY/Z^2\end{bmatrix}.
+\]
+Girdi metre ise türev piksel/metre ölçeğindedir. Küçük nokta belirsizliği $P_C$ için görüntü kovaryansı $P_{uv}\simeq J_\pi P_CJ_\pi^\trans+R_{\rm pix}$ olur; piksel ölçüm hatası bağımsız kabul edilmiştir. Kamera pozu ve iç parametreler belirsizse ilgili Jacobianlar ve çapraz kovaryanslar da eklenir. $Z\to0$ olduğunda perspektif model tekilleşir. Negatif derinlikteki nokta matematiksel piksel üretse bile fiziksel görünürlük koşulunu sağlamaz.
+
+\begin{workedexamplebox}{Sayısal projeksiyon}
+$f_x=800$, $f_y=810$, $c_x=640$, $c_y=360$ piksel ve $p_C=(0,4;-0,2;2)$ m olsun. Normalize nokta $(0,2;-0,1)$, görüntü $(800;279)$ pikseldir. Jacobian
+$\left[\begin{smallmatrix}400&0&-80\\0&405&40,5\end{smallmatrix}\right]$
+piksel/metredir. 1 cm bağımsız X hatası yaklaşık 4 piksel U hatası üretir. Bu örnekte mercek distorsiyonu ve poz hatası yoktur.
+\end{workedexamplebox}
+
+\section{Ters projeksiyon, görüş alanı ve tek kameranın sınırı}
+Distorsiyonsuz piksel $\widetilde u=[u,v,1]^\trans$ için $d=K^{-1}\widetilde u$ bir görüş ışınıdır. $p_C=Zd$ ile sonsuz sayıda pozitif derinlik aynı piksele düşer. Tek görüntüden metrik derinlik için bilinen geometri, hareket, stereo, aktif ölçüm veya öğrenilmiş önsel gerekir. Öğrenilmiş monoküler derinlik fiziksel olarak tekil problemi veri önselleriyle çözer; genelleme ve ölçek doğrulaması ayrıdır.
+
+Merkezlenmiş ideal kamera için yatay görüş alanı $\mathrm{FOV}_x=2\arctan(W/(2f_x))$ olur. $W$ piksel cinsinden görüntü genişliğidir. Optik merkez kaymışsa sol ve sağ açılar ayrı hesaplanır. 1280 piksel genişlik ve 800 piksel odak için yatay görüş alanı yaklaşık 77,32 derecedir. Distorsiyonlu geniş açılı mercekte bu ifade yalnız ideal perspektif modele aittir. Bir nesnenin görüntüde bulunması, lensin o bölgede yeterli MTF veya kalibrasyon doğruluğu sağladığı anlamına gelmez.
+
+\section{Mühendislik seçimi ve kabul}
+Endüstriyel boyut ölçümünde perspektif ölçek derinliğe bağlıdır. Telecentrik optik uygun çalışma aralığında büyütme değişimini azaltabilir; maliyet, alan ve açıklık sınırlamaları vardır. Mobil robot için geniş görüş alanı, çözünürlük, hareket bulanıklığı, düşük ışık ve zaman senkronizasyonu birlikte değerlendirilir. Sualtı kamerasında düz port ve hava-su arayüzü, merkezi perspektif modelini bozabilir; uygun kırılmalı model gerekir. Kamera seçimi yalnız megapiksel, maksimum FPS veya nominal görüş alanına indirgenmemelidir.
+
+\section{Kontrol listesi ve laboratuvar}
+\begin{itemize}
+\item Optik, piksel adımı, pozlama ve renk işleme zinciri belgeli mi?
+\item SNR, doygunluk, MTF ve hareket bulanıklığı ayrı değerlendiriliyor mu?
+\item Kamera eksenleri, projeksiyon ve poz yönü açık mı?
+\item Görünürlük, derinlik tekilliği ve görüş alanı kontrol ediliyor mu?
+\item Analitik projeksiyon Jacobianı merkezî farkla doğrulandı mı?
+\end{itemize}
+\section{Sorular ve uygulama}
+\begin{enumerate}
+\item 8 mm mercek ve 4 mikrometre piksel için nominal piksel odak uzaklığını hesaplayın.
+\item f/4 ile f/11 arasında ideal ışık oranını ve 550 nm Airy çaplarını karşılaştırın.
+\item $Z$ iki katına çıktığında aynı X değişiminin piksel etkisini bulun.
+\item Bir kamera için farklı pozlama ve hız değerlerinde bulanıklık bütçesi oluşturun; projeksiyon Jacobianını sayısal doğrulayın.
+\end{enumerate}

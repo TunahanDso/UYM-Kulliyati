@@ -1,0 +1,16 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, node distance=12mm, every node/.style={font=\small},block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=36mm,minimum height=15mm}]
+\node[block] (design) {Ürün sistemi\\Fizik, yazılım, arayüz};
+\node[block,right=of design] (production) {Üretim sistemi\\Proses, ölçüm, kalite};
+\node[block,below=of production] (life) {Yaşam döngüsü\\Kullanım, servis, veri};
+\node[block,below=of design] (evidence) {Kanıt zinciri\\Gereksinim, test, sürüm};
+\draw[->,thick] (design) -- (production);
+\draw[->,thick] (production) -- (life);
+\draw[->,thick] (life) -- (evidence);
+\draw[->,thick] (evidence) -- (design);
+\draw[<->,dashed] (design) -- (life);
+\end{tikzpicture}
+\caption{Ürün, üretim ve saha sistemlerinin kanıtlarla kapanan geri besleme döngüsü.}
+\label{fig:ch01-product-system}
+\end{figure}

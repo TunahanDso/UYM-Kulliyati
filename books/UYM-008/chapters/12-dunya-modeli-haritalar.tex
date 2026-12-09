@@ -1,0 +1,198 @@
+\chapter{Dünya modeli, işgal haritaları ve semantik temsiller}
+\label{ch:008-world}
+\begin{chaptergoalbox}
+Okuyucu fiziksel dünya, ölçüm, kestirim ve planlama temsilini ayırabilmeli; koordinat dönüşümü ve hücre indekslemesini uygulayabilmeli; ikili işgal değişkeninin Bayes ve log-odds güncellemesini türetebilmeli; ışın tabanlı haritalamada serbest, işgal edilmiş ve gözlenmemiş hücreleri ayırt edebilmeli; harita çözünürlüğünün bellek ve çarpışma denetimine etkisini hesaplayabilmeli; voxel, semantik ve dinamik temsillerin sınırlarını açıklayabilmeli; örnek bir harita güncelleme laboratuvarını yeniden üretebilmelidir.
+\end{chaptergoalbox}
+
+\section{Dünya modeli bir fotoğraf değildir}
+Bir mobil robotun algılayıcıları doğrudan kullanılabilir bir navigasyon haritası üretmez. Lidar mesafe ve açı ölçer; kamera ışık yoğunluğu ve renk bilgisi kaydeder; IMU ivme ve açısal hız ölçer. Dünya modeli, bu ölçümlerin belirli bir fiziksel ve istatistiksel model altında birleştirilmiş temsilidir. Ölçümlerin tamamını saklamak ile karar için gerekli bir temsil üretmek farklı sorumluluklardır.
+
+Bölüm \ref{ch:008-mdp}'deki inanç durumu, robotun dünyanın gerçek durumunu tam olarak bilmediği varsayımına dayanır. Harita da bu bilginin bir bölümüdür. Bölüm \ref{ch:008-symbolic}'teki sembolik atomlar, harita içindeki belirli bir konumun veya nesnenin doğrulanmış bir özelliğine dayanabilir. Bölüm \ref{ch:008-recovery}'deki plan geçerliliği ise dünya modelinin hangi bölümünün değiştiğini izleyebilmelidir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch12-model.tex}}
+\caption{Ölçümden geometrik, olasılıksal ve semantik temsile; karar katmanına iletilen bilgi fiziksel dünyanın kendisi değildir.}
+\label{fig:008-world-model}
+\end{figure}
+
+\section{Koordinat sistemleri ve geometrik kayıt}
+İki boyutlu robotun dünya koordinat sistemindeki konumu $(x_r,y_r)$ metre, yönelimi $\psi$ radyan olsun. Robot çerçevesinde ölçülen nokta $\mathbf p_R$ metre cinsinden ifade edilsin. Rijit dönüşüm
+\begin{equation}
+\mathbf p_W=
+\begin{bmatrix}
+\cos\psi&-\sin\psi\\
+\sin\psi&\cos\psi
+\end{bmatrix}\mathbf p_R+
+\begin{bmatrix}x_r\\y_r\end{bmatrix}
+\end{equation}
+ile verilir. Algılayıcının robot merkezinden farklı yerde bulunduğu durumda önce sensör-robot dış kalibrasyon dönüşümü uygulanır. Homojen dönüşüm gösterimiyle $\mathbf p_W=T_{WR}T_{RS}\mathbf p_S$ yazılabilir; burada homojen nokta koordinatları kullanılır. Dönüşümlerin hangi çerçeveden hangi çerçeveye taşıdığı açık tanımlanmalıdır.
+
+Lidarın $r$ metre menzil ve $\phi$ radyan açı ölçümü için $\mathbf p_S=(r\cos\phi,r\sin\phi)^\top$ olur. Haritaya ekleme, ölçümün fiziksel alındığı andaki robot pozunu gerektirir. Bölüm \ref{ch:008-timing}'deki veri yaşı ve zaman eşleme sorunları bu nedenle mekânsal bir hataya dönüşür. Örneğin 2 m/s sabit hızda 100 ms poz zaman hatası, dönme olmadığı varsayımıyla 0.2 m konum hatasına neden olabilir.
+
+Poz belirsizliği de nokta konumuna yayılır. Sensör orijini robot merkezinde ve dönme küçük ise yönelim hata sınırı $\epsilon_\psi$ için menzil $r$ üzerindeki konum sapmasının tam geometrik üst sınırı $2r\sin(\epsilon_\psi/2)$ olur ($0\leq\epsilon_\psi\leq\pi$). Küçük açıda yaklaşık $r\epsilon_\psi$ bulunur. 10 m uzaklık ve 0.02 rad yönelim hatası yaklaşık 0.2 m yanal sapma ölçeği oluşturur. Yüksek çözünürlükte bir harita bu belirsizliği ortadan kaldırmaz.
+
+\section{Ayrık harita ve hücre indeksleri}
+Dünya eksenlerine paralel, orijini $(x_0,y_0)$ olan kare hücreli harita, $\Delta>0$ metre hücre kenar uzunluğu ile tanımlansın. Nokta $(x,y)$ için indeksler
+\begin{equation}
+i=\left\lfloor\frac{x-x_0}{\Delta}\right\rfloor,\qquad
+j=\left\lfloor\frac{y-y_0}{\Delta}\right\rfloor
+\end{equation}
+olur. Hücre merkezi $(x_0+(i+1/2)\Delta,y_0+(j+1/2)\Delta)$ biçimindedir. İndeksler tamsayıdır. Negatif koordinatlarda sıfıra doğru yuvarlama ile aşağı yuvarlama aynı değildir. Harita sınırı dışında kalan indeksin sessizce en yakın hücreye sıkıştırılması, gerçekte başka konumda olan bir engeli sınır hücresine taşıyabilir.
+
+Hücre merkeziyle temsil edilen bir noktanın en büyük nicemleme uzaklığı, kare hücrenin yarı köşegeni olan $\Delta/\sqrt2$ metredir. Bu değer yalnız merkez yaklaşımının geometrik hatasıdır; sensör ve poz hatalarını kapsamaz. 0.1 m hücre için yaklaşık 0.0707 m bulunur.
+
+$L_x,L_y$ boyutlu dikdörtgende hücre sayısı
+\begin{equation}
+N=\left\lceil L_x/\Delta\right\rceil
+\left\lceil L_y/\Delta\right\rceil
+\end{equation}
+olur. 100 m x 100 m haritada 0.1 m çözünürlük bir milyon hücre üretir. Hücre başına tek 32 bit kayan nokta değer yaklaşık 4 MB (ondalık) bellek kullanır. Zaman damgası, kalite ve semantik sınıf için toplam 16 bayt kayıt kullanılırsa yaklaşık 16 MB olur; konteyner ve indeks ek yükü hariçtir. Çözünürlüğü iki kat artırmak, yani hücreyi yarıya indirmek iki boyutta dört, üç boyutta sekiz kat hücre gerektirir.
+
+\section{İşgal haritasının olasılıksal tanımı}
+Occupancy grid, her hücre için ikili işgal rastgele değişkeni $M_i\in\{0,1\}$ tanımlar. $M_i=1$ hücrenin tanımlı işgal kriterine göre dolu olduğunu belirtir. Olasılık
+\begin{equation}
+p_{i,k}=P(M_i=1\mid z_{1:k},x_{1:k})
+\end{equation}
+ile gösterilir; $z$ ölçümler, $x$ ölçüm anlarındaki poz bilgisi, $k$ gözlem indeksidir. Bu olasılık boyutsuzdur. Hücrelerin birbirinden bağımsız temsil edilmesi, ışın geometrisi ve ortak poz hataları nedeniyle ortaya çıkan gerçek korelasyonları ihmal eden bir yaklaşımdır \cite{elfes1989,thrun2005}. Hücre işgal olasılığı, robotun o hücreden güvenle geçme olasılığıyla doğrudan aynı değildir.
+
+Serbest ve dolu kavramları kullanılan modelin geometrisine bağlıdır. İki boyutlu bir tarayıcı belirli yükseklikteki kesiti ölçer; daha yukarıdaki çıkıntıyı veya zemindeki çukuru göremeyebilir. Bu nedenle iki boyutlu haritada serbest işaretlenen hücre, robotun tüm üç boyutlu gövdesi için serbest hacim anlamına gelmez.
+
+\section{Bayes güncellemesi ve log-odds türetimi}
+Tek hücreyi ele alalım. Önceki işgal olasılığı $p=P(M=1)$, yeni gözlem $z$ olsun. Ölçümün işgal ve boş durum altındaki olabilirlikleri
+\[
+\ell_1=P(z\mid M=1),\qquad
+\ell_0=P(z\mid M=0)
+\]
+olarak tanımlansın. Statik hücre ve mevcut durum koşullu bağımsız ölçümler varsayımı altında Bayes güncellemesi
+\begin{equation}
+p'=\frac{\ell_1p}{\ell_1p+\ell_0(1-p)}
+\label{eq:008-occ-bayes}
+\end{equation}
+olur. Paydanın sıfır olduğu gözlem modelle uyumsuzdur; normal güncelleme olarak kabul edilmemelidir.
+
+\begin{derivationbox}{Logaritmik olasılık oranı}
+Bayes formülünün tamamlayıcı olasılığı
+\[
+1-p'=\frac{\ell_0(1-p)}{\ell_1p+\ell_0(1-p)}
+\]
+olduğundan oran
+\[
+\frac{p'}{1-p'}=\frac{\ell_1}{\ell_0}\frac{p}{1-p}
+\]
+şeklindedir. $0<p<1$ ve pozitif olabilirlikler için log-odds
+\[
+L=\log\frac{p}{1-p}
+\]
+tanımlanırsa
+\begin{equation}
+L'=L+\log(\ell_1/\ell_0).
+\label{eq:008-occ-logodds}
+\end{equation}
+Sonuç olasılığa $p'=1/(1+\exp(-L'))$ ile çevrilir. Ardışık çarpımlar toplama işlemine dönüşür.
+\end{derivationbox}
+
+Ters sensör modeli $q(z)=P(M=1\mid z)$, önsel $p_0$ ile kalibre edilmişse Bayes oranından
+\begin{equation}
+L_k=L_{k-1}+\operatorname{logit}(q(z_k))-
+\operatorname{logit}(p_0)
+\end{equation}
+elde edilir. Önsel düzeltme terimini unutmak, özellikle $p_0\neq0.5$ iken aynı önsel bilgiyi tekrar tekrar sayar. İleri olabilirlik modeli ile ters sensör modeli aynı sayısal değerleri kullanmak zorunda değildir; dönüşümün hangi önsele göre yapıldığı açık olmalıdır.
+
+\section{Çözümlü hücre güncellemesi}
+Önsel $p_0=0.5$ olsun. Basitleştirilmiş bir ikili gözlemde HIT olayı için $P(H\mid M=1)=0.8$ ve $P(H\mid M=0)=0.2$ seçelim. MISS için tamamlayıcı olasılıklar 0.2 ve 0.8'dir. HIT log-odds artışı $\log4\approx1.38629$, MISS artışı $-\log4$ olur. Bu değerler eğitim amaçlıdır; gerçek lidar ters modeli ışın geometrisi ve kalibrasyon verisi gerektirir.
+
+İki HIT ve bir MISS sonrasında
+\[
+L=2\log4-\log4=\log4,\quad p=0.8.
+\]
+Dört HIT ardından iki MISS için $L=2\log4$, $p=16/17\approx0.94118$ bulunur. Bu örnekte güncelleme kırpılmadığında gözlem sırası sonucu değiştirmez.
+
+Gerçek yazılımda log-odds değerine $L_{\min}\leq L\leq L_{\max}$ sınırı uygulanabilir. Bu kırpma, kesinliğin sınırsız büyümesini ve değişen çevrede aşırı uzun unutma süresini sınırlar. Ancak saf Bayes ardışık güncellemesini değiştirir ve gözlem sırasına bağımlılık getirebilir. Örneğin $L_{\max}=2\log4$, $L_{\min}=-2\log4$ ve dört HIT ardından iki MISS için kırpılmış sonuç $L=0$, $p=0.5$ olur. Kırpılmamış sonuçtan farklıdır.
+
+\section{Işın tabanlı ters sensör modeli}
+Bir menzil ışını sensör orijininden ölçüm ucuna uzanır. İdealize bir sonlu HIT ölçümünde ışının önündeki hücrelere serbestlik kanıtı, uçtaki hücreye işgal kanıtı eklenir. Engelin arkasındaki hücreler güncellenmez. Azami menzile kadar geçerli bir dönüş yoksa ve sensör sözleşmesi bunu boş görüş olarak yorumlamaya izin veriyorsa yalnız geçilen hücrelere serbestlik kanıtı eklenebilir. Geçersiz ölçüm veya algılayıcı hatası, boş görüşle aynı şey değildir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch12-ray.tex}
+\caption{Bir HIT ışını için eğitim amaçlı hücre güncellemesi. Uç hücre işgal kanıtı alır, engelin arkası gözlenmemiş kalır.}
+\label{fig:008-occ-ray}
+\end{figure}
+
+Işın izleme için tamsayı Bresenham çizgisi veya hücre sınırı geçişlerini hesaplayan DDA yöntemleri kullanılabilir. İnce çizgi rasterleştirmesi ile ışının temas ettiği tüm hücreleri içeren supercover aynı değildir. Hücre köşelerinden geçen ışında hangi hücrelerin seçileceği açık tanımlanmalıdır. Eğitim laboratuvarı Bresenham kullanır; bunun tüm fiziksel ışın hacmini kapsadığını iddia etmez. Gerçek sensör ışın genişliği, menzil hatası, yüzey yansıtıcılığı ve poz belirsizliği serbestlik kanıtının mekânsal kapsamını etkiler.
+
+Harita sınırını aşan ışınlarda görünür parça sınırda kesilebilir. HIT ucunun harita dışında olması, sınır hücresini yapay engel olarak işaretlemek için gerekçe değildir. Laboratuvar basitlik için iki ucu da harita içinde olmayan ışını reddeder; üretim sistemindeki kırpma politikasını ayrıca tasarlamak gerekir.
+
+\section{Bilinmeyen, serbest ve işgal edilmiş hücreler}
+İki eşik $p_f<p_o$ seçilirse bir hücre $p\leq p_f$ için serbest adayı, $p\geq p_o$ için işgal adayı, arada ise belirsiz olarak etiketlenebilir. Fakat yalnız olasılık değeri gözlemlenme durumunu ayırmaya yetmez. Hiç gözlenmemiş hücre önselde 0.5 olabilir; birbiriyle çelişen çok sayıda gözlem de 0.5 üretebilir. Bu yüzden gözlem sayısı, son gözlem zamanı ve kalite bilgisi tutulmalıdır. Bu sayılar bağımsız kanıt sayısıyla karıştırılmamalıdır.
+
+Örnek bir eşik politikası $p_f=0.3$, $p_o=0.7$ olsun. Gözlenmemiş hücre UNKNOWN, eşik aralığındaki gözlenmiş hücre UNCERTAIN olarak ayrı etiketlenir. Yaşı izin verilen sınırı aşan hücre STALE olabilir. Normal hareket planlayıcısının bu etiketleri nasıl kullandığı ODD ve görev tipine bağlıdır. Keşif robotu bilinmeyen alanı araştırabilir; ancak bilinmeyen bölgeye güvenli hız ve algı ufku olmaksızın geçiş yetkisi verilmez.
+
+\begin{warningbox}{Haritadaki sıfır maliyet güvenlik kanıtı değildir}
+İşgal haritasının eşik altında olması, görüş dışı, geçici veya algılanamayan bir engelin bulunmadığını göstermez. İşgal olasılığı ile çarpışma olasılığı aynı nicelik değildir; robot gövdesi, hareket, zaman ve korelasyonlar ayrıca değerlendirilmelidir.
+\end{warningbox}
+
+\section{Robot gövdesi ve maliyet haritası}
+Harita hücreleri genellikle engelleri ifade eder, robotun sonlu boyutunu değil. Dairesel gövde yarıçapı $r_b$ metre, konum ve engel sınırı için doğrulanmış hata payı $r_u$ metre ve ek mesafe $m$ metre ise örnek geometrik genişletme
+\[
+r_{\rm inf}=r_b+r_u+m
+\]
+olarak seçilebilir. Engellerin $r_{\rm inf}$ yarıçaplı diskle Minkowski toplamı, noktasal robot merkezi için yasak bölge üretir. Dikdörtgen veya yönelime bağlı gövdede yapılandırma uzayı engelleri daha karmaşıktır. Dairesel çevreleyen gövde muhafazakâr olabilir.
+
+Hücre merkezleri üzerinden engel mesafesi hesaplanıyorsa hücre hacmi ve nicemleme hatası ayrıca dikkate alınmalıdır. 0.25 m gövde yarıçapı, 0.10 m hata payı ve 0.05 m ek mesafe için $r_{\rm inf}=0.40$ m bulunur. 0.1 m çözünürlükte merkez uzaklığına dayalı dört hücre yarıçapı yalnız merkez geometrisini kapsar; işgal edilen hücrenin tam karesini kapsamak için uygun ek geometrik sınır veya doğrudan kareye uzaklık hesabı gerekir.
+
+Costmap katmanları sert işgal, yumuşak uzaklık maliyeti, yasak bölge, zemin tipi ve geçici engelleri birleştirebilir. Yumuşak maliyet fonksiyonunun küçük olması fiziksel geçiş izni anlamına gelmez. Sert geçiş kısıtları ve risk tercihleri Bölüm \ref{ch:008-risk}'teki gibi ayrı tutulmalıdır.
+
+\section{Üç boyutlu ve semantik temsiller}
+Voxel grid, üç boyutlu uzayı hacim hücrelerine ayırır. 100 m x 100 m x 10 m alanın 0.1 m çözünürlükte yoğun temsili 100 milyon voxel içerir; voxel başına 4 bayt değer yaklaşık 400 MB gerektirir. Octree yapısı uzayı özyinelemeli sekiz parçaya böler; homojen bölgelerde daha kaba düğümlerle bellek tüketimini azaltabilir \cite{hornung2013}. En kötü durumda ayrıntılı ve düzensiz sahnelerde bu tasarruf sınırlı olabilir.
+
+Mesafe alanı, örneğin ESDF (Euclidean Signed Distance Field), noktaların en yakın yüzeye işaretli uzaklığını temsil eder. TSDF (Truncated Signed Distance Function) yüzey yakınında kesilmiş işaretli mesafe bilgisini saklar; derinlik füzyonu ve yüzey çıkarımı için kullanılır. İşgal olasılığı, TSDF ve ESDF birbirinin yerine doğrudan kullanılamaz. Gözlenmemiş hacim, poz belirsizliği ve güncelleme politikası her temsil için ayrı tanımlanır.
+
+Semantik harita yalnız geometrik engeli değil, nesne sınıfı, geçiş özelliği, istasyon kimliği veya görev açısından anlamını da taşır. Bir kapı geometrik olarak geçiş sağlayabilir ancak erişim yetkisi olmayabilir. Bir insan sınıfı olasılığı yüksek nesnenin işgal ve hareket tahmini ayrı tutulmalıdır. Sınıflandırma güveni ile işgal olasılığını aynı değerde birleştirmek, farklı olayları karıştırabilir. Modern SLAM sistemlerinde geometrik ve semantik bilgilerin birlikte kullanılması geniş bir araştırma alanıdır \cite{cadena2016}.
+
+\section{Dinamik çevre ve zamana bağlı dünya modeli}
+Statik işgal güncellemesi, hücrenin zamanla değişmediğini varsayar. Hareketli bir nesnenin önceki konumu sürekli işgal kalırsa hayalet engeller meydana gelebilir. Bir çözüm, dinamik katman ile statik haritayı ayrı tutmak; nesneleri konum, hız ve belirsizlikle izlemektir. Başka bir örnek, olasılığın zamanla önsele yaklaşmasını modellemektir.
+
+İkili Markov geçişinde $a=P(M_{k+1}=1\mid M_k=0)$, $b=P(M_{k+1}=0\mid M_k=1)$ olsun. Gözlem öncesi tahmin
+\begin{equation}
+p^-_{k+1}=a(1-p_k)+(1-b)p_k
+\end{equation}
+olur. $a,b$ boyutsuz, belirli zaman aralığına ait geçiş olasılıklarıdır. $a+b>0$ ise durağan olasılık $a/(a+b)$, sapmanın tek adım çarpanı $1-a-b$ olur. Örneğin $a=b=0.05$ ve $p_k=0.9$ için bir adım sonra 0.86, on gözlemsiz adım sonra $0.5+0.4(0.9)^{10}\approx0.63947$ elde edilir.
+
+Bu unutma mekanizması bir engelin fiziksel olarak ortadan kalktığını kanıtlamaz. Dinamik işgal tahminiyle birlikte gözlem zamanı, nesne takibi ve güncel algı ufku korunmalıdır. Hareket planlaması yalnız şimdiki hücre durumunu değil gelecekteki işgalin zaman dağılımını da değerlendirebilir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch12-belief.tex}
+\caption{İki HIT ve bir MISS sonrasında log-odds güncellemesi; karşıt kanıt ve gözlemsiz dinamik tahmin farklı işlemlerdir.}
+\label{fig:008-occ-belief}
+\end{figure}
+
+\section{Harita sözleşmesi ve yeniden üretilebilir laboratuvar}
+Bir harita anlık görüntüsü koordinat çerçevesi, orijin, çözünürlük, boyut, ölçüm zaman aralığı, yayın zamanı, sürüm, veri tipi, bilinmeyen alan politikası ve geçerlilik bilgisi içermelidir. Parça güncellemelerinde temel sürüm ve değişiklik alanı belirtilmelidir. Planlayıcı aynı mantıksal sürümden tutarlı bir anlık görüntü okumalıdır. Bölüm \ref{ch:008-recovery}'deki eski plan reddi, bu harita sözleşmesiyle bağlantılıdır.
+
+\texttt{simulations/python/ch12-occupancy.py} dosyası statik ikili hücre için Bayes ve log-odds hesaplarını, sınırlı ızgara üzerinde Bresenham ışın modelini, gözlem sayısı ve tazelik etiketlerini ve Markov tahminini içerir. İki model, beş farklı önsel ve 0--10 uzunluğundaki tüm HIT/MISS dizileri üzerinde karşılaştırılır. Her güncelleme dizisinin sonundaki olasılıklar bağımsız formüllerle denetlenir; toplam $5(2^{11}-1)=10235$ karşılaştırma yapılır. Kırpma etkisi ayrı test edilir; Bayes ile eşitlik yalnız kırpılmamış model için beklenir.
+
+Izgara deneyinde 8 x 6 hücre, başlangıç $(1,2)$ ve HIT ucu $(5,2)$ kullanılır. Orijin hücresi bu örnekte ölçümle güncellenmez; ara hücreler $(2,2),(3,2),(4,2)$ MISS, uç hücre HIT alır. Bir güncellemeden sonra ara hücrelerde 0.2, uçta 0.8 ve diğer hücrelerde 0.5 önsel korunur. Engelin arkasındaki $(6,2)$ gözlenmemiş kalır. NO RETURN ışını uç dahil serbestlik kanıtı üretir; geçersiz ölçüm haritayı değiştirmez. Bu üç ölçüm durumu ayrı test edilir.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Harita, ölçüm ve fiziksel durum arasında doğrulanabilir bir temsil sözleşmesidir. Log-odds güncellemeleri Bayes oranını verimli hesaplar, fakat statik dünya ve koşullu bağımsızlık varsayımlarına dayanır. Bilinmeyen alan, çelişen kanıt ve eski veri farklı durumlardır. Robot gövdesi, semantik yetki ve dinamik hareket harita olasılığından ayrı analiz edilmelidir.
+\begin{itemize}
+\item Koordinat çerçeveleri, ölçüm zamanı ve poz belirsizliğini açık tanımla.
+\item Hücre çözünürlüğü, nicemleme hatası ve bellek bütçesini birlikte hesapla.
+\item HIT, NO RETURN ve geçersiz ölçüm için ayrı güncelleme kuralı kullan.
+\item Bilinmeyen hücreyi serbest hücreyle karıştırma.
+\item Log-odds kırpma ve unutma kurallarının istatistiksel etkisini belgele.
+\item Harita sürümü, robot gövdesi ve fiziksel geçiş yetkisini ayrı doğrula.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Önsel 0.25 ve HIT olabilirlik oranı 4 ise bir ve iki HIT sonrasındaki işgal olasılığını hesaplayınız.
+\item 200 m x 150 m haritanın 0.05 m çözünürlükte hücre sayısını ve hücre başına 16 bayt bellek tüketimini bulunuz.
+\item 15 m menzil ve 0.03 rad yönelim hata sınırı için nokta sapmasının üst sınırını hesaplayınız.
+\item Kırpılmış log-odds modelinde dört HIT ve iki MISS sırasını ters çeviriniz; sonuçların neden değiştiğini açıklayınız.
+\item Markov tahmininde $a=0.02$, $b=0.08$ için durağan işgal olasılığını ve bir adım güncellemesini bulunuz.
+\item Laboratuvarı genişleterek çapraz ışınlar, hareketli nesne ve gözlem yaşı eşikleri ekleyiniz. Bilinmeyen alan için bağımsız komut yetkisi sözleşmesi tasarlayınız.
+\end{enumerate}

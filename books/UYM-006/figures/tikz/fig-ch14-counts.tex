@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.87\linewidth,height=6cm,xlabel={Seri eklem sayısı},ylabel={Kuramsal sayaç},grid=major,legend pos=north west]
+\addplot[UYMBlue,thick] table[x=n,y=rnea_pass_visits,col sep=comma]{simulations/data/ch14_algorithm_counts.csv};
+\addplot[UYMGreen,thick,dashed] table[x=n,y=aba_pass_visits,col sep=comma]{simulations/data/ch14_algorithm_counts.csv};
+\addplot[UYMAmber,thick] table[x=n,y=crba_ancestor_pairs,col sep=comma]{simulations/data/ch14_algorithm_counts.csv};
+\legend{RNEA ziyaret,ABA ziyaret,CRBA ata çifti}
+\end{axis}
+\end{tikzpicture}

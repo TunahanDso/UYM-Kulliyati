@@ -1,0 +1,35 @@
+\section{Clock tree ve timer sayacı}
+İşlemci saati, peripheral bus saati ve timer giriş saati aynı olmak zorunda değildir. PLL, bölücüler, clock mux ve üreticiye özgü timer clock çarpanı gerçek frekansı belirler. Bu bölümde timer giriş frekansını açıkça 84 MHz varsayalım. Yukarı sayan, PSC+1 prescaler ve ARR+1 periyot sözleşmesindeki ideal timer için
+\[
+f_{\rm tick}=\frac{f_{\rm tim}}{\mathrm{PSC}+1},\qquad
+T=\frac{(\mathrm{PSC}+1)(\mathrm{ARR}+1)}{f_{\rm tim}}.
+\]
+84 MHz ve 1 MHz tick için PSC=83, 1 ms periyot için ARR=999, 50 mikrosaniye için ARR=49. Merkez hizalı, down-counter veya özel timer modlarının formülleri farklı olabilir. Shadow register transferi ve update olayı ölçümden uygulamaya fazı değiştirir.
+
+\section{Nicemleme ve frekans hatası}
+İdeal timer periyodu tamsayı tick ile temsil edilir. Bir tick 1 mikrosaniye ise hedef \(T^*=333.333\) mikrosaniye için en yakın periyot 333 mikrosaniye, gerçek frekans yaklaşık 3003.003 Hz, bağıl frekans hatası yüzde 0.1001. 333,333,334 tick dizisi uzun süreli ortalamada 1000 mikrosaniyede üç olay üretir; periyot jitter'ı kalır. Kontrol çevriminde değişen \(\Delta t\) algoritma ve zaman sözleşmesine taşınmalıdır. 20 ppm sabit saat hatası 1 saniyede yaklaşık 20 mikrosaniye ve bir saatte 72 ms zaman farkı oluşturabilir; sıcaklık ve yaşlanma bu basit modeli değiştirir.
+
+\section{Input capture ve sayaç taşması}
+Donanım input capture, kenar anındaki sayacı bir register'a alabilir. ISR'nin daha sonra çalışması capture zamanını doğrudan değiştirmez; overcapture, filtre, senkronizasyon ve sayaç genişliği yine sınırdır. 16 bit 1 MHz sayaçta 65530 ve 4 capture değerleri arasındaki tek modüler fark 10 tick'tir. Arada birden çok tam sarma olmuşsa bu fark gerçek süreyi belirleyemez. Uzun süre ölçümü için daha geniş sayaç, tutarlı epoch veya donanım cascade kullanılabilir. Overflow ISR ile capture sırası yarışabilir; yazılımda epoch okuma ve flag değerlendirme cihazın tam semantiğine dayanır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw[-{Latex}] (0,0)--(12,0) node[right] {$t$};
+\draw[-{Latex}] (0,0)--(0,3) node[above] {CNT};
+\draw[UYMBlue,thick] (.5,.2)--(5.5,2.5)--(5.5,.1)--(11,2.5);
+\draw[dashed] (4.8,0)--(4.8,2.18);
+\draw[dashed] (6.2,0)--(6.2,.41);
+\fill[UYMAmber] (4.8,2.18) circle (2pt);
+\fill[UYMAmber] (6.2,.41) circle (2pt);
+\node[above] at (4.1,2.5) {65530};
+\node[right] at (6.3,.45) {4};
+\node[above] at (5.5,2.8) {Sarma};
+\draw[<->,UYMGreen] (4.8,-.45)--(6.2,-.45) node[midway,below] {10 tick};
+\end{tikzpicture}
+\caption{Sarma üzerinden capture farkı (şematik, ölçekli değildir).}
+\label{fig:ch08-wrap}
+\end{figure}
+
+\section{SysTick ve genel timer ayrımı}
+Cortex-M SysTick 24 bit down-counter'dır \cite{armlatency}. Çekirdek saatinden 168 MHz beslenirse 1 ms için 168000 tick, örnek reload 167999; en uzun tek periyot \(2^{24}/168\,10^6\simeq99.864\) ms'dir. SysTick bir RTOS zaman tabanı olabilir; yüksek hassasiyetli PWM tetikleme, input capture veya enkoder için uygun genel/ileri timer ayrı seçilir. SysTick wrap flag'inin okunma yan etkisi ve pending davranışı kılavuzdan doğrulanır. Tick sayısını yalnız ISR çağrı sayısı olarak artırmak, uzun süre maskelenen kesmelerde gerçek zaman kaybına yol açabilir.

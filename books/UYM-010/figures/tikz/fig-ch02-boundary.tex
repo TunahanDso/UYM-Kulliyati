@@ -1,0 +1,20 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,every node/.style={font=\small\sffamily,align=center}]
+\node[draw,rounded corners,minimum width=31mm,fill=UYMLightBlue] (c) {Hareket\\kontrolcüsü};
+\node[draw,rounded corners,right=of c,minimum width=31mm] (s) {Sürücü\\ve eksen};
+\node[draw,rounded corners,below=of c,minimum width=31mm] (g) {Koruma\\işlevi};
+\node[draw,rounded corners,below=of s,minimum width=31mm] (m) {Ölçüm\\kanalı};
+\node[draw,dashed,UYMBlue,fit=(c)(s)(g)(m),inner sep=5mm,label=above:{Analiz sınırı}] (sys) {};
+\node[draw,left=14mm of g] (o) {Operatör};
+\node[draw,right=14mm of s] (p) {Güç\\kaynağı};
+\draw[-{Latex},thick] (c)--(s);
+\draw[-{Latex},thick] (s)--(m);
+\draw[-{Latex},thick] (m)--(g);
+\draw[-{Latex},thick] (g)--(c);
+\draw[<->,UYMBlue,thick] (o)--(g);
+\draw[-{Latex},UYMRed,thick] (p)--(s);
+\end{tikzpicture}
+\caption{Öğretim ekseninde seçilen analiz sınırı ve dış arayüzler. Bağlantılar işlevsel ilişkileri temsil eder, gerçek elektrik şeması değildir.}
+\label{fig:ch02-boundary}
+\end{figure}

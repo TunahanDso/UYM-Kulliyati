@@ -1,0 +1,224 @@
+\chapter{PROFIBUS ve AS-Interface}
+\label{ch:uym009-profibus-asi}
+\begin{chaptergoalbox}
+Okuyucu PROFIBUS DP ve PA arasındaki protokol/fiziksel katman ilişkisini açıklayabilecek, FDL telegramlarının ve token erişiminin görevini ayırt edebilecek, çevrimsel süreç verisini GSD ve PLC süreç görüntüsüyle ilişkilendirebilecek, dağıtılmış besleme gerilim düşümünü hesaplayabilecek, AS-i klasik ile AS-i 5 nesillerini ayırabilecek ve çok katmanlı saha ağında tazelik, teşhis ve güvenlik bütçesi hazırlayabilecektir.
+\end{chaptergoalbox}
+\section{Saha ağlarının hiyerarşik konumu}
+Bir üretim tesisi yalnız hızlı servo verisi taşımaz. Dijital limit anahtarları, sıcaklık ölçerler, vana konumlandırıcıları, motor sürücüleri ve bakım cihazları farklı zaman, güç ve veri gereksinimlerine sahiptir. Her cihaza ayrı PLC kablosu çekmek kabin hacmini ve arıza noktalarını artırabilir. Saha veri yolu, bir ortak bağlantı üzerinde birden çok cihazın verisini toplar; bunun karşılığında ortak hata alanı, konfigürasyon ve zamanlama sorumluluğu doğurur.
+
+PROFIBUS DP (Decentralized Peripherals) çevrimsel uzak I/O ve sürücü verisini; PROFIBUS PA (Process Automation) proses cihazlarının haberleşme ve profil gereksinimlerini hedefler. PA çoğunlukla Manchester-coded bus-powered (MBP) fiziksel katman üzerinde DP iletişim mekanizmasını kullanır. AS-Interface (Actuator Sensor Interface, AS-i) ise sensör/aktüatör düzeyinde az kablolu saha bağlantısı sunar. Bir gateway her iki tarafta farklı rol üstlenebilir: üst ağın cihazı, alt ağın kontrolcüsü. Gateway'in bulunması bütün saha katmanlarının aynı zaman ekseninde hareket ettiği anlamına gelmez.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum width=26mm,minimum height=9mm,align=center,font=\small}]
+\node[b,fill=UYMLightBlue] (plc) at (0,3.2) {PLC};
+\node[b] (dp) at (0,1.9) {DP ana hat};
+\node[b] (io) at (-4,.6) {Uzak I/O};
+\node[b] (link) at (0,.6) {DP/PA link};
+\node[b] (as) at (4,.6) {AS-i gateway};
+\node[b] (pa) at (0,-.8) {PA cihazları};
+\node[b] (sen) at (4,-.8) {Sensör/aktüatör};
+\draw[<->] (plc)--(dp);
+\draw[<->] (dp)--(io);\draw[<->] (dp)--(link);\draw[<->] (dp)--(as);
+\draw[<->] (link)--(pa);\draw[<->] (as)--(sen);
+\end{tikzpicture}
+\caption{Örnek katmanlı saha ağı. Her alt veri yolu farklı çevrim ve güç bütçesine sahiptir.}
+\end{figure}
+
+\section{PROFIBUS DP fiziksel katmanı}
+Yaygın DP bakır fiziksel katmanı ekranlı bükümlü çift RS-485 kullanır. PI sistem açıklamasında nominal hız aralığı 9.6 kbit/s ile 12 Mbit/s, Type A kablo ile örneğin 500 kbit/s için segment başına 400 m, 1.5 Mbit/s için 200 m, 12 Mbit/s için 100 m olarak verilir \cite{pi_system}. Bunlar uygun kablo, konektör, segment yükü ve kurulum koşulları altında tasarım referanslarıdır; farklı fiziksel katman ve ürünlere doğrudan genellenmez. Bir elektriksel segment tipik olarak 32 istasyon yüküyle sınırlandırılır; repeater ile yeni segment oluşabilir. Bu fiziksel sınır, mantıksal istasyon adresi kapasitesinden farklıdır.
+
+DP konektörlerinde yaygın aktif bias ve sonlandırma ağı, basit CAN tipi 120 ohm dirençten farklıdır. Örnek ağda 5 V ile hat arasında 390 ohm, iki hat arasında 220 ohm ve diğer hat ile referans arasında 390 ohm bulunur \cite{pi_assembly}. İdeal tek ağın boşta farkı $5\cdot220/(390+220+390)=1.1$ V olur. İki uçta eş ağ ve ideal kaynaklar varsa diferansiyel boşta gerilim aynı kalabilir, ancak etkin yük ve akım değişir. Bu örnek devre gerçek bağlantı talimatı değildir; transceiver, konektör, aktif sonlandırma beslemesi ve PI kurulum kılavuzu esas alınır. Konektör sonlandırma anahtarı bazı ürünlerde devam kablosunu da ayırır. Uçtaki cihaz kapanınca sonlandırma gücü kayboluyorsa tüm segment etkilenebilir; bağımsız aktif sonlandırıcı bir çözüm olabilir.
+
+Bölüm~\ref{ch:uym009-transmission-lines} yansıma modeli ve Bölüm~\ref{ch:uym009-emc} ekranlama, dönüş yolu ve ortak mod bütçesi burada da kullanılır. PROFIBUS adresinin doğru olması, yanlış fiziksel bağlantıyı telafi etmez.
+\section{FDL ortam erişimi ve token}
+Fieldbus Data Link (FDL) veri bağlantısı katmanında aktif istasyonlar arasında token dolaşımıyla ortam erişimi koordine edilir. Pasif saha cihazları kendiliğinden token yarışına girmez; aktif istasyonun uygun isteğine cevap verir. Birden fazla kontrolcü olduğunda fiziksel doğrusal bus üzerinde mantıksal token halkası oluşur. Token sahibi sınırsız süre boyunca bus kullanmamalı; token rotasyon hedefi, öncelikli iş ve FDL zamanlayıcı kuralları gerçek konfigürasyonda uygulanır \cite{pi_system}.
+
+DP master class 1 çoğunlukla çevrimsel süreç verisini yöneten PLC veya kontrol sistemidir. Master class 2 tipik olarak mühendislik, parametreleme ve teşhis görevlerinde kullanılır. Bir ürünün iki rolü de destekleyebilmesi mümkündür; çoklu master erişimi cihaz yapılandırmasıyla doğrulanır. DP-V0 çevrimsel veri ve temel teşhis, DP-V1 çevrim dışı kayıt erişimi ve alarm hizmetleri, DP-V2 ise izokron çalışma ve doğrudan cihazlar arası veri gibi ek özellikler sunar. Bunlar yetenek düzeyleridir; her cihazın bütün seçenekleri desteklediği varsayılmaz.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum width=27mm,minimum height=10mm,font=\small}]
+\node[b] (a) at (-3,2) {Master 1};
+\node[b] (b) at (3,2) {Master 2};
+\draw[->,UYMGreen,thick,bend left=25] (a) to node[above]{Token} (b);
+\draw[->,UYMGreen,thick,bend left=25] (b) to (a);
+\draw[UYMBlue,thick] (-4.5,.6)--(4.5,.6);
+\draw (a)--(-3,.6);\draw (b)--(3,.6);
+\foreach \x in {-3,0,3}{
+\node[draw,rounded corners,minimum width=2cm] at (\x,-.55) {Cihaz};
+\draw (\x,.6)--(\x,-.2);}
+\end{tikzpicture}
+\caption{Aktif istasyonlar arasında mantıksal token halkası, pasif istasyonlarla istek-cevap alışverişi.}
+\end{figure}
+
+\section{FDL telegramı ve hata denetimi}
+RS-485 taşımasında klasik FDL karakterleri start, sekiz veri, çift parity ve stop ile 11 bit süresi tüketir. FDL sabit ve değişken uzunluklu telegram biçimleri, kısa onay ve token telegramı gibi farklı mesaj yapıları kullanır. Örneğin değişken uzunluklu SD2 telegramı kavramsal olarak SD2, LE, LEr, SD2, DA, SA, FC, veri alanı, FCS, ED düzenindedir. SD2 68h, ED 16h; iki uzunluk alanı birbirine eşit olmalıdır. FCS, DA'dan veri sonuna kadar oktetlerin modulo 256 toplamına dayanır \cite{fdl_telegram}. Adres uzantıları ve SAP alanları kullanım biçimine göre veri öncesi ek masraf oluşturabilir. Bu nedenle DP süreç baytı sayısı ile FDL veri alanı toplamı her durumda aynı değildir. Ayrı karakter parity, sınırlayıcılar, uzunluk ve FCS birlikte değerlendirilir. Buradaki gösterim tam FDL encoder veya normatif telegram çözümleyicisi değildir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.8cm,y=.8cm]
+\foreach \x/\w/\t in {0/1/SD2,1/1/LE,2/1/LEr,3/1/SD2,4/1/DA,5/1/SA,6/1/FC,7/4/Veri,11/1/FCS,12/1/ED}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\x,0) rectangle ({\x+\w},1);
+\node[font=\scriptsize] at ({\x+\w/2},.5) {\t};}
+\draw[<->,UYMGreen] (4,-.35)--(11,-.35) node[midway,below] {FCS girdisi};
+\end{tikzpicture}
+\caption{SD2 değişken uzunluklu telegramın kavramsal alanları; veri alanı ölçekli değildir.}
+\end{figure}
+Çerçeve kontrolü geçmiş bir telegramın tekrar işlenmesini tek başına engellemez. FDL sıra/tekrar mekanizmaları ile uygulamanın oturum, komut geçerliliği ve fiziksel eylem sözleşmesi ayrı kalır. Hata tespit yeteneği yalnız FCS genişliğinden çıkarılmaz; Bölüm~\ref{ch:uym009-framing} bütün kod yapısının önemini açıklar.
+
+\section{DP cihaz devreye alma ve süreç görüntüsü}
+Master bir saha cihazını yalnız adresini bilerek çalıştırmamalıdır. Kimlik ve teşhis bilgisi, parametreler, modül konfigürasyonu ve beklenen giriş/çıkış boyutları eşleşmelidir. Tipik başlangıç sürecinde teşhis, parameterization, configuration check ve uygun veri alışverişi aşamaları vardır. Gerçek DP durum makinesi servis, hata ve cihaz yeteneklerine bağlı ayrıntılar içerir. Konfigürasyon uyuşmazlığı olan bir cihazın süreç görüntüsü geçerli kabul edilmez.
+
+PLC'nin output process image'ı kontrol uygulamasının cihazlara iletmek istediği değerleri, input process image'ı alıcıdan elde edilen son girişleri tutar. Bus çevrimi ve PLC tarama çevrimi asenkron olabilir. Bir giriş görüntüsündeki farklı cihazların ölçümleri farklı anlardan gelebilir. Uygulama için geçerli veri, güncellik ve konfigürasyon sürümü birlikte tutulmalıdır. FREEZE ve SYNC gibi desteklenen DP hizmetleri süreç verisi yakalama ve çıkış güncellemesiyle ilgili koordinasyon sağlayabilir; gerçek fiziksel senkronizasyon ve sürücü iç saatleri ayrıca ölçülür.
+
+\section{GSD, modül eşleme ve mühendislik sözleşmesi}
+General Station Description (GSD), PROFIBUS cihazının desteklediği haberleşme özelliklerini, modül seçeneklerini ve teşhis bilgilerini mühendislik aracına tanıtır \cite{pi_gsd}. GSD'nin doğru bulunması cihazın işlevsel güvenliğini veya gerçek birimin ölçeğini tek başına doğrulamaz. GSD ile PROFINET'in XML tabanlı GSDML açıklaması farklı biçimlerdir. Cihaz kimliği, firmware sürümü, GSD revizyonu, modül sırası, I/O bayt sayısı ve üretici kılavuzu kayıt altına alınmalıdır.
+
+Örnek eğitim amaçlı süreç görüntüsü aşağıdaki gibi olsun. Bu harita herhangi bir ticari cihazı temsil etmez.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{ll l X}
+\toprule
+Yön & Ofset (bayt) & Tip & Anlam\\
+\midrule
+Giriş & 0--1 & uint16 & Durum sözcüğü\\
+Giriş & 2--5 & int32 & Ölçülen konum, 0.001 mm/bit\\
+Giriş & 6--7 & uint16 & Kalite ve hata bilgisi\\
+Çıkış & 0--1 & uint16 & Komut sözcüğü\\
+Çıkış & 2--5 & int32 & Hedef konum, 0.001 mm/bit\\
+Çıkış & 6--7 & uint16 & Örnek uygulama sıra numarası\\
+\bottomrule
+\end{tabularx}
+\caption{Sekiz giriş ve sekiz çıkış baytlı özgün süreç sözleşmesi. Bayt sırası ayrıca sabitlenir.}
+\end{table}
+Bir modül çıkarıldığında takip eden modüllerin ofsetleri değişebilir. Dinamik eşleme veya konfigürasyon yeniden yükleme sonrasında önceki komut görüntüsü geçersiz kılınmalıdır. Kontrolcü için veri doğrulaması, izinli alan ve durum geçişi denetimi ayrı katmandır.
+
+\section{Çevrimsel DP zaman bütçesi}
+RS-485 için $B$ bit/s, cihaz $i$ için istek ve cevap süreç verisi $o_i,i_i$ bayt olsun. İki telegramın her biri için varsayımsal $h$ bayt ek yük ve toplam $g$ bit süresi boşluk/turnaround tahsis edelim:
+\[
+C_i=\frac{11(2h+o_i+i_i)+g}{B},\qquad
+T_{\rm cyc}^{\rm model}=\sum_{i=1}^{N} C_i+T_{\rm reserve}.
+\]
+$T_{\rm reserve}$ saniye cinsinden token, çevrim dışı trafik ve diğer bütçeye ayrılan süredir. Bu ifade standart bir DP çevrim formülü değildir; seçilmiş telegram boyu, bekleme ve rezerv varsayımlarının serileştirme hesabıdır. SAP, onay biçimi, tekrar, slot time, target token rotation time, istasyon cevap gecikmeleri ve gerçek master davranışı ölçülmeden garantiye dönüştürülemez.
+
+\begin{workedexamplebox}{Dört eksen ve iki farklı bit hızı}
+Dört cihazın her biri 8 giriş ve 8 çıkış baytı taşısın. Eğitim modeli için $h=11$ bayt/telegram, $g=40$ bit süresi ve 150 $\mu$s rezerv kabul edilsin. Cihaz başına $11(22+16)+40=458$ bit süresi bulunur. 12 Mbit/s ile dört cihazın toplamı 152.667 $\mu$s, rezervle 302.667 $\mu$s olur. 1.5 Mbit/s ile aynı model 1371.333 $\mu$s verir. İlk tasarım 1 ms hedef için kapasite açısından aday, ikincisi bu varsayımlarla yetersizdir. Ölçüm, PLC ve sürücü iç çevrimi iki hesapta da ayrıca eklenir.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={Cihaz sayısı},ylabel={Model çevrimi (ms)},xmin=1,xmax=32,ymin=0,grid=major,legend pos=north west]
+\addplot[UYMBlue,thick,domain=1:32] {.15+458*x/12000};
+\addlegendentry{12 Mbit/s}
+\addplot[UYMGreen,thick,domain=1:32] {.15+458*x/1500};
+\addlegendentry{1.5 Mbit/s}
+\end{axis}
+\end{tikzpicture}
+\caption{Sekiz giriş ve sekiz çıkış baytı, 150 mikro saniye rezerv ile örnek bütçe. Normatif DP zaman sınırı değildir.}
+\end{figure}
+Çevrim dışı DP-V1 kayıt erişimi için $A$ süre rezervi ayrılmışsa işin gerçek hizmet süresi bu bütçeyi aşmamalı veya sonraki çevrimlere yayılmalıdır. Durağan ortalama yükün düşük olması, arıza sonrası tekrarın deadline'a sığdığını kanıtlamaz. Bir cevapsız istasyonun timeout süresi sağlıklı cihazların taramasına da eklenebilir. Çevrim sürelerinin ölçümünde normal, bakım trafiği ve kontrollü hata senaryoları ayrı raporlanmalıdır.
+
+\section{PROFIBUS PA ve MBP sinyali}
+PA proses cihazlarının tipik MBP fiziksel katmanı 31.25 kbit/s hızında Manchester kodlu akım modülasyonu ile doğru akım beslemesini aynı çift üzerinde birleştirir. Nominal bit süresi 32 $\mu$s, Manchester yarı bit süresi 16 $\mu$s'dir. PI teknik açıklamasında örnek MBP akım modülasyonu $\pm9$ mA, cihaz çalışma gerilimi için 9 V alt referansı ve Type A kablo ile 1900 m'ye kadar toplam segment uzunluğu belirtilir \cite{pi_system}. Bu sayılar ürün ve segment koşullarıyla sınırlıdır; her sistem için eşzamanlı maksimum cihaz sayısı ve maksimum uzunluk garantisi değildir. MBP sonlandırması ve güç kondisyoneri RS-485 direnç ağından farklıdır. DC beslemenin veri bandında düşük empedansla kısa devre etkisi yapmaması için uygun güç kondisyoneri gerekir.
+
+\section{Trunk/spur güç dağıtımı ve gerilim düşümü}
+PA segmentinde ana hat (trunk) ve dallar (spur) bulunabilir. Bir dalın akımı yalnız o dalı, ortak ana hat akımı ise aşağı yöndeki tüm cihazları besler. Radyal modelde bölüm $k$ için iki iletkenin toplam çevrim direnci $R_k$ (ohm) ve düğüm akımları $I_j$ (A) olmak üzere
+\[
+V_k=V_{k-1}-R_k\sum_{j=k}^{N}I_j.
+\]
+Her düğümün gerilimi veri sayfasındaki alt sınırdan, başlangıç akımı, sıcaklık ve tolerans marjı dahil olmak üzere yüksek kalmalıdır. Kısa devre koruyucularının, link ve güç kondisyonerinin düşümleri eklenir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[draw,rounded corners] (p) at (0,1.5) {24 V};
+\draw (p.east)--(1.5,1.5);
+\foreach \x/\i in {1.5/1,4/2,6.5/3}{
+\draw[UYMBlue,thick] (\x,1.5)--++(.25,0)--++(.15,.15)--++(.2,-.3)--++(.2,.3)--++(.2,-.15)--({\x+2.5},1.5);
+\node[above] at ({\x+1.2},1.7) {$R_{\i}$};
+\draw ({\x+2.5},1.5)--({\x+2.5},.6);
+\node[draw,rounded corners,font=\small] at ({\x+2.5},.25) {40 mA};
+\fill ({\x+2.5},1.5) circle (.04);}
+\end{tikzpicture}
+\caption{Tek çizgili DC eşdeğer radyal besleme modeli. $R_k$ iki iletkenin toplam çevrim direncidir.}
+\end{figure}
+\begin{workedexamplebox}{Üç dağıtılmış proses cihazı}
+24 V ideal kaynak, her biri 8.8 ohm çevrim direncine sahip üç bölüm ve her düğümde 40 mA yük varsayalım. İlk bölüm 120 mA, ikinci 80 mA, üçüncü 40 mA taşır. Gerilimler sırasıyla 22.944 V, 22.240 V ve 21.888 V olur. Kaynak DC gücü 2.88 W, kablo kaybı $8.8(0.12^2+0.08^2+0.04^2)=0.19712$ W'dır. Bu yalnız ideal DC analizidir; gerçek PA segmenti için sinyal, güç kondisyoneri, kısa devre, startup ve cihaz limitleri ayrıca değerlendirilir.
+\end{workedexamplebox}
+Patlayıcı atmosferde içsel güvenlik (intrinsic safety) yalnız cihaz geriliminin düşük olmasıyla sağlanmaz. Entity/FISCO gibi ilgili yöntemlerde sertifikalı kaynak, saha cihazı, kablo kapasitansı ve endüktansı, bağlantı elemanları ve kurulum sınıfı birlikte değerlendirilir. Bu bölüm bir Ex tasarım onayı veya sahada enerjili çalışma talimatı değildir.
+
+\section{DP/PA coupler, link ve proses verisi}
+Bir coupler fiziksel katmanlar arasında dönüşüm sağlar; bir link daha bağımsız ağ zamanlaması ve proses görüntüsü eşlemesi sunabilir. Ürünlerin hız desteği, görünür adres yapısı ve acyclic erişim davranışı farklıdır. DP tarafında 12 Mbit/s desteği olması PA cihazının 31.25 kbit/s kısıtını kaldırmaz. Örneğin PA üzerinde 50 oktet eşdeğer ham veri en az $400/31250=12.8$ ms bit süresi gerektirir; preamble, delimiter, telegram masrafı, cevap bekleme ve tarama bu alt sınıra eklenir. Bu hesap MBP'nin 11 bit UART formatı kullandığını varsaymaz.
+
+Proses profilleri basınç, debi, sıcaklık ve vana değerlerinin anlamını standardize etmeye yardımcı olur. Ölçümün sayısal değeri ile kalite/durum bilgisi birlikte işlenmelidir. Bir gateway hatalı ölçümü sıfır fiziksel değere çevirmemeli; kalite, kaynak zaman ve oturum bilgisi tutulmalıdır. PA ölçüm güncelleme periyodu, fiziksel transducer filtre ve dönüşüm süresinden de etkilenir.
+
+\section{Klasik AS-Interface: iki telli I/O veri yolu}
+AS-i klasik nesilde veri ve güç aynı iki telli saha kablosu üzerinden iletilebilir. Özel besleme/data decoupling, sinyalleşmenin doğru akım kaynağı tarafından bastırılmasını önler. Sarı profilli kablo ve izolasyon delmeli bağlantı yaygın kurulum yaklaşımıdır; yardımcı aktüatör gücü ayrı kablodan sağlanabilir. Her cihaz için yük akımı, başlangıç akımı ve besleme aralığı kaydedilir. Dallanma esnekliği, sınırsız kablo veya düğüm kapasitesi değildir. Temel klasik kurulumlarda tekrarlayıcısız 100 m kablo bütçesi ve uygun standart adresli 31 cihaz için 5 ms, A/B adresli 62 cihaz için 10 ms çevrim ölçeği verilir \cite{asi_classic}. Bunlar nesil ve profil koşullarına bağlı normal çevrim değerleridir.
+
+Adres 1--31 standart yuvaları veya A/B alt adresleriyle kullanılabilir. Adres 0 normal operasyon adresi değildir; devreye alma için kullanılır. Aynı fiziksel adres iki cihaza tahsis edilmemelidir. A/B modu, aynı temel yuvadaki A ve B cihazlarını farklı taramalarda servis edebilir. Standart adresli cihaz ile aynı temel adresteki A/B cihazları birlikte kullanılmamalıdır. Klasik temel dijital süreç değişimi dört bitlik alanlarla yapılır; gerçek giriş/çıkış kapasitesi, analog servis ve birleştirilmiş işlem türleri cihaz profiline bağlıdır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[draw,rounded corners] at (0,2.4) {AS-i master};
+\draw[UYMBlue,thick] (0,1.9)--(0,1)--(10,1);
+\foreach \x/\t in {2/{Sensör},5/{I/O},8/{Vana}}{
+\draw[UYMBlue,thick] (\x,1)--(\x,.15);
+\node[draw,rounded corners] at (\x,-.2) {\t};}
+\node[draw,rounded corners] at (5,2.4) {AS-i besleme};
+\draw[UYMGreen,thick] (5,2)--(5,1);
+\node[above,font=\small] at (8,1) {Veri ve güç};
+\end{tikzpicture}
+\caption{Klasik AS-i ortak kablo ve dallanma yapısının kavramsal görünümü.}
+\end{figure}
+AS-i klasik dijital veriyi PLC giriş/çıkış görüntüsüne taşırken bit sırası ve kanal yönü kontrol edilir. Tek bir proximity switch değeri geçerli görünebilir fakat cihazın haberleşme arızası varsa bu eski değer olabilir. Master teşhis bilgisi, cihaz profil durumu ve giriş kalitesi birlikte değerlendirilir.
+
+\section{AS-i 5 ve çok taşıyıcılı haberleşme}
+AS-i 5 klasik pulse modulation yerine orthogonal frequency division multiplexing (OFDM) kullanır. OFDM'nin ideal dik taşıyıcı modeli
+\[
+s(t)=\sum_{k=0}^{K-1}X_k e^{j2\pi k\Delta f t},
+\quad 0\le t<T_u,\quad \Delta f=1/T_u
+\]
+biçiminde gösterilebilir. Farklı taşıyıcıların iç çarpımı $k\ne l$ için
+\[
+\int_0^{T_u}e^{j2\pi(k-l)t/T_u}\,\dd t=0
+\]
+olduğundan ideal senkron koşullarda birbirinden ayrılabilirler. Gerçek sistem filtre, senkronizasyon, kanal tahmini ve gürültü yönetimi gerektirir. Bu denklem AS-i 5'in özgün fiziksel kodlayıcı veya MAC uygulaması değildir.
+
+AS-International teknik açıklamasında yaklaşık 1.2 ms çevrim, 96 aktif cihaz için yaklaşık 5 ms alt çevrim ve cihaz başına 32 bayta kadar giriş/çıkış süreç verisi belirtilir \cite{asi5_tech}. Bu değerler aynı anda bütün cihazların en kısa çevrimde maksimum veriyi taşıdığı anlamına gelmez. Cihaz tahsisi, süreç veri boyu ve alt çevrim planı seçilen master ile doğrulanır. Klasik AS-i ve AS-i 5'in aynı kabloda birlikte kullanılabilmesi uygun ürün ve konfigürasyon gerektirir.
+
+\section{Hiyerarşik gecikme ve tazelik}
+Alt ağ $T_1$, gateway kopyalama $T_2$ ve üst ağ/PLC tarama $T_3$ periyotları ile birbirinden bağımsız fazlarda çalışsın. Her aşama bir sonraki çevrime kadar bekletebiliyor, veri kaybı yok, kuyruklar sınırlı ve işlemler zamanında tamamlanıyorsa örnek kabul üst tahmini
+\[
+A_{\rm accept}\leq A_{\rm source}+T_1+T_2+T_3+D_{\rm extra}+\varepsilon_{\rm clock}
+\]
+olabilir. Saat belirsizliği fiziksel gecikme değil, kabul kararında kullanılan ek marjdır. $T_1=5$ ms, $T_2=4$ ms, $T_3=10$ ms, $D_{\rm extra}=2$ ms ve saat belirsizliği 0.2 ms ile, kaynak yaşı sıfır varsayımında 21.2 ms elde edilir. Gateway'in yeniden ilettiği veriye yeni üretim zamanı vermek bu yaşın gizlenmesine neden olur. Kayıp ve yeniden deneme bu sınırın varsayımlarını bozabilir; ayrı hata modeli gerekir.
+
+\section{Fonksiyonel güvenlik ve tanılama}
+PROFIsafe ve AS-i Safety at Work gibi güvenlikle ilgili haberleşme çözümleri, uygun cihazlar ve güvenlik mimarisiyle değerlendirilir. Sıradan DP veya AS-i süreç verisi güvenlik telegramı yerine geçmez. Güvenlik iletişiminde kaynak/hedef ilişkisi, sıra, zaman aşımı, bütünlük denetimi ve uygun güvenli durum gibi ek mekanizmalar kullanılır. Tasarımın gereken PL/SIL seviyesi, güvenlik işlevinin bütün zinciri ve sertifikasyon kapsamı ayrı doğrulanır. Acil durdurma işlevi yalnızca genel PLC'nin normal çevrim süresine dayanılarak tasarlanmamalıdır.
+
+Teşhis katmanları: fiziksel kablo ve besleme, istasyon erişimi, konfigürasyon, modül/kanal teşhisi, süreç veri kalitesi ve kontrol uygulamasıdır. Örneğin PA gerilim düşümü bir cihaz resetine, reset çevrimsel veri kesintisine ve PLC'de eski ölçüme yol açabilir. Bunlar tek bir timeout kodu altında birleştirilmemelidir. Uygun test düzeninde istasyon kaybı, yanlış modül sırası, besleme düşümü ve gateway yeniden başlatma ayrı denenir.
+
+\section{Dört eksenli hücre ve saha ağı seçimi}
+Önceki bölümlerde 1 ms koordinasyon hedefi için yerel hızlı kontrol döngüsü ve ağlı üst kontrol ayrılmıştı. DP yüksek hızda çevrimsel sürücü verisi için aday olabilir; izokron destek ve tüm çevrim bütçesi doğrulanmalıdır. PA'nın 31.25 kbit/s fiziksel hızı hızlı eksen koordinasyonu yerine proses sensörleriyle uyumlu görevlerde değerlendirilir. AS-i, konveyör üzerindeki limit ve yakınlık sensörleri ile dağıtılmış I/O için kablolama avantajı sağlayabilir; AS-i 5 daha geniş süreç verisi taşır. Ağ seçiminde yalnız bit hızı değil veri modeli, bakım araçları, fiziksel çevre, yaşam döngüsü, güvenlik ve güncellik sözleşmesi değerlendirilir.
+
+\section{Sayısal laboratuvar ve kabul planı}
+Eşlik eden Python betiği varsayımsal DP çevrimini 2048 yük/hız kombinasyonunda hesaplar, radyal PA gerilim düşümünü ve AS-i adres yuvası çakışmalarını sınar. AS-i yuva modeli yalnız adres paylaşımı ve iki alt tarama kavramını gösterir; fiziksel telegram üretmez. Laboratuvar ayrıca hiyerarşik kabul yaşını hesaplar. Tam DP/PA FDL, AS-i protokol yığını, intrinsically safe segment doğrulaması veya sertifikasyon aracı değildir. Gerçek cihazlarla devreye alma için GSD/profil denetimi, zaman ölçümü, kablo ve besleme testi, kontrollü hata ve güvenli durum doğrulaması ayrı kabul kapılarıdır.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item DP fiziksel segmenti, adres kapasitesi ve sonlandırması ayrı denetlendi mi?
+\item Master rolleri, token ve acyclic trafik bütçesi belirli mi?
+\item GSD, modül sırası, veri tipi ve fiziksel birim sözleşmeleri eşleşiyor mu?
+\item PA gerilim ve akım marjı her dalda doğrulandı mı?
+\item AS-i nesli, profil, adres ve gerçek tarama süresi uyumlu mu?
+\item Gateway veri yaşını koruyor ve arıza kalitesini aktarıyor mu?
+\end{itemize}
+\begin{enumerate}
+\item 12 ve 1.5 Mbit/s için 16 cihazın, her biri 4 giriş ve 8 çıkış baytı taşıdığı örnek DP çevrimini hesaplayın.
+\item İki master için token rotasyon bütçesine 200 mikro saniyelik acyclic rezerv ekleyin; varsayımlarınızı yazın.
+\item Üç bölümün çevrim direnci 4, 8, 12 ohm ve yükleri 20, 30, 50 mA ise her düğüm gerilimini bulun.
+\item Radyal DC modelde son cihaz kısa devre korumasına geçerse sağlıklı cihazların gerilimlerini hangi ek modelle incelemek gerekir?
+\item Standart adres 3 ve 3A/3B cihazlarının birlikte kullanılmasının neden çakışma olduğunu açıklayın.
+\item AS-i 5 OFDM modelinde taşıyıcı aralığı 58.594 kHz ise ideal faydalı sembol süresini hesaplayın.
+\item 10 ms, 5 ms ve 2 ms bağımsız taramalı bir gateway zincirinde en kötü faz beklemesini bulun.
+\item DP, PA, AS-i ve CAN FD içeren örnek fabrika hücresinde görev bölüşümünü, hata alanlarını ve güvenlik sınırlarını çizin.
+\end{enumerate}
+\chapterbibliography

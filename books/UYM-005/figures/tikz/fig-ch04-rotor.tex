@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[UYMBlue,thick] (0,0) circle (2.3);
+\draw[UYMGray,thick] (0,0) circle (1.45);
+\draw[UYMBlue,very thick,->] (-2.9,0)--(3,0) node[right] {Sargı ekseni};
+\begin{scope}[rotate=40]
+\fill[UYMRed!20,draw=UYMRed] (0,-.5) rectangle (1.2,.5);
+\fill[UYMBlue!20,draw=UYMBlue] (-1.2,-.5) rectangle (0,.5);
+\node at (.65,0) {N};
+\node at (-.65,0) {S};
+\draw[UYMGreen,very thick,->] (0,0)--(2,0) node[above] {Mıknatıs ekseni};
+\end{scope}
+\draw[->] (.85,0) arc (0:40:.85);
+\node at (1.15,.35) {$\theta$};
+\node[below] at (0,-2.5) {Bir kutup çifti için şematik gösterim};
+\end{tikzpicture}

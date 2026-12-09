@@ -1,0 +1,39 @@
+\begin{chaptergoalbox}
+Fiziksel haberleşme, veri bağı, taşıma ve uygulama sözleşmelerini ayırmak; bant genişliğini gerçek çerçeve maliyetiyle hesaplamak; sınırlı bellekli ayrıştırıcı ve hata modeli kurmak; servo komutunun sıra, oturum, zaman ve fiziksel birimlerini doğrulamak.
+\end{chaptergoalbox}
+
+\section{Haberleşme bir kablodan daha fazlasıdır}
+Bir MCU'nun Linux bilgisayarına bağlı olması, kontrol verisinin doğru ve zamanında geldiği anlamına gelmez. Elektriksel seviye, bit aktarımı, çerçeve sınırı, hata denetimi, mesaj anlamı ve hareket yetkisi ayrı sözleşmelerdir. UART bir bit aktarım çevrebirimidir; RS-485 diferansiyel elektriksel katmandır. RS-485'in kendisi adresleme, komut ömrü veya CRC politikasını belirlemez. Aynı biçimde Ethernet fiziksel ve veri bağı teknolojileridir; IP adresleme, TCP veya UDP taşıma, uygulama mesajı bunların üzerindeki katmanlardır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Teknoloji & Uygun kullanım & Tasarım sorusu\\\midrule
+UART & Noktadan noktaya seri bağlantı & Baud, saat hatası, framing, overrun\\
+SPI & Kart içi hızlı sensör ve bellek & CPOL/CPHA, chip select, setup/hold\\
+I2C & Adresli kart içi çevrebirim & Pull-up, kapasite, ACK, timeout\\
+RS-485 & Diferansiyel çok noktalı hat & Sonlandırma, bias, hat yönü\\
+CAN & Öncelikli paylaşımlı veri bağı & Arbitration, bit stuffing, bus-off\\
+CAN FD & Daha uzun payload ve hızlı veri fazı & Ağ topolojisi, DLC, iki hız\\
+Ethernet & MCU--Linux ve üst ağ & Kuyruklar, protokol, saat eşleme\\\bottomrule
+\end{tabularx}
+\end{center}
+Teknoloji seçimi sadece bit hızına bağlı değildir. SPI saatinin yüksek olması kablo boyunun, EMI'nin veya sensör örnekleme gecikmesinin küçük olduğunu kanıtlamaz. I2C açık drençli hat ve pull-up ağı ile çalışır; yükselme süresi, bus kapasitesi, adres çakışması ve clock stretching destek koşulları incelenir \cite{i2c20}. Birinci derece RC yaklaşımında yüzde 30--70 yükselme süresi yaklaşık \(0.8473RC\)'dir. 4.7 kiloohm ve 100 pF varsayımıyla yaklaşık 398 ns çıkar; gerçek izinli sınır seçilen I2C kipinden ve parçaların özelliklerinden alınır. Pull-up direncini küçültmek sink akımını artırır.
+
+SPI eşzamanlı saatli bir bit değişimidir. Çevrebirimin komut, adres, dummy clock ve chip-select boşlukları yararlı veri oranını düşürür. UART asenkron 8N1 kipinde her sekiz payload bitine bir başlangıç ve bir durma biti eklenir. RS-485 yarı çift yönlü kullanılırsa sürücü etkinleştirme/bırakma ve hat dönüş süresi ayrıca hesaba katılır. Fiziksel katmanda açık hat, kısa devre, ortak mod sınırı ve toprak potansiyeli farkı riskleri değerlendirilir.
+
+\subsection{CAN ve Ethernet ayrımı}
+Klasik CAN veri alanı en çok sekiz bayt, CAN FD en çok 64 bayttır. CAN FD arbitration ve veri fazında farklı bit hızları kullanabilir \cite{canfd20}. Aynı çerçeveye eşzamanlı başlayan düğümlerde bit düzeyi arbitration düşük sayısal identifier'ı (aynı standart identifier biçimi altında) daha yüksek önceliğe taşır. Identifier düğüm adresi olmak zorunda değildir. Aktarımı başlamış bir alt öncelikli çerçeve normalde yarıda kesilmez; hata, yeniden iletim ve bus-off gecikmeleri bütçeye eklenir.
+
+Ethernet anahtarlamalı full-duplex ağda ortak CAN arbitration mekanizması yoktur; port kuyrukları ve switch gecikmeleri önemlidir. TCP güvenilir sıralı bayt akışı sağlar, mesaj sınırlarını korumaz \cite{tcp20}. Bir \texttt{recv} çağrısında yarım mesaj veya birden fazla mesaj bulunabilir. UDP datagram sınırını korur fakat teslim, sıra ve tekrar engelleme garantisi vermez \cite{udp20}. TCP yeniden iletimi kaybı gizleyebilir ama uygulama açısından eski komut teslim edebilir. Her taşıma için uygulama tazelik kontrolü gereklidir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=68mm,minimum height=8mm}]
+\node[st](a) at (0,0){Hareket yetkisi ve fiziksel komut};
+\node[st](b) at (0,-1.1){Oturum, sıra, zaman, birim};
+\node[st](c) at (0,-2.2){Çerçeve, CRC ve ayrıştırma};
+\node[st](d) at (0,-3.3){Taşıma ve veri bağı};
+\node[st](e) at (0,-4.4){Elektriksel hat ve bit aktarımı};
+\draw[<->](a)--(b);\draw[<->](b)--(c);\draw[<->](c)--(d);\draw[<->](d)--(e);
+\end{tikzpicture}
+\caption{Haberleşme katmanları: alt katmanın başarısı üst katman yetkisini ispatlamaz.}\label{fig:ch20-layers}
+\end{figure}

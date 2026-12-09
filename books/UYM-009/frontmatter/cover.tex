@@ -1,0 +1,23 @@
+\begin{titlepage}
+\centering
+{\Large\color{UYMBlue}\sffamily ULTRA YÜKSEK MEKATRONİKÇİ\par}
+\vspace{1.2cm}
+{\Huge\bfseries\sffamily UYM-009\par}
+\vspace{1.2cm}
+{\Huge\bfseries Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri\par}
+\vspace{1cm}
+{\Large Fiziksel sinyalden deterministik ağlı kontrole\par}
+\vfill
+\begin{tikzpicture}[every node/.style={draw=UYMBlue,rounded corners,minimum width=2.5cm,minimum height=0.8cm,align=center}]
+\node[fill=UYMLightBlue] (c) at (0,0) {Ağ};
+\node (s) at (-3,2) {Sensör};
+\node (k) at (3,2) {Kontrolcü};
+\node (a) at (3,-2) {Aktüatör};
+\node (m) at (-3,-2) {Gözetim};
+\foreach \x in {s,k,a,m}{\draw[UYMBlue,very thick,<->] (c)--(\x);}
+\end{tikzpicture}
+\vfill
+{\Large Tunahan Delisalihoğlu\par}
+\vspace{0.4cm}
+{\large Geliştirme baskısı 0.12.0 --- Aralık 2026\par}
+\end{titlepage}

@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[->] (0,0)--(10,0) node[right] {$t$};
+\draw[->] (.5,-2.2)--(.5,2) node[above] {$i_D$};
+\fill[UYMRed!20] (4,0)--(5,-1.7)--(7.4,0)--cycle;
+\draw[UYMBlue,very thick] (1,1.3)--(3,1.3)--(4,0)--(5,-1.7)--(7.4,0)--(9,0);
+\draw[dashed] (5,-1.7)--(.5,-1.7) node[left] {$-I_{\rm RM}$};
+\draw[<->] (4,-2)--(7.4,-2) node[midway,below] {$t_{\rm rr}$};
+\node[UYMRed] at (5.6,-.55) {$Q_{\rm rr}$};
+\node[above] at (2,1.3) {İleri iletim};
+\node[above] at (8,0) {Bloklama};
+\end{tikzpicture}

@@ -1,0 +1,189 @@
+\chapter{Prototipten Endüstriyel Ürüne: Başarı Ölçütünün Dönüşümü}
+\label{ch:industrialization-foundation}
+\begin{chaptergoalbox}
+Okuyucu prototip ile ürün arasındaki farkı kanıt türleriyle açıklayabilecek, ürün ve üretim sistemini birlikte değerlendirebilecek, verim ve birim maliyet modelini kurabilecek, test örneklemesinin sınırlarını sorgulayabilecek ve ölçülebilir kabul kriterleri oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{Bir kez çalışan makine ile ürün arasındaki fark}
+Bir servo motoru sürücüye bağlayıp kapalı çevrim konum denetimi yapmak, mekatronik mühendisliği açısından önemli bir başarıdır. Ancak laboratuvarda elde edilen bu sonuç henüz müşterinin fabrikasında kullanılabilecek bir servo ekseninin varlığını kanıtlamaz. Deney düzeneğinin kabloları elde bağlanmış, motoru seçilmiş bir örnek, çevre sıcaklığı kontrollü, beslemesi ideal ve sistemi devreye alan kişi tasarımın bütün ayrıntılarını biliyor olabilir. Bu koşullardan herhangi biri değiştiğinde davranışın nasıl değişeceği bilinmiyorsa, başarı yalnızca gözlenen deneyin koşullarına aittir.
+
+Ürünleşmenin ilk zihinsel dönüşümü, bir cihazın hareket etmesini sağlamak ile aynı davranışı farklı örneklerde, farklı kullanıcılarla ve tanımlanmış bir kullanım ömrü boyunca tekrarlanabilir kılmak arasındaki ayrımı kabul etmektir. Endüstriyel ürün yalnızca donanım, yazılım veya mekanizma değildir. Tasarım tanımı, üretim prosesi, ölçüm sistemi, kullanım sınırları, bakım stratejisi ve bunların tutarlılığını gösteren kanıtlar birlikte ürünün parçasıdır.
+
+\begin{definitionbox}{Endüstrileştirme (industrialization)}
+Bir tasarımın tanımlı performans, kalite, güvenlik, maliyet, teslimat ve yaşam döngüsü gereksinimlerini kontrollü bir üretim ve servis sistemi aracılığıyla sürdürülebilir biçimde karşılayabilmesini sağlayan mühendislik faaliyetlerinin bütünüdür.
+\end{definitionbox}
+Bu tanımın önemli sonucu, üretim hattının ürün tasarımından sonra düşünülmesi gereken bağımsız bir konu olmamasıdır. Rulman yatağının toleransı yalnız milin konumunu değil; işleme süresini, kullanılacak ölçüm cihazını, montaj kuvvetini, hurda olasılığını ve gelecekteki servis prosedürünü de belirler. Kontrolcü yazılımındaki bir kalibrasyon sabiti, üretimde hangi verinin kaydedileceğini ve servis sırasında hangi ayarların korunacağını değiştirir. Sistem mühendisliği, ürün geliştirme ve üretim tasarımı bu nedenle karşılıklı bağımlıdır \cite{ulrich2020,incose2023}.
+
+\input{figures/tikz/fig-ch01-product-system}
+\section{Üç iç içe sistem ve sınırları}
+\textbf{Ürün sistemi:} Mekanik gövde, aktüatör, sensör, güç elektroniği, kontrolcü, gömülü yazılım ve kullanıcı arayüzü birlikte fiziksel görevi gerçekleştirir. Enerji akışı, bilgi akışı ve kuvvet aktarımı bu sistemde gerçekleşir. Ürün sınırından güç, komut, mekanik yük ve çevresel bozucular girer; hareket, ısı, durum bilgisi ve kimi durumlarda gürültü çıkar.
+
+\textbf{Üretim sistemi:} Parçaları ürün örneklerine dönüştürür. Girdileri malzeme, operatör zamanı, makine kapasitesi, teknik doküman ve sermayedir. Çıktıları kabul edilmiş ürünler, kusurlu örnekler, hurda, proses kayıtları ve ölçüm sonuçlarıdır. Üretim sistemi, fiziksel tasarımın öngördüğü özellikleri tekrar tekrar oluşturmak zorundadır.
+
+\textbf{Yaşam döngüsü sistemi:} Nakliye, kurulum, devreye alma, kullanım, bakım, güncelleme, arıza yönetimi ve yaşam sonu işlemlerini kapsar. Sahadan gelen arıza ve performans verisi tasarıma ve üretime geri dönmelidir.
+
+Örneğin üretim sırasında enkoder sıfırının kalibre edilmesi, ürün sisteminde bir parametre oluşturur. Bu parametrenin hangi seri numarasına ait olduğu üretim sisteminde kaydedilir. Kontrol kartı değiştiğinde doğru kalibrasyonun geri yüklenmesi ise yaşam döngüsü sisteminin görevidir. Sadece ilk iki adım düşünülürse, sahadaki kart değişimi sonrasında cihaz çalışıyor görünse dahi konum doğruluğunu kaybedebilir.
+
+\begin{principlebox}{Arayüz yalnız fiziksel değildir}
+Mekanik, elektriksel ve yazılımsal arayüzler kadar üretim, test, veri ve servis arayüzleri de tanımlı olmalıdır. Bir değerin kim tarafından üretildiği, hangi birimde kaydedildiği, hangi sürümle ilişkili olduğu ve ne zaman geçersizleştiği belirtilmelidir.
+\end{principlebox}
+
+\section{Olgunluk: numunenin adı değil, elde edilen kanıt}
+Aşağıdaki aşamalar bu kitap için önerilen öğretim çerçevesidir; sektörlere özgü resmî olgunluk ölçeklerinin veya müşteri kabul süreçlerinin yerine kullanılmaz.
+\begin{table}[htbp]
+\centering\small
+\caption{Geliştirme aşamalarında beklenen farklı kanıtlar}
+\begin{tabularx}{\textwidth}{p{0.20\textwidth}XX}
+\toprule
+Aşama & Temel soru & Çıkış kanıtı \\
+\midrule
+Kavram kanıtı & Temel fiziksel ilke çalışıyor mu? & Ölçümle desteklenen işlev gösterimi ve varsayım sınırları. \\
+Mühendislik numunesi & Tasarım gereksinimleri karşılıyor mu? & Kontrollü çizimler, yazılım sürümü, doğrulama testleri ve açık risk listesi. \\
+Üretim niyetli numune & Hedef prosesle gerçekleştirilebilir mi? & Hedef malzeme, proses, tolerans, montaj ve test yöntemiyle oluşturulan kayıtlar. \\
+Pilot üretim & Proses örnekler arasında tutarlı mı? & Ölçüm sistemi incelemesi, parti sonuçları, kusur nedenleri, çevrim süresi ve maliyet kayıtları. \\
+Seri üretim & Sürdürülebilir mi? & Onaylanmış konfigürasyon, kontrol planı, kapasite, izlenebilirlik ve saha geri beslemesi. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kavram kanıtında bir parçanın elle düzeltilmesi kabul edilebilir bir öğrenme adımı olabilir. Aynı müdahalenin pilot üretimde kayıtsız biçimde uygulanması verimi olduğundan iyi gösterebilir. Müdahale teknik olarak gerekli ise tanımlanmalı, süresi ve maliyeti ölçülmeli, yeniden doğrulama şartları belirlenmelidir.
+
+Her aşamanın çıkışı yalnızca takvimle yönetilmemelidir. Bir karar kapısında en az üç seçenek vardır: kanıt yeterliyse ilerle, sınırlı koşullarla ilerle veya riski kapatmadan ilerleme. Koşullu kararın kapsamı, sorumlusu ve kapanış kriteri yazılı olmalıdır. Güvenliği doğrudan etkileyen başarısız bir test, yüksek satış beklentisi veya iyi ortalama performansla telafi edilemez.
+
+\section{Bir mühendislik örneğinin ürün tanımına dönüştürülmesi}
+Kitap boyunca gelişecek örnek ürün, kapalı çevrim denetimli modüler bir endüstriyel doğrusal servo eksenidir. Eksen bir motor, vidalı mil, lineer kılavuz, enkoder, sürücü, kontrol kartı ve muhafazadan oluşur. Burada verilen değerler eğitim vakasının tasarım hedefleridir; herhangi bir gerçek ürünün test sonucu veya sertifikasyon iddiası değildir.
+
+İlk tasarım girdileri: 300 mm hareket mesafesi, 5 kg hareketli faydalı yük, 0,20 m/s azami görev hızı ve 0,10 mm azami mutlak konum hatası. Yükün nerede uygulandığı, eksen yönü, görev çevrimi, konum hatasının hangi hız ve sıcaklıkta ölçüldüğü, cihazın nasıl sabitlendiği ve hangi geçici rejimlerin değerlendirmeye dahil olduğu da açıklanmalıdır.
+
+\subsection{Gereksinimi ölçülebilir hâle getirmek}
+Bir gereksinim, bir öznenin hangi koşulda hangi ölçülebilir sınırı karşılayacağını belirtir. Eksen hassas olmalıdır ifadesi kabul testi üretmez. Bunun yerine belirtilen yatay montaj, 5 kg nominal faydalı yük ve tanımlı kararlı çevre koşullarında, bekleme süresi sonunda 30, 150 ve 270 mm hedef konumlarında bağımsız referans ölçümüne göre mutlak konum hatası 0,10 mm'yi aşmamalıdır.
+
+Örneğin 2 s bekleme, 20--25~$^\circ$C, iki yaklaşma yönü ve her yön için on tekrar başlangıç test planı varsayımları olarak seçilebilir. Bunlar henüz müşteri tarafından onaylanmış koşullar değildir.
+\begin{equation}
+e_{ijr}=x_{\mathrm{ref},ijr}-x_{\mathrm{cmd},i},
+\qquad E_{\max}=\max_{i,j,r}|e_{ijr}|.
+\end{equation}
+$x_{\mathrm{ref},ijr}$ bağımsız referans ölçümünden bulunan gerçek konum tahmini, $x_{\mathrm{cmd},i}$ komut edilen konum (her ikisi mm), $i$ hedef konum, $j$ yaklaşma yönü, $r$ tekrar indeksi ve $E_{\max}$ ölçülen en büyük mutlak hatadır (mm).
+
+Ölçüm belirsizliğinin etkisini göstermek için basit bir muhafazakâr karar kuralı seçilebilir:
+\begin{equation}
+E_{\max}+U\leq L,
+\end{equation}
+burada $U$ seçilen kapsam faktörüne bağlı genişletilmiş ölçüm belirsizliği (mm), $L$ gereksinim sınırıdır (mm). $L=0{,}10$ mm ve $U=0{,}015$ mm alınırsa kabul için ölçülen en büyük mutlak hata en fazla 0,085 mm olmalıdır. Ölçülen 0,092 mm değerinin nominal sınırın altında olması bu karar kuralı altında kabul için yeterli değildir. Karar kuralı risk ve sözleşme koşullarına uygun seçilmelidir; bu basit kural evrensel zorunluluk değildir.
+
+\subsection{Tasarım ile proses arasındaki fiziksel bağlantı}
+Vidalı milin doğrusal hareket üretmesi örneğinde ideal dönüşüm $x=p\theta/(2\pi)$ ile ifade edilir. $x$ doğrusal yer değiştirme (m), $p$ vida ilerlemesi (m/devir), $\theta$ vida dönüş açısıdır (rad). $p=0{,}005$ m/devir ve $\theta=2\pi$ rad ise yer değiştirme 5 mm'dir. Gerçek sistemde mil hatvesi hatası, boşluk, elastik deformasyon, yatak hizası ve sıcaklık değişimi ideal ilişkiyi bozar.
+
+Birinci mertebe küçük değişim yaklaşımıyla:
+\begin{equation}
+\Delta x \approx \frac{\theta}{2\pi}\Delta p+
+\frac{p}{2\pi}\Delta\theta+\Delta x_{\mathrm{el}}+
+\Delta x_{\mathrm{backlash}}.
+\end{equation}
+Tüm $\Delta x$ terimleri metre, $\Delta p$ m/devir ve $\Delta\theta$ radyandır. Son iki terim elastik deformasyon ve boşluk kaynaklı sapmalardır. Birden fazla terim aynı nedenden kaynaklanabilir; yön bağımlı boşluk basit doğrusal toplamla her koşulda modellenemez.
+
+Çelik milde serbest ve homojen ısıl genleşme varsayımı altında $\Delta L=\alpha L_0\Delta T$ bağıntısı kullanılır. $L_0=0{,}30$ m, örnek genleşme katsayısı $\alpha=12\times10^{-6}$ K$^{-1}$ ve sıcaklık farkı $\Delta T=15$ K için $\Delta L=54$ mikrometre bulunur. Bu büyüklük, 100 mikrometrelik toplam konum hata sınırının yüzde 54'üne eşittir. Ancak uç bağlantıları, gerçek sıcaklık alanı ve ölçüm referansının davranışı dikkate alınmadan doğrudan konum hatası olarak kabul edilemez. Hesap, termal tasarım ve deney koşullarının önemini gösterir.
+
+\section{Üretim verimi ve maliyetin nicel modeli}
+Bir üretim partisine $N$ adet ürün başlatıldığını düşünelim. İlk denemede kabul edilen ürün sayısı $A$, yeniden işleme adayı olan ürün sayısı $R$, doğrudan hurdaya ayrılan ürün sayısı $S_0$ olsun. Yeniden işleme sonrası $B$ adet ürün kabul edilsin. Tek yeniden işleme çevrimi için:
+\begin{align}
+N&=A+R+S_0, & 0&\leq B\leq R,\\
+G&=A+B, & S&=S_0+R-B=N-G.
+\end{align}
+$G$ nihai iyi ürün sayısı, $S$ nihai hurda sayısıdır. Tüm değişkenler adet cinsindedir. İlk geçiş verimi (first-pass yield, FPY) ve nihai verim:
+\begin{equation}
+y_{\mathrm{FP}}=\frac{A}{N},\qquad
+y_{\mathrm{final}}=\frac{G}{N}.
+\end{equation}
+Yeniden işleme başarı oranı $R>0$ için $b=B/R$ olarak tanımlanır. Oranlar boyutsuzdur.
+
+\begin{workedexamplebox}{Pilot parti verimi}
+100 servo ekseni üretime alınsın. İlk denemede 82 ürün kabul edilsin, 15 ürün yeniden işleme alınsın ve 3 ürün doğrudan hurdaya ayrılsın. Yeniden işlenen 15 ürünün 12'si kabul edilsin. İlk geçiş verimi yüzde 82, yeniden işleme başarı oranı yüzde 80, nihai iyi ürün sayısı 94 ve nihai verim yüzde 94'tür. Nihai hurda 6 adettir. Yüzde 94'lük nihai verimi tek başına raporlamak, üretim hattının 15 üründe ek müdahale gerektirdiğini gizler.
+\end{workedexamplebox}
+
+Bir parti için sabit hazırlık maliyeti $F$ (para birimi/parti), üretime giren her ürünün normal değişken maliyeti $c$ (para birimi/adet), yeniden işleme maliyeti $c_r$ (para birimi/yeniden işlenen adet) ve hurda başına ek bertaraf maliyeti $c_s$ (para birimi/hurda adet) olsun. Hurdanın geri kazanım değeri $v_s$ (para birimi/hurda adet) ile gösterilsin.
+\begin{equation}
+C_{\mathrm{lot}}=F+cN+c_r R+(c_s-v_s)S,\qquad
+c_{\mathrm{good}}=\frac{C_{\mathrm{lot}}}{G},\quad G>0.
+\end{equation}
+Normal üretim maliyetleri bütün başlatılan ürünler için bir kez sayılır. Hurdaya ayrılan ürünün malzeme maliyeti ikinci kez eklenmemelidir. Garanti, vergi, satış giderleri ve finansman bu örneğe dahil değildir.
+
+\begin{workedexamplebox}{Aynı tasarım, farklı proses ekonomisi}
+100 adetlik pilot parti için $F=20\,000$, $c=4\,000$, $c_r=600$, $c_s=100$ ve $v_s=0$ para birimi olsun.
+\[
+C_{\mathrm{lot}}=20\,000+400\,000+9\,000+600=429\,600.
+\]
+Birim iyi ürün maliyeti $429\,600/94=4\,570{,}21$ para birimidir.
+
+Fikstür ve montaj talimatı iyileştirmesinden sonra aynı büyüklükte varsayımsal ikinci partide $A=95$, $R=4$, $S_0=1$, $B=3$ elde edilsin. Diğer maliyetler aynıysa $G=98$, $S=2$ ve $C_{\mathrm{lot}}=422\,600$ olur. Birim maliyet $4\,312{,}24$'e düşer. Fark 257,97 para birimi/iyi üründür. 120\,000 para birimlik fikstür gideri yalnız bu farkla karşılanacaksa, sabit koşullar altında en az 466 iyi ürün gerekir. Bu hesap talep, kapasite ve nakit akışı risklerini içermeyen bir ilk taramadır.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch01-yield-cost}
+\begin{validitybox}{Verim-maliyet duyarlılığı}
+Grafikte yeniden işleme oranı sabit kabul edilerek yalnız nihai verimin maliyet üzerindeki etkisi ayrıştırılır. Gerçek hatta yeniden işleme oranı, çevrim süresi ve hurda değeri verimle birlikte değişebilir. Eğri bir tahmin modeli değil, kontrollü duyarlılık çalışmasıdır.
+\end{validitybox}
+
+\section{Bir kez başarı: istatistiksel kanıtın sınırı}
+Bir prototipin testi geçmiş olması ürün ailesinin güvenilirliğini tek başına göstermez. Bağımsız ve aynı dağılıma sahip Bernoulli denemelerinde başarısızlık olasılığı $q$ olsun. Her bir ürün tanımlı test koşulunda ya başarılı ya başarısız olarak sınıflandırılsın. $n$ bağımsız denemede hiç başarısızlık görülmeme olasılığı $(1-q)^n$'dir.
+
+Gözlenen sıfır başarısızlık için tek taraflı yüzde $100(1-\alpha)$ güven düzeyinde kesin üst sınır:
+\begin{equation}
+q_U=1-\alpha^{1/n}.
+\end{equation}
+Bu ifade $(1-q_U)^n=\alpha$ eşitliğinin $q_U$ için çözülmesinden gelir. $\alpha$ boyutsuz hata düzeyi, $n$ bağımsız numune sayısıdır. Yüzde 95 güven düzeyinde $\alpha=0{,}05$ için tek bir başarılı testte üst sınır yüzde 95'tir; 30 bağımsız başarılı testte yaklaşık yüzde 9,50, 100 testte yaklaşık yüzde 2,95 olur.
+Hedef $q_U\leq q^\star$ ise sıfır başarısızlık şartıyla gerekli asgari örnek sayısı:
+\begin{equation}
+n\geq\left\lceil\frac{\ln\alpha}{\ln(1-q^\star)}\right\rceil.
+\end{equation}
+Yüzde 1 başarısızlık üst sınırı için yüzde 95 güvenle en az 299 bağımsız deneme gerekir. Bu sınır, parametrenin belirli bir olasılıkla aralığın içinde olduğu şeklinde Bayesçi bir yorum taşımaz; tekrar edilen örnekleme prosedürünün kapsama özelliğidir.
+
+\begin{wrongmodelbox}{Bir cihazı 299 defa çalıştırmak}
+Aynı cihazın ardışık 299 çevrimini, 299 bağımsız ürünün testine eşitlemek çoğunlukla yanlış olur. Üretim değişkenliği, ortak parça kusurları, sıcaklık geçmişi ve aşınma bağımlılık oluşturabilir. Bir cihaz üzerindeki tekrarlar çevrim dayanımı için yararlıdır; örnekler arası kusur oranını belirlemek için bağımsız ürün örneklemesinin yerini tutmaz.
+\end{wrongmodelbox}
+Bu hesap güvenlik bütünlüğünü, kullanım ömrünü veya saha arıza oranını kendiliğinden kanıtlamaz. Testin görevi, süre, çevre, örnekleme ve başarısızlık tanımı belirlenmelidir.
+
+\section{Kanıt zinciri ve ilk karar kapısı}
+Bir ürünün tanımlı konfigürasyonu ile test sonucunun birbirinden ayrılması, sonuçların yeniden kullanılmasını engeller. Motor revizyonu değişmiş fakat test raporunda sadece ürünün ticari adı yazılmışsa sonuç hangi donanım sürümüne ait bilinemez.
+\begin{table}[htbp]
+\centering\small
+\caption{Örnek ürün için önerilen ilk kanıt matrisi; durumlar henüz açık}
+\begin{tabularx}{\textwidth}{p{0.12\textwidth}XXX}
+\toprule
+Kimlik & Gereksinim veya karar & Kanıt yöntemi & Kayıt \\
+\midrule
+REQ-01 & Mutlak konum hatası & Bağımsız ölçüm, belirsizlik bütçesi & Test protokolü ve ham veri \\
+REQ-02 & Görev yükü ve hızı & Yüklü hareket deneyi & Akım, hız, sıcaklık \\
+PRC-01 & İlk geçiş verimi & Pilot partide ürün sayımı & Kusur ve yeniden işleme \\
+PRC-02 & Kalibrasyon izlenebilirliği & Seri numarasıyla veri geri okuma & Donanım/yazılım revizyonu \\
+ECO-01 & Birim maliyet hedefi & Parti modeli ve gerçekleşen sarfiyat & Maliyet kırılımı \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Her satır bir sorumlu, hedef tarih, doğrulama yöntemi, kabul ölçütü ve durum içermelidir. Test başarısızlığında değişikliğin gerekçesi ve önceki kanıtı hangi kapsamda geçersiz kıldığı kaydedilmelidir. Üretim serbest bırakma kararı güvenlik ve uygunluk değerlendirmeleri dahil ilgili bütün kabul şartlarını gerektirir.
+
+\section{Yeniden üretilebilir doğrulama}
+Depodaki Python betiği iki varsayımsal üretim partisini, güven sınırlarını ve başabaş miktarını yeniden hesaplar. Haricî kütüphane gerektirmez. Bu betik fiziksel üretim deneyi değildir; yalnızca sayım ve maliyet denklemlerini doğrular.
+\begin{fieldbox}{Saha geri beslemesi}
+Nihai verim yüksek görünse bile müşteriden gelen konum hatası şikâyetleri aynı motor veya mil partisinde kümelenebilir. Seri numarası, malzeme lotu, kalibrasyon dosyası ve yazılım sürümü birlikte saklanırsa araştırma kapsamı daraltılabilir.
+\end{fieldbox}
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Ürünleşme tek bir başarılı işlev gösterimini farklı örneklerde ve kullanım koşullarında tekrarlanabilir hâle getiren teknik ve ekonomik dönüşümdür. İlk geçiş verimi, yeniden işleme ve nihai verim ayrı göstergelerdir. Satılabilir ürün başına maliyet yalnız nominal malzeme listesinin maliyeti değildir. Sıfır gözlenen arıza, sıfır gerçek arıza olasılığı anlamına gelmez.
+\begin{itemize}
+\item Kullanım koşulları ve sistem sınırları açık mı?
+\item Ölçülebilir gereksinim, bağımsız ölçüm yöntemi ve uygunluk karar kuralı var mı?
+\item Donanım, yazılım, proses ve ölçüm sistemi revizyonları kaydediliyor mu?
+\item İlk geçiş, yeniden işleme ve hurda ayrı sayılıyor mu?
+\item Maliyet modeli ile fiziksel ürün akışı birbirini tutuyor mu?
+\item Test örneklemesinin bağımsızlık ve temsil varsayımları sorgulandı mı?
+\item Açık riskler ve sonraki karar kapısının çıkış kriterleri tanımlandı mı?
+\end{itemize}
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item 120 ürünün 99'u ilk geçişte kabul edilmiş, 18'i yeniden işlenmiş, bunlardan 14'ü sonradan kabul edilmiştir. İlk geçiş verimini, nihai verimi ve hurdayı bulunuz.
+\item Önceki örnekte $F=18\,000$, $c=3\,500$, $c_r=500$, $c_s=80$ ve $v_s=20$ para birimi alınırsa iyi ürün başına maliyet nedir?
+\item 50 bağımsız ürünün tamamı belirli bir testi geçmiştir. Yüzde 95 tek taraflı güven düzeyinde başarısızlık olasılığı üst sınırını bulunuz. Hangi varsayımlar sonucu geçersiz kılabilir?
+\item Bir montaj fikstürünün konum doğruluğunu iyileştirdiği iddia ediliyor. Önce ve sonra deneyi için hangi koşulları sabit tutarsınız? Ölçüm sistemiyle gerçek proses değişimini nasıl ayırırsınız?
+\item Servo ekseni için kimlik, koşul, değişken, birim, sınır, yöntem, karar kuralı ve konfigürasyon kaydı içeren bir gereksinim kartı yazınız.
+\end{enumerate}
+\textbf{Kısa sayısal kontrol:} İlk soruda FPY yüzde 82,5; nihai verim $113/120$ (yüzde 94,17); hurda 7 adettir. İkinci soruda toplam maliyet $447\,420$, iyi ürün başına yaklaşık $3\,959{,}47$ para birimidir. Üçüncü soruda üst sınır yaklaşık yüzde 5,82'dir.
+\chapterbibliography

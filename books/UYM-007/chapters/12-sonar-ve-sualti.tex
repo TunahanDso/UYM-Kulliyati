@@ -1,0 +1,110 @@
+\chapter{Sonar, sualtı akustiği ve ölçüm geometrisi}
+\label{ch:007-sonar}
+\begin{chaptergoalbox}
+Okuyucu sualtı akustik yayılımını ve sonar ölçüm sınıflarını açıklayabilmeli; menzil, iletim kaybı ve yankı modellerini kurabilmeli; ses hızı profili ile ışın bükülmesinin ölçüme etkisini değerlendirebilmeli; çok ışınlı sonar, görüntüleme sonarı ve DVL gözlemlerini fiziksel çerçeveleriyle yorumlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Sualtında algılama ortamı}
+Su altında optik görüş bulanıklık ve ışık soğurmasıyla, radyo yayılımı elektriksel iletkenlikle sınırlanabilir. Akustik dalgalar pek çok sualtı ölçümünde daha uzun erişim sağlar; bunun bedeli düşük yayılım hızı, sınırlı bant genişliği, çok yollu yayılım ve çevresel bağımlılıktır. Aktif sonar işaret gönderip yankıyı ölçer, pasif sonar çevredeki kaynakları dinler. Pasif bir tek sensör genel durumda doğrudan menzil vermez. Sonar görüntüsü optik fotoğraf gibi yorumlanmamalıdır; parlaklık akustik saçılma, geometri ve işlemeye bağlıdır \cite{noaa_sonar}.
+
+\section{Akustik dalga ve ses hızı}
+Doğrusal küçük genlikli homojen ortamda basınç pertürbasyonu $p'$ için
+\[
+\nabla^2p'-\frac1{c_s^2}\frac{\partial^2p'}{\partial t^2}=0
+\]
+dalga denklemi yazılabilir. $c_s=\sqrt{K/\rho}$ m/s, $K$ Pa adyabatik hacim modülü, $\rho$ kg/metre küp yoğunluktur. Düzlemsel ilerleyen harmonik dalgada dalga boyu $\lambda=c_s/f$ ve özgül akustik empedans $Z=\rho c_s$ olur. Basınç genliği pascal, parçacık hızı m/s cinsindedir; ilerleyen düzlemsel dalgada oranları $Z$'dir. Suda yaklaşık 1500 m/s ses hızı eğitim hesabı için sık kullanılır, ancak gerçek hız sıcaklık, tuzluluk ve basınçla değişir.
+
+\section{Yankı süresi ve ölçüm bütçesi}
+Homojen ortam ve düz yol için $r=c_s\tau/2$. $\tau=80$ ms ve $c_s=1500$ m/s ise $r=60$ m'dir. Hız hatası 10 m/s ise aynı süre için 0,4 m menzil hatası doğar. $B=20$ kHz etkin bant genişliği, ideal eşleşmiş filtre altında yaklaşık 0,0375 m menzil ayrımı sağlar. Bu ayrım çevresel hız hatasını ortadan kaldırmaz.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\fill[UYMLightBlue] (0,0) rectangle (11,5);
+\draw[thick,UYMBlue] (0,5)--(11,5);
+\draw[thick,UYMGray] (0,.5)--(3,.8)--(6,.3)--(9,.7)--(11,.4);
+\draw[fill=white,UYMBlue] (4.5,4.5) rectangle (6.5,4.8);
+\node[above] at (5.5,5){Sonar platformu};
+\foreach \x in {2,3.5,5.5,7.5,9}{
+\draw[UYMGreen,->] (5.5,4.5)--(\x,.7);}
+\draw[dashed,UYMRed,->] (5.5,4.5)--(9,5)--(10,.6);
+\node at (9.1,3.6){Çoklu yol};
+\end{tikzpicture}
+\caption{Çok ışınlı sonar ve yüzeyden yansıyan örnek çoklu yol. Şematik.}
+\end{figure}
+
+\section{İletim kaybı ve aktif sonar denklemi}
+Serbest küresel yayılımda yoğunluk $1/r^2$ ile azalır. Referans mesafe $r_0$ ve soğurma katsayısı $\alpha$ dB/m için basit tek yön iletim kaybı
+\[
+TL(r)=20\log_{10}(r/r_0)+\alpha(r-r_0)
+\]
+olarak ifade edilir. Gerçek sualtı kanalı sınırlar, tabakalaşma, saçılma ve dalga kılavuzu etkileri taşıyabilir. Silindirik yayılım bazı koşullarda farklı uzaklık bağımlılığı gösterir; tek formül her denize uygulanmaz.
+
+Basitleştirilmiş gürültü sınırlı aktif sonar bütçesi
+\[
+\mathrm{SNR}_{dB}=SL-2TL+TS-NL+DI
+\]
+biçimindedir. $SL$ kaynak seviyesi, $TS$ hedef gücü (target strength), $NL$ ilgili banttaki gürültü seviyesi ve $DI$ yönlülük indeksi dB cinsindendir. Kaynak ve gürültü seviyelerinin akustik referansları ve bant tanımları tutarlı olmalıdır. Geri saçılma (reverberation) sınırlı durumda gürültü yerine veya gürültüyle birlikte reverberation modeli gerekir. İşleme kazancı ve tespit eşiği ayrıca tanımlanır. 6 dB güç kaybı lineer güç oranında yaklaşık 0,2512 demektir; basınç genliği oranı aynı sayı değildir.
+
+\section{Yansıma ve yüzey geometrisi}
+İki akustik ortamın empedansları $Z_1,Z_2$ ise normal gelişte basınç yansıma katsayısı
+\[
+R_p=\frac{Z_2-Z_1}{Z_2+Z_1}
+\]
+olur. İdeal kayıpsız ortamda yansıyan güç oranı $|R_p|^2$'dir. Eğik gelişte iletim, kırılma ve ortam türü dikkate alınmalıdır. Hedef biçimi, pürüzlülük ve geliş açısı yankıyı değiştirir. Gölge bölgesi yüzey arkasında akustik enerjinin ulaşmadığı veya yeterli geri dönüşün olmadığı alan olabilir. Gölge doğrudan boş hacim kanıtı değildir.
+
+\section{Ses hızı profili ve kırılma}
+Düşey koordinat $z$ aşağı doğru, yatayla yapılan ışın açısı $\theta$ olsun. Yatay tabakalı ve zamandan bağımsız ortamda Snell değişmezi
+\[
+p_h=\frac{\cos\theta(z)}{c_s(z)}
+\]
+olarak yazılır; birimi s/m'dir. Bu konvansiyonda düşey normala göre açı kullanılırsa sinüs biçimi elde edilir. Monoton düşey ışın parçasında
+\[
+\frac{\dd x}{\dd z}=\frac{p_hc_s(z)}{\sqrt{1-p_h^2c_s(z)^2}},\qquad
+\frac{\dd t}{\dd z}=\frac{1}{c_s(z)\sqrt{1-p_h^2c_s(z)^2}}
+\]
+olur; işaret ışın ilerleme yönüne göre seçilir. Dönüş noktalarında payda sıfıra yaklaşır ve parça bazlı izleme gerekir. Bu denklemler geometrik akustik ve yatay tabakalaşma varsayımı altında geçerlidir; dalga boyu çevresel değişim ölçeğine yakınsa ışın yaklaşımı sınırlanır. Tek bir ortalama ses hızı, eğik ve uzun ışınların geometrisini her zaman doğru vermez.
+
+\begin{workedexamplebox}{İki tabakalı basit kırılma}
+Üst tabakada $c_1=1480$ m/s, alt tabakada $c_2=1520$ m/s olsun. Üst ışın düşey normalle 30 derece açı yapıyorsa $\sin\gamma_2=(c_2/c_1)\sin30^\circ=0,51351$, $\gamma_2\simeq30,90^\circ$ olur. Hız artışı ışını normalden uzaklaştırır. Kritik koşulda sağ taraf 1'i aşarsa iletilen gerçek geometrik ışın açısı bulunamaz. Gerçek profilde ışınlar sürekli bükülebilir.
+\end{workedexamplebox}
+
+\section{Tek ışın, çok ışın ve görüntüleme sonarları}
+Tek ışınlı derinlik ölçer belirli bir koni içinde yankı alır; seçilen yankı düşey derinlikle özdeş olmayabilir. Çok ışınlı sonar, bir yelpaze içinde farklı doğrultulardan akustik gözlem üretir. Her ışın için menzil ve doğrultu, platform pozu, hareket, transdüser yerleşimi ve ses hızı profili ile birleştirilir \cite{noaa_multibeam}. Side-scan sonar çoğunlukla yanal geri saçılma görüntüsü üretir; doğrudan yükseklik haritası değildir. Forward-looking imaging sonar menzil ve azimut hücreleri üretir, ancak düşey ışın genişliği nedeniyle yükseklik belirsiz kalabilir.
+
+Düz ışın ve yerel düşey varsayımında transdüserden ölçülen $r$ ve nadirden açı $\gamma$ ile yatay uzaklık $x=r\sin\gamma$, derinlik farkı $z=r\cos\gamma$. Jacobian
+\[
+J=\begin{bmatrix}\sin\gamma&r\cos\gamma\\
+\cos\gamma&-r\sin\gamma\end{bmatrix}
+\]
+olur. $r=50$ m, $\gamma=60^\circ$ için $x=43,301$ m, $z=25$ m; 0,1 derece açı standart sapması yaklaşık 0,0756 m düşey standart sapma bileşeni üretir. Platform roll hatası da ışın açısına karışabilir. Tam batimetri hesabında heave, su seviyesi/datum, lever arm ve zamanlama dahil edilir.
+
+\section{Doppler velocity log (DVL)}
+DVL suya veya tabana yöneltilen akustik ışınların Doppler kaymasını kullanır. İdeal monostatik ışın için $f_D\simeq2f_0v_b/c_s$ büyüklüğündedir; $v_b$ ışın yönündeki bağıl hız, $f_0$ taşıyıcı frekanstır. İşaret cihaz konvansiyonuna bağlıdır. Bilinen ışın birim vektörleri $u_i$ ile $z_i=u_i^\trans v+\epsilon_i$ modeli kurulur. Yığılmış $U$ matrisi tam sütun rütbeli ise ağırlıklı çözüm
+\[
+\widehat v=(U^\trans WU)^{-1}U^\trans Wz
+\]
+olur. Bottom-track tabana göre, water-track su kütlesine göre bağıl hız verir; akıntı varsa bunlar aynı değildir. Dört ışınlı simetrik düzen bir ışının kaybına karşı belirli ölçüde fazlalık sağlayabilir, fakat kalan geometrinin rütbesi ve kalitesi denetlenmelidir. Su derinliği, taban yansıması, araç eğimi ve kabarcıklar taban kilidini etkileyebilir.
+
+\section{Sualtı basıncı ve derinlik}
+Yaklaşık sabit yoğunlukta mutlak basınç $p=p_{\rm surf}+\rho gz$ olur. Böylece $z=(p-p_{\rm surf})/(\rho g)$. 1025 kg/metre küp ve 10 m derinlik için yüzeye göre basınç farkı yaklaşık 100518 Pa'dır. Yoğunluk, yüzey basıncı, sensör sıfırı ve dinamik akış etkisi değişebilir. Basınç derinliği ile sonar taban yüksekliği farklı fiziksel büyüklüklerdir; deniz tabanı hareketi ve topoğrafya sebebiyle birbirlerinin yerine kullanılmaz.
+
+\section{Yankı zamanlaması, veri hızı ve füzyon}
+100 m menzil, 1500 m/s ses hızı için iki yönlü süre yaklaşık 133 ms'dir. Basit tek darbe-yankı tasarımında yeni darbe öncesi bekleme gerekir; kodlama ve farklı çalışma biçimleri bu kısıtı değiştirebilir. Araç bu süre boyunca hareket edebilir. Ölçüm zamanı gönderim, alım veya modelde tanımlı etkin zaman olarak belgelenmelidir. Sualtı ağında düşük bant genişliği ve gecikme, ham akustik veri ile özellik mesajının paylaşımı arasında tasarım kararı doğurur. Belirsizlik ve geçerlilik alanları yalnız bant genişliği kazanmak için atılmamalıdır.
+
+\section{Saha kabulü ve kontrol listesi}
+\begin{itemize}
+\item Ses hızı ve profil kaynağı çalışma koşullarıyla uyumlu mu?
+\item İletim kaybı, reverberation, çoklu yol ve gölgeler ayrıldı mı?
+\item Işın açıları, datum, heave, montaj ve zaman kalibrasyonu belgeli mi?
+\item DVL bottom-track ve water-track durumları ayrılıyor mu?
+\item Basınç derinliği, taban açıklığı ve mutlak poz birbirine karıştırılıyor mu?
+\item Bağımsız referans hedefleriyle saha doğrulaması planlandı mı?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item 200 m menzilde iki yönlü seyahat süresini ve basit çakışmasız tekrar sınırını hesaplayın.
+\item 5 m/s ses hızı belirsizliğinin 100 m menzilde etkisini bulun.
+\item Dört simetrik DVL ışını için tasarım matrisinin rütbesini, bir ışın kaybını ve yatay/düşey kovaryansı inceleyin.
+\item Sentetik taban düzlemi oluşturun; yanlış ses hızı ve roll ofseti altında çapraz tarama derinlik hatalarını karşılaştırın. Bu deneyin gerçek saha kabulü için hangi verilere ihtiyaç duyduğunu belirtin.
+\end{enumerate}

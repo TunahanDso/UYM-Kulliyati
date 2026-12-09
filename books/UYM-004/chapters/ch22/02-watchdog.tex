@@ -1,0 +1,36 @@
+\section{Watchdog çeşitleri ve gözetim zinciri}
+Komut watchdog'u veri yaşını, görev watchdog'u ilerlemeyi, donanım watchdog'u ise servis edilmemiş sayaç durumunu gözetir. Bunlar farklı arızaları yakalar. Örneğin Linux süreci donduğunda MCU komut gözetimi çalışabilir. MCU scheduler durmuşsa yazılım gözetim görevi de çalışmayabilir; bağımsız saatli donanım watchdog'u bu durumda ek savunmadır. Watchdog saat kaynağı, reset alanı ve pencere davranışı parça özelindedir. STM32 ailesinde örnek bağımsız ve pencere watchdog'u seçenekleri, Linux'ta ise watchdog sürücüsü API'si bulunmaktadır \cite{stwdg22,linuxwdg22}. Sürücü yetenekleri ve reset etkileri seçilen platformdan doğrulanır.
+
+Sabit bir timer kesmesinde koşulsuz watchdog servis etmek, ana kontrol görevi donduğunda dahi sayacı besleyebilir. Servis işlevi yalnız gerekli işlerin ilerleme kanıtından sonra çalışmalıdır. Bir görevin döngü sayacının artması, doğru sensörü işlediğini veya fiziksel PWM update'inin gerçekleştiğini tek başına kanıtlamaz. İlerleme işaretleri geçerli çerçeve, sıra, deadline ve gerekli çıktı doğrulamalarıyla bağlanır.
+
+\subsection{Pencere zamanının tolerans hesabı}
+Öğretim watchdog'u nominal 2--8 ms arasında servis kabul etsin. Gerçek watchdog clock frekansı nominalin \((1+\delta)\) katı, \(|\delta|\le0.1\) olsun. Pencere sayaç değerlerinden türetiliyorsa bütün clock koşullarında ortak güvenli nominal zaman aralığı
+\[
+ t_{\min}=\frac{2}{1-0.1}=2.222\ldots~\mathrm{ms},\quad
+ t_{\max}=\frac{8}{1+0.1}=7.272\ldots~\mathrm{ms}
+\]
+olur. Sayaç adımı, servis yazım gecikmesi ve ölçüm saat hatası ayrıca düşülür. 5 ms hedef ve 0.5 ms iki yönlü sapma altında 4.5--5.5 ms aralığı bu ortak pencereye sığar. Bu sayılar bir üreticinin gerçek register ayarı değildir. Pencerenin uç eşitlik semantiği hedef parçada ayrıca doğrulanmalıdır.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=1.25cm,y=.85cm]
+\draw[->](0,0)--(9,0) node[right]{ms};
+\foreach \x in {0,2,5,8}{\draw(\x,0)--(\x,-.13);\node[below] at (\x,-.13){\x};}
+\draw[fill=UYMLightBlue,draw=UYMBlue](2,.7) rectangle(8,1.25);
+\node at (5,.975){Nominal pencere};
+\draw[fill=UYMGreen!20,draw=UYMGreen](2.222,1.55) rectangle(7.273,2.1);
+\node at (4.75,1.825){Ortak pencere};
+\draw[fill=UYMAmber!35,draw=UYMAmber](4.5,2.4) rectangle(5.5,2.95);
+\node[above] at (5,2.95){Servis hedefi};
+\end{tikzpicture}
+\caption{Varsayımsal yüzde 10 watchdog saat toleransında güvenli ortak pencere ve 5 ms servis hedefi.}\label{fig:ch22-window}
+\end{figure}
+
+\subsection{İlerleme epoch'u ve servis sahibi}
+20 kHz akım ve 1 kHz dış döngü için 5 ms sabit fazlı, yarı açık epoch \([t_k,t_k+5000)\) seçelim. Fazlar sabit ve epoch sınırında işlerin doğru sınıflandırıldığı varsayılırsa beklenen geçerli tamamlanma sayıları sırasıyla 100 ve 5'tir. Ayrıca gözetim işinin epoch başına bir sağlık denetimi raporladığı varsayılır. Gerçek deadline'lar epoch toplamasından daha sıkıdır: bir gecikmiş akım işi daha sonra yakalanıp sayı tamamlandı diye deadline ihlali gizlenmemelidir.
+
+Tek servis sahibi aşağıdaki sözleşmeyi uygular. Epoch kimliği beklenen değerle eşleşir; rapor yalnız bir defa tüketilir; üç ilerleme sayısı tam eşittir; ayrı deadline ve yerel koşul denetimi geçer; önceki servisle aradaki süre 2500--7000 mikrosaniye muhafazakâr uygulama penceresinde kalır. Bu dar pencere örnek clock toleransı için pay bırakır. Sayı alanlarının taşma ile beklenen değere dönmesi önlenir; üreticiler doygun sayaç veya hata bayrağı kullanabilir. Sınırda tamamlanan işin epoch'a hangi fiziksel zamanla atandığı tanımlanır.
+
+Host işlevi epoch raporunu tüketip servis izni üretir; donanım register yazmaz. Servis gerçekten gerçekleştiğinde timestamp kaydedilecek hedef adaptör gerekir. Modüler 32 bit farkı yalnız yakın süre ve tam devirden eski servis/rapor bulunmaması sözleşmesinde geçerlidir. Rapor çağrısı hiç yapılmazsa yazılım işlevi kendiliğinden hata üretemez; bağımsız donanım watchdog'u servis yokluğunu gözetmelidir. Bu modelde izin üretimi ve servis tek atomik ideal olay kabul edilmiştir; gerçek yazım gecikmesi ve başarısız servis ayrı hata yolu ister. Tek sahipli gözetim durumu ile kesme/DMA tarafından yazılan raporlar arasında tutarlı snapshot gerekir.
+
+\subsection{Hata halinde besleme politikası}
+Hata kilitli güvenli durumda bile tanılama ve bakım için işlemcinin çalışması istenebilir. Watchdog beslemeyi bırakıp reset oluşturmak ile doğrulanmış güvenli bakım kipinde beslemeye devam etmek iki farklı yaşam döngüsü politikasıdır. Reset döngüsü hata kanıtlarını yok edebilir. Bu bölümün ACTIVE ilerleme modeli hatada servis izni üretmez; bakım kipi besleme yolu kapsam dışıdır. Her iki politika için de fiziksel inhibit ve yeniden başlatmada hareketin kapalı kalması bağımsız gereksinimdir.

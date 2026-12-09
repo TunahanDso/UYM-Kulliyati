@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=5.7cm,xmin=-1,xmax=2,ymin=-1.25,ymax=1.25,xlabel={Normalize zaman $t/t_c$},ylabel={Bobin akımı $i_c/I_c$},grid=major,legend pos=north east]
+\addplot[UYMGray,dashed,const plot] coordinates {(-1,1)(.5,-1)(2,-1)};\addlegendentry{Ani yön değiştirme}
+\addplot[UYMBlue,thick] coordinates {(-1,1)(0,1)(1,-1)(2,-1)};\addlegendentry{Sonlu komütasyon}
+\draw[UYMRed,<->] (axis cs:0,-1.16)--(axis cs:1,-1.16) node[midway,above,font=\small] {$t_c$};
+\end{axis}
+\end{tikzpicture}

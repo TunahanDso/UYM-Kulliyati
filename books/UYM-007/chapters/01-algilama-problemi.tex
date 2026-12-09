@@ -1,0 +1,173 @@
+\chapter{Algılama problemini kurmak}
+\label{ch:007-perception}
+\begin{chaptergoalbox}
+Okuyucu bu bölüm sonunda fiziksel durum, ölçülen büyüklük, gözlem ve çıkarımı birbirinden ayırabilmeli; bir ölçüm zincirini matematiksel sözleşmeye dönüştürebilmeli; gözlenebilirliğin sensör sayısından neden farklı olduğunu gösterebilmeli; zaman damgası, koordinat çerçevesi ve veri kalitesiyle ilgili bir algılama bütçesi oluşturabilmelidir.
+\end{chaptergoalbox}
+
+\section{Bir robot gerçekte neyi bilir?}
+Bir mobil robotun önündeki duvara uzaklığı üç metre olabilir. Duvarın uzaklığı fiziksel durumdur. Lazerin alıcıya geri dönme süresi fiziksel gözlemdir. Bu süreden hesaplanan uzaklık işlenmiş bir ölçümdür. Robotun bir duvar bulunduğuna karar vermesi ise çıkarımdır. Bu dört katmanın aynı değişkenmiş gibi ele alınması, bir algoritmanın sensör arızası karşısında yanlış güvenle davranmasına neden olabilir.
+
+Algılama (perception), fiziksel dünya ile hesaplama sistemi arasındaki bilgi dönüşümüdür. Ölçüm sisteminin ürettiği sayıların birimi doğru olsa bile anlamı yanlış olabilir. Örneğin lazerden gelen bir metre, aracın ilerleme doğrultusundaki mesafeyi değil, belirli bir ışının yönündeki menzili belirtir. Işın gövdeye göre 30 derece açı yapıyorsa ileri eksendeki izdüşüm yaklaşık 0,866 metredir. Geometrik bağlam ölçümün ayrılmaz parçasıdır.
+
+\begin{definitionbox}{Ölçülen büyüklük ve gözlem}
+Ölçülen büyüklük (measurand), değerinin belirlenmesi amaçlanan niceliktir. Gözlem, sensör zincirinin ürettiği ve ölçüm modeli aracılığıyla bu niceliğe bağlanan veridir. Ölçüm sonucu, ilgili belirsizlik ve koşullardan ayrı düşünülemez \cite{jcgm100}.
+\end{definitionbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm, every node/.style={font=\small}, block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum height=12mm,text width=27mm,align=center}]
+\node[block] (w) {Fiziksel\\dünya};
+\node[block,right=of w] (s) {Algılayıcı\\dönüşüm};
+\node[block,right=of s] (d) {Sayısal\\gözlem};
+\node[block,right=of d] (e) {Kestirim\\ve temsil};
+\draw[-{Latex},thick] (w)--(s);
+\draw[-{Latex},thick] (s)--(d);
+\draw[-{Latex},thick] (d)--(e);
+\node[below=of s,align=center] (n) {Çevre, bias,\\gürültü};
+\node[below=of d,align=center] (t) {Saat, kuantalama,\\gecikme};
+\draw[-{Latex},dashed] (n)--(s);
+\draw[-{Latex},dashed] (t)--(d);
+\end{tikzpicture}
+\caption{Algılama zincirinde fiziksel, sayısal ve çıkarımsal katmanlar. Özgün şema.}
+\label{fig:007-chain}
+\end{figure}
+
+\section{Fiziksel dönüşüm ve ölçüm zinciri}
+Bir sensör fiziksel enerjiyi ölçülebilir bir işarete dönüştürür. Fotodiyot foton akısına bağlı akım üretir; MEMS ivmeölçer, mikromekanik bir kütlenin hareketini çoğunlukla kapasitif olarak okur; lidar, ışığın yayılma süresinden veya fazından yararlanır. Dönüşümün fiziksel biçimi hangi bilginin elde edilebileceğini belirler.
+
+Dönüşümden sonra analog ön uç kazancı ve bant genişliğini belirler. Analog-sayısal dönüştürücü (ADC) sinyali ayrık zaman ve genlikte temsil eder. Firmware ölçümün ölçeğini, ofsetini, zamanını ve kalibrasyon parametrelerini uygular. Haberleşme taşıma görevini üstlenir; algılama algoritması ise bu veriyi başka gözlemlerle ilişkilendirir. Her katman farklı hata türü üretir.
+
+\begin{table}[htbp]
+\centering
+\caption{Ölçüm zincirindeki hata mekanizmaları}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Katman & Örnek hata & Tasarım karşılığı\\
+\midrule
+Fiziksel & Yansıma, sıcaklık, titreşim & Yerleşim, çevresel test\\
+Analog & Ofset, doygunluk, bant sınırlaması & Kazanç ve filtre bütçesi\\
+Sayısal & Kuantalama, aliasing & Örnekleme ve bit seçimi\\
+Taşıma & Paket kaybı, gecikme & Sıra numarası, zaman damgası\\
+Çıkarım & Yanlış model, hatalı eşleme & Artık analizi ve model testi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Durum ve ölçüm denklemleri}
+Fiziksel sistemin görev açısından ilgili değişkenlerini durum vektörü $\vect{x}(t)\in\R^n$ ile ifade edelim. Bu vektörün elemanları tek bir birim taşımak zorunda değildir: metre, radyan ve metre/saniye aynı vektörde yer alabilir. $\vect{u}(t)$ uygulanan giriş, $\vect{w}(t)$ modelde temsil edilmeyen süreç etkisidir. Genel bir sürekli zaman modeli
+\begin{equation}
+\dot{\vect{x}}=f(\vect{x},\vect{u},t)+\vect{w}(t)
+\end{equation}
+biçimindedir. Burada süreç etkisinin her elemanı ilgili durum bileşeninin zaman türeviyle aynı birime sahiptir. Gürültüyü ideal beyaz süreç olarak modellemek gerektiğinde stokastik diferansiyel denklem çerçevesi ayrıca kurulmalıdır.
+
+$i$ numaralı sensörün $k$ anındaki gözlemi için
+\begin{equation}
+\vect{z}_{i,k}=h_i(\vect{x}(t_{i,k}),\vect{\theta}_i)+\vect{b}_{i,k}+\vect{v}_{i,k}
+\label{eq:007-measure}
+\end{equation}
+yazılabilir. $h_i$ fiziksel ölçüm fonksiyonu, $\vect{\theta}_i$ kalibrasyon parametreleri, $\vect{b}_{i,k}$ eklemeli sistematik hata bileşeni, $\vect{v}_{i,k}$ rastgele ölçüm hatasıdır. Eklemeli gösterim bütün sensörler için geçerli değildir; örneğin yönelimde grup yapısı, doygunlukta ise doğrusal olmayan kırpma dikkate alınmalıdır.
+
+Bir diferansiyel sürüş robotunda $\vect{x}=[p_x,p_y,\psi]^\trans$ konum ve yönelimi temsil etsin. Düzlemsel konumlar metre, $\psi$ radyan cinsindedir. Dünya koordinatlarında bilinen bir işaretin konumu $(a_x,a_y)$ ise menzil modeli
+\begin{equation}
+h_r(\vect{x})=\sqrt{(a_x-p_x)^2+(a_y-p_y)^2}
+\end{equation}
+olur. Menzil yönelime doğrudan bağlı değildir. Buna karşılık gövdeye göre işaret açısı
+\begin{equation}
+h_\alpha(\vect{x})=\operatorname{atan2}(a_y-p_y,a_x-p_x)-\psi
+\end{equation}
+olup açısal artık hesaplanırken $(-\pi,\pi]$ gibi tutarlı bir aralığa sarılmalıdır. Uzaklık ve açı farklı fiziksel niceliklerdir; her ikisini aynı mutlak hata eşiğiyle sınamak anlamsızdır.
+
+\section{Ölçüm geometrisi: duyarlılık ve tekillik}
+$\vect{d}=[a_x-p_x,a_y-p_y]^\trans$, $r=\|\vect{d}\|$ olsun. $r>0$ için zincir kuralından
+\begin{equation}
+H_r=\frac{\partial h_r}{\partial\vect{x}}=
+\begin{bmatrix}-d_x/r & -d_y/r & 0\end{bmatrix}.
+\end{equation}
+Benzer şekilde açı Jacobianı
+\begin{equation}
+H_\alpha=\begin{bmatrix}d_y/r^2&-d_x/r^2&-1\end{bmatrix}
+\end{equation}
+olur. Birinci Jacobianın konum bileşenleri boyutsuzdur; ikincisinin konuma göre bileşenleri radyan/metre olarak yorumlanır. $r\to0$ durumunda açı tanımsızlaşır ve lineerleştirme geçersizleşir. Algoritma, böyle bir gözlemi küçük bir sayıyla bölerek sessizce kullanmamalıdır.
+
+\begin{workedexamplebox}{Menzil ve açı duyarlılığı}
+Robot $(1,2)$ metre, işaret $(4,6)$ metre, yönelim $\psi=0$ olsun. Fark vektörü $(3,4)$ metredir; menzil $5$ metre, açı $\operatorname{atan2}(4,3)\simeq0{,}9273$ radyandır.
+Jacobianlar $H_r=[-0{,}6,-0{,}8,0]$ ve $H_\alpha=[0{,}16,-0{,}12,-1]$ bulunur. Robotun $x$ konumu 0,01 metre artarsa birinci mertebede menzil 0,006 metre azalır, açı 0,0016 radyan artar. Menzil için doğrudan hesap $\sqrt{2{,}99^2+4^2}=4{,}9940064$ metre verir. Lineer yaklaşım 4,994 metredir; fark yaklaşık 6,4 mikrometredir. Küçük hareket varsayımı bu örnekte geçerlidir.
+\end{workedexamplebox}
+
+\section{Gözlenebilirlik ile sensör sayısı aynı şey değildir}
+Bir sistemin çok ölçüm üretmesi, tüm durum değişkenlerinin belirlenebildiğini garanti etmez. Bir işarete olan tek menzil gözlemi düzlemde bir çember tanımlar. Robotun çember üzerindeki konumu tekil olarak belirlenemez. Aynı menzili on kere ölçmek gürültüyü azaltabilir, ancak yeni geometrik bilgi eklemez.
+
+Doğrusal ayrık zamanda $\vect{x}_{k+1}=F\vect{x}_k$, $\vect{z}_k=H\vect{x}_k$ olsun. Bilinen girişler ve gürültüsüz model altında ardışık gözlemler yığıldığında
+\begin{equation}
+\begin{bmatrix}\vect{z}_0\\\vect{z}_1\\\vdots\\\vect{z}_{n-1}\end{bmatrix}=
+\underbrace{\begin{bmatrix}H\\HF\\\vdots\\HF^{n-1}\end{bmatrix}}_{\mathcal O}\vect{x}_0.
+\end{equation}
+$\mathcal O$ matrisi $n$ sütunlu olup sütun rütbesi $n$ ise başlangıç durumu tekil olarak belirlenebilir. Doğrusal olmayan sistemlerde bu test doğrudan küresel gözlenebilirlik sonucu vermez; hareket, model ve çalışma noktası ayrıca incelenir.
+
+\begin{derivationbox}{Sabit hızlı hareket}
+$\vect{x}=[p,v]^\trans$, örnekleme aralığı $T$ saniye, $F=\left[\begin{smallmatrix}1&T\\0&1\end{smallmatrix}\right]$, $H=[1,0]$ olsun. $\mathcal O=\left[\begin{smallmatrix}1&0\\1&T\end{smallmatrix}\right]$ elde edilir. Determinant $T$ olduğundan $T\ne0$ için iki durum gözlenebilirdir. Bununla birlikte $T$ çok küçük olduğunda hız kestirimi iki gürültülü konumun küçük zaman aralığına bölünmesi nedeniyle hassaslaşır. Bağımsız, eşit varyanslı konum hatası $\sigma_p^2$ için
+\[
+\widehat v=(z_1-z_0)/T,\qquad
+\operatorname{Var}(\widehat v)=2\sigma_p^2/T^2.
+\]
+Örneğin $\sigma_p=0{,}01$ metre, $T=0{,}02$ saniye için hız standart sapması 0,707 metre/saniyedir. $T=0{,}2$ saniyede bu değer 0,0707 metre/saniyeye düşer; fakat sabit hız varsayımının geçerliliği daha uzun aralıkta sorgulanmalıdır.
+\end{derivationbox}
+
+\section{Zaman bilgisi, gecikme ve durum sözleşmesi}
+Ölçüm anı $t_m$, alınma anı $t_a$ ve karar anı $t_d$ ayrı tutulmalıdır. Taşıma gecikmesi $t_a-t_m$, karar anındaki ölçüm yaşı $t_d-t_m$ olarak tanımlanır. Farkların anlamlı olabilmesi için saatler ortak zaman tabanına dönüştürülmüş olmalıdır. Farklı cihazların bağımsız saatleri için en basit model $t_{\mathrm{ref}}=a t_{\mathrm{dev}}+b$ şeklindedir. $a$ boyutsuz ölçek, $b$ saniye cinsinden kaymadır; ikisi de sıcaklık ve zamanla değişebilir.
+
+Sabit ileri hız $v$ ile hareket eden bir araçta eski konumun güncel konum sayılması $\Delta p=v\Delta t$ büyüklüğünde hata üretir. $v=2$ metre/saniye ve $\Delta t=0{,}08$ saniye için hata 0,16 metredir. Dönüş yapan araçta noktanın koordinatı da değişir. Açısal hız $\omega=0{,}5$ radyan/saniye ise aynı gecikme 0,04 radyan yönelim farkı doğurur; on metre uzaklıktaki bir noktanın yalnızca bu dönme nedeniyle yer değiştirmesi $2r\sin(|\omega|\Delta t/2)\simeq0{,}40$ metredir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\draw[-{Latex},thick] (0,0)--(12,0) node[right] {$t$};
+\foreach \x/\lab in {1/{t_m},6/{t_a},10/{t_d}} {
+\draw[thick] (\x,-0.15)--(\x,0.15);
+\node[below] at (\x,-0.15) {$\lab$};}
+\draw[{Latex}-{Latex},UYMBlue] (1,0.7)--node[above]{Taşıma ve işleme} (6,0.7);
+\draw[{Latex}-{Latex},UYMGreen] (1,1.5)--node[above]{Karar anındaki veri yaşı} (10,1.5);
+\end{tikzpicture}
+\caption{Ölçüm zamanı ile karar zamanını ayırmak. Ölçek şematiktir.}
+\end{figure}
+
+\section{Göreve göre hata bütçesi}
+Bir robotun durma kararı için ölçüm yaşı bir konfor özelliği değil, fiziksel mesafe bütçesinin parçasıdır. Düz zeminde sabit yavaşlama $a>0$ ve ilk hız $v$ varsayımıyla, algılama ve eyleme geçiş gecikmesi $\tau$ ise
+\begin{equation}
+d_{\rm req}=v\tau+\frac{v^2}{2a}+m
+\end{equation}
+elde edilir. $m$ metre cinsinden ilave güvenlik payıdır; ölçüm belirsizliği, eğim, fren modeli ve diğer tehlikeler için ayrılan paylar sistem tasarımıyla belirlenmelidir. Bu denklem tek başına bir güvenlik sertifikasyonu değildir.
+
+$v=1{,}5$ metre/saniye, $a=1{,}2$ metre/saniye kare, $\tau=0{,}12$ saniye, $m=0{,}2$ metre için gecikme mesafesi 0,18 metre, fren mesafesi 0,9375 metre ve toplam 1,3175 metredir. Sensörün güvenilir menzili bir metre ise daha hızlı bir işlemci tek başına sorunu çözemez: sıfır gecikmede bile fren ve pay toplamı 1,1375 metredir.
+
+\begin{warningbox}{Ölçüm yoksa sıfır yazmak}
+Menzil sensörü geçersiz gözlem ürettiğinde sıfır metre ile geçersiz değeri aynı biçimde taşımak, yakın engel ile sensör arızasını birbirine karıştırır. Geçersizlik, doygunluk, zaman aşımı ve geçerli sıfır ayrı durumlar olarak temsil edilmelidir.
+\end{warningbox}
+
+\section{Algılama verisinin mühendislik sözleşmesi}
+Her gözlem en azından sensör kimliği, sıra numarası, ölçüm zamanı ve saat alanı, koordinat çerçevesi, fiziksel birim, ölçüm modeli veya kalibrasyon sürümü, değer, geçerlilik bayrakları ve belirsizlik tanımı içermelidir. Kovaryans kullanıldığında hangi değişken sırasına ve hangi koordinat çerçevesine ait olduğu açık olmalıdır. Güven puanı ile standart sapma aynı kavram değildir; sınıflandırma ağı tarafından verilen 0,9 puanı doğrudan konum varyansı değildir.
+
+Kestirim katmanı eski, yinelenen, sıra dışı veya geçersiz veriye karşı davranışını tanımlamalıdır. Bu davranışların hepsi sessizce son geçerli veriye dönmek değildir; son verinin yaşı da sınırlandırılmalıdır. Veri kaydı, algoritmanın karar anında gerçekten eriştiği bilgiyi yeniden kurabilmelidir.
+
+\section{Doğrulama, saha uygulaması ve özet}
+Bir laboratuvar deneyi için bilinen bir işaret konumu, kontrollü robot hareketi ve ortak zaman tabanına sahip referans sistemi seçilir. Ölçüm artıkları çalışma noktası, sıcaklık, menzil ve hareket hızına göre gruplanır. Yalnızca ortalama hata raporlamak uç değerleri ve sistematik değişimi gizleyebilir. Tekrar deneyleriyle rassal saçılım, farklı koşullarla modelin geçerlilik sınırı incelenir. Bölüme eşlik eden Python deneyi, menzil Jacobianını merkezî farkla ve zaman bütçesini analitik değerlerle sınar; fiziksel donanım doğrulaması değildir.
+
+\begin{principlebox}{Bilgiyi ölçümden ayır}
+Algılama sisteminin başarısı veri miktarı değil, görev için gerekli bilginin hangi belirsizlik, gecikme ve geçerlilik koşullarıyla sağlandığıdır.
+\end{principlebox}
+
+\section{Mühendislik kontrol listesi}
+\begin{itemize}
+\item Ölçülen büyüklük, durum vektörü ve gözlem fonksiyonu tanımlı mı?
+\item Birim, koordinat çerçevesi, zaman tabanı ve kalibrasyon sürümü belli mi?
+\item Tekillikler, gözlenemeyen durumlar ve modelin sınırı belirlendi mi?
+\item Gecikme ve hata bütçesi görev gereksinimi ile karşılaştırıldı mı?
+\item Geçersiz, kayıp ve eski ölçüm için davranış test edildi mi?
+\end{itemize}
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Aynı duvara paralel hareket eden robotun tek menzil sensörü hangi konum bileşenini gözleyemez? Geometrik gerekçeyi veriniz.
+\item Hız kestiriminde örnekleme aralığını küçültmek neden her zaman daha iyi değildir? Sabit ivme altında fark kestiriminin hangi ana ait olduğunu tartışınız.
+\item $v=2$ metre/saniye, $a=1$ metre/saniye kare, $m=0{,}3$ metre için 3 metre güvenilir algılama menzilinde izin verilen toplam gecikmeyi hesaplayınız.
+\item Uygulama: farklı zaman damgalarıyla sentetik konum ve menzil kayıtları üretin. Ölçüm anı ile alınma anını değiştirerek iki ayrı kestirim çalıştırın; hata eğrilerini ve maksimum veri yaşını karşılaştırın.
+\end{enumerate}

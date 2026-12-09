@@ -1,0 +1,15 @@
+\begin{tikzpicture}[font=\small,>=Latex,node distance=5mm,block/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=12mm,text width=23mm,align=center}]
+\node[block] (source) {Kaynak\\DC bara};
+\node[block,right=of source] (drive) {Güç\\dönüştürücü};
+\node[block,right=of drive] (motor) {Elektrik\\makinesi};
+\node[block,right=of motor] (load) {Mekanik\\yük};
+\node[block,above=18mm of drive,text width=30mm] (control) {Gömülü\\denetleyici};
+\draw[very thick,UYMBlue,->] (source)--(drive);
+\draw[very thick,UYMBlue,->] (drive)--(motor);
+\draw[very thick,UYMBlue,->] (motor)--(load);
+\draw[UYMGreen,dashed,->] (control)--node[right,font=\scriptsize]{PWM}(drive);
+\draw[UYMGreen,dashed,->] (motor.north)|-node[pos=.75,above,font=\scriptsize]{Akım, hız}(control.east);
+\draw[UYMRed,->] (drive.south)--++(0,-.7) node[below,font=\scriptsize]{Kayıp};
+\draw[UYMRed,->] (motor.south)--++(0,-.7) node[below,font=\scriptsize]{Kayıp};
+\node[below=16mm of drive,font=\scriptsize,align=center] {Mavi: enerji yönü referansı \quad Yeşil: bilgi \quad Kırmızı: ısı};
+\end{tikzpicture}

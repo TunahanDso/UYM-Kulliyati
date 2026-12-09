@@ -1,0 +1,13 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=62mm,xlabel={Zaman (h)},ylabel={Sağkalım},xmin=0,xmax=14000,ymin=0,ymax=1.03,grid=major,legend pos=north east]
+\addplot[black,thick,dashed,domain=0:14000,samples=100]{exp(-(x/10000)^1.8)};\addlegendentry{Üreten model}
+\addplot[UYMBlue,very thick,domain=0:14000,samples=100]{exp(-(x/10585.370062)^1.611904657)};\addlegendentry{Sansürlü MLE}
+\addplot[UYMRed,thick,domain=0:14000,samples=100]{exp(-(x/6396.330770)^3.939977121)};\addlegendentry{Hepsini olay say}
+\addplot[UYMGreen,thick,domain=0:14000,samples=100]{exp(-(x/4604.760067)^2.348611915)};\addlegendentry{Sansürleri sil}
+\draw[densely dotted] (axis cs:7000,0)--(axis cs:7000,1);
+\end{axis}
+\end{tikzpicture}
+\caption{Sentetik veride üç kestirim yöntemi. 7000 saat sonrası parametrik ekstrapolasyondur.}
+\end{figure}

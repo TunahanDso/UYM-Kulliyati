@@ -1,0 +1,241 @@
+\chapter{Diferansiyel Kinematik ve Jacobian}
+\label{chap:differential-kinematics}
+\begin{chaptergoalbox}
+Okuyucu ileri kinematikten yerel hız eşlemesini türetecek; geometrik Jacobian ile analitik Jacobianı ayıracak; dönel ve prizmatik eklem sütunlarını fiziksel eksenlerden kuracak; uzay ve gövde Jacobianlarını üstel çarpımla hesaplayacak; TCP referans noktası değişimini, ivme kinematiğini, sanal işi ve kuvvet-tork dönüşümünü tutarlı biçimde uygulayacak; 2R, SCARA ve 6R modellerini bağımsız sonlu fark deneyleriyle doğrulayacaktır.
+\end{chaptergoalbox}
+
+\section{Konumdan hıza: diferansiyel modelin anlamı}
+İleri kinematik robotun eklem koordinatları ile fiziksel pozları arasındaki sonlu geometrik eşlemedir. Diferansiyel kinematik ise bu eşlemenin yerel değişimini inceler. Bir konum fonksiyonu \(p=f(q)\), \(q\in\R^n\) için zincir kuralı
+\[
+\dot p=J_p(q)\dot q,\qquad (J_p)_{ij}=\frac{\partial f_i}{\partial q_j}
+\]
+verir. \(J_p\) yalnız mevcut konfigürasyonda geçerli yerel doğrusal eşlemedir. Bir metre uzaklıkta başka bir hedef için aynı Jacobianı kullanarak tek adımda eklem hareketi üretmek genel olarak doğru değildir. Bölüm 7'nin iteratif IK yöntemleri bu nedenle tekrar tekrar FK ve Jacobian hesaplar. Bu bölümde rijit ideal seri zincir, sütun vektörleri, sağ elli çerçeveler ve açısal-önce twist sözleşmesi korunur. Başlıca kaynaklar \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{definitionbox}{Üç ayrı hız temsili}
+TCP merkezindeki geometrik hız \(g=(\omega^\trans,\dot p^\trans)^\trans\), uzay twist'i \(V_s=(\omega_s^\trans,v_s^\trans)^\trans\), gövde twist'i \(V_b=(\omega_b^\trans,v_b^\trans)^\trans\) olarak yazılır. Bunların her biri altı sayı içerir; ancak doğrusal bileşenleri ve referansları aynı değildir. Analitik hız ise seçilmiş poz koordinatlarının zaman türevidir. Bu dört kavramın eşit sayılması sık rastlanan modelleme hatasıdır.
+\end{definitionbox}
+
+\section{Geometrik Jacobianın eksenlerden türetilmesi}
+\(i\). dönel eklemin mevcut dünya ekseni \(z_i\) (birim vektör), eksen üzerinde bir nokta \(o_i\), TCP konumu \(p\) olsun. Yalnız bu eklem \(dq_i\) kadar dönerse küçük aktif dönme
+\[
+dp=(z_i\,dq_i)\times(p-o_i),\qquad d\vartheta=z_i\,dq_i
+\]
+üretir. Eksen üzerindeki başka bir \(o_i+\lambda z_i\) seçimi sonucu değiştirmez. Prizmatik eklemde \(dp=z_i\,dq_i\), \(d\vartheta=0\). Dolayısıyla geometrik Jacobian sütunları
+\[
+J_{g,i}=\begin{cases}
+\begin{bmatrix}z_i\\z_i\times(p-o_i)\end{bmatrix}&R,\\[2mm]
+\begin{bmatrix}0\\z_i\end{bmatrix}&P.
+\end{cases}
+\]
+Helisel eklemde radyan başına ilerleme \(h_i\) ise alt blok \(z_i\times(p-o_i)+h_i z_i\)'dir. Eksenler ev pozundaki sabit eksenler değil, mevcut pozda önceki eklemlerle taşınmış eksenlerdir. Bölüm 5'in \(P_iU_iC_i\) modeli ile \(G_{i-1}P_i\) eklem öncesi dünya çerçevesini verir; orijini \(o_i\), yönelimi \(R_i\) ise \(z_i=R_i a_i\).
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch08-axis}
+\caption{Dönel eklem sütununun geometrik türetimi: eksen, kaldıraç ve anlık teğet hız.}
+\end{figure}
+
+\begin{dimensionbox}{Jacobian sütunlarının fiziksel birimleri}
+Dönel sütunun üst bloğu rad/rad, alt bloğu m/rad; prizmatik sütunun üst bloğu sıfır, alt bloğu m/m'dir. Eklem hızlarının birimleri sırasıyla rad/s ve m/s. Çıktı rad/s ve m/s. Jacobianın bütün elemanlarını tek bir fiziksel birimle etiketlemek karma eklemli sistemde yanlış olabilir. Tekil değer analizi için görev ve eklem ölçekleri Bölüm 9'da açıkça seçilecektir.
+\end{dimensionbox}
+
+\section{2R mekanizmanın analitik konum Jacobianı}
+Ortak vaka \(L_1=0.40,L_2=0.30\ \mathrm m\) için \(a=q_1+q_2\):
+\[
+p=\begin{bmatrix}L_1\cos q_1+L_2\cos a\\L_1\sin q_1+L_2\sin a\end{bmatrix}.
+\]
+Bileşenlere göre türev alındığında
+\[
+J_p=\begin{bmatrix}
+-L_1\sin q_1-L_2\sin a&-L_2\sin a\\
+ L_1\cos q_1+L_2\cos a& L_2\cos a
+\end{bmatrix}.
+\]
+Eksen tabanında \(z=e_z\), \(o_1=0\), \(o_2=(L_1\cos q_1,L_1\sin q_1,0)\). Çapraz çarpım formülü aynı iki sütunu üretir. Determinant \(L_1L_2\sin q_2\). \(q_2=0,\pi\) halinde rank düşer; TCP'nin bir anlık düzlemsel hız doğrultusu kaybolur. Robotun iki eklem serbestliği fiziksel olarak yok olmaz; görev eşlemesi rank kaybeder.
+
+\begin{workedexamplebox}{Hız ve tork için ortak sayısal referans}
+\(q=(0,\pi/2)\), \(\dot q=(0.2,-0.1)\ \mathrm{rad/s}\) seçilsin. 
+\[
+J_p=\begin{bmatrix}-.3&-.3\\.4&0\end{bmatrix},
+\quad \dot p=(-.03,.08)^\trans\ \mathrm{m/s}.
+\]
+TCP'ye uygulanması istenen \(f=(10,5)^\trans\ \mathrm N\) için eşdeğer eklem torku \(J_p^\trans f=(-1,-3)^\trans\ \mathrm{Nm}\). Güç kontrolü \(\dot q^\trans\tau=0.1\ \mathrm W=f^\trans\dot p\). Bu değer yalnız verilen görev kuvvetinin ideal statik eşlemesidir; ağırlık, atalet ve sürtünme dahil değildir.
+\end{workedexamplebox}
+
+\section{SCARA: karma eklem birimleri ve yönelim}
+Bölüm 5 RRPR modelinde \(q=(q_1,q_2,d,q_4)\), \(d\) aşağı pozitiftir. Görev koordinatı \((x,y,z,\psi)\), \(\psi=q_1+q_2+q_4\) olsun. \(a=q_1+q_2\) ile
+\[
+J_a=\begin{bmatrix}
+-L_1\sin q_1-L_2\sin a&-L_2\sin a&0&0\\
+ L_1\cos q_1+L_2\cos a& L_2\cos a&0&0\\
+0&0&-1&0\\
+1&1&0&1
+\end{bmatrix}.
+\]
+Bu özel yönelim koordinatı tek z dönmesini temsil ettiğinden \(\dot\psi=\omega_z\). Genel üç boyutlu Euler açı hızları için bu eşitlik doğru değildir. Flanş orijini son dönel eksende olduğu için dördüncü sütunun doğrusal bloğu sıfırdır. Takım eksenden uzaksa \(q_4\) TCP konumunu değiştirir; Jacobian yeni referans noktasında yeniden değerlendirilir.
+
+\section{Analitik ve geometrik Jacobian ilişkisi}
+Poz koordinatı \(x=(\eta^\trans,p^\trans)^\trans\), \(\eta=(\phi,\theta,\psi)\) ZYX roll--pitch--yaw olsun. Analitik Jacobian \(J_a=\partial x/\partial q\), geometrik Jacobian \(J_g\dot q=(\omega,\dot p)\). Bölüm 3'teki \(E(\eta)\) dünya açısal hızını Euler hızından üretir:
+\[
+J_g=\begin{bmatrix}E&0\\0&I_3\end{bmatrix}J_a.
+\]
+\(E\) terslenebilir ise \(J_a=\operatorname{diag}(E^{-1},I_3)J_g\). Pitch \(=\pm\pi/2\) halinde \(E\) tekildir; geometrik Jacobian düzenli olsa bile analitik Euler koordinat haritası tekil olabilir. Euler farklarını doğrudan tork veya açısal hız hesaplarına sokmak fiziksel anlamı bozabilir. Analitik Jacobianın yönelim parametresi değişirse eşleme de değişir.
+
+\section{Uzay Jacobianı: üstel çarpımdan türetim}
+Bölüm 6'nın uzay PoE formu \(T=E_1\cdots E_nM\), \(E_i=\exp(\widehat S_i q_i)\) olsun. Sabit \(S_i\) için
+\(\partial E_i/\partial q_i=\widehat S_i E_i\).
+Ürün kuralı ve sağdan \(T^{-1}\) ile çarpma sonrası sonraki faktörler sadeleşir:
+\[
+\dot TT^{-1}=\sum_i
+(E_1\cdots E_{i-1})\widehat S_i(E_1\cdots E_{i-1})^{-1}\dot q_i .
+\]
+Vee ve adjoint ile
+\[
+V_s=J_s(q)\dot q,\qquad
+J_{s,i}=\operatorname{Ad}_{E_1\cdots E_{i-1}} S_i.
+\]
+İlk sütun \(S_1\), sonrakiler yalnız önceki eklemlerin koordinatlarına bağlıdır. Sabit son takım dönüşümü \(M\)'ye dahil edilse bile uzay twist'i, aynı rijit cisim için değişmez. Fakat TCP hızının değişmeyeceği anlamına gelmez: uzay twist'i dünya orijinine referanslıdır.
+
+\section{Gövde Jacobianı ve çerçeve değişimi}
+Gövde PoE formu \(T=M F_1\cdots F_n,\ F_i=\exp(\widehat B_iq_i)\) için soldan \(T^{-1}\) çarpımı alınır. Önceki faktörler sadeleşir:
+\[
+J_{b,i}=\operatorname{Ad}_{(F_{i+1}\cdots F_n)^{-1}}B_i,\qquad V_b=J_b\dot q .
+\]
+Son sütun \(B_n\)'dir. Bölüm 4'teki \(T^{-1}\dot T=T^{-1}(\dot TT^{-1})T\) özdeşliğinden
+\[
+J_b=\operatorname{Ad}_{T^{-1}}J_s.
+\]
+Birini diğerine dönüştürürken yalnız üç boyutlu dönme uygulamak yeterli değildir; adjoint ötelemenin kaldıraç etkisini de içerir. Doğrudan gövde sütunlarıyla hesaplanan Jacobianın bu dönüşümle elde edilen sonuçla karşılaştırılması iyi bir regresyon testidir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch08-relations}
+\caption{Uzay, gövde ve geometrik Jacobian arasındaki dönüşümler; referans noktası ve ifade çerçevesi ayrı işlemlerdir.}
+\end{figure}
+
+\section{Uzay twist'i ile TCP hızının ilişkisi}
+\(T=(R,p)\) için \(v_s=\dot p-\omega_s\times p\). Dolayısıyla
+\[
+g=\begin{bmatrix}\omega_s\\\dot p\end{bmatrix}
+=\begin{bmatrix}I&0\\-\widehat p&I\end{bmatrix} V_s,
+\quad J_g=\begin{bmatrix}I&0\\-\widehat p&I\end{bmatrix}J_s .
+\]
+Gövde twist'inde \(v_b=R^\trans\dot p\), dolayısıyla
+\[
+J_g=\operatorname{diag}(R,R)J_b.
+\]
+İkinci eşitlikte öteleme bloğu yoktur, çünkü gövde twist'inin doğrusal bileşeni zaten gövde orijinindeki fiziksel hızdır. Bir flanş \(F\) ve takım \(E\) aynı rijit cisim üzerinde, dünya kaldıraç vektörü \(r=R_Ft_H\) ile
+\[
+\dot p_E=\dot p_F+\omega\times r,\quad
+J_{g,E}=\begin{bmatrix}I&0\\-\widehat r&I\end{bmatrix}J_{g,F}.
+\]
+Takım çerçevesinin sabit yönelim ofseti, dünya bileşenlerinde açısal hızı değiştirmez. Gövde bileşenleri ise yeni çerçeveye göre dönüşür.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch08-tool}
+\caption{Aynı rijit cisim üzerinde flanş ve TCP hız farkı: açısal hız aynı, doğrusal hız referans noktasına bağlıdır.}
+\end{figure}
+
+\begin{workedexamplebox}{50 mm takım ve hız farkı}
+Flanş orijini sabit, \(\omega=(0,0,2)\) rad/s ve dünya ofseti \(r=(0.05,0,0)\) m olsun. TCP hızı \((0,0.10,0)\) m/s'dir. Flanş hızının sıfır olması takım ucunun sabit olduğu anlamına gelmez. Bu durum kaynak, taşlama veya kamera hareketi gibi uygulamalarda önemlidir.
+\end{workedexamplebox}
+
+\section{İvme kinematiği ve Jacobian türevi}
+\(\dot p=J_p(q)\dot q\) eşitliğini türetirsek
+\[
+\ddot p=J_p\ddot q+\dot J_p\dot q,\qquad
+\dot J_p=\sum_k\frac{\partial J_p}{\partial q_k}\dot q_k.
+\]
+İkinci terim konfigürasyon değişiminin etkisidir. Eklem ivmeleri sıfır olsa bile TCP ivmesi sıfır olmak zorunda değildir. 2R için \(u=\dot q_1,\ w=\dot q_1+\dot q_2,\ a=q_1+q_2\):
+\[
+\dot J_p=
+\begin{bmatrix}
+-L_1u\cos q_1-L_2w\cos a&-L_2w\cos a\\
+-L_1u\sin q_1-L_2w\sin a&-L_2w\sin a
+\end{bmatrix}.
+\]
+Bunun \(\dot q\) ile çarpımı \(-L_1u^2e(q_1)-L_2w^2e(a)\)'dır; merkezcil bileşenler açıkça ortaya çıkar.
+
+Geometrik sütun türevinde eksen \(z_i\), önceki bağlantının dünya açısal hızı \(\omega_i^-\) ile taşınır:
+\[
+\dot z_i=\omega_i^-\times z_i.
+\]
+Eksen noktası hızı \(\dot o_i\) önceki eklemlerin o noktaya etkisinden hesaplanır. Dönel sütun için
+\[
+\dot J_{g,i}=\begin{bmatrix}\dot z_i\\
+\dot z_i\times(p-o_i)+z_i\times(\dot p-\dot o_i)\end{bmatrix};
+\]
+prizmatik sütun için \((0,\dot z_i)\). Bu bölümde \(R/P\) eklem modeli kullanılır. Helisel eklemde sabit adım nedeniyle alt bloğa \(h_i\dot z_i\) eklenir.
+
+Uzay Jacobianı için prefix twist \(V_{<i}=\sum_{j<i}J_{s,j}\dot q_j\). Adjointin türevinden
+\[
+\dot J_{s,i}=\operatorname{ad}_{V_{<i}}J_{s,i},\qquad
+\operatorname{ad}_{(\omega,v)}=
+\begin{bmatrix}\widehat\omega&0\\\widehat v&\widehat\omega\end{bmatrix}.
+\]
+Bu matris Lie cebiri komütatörünü vektör biçiminde uygular. Gövde ve uzay bileşenlerini karıştırmadan \(\dot V_s=J_s\ddot q+\dot J_s\dot q\) yazılabilir. Ancak \(\dot V_s\)'nin doğrusal bileşeni doğrudan TCP ivmesi değildir. TCP ivmesi geometrik Jacobianın türevinden veya \(v_s+\omega_s\times p\) ifadesinin türevinden çıkarılır.
+
+\begin{workedexamplebox}{Sabit eklem hızı, sıfır olmayan ivme}
+\(q=(0,0)\), \(\dot q=(1,0)\) rad/s, \(\ddot q=0\) için \(p=(0.7,0)\), \(\dot p=(0,0.7)\), \(\ddot p=(-0.7,0)\) m/s$^2$. Yalnız \(J_p\ddot q\) hesaplanırsa merkezcil ivme tamamen kaybolur.
+\end{workedexamplebox}
+
+\section{Sanal iş, wrench ve eklem kuvvetleri}
+TCP merkezinde, dünya bazında wrench \(F_g=(m^\trans,f^\trans)^\trans\), \(m\) moment Nm, \(f\) kuvvet N olsun. Sanal hareket \(g\,dt\) ile güç
+\[
+P=F_g^\trans g=F_g^\trans J_g\dot q=\tau^\trans\dot q.
+\]
+Her bağımsız sanal hız için eşitlikten
+\[
+\tau=J_g^\trans F_g.
+\]
+Prizmatik eklemin genelleştirilmiş kuvveti N, dönel eklemin genelleştirilmiş kuvveti Nm. Uzay twist'i kullanılırsa dünya orijini referanslı wrench \(F_s=(m+p\times f,f)\) olmalıdır; \(J_s^\trans F_s=J_g^\trans F_g\). Gövde wrench'i TCP merkezinde gövde bileşenleridir; \(F_b=(R^\trans m,R^\trans f)\), \(J_b^\trans F_b=\tau\). Bu ilişkiler Bölüm 4'ün dual adjoint eşlemesiyle tutarlıdır.
+
+\begin{warningbox}{Kuvvetin işareti ve denge}
+\(J^\trans F\), uygulanan wrench'in genelleştirilmiş kuvvetidir. Harici kuvveti dengelemek için gerekli aktüatör kuvveti, diğer yükler ihmal edildiğinde bunun negatifi olabilir. İstenen çevreye etki kuvveti ile çevrenin robota etkisi Newton'un üçüncü yasasıyla ters yönlüdür. Jacobian transpozu tek başına dinamik tork komutu değildir.
+\end{warningbox}
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch08-power}
+\caption{Hız ve kuvvet eşlemesinin dual yapısı. Eşdeğer anlık güç iki uzayda aynı kalır.}
+\end{figure}
+
+\section{Altı eksenli model: hesap sırası ve ara bağlantılar}
+Bölüm 5'in z--y--y--x--y--x 6R modeli için fiziksel eksenler ve eklem öncesi orijinler, her sabit/eklem dönüşümünde kaydedilir. Son flanş ofseti \(c=0.10\) m ve isteğe bağlı takım dönüşümü sonrası TCP belirlenir. Her eklem için \(z_i\times(p-o_i)\) ve \(z_i\) hesaplanır. Bölüm 6'nın ev vidaları ile uzay PoE Jacobianı ayrı bir yöntem sunar. Her iki yaklaşımın eşdeğerliği, doğru TCP kaydırması yapıldığında sınanır. Bilekte ortak merkezli eksenler için \(p=o_i\) olursa doğrusal sütun sıfır olabilir; \(p\) ofsetli TCP ise genellikle sıfır değildir.
+
+Ara bağlantı \(k\) üzerindeki bir nokta için yalnız \(i\le k\) eklemleri etki eder. \(i>k\) sütunları sıfırdır. Bu yapısal sıfırlar dinamik enerji modelleri, çarpışma kısıtları ve çoklu sensörlerin hız tahmini için kullanılır. Ağaç mekanizmada aynı ilke noktanın atalarıyla sınırlıdır. Bu bölüm kapalı zincir kısıtlarını içermez.
+
+\section{Bağımsız sayısal türev ve test tasarımı}
+Merkezi fark ile konum sütunu
+\[
+J_{p,i}^{FD}=\frac{p(q+\epsilon_i e_i)-p(q-\epsilon_i e_i)}{2\epsilon_i}.
+\]
+Dönme matrisi türevi \(D_iR\) benzer şekilde hesaplanır; dünya açısal sütun \(\operatorname{skew}(D_iR\,R^\trans)^\vee\). Antisimetrik izdüşüm \(\operatorname{skew}(A)=(A-A^\trans)/2\) sayısal simetrik artığı kaldırır. Euler açılarını farklamak genel bir açısal hız doğrulaması değildir. Adım \(\epsilon_i\) eklem birimine göre seçilir; çok büyük adım kesme hatasını, çok küçük adım yuvarlama hatasını büyütür. Merkezi farkın düzenli durumda kesme hatası \(O(\epsilon_i^2)\), yuvarlama etkisi yaklaşık \(O(u/\epsilon_i)\)'dir (ölçeklere bağlı).
+
+Zaman doğrulaması için \(q(t)=q_0+\dot q_0t+\frac12\ddot q_0t^2\) seçilebilir. \(t=0\)'da merkezi ikinci konum farkı \(\ddot p\)'yi sınar. Bunun ayrıca farklı adımlarda denenmesi gerekir: ikinci fark daha güçlü yuvarlama büyütmesi içerir. \(\dot J\) doğrulaması \(J(q+\dot q\epsilon)-J(q-\dot q\epsilon)\) merkezi farkıyla yapılabilir; bu test Jacobian formülünün kendi yanlışını bağımsız olarak yakalayamaz, bu nedenle FK üzerinden de hız/ivme doğrulaması gerekir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch08-fd}
+\caption{Sonlu fark adımı ile maksimum eleman farkının değişimi; küçük adım yuvarlama, büyük adım kesme hatası bölgesidir.}
+\end{figure}
+
+\section{Sayısal mimari ve gerçek zamanlı sınırlar}
+Seri zincir pozları ve eksenleri tek ileri geçişte üretilebilir. Sabit boyutlu dönüşümlerle tek TCP Jacobianı \(O(n)\) aritmetik karmaşıklığa sahiptir. \(\dot J_g\) için prefix açısal hız ve orijin hızları özyinelemeli taşınabilir; her sütun için bütün önceki eklemleri tekrar toplamak \(O(n^2)\) maliyet oluşturur. Gerçek zamanlı uygulamada sabit boyutlu tamponlar, model sürümü, ölçüm zamanı, eklem birimi ve sayısal sonluluk denetimi gereklidir. Ölçülmemiş işlem gecikmesi için gerçek zaman garantisi verilmez. Tekil değer analizi ve hız limitli çözüm Bölüm 9 ve 22'de ayrıntılandırılacaktır.
+
+\section{Deney planı ve kabul ölçütleri}
+Eşlik eden deney, 2R, SCARA ve 6R mekanizmaları üzerinde geometrik sütunları, FK merkezi farkını, uzay/gövde PoE Jacobianlarını, referans noktası kaydırmasını ve güç özdeşliğini karşılaştırır. 2R ve genel R/P zincir için analitik \(\dot J_g\) türevi, yönlü sonlu fark ve bağımsız ikinci konum farkıyla sınanır. Toleranslar ideal çift duyarlıklı aritmetik içindir. Dönme matrisi eleman artıkları, konum hatası, hız hatası ve güç hatası ayrı niceliklerdir. Sonuçlar fiziksel robot kalibrasyonu, yük kapasitesi veya emniyet kabulü sayılmaz.
+
+Deneyde 1000 tohumlu set, her sette üç robot ailesi olmak üzere 3000 model konfigürasyonu sınanmıştır. Maksimum konum Jacobianı eleman farkı \(1.72\times10^{-10}\), açısal sütun farkı \(2.88\times10^{-10}\), yönlü Jacobian türev farkı \(5.71\times10^{-10}\) ve ikinci konum farkı ile ivme artığı \(7.58\times10^{-8}\ \mathrm{m/s^2}\) altında kalmıştır. Uzay ve gövde dönüşümleri, sanal güç ve takım noktası kaydırması belirlenen toleranslardan geçmiştir. Her metrik kendi fiziksel birimine göre yorumlanır. Merkezi fark adımı \(10^{-6}\) (eklemin kendi biriminde), ikinci zaman farkı adımı \(10^{-4}\) s; adım taraması 60 konfigürasyon üzerinde sekiz farklı adımla yapılmıştır. Bu sonuçlar ideal model doğrulamasıdır; fiziksel hassasiyet iddiası değildir.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item 2R Jacobianının iki sütununu kısmi türev ve çapraz çarpım yollarıyla çıkarın.
+\item SCARA'nın dördüncü eklemine eksenden 50 mm uzak bir TCP ekleyin; yeni doğrusal sütunu hesaplayın.
+\item Uzay PoE Jacobianının neden son takım dönüşümüne bağlı olmadığını gösterin. TCP hızının değişimini açıklayın.
+\item \(J_b=\operatorname{Ad}_{T^{-1}}J_s\) eşitliğini doğrudan matris türevinden türetin.
+\item 2R için \(\dot q=(0.5,-0.2)\) ve \(\ddot q=0\) durumunda merkezcil ivme terimini hesaplayın.
+\item Dönel ve prizmatik eklemlerin tork/kuvvet birimlerini sanal güç üzerinden doğrulayın.
+\item Aynı wrench'i dünya orijini ve TCP merkezine göre ifade edin. Eşdeğer eklem kuvvetlerini karşılaştırın.
+\item Merkezi fark adımını \(10^{-2}\) ile \(10^{-9}\) arasında tarayın; konum ve yönelim sütun hatalarını ayrı raporlayın.
+\end{enumerate}
+\chapterbibliography

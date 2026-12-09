@@ -1,0 +1,18 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\fill[UYMBlue!18,draw=UYMBlue] (0,0) rectangle (1,3.5);
+\fill[UYMBlue!18,draw=UYMBlue] (1,2.5) rectangle (4,3.5);
+\fill[UYMBlue!18,draw=UYMBlue] (1,0) rectangle (6,1);
+\fill[UYMGray!28,draw=UYMGray] (4.65,1.05) rectangle (5.5,3.5);
+\foreach \y in {1.1,1.35,...,2.35}{\draw[UYMRed,thick] (-.25,\y)--(1.25,\y+.12);}
+\node[left] at (-.3,1.75) {$Ni$};
+\draw[UYMGreen,dashed,thick,->] (.5,2.8)--(.5,3)--(5.1,3)--(5.1,.5)--(.5,.5)--(.5,1.4);
+\draw[<->] (4,3.8)--(4.65,3.8) node[above,midway] {$g_0-x$};
+\draw[UYMRed,very thick,->] (5.2,2.05)--(3.5,2.05) node[above,midway] {$F_e$};
+\draw[->] (6.2,3.8)--(5.3,3.8) node[above,midway] {$+x$};
+\draw[decorate,decoration={zigzag,segment length=5pt,amplitude=3pt}] (5.5,2.05)--(7.3,2.05);
+\draw[thick] (7.3,1.2)--(7.3,2.9);
+\node[above] at (6.4,2.3) {$k_s$};
+\node[below] at (2,0) {Sabit nüve};
+\draw[<-] (5.35,1.025)--(6.4,.4) node[right,align=left,font=\scriptsize] {İdeal dönüş yolu\\ihmal edilen aralık};
+\node[align=center,font=\scriptsize] at (3.5,-.95) {Hareketli parça yatay kayar; yalnız üst aralığın\\değişken relüktansı modellenir. Ölçekli değildir.};
+\end{tikzpicture}

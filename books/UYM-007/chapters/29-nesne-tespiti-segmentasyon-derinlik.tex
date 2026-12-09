@@ -1,0 +1,144 @@
+\chapter{Nesne tespiti, segmentasyon ve derinlik ağları}
+\label{ch:007-learned-perception}
+\begin{chaptergoalbox}
+Okuyucu öğrenmeli algılama görevlerinin farklı çıktı sözleşmelerini kurabilmeli; evrişim, dikkat, çok ölçekli özellik ve kayıp fonksiyonlarının temelini açıklayabilmeli; IoU, AP, mIoU ve derinlik hatalarını hesaplayabilmeli; öğrenilmiş çıktı ile fiziksel ölçüm arasındaki farkı ve metrik ölçek sınırlarını değerlendirebilmelidir.
+\end{chaptergoalbox}
+
+\section{Fiziksel ölçümden öğrenilmiş çıkarıma}
+Önceki bölümlerde sensörün fiziksel ölçüm modeli ve geometrik kestirim işlendi. Öğrenmeli algılama, veri kümelerinden öğrenilen bir fonksiyon $f_\theta$ ile görüntü, nokta bulutu veya birleşik girdiden görev çıktısı üretir. Eğitimde öğrenilmiş parametreler $\theta$, sensör kalibrasyonu $K,T$ ve sistemin fiziksel durumu farklı nesnelerdir. Ağ ağırlıklarının öğrenilmesi, fiziksel kamera kalibrasyonunun yerini tutmaz. Bir nesne sınıfı veya derinlik haritası, bağımsız kabul deneyleri olmadan güvenilirlik garantisi değildir.
+
+Görüntü sınıflandırma tüm görüntü için sınıf, nesne tespiti ayrı örnekler için kutu ve sınıf, semantic segmentation her piksel için sınıf, instance segmentation ayrı nesne kimliği ve maske, panoptic segmentation ise sayılabilir örnekler ve arka plan bölgeleri için birleşik etiket üretir. Derinlik ağı piksel başına mesafe veya ters derinlik kestirebilir. Bu çıktıların birimleri, koordinatları ve belirsizlikleri farklıdır. Bir kutu geometrik merkez, fiziksel kütle merkezi veya gerçek üç boyutlu engel hacmi değildir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.8]
+\foreach \x/\lab in {0/Görüntü,4.2/Tespit,8.4/Semantik,12.6/Örnek}{
+\draw[gray,fill=gray!10] (\x,0) rectangle ++(3.5,2.5);
+\node[below,align=center] at ({\x+1.75},0){\lab};}
+\foreach \x in {0,4.2,8.4,12.6}{
+\fill[UYMBlue!65] ({\x+.45},.5) rectangle ++(1,1.4);
+\fill[UYMBlue!65] ({\x+2},.7) rectangle ++(.85,1.25);}
+\draw[UYMRed,thick] (4.55,.4) rectangle (5.75,2);
+\draw[UYMRed,thick] (6.1,.6) rectangle (7.15,2.05);
+\fill[UYMGreen!55] (12.6+.45,.5) rectangle ++(1,1.4);
+\fill[UYMRed!60] (12.6+2,.7) rectangle ++(.85,1.25);
+\end{tikzpicture}
+\caption{Aynı sahne için farklı çıktı semantiklerinin kavramsal gösterimi; gerçek ağ sonucu değildir.}
+\end{figure}
+
+\section{Evrişimli özellikler ve receptive field}
+Girdi tensörü $X\in\mathbb R^{H\times W\times C_{\rm in}}$ olsun. Öğrenilmiş çekirdek $W_{abco}$ ve bias $b_o$ ile ayrık korelasyon biçiminde
+\[
+Y_{ijo}=b_o+\sum_{a,b,c}W_{abco}X_{is+a-p,js+b-p,c}
+\]
+yazılabilir. $s$ stride, $p$ padding, $o$ çıkış kanal indeksidir. Bir eksende dilasyon $d$, çekirdek $k$ için çıkış uzunluğu $\lfloor(N+2p-d(k-1)-1)/s+1\rfloor$ olur. Ağırlık paylaşımı parametre sayısını azaltır. Evrişimin ideal öteleme eşdeğişkenliği stride, sınır ve yeniden örnekleme nedeniyle tam korunmayabilir. Aktivasyonlar doğrusal olmayan temsil sağlar; normalizasyon yöntemleri eğitim ve çıkarım davranışını etkileyebilir.
+
+Bir katmanın efektif örnek adımı $j_l=j_{l-1}s_l$, teorik receptive field büyüklüğü $r_l=r_{l-1}+(k_l-1)d_lj_{l-1}$ ile hesaplanabilir; başlangıç $r_0=j_0=1$. Gerçek etkili receptive field ağırlıklara bağlıdır ve teorik alanın tamamına eşit olmayabilir. Küçük nesne erken yüksek stride ile kaybolabilir. Feature pyramid ağları farklı çözünürlüklerdeki semantik ve konumsal bilgiyi birleştirmeyi hedefler. Upsampling yeni fiziksel ayrıntı oluşturmaz; daha yüksek çözünürlüklü atlama bağlantıları küçük yapıları korumaya yardım edebilir.
+
+\begin{workedexamplebox}{Küçük hedefin örneklenmesi}
+640 piksel genişlikte görüntüde 12 piksel genişliğindeki nesne, stride 32 özellik düzleminde 0,375 hücre genişliğine karşılık gelir. Stride 8 düzleminde 1,5 hücre olur. Öğrenilmiş özellikler tek hücreden alt hücre konumu kestirebilir, fakat girişte yetersiz kontrast veya örnekleme varsa bu fiziksel bilgi eksikliğini garanti olarak çözmez. Çok ölçekli tespit başlıkları küçük hedefler için bu nedenle değerlidir.
+\end{workedexamplebox}
+
+\section{Dikkat mekanizması ve transformer}
+Token dizisi $X$ için sorgu, anahtar ve değer doğrusal dönüşümleri $Q,K,V$ oluşturulsun. Scaled dot-product attention
+\[
+\operatorname{Attn}(Q,K,V)=\operatorname{softmax}(QK^\trans/\sqrt{d_k})V
+\]
+olarak tanımlanır. $d_k$ anahtar boyutudur; softmax satır bazında uygulanır. Görüntü token'larına konumsal bilgi eklenebilir. Tam dikkat $N$ token için $N^2$ çift ilişkisi oluşturduğundan bellek ve işlem maliyeti yüksek çözünürlükte büyür. Pencereli, seyrek veya çok ölçekli dikkat farklı maliyet ve kapsama seçimi yapar. Dikkat ağırlığı kalibre fiziksel güven olasılığı değildir. Transformer tabanlı set tahmininde birden fazla nesne sorgusu ve bire bir eğitim eşlemesi kullanılabilir; eğitim ataması ile çalışma zamanındaki hedef izleme aynı problem değildir.
+
+\section{Nesne tespiti mimarileri}
+İki aşamalı tespit ailesinde önce aday bölgeler oluşturulur, ardından sınıf ve kutu iyileştirilir. Tek aşamalı aile yoğun özellik haritalarında doğrudan sınıf ve kutu kestirir. Anchor tabanlı yöntemler önceden tanımlı kutulara göre ofset, anchor-free yöntemler merkez ve kenar mesafesi gibi temsil kullanabilir. Set tabanlı dedektörler farklı sorguların nesnelerle bire bir eşlenmesini öğrenebilir. Bir mimarinin adı tek başına hız veya doğruluk garantisi vermez. Girdi çözünürlüğü, donanım, ön/son işlem, veri ve eşik protokolü aynı koşullarda karşılaştırılmalıdır.
+
+Kutuların koordinat sözleşmesi $(x_1,y_1,x_2,y_2)$ veya $(c_x,c_y,w,h)$ olabilir; normalize veya piksel birimi kullanılabilir. Letterbox yeniden boyutlandırmada padding ve ölçek tersine çevrilmeden kutu orijinal kamera geometrisine bağlanamaz. Nesne skoru, sınıf koşullu skor, objectness ve kalibre varlık olasılığı farklı anlamlar taşıyabilir.
+
+\section{IoU ve kutu kaybı}
+İki pozitif alanlı kutu $A,B$ için
+\[
+\operatorname{IoU}(A,B)=\frac{|A\cap B|}{|A|+|B|-|A\cap B|}
+\]
+boyutsuz ve $[0,1]$ aralığındadır. Sürekli yarı açık koordinat veya tamsayı dahil uç konvansiyonunun alan hesabı farklı olabilir. IoU tabanlı kayıp $1-\operatorname{IoU}$, kutular hiç kesişmediğinde düz bölgeler oluşturabilir. GIoU gibi kayıplar kapsayan en küçük kutu alanı üzerinden ek geometrik ceza, DIoU merkez uzaklığı üzerinden ek ceza kullanabilir. Eğitim kaybı ile görevdeki fiziksel engel konumu hatası aynı değildir.
+
+\begin{workedexamplebox}{Kutu örtüşmesi}
+$A=[0,0,10,10]$, $B=[5,0,15,10]$ sürekli piksel koordinatlarında olsun. Alanlar 100 ve kesişim 50 piksel karedir. IoU $50/150=1/3$ olur. Bir kutunun merkezi yalnız 5 piksel kaymış olsa da IoU düşük olabilir. Aynı mutlak kayma büyük nesnede daha az göreli alan kaybı üretir. Bu nedenle küçük nesneler için piksel konum hatası ayrıca raporlanmalıdır.
+\end{workedexamplebox}
+
+\section{Sınıflandırma ve dengesiz örnekler}
+Çok sınıflı logits $z_c$ için $p_c=e^{z_c}/\sum_j e^{z_j}$ softmax olasılık biçimli çıktıdır. Tek doğru sınıf $y$ için çapraz entropi $-\ln p_y$ olur. Sayısal uygulamada log-sum-exp kullanılır. Çok etiketli görevlerde bağımsız sigmoid ve binary cross-entropy uygun olabilir; softmax sınıfların birbirini dışladığını varsayar. Yoğun dedektörde arka plan örnekleri çoğunlukta olduğunda focal loss
+\[
+L=-\alpha_t(1-p_t)^\gamma\ln p_t
+\]
+kolay örneklerin katkısını azaltır. $\gamma\ge0$ ve $\alpha_t$ sınıf ağırlığıdır. Ağırlıklandırılmış kayıp, çıktı kalibrasyonunu ve karar eşiğini değiştirebilir; yüksek eğitim skoru doğrudan fiziksel varlık olasılığı değildir.
+
+\section{Non-maximum suppression ve sahne yoğunluğu}
+NMS, aynı sınıfta yüksek skorlu kutuyu seçer, onunla IoU'su eşikten büyük olan daha düşük skorlu kutuları bastırır. Bu işlem yinelenen tespitleri azaltır, ancak birbirine yakın gerçek nesneleri yanlış silebilir. Sınıftan bağımsız NMS farklı sınıfların örtüşmesinde de etki gösterir. Soft-NMS kutuyu hemen silmek yerine skoru düşürür; set tabanlı yöntemler farklı çıktı mimarileriyle yinelenen kutuları azaltmaya çalışır. NMS eşikleri tespit skoru eşiğinden farklıdır. İzleme için örtülmüş nesnenin düşük skorlu ölçümü değerli olabilir; tüm düşük skorları atmak hedef yaşam döngüsünü etkiler.
+
+\section{Precision, recall ve AP}
+Sabit sınıf ve IoU eşiğinde tahminler güven skoruna göre sıralanır. Her gerçek nesne aynı değerlendirme kuralında en fazla bir doğru pozitif eşleme üretir. Yinelenen kutu yanlış pozitif, eşlenmeyen gerçek nesne yanlış negatiftir. $\mathrm{precision}=TP/(TP+FP)$, $\mathrm{recall}=TP/(TP+FN)$ tanımlanır. Payda sıfır durumları protokolde açıklanmalıdır. Farklı skor eşikleri precision--recall eğrisini oluşturur. AP, seçilmiş enterpolasyon ve örnekleme kuralıyla bu eğriyi özetler. COCO ana AP metriği 0,50'den 0,95'e 0,05 adımlı IoU eşikleri, kategori ve uygun örnek kümeleri üzerinden değerlendirme yapar; tek AP50 ile aynı değildir \cite{coco_eval}. Crowd/ignore, maksimum tespit sayısı ve alan aralığı gibi protokol ayrıntıları gerçek kıyas için önemlidir.
+
+\begin{workedexamplebox}{Sıralamanın AP üzerindeki etkisi}
+İki gerçek nesne ve skor sırasıyla dört tahmin için doğru pozitif dizisi $[1,0,1,0]$ olsun. Precision değerleri $[1,1/2,2/3,1/2]$, recall $[1/2,1/2,1,1]$ olur. 101 noktalı enterpole edilmiş öğretici AP, recall 0--0,5 aralığındaki 51 örnek için 1, kalan 50 örnek için $2/3$ alır. Sonuç $(51+50\cdot2/3)/101\simeq0,83498$'dir. Aynı toplam TP ve FP, farklı skor sıralamasında farklı AP üretebilir. Bu örnek tam COCO değerlendirme yazılımı değildir.
+\end{workedexamplebox}
+
+\section{Semantik ve örnek segmentasyonu}
+Encoder-decoder mimarisinde özellik düzlemleri küçültülür, bağlamsal temsil oluşturulur, ardından piksel etiketleri yüksek çözünürlüğe taşınır. U-Net tipi atlama bağlantıları encoder ayrıntısını decoder'a aktarır. Atrous convolution ve çok ölçekli bağlam modülleri receptive field seçimini değiştirir. Instance segmentation her nesne için ayrı maske oluşturur; örneğin Mask R-CNN tespit ile maske başlığını birleştirir \cite{he2017mask}. Semantic segmentation birbirine temas eden aynı sınıf nesneleri tek bölge gibi gösterebilir. Panoptic temsil semantik sınıfı ve örnek kimliğini birlikte ele alır.
+
+Sınıf $c$ için $TP_c,FP_c,FN_c$ ile $\mathrm{IoU}_c=TP_c/(TP_c+FP_c+FN_c)$; Dice katsayısı $2TP_c/(2TP_c+FP_c+FN_c)$ olur. mIoU geçerli sınıfların ortalamasıdır; görüntüde bulunmayan sınıfların dahil edilme kuralı belirtilmelidir. Eğitimde soft Dice gibi sürekli vekil kayıplar kullanılabilir, ancak değerlendirme ayrık maskeler üzerinde farklı olabilir. Küçük kusur veya yaya sınıfı arka plan piksel sayısıyla bastırılabilir; global doğruluk ve sınıf başına ölçüt birlikte raporlanmalıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Sentetik üç sınıflı karışıklık matrisi; satır gerçek, sütun kestirim}
+\begin{tabular}{lrrr}
+\toprule
+ & Zemin & Nesne & Küçük kusur\\
+\midrule
+Zemin &900&10&0\\
+Nesne &20&50&10\\
+Küçük kusur &0&8&2\\
+\bottomrule
+\end{tabular}
+\end{table}
+Toplam 1000 pikselde doğruluk yüzde 95,2 iken sınıf IoU değerleri yaklaşık 0,96774; 0,51020; 0,10 ve mIoU 0,52598'dir. Küçük kusur sınıfının yalnız 10 gerçek pikselinden 2'si doğru tespit edilmiştir. Yüksek global doğruluk, görev için kritik küçük sınıfın iyi algılandığını göstermez.
+
+\section{Öğrenilmiş derinlik: metrik ve göreli temsil}
+Monoküler görüntüden derinlik, Bölüm \ref{ch:007-stereo}'deki fiziksel ölçek belirsizliğine sahiptir. Ağ, nesne boyutu, perspektif, doku ve eğitim dağılımından öğrenilmiş önsellerle bu belirsizliği azaltabilir. Bazı ağlar metrik derinlik hedefiyle eğitilir, bazıları göreli veya ölçeğe kadar derinlik üretir. Modelin çıktı semantiği açıkça belirtilmelidir. Ters derinlik $\rho=1/Z$ metre tersidir; birimless normalize göreli skor ile karıştırılmamalıdır. Negatif, sıfır ve geçersiz değerler fiziksel modele göre ele alınmalıdır.
+
+Geçerli pozitif referans derinliklerinde yaygın metrikler
+\[
+\mathrm{AbsRel}=\frac1N\sum_i\frac{|\widehat Z_i-Z_i|}{Z_i},
+\quad
+\mathrm{RMSE}=\sqrt{\frac1N\sum_i(\widehat Z_i-Z_i)^2}
+\]
+ve $\delta_\tau=\frac1N\sum_i\mathbf1_{\max(\widehat Z_i/Z_i,Z_i/\widehat Z_i)<\tau}$ biçimindedir. Log derinlik hata varyansı ortak çarpımsal ölçekten bağımsız bir ölçüt oluşturabilir; metrik güvenlik mesafesi için mutlak ölçek hatası ayrıca gerekir. Referansa bakılarak median scaling yapmak değerlendirme sırasında kullanılabilir, fakat çalışma zamanında aynı referans yoksa fiziksel mesafe doğruluğunun kanıtı değildir.
+
+\begin{workedexamplebox}{Ölçek hizalamasının gizlediği hata}
+Gerçek derinlikler $[1,2,4,8,16]$ m ve tahminler bunların 1,5 katı olsun. Ham AbsRel 0,5'tir. Referansla median ölçek hizalaması sonrası AbsRel sıfıra düşer. Ağın ham fiziksel mesafesi yüzde 50 büyük kalmıştır; hizalı başarı bir çarpışma önleme sisteminin metrik mesafe başarısı olarak sunulamaz.
+\end{workedexamplebox}
+
+\section{Fotometrik özdenetim ve fiziksel kısıtlar}
+Ardışık kamera görüntüleri ve göreli pozla tahmin edilen derinlik, yeniden projeksiyon üzerinden görüntü sentezlemekte kullanılabilir. $p'= \pi(TK^{-1}\widetilde p Z(p))$ ve $I_2(p')-I_1(p)$ fotometrik artık oluşturur. Bu yaklaşım sabit sahne, yeterli parallax, doğru kamera modeli ve görünürlük varsayımlarına dayanır. Hareketli nesneler, örtülme, yansıma ve pozlama farkı yanlış derinlik sinyali verebilir. Monoküler poz ve derinliğin ortak ölçek değişimi fotometrik projeksiyonu değiştirmeyebilir. Stereo baz, metrik sensör denetimi veya başka fiziksel ölçek bilgisi bu ayrımı çözmeye yardım eder.
+
+\section{Eğitim veri protokolü ve veri sızıntısı}
+Veri kümesi kamera modeli, çevre, görev, nesne boyutu ve nadir koşullar bakımından hedef operasyonu temsil etmelidir. Aynı video dizisinin komşu karelerini rastgele eğitim ve teste ayırmak ciddi veri sızıntısı oluşturabilir. Ayrım kayıt oturumu, tesis, rota, cihaz veya zaman grubu bazında yapılmalıdır. Eğitim augmentasyonu etiketlerle geometrik olarak tutarlı olmalıdır: görüntüyü aynalamak kamera eksenleri ve yön etiketlerini, ölçek/crop iç parametreleri ve kutuları etkileyebilir. Sentetik veri fiziksel hata modelini sınamaya yarar, gerçek alan genellemesini tek başına kanıtlamaz. Test eşikleri ve kabul senaryoları sonuçlar görüldükten sonra değiştirilmemelidir.
+
+\section{Fiziksel sisteme entegrasyon}
+Çıktı paketi model kimliği ve sürümü, giriş görüntüsü kimliği, fiziksel pozlama zamanı, çıkarım tamamlanma zamanı, kamera kalibrasyon sürümü, koordinat dönüşümü, sınıf etiketi, skor ve geçerlilik alanı taşımalıdır. Derinlik ve kutular orijinal görüntü düzlemine dönüştürülmeli, fiziksel 3B konum için uygun ışın ve derinlik kovaryansı kullanılmalıdır. Aynı görüntüden çıkarılan sınıf, kutu ve derinlik ortak hata taşıyabilir; bunları bağımsız sensör ölçümleri gibi çarpmak aşırı güven oluşturabilir. Sonraki bölüm skor kalibrasyonu, dağılım dışı koşullar ve seçici tahmini ele alacaktır.
+
+\section{Sayısal laboratuvar ve kabul}
+registration\_metrics\_lab.py, bilinen kutu eşlemeleriyle öğretici AP50, sınıf karışıklık matrisiyle IoU ve metrik derinlik ölçek hatasını hesaplar. 101 noktalı AP50 0,8349835, global piksel doğruluğu 0,952, mIoU 0,525982 ve küçük kusur IoU'su 0,10 bulunur. Ham AbsRel 0,5 ve referans hizalı AbsRel sıfırdır. Deney gerçek ağ eğitimi veya çıkarımı değildir; değerlendirme metriklerinin sayısal semantiğini doğrular. Gerçek model için bağımsız saha veri kümesi, hata dilimleri, gecikme ve bellek ölçümü gerekir.
+
+\section{Kontrol listesi ve sorular}
+\begin{itemize}
+\item Görev çıktısı, kutu/maske koordinatı ve derinlik birimi açık mı?
+\item Eğitim, kalibrasyon ve test verileri bağımsız gruplara ayrıldı mı?
+\item AP eşikleri ve eşleme protokolü belgeli mi?
+\item Küçük ve kritik sınıfların hata ölçütleri ayrı raporlanıyor mu?
+\item Metrik ve ölçek hizalı derinlik sonuçları ayrıldı mı?
+\item Model sürümü, geçersiz çıktı ve çıkarım gecikmesi füzyona taşınıyor mu?
+\end{itemize}
+\section{Laboratuvar çalışmaları}
+\begin{enumerate}
+\item Kutu skor sırasını değiştirerek aynı TP/FP toplamı için AP farkını hesaplayın.
+\item Karışıklık matrisine 9000 doğru zemin pikseli ekleyin; global doğruluk, küçük kusur IoU ve mIoU değişimini karşılaştırın.
+\item Derinlik kestirimine sabit ofset ve çarpımsal ölçek hatalarını ayrı uygulayın; RMSE, AbsRel ve hizalı metrikleri karşılaştırın.
+\item Bir gerçek veri kümesinde sabit operasyon koşulu ve bağımsız test grubu tanımlayın; küçük nesne, kötü ışık ve örtülme dilimlerinde kabul sınırı oluşturun.
+\end{enumerate}

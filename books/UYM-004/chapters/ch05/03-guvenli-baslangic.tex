@@ -1,0 +1,27 @@
+\section{Başlangıç politikası ve fiziksel otorite}
+Ortak servo vakasında EMB-001 ve EMB-007 için resetten sonra önceki RUN durumu ve komut geçersiz sayılır. RAM'de korunan arıza kaydı, hareket yetkisi değildir. Başlangıç koşulları: saat doğrulama, bellek kontrolü, geçerli yapılandırma, sürücü inhibit geri bildirimi ve self-test. Her koşulun zaman aşımı ayrıca tasarlanır. Boot aşamasında arızanın sonucu, hata kaydı ve hareket izni olmayan mod olmalıdır. Açılışın tamamlanması yalnız DISARMED'a geçiştir; RUN ayrı taze oturum ve açık yetki gerektirir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,fill=UYMLightBlue,minimum width=28mm,minimum height=10mm,align=center,font=\small},a/.style={-{Latex[length=2mm]},thick}]
+\node[b] (r) at (0,0) {RESET};
+\node[b] (s) at (3.6,0) {SELF-TEST};
+\node[b] (d) at (7.2,0) {DISARMED};
+\node[b,draw=UYMRed] (f) at (3.6,-2) {FAULT};
+\draw[a] (r)--(s);
+\draw[a] (s)--(d) node[midway,above,font=\scriptsize] {tüm kapılar};
+\draw[a,UYMRed] (s)--(f) node[midway,right,font=\scriptsize] {hata};
+\draw[a,UYMRed] (d.south)|-(f.east);
+\end{tikzpicture}
+\caption{Boot politikası hareket yetkisini üretmez. RUN, Bölüm 4'teki ayrı oturum ve yetkilendirme sözleşmesine bağlıdır.}
+\label{fig:ch05-gate}
+\end{figure}
+
+\section{Bootloader, doğrulama ve devir}
+Bir bootloader seçilen imgenin boyut, adres, bütünlük ve güven zinciri politikasını değerlendirir. CRC rastlantısal bozulmayı yakalamaya yardımcı olur, imzanın yerini tutmaz. İmza da yürütülen imgenin doğru fiziksel kontrol davranışı gösterdiğini kanıtlamaz. Güncelleme atomikliği ve anti-rollback Bölüm 24--25'te ele alınacaktır. Bu örnek doğrudan bootloader implementasyonu değildir.
+
+Devirden önce eski kesmelerin etkin ve pending durumları, SysTick, DMA, clock ve çevre birimleri, vektör tablosu, MSP, CONTROL ve işlemci çalışma modu açık sözleşme ister. Stack pointer değiştirilip eski stack'e dayalı C fonksiyonuna dönülmemelidir. VTOR, bariyer ve geçiş yöntemi çekirdek/cihaz kılavuzuna göre seçilir. Bu adımların yanlış uygulanması, doğru linklenmiş imgenin dahi güvenilir başlamamasına yol açabilir.
+
+\begin{validitybox}{Reset ve RAM kalıcılığı}
+NOLOAD veya noinit bir donanım kalıcılık garantisi değildir. Güç kesintisi, brownout veya reset domain'i RAM'i bozabilir. Reset kaydı doğrulansa bile hareket izinleri sıfırlanır. Bağımsız inhibit olmaksızın yazılımın boot sırasında çalışması fiziksel hareketi engelleme garantisi değildir.
+\end{validitybox}

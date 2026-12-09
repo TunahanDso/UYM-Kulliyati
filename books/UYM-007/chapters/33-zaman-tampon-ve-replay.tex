@@ -1,0 +1,140 @@
+\chapter{Zaman eşleme, tamponlama, gecikmiş veri ve deterministik replay}
+\label{ch:007-replay}
+\begin{chaptergoalbox}
+Okuyucu fiziksel olay zamanı ile paket geliş zamanını ayırabilmeli; saat eşleme belirsizliğini ölçüm kovaryansına taşıyabilmeli; gecikmiş ölçüm için rollback/replay ve koşullu güncelleme ilişkisini kurabilmeli; sınırlı tampon, veri tekilleştirme ve deterministik yeniden oynatma protokolü tasarlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Bir ölçümün dört farklı zamanı}
+Bir algılama sistemi için ölçüm zamanı $t_e$ (event time), yerel donanımın sayısal zaman damgası $s$, teslim zamanı $t_a$ (arrival time) ve işlemin tamamlandığı $t_c$ farklıdır. Kontrolün çıktıyı kullandığı $t_u$ da ayrı bir zaman olabilir. Gecikme $t_u-t_e$ bütün algılama zincirinin yaşını ifade eder; yalnız sinir ağı çıkarım süresi değildir. Karşılaştırılan saatlerin aynı referansa eşlenmiş olması gerekir. Özellikle ağ sürücüsünün host timestamp'i fiziksel pozlama veya ADC örnekleme anı olmayabilir. Kamera, LiDAR ve GNSS aynı sayısal zaman damgası alanını kullansa bile bu alanın semantiği farklı olabilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[->] (0,0)--(12,0) node[right]{Zaman};
+\foreach \x/\lab in {1/Ölçüm,4/Geliş,7/İşleme,10/Kullanım}{
+\draw[thick,UYMBlue] (\x,-.15)--(\x,.15);
+\node[above] at (\x,.15){\lab};}
+\draw[<->] (1,-.65)--(4,-.65) node[midway,below]{Taşıma};
+\draw[<->] (4,-.65)--(7,-.65) node[midway,below]{Kuyruk ve hesap};
+\draw[<->] (7,-.65)--(10,-.65) node[midway,below]{Çıkış yaşı};
+\draw[<->,UYMRed,thick] (1,-1.7)--(10,-1.7) node[midway,below]{Uçtan uca gecikme};
+\end{tikzpicture}
+\caption{Ölçümün fiziksel zamanı ile karar kullanım zamanı arasındaki gecikme bütçesi.}
+\end{figure}
+
+\section{Saat eşleme ve zaman hata yayılımı}
+Yerel sensör saati $s$ ile ortak monoton saat $t$ arasında kısa zaman aralığında $t=a(s-s_0)+b$ modeli kullanılabilir. $a$ saat ölçeği, $b$ referans anının ortak saat karşılığıdır. Uzak bir epoch değerini doğrudan kayan noktayla çarpmak hassasiyet kaybı üretebilir; fark zamanları tamsayı tick olarak tutulup kontrollü biçimde saniyeye çevrilir. Donanım PPS, ortak tetikleme, PTP veya zaman çiftleriyle saat eşlemesi yapılabilir. Yazılım zaman damgası ve ağ gidiş-dönüş ölçümü asimetrik gecikme nedeniyle bias taşıyabilir. Saat sıçraması, yeniden başlatma ve sayaç wrap durumları yeni clock epoch kimliği gerektirir. UTC duvar saati sıralama için tek başına güvenli değildir; monoton zaman ile takvim zamanı ayrı saklanmalıdır.
+
+Saat parametrelerinin kovaryansı $P_{ab}$ ve yerel zaman damgası varyansı $\sigma_s^2$ bağımsız kabul edilirse
+\[
+\sigma_t^2\simeq [s-s_0,1]P_{ab}[s-s_0,1]^\trans+a^2\sigma_s^2.
+\]
+Hareketli durumda $z=h(x(t_e),t_e)+n$, zaman hatasının ölçüme etkisi
+\[
+J_t=\frac{\partial h}{\partial x}\dot x+\frac{\partial h}{\partial t},\quad
+R_{\rm eff}\simeq R+J_t\sigma_t^2J_t^\trans.
+\]
+Zaman hatası ile ölçüm bağımsız ve küçük varsayılmıştır. Ortak saat ofseti birçok ölçümü korelasyonlu yapar; her pakete bağımsız zaman gürültüsü eklemek ortak bilgiyi yanlış sayabilir. Sistematik gecikme ortalama bias olarak düzeltilmeli; kovaryansı büyütmek yanlış fiziksel zamanı doğru yapmaz.
+
+\begin{workedexamplebox}{Hareket halinde zaman belirsizliği}
+Araç 2 m/s sabit hızla ilerlerken 50 ms sistematik zaman ofseti 0,1 m konum biası oluşturur. Bağımsız zaman jitter standart sapması 5 ms ise ek konum standart sapması 0,01 m olur. 0,1 m bias ile 0,01 m rassal belirsizlik aynı hata türü değildir.
+\end{workedexamplebox}
+
+\section{Tampon ve fiziksel olay sıralaması}
+Bir olay kuyruğu, ortak zaman ve kararlı tie-break sırasıyla ölçümleri düzenler. Örnek anahtar $(t_e,\mathrm{priority},\mathrm{source},\mathrm{epoch},\mathrm{sequence})$ olabilir. Aynı zamanda birden çok bağımsız lineer ölçümün matematiksel sırası sonucu ideal aritmetikte değiştirmez; EKF, robust kapı, yeniden lineerleştirme ve sonlu hassasiyet durumunda sıralama önemli olabilir. Öncelik semantiği örneğin IMU aralığının kapanışı, kalibrasyon geçişi ve gözlem güncellemesi için açık olmalıdır. Bir paket, kaynak kimliği ve epoch ile birlikte benzersiz ölçüm kimliği taşır; yeniden gönderilen aynı ölçüm posterioru tekrar değiştirmemelidir.
+
+Sabit gecikme toleransı $L$ altında watermark $w=t_{\rm now}-L$ seçilebilir. $w$'den eski olayların büyük kısmının geldiği varsayımı operasyon ölçümleriyle doğrulanır; gecikme sınırı ağın kendiliğinden sağladığı bir garanti değildir. Bir sensör durduğunda global watermark'ın sonsuza kadar ilerlememesi için kaynak sağlık ve timeout politikası gerekir. Olay zamanını gelecekte bildiren paketler saat hatası olarak işaretlenebilir. Çok eski paket, tampon kapasitesini ve görev gecikmesini bozmayacak şekilde reddedilir veya çevrimdışı optimizasyona yönlendirilir.
+
+\section{Gecikmiş ölçümü geliş anında kullanmak}
+Basit doğrusal hareket $x(t)=x(t_e)+v(t-t_e)$ olsun. $z_e=x(t_e)+n$ ölçümünü $t_a$ anında $z=x(t_a)+n$ gibi kullanmak, yeniliğe $-v(t_a-t_e)$ sistematik terimini ekler. Bu terim yalnız ölçüm gürültüsü değildir. Hız ve gecikme değiştikçe bias değişir. Kestirici, zaman eşlemesinden kaynaklı tutarsızlığı sensör biası veya fiziksel yavaşlama gibi yorumlayabilir. Ölçüm zamanına doğru geri gitmek, uygun gecikmiş ölçüm modeli kurmak veya ölçümü açıkça reddetmek gerekir.
+
+\section{Tampon üzerinden geri dönme ve yeniden işleme}
+Rollback/replay yaklaşımında, geç olaydan önceki doğrulanmış snapshot yüklenir. O zamandan bugüne kadar kullanılan girişler, ölçümler, kalibrasyon geçişleri ve deterministik kararlar kanonik sırayla tekrar işlenir. Snapshot yalnız durum ortalaması değildir: kovaryans, nominal bias ve yönelim, filtre iç durumu, aktif hedef hipotezleri, ölçüm tekilleştirme kayıtları, konfigürasyon ve gerekli rastgele üretici durumu da saklanmalıdır. Snapshot'ın sınırında hangi olayın işlenmiş olduğu kesin tanımlanmalıdır. Geç olay eklenince eski snapshot'lar artık aynı geçmişi temsil etmeyebilir; etkilenmiş sonraki snapshot'lar geçersiz kılınır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[->] (0,0)--(12,0) node[right]{Olay zamanı};
+\foreach \x in {1,3,5,7,9,11}{\fill[UYMBlue] (\x,0) circle(2.3pt);}
+\draw[UYMGreen,thick] (3,-.2) rectangle (3.2,.2);
+\node[above] at (3,.2){Snapshot};
+\fill[UYMRed] (4.2,0) circle(3pt);
+\node[above,align=center,UYMRed] at (4.9,.8){Geç ölçüm};
+\draw[->,UYMRed,thick] (11,.2) to[bend right=28] (3.1,.2);
+\draw[->,UYMGreen,thick] (3,-.55)--(11,-.55) node[midway,below]{Kanonik sırada yeniden işleme};
+\end{tikzpicture}
+\caption{Geç olay eklenince eski snapshot'tan yeni geçmişin oluşturulması.}
+\end{figure}
+
+İdeal deterministik lineer filtre, aynı başlangıç ve aynı ölçüm kümesiyle olay zamanına göre aynı posterioru üretir. Replay sırasında güncel duvar saati, yeni gelen dış veri veya rastgele farklı seçim kullanılmamalıdır. Daha önce fiziksel motora gönderilmiş kontrol komutları yeniden gönderilmez; geçmişte uygulanmış komutlar kayıtlı girişler olarak kullanılır. Replay, geçmişin fiziksel sonucunu değiştirmez. Canlı durum, yeniden hesaplanan geçmiş ve yayınlanan düzeltme farklı sürüm kimliklerine sahip olmalıdır. Hesap tamamlanmadan eski durum üzerine kısmi replay sonucu yazmak yarış durumlarına yol açabilir. Yeni durum atomik yayınlanmalı ve bu sırada gelen olaylar kaybedilmemelidir.
+
+\section{Gecikmiş ölçüm için doğrudan Gaussian güncelleme}
+Tam yeniden işleme dışında ortak kovaryans biliniyorsa geçmiş ölçüm güncel durumu doğrudan düzeltebilir. Zaman $j<k$ için henüz kullanılmamış $z_j=H_jx_j+n_j$ ve daha önce işlenmiş veri kümesi $\mathcal D$ olsun. $\mathcal D$ koşullu ortak Gaussian durumda $P_{kj}=\operatorname{Cov}(x_k,x_j\mid\mathcal D)$, $P_{jj}$ ve $\mu_j$ gereklidir. Ölçüm gürültüsü bu koşullu durumlarla bağımsızsa
+\[
+S_j=H_jP_{jj}H_j^\trans+R_j,\qquad K_k=P_{kj}H_j^\trans S_j^{-1},
+\]
+\[
+\mu_k^+=\mu_k+K_k(z_j-H_j\mu_j),\qquad
+P_{kk}^+=P_{kk}-K_kS_jK_k^\trans.
+\]
+Buradaki $\mu_j$ geçmişte o anda yayınlanmış filtre kestirimi değil, halen işlenmiş veri kümesine koşullandırılmış geçmiş kestirimdir. $P_{kj}$ yalnız süreç geçişinin çarpımı değildir; aradaki bütün ölçümler ortak kovaryansı değiştirir. Eksik çapraz kovaryansla doğrudan güncelleme aşırı güven oluşturabilir. Doğrusal olmayan ve eşleme hipotezli durumda replay veya fixed-lag smoothing daha uygun olabilir. Eski olay pencere dışındaysa marjinalize edilmiş değişkenin bilgisi nasıl geri kurulacağı açıkça belirlenmelidir.
+
+\section{Tampon kapasitesi ve işlem bütçesi}
+Olay hızı $f_s$ olay/saniye, her olayın serileştirilmiş boyutu $B_s$ bayt ve saklama süresi $L$ saniye ise yaklaşık ham bellek $M=L\sum_s f_sB_s$ olur. Snapshot sıklığı $f_c$ ve boyutu $B_c$ ek olarak $Lf_cB_c$ üretir. Metadata, indeks, geçici kopya, sıkıştırma ve ayırıcı overhead ayrı ölçülür. Örneğin 200 Hz IMU 64 bayt, 10 Hz LiDAR öznitelik paketi 20000 bayt ve 20 Hz kamera öznitelik paketi 8000 bayt taşıyorsa 2 s tampon yaklaşık 745600 bayt ham veri gerektirir. Tam görüntü ve bulut saklanacaksa bu bütçe çok daha yüksek olabilir.
+
+Replay hesap süresi, snapshot aralığı ve geç olay yaşıyla artar. Ortalama replay süresi düşük olsa bile arka arkaya gecikmiş paketler kuyruğu taşırabilir. En kötü yük için kaynak hızları, burst, üst gecikme sınırı, snapshot yenileme ve işleme bütçesi belirlenir. Pencereyi büyütmek daha çok veriyi kabul eder ama bellek ve hesap maliyeti yaratır. Pencereyi küçültmek kritik ölçümleri kaybettirebilir. Ölçüm reddi, sistem sağlığı ve görev riskine bağlıdır; sessiz veri kaybı kabul edilmez.
+
+\section{Deterministik kayıt sözleşmesi}
+Bir kayıt dosyası en az şu bilgileri taşımalıdır: şema ve yazılım sürümü, kaynak/epoch/sıra kimliği, ham saat ve ortak fiziksel zaman, teslim zamanı, payload uzunluğu ve bütünlük kontrolü, kalibrasyon/model sürümü, geçerlilik, giriş ve çıkış kimlikleri. Kayıt sırası arrival order olarak tutulabilir; event order replay sırasında açıkça türetilir. Ham saat eşleme parametreleri kayıtlı olmalıdır. Parametre değişikliğini geçmiş tüm olaylara sessizce uygulamak farklı bir deneydir; yeni run kimliği gerekir. Hash ile içerik bütünlüğü ile kriptografik kimlik doğrulama farklıdır. HMAC veya imzalı manifest gerekiyorsa anahtar yönetimi ayrıca tasarlanmalıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Replay için örnek olay alanları}
+\begin{tabular}{lp{8cm}}
+\toprule
+Alan & Semantik\\
+\midrule
+source, epoch, seq & Kaynak ömrü ve tekilleştirme kimliği\\
+event\_ns & Ortak monoton fiziksel zaman (ns)\\
+arrival\_ns & Ortak zaman tabanında paket gelişi\\
+clock\_rev, calib\_rev & Saat ve kalibrasyon eşlemesi sürümü\\
+schema, payload & Veri tipi ve serileştirilmiş gözlem\\
+validity, digest & Geçerlilik ve içerik bütünlüğü\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Yeniden üretilebilirlik düzeyleri}
+Bit düzeyinde deterministik replay, aynı bit dizisi çıktısını hedefler. Farklı işlemci, BLAS, derleyici, GPU kernel, kayan nokta toplama sırası ve paralel scheduling bunu bozabilir. Sayısal deterministik replay, önceden tanımlanmış mutlak/bağıl tolerans içinde aynı durum ve kovaryansı hedefler. Karar düzeyi deterministik replay ise aynı kabul, ret, sağlık geçişi ve görev sonucunu hedefler. Üç düzey ayrı ölçülmelidir. Rastgele tohum tek başına yeterli değildir; rastgele sayının çağrı sırası, iş parçacığı planı ve dış olaylar da kontrol edilmelidir. Referans dosyası platform ve bağımlılık sürümlerini içermelidir. Tolerans sonradan başarısızlığı gizlemek için değiştirilmemelidir.
+
+\section{Sayısal deney: geliş zamanı ve fiziksel zaman}
+Laboratuvar, bilinen 2 m/s hızla ilerleyen skaler konumu, 0,1 s adım ve adım başına 0,0025 metre kare süreç varyansıyla üretir. 400 bağımsız hareket/gözlem koşusunda 150 zaman adımı, 0,04 metre kare ölçüm varyansı ve tüm koşular için ortak tek gecikme çizelgesi kullanılır. Gecikmeler 0--7 adım arasında, ortalama 0,363333 s'dir. Bir filtre gözlemi geliş anında günceller, diğer filtre o anda ulaşmış bütün gözlemleri fiziksel zaman sırasıyla başlangıçtan tekrar işler. İkisi aynı fiziksel zaman ufkunda değerlendirilir; gelecekte ulaşacak ölçümler kullanılmaz. 60000 durum örneğinde geliş-zamanı yaklaşımı RMSE 0,736007 m, replay 0,143603 m verir. Son paketler de ulaştığında tüm verinin kanonik kronolojik işlenmesi ile replay aynı bit düzeyinde ortalamayı ve aynı kovaryansı üretir. Karıştırılmış ve 20 yinelenen indeks içeren olay kümesi tekilleştirildiğinde sonuç yine aynıdır.
+
+Bu deney tam geçmişi her adımda yeniden işler; sınırlandırılmış snapshot tamponu, gerçek ağ, çoklu kaynak, saat drift'i, değişken hız kestirimi veya paralel çalışma zamanı değildir. Gecikme çizelgesinin tek olması gecikme dağılımına ilişkin bağımsız tekrar iddiasını sınırlamaktadır. Son posterior eşdeğerliği aynı ortam ve aynı işlem sırası içindir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,bar width=22pt,width=.8\linewidth,height=6cm,ymin=0,ymax=.85,ylabel={RMSE (m)},symbolic x coords={Gelis,Replay},xtick=data,xticklabels={Geliş zamanı,Fiziksel zaman},nodes near coords]
+\addplot[fill=UYMBlue!65] coordinates {(Gelis,.736007)(Replay,.143603)};
+\end{axis}
+\end{tikzpicture}
+\caption{Tek gecikme çizelgesi altında 400 sentetik koşunun RMSE karşılaştırması.}
+\end{figure}
+
+\section{Kontrol listesi ve uygulama}
+\begin{itemize}
+\item Fiziksel olay, paket geliş ve kullanım zamanı ayrı mı?
+\item Saat dönüşümü, epoch, drift ve ortak zaman belirsizliği kayıtlı mı?
+\item Geç veri ve yinelenen ölçüm politikası açık mı?
+\item Snapshot tüm gerekli filtre ve hipotez durumunu içeriyor mu?
+\item Replay eski fiziksel komutları yeniden tetikliyor mu?
+\item Bellek, gecikme, taşma ve deterministik kabul sınırları önceden belirli mi?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item 3 m/s hız ve 120 ms gecikmede yanlış zaman kullanımının konum biasını hesaplayın.
+\item Saat ölçeği ve ofset kovaryansından 60 s sonra zaman belirsizliğini türetin.
+\item Laboratuvarı farklı gecikme çizelgeleriyle tekrarlayın; RMSE dağılımını ve veri yaşını ölçün.
+\item Tam geçmiş replay yerine sınırlı snapshot ve watermark uygulayın. Pencere dışı olay, tekrar paket, saat reseti ve burst için açık kabul testleri yazın.
+\end{enumerate}

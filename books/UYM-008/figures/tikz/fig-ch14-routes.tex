@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=.58cm,y=.58cm,every node/.style={font=\scriptsize}]
+\foreach \k/\ttl in {0/6 m,1/6 m,2/Ulaşılamaz,3/4 m}{
+\pgfmathsetlengthmacro{\shiftx}{\k*3.45cm}
+\begin{scope}[xshift=\shiftx]
+\fill[gray!10] (0,0) rectangle (5,3);
+\ifnum\k<3 \fill[UYMRed!60] (2,1) rectangle (3,2);\fi
+\ifnum\k>0 \fill[UYMRed!60] (2,2) rectangle (3,3);\fi
+\ifnum\k>1 \fill[UYMRed!60] (2,0) rectangle (3,1);\fi
+\draw[step=1,gray!60] (0,0) grid (5,3);
+\ifcase\k
+\draw[UYMBlue,very thick] (.5,1.5)--(.5,2.5)--(4.5,2.5)--(4.5,1.5);
+\or
+\draw[UYMBlue,very thick] (.5,1.5)--(.5,.5)--(4.5,.5)--(4.5,1.5);
+\or
+\or
+\draw[UYMBlue,very thick] (.5,1.5)--(4.5,1.5);
+\fi
+\node[fill=white,inner sep=1pt] at (.5,1.5) {S};
+\node[fill=white,inner sep=1pt] at (4.5,1.5) {T};
+\node[below] at (2.5,-.15) {\ttl};
+\end{scope}}
+\end{tikzpicture}

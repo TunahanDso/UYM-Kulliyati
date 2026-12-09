@@ -1,0 +1,16 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=10mm},width=.85\linewidth,height=48mm,xmin=.05,xmax=2,grid=major]
+\nextgroupplot[ylabel={Normalize hazard},ymin=0,ymax=8,legend pos=north west]
+\addplot[UYMRed,thick,domain=.05:2,samples=100]{.5*x^(-.5)};\addlegendentry{\(k=0.5\)}
+\addplot[UYMBlue,thick,domain=.05:2]{1};\addlegendentry{\(k=1\)}
+\addplot[UYMGreen,thick,domain=.05:2]{2*x};\addlegendentry{\(k=2\)}
+\nextgroupplot[xlabel={Normalize zaman \(t/\eta\)},ylabel={Sağkalım},ymin=0,ymax=1.03]
+\addplot[UYMRed,thick,domain=.05:2,samples=100]{exp(-sqrt(x))};
+\addplot[UYMBlue,thick,domain=.05:2,samples=100]{exp(-x)};
+\addplot[UYMGreen,thick,domain=.05:2,samples=100]{exp(-x^2)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Aynı ölçek altında Weibull şeklinin normalize hazard ve sağkalım üzerindeki etkisi.}
+\end{figure}

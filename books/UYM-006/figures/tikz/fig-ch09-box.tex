@@ -1,0 +1,7 @@
+\begin{tikzpicture}[>=Latex,scale=1.2]
+\draw[->] (-2.6,0)--(2.6,0) node[right] {$v_x$};\draw[->] (0,-1.8)--(0,1.8) node[above] {$v_y$};
+\draw[UYMAmber,thick,fill=UYMAmber!12] (-2,-1.4)--(1.2,-.8)--(2,1.4)--(-1.2,.8)--cycle;
+\draw[UYMBlue,thick,domain=0:360,samples=121,variable=\t] plot ({1.6*cos(\t)+.4*sin(\t)},{.3*cos(\t)+1.1*sin(\t)});
+\node[UYMAmber] at (1.65,-1.35) {Kutu görüntüsü};
+\node[UYMBlue] at (-1.6,1.45) {Elips};
+\end{tikzpicture}

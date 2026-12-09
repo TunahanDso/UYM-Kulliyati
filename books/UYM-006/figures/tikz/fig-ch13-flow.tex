@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=30mm,minimum height=10mm,align=center,font=\small}]
+\node[n](a)at(0,0){Geometri\\$q,\dot q$};
+\node[n](b)at(4,0){Kütle, merkez\\atalet};
+\node[n](k)at(2,-1.6){$K(q,\dot q),U(q)$};
+\node[n](l)at(2,-3.2){$\mathcal L=K-U$};
+\node[n](d)at(2,-4.8){$M\ddot q+b+G=Q$};
+\draw[->,thick](a)--(k);\draw[->,thick](b)--(k);\draw[->,thick](k)--(l);\draw[->,thick](l)--(d);
+\end{tikzpicture}

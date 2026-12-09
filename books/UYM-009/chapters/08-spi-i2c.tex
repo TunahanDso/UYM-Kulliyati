@@ -1,0 +1,222 @@
+\chapter{SPI ve I2C: kart içi haberleşme sınırları}
+\label{ch:uym009-spi-i2c}
+\begin{chaptergoalbox}
+Okuyucu eşzamanlı seri bağlantının zamanlama bütçesini çıkarabilecek, SPI saat modlarını ve cihaz seçimi sözleşmesini yorumlayabilecek, I2C açık drenç topolojisi için direnç ve kapasite sınırlarını hesaplayabilecek, arbitraj ve clock stretching davranışlarını ayırabilecek, hata kurtarma ve mikrodenetleyici sürücü mimarilerini tasarlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Eşzamanlı iletişim ve saat alanları}
+UART'ta her karakter başlangıcında yerel saatle yeniden faz kurulur. SPI ve I2C'de verinin geçerliliğini belirleyen saat ayrı bir hat üzerinden taşınır. Bu, iki osilatörün bit boyunca serbestçe sürüklenmesi problemini azaltır; ancak saat ve veri arasındaki yayılım farkı, çıkış gecikmesi, setup ve hold süreleri ortadan kalkmaz. Bir çevre biriminin SPI portu ile iç işlemci saati ayrı saat alanlarında bulunabilir. Saat alanı geçişlerinde metastabilite, senkronizatör ve FIFO tasarımı donanımın sorumluluğundadır. Kullanıcı sürücüsü ise veri sayfasındaki hazır ve meşgul durumlarını, minimum beklemeleri ve işlem tamamlama olaylarını uygulamalıdır.
+
+SPI çoğunlukla noktadan noktaya veya tek kontrolcüye bağlı çoklu hedeflerden oluşur. I2C ise ortak saat ve veri hattı üzerinde adresli aktarım gerçekleştirir. Her iki yöntem kart içi sistemlerde yaygındır; kabloya çıkılması otomatik olarak yasak değildir, ancak fiziksel katman, EMC ve zaman bütçesi yeni koşullarda doğrulanmalıdır.
+
+\section{SPI kaydırma yazmaçları ve veri sözleşmesi}
+Klasik dört telli SPI; SCK, kontrolcüden hedefe veri (MOSI/COPI), hedeften kontrolcüye veri (MISO/CIPO) ve cihaz seçimi (CS/SS) hatlarından oluşur. İki uçta kaydırma yazmaçları aynı saatle kaydırılır. Her çevrimde bir bit iki yönde eşzamanlı aktarılabilir; bu full-duplex özelliği uygulamanın her iki yönde anlamlı veri ürettiği anlamına gelmez. Okuma için kontrolcü dummy bitler gönderebilir. Üç telli veya çok hatlı SPI türevlerinin yön kontrolü ve zamanlaması ayrı sözleşmedir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,rounded corners,minimum height=10mm,align=center,font=\small}]
+\node[b] (m) {Kontrolcü\\kaydırma yazmacı};
+\node[b,right=38mm of m] (s) {Hedef\\kaydırma yazmacı};
+\draw[-{Latex},UYMBlue,thick] (m.north east)--++(1.5,0) -- (s.north west) node[midway,above]{MOSI};
+\draw[-{Latex},UYMGreen,thick] (s.south west)--(m.south east) node[midway,below]{MISO};
+\draw[-{Latex}] (m.east)--(s.west) node[midway,above]{SCK};
+\end{tikzpicture}
+\caption{SPI'de iki kaydırma yazmacının aynı saat üzerinden bit alışverişi.}
+\end{figure}
+SPI evrensel bir paket biçimi, adres, ACK, CRC veya hata kurtarma yöntemi tanımlamaz. Cihaz seçimi polaritesi, komut uzunluğu, MSB/LSB sırası, sözcük genişliği, dummy çevrimler ve CS'nin hangi anda bırakılacağı hedef veri sayfasıyla belirlenir. Örneğin iki baytlık komut ve on altı baytlık cevap, tek işlem olarak CS düşük tutulmasını gerektirebilir. Her bayt sonunda CS yükseltmek bazı cihazlarda işlemi iptal eder.
+
+\section{CPOL ve CPHA: dört mod}
+CPOL saat boşta seviyesini, CPHA ise veri örneklemesinin ilk veya ikinci kenarda yapılacağını belirler. Leading edge boşta seviyesinden ayrılan, trailing edge boşta seviyesine dönen kenardır. CPHA=0 için ilk bit ilk kenardan önce geçerli olmalıdır; CPHA=1 için ilk kenar veri güncelleme, ikinci kenar örnekleme işlevini görür. Dört mod üretici belgelerinde bu temel kuralla tanımlanır \cite{microchip_spi_modes}.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{cccll}
+\toprule
+Mod & CPOL & CPHA & Örnekleme & Güncelleme\\
+\midrule
+0&0&0&Yükselen&Alçalan\\
+1&0&1&Alçalan&Yükselen\\
+2&1&0&Alçalan&Yükselen\\
+3&1&1&Yükselen&Alçalan\\
+\bottomrule
+\end{tabular}
+\caption{Klasik SPI modları. İlk ve son bitin CS ile ilişkisi ayrıca belirlenir.}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.94cm,y=.65cm]
+\foreach \m in {0,1,2,3}{
+\pgfmathtruncatemacro{\pol}{int(\m/2)}
+\pgfmathtruncatemacro{\pha}{mod(\m,2)}
+\pgfmathsetmacro{\y}{-2*\m}
+\node[left] at (0,{\y+.5}) {Mod \m};
+\draw[UYMBlue,thick] (-.35,{\y+\pol})--(0,{\y+\pol})
+\foreach \k in {0,1,2,3}{--(\k,{\y+1-\pol})--({\k+.5},{\y+1-\pol})--({\k+.5},{\y+\pol})--({\k+1},{\y+\pol})};
+\foreach \k in {0,1,2,3}{
+\fill[UYMRed] ({\k+.5*\pha},{\y+.5}) circle (.07);
+}
+}
+\node[below,font=\small] at (2,-6.4) {Noktalar örnekleme kenarlarını gösterir.};
+\end{tikzpicture}
+\caption{CPOL ve CPHA'ya göre saat ve örnekleme kenarları.}
+\end{figure}
+\section{Setup, hold ve saat hızı sınırı}
+Veri örnekleme anından en az $t_{su}$ önce, en az $t_h$ sonra sabit olmalıdır. 50\% görev oranlı, karşı kenarda veri güncellenen SPI'da yaklaşık yarım saat periyodu setup için kullanılabilir. Kontrolcü saati hedefe $d_c$, hedef MISO verisi kontrolcüye $d_d$ gecikmeyle ulaşıyorsa, hedef çıkış geçerliliği $t_{co,\max}$ ve ek belirsizlik $u$ altında MISO setup marjı
+\[
+M_{su}=T/2-d_c-d_d-t_{co,\max}-t_{su}-u.
+\]
+Bütün terimler saniyedir. Bu model, MISO'nun saat hedefe ulaştıktan sonra güncellendiğini ve kontrolcünün yarım periyot sonra örneklediğini varsayar. MOSI yolu için saat ve veri yayılımı farkı kullanılır; iki gecikme her durumda toplanmaz. Saat görev oranı ideal değilse yarım periyot yerine en kısa uygun kenar aralığı seçilir. Hold denetimi minimum çıkış gecikmesine ve sonraki güncelleme kenarına dayanır; setup sağlanması hold sağlandığını ispatlamaz.
+
+\begin{workedexamplebox}{SPI okuma zaman bütçesi}
+Hedef çıkış geçerliliği 35 ns, toplam saat ve MISO yayılımı 8 ns, kontrolcü setup gereksinimi 10 ns, belirsizlik 5 ns kabul edilsin. Toplam 58 ns olduğundan ideal 50\% saat için $f\leq1/(116\ {\rm ns})=8.62$ MHz olur. 8 MHz'de setup marjı 4.5 ns, 10 MHz'de -8 ns'dir. 8.62 MHz bir cihaz garanti değeri değildir; CS zamanlaması, duty-cycle, minimum/maximum sınırlar ve sinyal bütünlüğü ayrıca denetlenir.
+\end{workedexamplebox}
+
+İlk bit için CPHA=0 modlarında CS ile ilk örnekleme arasında yeterli hazırlık süresi bulunmalıdır. Son saat kenarı ile CS'nin bırakılması arasındaki minimum süreye uyulmalı; paylaşılan MISO hattında önceki hedefin yüksek empedansa geçme süresi bitmeden diğer hedef seçilmemelidir.
+
+\section{Çoklu cihaz, DMA ve işlem atomikliği}
+Ayrı CS hatlarıyla aynı SPI veri yolu farklı sensör ve bellekler tarafından paylaşılabilir. Her hedef için mod, hız, bit sırası ve CS süreleri ayrı konfigürasyon nesnesiyle temsil edilmelidir. SPI portu yeniden konfigüre edilmeden önce önceki işlem bitmelidir. CS pasif olsa bile hatalı veya beslemesiz bir hedef MISO'yu sürebilir; yüksek empedans ve güç sıralama davranışı veri sayfasından doğrulanır.
+
+Bir işlem komut ve cevap evrelerinden oluşuyorsa mutex sadece bir baytı değil bütün işlemi korumalıdır. DMA'nın belleğe son veriyi yazması veya TX FIFO'nun boş olması fiziksel son kenarın tamamlandığını her cihazda göstermez. İlgili periferalin EOT/BSY/TC mekanizması ve varsa errata kaydı kontrol edilir. CPU ve DMA aynı tamponu eşzamanlı değiştirmemeli; cache bulunan sistemlerde temizleme ve geçersizleştirme sözleşmesi tanımlanmalıdır. Hata veya timeout sonrasında CS pasif bırakılır; hedefin yeniden eşzamanlanma yöntemi ayrı uygulanır.
+
+\section{I2C açık drenç ve ortak hat modeli}
+I2C SDA ve SCL hatları klasik açık drenç düzeninde pull-up ile yüksek, etkin sürücü ile düşük seviyeye getirilir. Hiçbir düğüm hattı zorla yüksek sürmemelidir. Mantık seviyesi her düğümün bırakma durumunun AND işlemine eşdeğerdir: herhangi bir düğüm düşük sürerse hat düşüktür. Bu wired-AND yapısı ACK, clock stretching ve arbitrajın temelidir. I2C'nin farklı hız modlarında ek devre ve kurallar bulunabilir; burada Standard, Fast ve Fast-mode Plus temel modelini inceliyoruz \cite{nxp_um10204}.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[thick] (1,3)--(9,3) node[right] {$V_{DD}$};
+\foreach \x/\y in {2/2,8/1}{
+\draw (\x,3)--(\x,2.8)--++(-.12,-.1)--++(.24,-.12)--++(-.24,-.12)--++(.24,-.12)--(\x,2.25)--(\x,\y);
+\node[right] at (\x,2.65) {$R_p$};}
+\draw[UYMBlue,thick] (0,2)--(10,2) node[right] {SDA};
+\draw[UYMGreen,thick] (0,1)--(10,1) node[right] {SCL};
+\foreach \x in {1,5,9}{
+\draw (\x,2)--(\x,.2) (\x+.2,1)--(\x+.2,.2);
+\fill (\x,2) circle (.04);\fill (\x+.2,1) circle (.04);
+\node[draw,fill=UYMLightBlue,rounded corners,minimum width=1.7cm,minimum height=.7cm] at (\x+.1,-.2) {Düğüm};
+}
+\end{tikzpicture}
+\caption{İki açık drençli hat ve ortak pull-up düzeni. Hatların birbirini kesmesi elektriksel birleşim anlamına gelmez.}
+\end{figure}
+
+\section{Pull-up direncinin matematiksel hesabı}
+Sürücü hattı bıraktığında ideal toplu $R_p C_b$ devresi için $v(0)=0$ alınırsa
+\[
+v(t)=V_{DD}(1-e^{-t/(R_pC_b)}).
+\]
+Yüzde 30 ve 70 geçiş zamanları $t_{30}=-R_pC_b\ln(0.7)$, $t_{70}=-R_pC_b\ln(0.3)$ olur. Fark
+\[
+t_r=R_pC_b\ln(7/3)\simeq0.8473 R_pC_b.
+\]
+Böylece izin verilen maksimum yükselme süresi için $R_{p,\max}=t_{r,\max}/(0.8473C_b)$ elde edilir. Düşük seviyede garantili sink akımı $I_{OL}$ ve izin verilen $V_{OL,\max}$ altında
+\[
+R_{p,\min}=(V_{DD}-V_{OL,\max})/I_{OL}.
+\]
+İlk formül yüksek seviyeye ulaşmayı, ikinci formül düşük seviyenin korunmasını sınırlar \cite{ti_i2c_advanced}. İki sınırın kesişimi yoksa daha güçlü pull-up seçmek tek başına çözüm değildir: kapasiteyi azaltmak, hız modunu değiştirmek veya uygun segment tamponu kullanmak gerekebilir.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Mod & SCL üst hızı & $t_r$ üst sınırı\\
+\midrule
+Standard-mode & 100 kHz & 1000 ns\\
+Fast-mode & 400 kHz & 300 ns\\
+Fast-mode Plus & 1 MHz & 120 ns\\
+\bottomrule
+\end{tabular}
+\caption{UM10204 temel mod zamanlama üst sınırlarından seçilen değerler. Diğer zamanlama ve elektriksel koşullar da sağlanmalıdır \cite{nxp_um10204}.}
+\end{table}
+
+\begin{workedexamplebox}{400 kHz I2C pull-up tasarımı}
+3.3 V besleme, $C_b=200$ pF, $I_{OL}=3$ mA ve $V_{OL,\max}=0.4$ V varsayalım. $R_{p,\min}=966.7\,\Omega$, $R_{p,\max}=1770.3\,\Omega$ olur. Nominal 1.5 k$\Omega$ için $t_r=254.2$ ns ve 0.4 V seviyesindeki sink akımı 1.933 mA'dir. 3.465 V üst besleme, 220 pF üst kapasite ve yüzde 5 direnç toleransı için 1575 ohm ile $t_r=293.6$ ns, 1425 ohm ile sink akımı 2.151 mA olur. Bu örnek belirtilen toleranslarla iki koşulu sağlar; gerçek hedefin garanti edilen IOL/VOL şartı, kaçak akımlar ve ölçüm belirsizliği ayrıca denetlenir.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={Zaman (ns)},ylabel={$v/V_{DD}$},xmin=0,xmax=1000,ymin=0,ymax=1,grid=major,legend pos=south east]
+\addplot[UYMBlue,thick,domain=0:1000,samples=100] {1-exp(-x/300)};
+\addlegendentry{1.5 k$\Omega$, 200 pF}
+\addplot[UYMRed,thick,domain=0:1000,samples=100] {1-exp(-x/940)};
+\addlegendentry{4.7 k$\Omega$, 200 pF}
+\addplot[gray,dashed,domain=0:1000] {.3};
+\addplot[gray,dashed,domain=0:1000] {.7};
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı hat kapasitesinde farklı pull-up dirençlerinin ideal yükselme eğrileri.}
+\end{figure}
+Modüllerde yerleşik pull-up dirençleri paralel bağlandığında $R_{\rm eq}^{-1}=\sum_i R_i^{-1}$ olur. Üç adet 4.7 k$\Omega$ yaklaşık 1.567 k$\Omega$ verir; yükselme hızlanır fakat düşük seviyede akım artar. Hat kapasitesi pin, iz, konektör, kablo ve prob katkılarından oluşur. RC modeli elektriksel olarak kısa hat varsayımıdır; dağıtılmış hat ve seviye dönüştürücülerin dinamik davranışı Bölüm~\ref{ch:uym009-transmission-lines} kapsamında ayrıca incelenmelidir.
+
+\section{START, STOP, ACK ve adresleme}
+SCL yüksekken SDA'nın yüksekten düşüğe geçişi START, düşükten yükseğe geçişi STOP olayıdır. Normal veri bitlerinde SDA SCL yüksekken sabit olmalıdır. Sekiz bitlik alan MSB-first aktarılır; dokuzuncu saat ACK/NACK içindir. Alıcı ACK için SDA'yı düşük sürer, NACK için bırakır. Veri okumasında son baytın NACK'i kontrolcü tarafından verilir ve çoğu olağan işlem STOP ile bitirilir. NACK cihazın bulunmadığı, hazır olmadığı veya alıcının artık veri istemediği gibi bağlama bağlı anlamlar taşıyabilir.
+
+Yedi bit adres $a$ ve R/W biti için teldeki ilk bayt $(a\ll1)|rw$ olur. Örneğin 0x68 yedi bit adresinin yazma baytı 0xD0, okuma baytı 0xD1'dir. API'nin yedi bit adres mi kaydırılmış adres mi istediği doğrulanmalıdır. On bit adresleme ayrı başlangıç dizisi kullanır; ayrılmış adresler olağan hedef adresi olarak kullanılmaz.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.52cm,y=.7cm]
+\draw[UYMBlue,thick] (0,1)--(1,1)--(1,0)
+\foreach \i in {0,...,8}{--({1+2*\i},0)--({1+2*\i+.5},0)--({1+2*\i+.5},1)--({1+2*\i+1.5},1)--({1+2*\i+1.5},0)}
+--(19,0)--(19,1)--(20,1);
+\draw[UYMGreen,thick] (0,3)--(.5,3)--(.5,2)--(1,2)
+\foreach \i/\b in {0/1,1/1,2/0,3/1,4/0,5/0,6/0,7/0,8/0}{--({1+2*\i},{2+\b})--({3+2*\i},{2+\b})}
+--(19.5,2)--(19.5,3)--(20,3);
+\node[left] at (0,.5) {SCL};
+\node[left] at (0,2.5) {SDA};
+\foreach \i/\b in {0/1,1/1,2/0,3/1,4/0,5/0,6/0,7/0,8/ACK}{
+\node[above,font=\scriptsize] at ({2+2*\i},3.1) {\b};}
+\node[below,font=\scriptsize] at (.5,-.3) {S};
+\node[below,font=\scriptsize] at (19.5,-.3) {P};
+\end{tikzpicture}
+\caption{0x68 hedef adresi, yazma biti ve ACK için kavramsal I2C dalga biçimi.}
+\end{figure}
+
+\section{Repeated START ve yazma-okuma işlemi}
+Bir hedefin iç yazmaç adresi önce yazılıp ardından veri okunacaksa cihaz çoğu zaman repeated START (Sr) gerektirir. Örnek işlem: S, adres+W, ACK, register, ACK, Sr, adres+R, ACK, $n$ veri baytı (sonuncusunda NACK), P. Her adres veya veri baytı dokuz SCL çevrimi tüketir. Bu işlemin ideal saat sayısı $9(n+3)$'tür; START, Sr, STOP, bus-free ve stretching süreleri ayrı eklenir. 14 bayt sensör okuması için 153 çevrim, 400 kHz'de 382.5 $\mu$s alt süre elde edilir. Dört sensör sıralı okunursa yalnız saat süreleri 1.53 ms olur; 1 ms çevrim hedefi için yeterli değildir.
+
+\section{Clock stretching, saat senkronizasyonu ve arbitraj}
+Hedef SCL'yi düşük tutarak kontrolcüye bekleme uygulayabilir. Kontrolcü SCL'yi bırakmış olsa bile gerçek pin yükselene kadar yeni yüksek evre başlamamalıdır. Clock stretching desteği cihaz ve hız moduna göre kontrol edilir. Uygulamanın deadline'ı için sonlu timeout gerekir; timeout değeri tüm I2C cihazları için ortak bir standardın otomatik garantisi değildir. SMBus ile I2C'nin timeout kuralları aynı kabul edilmemelidir.
+
+Çok kontrolcülü bus'ta ortak SCL düşük evresi en uzun düşük talebi, yüksek evresi ise ilk düşük sürme olayını izler. SDA arbitrajında yüksek göndermek için hattı bırakan kontrolcü düşük okursa arbitrajı kaybeder. Düşük gönderen kazanır çünkü wired-AND düşük baskındır. Kaybeden hedef işlemi bozacak STOP üretmemeli ve bus protokolünün gerektirdiği biçimde geri çekilmelidir. İki kontrolcü aynı bit dizisini gönderiyorsa farklılaşana kadar ikisi de devam edebilir. Arbitrajın varlığı tüm erişim senaryolarının deadline garantisi olduğu anlamına gelmez. SPI klasik düzeninde bu tür standart ortak hat arbitrajı yoktur.
+
+\section{Bus recovery ve hata durum makinesi}
+SDA düşük takılı, SCL serbest ise UM10204 bus clear yaklaşımı kapsamında dokuz SCL darbesine kadar kurtarma denemesi yapılabilir \cite{nxp_um10204}. SCL düşük takılıysa kontrolcü hattı zorla yüksek sürmemelidir; cihaz reseti veya uygun güç çevrimi gerekebilir. Kurtarma yalnız bus sahipliği ve bağlı cihazların güvenli durumu garanti ediliyorsa yapılmalıdır. Başka bir kontrolcünün işlem yaptığı hatta rastgele darbe üretmek veri kaybı oluşturabilir. SDA bırakıldığında STOP üretmek mümkünse işlem sonlandırılır; gerekirse hedefin register konfigürasyonu yeniden doğrulanır.
+
+Sürücü durumları IDLE, ACTIVE, STOPPING, ERROR, RECOVERY ve OFFLINE olarak ayrılabilir. NACK, arbitration lost, bus error, overrun, timeout ve stuck bus olayları farklı tanılama kodlarıyla tutulur. Belirsiz sonuçlu bir yazma işleminin otomatik tekrar edilmesi bazı cihazlarda iki kez fiziksel eylem doğurabilir. Yeniden deneme politikası okuma/yazma türüne ve idempotency sözleşmesine bağlıdır.
+
+\section{PCB tasarımı, gerilim alanları ve ölçüm}
+SPI'de hızlı SCK kenarı bit hızından bağımsız olarak yansıma oluşturabilir. Yakın ve kesintisiz dönüş düzlemi, kısa dallar ve gerekirse kaynak seri dirençleri sinyal bütünlüğüne yardım eder. Seri direnç değeri sürücü çıkış empedansı ve hat karakteristik empedansından türetilir; her hatta aynı değeri körlemesine kullanmak doğru değildir. I2C açık drençli iki yönlü hat olduğundan push-pull seviye dönüştürücü doğrudan eşdeğer değildir. Uygun çift yönlü açık drenç çevirici, iki tarafın pull-up'ları, düşük seviye aktarımı, kapasite ve güç sırası birlikte değerlendirilir. Beslemesiz hedeflerde koruma diyotları üzerinden geri besleme olasılığı incelenir.
+
+Mantıksal analizör adres ve veri çözümü için, osiloskop gerçek yükselme süresi, eşik, ringing, duty-cycle ve setup/hold için kullanılır. Prob kapasitesi özellikle I2C zaman bütçesini değiştirebilir. Ölçümde yüzde 30--70 eşikleri kullanıldığı belirtilir; osiloskopun varsayılan yüzde 10--90 ölçümü aynı sayı değildir.
+
+\section{PIC16F887 MSSP ve STM32 periferal uygulaması}
+PIC16F887 MSSP birimi SPI ve I2C işlevleri sunar \cite{pic887ds}. SPI için RC3/SCK, RC4/SDI, RC5/SDO ve hedef modunda ilgili SS pin işlevi; I2C için RC3/SCL, RC4/SDA pin işlevleri kullanılır. Port yönleri, analog işlevler ve alternatif pin ayrıntıları hedef cihaz veri sayfasıyla kontrol edilir. SSPCON, SSPSTAT, SSPBUF ve SSPADD yazmaçları mod ve durum yönetiminde rol alır. CKP, CKE ve SMP bitlerinin anlamı klasik CPOL/CPHA tablosuna doğrudan aynı isimlerle kopyalanamaz; örnekleme ve geçiş yönü üretici zaman diyagramından eşlenir. I2C kontrolcü modunda nominal $f_{SCL}=F_{osc}/[4(SSPADD+1)]$ formülüyle 8 MHz ve 100 kHz için SSPADD=19 bulunur. Fiziksel yükselme ve cihaz davranışı bu nominal hızı değiştirebilir. BF, WCOL, SSPOV ve ilgili kesme/bus çakışma bayraklarının mod bazlı anlamları ayrı denetlenir.
+
+STM32 SPI ve I2C çevre birimlerinin kayıtları aileye göre farklıdır. I2C timing konfigürasyonu yalnız SCL frekansından oluşmaz; prescaler, düşük/yüksek süre, setup/hold ve analog/dijital filtre süreleri hesaba katılır. DMA veya kesme tabanlı sürücülerde sonlu timeout, hata dönüşümü ve ortak port sahipliği tanımlanır. Bu bölüm çalıştırılmış donanım firmware'i sağlamaz; gerçek register dizisi seçilen yonga, saat ağacı ve errata ile hazırlanmalıdır.
+
+\section{Dört eksenli hücre ve otonomi kartı uygulaması}
+Örnek yerel sensör modülü, 14 bayt ölçümü her 1 ms'de okuyor olsun. SPI 8 MHz, bir komut baytı ve 14 veri baytı için 120 saat çevrimi yani 15 $\mu$s saf serileştirme gerekir. I2C 400 kHz repeated START işlemi için 382.5 $\mu$s gerekir. Bunlar aynı varsayımsal veri yükünün farklı protokol masraflarıdır; gerçek sensörün komut ve dummy çevrimi değişebilir. Dört I2C sensörü aynı bus üzerinde 1.53 ms saf saat bütçesiyle 1 ms hedefini sağlayamaz; dört SPI sensörü ise 60 $\mu$s saf saat süresi kullanır, ancak CS, dönüşüm bekleme, veri hazır kesmesi ve işlemci yükü eklenir.
+
+Sensörün ADC dönüşümü 800 $\mu$s sürüyorsa 15 $\mu$s SPI okuması ölçümün 15 $\mu$s yaşında olduğunu göstermez. Bölüm~\ref{ch:uym009-timing} veri tazeliği sözleşmesi, ölçüm edinim anı ve veri hazır olayıyla birlikte korunmalıdır. Sensör CRC veya parity sağlamıyorsa uygulama register doğrulaması, aralık kontrolü ve bağımsız güvenlik mekanizmalarını ihtiyaca göre değerlendirmelidir.
+
+\section{Sayısal laboratuvar ve uygulama sözleşmesi}
+Python laboratuvarı dört SPI modu için iki uçlu bit değişimini, I2C RC hesaplarını, örnek adresi, saat bütçesini ve wired-AND arbitrajını doğrular. Rust ekinde saf zamanlama hesabı, C\# ekinde birleşik okuma işlemi için arayüz sözleşmesi vardır. Bunlar belirli HAL veya fiziksel donanım sürücüsü değildir. SPI laboratuvarı ideal kenar olaylarını test eder; metastabilite, gerçek CS geçişleri, analog yansımalar ve I2C RC dağılımı deneysel olarak ölçülmelidir.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item SPI modu, ilk bit hazırlığı, CS süreleri, bit sırası ve MISO yüksek empedansı belgelenmiş mi?
+\item Setup ve hold ayrı en kötü durum analizine tabi tutuldu mu?
+\item I2C direnç aralığı tolerans, kapasite ve sink akımı ile doğrulandı mı?
+\item Repeated START, NACK ve adres API sözleşmesi doğru mu?
+\item Clock stretching, arbitraj kaybı ve timeout ayrılmış mı?
+\item Bus recovery işlemi diğer kontrolcüleri ve fiziksel eylemleri tehlikeye atmıyor mu?
+\item Veri yaşının ölçüm üretiminden başladığı doğrulandı mı?
+\end{itemize}
+\begin{enumerate}
+\item SPI mod 2 ve 3 için 0xA5 saat ve veri diyagramlarını çizin.
+\item 20 ns çıkış, 12 ns yayılım, 8 ns setup ve 5 ns belirsizlik altında MISO maksimum ideal saatini hesaplayın.
+\item 3.3 V, 350 pF, 3 mA sink ve 0.4 V VOL ile Fast-mode pull-up aralığı bulun; aralık boşsa alternatif tasarlayın.
+\item Dört adet 4.7 k$\Omega$ pull-up'lı modülün paralel direncini hesaplayın.
+\item 0x52 yedi bit adresi için tel üzerindeki yazma ve okuma baytlarını bulun.
+\item 32 bayt register okumasının 100 ve 400 kHz saf saat süresini hesaplayın.
+\item 0x52 ve 0x50 adresine aynı anda yazan iki kontrolcünün ilk farklı bitinde arbitrajı inceleyin.
+\item DMA tamamlanmasına rağmen SPI son kenarı henüz oluşmadığında CS'nin erken bırakılması hatasını durum diyagramıyla gösterin.
+\item SDA takılı ve SCL takılı durumları için ayrı kurtarma ve güvenli kapatma planı hazırlayın.
+\end{enumerate}
+\chapterbibliography

@@ -1,0 +1,196 @@
+\chapter{Hız, Konum ve Moment Çevrimleri}
+\label{chap:servo-cascade}
+\begin{chaptergoalbox}
+Okuyucu moment, hız ve konum çevrimlerinin fiziksel görevlerini ayırabilecek; rijit mekanik yük için hız PI ve dış konum P kontrolörünü türetebilecek; sonlu akım bant genişliği, örnekleme ve doygunluğun etkilerini açıklayabilecek; trapez, jerk sınırlı ve beşinci dereceden hareket profillerini karşılaştırabilecek; hız ve ivme ileri beslemelerini, bozucu gözlemcisini ve esnek iki kütleli yük modelini kurabilecek; motor tarafı ile yük tarafı konum kabulünü ayırabilecek ve kapalı çevrim servo deneylerini yeniden üretebilecektir.
+\end{chaptergoalbox}
+
+\section{Servo ekseninin kontrol hiyerarşisi}
+Bölüm 20'de akım regülatörü elektromanyetik momentin uygulanmasını sağlayan iç çevrim olarak ele alındı. Bu bölümde mekanik durumlar da dinamik bitkiye eklenir. Konum denetleyicisi hız, hız denetleyicisi moment veya akım, akım denetleyicisi gerilim referansı oluşturur. Bir moment modu konum ve hız çevrimlerini atlayabilir; bu modun mekanik hız ve hareket sınırları ortadan kalkmaz. Bir hız modu dış konum çevrimini atlar. Servo ekseninin hangi fiziksel büyüklüğü izlediği ve hangi sensörü kullandığı her modda açıkça tanımlanmalıdır \cite{speed21}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch21-cascade}
+\caption{Kaskat servo: yörünge üretici, konum, hız, akım ve bitki. Dış referans sınırı ve iç gerilim doyumu ayrı katmanlardır.}
+\end{figure}
+
+Rijit, tek eksenli, sabit ataletli mekanik model:
+\[
+J\dot\omega=T_e-B\omega-T_L,\qquad \dot\theta=\omega.
+\]
+$J$ kg m$^2$, $B$ N m s/rad, $\theta$ mekanik rad, $\omega$ rad/s, dış yük $T_L$ işaretli momenttir. Coulomb sürtünmesi, yerçekimi, dişli boşluğu, esnek mil ve konuma bağlı atalet bu modelde yoktur. Evirici ve akım denetleyicisi yeterince hızlı ise $T_e$ geçici olarak komut edilen momente yakın kabul edilir. Bu, fiziksel moment sensörünün bulunduğu anlamına gelmez; çoğu PMSM sürücüsü akım ve akı modelinden moment kestirir.
+
+\section{Moment referansı ve aktarma oranı}
+Genlik değişmez PMSM modeli için $T_e=(3/2)p[\psi_f+(L_d-L_q)i_d]i_q$. $i_d^*=0$ ve düşük hız bölgesinde $K_t=(3/2)p\psi_f$, $i_q^*=T^*/K_t$. Gerçek d akımı sıfırdan sapabilir; gerçek moment yalnız q referansından ibaret değildir. Akı ve sıcaklık değişirse $K_t$ değişir; relüktans momenti, doyum ve gerilim kısıtı uygulanabilir momenti etkiler. Bölüm 22'de genel referans optimizasyonu ele alınır.
+
+Motor hızı/yük hızı oranı $n=\omega_m/\omega_L>0$ olan ideal kayıpsız rijit aktarmada $\theta_L=\theta_m/n$, $T_L=n T_m$ (aktarılan moment büyüklüğü), yük ataleti motor tarafına $J_L/n^2$ olarak yansır. Yük tarafı viskoz katsayısı da $B_L/n^2$ olur. Bu bağıntılar enerji ve kinematik eşitliklerinden çıkar. Gerçek aktarmada dişli ve mil ataletleri, sürtünme, yön bağımlı verim ve boşluk ayrıdır. Enkoder motor tarafındaysa $1/n$ ile ölçeklemek, esnek veya boşluklu aktarmanın yük konumunu doğrudan ölçmez.
+
+\section{Hız çevriminin analitik tasarımı}
+İdeal moment iç çevriminde $G_\omega(s)=1/(Js+B)$. PI hız kontrolörü
+\[
+e_\omega=\omega^*-\omega,\quad
+T_{\rm raw}=K_{p\omega}e_\omega+z_\omega+T_{\rm ff},\quad
+\dot z_\omega=K_{i\omega}e_\omega.
+\]
+$K_{p\omega}$ N m s/rad, $K_{i\omega}$ N m/rad, $z_\omega$ N m. Birim geri besleme ve ileri besleme sıfırsa
+\[
+\frac{\Omega}{\Omega^*}=\frac{K_{p\omega}s+K_{i\omega}}
+{Js^2+(B+K_{p\omega})s+K_{i\omega}},\quad
+\frac{\Omega}{T_L}=-\frac{s}{Js^2+(B+K_{p\omega})s+K_{i\omega}}.
+\]
+Sabit yük momentinin ideal kararlı hız hatası integral sayesinde sıfırdır; moment sınırı ve model kararlılığı gerekir. İstenen doğal frekans $\omega_n$, sönüm $\zeta$ için
+\[
+K_{p\omega}=2\zeta\omega_n J-B,\qquad K_{i\omega}=J\omega_n^2.
+\]
+Referans cevabının sıfırı, ikinci derece payda kutuplarından bağımsız değildir; standart sıfırsız ikinci derece aşım formülü doğrudan kullanılmaz. Negatif $K_p$ çıkarsa seçilen model ve tasarım hedefi yeniden değerlendirilmelidir.
+
+\begin{workedexamplebox}{Sentetik servo hız PI kazancı}
+$J=0{,}008$ kg m$^2$, $B=0{,}002$ N m s/rad, $\omega_n=40$ rad/s, $\zeta=0{,}9$ ile $K_{p\omega}=0{,}574$, $K_{i\omega}=12{,}8$. İdeal payda kutupları $-36\pm j17{,}4356$ rad/s. Bu frekans hedefi, akım çevriminin 1000 rad/s referans bant genişliğinden 25 kat küçüktür; ancak bu oran tek başına kaskat kararlılık kanıtı değildir.
+\end{workedexamplebox}
+
+\section{Sonlu moment çevrimi, bant genişliği ve zamanlama}
+Moment çevrimi birinci derece $H_T(s)=\omega_c/(s+\omega_c)$ ile yaklaşık temsil edilirse hız çevriminin karakteristik polinomu
+\[
+(Js+B)s(s+\omega_c)+\omega_c(K_{p\omega}s+K_{i\omega})
+=Js^3+(J\omega_c+B)s^2+\omega_c(B+K_{p\omega})s+\omega_c K_{i\omega}.
+\]
+Pozitif katsayılar yanında Routh koşulu $(J\omega_c+B)(B+K_{p\omega})>J K_{i\omega}$ gerekir. Bu, birinci derece iç çevrim ve gecikmesiz rijit bitki yaklaşımına özgüdür. İç çevrimin gerçek frekans cevabı, gerilim/akım sınırları, esneklik ve sayısal gecikme ilave kutup ve sıfırlar oluşturabilir. Genellikle iç çevrim dış çevrimden birkaç kat hızlı seçilir; oran bir başlangıç sezgisidir, kabul ölçütü değil. Kaskat çevrimler ayrı örnek periyotlarında çalışabilir; referansın tutulduğu süre ve örnekler arası veri yaşı modele girer.
+
+\section{Konum çevrimi ve iki serbestlik derecesi}
+İdeal hız takibinde $\dot\theta=\omega^*$, dış P denetleyici $\omega^*=K_\theta(\theta^*-\theta)$ için $\Theta/\Theta^*=K_\theta/(s+K_\theta)$. $K_\theta$ 1/s. Sabit hızla ilerleyen bir konum referansında kararlı takip hatası $\omega_{\rm ref}/K_\theta$ olur. Referans hızını ileri besleme olarak ekleyince
+\[
+\omega^*=\omega_{\rm ref}+K_\theta(\theta_{\rm ref}-\theta).
+\]
+İdeal hız takibinde $\dot e_\theta=-K_\theta e_\theta$; hareketin sürekli takip hatası ortadan kalkar. Sonlu hız çevrimi ve bozucular nedeniyle gerçek hata sıfır olmayabilir. Hız PI çıkışına $T_{\rm ff}=\hat J\dot\omega_{\rm ref}+\hat B\omega_{\rm ref}+\hat T_L$ eklemek modelin bilinen mekanik gereksinimini önceden karşılar. Yük tahmini kullanılmadığında hatayı integral düzeltir. İleri besleme nedensel bir yörünge üreticisinin bilinen türevleriyle yapılır; gürültülü konum ölçümünün ikinci türevini doğrudan kullanmak aynı yöntem değildir.
+
+İki serbestlik dereceli PI'da $T=K_p(\beta\omega^*-\omega)+z$, $\dot z=K_i(\omega^*-\omega)$ ile referans ağırlığı $\beta$ seçilebilir. İdeal lineer modelde payda ve yük reddi aynı kalırken referans aktarımının payı değişir. İleri besleme, referans filtresi ve setpoint ağırlığı farklı tasarım araçlarıdır; hepsi doygunluk altında yeniden değerlendirilir.
+
+\section{Yörünge üretimi: komut ile fiziksel hareket ayrımı}
+Bir eksenin hedef konumu aniden değişebilir, fakat fiziksel hız ve ivme sınırsız değişemez. Yörünge üretici konum, hız ve ivme referanslarını tutarlı olarak üretir. Yol geometrisi ile zamansal ölçekleme ayrı kavramlardır \cite{trajectory21}. Tek yönlü, başlangıç ve son hızları sıfır, mesafe $D>0$, hız sınırı $v_{\max}$ ve ivme sınırı $a_{\max}$ için trapez hız profili:
+\[
+v_p=\min(v_{\max},\sqrt{Da_{\max}}),\quad
+t_a=v_p/a_{\max},\quad
+t_c=D/v_p-t_a,\quad T=2t_a+t_c.
+\]
+$t_c=0$ üçgen hız profilidir. Konum hızın, hız ivmenin integralidir; ivme parçalı sabit ve geçişlerde süreksizdir. Jerk (ivmenin zaman türevi) ideal ivme sıçramalarında dürtü içerir. Esnek mekanizmalarda bu geçişler titreşim uyarabilir.
+
+\subsection{Jerk sınırlı S-eğrisi}
+Simetrik yedi parçalı bir profil için jerk dizisi $[+j,0,-j,0,-j,0,+j]$; süreler $[t_j,t_a,t_j,t_v,t_j,t_a,t_j]$ olsun (bu alt bölümde $t_a$ sabit ivme platosudur). $A=jt_j$, $v_p=A(t_j+t_a)$, hızlanma süresi $T_a=2t_j+t_a$, toplam mesafe $D=v_p(T_a+t_v)$. Hedef mesafe ve sınırlar nedeniyle sabit ivme veya hız platoları sıfır olabilir. Örneğin yalnız jerk sınırlı kısa harekette $t_a=t_v=0$, $D=2jt_j^3$; $t_j=(D/(2j))^{1/3}$. Sonra $jt_j$ ve $jt_j^2$ ivme/hız sınırlarıyla karşılaştırılır. Uygun değilse diğer rejim çözülür. Her sabit jerk parçasında başlangıç durumu $(x_0,v_0,a_0)$ ile
+\[
+a=a_0+jt,\quad v=v_0+a_0t+\tfrac12jt^2,\quad
+x=x_0+v_0t+\tfrac12a_0t^2+\tfrac16jt^3.
+\]
+Parça sonu bir sonraki parçanın başlangıcıdır. Son noktada konum, hız, ivme ve toplam süre kontrol edilir. Jerk sınırlı olmak mekanik rezonans uyarımını tamamen yok etmez.
+
+\subsection{Beşinci dereceden zamansal ölçekleme}
+$u=t/T\in[0,1]$ için
+\[
+\theta_r=\theta_0+D(10u^3-15u^4+6u^5).
+\]
+\[
+\omega_r=(D/T)(30u^2-60u^3+30u^4),\quad
+a_r=(D/T^2)(60u-180u^2+120u^3).
+\]
+Uçlarda hız ve ivme sıfır; tepe hız $15|D|/(8T)$, tepe mutlak ivme $10|D|/(\sqrt3 T^2)$, tepe mutlak jerk $60|D|/T^3$. Bu polinomun jerk değeri başlangıç ve bitişte sabit konum segmentine göre sıçrar; yedi parçalı sabit jerk profiliyle özdeş değildir. Kinematik sınırlar için
+\[
+T\ge\max\left(\frac{15|D|}{8v_{\max}},
+\sqrt{\frac{10|D|}{\sqrt3 a_{\max}}},
+\sqrt[3]{\frac{60|D|}{j_{\max}}}\right).
+\]
+Moment gereksinimi yaklaşık $J a_r+B\omega_r+T_L$; bunun yanı sıra hızla değişen gerilim ve termal sınırlar da kontrol edilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch21-profile}
+\caption{6 rad / 0,6 s beşinci dereceden yörüngenin konum, hız ve ivme referansları.}
+\end{figure}
+
+\section{Doyum ve çevrimler arası anti-windup}
+Hız komutu, moment referansı, akım vektörü ve gerilim vektörü ayrı fiziksel sınırlardır. Dış çevrim gerilim doyumu nedeniyle gerçekleşmeyen momenti ideal olarak uygulanmış kabul ederse integral büyüyebilir. En basit hız anti-windup
+\[
+\dot z_\omega=K_{i\omega}e_\omega+K_{{\rm aw},\omega}(T_{\rm lim}-T_{\rm raw}).
+\]
+$T_{\rm lim}$ yerel moment sınırlayıcısının çıkışıdır. İç çevrimde erişilemeyen momenti de hesaba katmak için kullanılabilir moment veya güvenilir moment kestirimi dış çevrime izleme bilgisi olarak taşınabilir; kestirim gecikmesi ve gürültüsü nedeniyle bu ek çevrimin kararlılığı ayrıca sınanır. Pozisyon integratörü varsa hız ve moment kısıtlarını da görmelidir. Bu bölümde dış konum P, hız PI ve akım PI kullanılmıştır. Doyumdan çıkıldığında fiziksel yolun tamamlanması, görev zamanında takip edildiği anlamına gelmez.
+
+\section{Yük momenti kestirimi ve bozucu reddi}
+Rijit modelde $T_L=T_e-B\omega-J\dot\omega$. Doğrudan hız türevi ölçüm gürültüsünü büyütür. Nominal $J_n,B_n$ ile birinci derece düşük geçiren $Q(s)=g/(s+g)$ kullanılarak
+\[
+\hat T_L=Q(s)[\hat T_e-(J_ns+B_n)\Omega(s)].
+\]
+Nedensel uygulamada $Q(s)s=g-gQ(s)$ özdeşliğiyle ideal türev bloğu kaldırılabilir. Bu bir model artığı kestirimidir; atalet hatası, sürtünme, moment sabiti hatası ve ölçüm gürültüsü de artığa girer. Bozucu gözlemci ileri beslemesinde tahminin işareti dış yükle tutarlı olmalıdır. $g$ büyüdükçe bozucu reddi iyileşebilir fakat gürültü, esnek modlar ve gecikme etkileri artar. Kestiriciyi gerçek yük sensörü kabul etmek doğru değildir. Atalet tanılaması için birden çok hız/ivme noktasıyla $T_e=J\dot\omega+B\omega+T_L$ regresyonu kurulabilir; sabit hız verisi J'yi belirlemez. Sürtünme, dış moment ve ivmenin birlikte değişimi parametre ayrımını etkiler.
+
+\section{Esnek aktarma: iki kütleli mekanik rezonans}
+Motor ve yük açıları $\theta_m,\theta_l$ aynı mile indirgenmiş olsun. Mil sertliği $k_s$ N m/rad, sönümü $c_s$ N m s/rad:
+\[
+T_s=k_s(\theta_m-\theta_l)+c_s(\omega_m-\omega_l),
+\]
+\[
+J_m\dot\omega_m=T_e-T_s-B_m\omega_m,\qquad
+J_l\dot\omega_l=T_s-T_L-B_l\omega_l.
+\]
+İdeal $c_s=B_m=B_l=0$ ve $T_L=0$ durumunda motor tarafı hız aktarımı
+\[
+\frac{\Omega_m}{T_e}=
+\frac{J_ls^2+k_s}{s[J_mJ_ls^2+k_s(J_m+J_l)]}.
+\]
+Antirezonans $\omega_a=\sqrt{k_s/J_l}$, rezonans $\omega_r=\sqrt{k_s(1/J_m+1/J_l)}$. Yük tarafı hız aktarımının payı $k_s$ olduğundan motor tarafındaki antirezonans sıfırı yük tarafında yoktur. Motor enkoderinde küçük hareket görülmesi yükte küçük titreşim olduğunu ispatlamaz \cite{resonance21}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch21-two-mass}
+\caption{İki kütleli esnek aktarma: motor ve yük konumlarının ayrılması.}
+\end{figure}
+
+Örnek $J_m=0{,}003$, $J_l=0{,}005$ kg m$^2$, $k_s=20$ N m/rad: antirezonans 63,2456 rad/s (10,0658 Hz), rezonans 103,2796 rad/s (16,4375 Hz). Bu frekanslar sönümsüz açık bitki içindir; yük ve kapalı çevrim etkisiyle değişebilir. Notch filtre
+\[
+N(s)=\frac{s^2+2\zeta_z\omega_0s+\omega_0^2}
+{s^2+2\zeta_p\omega_0s+\omega_0^2},\quad 0<\zeta_z<\zeta_p
+\]
+merkezde $\zeta_z/\zeta_p$ genlik oranı sağlar. Örneğin $\zeta_z=0{,}02,\zeta_p=0{,}2$ için -20 dB. Çevrime eklendiğinde merkez dışında fazı da değiştirir. Mekanik frekansın yanlış tanılanması, yükle kayması ve sayısal filtre gecikmesi nedeniyle otomatik kabul verilmez. Daha iyi mekanik sertlik, uygun hareket profili, düşük bant genişliği veya yük sensörüyle aktif sönüm alternatiflerdir.
+
+\section{Kapalı çevrim sayısal servo laboratuvarı}
+\texttt{simulations/python/ch21-servo.py} Bölüm 16 ve 20'nin sentetik IPMSM parametrelerini kullanır: $p=4$, $\psi_f=0{,}045$ Wb-sarım, $R_s=0{,}3$ ohm, $L_d=1{,}2$ mH, $L_q=2$ mH, $J=0{,}008$, $B=0{,}002$. Artık hız dışarıdan verilmez; $i_d,i_q,\omega,\theta$ birlikte RK4 ile entegre edilir. Akım kontrolü 100 mikro saniye, hız ve konum 1 ms. Akım PI kazançları Bölüm 20'yle aynı; $K_\theta=12$ 1/s, hız PI kazançları yukarıdaki örnektir. Nominal $K_t=0{,}27$ N m/A; q referansı 8 A, hız komutu 80 rad/s ile sınırlıdır. Gerilim dairesi $48/\sqrt3$ V; gerçek akım ayrıca izlenir. Her iki PI'da geri hesaplama, akım çevriminde çapraz bağlaşım telafisi vardır. Rotor açısı kusursuz, dq gerilimi örnek boyunca sabit varsayılır. Dış yük 0,3--0,5 s arasında +0,25 N m, diğer zamanlarda sıfır.
+
+Üç deney: 6 rad / 0,6 s beşinci dereceden hareket, yalnız geri besleme veya hız ve ivme ileri beslemesi birlikte; üçüncü koşul aynı mesafeyi 0,12 s'de istemektedir. Normal profil tepe hız 18,75 rad/s, tepe ivme 96,225 rad/s$^2$; hızlı profil tepe hız 93,75 rad/s, tepe ivme 2405,63 rad/s$^2$. İdeal ivme momenti hızlı profilde 19,245 N m'ye kadar çıkar; nominal moment komut sınırı 2,16 N m'dir. Bu yüzden hızlı yörünge fiziksel olarak takip edilemez. Deney 1,4 s sürer; kontrol periyodu başına 2/4 RK4 alt adım (50/25 mikro saniye), 3 konfigürasyon ve iki çözünürlük toplam 252000 RK4 alt adımı. CSV'ler 10 ms aralıkla örneklenir, her biri 140 satır; son durum 1,4 s'de ayrıca raporlanır.
+
+\begin{table}[H]
+\centering
+\caption{Yerel deney sonuçları. Hata ölçütleri kontrol örneklerinde hesaplanır.}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Ölçüt & Geri besleme & İleri besleme & Hızlı stres\\
+\midrule
+Tepe konum hatası (rad) & 1,386072 & 0,011390 & 4,506929\\
+Mutlak hata integrali (rad s) & 0,499993 & 0,002841 & 0,591755\\
+Son konum hatası (rad), gerçek eksi hedef & $-7,2361\cdot10^{-5}$ & $1,6213\cdot10^{-6}$ & $-6,8265\cdot10^{-7}$\\
+Son hız (rad/s) & 0,000769 & -0,000017 & 0,000007\\
+Moment doyumlu 1 ms örnekleri & 0 & 0 & 254\\
+Gerilim doyumlu örnek & 0 & 0 & 0\\
+En büyük örneklenmiş akım normu (A) & 2,48973 & 2,90922 & 8,00215\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch21-errors}
+\caption{Üç deneyin tepe mutlak konum hataları. Hızlı stres koşulunun yörüngesi farklıdır; eşit görev karşılaştırması yalnız ilk iki sütundur.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch21-tracking}
+\caption{Yerel simülasyondan 50 ms aralıkla alınan mekanik konum örnekleri. Hızlı stres için referans 0,12 s'de 6 rad'a ulaşır; çizilen referans normal 0,6 s yörüngesine aittir.}
+\end{figure}
+İleri besleme ile aynı normal yörüngede tepe hata yaklaşık yüzde 99,18 azalır. Hızlı yörüngenin son konum hatası küçük olsa da görev süresince hata 4,5 rad'ı aşar; son nokta kabulü, zamansal takip kabulü değildir. Akım referansı 8 A ile sınırlanmasına rağmen gerçek akım normu örneklerde 8,00215 A'ya ulaşır; referans limiti donanım koruması değildir. Bütün örneklerde gerilim komutu daire içinde, q referansı sınır içinde kalır. Ortak CSV örnekleri üzerinde inceltme farkı en çok $5,515\cdot10^{-10}$ (akım, hız ve konumun kendi birimleriyle), eşik $10^{-5}$. Bu deney iki kütleli kapalı çevrim, gerçek PWM, ADC, enkoder, hesaplama gecikmesi, termal ve DC bara dinamiği veya donanım testi değildir. Esnek sistem için yalnız analitik rezonans/antirezonans bağıntıları sınanmıştır.
+
+\section{Kabul ölçütleri ve uygulama çalışmaları}
+Servo kabulünde tepe ve RMS takip hatası, son konum ve hız, yerleşme bandının kalıcı olarak sağlanması, hız/ivme/jerk, gerçek akım ve gerilim tepe değerleri, doyum süresi, yük bozucu cevabı ve motor/yük titreşimi ayrı kaydedilir. Tek bir iyi son nokta veya yüksek bant genişliği güvenli ve hassas eksen olduğunu kanıtlamaz. Acil duruş, düşey yük tutma, fiziksel strok ve bağımsız koruma ayrı gereksinimlerdir.
+
+\begin{enumerate}
+\item $J=0{,}01$, $B=0{,}02$, $\omega_n=20$, $\zeta=0{,}8$ için hız PI kazançları? \emph{Cevap:} $K_p=0{,}3$, $K_i=4$.
+\item 4 rad hareket, $v_{\max}=3$ rad/s ve $a_{\max}=2$ rad/s$^2$ için profil? \emph{Cevap:} üçgen; $v_p=\sqrt8$, $T=2\sqrt2$ s.
+\item Beşinci derece 2 rad / 0,5 s için tepe hız? \emph{Cevap:} 7,5 rad/s.
+\item 5:1 ideal redüksiyonda 0,05 kg m$^2$ yük ataleti motor tarafında? \emph{Cevap:} 0,002 kg m$^2$.
+\item Notch merkezinde $\zeta_z/\zeta_p=0{,}1$ genliği dB olarak? \emph{Cevap:} -20 dB.
+\end{enumerate}
+Betiğe yüzde 30 atalet hatası ekleyin; ileri besleme ve geri besleme performansını aynı yörüngeyle karşılaştırın. Moment sınırından hareket süresine alt sınır çıkarın ve zaman ölçeklemesiyle stresi azaltın. Esnek iki kütle modeline geçerek motor ve yük konum hatalarını ayrı raporlayın; notch filtre merkezini değiştirip frekans ve zaman alanında kabul yapın. Yük momenti gözlemcisini önce gürültüsüz, sonra ölçüm gürültülü modelde sınayın. Deneysel motor kabulü için Bölüm 29 ve 30'da kurulacak ölçüm ve güvenlik dosyası gereklidir.
+\chapterbibliography

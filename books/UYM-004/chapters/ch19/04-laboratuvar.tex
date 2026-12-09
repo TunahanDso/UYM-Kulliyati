@@ -1,0 +1,43 @@
+\section{Yeniden üretilebilir sayısal laboratuvar}
+C11 ve Rust Q15 kodu signed 16 bit tüm 65536 giriş değerini beş sabit çarpanla karşılaştırır: \(-32768,-16384,0,16384,32767\). Her dilde 327680 kombinasyon vardır. Doygunluk, işaret, yuvarlama ve özel \((-1)(-1)\) durumu sınanır. Ayrıca IIR tek adımında bütün giriş kodları ve beş başlangıç durumu ile 327680 durum taranır; sonuç aralık içinde kalmalıdır. Sıfırdan bir koda geçişin nicemleme nedeniyle durabildiği karşı örnek testtedir.
+
+Python konum-hız kestirim laboratuvarı 201 örnekte sabit 100 mm/s gerçek hız ve 1 ms örnek periyodu kullanır. Başlangıç hız tahmini sıfırdır. Gürültü, tekrar üretilebilir kısa bir deterministik diziyle temsil edilir; rastgele Gauss deneyi veya istatistiksel kapsama testi değildir. 80--109 indeksler arasında ölçüm yoktur; 130. indekste 0.2 mm aykırı ölçüm eklenir. İlk örnek \(t=0\) başlangıç durumu olarak saklanır, ilk güncelleme \(k=1\)'dedir. Joseph biçimi, simetri ve pozitif yarı tanımlılık toleransları, NIS ve kesinti sırasında tahmin kipi sınanır.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=6cm,xlabel={Zaman (ms)},ylabel={Hız (mm/s)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=k,y=velocity,col sep=comma]{data/ch19_estimator.csv};
+\addlegendentry{Kestirilen}
+\addplot[UYMAmber,dashed,thick] coordinates {(0,100)(200,100)};
+\addlegendentry{Gerçek (model)}
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit hız modeli ve konum ölçümlerinden hız kestirimi. Ölçüm kesintisi 80--109 ms, aykırı değer 130 ms.}\label{fig:ch19-velocity}
+\end{figure}
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch19_q15.c \
+  -o /tmp/ch19-c
+/tmp/ch19-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch19_q15.rs -o /tmp/ch19-rust
+/tmp/ch19-rust
+python3 simulations/python/ch19_estimation.py
+\end{lstlisting}
+Python kodu skaler Joseph çarpımlarını açık yazar; bu, MCU için kabul edilmiş Kalman sürücüsü değildir. CSV kaynakları \texttt{data/ch19\_filter.csv} ve \texttt{data/ch19\_estimator.csv}'dir. Hedef uygulamada 1 kHz dış görev bütçesi, 20 kHz akım görevi önceliği, sonlu aritmetik, bellek ve sensör zaman sözleşmesi ayrıca sınanır.
+
+\subsection{Çözümlü problemler}
+\paragraph{1. Q formatında çözünürlük.} 15 kesir bitinde basamak \(1/32768\), doygunluk dışındaki en yakın yuvarlama hatası en çok \(1/65536\)'dır. Normalize giriş 6 A tam ölçeğe bağlıysa basamak yaklaşık 0.1831 mA olur. Sensörün gerçek doğruluğu bu değere eşit değildir.
+
+\paragraph{2. Hareketli ortalama gecikmesi.} 1 kHz'de 9 örnekli doğrusal fazlı hareketli ortalama dört örnek, yani 4 ms grup gecikmesi taşır. Bu gecikme kontrol tasarımında değerlendirilmeden filtre seçilmez.
+
+\paragraph{3. Skaler Kalman düzeltmesi.} Tahmin konumu 10 mm, tahmin varyansı \(0.01~\mathrm{mm^2}\), ölçüm 10.02 mm ve ölçüm varyansı \(0.0025~\mathrm{mm^2}\) olsun. \(S=0.0125\), \(K=0.8\), yeni konum 10.016 mm, yeni varyans \(0.002~\mathrm{mm^2}\) olur. NIS \(0.02^2/0.0125=0.032\)'dir. Bu tek durumlu örnek, iki durumlu filtrede çapraz kovaryansın rolünü göstermez.
+
+\paragraph{4. Ölçüm kesintisi.} Son konum belirsizliği 5 mikrometre, hız hata sınırı 2 mm/s, ivme hata sınırı 500 mm/s kare ve kesinti 10 ms ise deterministik konum hata üst sınırı \(0.005+2(0.01)+250(0.01)^2=0.05\) mm olur. Kovaryansla elde edilen standart sapma bu mutlak üst sınır değildir.
+
+\subsection{Hedef kabul planı}
+Önce birim ve ölçek dönüşümleri referans yüksek hassasiyetli modelle karşılaştırılır. Sınır girişleri, negatif tam ölçek, büyük ara toplamlar, NaN/Inf, küçük ve kötü koşullu innovation kovaryansları, ölçüm kaybı ve zaman sıçraması sınanır. Derleyici optimizasyonu ve FPU seçenekleri sabitlenir. Host doğrulama, PIL yürütme süresi ve HIL fiziksel veri ayrı kanıt olarak tutulur. Kestirici durum ve kovaryans kaydı için RAM ve yığın ölçülür; ölçüm/işlem süresi Bölüm 16 bütçesine bağlanır. Gerçek servo doğruluğu, model parametreleri, kalibrasyon ve yük altında bağımsız referansla kabul edilir.
+
+\section{Bölüm özeti}
+Sonlu aritmetik fiziksel birimleri, nicemlemeyi, taşma ve hata yayılımını açık sözleşmelere bağlar. Filtre gecikmesi kontrol dinamiğinin parçasıdır. Kalman kestirimi tahmin ve düzeltmeyi ayırır; ölçüm kaybı ve aykırı ölçüm halinde tahminin kullanım yetkisi ayrıca belirlenir. Bir sonraki bölümde bu zaman damgalı ve birimli verinin iletişim kanallarında nasıl güvenilir bir sözleşmeye dönüştürüleceğini ele alacağız.

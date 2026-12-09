@@ -1,0 +1,18 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\small\sffamily,align=center},b/.style={draw,rounded corners,minimum width=37mm,minimum height=12mm}]
+\node[b,fill=UYMLightBlue] (a) {Ham olay ve\\maruziyet kayıtları};
+\node[b,right=of a] (b) {Sansür ve giriş\\sınıflandırması};
+\node[b,right=of b] (c) {Risk kümeleri\\ve olabilirlik};
+\node[b,below=of c] (d) {Kestirim ve\\belirsizlik};
+\node[b,left=of d] (e) {Model kontrolü\\ve varsayımlar};
+\node[b,left=of e,fill=green!7] (f) {Mühendislik\\kanıt kaydı};
+\draw[-{Latex},thick] (a)--(b);
+\draw[-{Latex},thick] (b)--(c);
+\draw[-{Latex},thick] (c)--(d);
+\draw[-{Latex},thick] (d)--(e);
+\draw[-{Latex},thick] (e)--(f);
+\draw[-{Latex},dashed] (e.north)--(b.south);
+\end{tikzpicture}
+\caption{Ömür verisinden izlenebilir istatistiksel kanıta geçiş.}
+\end{figure}

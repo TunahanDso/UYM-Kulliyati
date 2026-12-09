@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,node distance=6mm,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=3cm,minimum height=12mm}]
+\node[blk] (a) {Moment komutu\\$T^*$};
+\node[blk,right=of a] (b) {Moment paylaşımı\\$T_k^*(\theta)$};
+\node[blk,right=of b] (c) {Akı/moment haritası\\$i_k^*$};
+\node[blk,below=of c] (d) {Akım denetimi\\faz dönüştürücüleri};
+\node[blk,left=of d] (e) {SRM\\$\lambda_k(i,\theta)$};
+\node[blk,left=of e] (f) {Konum ve akım\\ölçümü};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);\draw[->] (e)--(f);
+\draw[->,UYMGreen] (f.north)--(b.south);
+\draw[->,UYMGreen] (f.south)--++(0,-.6)-|(d.south);
+\end{tikzpicture}

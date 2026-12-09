@@ -1,0 +1,123 @@
+book: UYM-004
+version: 0.1
+chapters:
+  - number: 01
+    title: "Fiziksel Sistemden Gömülü Mimariye"
+    part: 1
+    status: draft
+  - number: 02
+    title: "İşlemci, Bellek ve Donanım Kaynakları"
+    part: 1
+    status: draft
+  - number: 03
+    title: "Mikrodenetleyici, MPU, SoC ve Platform Seçimi"
+    part: 1
+    status: draft
+  - number: 04
+    title: "Gereksinimler, Arayüzler ve Mimari Kararlar"
+    part: 1
+    status: draft
+  - number: 05
+    title: "Reset, Boot Zinciri ve Başlangıç Kodu"
+    part: 2
+    status: draft
+  - number: 06
+    title: "Bellek Haritası, Linker ve Çalışma Zamanı"
+    part: 2
+    status: draft
+  - number: 07
+    title: "Register, MMIO ve Donanım Soyutlama"
+    part: 2
+    status: draft
+  - number: 08
+    title: "Kesme, Timer ve Zaman Tabanı"
+    part: 2
+    status: draft
+  - number: 09
+    title: "ADC, DAC, PWM ve Enkoder Arabirimleri"
+    part: 2
+    status: draft
+  - number: 10
+    title: "DMA, Veri Yolları ve Bellek Tutarlılığı"
+    part: 2
+    status: draft
+  - number: 11
+    title: "C ile Güvenilir Firmware Tasarımı"
+    part: 3
+    status: draft
+  - number: 12
+    title: "Rust ile Donanıma Yakın Güvenli Tasarım"
+    part: 3
+    status: draft
+  - number: 13
+    title: "Bare-Metal Döngüler ve Durum Makineleri"
+    part: 3
+    status: draft
+  - number: 14
+    title: "RTOS, Görevler ve Zamanlama"
+    part: 3
+    status: draft
+  - number: 15
+    title: "Eşzamanlılık, Atomiklik ve Öncelik Terslenmesi"
+    part: 3
+    status: draft
+  - number: 16
+    title: "Zaman Bütçesi, WCET ve Jitter"
+    part: 3
+    status: draft
+  - number: 17
+    title: "Sensör Sürücüleri, Kalibrasyon ve Zaman Damgası"
+    part: 4
+    status: draft
+  - number: 18
+    title: "Aktüatör Sürücüleri ve Kontrol Döngüsü"
+    part: 4
+    status: draft
+  - number: 19
+    title: "Gömülü Sayısal Hesap ve Durum Kestirimi"
+    part: 4
+    status: draft
+  - number: 20
+    title: "Haberleşme, Mesajlar ve Veri Sözleşmeleri"
+    part: 4
+    status: draft
+  - number: 21
+    title: "MCU–Linux Ayrımı ve Hibrit Sistemler"
+    part: 4
+    status: draft
+  - number: 22
+    title: "Watchdog, Hata Yönetimi ve Güvenli Durumlar"
+    part: 5
+    status: draft
+  - number: 23
+    title: "Güç Yönetimi, Reset ve Brownout"
+    part: 5
+    status: draft
+  - number: 24
+    title: "Bootloader, Güncelleme ve Geri Dönüş"
+    part: 5
+    status: draft
+  - number: 25
+    title: "Gömülü Güvenlik ve Güven Zinciri"
+    part: 5
+    status: draft
+  - number: 26
+    title: "Konfigürasyon, Kalıcı Bellek ve Sürümleme"
+    part: 5
+    status: draft
+  - number: 27
+    title: "Debug, Trace ve Ölçüm Mühendisliği"
+    part: 6
+    status: draft
+  - number: 28
+    title: "Birim Testi, SIL, PIL, HIL ve CI"
+    part: 6
+    status: draft
+  - number: 29
+    title: "Kart Üstü Entegrasyon, Üretim ve Kabul"
+    part: 6
+    status: draft
+  - number: 30
+    title: "Hibrit Servo Denetleyicisinin Uçtan Uca Tasarımı"
+    part: 6
+    status: draft

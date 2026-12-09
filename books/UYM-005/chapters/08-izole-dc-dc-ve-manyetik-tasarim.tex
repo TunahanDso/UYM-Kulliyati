@@ -1,0 +1,227 @@
+\chapter{İzole DC--DC Dönüştürücüler ve Manyetik Tasarım}
+\label{chap:isolated-dcdc}
+\begin{chaptergoalbox}
+Okuyucu galvanik izolasyon ile enerji aktarımını ayırabilecek; ideal ve gerçek transformatörün sarım oranı, mıknatıslanma ve kaçak endüktans modellerini kurabilecek; flyback, forward, push-pull, half-bridge ve full-bridge topolojilerinin volt-saniye dengelerini türetebilecek; LLC rezonans tankını temel harmonik yaklaşımıyla ve Dual Active Bridge (DAB) dönüştürücüsünü faz kaydırma yöntemiyle analiz edebilecek; nüve, sargı, izolasyon, kayıp ve termal bütçeleri birlikte değerlendirebilecektir.
+\end{chaptergoalbox}
+
+\section{İzolasyon, dönüşüm ve enerji aktarımı}
+İzole dönüştürücüde birincil ve ikincil elektrik portları arasında amaçlanan iletken DC bağlantı bulunmaz; enerji zamanla değişen elektromanyetik alan aracılığıyla aktarılır. Bu özellik bir elektriksel referansın diğerinden ayrılmasına, gerilim oranının sarımlarla düzenlenmesine ve bazı uygulamalarda güvenlik bariyeri kurulmasına olanak verir. Galvanik izolasyon, ortak mod akımının sıfır olduğu veya güvenlik gereksiniminin otomatik karşılandığı anlamına gelmez. Sargılar arası kapasitans ve izolasyon malzemelerinin özellikleri önemlidir. İzole DC--DC topolojilerinin temel ayrımı enerji aktarımının anahtar iletiminde mi, kesiminde mi gerçekleştiğidir \cite{mitiso13,mitiso14,erickson2020}.
+
+\section{Transformatörün port denklemleri}
+$N_p,N_s$ birincil ve ikincil sarım sayısı, $n=N_s/N_p>0$ sarım oranı olsun. Her iki port gerilimi noktalı uçtan noktasız uca, akımlar noktalı uca giriş yönünde tanımlansın. İdeal transformatörde
+\[
+v_s=nv_p,\qquad i_p=-ni_s,\qquad v_pi_p+v_si_s=0.
+\]
+İkincil yük empedansı $Z_s$ birincile $Z'_s=Z_s/n^2$ olarak yansır. Akım yönü yük referansıyla tanımlanırsa eksi işareti değişir; fiziksel güç dengesi değişmez. Gerçek transformatör için birincile yansıtılmış sargı dirençleri, kaçak endüktans $L_\sigma$, mıknatıslanma endüktansı $L_m$, nüve kaybı ve sargılar arası kapasitans ayrı temsil edilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch08-transformer}
+\caption{Birincile indirgenmiş basit transformatör modeli. Kaçak endüktans seri, mıknatıslanma kolu paralel; parasitik kapasitans ve nüve kaybı bu çizimde gösterilmemiştir.}
+\end{figure}
+
+Mıknatıslanma akımı, yük yokken de oluşabilir. Lineer ve kayıpsız modelde $\dot i_m=v_p/L_m$. Kaçak akı bütün sargılara bağlanmadığı için komütasyonda $L_\sigma \dot i$ gerilimleri oluşur. İki sargılı modelde $|M|\leq\sqrt{L_pL_s}$ enerji pozitifliği koşuludur. İkincil ideal kısa devre iken birincilden ölçülen küçük işaret endüktansı $L_{\rm sc}=L_p-M^2/L_s$ olur; açık devre endüktansı ve kısa devre endüktansı ölçümü, uygun frekans ve küçük akımda eşdeğer parametre kestirimine yardımcı olur. Gerçek ölçüm fikstür, direnç, kapasite ve doygunluk etkilerine bağlıdır.
+
+\section{Nüve akısı ve volt-saniye bütçesi}
+Bölüm 3'ün Faraday bağıntısı
+\[
+\Delta B=\frac1{N_pA_e}\int_{t_a}^{t_b}v_m(t)\,\dd t
+\]
+ile kullanılır. $A_e$ etkin kesit (m$^2$), $v_m$ mıknatıslanma kolu gerilimi (V). Direnç ve kaçak üzerindeki gerilimler çıkarılmalıdır. Pozitif sabit $V$ ile $DT_s$ süreli darbe için $\Delta B=VD/(N_pA_ef_s)$. Bu tepe-tepe değişimdir; başlangıç akısı sıfır değilse tepe $B$ aynı değer olmayabilir. Periyodik akı için $\int_0^{T_s}v_m\,\dd t=0$ gereklidir. Eşit olmayan pozitif ve negatif volt-saniye, akı yürüyüşü oluşturabilir.
+
+Simetrik bipolar kare dalgada $B_{\rm pk}=V/(4N_pA_ef_s)$; yarım köprüde ideal dengeli bara orta noktasıyla uygulanan büyüklük $V=V_g/2$, tam köprüde $V=V_g$. Bu formül yüzde 50 pozitif ve yüzde 50 negatif darbeler içindir; sıfır gerilim aralığı varsa gerçek volt-saniye kullanılır. En düşük frekans, en büyük darbe ve sıcaklık etkileri birlikte ele alınmalıdır.
+
+\section{Flyback: bağlı endüktörde enerji depolama}
+Flyback yapısı ideal transformatörün anlık güç aktarımından farklı olarak mıknatıslanma endüktansında enerji depolar. Anahtar ON iken birincil akım yükselir ve ikincil diyot ters kutupludur; OFF iken ikincil akım yük ve kondansatöre enerji taşır. Bu nedenle flyback manyetiği çoğunlukla hava aralıklı bağlı endüktör olarak tasarlanır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch08-flyback}
+\caption{Flyback'in enerji aktarım evreleri. Şematik blok görünüm; fiziksel sarım nokta yönü diyotun ON evresinde bloklanmasını sağlamalıdır.}
+\end{figure}
+
+Birincile indirgenmiş mıknatıslanma akımı $i_m$ ve pozitif çıkış $v$ için ideal durumlar:
+\[
+\begin{array}{c|cc}
+ &L_m\dot i_m&C\dot v\\\hline
+{\rm ON}&V_g&-v/R\\
+{\rm OFF,\ diode\ on}&-v/n&i_m/n-v/R\\
+{\rm DCM,\ zero}&0&-v/R
+\end{array}
+\]
+Denklemlerde $R$ yük direnci, $C$ çıkış kapasitesidir. OFF aralığındaki ikincil akım büyüklüğü $i_m/n$; ON aralığındaki giriş akımı $i_m$. Bu referanslar mıknatıslanma akımı için geçerlidir, bütün fiziksel sargıların aynı anda akım taşıdığı anlamına gelmez.
+
+\begin{derivationbox}{Flyback CCM ve DCM}
+CCM'de $DV_g-(1-D)V_o/n=0$ verir:
+\[
+V_o=nV_g\frac{D}{1-D},\qquad I_o=\frac{(1-D)I_m}{n}.
+\]
+Tepe-tepe mıknatıslanma dalgası $\Delta i_m=V_gD/(L_mf_s)$ olur. DCM'de başlangıç akımı sıfır, $I_{\rm pk}=V_gD/(L_mf_s)$ ve ikincil iletim oranı $\delta=nV_gD/V_o$ olur. Her periyotta depolanan enerjinin tamamı ideal olarak yüke aktarıldığında
+\[
+P_o=\frac12L_mI_{\rm pk}^2 f_s,\qquad V_o=\sqrt{P_oR}.
+\]
+Aynı sonuç $I_o=I_{\rm pk}\delta/(2n)$ yük dengesinden çıkar. DCM geçerliliği $D+\delta<1$. BCM'de eşitlik sağlanır. DCM açık çevrim kazancı yük bağımlıdır; yüksüz limit gerçek gerilim sınırlamasını temsil etmez.
+\end{derivationbox}
+
+\begin{workedexamplebox}{24 V girişli DCM flyback enerji bütçesi}
+$V_g=24$ V, $n=0{,}5$, $L_m=60$ mikro H, $f_s=100$ kHz, $D=0{,}3$, $R=20$ ohm. Tepe akım 1,2 A; çevrim enerjisi 43,2 mikro J, çıkış gücü 4,32 W, çıkış gerilimi 9,29516 V ve $\delta=0{,}38730$. Sıfır akım süresi $1-D-\delta=0{,}31270$ periyottur. 20 sarım ve 80 mm$^2$ kesitte akı salınımı 0,045 T olur. Birincil anahtarın ideal OFF gerilimi $V_g+V_o/n=42{,}59$ V; ikincil diyotun ideal ters gerilimi $V_o+nV_g=21{,}30$ V. Kaçak kaynaklı aşım ve cihaz sınırları bu değerlere dahil değildir.
+\end{workedexamplebox}
+
+DCM'de birincil RMS akımı $I_{\rm pk}\sqrt{D/3}$, ikincil RMS akımı $(I_{\rm pk}/n)\sqrt{\delta/3}$. Bu örnekte sırasıyla yaklaşık 0,3795 A ve 0,8623 A. Sargı bakır kaybı RMS ile, nüve kaybı ise akı şekli ve frekans ile hesaplanır. Kaçak endüktans enerjisi $\tfrac12L_\sigma I_{\rm pk}^2$ için clamp veya geri kazanım yolu gerekebilir; her çevrimde tam harcanıyorsa bu enerjinin frekansla çarpımı kayıp ölçeğidir.
+
+\section{Forward: doğrudan aktarım ve nüve sıfırlama}
+Forward topolojisinde ON sırasında enerji transformatör üzerinden ikincil filtreye aktarılır. Çıkış endüktörü OFF sırasında serbest dolaşır. İdeal CCM için ikincil endüktör denklemleri buck'a benzer:
+\[
+D(nV_g-V_o)+(1-D)(-V_o)=0
+\quad\Rightarrow\quad V_o=nDV_g.
+\]
+Mıknatıslanma enerjisi anahtar OFF iken sıfırlama yolu üzerinden yönetilir. $N_r$ sıfırlama sargısı, geri dönüş gerilimi büyüklüğü $V_g$ ise birincile yansıyan negatif gerilim $V_g N_p/N_r$ olur. Volt-saniye gereği $t_r=DT_s N_r/N_p$. Sıfırlama süresi OFF aralığına sığmalıdır:
+\[
+D\leq\frac{N_p}{N_p+N_r}.
+\]
+Eşit sarımlarda ideal sınır yüzde 50; pratikte tolerans, geçiş ve reset payı gerekir. Tek anahtarlı reset sargılı yapıda ideal anahtar gerilimi $V_g(1+N_p/N_r)$ olabilir; iki anahtarlı forward ve aktif clamp farklı stres ve geri kazanım yolları sağlar.
+
+\section{Çift uçlu topolojiler}
+Push-pull, half-bridge ve full-bridge topolojileri manyetik nüveyi iki yönde uyarır. İdeal tam dalga ikincil doğrultucu ve CCM çıkış filtresi için $\mathcal D$ doğrultulmuş ikincil gerilimin aktif olduğu toplam periyot oranı olsun. Push-pull'da $N_p$ her aktif birincil yarım sargıya, $N_s$ ilgili etkin ikincil sargıya aittir. İdeal kazançlar:
+\[
+V_{o,\rm pp}=nV_g\mathcal D,\quad
+V_{o,\rm hb}=n\frac{V_g}{2}\mathcal D,\quad
+V_{o,\rm fb}=nV_g\mathcal D.
+\]
+Bu $\mathcal D$, tek bir anahtarın duty oranı değildir. Push-pull'da eşit iki aktif darbe varsa her anahtar için $D=\mathcal D/2$; full-bridge faz kaydırmalı modülasyonda etkin darbe oranı ile anahtar başına sabit yüzde 50 komut ayrılır.
+
+\begin{table}[H]
+\centering
+\caption{İdeal çift uçlu topolojilerin nitel karşılaştırması.}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Topoloji & Birincil aktif gerilim & Anahtar başına ideal bloklama & Kritik husus\\
+\midrule
+Push-pull & $\pm V_g$ (yarım sargı) & $2V_g$ & Akı dengesi, orta uç\\
+Half-bridge & $\pm V_g/2$ & $V_g$ & Orta nokta dengesi\\
+Full-bridge & $\pm V_g$ & $V_g$ & Dört sürücü, komütasyon\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Gerçek faz kaydırmalı full-bridge (PSFB) topolojisinde kaçak endüktans komütasyona yardımcı olabilir ancak etkin duty kaybına ve dolaşım akımına yol açabilir. ZVS yalnız uygun akım yönü ve büyüklüğü ile, yeterli ölü zamanda çıkış kapasitanslarının komüte edilmesi halinde mümkündür.
+
+\section{LLC rezonans dönüştürücü}
+LLC, seri rezonans endüktansı $L_r$, seri kapasite $C_r$ ve paralel mıknatıslanma endüktansı $L_m$ üzerinden güç aktarır. Kare dalga köprü uyarımının yalnız temel harmonik bileşeniyle doğrultucu-yük ilişkisini bir AC direnç $R_{\rm ac}$ olarak modellemek, temel harmonik yaklaşımıdır (FHA). Doğrultucu ve filtre yapısına bağlı yansıma katsayısı değişebilir. İdeal tam dalga gerilim kenetli doğrultucu ve sabit DC çıkış için sık kullanılan birincile yansıtılmış direnç $R_{\rm ac}=8R/(\pi^2 n^2)$ olur; diğer doğrultucu topolojilerine otomatik uygulanmaz.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch08-llc}
+\caption{LLC'nin birincile indirgenmiş FHA devresi. Yük ve mıknatıslanma kolu paraleldir.}
+\end{figure}
+
+$\omega=2\pi f$, $j^2=-1$ olmak üzere
+\[
+Z_s=j(\omega L_r-1/(\omega C_r)),\quad
+Z_p=\left(\frac1{R_{\rm ac}}+\frac1{j\omega L_m}\right)^{-1}.
+\]
+Tankın temel harmonik gerilim aktarımı $H(j\omega)=Z_p/(Z_s+Z_p)$. Bu tank kazancı, tüm DC giriş--çıkış gerilim oranı değildir; köprü, sarım ve doğrultucu katsayıları ayrıca uygulanır. Seri rezonans $f_r=1/(2\pi\sqrt{L_rC_r})$ noktasında $Z_s=0$ ve ideal FHA tank kazancı 1'dir. Yüksüz limitte ikinci rezonans ölçeği $f_m=1/(2\pi\sqrt{(L_r+L_m)C_r})$ olur. Sonlu yükte kazanç tepesinin tam bu frekansta oluşması gerekmez.
+
+$L_r=20$ mikro H, $C_r=100$ nF, $L_m=100$ mikro H örneğinde $f_r=112{,}54$ kHz ve $f_m=45{,}94$ kHz bulunur. Yük ve frekans değiştikçe giriş empedans açısı, dolaşım akımı ve komütasyon koşulu değişir. Pozitif giriş empedans açısı endüktif davranışı gösterir; tek başına ZVS garantisi değildir. Hafif yük ve rezonans dışı çalışma FHA doğruluğunu sınırlayabilir \cite{ti_llc08,ti_llcpar08}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch08-llc-gain}
+\caption{Üç eşdeğer yük için FHA tank kazancı; aynı seri rezonans noktasında birim kazanç, diğer frekanslarda yük bağımlı davranış.}
+\end{figure}
+
+\section{Dual Active Bridge: çift yönlü izole dönüşüm}
+DAB iki aktif tam köprü, transformatör ve seri aktarım endüktansı içerir. Birincil köprü gerilimi $\pm V_1$, ikincilin birincile yansıtılmış gerilimi $\pm V'_2=\pm V_2/n$, toplam birincile indirgenmiş seri endüktans $L_s$ olsun. Kayıpsız ve mıknatıslanma akımı ihmal edilen tek faz kaydırmalı (SPS) modelde
+\[
+L_s\dot i=v_1-v'_2.
+\]
+$\phi$ işaretli faz kayması \emph{tam periyot kesri} olarak tanımlanır; $\phi>0$ ikincil köprü gecikir. Radyan açı $\vartheta=2\pi\phi$. Sıfır ortalama ve periyodik akım kabul edilir.
+
+\begin{derivationbox}{DAB güç aktarımı}
+$0\leq\phi\leq1/2$ için ilk yarı periyotta iki gerilim durumu vardır: $\phi T_s$ boyunca $v_1-v'_2=V_1+V'_2$, kalan $(1/2-\phi)T_s$ boyunca $V_1-V'_2$. Akım artışları $a=(V_1+V'_2)\phi T_s/L_s$ ve $b=(V_1-V'_2)(1/2-\phi)T_s/L_s$ olsun. Yarım dalga antisimetriyle ilk akım $i_0=-(a+b)/2$, ikinci sınır $i_1=i_0+a$ ve yarı periyot sonu $i_2=-i_0$'dır. Birincil güç, iki trapez akım alanından
+\[
+P_1=\frac{2V_1}{T_s}\left[
+\phi T_s\frac{i_0+i_1}{2}+
+(1/2-\phi)T_s\frac{i_1+i_2}{2}\right]
+=\frac{V_1V'_2}{f_sL_s}\phi(1-2\phi).
+\]
+İşaret terslenince güç yönü terslenir. Genel ifade
+\[
+P=\frac{V_1V'_2}{f_sL_s}\phi(1-2|\phi|)
+=\frac{V_1V'_2}{2\pi f_sL_s}\vartheta
+\left(1-\frac{|\vartheta|}{\pi}\right).
+\]
+$|\phi|=1/4$ ideal maksimum güç noktasıdır. Akımın DC ofseti ideal endüktörde kendiliğinden sönmez; seçilen sıfır ortalama çalışma noktası açık varsayımdır. Gerçek kontrol, önyargı akısını ve geçici akım ofsetini yönetmelidir \cite{imperixdab08}.
+\end{derivationbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch08-dab}
+\caption{DAB'ın işlevsel mimarisi ve örnek faz kaydırma dalgaları. $V_1=V'_2$ için basitleştirilmiş akım biçimi.}
+\end{figure}
+
+\begin{workedexamplebox}{48 V sınıfında ideal DAB}
+$V_1=V'_2=48$ V, $f_s=100$ kHz, $L_s=20$ mikro H. $\phi=0{,}1$ (36 derece) için $P=92{,}16$ W; $\phi=0{,}25$ için 144 W bulunur. Eş gerilimlerde ve sıfır fazda akım sıfırdır. Ancak $V'_2/V_1=0{,}8$ ve sıfır faz için net güç yine sıfırken seri endüktör RMS akımı 0,69282 A ve tepe akımı 1,2 A'dır. Bu dolaşım akımı gerçek dirençler üzerinden kayıp oluşturur. Faz açısı seçimi yalnız güç talebine değil, RMS akım ve yumuşak anahtarlama alanına da bağlıdır.
+\end{workedexamplebox}
+
+\section{Manyetik tasarımın birlikte çözülen kısıtları}
+Etkin çekirdek kesiti $A_e$, pencere alanı $A_w$, ortalama sarım uzunluğu, nüve hacmi ve sıcaklık verileri tasarım girdileridir. Önce en kötü volt-saniye ile sarım sayısı alt sınırı bulunur:
+\[
+N_p\geq\frac{\max|\int v_m\dd t|}{A_e\Delta B_{\rm izin}}.
+\]
+$\Delta B_{\rm izin}$ yalnız sentetik bir sayı değil, seçilen malzemenin kayıp, doygunluk ve sıcaklık koşullarına bağlı tasarım sınırıdır. Sargı için RMS akım ve izin verilen akım yoğunluğu $J_{\rm izin}$ (A/m$^2$) ile ilk kesit $A_{\rm cu}\ge I_{\rm rms}/J_{\rm izin}$. Toplam bakır pencere kullanımı $\sum N_k A_{{\rm cu},k}\le k_u A_w$; $k_u$ etkin doluluk oranı, izolasyon ve sarım biçimine bağlıdır.
+
+Deri derinliği $\delta_s=\sqrt{2\rho/(\omega\mu)}$ (m). Bakırın yaklaşık $\rho=1{,}72\cdot10^{-8}$ ohm m, $\mu\simeq\mu_0$ değerleriyle 100 kHz'de yaklaşık 0,209 mm. Yakınlık etkisi komşu sargıların alanına bağlıdır; deri derinliği tek başına AC direnç modeli değildir. Litz tel, folyo, katman düzeni ve sarımların iç içe yerleştirilmesi kaçak endüktans, AC direnç ve sargılar arası kapasite arasında ödünleşim oluşturur. Flyback'te depolama için hava aralığı ve saçaklanma; forward ve köprülerde düşük mıknatıslanma akımı için yeterli $L_m$ önemlidir.
+
+Nüve kaybı Bölüm 3'teki malzeme tabanlı model ve gerçek akı dalgasıyla, bakır kaybı harmoniklere bağlı $R_{\rm ac}(f)$ ile hesaplanmalıdır. İdeal DAB veya LLC tank sonuçları doğrudan termal kabul değildir. Ölçülmüş direnç, endüktans, kaçak ve kapasite parametreleri frekans ve sıcaklık bilgisiyle kaydedilir.
+
+\section{Galvanik izolasyonun tasarım sınırı}
+İzolasyon bariyerinin amacı, sürekli çalışma gerilimi, geçici aşırı gerilim, yalıtım sistemi, kirlilik derecesi, rakım ve uygulama sınıfına göre tanımlanır. Hava açıklığı ve yüzey kaçak yolu aynı nicelik değildir. Sargı izolasyonu, bobin, PCB, optik veya kapasitif geri besleme ve yardımcı besleme birlikte ele alınmalıdır. Ürün standardı ve yürürlükteki sürümü belirlenmeden evrensel bir mesafe veya test gerilimi verilemez. Sargılar arası kapasite $C_{ps}$ üzerinden yaklaşık $i_{\rm cm}=C_{ps}\dot v_{\rm cm}$ ortak mod akımı oluşabilir. Ekranlama, yerleşim ve dönüş yolları güvenlik bariyerini ihlal etmeden değerlendirilir.
+
+\section{Yeniden üretilebilir sayısal doğrulama}
+\texttt{simulations/python/ch08-isolated.py} standart kütüphane kullanır. DAB'da 3 yansıma oranı ve $-0{,}25$ ile $+0{,}25$ arası 51 faz noktası, toplam 153 koşul; gerilim durumlarının değişim anları ayrılarak akım her parçada tam doğrusal integre edilir. Akım ortalaması sıfıra ayarlanır. Her parçadaki akım karesi integrali $\Delta t(i_a^2+i_ai_b+i_b^2)/3$ ile RMS hesaplanır. Analitik güç, port güç eşitliği ve periyodiklik tüm noktalarda test edilir.
+
+LLC için üç $R_{\rm ac}$ değeri (10, 30, 100 ohm), $f/f_r=0{,}40$--$1{,}80$ arası 141 değer; toplam 423 FHA noktası üretilir. $f_r$ noktasında kazancın 1 olması kontrol edilir. Flyback örneği için enerji ve yük dengesi karşılaştırılır. İki CSV dosyası toplam 576 veri satırı taşır; fiziksel ölçüm değildir.
+
+\begin{table}[H]
+\centering
+\caption{DAB deneyinin seçilmiş sonuçları ($V_1=48$ V).}
+\begin{tabular}{rrrrr}
+\toprule
+$V'_2/V_1$ & $\phi$ & $P$ (W)&$I_{\rm rms}$ (A)&$I_{\rm pk}$ (A)\\
+\midrule
+0,8&0&0&0,69282&1,2\\
+0,8&0,1&73,728&2,11509&3,12\\
+1&0,1&92,160&2,23428&2,4\\
+1&0,25&144,000&4,89898&6\\
+1,2&0,25&172,800&5,41110&7,2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch08-gains}
+\caption{İdeal DAB güç--faz bağıntıları. Pozitif ve negatif bölgeler iki yönlü güç aktarımını gösterir.}
+\end{figure}
+
+\section{Mühendislik kararları ve bölüm özeti}
+Flyback enerji depolayan bağlı endüktör, forward doğrudan aktarım ve reset, çift uçlu köprüler bipolar nüve uyarımı, LLC rezonansla enerji aktarımı ve DAB kontrollü çift yönlü güç için farklı mimarilerdir. Birinin güç kapasitesi veya verim üstünlüğü evrensel değildir. Seçim; giriş/çıkış aralığı, izolasyon, çift yönlülük, gerilim ve akım stresi, kontrol karmaşıklığı, görev profili, soğutma, arıza ve maliyet bütçesiyle yapılır.
+\begin{itemize}
+\item Sarım oranı, port işaretleri ve yansıtılmış parametreler açık mı?
+\item Nüve volt-saniye dengesi bütün darbe koşullarında sağlanıyor mu?
+\item Kaçak enerjisi, RMS akımlar ve parazitik kapasitans bütçelendi mi?
+\item FHA ve ideal DAB modellerinin geçerlilik sınırları belirtilmiş mi?
+\item Gerçek ZVS, izolasyon ve termal kabul için ayrı ölçüm planı var mı?
+\end{itemize}
+
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item $N_p=30$, $N_s=15$, 24 V birincil ideal gerilim. \emph{Cevap:} 12 V ikincil; 10 ohm yük birincilde 40 ohm.
+\item 24 V, 5 mikro saniye, 25 sarım ve 100 mm$^2$ etkin kesit. \emph{Cevap:} $\Delta B=0{,}048$ T.
+\item Forward $n=0{,}5$, 48 V, $D=0{,}4$. \emph{Cevap:} ideal 9,6 V.
+\item Flyback $L_m=50$ mikro H, 2 A tepe ve 80 kHz DCM. \emph{Cevap:} ideal 8 W.
+\item Önceki eş gerilimli DAB örneğinde $\phi=-0{,}1$. \emph{Cevap:} $-92{,}16$ W.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+DAB betiğinde yansıma oranını değiştirerek aynı 80 W güç için faz kaymasını çözün; iki olası pozitif kökün RMS akımını karşılaştırın (varsa). LLC için yükü ve $L_m/L_r$ oranını değiştirerek tank kazancı ve empedans açısını birlikte çizdirin. Flyback için sarım sayısı ve etkin kesit toleranslarının akı salınımına etkisini hesaplayın. Sonuçları gerçek cihaz önerisi veya güvenlik onayı olarak sunmayın.
+\chapterbibliography

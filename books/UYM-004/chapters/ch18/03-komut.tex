@@ -1,0 +1,28 @@
+\section{Komut hazırlama ile fiziksel uygulamanın ayrılması}
+Bölüm 16'nın zaman sözleşmesi korunur: fiziksel örnek fazı 13, nominal hazır olma 17, son hesap başlatma 42, son preload bitiş 48 ve fiziksel aktarım 50 mikrosaniyedir. Bölüm 17'nin 2 mikrosaniyelik toplam zaman belirsizliği ayrılmışsa nominal örnek yaşı ayrıca 27 mikrosaniyeyi geçmemelidir. Bu şartlar birbirinin yerine geçmez.
+
+Kontrol çıktısı önce aday komuttur. Adayda hedef çevrim, kaynak çerçeve kimliği, oturum, signed duty ve hesap bitiş zamanı bulunur. Sürücü kabulünden sonra preload yazılır. Timer aktarımından sonra uygulanan komut kaydı oluşturulur; gerçek donanımın etkinleşme semantiği doğrulanmalıdır. Yazılımın kendi yazdığı kaydı geri okuması fiziksel gate çıkışının bağımsız doğrulaması değildir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Durum & Kabul koşulu & Çıkış davranışı\\\midrule
+Kapalı & Açık yetki olayı ve doğrulanmış önkoşullar & Yeni oturum, ilk çevrim; henüz eski komut yok\\
+Yetkili & Doğru oturum/çerçeve, taze veri, uygun faz & Aday hesap ve preload isteği\\
+Bekleyen & Doğru update ve fault yok & Uygulama kaydı ve beklenen sıranın ilerlemesi\\
+Her etkin durum & Fault, yanlış sıra, kaçan update veya süre ihlali & Engelleme talebi, hata kilidi, bekleyen komutu geçersiz kıl\\
+Kilitli & Hata temiz ve ayrı sıfırlama olayı & Kapalı; yeni yetki gerekir\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Aktüatör sözleşmesinin iki aşaması}
+PI integralinin güncellenmesi, gerçekten uygulanmış komutun yerine geçmez. Uygulama modeli iki aşamalı olabilir: geçerli ölçümden hesaplanan aday integral ve PWM komutu hazırlanır, sürücü onayıyla ilgili durum yayınlanır. Donanım hatasında bekleyen komut iptal edilir; önceki integrali devam ettirip sessizce hareketi yeniden başlatmak kabul edilmez. Bu bölümdeki host PI işlevi yalnız sayısal adımı hesaplar; gerçek iki aşamalı sürücü ve interrupt yarışları Bölüm 13, 16 ve hedef donanım kabulüyle birleştirilecektir.
+
+Hesap sırasında inhibit oluşursa gate sürücü çıkışı yazılımdan bağımsız engellenmelidir. Yazılım daha sonra hata kilidini kaydeder. Preload değeri inhibit sırasında değişse bile hareket izin olayı olmadan yeniden etkinleşmemelidir. Yön değişiminde donanımın izin verdiği anahtarlama modu, akım yolu, interlock ve varsa akım azalma koşulu tasarlanır. Sıfır duty'nin fiziksel anlamı coast, brake ya da başka bir mod olabilir; tek bir sayısal değerden çıkarılamaz.
+
+\subsection{Termal ve güç sınırlayıcıları}
+Bir üst katman akım tavanını sıcaklık ve bara koşullarına göre değiştirebilir. 6 A akım ve \(R=1~\Omega\) varsayımıyla bakır kaybı 36 W'tır. 3 A'ya düşürmek 9 W verir; diğer kayıplar dahil değildir. Basit bir ısıl model \(C_\theta\dot T=P_{\rm loss}-(T-T_{\rm amb})/R_\theta\) biçimindedir. Bu modelle kısa süreli ve sürekli tork sınırları ayrılır. Gerçek izinli sıcaklık, winding sıcaklığı ve sensör konumu ayrıca belirlenmelidir.
+
+Bir bara gerilimi kaydının güncel olmaması, duty üzerinden gerilim tahminini bozabilir. Düşük bara geriliminde istenen tork gerçekleşmeyebilir; aşırı bara geriliminde koruma gerekebilir. Gerilim kompanzasyonu, duty sınırı ve fiziksel koruma ayrı tasarım adımlarıdır.
+
+\subsection{İzlenebilirlik}
+Her örnekte hedef akım, kabul edilen ölçüm, hata, integral, istenen duty, sınırlanmış duty, hedef PWM kimliği, fiziksel update ve hata durumları izlenir. Yüksek hızlı izleme RAM ve veri yolu yükü getirir; hızlı döngüde metin biçimleme yerine sınırlı ikili iz kaydı tercih edilir. Log kaybı ile kontrol çerçevesi kaybı aynı hata değildir. Ölçüm ve gerçek uygulama arasındaki ilişki kaybolmuşsa fiziksel kabul iddiası kurulamaz.

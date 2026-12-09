@@ -1,0 +1,47 @@
+\section{Kanonik kalıcı kayıt ve şema uyumluluğu}
+Bölüm 24'ün boot metadata alanı firmware seçimine ayrılmıştı. Konfigürasyon için 80 KiB rezervin başlangıcından iki varsayımsal 8 KiB bölge ayırıyoruz: 0x0806C000--0x0806E000 ve 0x0806E000--0x08070000 (bitiş hariç). Geri kalan 64 KiB bu kararda ayrılmamıştır. Gerçek flash erase geometrisi, ECC ve program hizası bilinmediğinden adresler ürün haritası değildir. Boot metadata ile kalibrasyon kayıtları fiziksel olarak aynı erase biriminde bulunmamalıdır.
+
+Örnek 32 bayt konfigürasyon kaydı explicit little-endian düzen kullanır; C struct belleği doğrudan yazılmaz.
+\begin{center}\small
+\begin{tabular}{rll}\toprule
+Ofset & Boyut & Alan\\\midrule
+0 &4& Magic: UYC4\\
+4 &4& Generation (unsigned)\\
+8 &1& Şema sürümü\\
+9 &1& Payload uzunluğu\\
+10 &2& Reserved, sıfır\\
+12 &2& ADC sıfır kodu\\
+14 &2& Kazanç, mikroamper/sayım\\
+16 &2& Akım sınırı, mA\\
+18 &2& Sıcaklık katsayısı, signed mikroamper/derece\\
+20 &4& Kalibrasyon kimliği\\
+24 &4& CRC-32/ISO-HDLC, ilk 24 bayt\\
+28 &4& Commit marker: ASCII COMT\\\bottomrule
+\end{tabular}
+\end{center}
+Şema 1 payload uzunluğu 8'dir; ilk üç alanı içerir, ofset 18--23 sıfırdır. Şema 2 payload uzunluğu 12'dir. Şema 1'in sıcaklık katsayısı ve kalibrasyon kimliği bilinmez: sıfır dolgusu fiziksel sıfır katsayısı anlamına gelmez. Şema 1 kayıt okunabilir fakat çalıştırma için uygun değildir. Yetkili kalibrasyon işlemi eksik alanları tamamlayarak yeni şema 2 üretir. Şema 2 için sıfır kodu 1--4094, kazanç 1000--10000, akım sınırı 1--6000, sıcaklık katsayısı -5000--5000 ve kimlik sıfırdan farklı olmalıdır. Bu sınırlar cihazın gerçek güvenli akım limitini kanıtlamaz.
+
+CRC-32/ISO-HDLC için yansıtılmış polinom 0xEDB88320, başlangıç ve son XOR 0xFFFFFFFF, ASCII 123456789 kontrol değeri 0xCBF43926'dır. CRC marker hariç ilk 24 baytı kapsar. Marker'ın son ayrı program biriminde yazılması gerekir; hedef minimum program granülü 4 bayttan büyükse yerleşim ve padding değiştirilir. Yazım ve okuma doğrulaması ayrı işlemlerdir. CRC kriptografik yetki değildir.
+
+\subsection{İki aşamalı seçim: zarf ve semantik}
+Önce zarf denetimi yapılır: magic, marker, reserved, 1--12 payload uzunluğu, kullanılmayan payload baytlarının sıfır oluşu ve CRC. Bu doğrulama şema anlamından bağımsızdır. Geçerli iki zarfın generation karşılaştırması Bölüm 24'ün modüler yarım aralık sözleşmesini izler \cite{rfc1982ch26}. Yarım aralık veya aynı generation ile farklı kayıt recovery gerektirir. En yeni geçerli zarf seçildikten sonra şema ve fiziksel alan denetimi uygulanır.
+
+Bu ayrımın önemli sonucu şudur: en yeni geçerli zarf bilinmeyen şema veya geçersiz fiziksel parametre içeriyorsa eski şemaya sessizce geri dönülmez. Cihaz hareket kapalı bakım kipine girer. Aksi takdirde firmware geri dönüşünde eski bir güvenlik sınırı veya kalibrasyon yeniden etkinleşebilir. Yarım yazılmış yeni zarf ise geçerli değildir ve eski tamamlanmış zarf korunabilir. Bu politika normal konfigürasyon güncellemesi içindir; firmware deneme kipi için sürüm uyumu ayrı işlem ister.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=9mm,align=center}]
+\node[st](a) at (0,0){İki kayıt};
+\node[st](b) at (3.2,0){Zarf ve\\CRC};
+\node[st](c) at (6.5,0){Generation\\seçimi};
+\node[st](d) at (6.5,-2){Şema ve\\fiziksel alan};
+\node[st](e) at (3.2,-2){Geçerli\\snapshot};
+\node[st,draw=UYMAmber](f) at (0,-2){Bakım\\hareket yok};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\draw[->,UYMAmber](d) to[bend left=25] node[below]{uyumsuz}(f);
+\draw[->,UYMAmber](b)--(f);
+\end{tikzpicture}
+\caption{Geçerli zarf seçimi ile semantik kabul ayrılır. Uyumsuz en yeni kayıt eski ayarlara sessiz dönüş oluşturmaz.}\label{fig:ch26-select}
+\end{figure}
+
+\subsection{Atomik commit ve geçici durum}
+Aktif kaydın bulunduğu erase birimi silinmez. Hedef boş bölge hazırlanır, payload ve CRC yazılır, readback doğrulanır, son marker yazılır ve tüm kayıt yeniden okunur. Commit başarısızsa çalışma zamanı snapshot'ı değiştirilmez. Başarılı commit sonrasında dahi aktivasyon ayrı açık bakım işlemi gerektirir; reset sonrası yeni geçerli kayıt seçilir fakat hareket yetkisi yeniden kurulmalıdır. Host laboratuvarı iki kaydın seçimini ve prefix kesintilerini modeller; gerçek program/erase sürücüsü değildir.

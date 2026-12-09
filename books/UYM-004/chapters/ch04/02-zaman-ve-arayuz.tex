@@ -1,0 +1,48 @@
+\section{Arayüz kontrol dokümanı}
+Arayüz kontrol dokümanı (ICD) mesaj biçiminin ötesinde semantik sözleşme kurar. Birim, işaret, koordinat, aralık, ölçek, çalışma modu, zaman alanı, sıra, oturum, hata kodu, yetki, sahiplik, sürüm ve teslim semantiği belgelenir. C yapısı RAM temsilidir; ağ biçimi endian, uzunluk ve sürüm alanlarıyla ayrıca tanımlanmalıdır. Bu bölüm seri protokol değil yerel API sözleşmesidir.
+\begin{table}[H]
+\centering
+\caption{Örnek komut nesnesinin semantik alanları.}
+\begin{tabularx}{\textwidth}{p{3cm}p{2.1cm}X}
+\toprule
+Alan & Yerel tür & Anlam\\
+\midrule
+session & uint32 & Yetkilendirilmiş oturum belirteci; kimlik doğrulama değil\\
+seq & uint32 & Oturum içi modüler sıra\\
+stamp\_us & uint32 & MCU saat alanına dönüştürülmüş edinim damgası\\
+force\_mN & int32 & İşaretli kuvvet talebi, eğitim sınırı ±6000 mN\\
+ready & bool & Sürücünün hazır olduğuna ilişkin sentetik girdi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Oturum belirteci dışarıdan güvenilir olarak verilir. Kriptografi, yeniden başlatmalar arası benzersizlik ve bağlantı kimliği çözülmemiştir. Belirtecin yeniden kullanılması eski paketleri geçerli yapabilir. Gerçek protokol bunları ayrı tasarlamalıdır. Hazır biti fiziksel güvenlik kanıtı değildir.
+\section{Asenkron komut ve periyodik yürütme}
+Bölüm 1 çekirdeği her çağrıda yeni paket bekliyordu. Üst bilgisayar 100 Hz, MCU 1 kHz uygulama döngüsünde çalışabilir. Geçerli komut birden fazla çevrim tutulur. Tekrar paketi ile yerel tutma aynı olay değildir. Yeni paket kabulü sıra kontrolü yapar; tick yalnız tutulmuş komut yaşı ve hazır durumunu denetler.
+
+\(P\) gönderim periyodu, \(J\) ek gönderim aralığı üst sınırı, \(L\) taşıma ve kabul gecikmesi üst sınırı, \(\epsilon_t\) saat dönüşüm hatası üst sınırı olsun. Kayıpsız akışta önceki damganın yeni kabul anına kadar gözlenen yaşı için muhafazakâr zarf:
+\[
+A_{\max}=P+J+L+\epsilon_t.
+\]
+\(L\) kuyruk ve kabul gecikmesini kapsamalıdır. Yeniden sıralama, kayıp ve saat yeniden başlatması ayrıca incelenir. Erken görünen damga da reddedildiğinden saat dönüşümünde güvenli sınır politikası gerekir.
+\begin{workedexamplebox}{20 ms ömür sınırı}
+\(P=10\) ms, \(J=2\) ms, \(L=3\) ms, \(\epsilon_t=1\) ms için üst yaş 16 ms, pay 4 ms. 50 Hz (20 ms) komut periyodu aynı ek gecikmelerle 26 ms üst yaş verir; 20 ms ömür garanti edilemez. Tek paket kaybında 100 Hz akışın iki periyot ve ek gecikme ile sınırı aşması mümkündür. Normal akış 100 Hz varsayımıyla devam eder; kayıpta hata politikası uygulanır. Ömrü uzatmak hareket riskini değiştirdiği için yalnız bağlantıyı rahatlatmak amacıyla yapılmaz.
+\end{workedexamplebox}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,x=.48cm,y=1cm]
+\draw[-{Latex}] (0,0)--(25,0) node[right] {ms};
+\foreach \x in {0,5,10,15,20}{\draw (\x,-.1)--(\x,.1) node[below=2pt] {\x};}
+\foreach \x in {0,10,20}{\draw[UYMBlue,very thick] (\x,.3)--(\x,.8);}
+\foreach \x in {0,1,...,23}{\draw[UYMGray] (\x,1.1)--(\x,1.4);}
+\draw[UYMGreen,very thick] (2,1.8)--(12,1.8);
+\draw[UYMAmber,very thick] (12,1.8)--(22,1.8);
+\node[anchor=west] at (0,2.2) {Tutulan komut};
+\node[anchor=west] at (0,1.52) {1 kHz yerel tick};
+\node[anchor=west] at (0,.9) {100 Hz gönderim};
+\draw[dashed] (2,.1)--(2,1.9);\draw[dashed] (12,.1)--(12,1.9);
+\end{tikzpicture}
+\caption{İki ms örnek taşıma gecikmesiyle paket kabulü ve yerel periyodik tutma.}
+\label{fig:ch04-hold}
+\end{figure}
+\section{Zaman sınırını fiziksel riske bağlamak}
+Tick periyodu \(T_c=1\) ms ve yaş sınırı \(A=20\) ms ise kesin damga, düzenli tick ve sıfır ek yürütme gecikmesi varsayımıyla ilk geçersizlik denetimi \(A+T_c\) içindedir. Sürücü tepki bütçesi 2 ms ile Bölüm 1'deki 23 ms kaba hesap elde edilir. Reset, uzun duraklama ve clock dönüşüm hatası bu sınırı bozar; watchdog ve başlangıç güvenliği ayrı katmanlardır.

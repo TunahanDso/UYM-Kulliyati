@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=3.7cm,minimum height=1cm}]
+\node[blk] (s) at (0,0) {Duran akı\\$\underline\psi_s$};
+\node[blk] (r) at (6,0) {Dönen akı\\$\underline\psi_k$};
+\node[blk] (ds) at (0,-2.5) {Duran türev\\$\dot{\underline\psi}_s$};
+\node[blk] (dr) at (6,-2.5) {Dönen türev\\$\dot{\underline\psi}_k$};
+\draw[->] (s)--node[above]{$e^{-j\theta_k}$}(r);
+\draw[->] (s)--node[left]{$\dd/\dd t$}(ds);
+\draw[->] (r)--node[right]{$\dd/\dd t$}(dr);
+\draw[->,UYMGreen] (ds)--node[above]{$e^{-j\theta_k}$}node[below]{$-j\omega_k\underline\psi_k$ ekle}(dr);
+\node[align=center] at (3,-4) {$e^{-j\theta_k}\dot{\underline\psi}_s=\dot{\underline\psi}_k+j\omega_k\underline\psi_k$};
+\end{tikzpicture}

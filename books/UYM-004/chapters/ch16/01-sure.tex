@@ -1,0 +1,51 @@
+\begin{chaptergoalbox}
+Yürütme süresi, yanıt süresi, salım gecikmesi ve fiziksel veri yaşını ayrı ölçmek; WCET için varsayımları ve kanıt sınırlarını kurmak; çevrim bütçesini işlemci çevrimleriyle ifade etmek; jitter'ın örnekleme ve kontrol kararlılığına etkisini hesaplamak; zaman izini yeniden üretilebilir testlerle denetlemek.
+\end{chaptergoalbox}
+
+\section{Bir denetleyici için zamanın beş yüzü}
+Bir programın doğru sayısal sonuç üretmesi tek başına yeterli değildir. Sonuç, doğru fiziksel örneğe karşılık gelmeli ve kullanılabileceği zaman penceresine yetişmelidir. Önceki bölümde ortak kaynağın yüksek öncelikli işi geciktirebildiğini gördük. Şimdi bu gecikmeyi bir ölçüm ve kabul sözleşmesine dönüştürelim.
+
+\(t_k^*=kT\) ideal çevrim başlangıcı; \(t_{s,k}\) fiziksel örnek zamanı; \(r_k\) işin hazır olma zamanı; \(s_k\) hesap başlangıcı; \(f_k\) preload yazımının bitişi; \(u_k\) komutun fiziksel etkinleşme zamanı olsun. Saatlerin aynı birime ve ortak zaman tabanına çevrildiğini varsayalım. Başlatma, bitiş ve uygulama ayrı olaylardır:
+\[
+ L_k=s_k-r_k,\quad R_k=f_k-r_k,\quad
+ A_k=s_k-t_{s,k},\quad \tau_k=u_k-t_{s,k}.
+\]
+\(L_k\) bekleme gecikmesi, \(R_k\) hazır olmadan bitişe yanıt süresi, \(A_k\) hesap başındaki ölçüm yaşı, \(\tau_k\) uçtan uca ölçüm--uygulama gecikmesidir. İşlemci üzerinde yalnız kendi kodunun harcadığı süre \(C_k\), kesme ve diğer işler araya girerse \(f_k-s_k\)'den küçük olabilir. Bu büyüklükler aynı histogramın adı değişmiş kopyaları değildir.
+
+\subsection{Jitter tanımlarını karıştırmamak}
+Faz hatası \(e_k=t_{s,k}-(t_k^*+\phi_s)\), örnek periyodu sapması
+\[
+ \delta T_k=(t_{s,k}-t_{s,k-1})-T=e_k-e_{k-1}
+\]
+olarak yazılır. Örnek fazı \(\lvert e_k\rvert\le J\) ile sınırlı ise \(\lvert\delta T_k\rvert\le2J\). Bu üst sınır erişilebilir olabilir: ardışık iki faz hatası \(-J,+J\). Bir başka tasarımda PWM timer örneği sabit fazda alır, yalnız yazılım başlangıcı değişir. Bu halde başlangıç jitter'ı örnekleme jitter'ına eşit değildir. Preload zamanında yetişirse fiziksel uygulama fazı da sabit kalabilir; deadline kaçarsa komut bir sonraki aktarım olayına sarkabilir veya sistem çıkışı engelleyebilir. Sürekli küçük gecikme ile ayrık bir çevrim kaybı farklı fiziksel davranışlardır.
+
+Raporlarda jitter'ın maksimum mutlak sapma, tepe-tepe aralık, standart sapma veya belirli bir yüzdelik olup olmadığı yazılmalıdır. Standart sapma ve yüzde 99,9 gecikme, bütün işlerin deadline içinde kalacağını ispatlamaz. Ölçüm penceresi, yük profili, kayıp iz sayısı ve saat çözünürlüğü rapora dahil edilir.
+
+\subsection{WCET neyin üst sınırıdır?}
+Worst-case execution time (WCET), tanımlı program, giriş kümesi, derlenmiş ikili, donanım ve yürütme koşulları üzerinde işin yürütme süresinin üst sınırıdır. BCET alt sınırı, gözlenen maksimum ise yalnız deney kümesinin en büyük değeridir. Gerçek WCET ile gözlenen maksimum arasındaki fark bilinmiyorsa ölçüme keyfi yüzde eklemek matematiksel garanti üretmez \cite{wilhelm16,buttazzo2011}.
+
+Statik analiz, kontrol akış grafiği ve mikro mimari modelle erişilebilir yolları sınırlar. Ölçüm tabanlı yöntem, seçilmiş yürütme koşullarını zamanlar; kapsam ve donanım durumları önemlidir. Hibrit yöntemler ölçülen temel blok maliyetleriyle statik yol analizini birleştirebilir, ancak ölçülen blok maliyetlerinin güvenli üst sınır sayılması için ek dayanak gerekir. Olasılıksal zaman analizi ayrı varsayımlara sahip olup deterministik sert deadline garantisi ile karıştırılmaz.
+
+\subsection{Kontrol akışından maliyet hesabına}
+Bir işin giriş/çıkış kodu toplam 180 çevrim, bir dallanmanın maliyetleri 240 ve 390 çevrim, en çok 12 iterasyonlu bir döngünün iterasyon maliyeti 25 çevrim olsun. Bu kalemler birbirini dışlamayan sırayla çalışıyor ve diğer maliyetler dahil edilmişse
+\[
+ C_{\rm path}\le180+\max(240,390)+12\cdot25=870
+\]
+çevrim elde edilir. 168 MHz'de bu değer yaklaşık \(5.179~\mu\mathrm{s}\)'dir. 6 mikrosaniye bütçe 1008 çevrimdir; 138 çevrim kalır. Gerçek bir döngünün üst sınırı, veri alanından veya program değişmezinden türetilmelidir; testte en çok 12 görülmüş olması yeterli değildir. Birbiriyle bağdaşmayan dalların maksimumlarını toplamak muhafazakâr olabilir, fakat erişilebilirlik ispatlanmadığında bunları keyfi çıkarmak güvenli değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=23mm,minimum height=8mm}]
+\node[st](a) at (0,0){Giriş};
+\node[st](b) at (-2.4,-1.5){240 çevrim};
+\node[st](c) at (2.4,-1.5){390 çevrim};
+\node[st](d) at (0,-3){Döngü};
+\node[st](e) at (0,-4.5){Çıkış};
+\draw[->](a)--(b);\draw[->](a)--(c);
+\draw[->](b)--(d);\draw[->](c)--(d);
+\draw[->](d) edge[loop right] node[right]{en çok 12} (d);
+\draw[->](d)--(e);
+\end{tikzpicture}
+\caption{Örnek kontrol akışı. Dallar alternatif, giriş ve çıkış toplam 180 çevrim; döngü başına maliyet 25 çevrim kabul edilmiştir.}\label{fig:ch16-cfg}
+\end{figure}
+
+Flash bekleme çevrimleri, cache hit/miss, dallanma, FPU bağlamı, DMA veri yolu çekişmesi, bellek hizası ve derleyici optimizasyonu maliyeti değiştirebilir. Bazı Cortex-M çekirdeklerinde cache yoktur; hedef model seçilmeden belirli bir cache davranışı varsayılmaz. Kesme maliyetinin kendi yürütme üst sınırına mı yoksa yanıt süresi girişimine mi yazıldığı belirtilir; aynı kalem iki kez sayılmaz. Derleme bayrakları, linker yerleşimi ve saat konfigürasyonu değişirse önceki zaman kanıtı yeniden değerlendirilir.

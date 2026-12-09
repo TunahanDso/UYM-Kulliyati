@@ -1,0 +1,5 @@
+id,revision,parent,condition,criterion,unit,verification_method,status
+REQ-01,A,SC-01,"horizontal; 5 kg; 20-25 C; static test","max absolute error <= 0.10",mm,independent position measurement,PROPOSED
+REQ-02A,A,SC-01,"horizontal; 5 kg; 20-25 C; 30 to 270 mm","command to completion <= 1.80",s,common time reference test,PROPOSED
+REQ-02B,A,REQ-02A,"SC-01; dynamic settling","abs error <= 0.10 for >= 0.10 s","mm;s",independent time position record,PROPOSED
+MOE-01,A,NEED-01,"illustrative cell operation","good throughput >= 650",good units/hour,cell level validation,PROPOSED

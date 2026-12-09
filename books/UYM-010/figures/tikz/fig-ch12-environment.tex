@@ -1,0 +1,13 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=32mm,minimum height=10mm}]
+\node[b] (z) at (0,2){Gizli çevre \(Z\)};
+\node[b,fill=green!7] (a) at (-3,0){Normal\\\(q=.005\)};
+\node[b,fill=red!7] (c) at (3,0){Ağır\\\(q=.055\)};
+\draw[-{Latex}] (z)--node[above left]{.9}(a);
+\draw[-{Latex}] (z)--node[above right]{.1}(c);
+\node[b] (b) at (-3,-1.7){Koşullu bağımsız\\kanallar};
+\node[b] (d) at (3,-1.7){Koşullu bağımsız\\kanallar};
+\draw[-{Latex}] (a)--(b);\draw[-{Latex}] (c)--(d);
+\end{tikzpicture}
+\caption{Ortak çevreye koşullandırma; marjinal kanal bağımlılığı ortaya çıkar.}
+\end{figure}

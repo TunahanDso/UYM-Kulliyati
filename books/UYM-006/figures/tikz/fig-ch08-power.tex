@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=30mm,minimum height=10mm}]
+\node[n] (q) at (0,1) {$\dot q$};
+\node[n] (v) at (6,1) {$g$};
+\node[n] (t) at (0,-1) {$\tau$};
+\node[n] (f) at (6,-1) {$F_g$};
+\draw[->,thick] (q)--(v) node[midway,above] {$J_g$};
+\draw[->,thick,UYMAmber] (f)--(t) node[midway,below] {$J_g^\trans$};
+\draw[dashed] (q)--(t);\draw[dashed] (v)--(f);
+\node at (3,0) {$\tau^\trans\dot q=F_g^\trans g$};
+\end{tikzpicture}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum width=24mm,minimum height=10mm,align=center,font=\small}]
+\node[n] (a) at (0,0) {Ebeveyn\\$L_{i-1}$};
+\node[n] (b) at (3.2,0) {Eklem\\öncesi};
+\node[n] (c) at (6.4,0) {Eklem\\sonrası};
+\node[n] (d) at (9.6,0) {Çocuk\\$L_i$};
+\draw[->,thick] (a)--(b) node[midway,above] {$P_i$};
+\draw[->,thick,UYMAmber] (b)--(c) node[midway,above] {$U_i(q_i)$};
+\draw[->,thick] (c)--(d) node[midway,above] {$C_i$};
+\draw[UYMGreen,->,thick] (a.south) to[bend right=18] node[below] {$A_i=P_iU_iC_i$} (d.south);
+\end{tikzpicture}

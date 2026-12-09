@@ -1,0 +1,55 @@
+\section{Kabul kararı ve aşama kanıtı laboratuvarı}
+C11 ve Rust iki küçük bileşen uygular. İlk bileşen işaretli nanometre hatası ve 0--2000 nm hata sınırı için 141 ölçüm (100 nm adım) ve dokuz belirsizlik değeri (250 nm adım) tarar: 1269 karar/dil. PASS, INCONCLUSIVE ve FAIL sayıları sırasıyla 725, 360, 184'dir. Geçersiz ölçüm, negatif belirsizlik ve sınır dışı giriş ayrı testlerdir. Tamsayı aritmetiği için işaretli farklar geniş tipe taşınır. Python bağımsız kapalı aralık denetimiyle aynı taramayı yapar, dokuz satır CSV üretir. Bunlar eşit ağırlıklı sentetik kombinasyonlardır; saha hata olasılığı değildir.
+
+İkinci bileşen altı ardışık test aşaması ve tamamlanmış durum için kanıt geçişi uygular. Aşama indeksi, rapor indeksi, kimlik eşleşmesi, test sonucu, fixture sağlığı ve açık inceleme yetkisi birlikte kontrol edilir. Kimlik değişiminde tüm kanıt zinciri sıfırlanır; başarısız, eksik veya kararsız sonuç ilerletmez. 7 mevcut aşama, 7 rapor aşaması, 4 sonuç ve 3 boolean için 1568 kombinasyon/dil sınanır. Bu, enerji verme veya motion arm işlevi değil, kabul raporlarının sırasını denetleyen öğretim modelidir. Hedefte kriptografik kimlik, gerçek rapor saklama, yetki ve yeniden test kapsamı ayrı uygulanır.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=5.6cm,xlabel={Ölçüm hata sınırı (nm)},ylabel={Karar sayısı},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMGreen,thick,mark=*] table[x=uncertainty_nm,y=pass,col sep=comma]{data/ch29_acceptance.csv};
+\addlegendentry{PASS}
+\addplot[UYMAmber,thick,mark=square*] table[x=uncertainty_nm,y=inconclusive,col sep=comma]{data/ch29_acceptance.csv};
+\addlegendentry{INCONCLUSIVE}
+\addplot[UYMRed,thick,mark=triangle*] table[x=uncertainty_nm,y=fail,col sep=comma]{data/ch29_acceptance.csv};
+\addlegendentry{FAIL}
+\end{axis}
+\end{tikzpicture}
+\caption{Örnek konum doğruluğu kapısında belirsizliğin karar sınıflarına etkisi.}\label{fig:ch29-guard}
+\end{figure}
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch29_accept.c \
+  -o /tmp/ch29-c
+/tmp/ch29-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch29_accept.rs -o /tmp/ch29-rust
+/tmp/ch29-rust
+python3 simulations/python/ch29_accept.py
+\end{lstlisting}
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Tekrarlanabilirlik ve doğruluk}
+İleri yönde 1,2,0,1,1 mikrometre hata için ortalama 1, örnek standart sapma 0.7071 mikrometredir. Geri yönde -3,-2,-4,-3,-3 için ortalama -3, aynı saçılım elde edilir. Yönler arası 4 mikrometre farkı yalnız yön içi tekrarlanabilirlik raporuyla gizlenmemelidir.
+\end{workedexamplebox}
+\paragraph{1. Hareket zamanı.} 300 mm ideal trapezoid hareket 0.62 s sürer; 120 ms yerleşme hedefi ayrı tanımlanmalıdır.
+\paragraph{2. Ölçüm kararı.} 4500 nm hata ve 1000 nm sınırda gerçek mutlak hata 3500--5500 nm arasında olabilir; 5000 nm kapısı kararsızdır.
+\paragraph{3. Isıl etki.} 300 mm çelik varsayımında 1 K değişim 3.45 mikrometre boy değişimi yapar; 5 mikrometre hedefinde sıcaklık göz ardı edilemez.
+\paragraph{4. Üretim.} 92 ilk geçiş ve 5 rework geçişi ile 100 kartlık lotta FPY yüzde 92 ve son verim yüzde 97'dir. Rework geçmişi silinmez.
+
+\section{Ortak vaka için hedef kabul kanıtları}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Gereksinim & Kabul kanıtı & Mevcut durum\\\midrule
+EMB-001/003 & Reset, gate ve kilitli hata & Hedef test açık\\
+EMB-002 & Gerçek doğrulanmış komut/oturum & Hedef test açık\\
+EMB-004/006 & Ölçüm, faz ve deadline & Hedef test açık\\
+EMB-005 & Nihai map/stack ve DMA & Hedef test açık\\
+EMB-007 & Güç kesintisi, flash ve güven zinciri & Hedef test açık\\
+EMB-008 & Yük, hız, ivme, ısıl ve duruş & Hedef test açık\\\bottomrule
+\end{tabularx}
+\end{center}
+Konum ve yerleşme ölçütlerinin kesin tanımı, hedef bileşen listesi, enerji ve mekanik güvenlik önkoşulları henüz onaylanmadı. Bölüm 28'in host testleri, Bölüm 27'nin ölçüm sözleşmesi ve bu bölümün kabul planı fiziksel test için hazırlık kanıtıdır; üretim serbest bırakma değildir.
+
+\section{Bölüm özeti}
+Kademeli entegrasyon, bağımsız ölçüm, cihaz kimliği, test izlenebilirliği ve kontrollü değişiklik yönetimi birlikte gereklidir. Son bölümde tüm mimari kararları ortak servo tasarımının gereksinim, veri, zaman, bellek, kontrol, güvenlik ve doğrulama zincirine bağlayacağız.
