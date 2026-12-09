@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,scale=1.25]
+\coordinate(A)at(0,0);\coordinate(D)at(4,0);\coordinate(B)at(1,1.2);
+\coordinate(C)at(3.242,1.746);\coordinate(E)at(2.244,-.748);
+\draw[UYMGray,line width=4pt](A)--(D);\draw[UYMBlue,line width=4pt](A)--(B);
+\draw[UYMGreen,line width=3pt](B)--(C)--(D);
+\draw[UYMAmber,dashed,line width=2pt](B)--(E)--(D);
+\foreach \p in {A,B,C,D,E}{\fill[white,draw=UYMBlue,thick](\p)circle(.07);}
+\node[below]at(A){A};\node[below right]at(D){D};\node[above left]at(B){B};\node[above]at(C){$C_+$};\node[below]at(E){$C_-$};
+\node[below]at(2,-.1){$d$};
+\end{tikzpicture}
