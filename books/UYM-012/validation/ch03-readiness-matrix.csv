@@ -1,0 +1,6 @@
+element,scope,trl,mrl,evidence_gap,gate,owner_role,status
+Screw and guide,synthetic example,7,6,representative assembly fixture,G3,mechanical engineer,OPEN
+Drive electronics,synthetic example,6,5,thermal duty and board process,G3,electronics engineer,OPEN
+Encoder calibration,synthetic example,5,4,repeatability at temperature,G3,test engineer,OPEN
+Control software,synthetic example,6,,operational interface and version evidence,G3,software engineer,OPEN
+Assembly test fixture,synthetic example,,4,representative process experiment,G3,manufacturing engineer,OPEN
