@@ -1,0 +1,12 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=56mm,xlabel={Zaman (h)},ylabel={Kullanılamama olasılığı},xmin=0,xmax=2000,ymin=0,ymax=.0022,grid=major]
+\addplot[UYMBlue,thick,domain=0:1000,samples=60] {1-exp(-0.000002*x)};
+\addplot[UYMBlue,thick,domain=1000:2000,samples=60] {1-exp(-0.000002*(x-1000))};
+\addplot[UYMBlue,dashed] coordinates {(1000,.001998)(1000,0)};
+\addplot[UYMRed,dashed,domain=0:2000] {.000999334};
+\end{axis}
+\end{tikzpicture}
+\caption{Kusursuz test ve anlık onarım varsayımıyla gizli arıza olasılığının test çevriminde artması. Kırmızı çizgi çevrim ortalamasıdır.}
+\end{figure}

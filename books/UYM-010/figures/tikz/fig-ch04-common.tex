@@ -1,0 +1,10 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.85\linewidth,height=60mm,xlabel={Beta faktörü},ylabel={Görev başarısızlık olasılığı},xmin=0,xmax=1,ymin=.00008,ymax=.02,grid=major]
+\addplot[UYMBlue,very thick,domain=0:1,samples=101] {1-exp(-.01*x)+exp(-.01*x)*(1-exp(-.01*(1-x)))^2};
+\addplot[UYMRed,dashed,domain=0:1] {.0000990058};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Sabit kanal arıza oranı altında ortak neden payının iki kanallı onarımsız görev üzerindeki etkisi.}
+\end{figure}

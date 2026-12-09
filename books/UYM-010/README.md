@@ -1,6 +1,6 @@
 # UYM-010 — İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama
 
-**Durum:** 0.3.0 geliştirme baskısı; 3/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
+**Durum:** 0.4.0 geliştirme baskısı; 4/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Güvenlik problemini kurmak](chapters/01-guvenlik-problemi.tex)
@@ -19,3 +19,7 @@ Tüm sayısal örnekler eğitim amaçlıdır; gerçek ürünün uygunluk veya se
 - [Bölüm 3 — Risk modelleri, belirsizlik ve kabul ölçütleri](chapters/03-risk-belirsizlik-kabul.tex)
 - [Bölüm 3 laboratuvarı](simulations/python/ch03-risk.py)
 - [Bölüm 3 doğrulama kaydı](validation/ch03.md)
+
+- [Bölüm 4 — Arıza, hata, başarısızlık ve ortak neden](chapters/04-ariza-hata-ortak-neden.tex)
+- [Bölüm 4 laboratuvarı](simulations/python/ch04-faults.py)
+- [Bölüm 4 doğrulama kaydı](validation/ch04.md)
