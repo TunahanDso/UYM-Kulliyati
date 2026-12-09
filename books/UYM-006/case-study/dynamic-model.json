@@ -1,0 +1,98 @@
+{
+  "model": "UYM-006-2R-ideal-v1",
+  "status": "illustrative-not-measured",
+  "units": "SI",
+  "gravity_world_m_s2": [
+    0,
+    -9.81,
+    0
+  ],
+  "joint_axes_local": [
+    [
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "link_frame": "proximal joint, local x along link",
+  "links": [
+    {
+      "length_m": 0.4,
+      "mass_kg": 1.2,
+      "com_m": [
+        0.2,
+        0,
+        0
+      ],
+      "inertia_com_kg_m2": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0.016,
+          0
+        ],
+        [
+          0,
+          0,
+          0.016
+        ]
+      ]
+    },
+    {
+      "length_m": 0.3,
+      "mass_kg": 0.8,
+      "com_m": [
+        0.15,
+        0,
+        0
+      ],
+      "inertia_com_kg_m2": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0.006,
+          0
+        ],
+        [
+          0,
+          0,
+          0.006
+        ]
+      ]
+    }
+  ],
+  "payload_kg": 0,
+  "excluded": [
+    "rotor inertia",
+    "friction",
+    "elasticity",
+    "contact"
+  ],
+  "joint_limits_rad": [
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ]
+  ],
+  "joint_speed_limit_rad_s": [
+    1,
+    1
+  ]
+}
