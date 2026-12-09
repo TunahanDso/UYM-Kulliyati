@@ -1,0 +1,43 @@
+\section{Modelden fiziksel hedefe doğrulama katmanları}
+MIL (Model-in-the-Loop) kontrol algoritması ile bitki modelinin model ortamındaki etkileşimidir. SIL (Software-in-the-Loop) uygulama veya üretilmiş kodun host üzerinde bitki modeliyle çalıştırılmasıdır. PIL (Processor-in-the-Loop) hedef işlemcide derlenmiş kodun yürütülerek referans modelle karşılaştırılmasıdır. HIL (Hardware-in-the-Loop) gerçek denetleyici donanımının gerçek zamanlı bitki simülatörü ve I/O arayüzleriyle kapalı çevrim bağlanmasıdır \cite{hil28,pil28}. Terminoloji kullanılan araç zincirine göre değişebilir; bu kitap gerçek hedef ve gerçek zamanlı I/O bulunmadan HIL ifadesini kullanmaz.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=37mm,minimum height=10mm,align=center}]
+\node[st](a) at (0,0){MIL\\algoritma modeli};
+\node[st](b) at (4.5,0){SIL\\host kodu};
+\node[st](c) at (0,-2.1){PIL\\hedef CPU};
+\node[st](d) at (4.5,-2.1){HIL\\gerçek I/O};
+\node[st,draw=UYMGreen](e) at (2.25,-4.2){Fiziksel ürün\\kabulü};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\end{tikzpicture}
+\caption{Artan fiziksel gerçeklik ve farklı kanıt kapsamları. Bir üst katman alt katmanları gereksiz kılmaz.}\label{fig:ch28-levels}
+\end{figure}
+
+\subsection{Back-to-back sayısal eşdeğerlik}
+Aynı giriş ve başlangıç durumuyla referans ve aday çıktıları \(y_r[k]\), \(y_c[k]\) olsun. Bit-exact tamsayı sözleşmesinde her örnek eşit olmalıdır. Floating-point algoritmada birimlere uygun mutlak ve bağıl tolerans
+\[
+ |y_c[k]-y_r[k]|\le \epsilon_a+\epsilon_r|y_r[k]|
+\]
+kullanılabilir. Sıfır yakınında yalnız bağıl tolerans anlamsız olabilir. NaN, Inf, doygunluk, modüler wrap, mod değişimi ve hata bayrakları ayrı karşılaştırılır. Zaman eşlemesi yapılmadan aynı satır numarası aynı fiziksel ana karşılık gelmeyebilir. Eşdeğerlik hatalı referansı doğru yapmaz.
+
+PIL için derlenmiş binary hash'i, compiler/ABI, clock, floating-point modu, integer genişlikleri ve hedef dönüş verisi saklanır. Host ve hedef farklı optimizasyonla çalışıyorsa undefined behavior, FPU rounding ve aliasing farkları ortaya çıkabilir. Yalnız çapraz derleme ve ELF inceleme PIL değildir; kod hedef CPU'da çalıştırılmalıdır. Önceki ARM ELF kontrolü bu nedenle statik kanıt olarak kalır.
+
+\subsection{HIL gerçek zaman sözleşmesi}
+Örnek servo iç akım periyodu 50 mikrosaniyedir. HIL bitki adımı 10 mikrosaniye seçilirse her kontrol periyodunda beş adım vardır. Bu seçim yeterli doğruluk garantisi değildir: bitki dinamiği, I/O gecikmesi, anahtarlama modeli ve entegrasyon hatası dikkate alınır. Her adım için örnek olarak hesap 4, I/O 2, zamanlama jitter payı 1 mikrosaniye ayrılırsa 7 mikrosaniye toplam ve 3 mikrosaniye bütçe payı vardır. Bunlar simülatör üzerinde ölçülmüş süre değildir. Adım kaçırılırsa test koşulları geçersiz işaretlenmeli, simülatör güvenli kapatma politikasına geçmelidir. Testbench gecikmesi denetleyicinin gerçek gecikmesiymiş gibi raporlanmaz.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=10mm,align=center}]
+\node[st](c) at (0,0){Gerçek MCU\\denetleyici};
+\node[st](i) at (4,0){I/O arayüzü\\ölçekleme};
+\node[st](p) at (8,0){Gerçek zamanlı\\bitki modeli};
+\node[st,draw=UYMAmber](f) at (4,-2){Hata enjeksiyonu\\ve inhibit};
+\draw[->](c) to[bend left=16] node[above]{PWM}(i);
+\draw[->](i) to[bend left=16] node[above]{giriş}(p);
+\draw[->](p) to[bend left=16] node[below]{sensör}(i);
+\draw[->](i) to[bend left=16] node[below]{ADC}(c);
+\draw[->,UYMAmber](f)--(i);
+\end{tikzpicture}
+\caption{Kavramsal HIL düzeni; gerçek enerji taşıyan motor yerine ölçeklenmiş I/O ile bitki simülatörü.}\label{fig:ch28-hil}
+\end{figure}
+
+HIL'de akım ve enkoder sinyalleri uygun elektriksel arayüzle üretilir. Gerilim sınırları, galvanik izolasyon, hata enjeksiyon sınırları, testbench acil durdurma ve güvenli çıkışlar ayrı tasarlanır. HIL'nin gerçek motor sürücüsü, mekanik yük ve EMC davranışını bütünüyle temsil ettiği varsayılmaz. Güç donanımı içeren PHIL farklı risk ve kararlılık analizi ister; bu kitapta fiziksel PHIL kurulumu yapılmamıştır.

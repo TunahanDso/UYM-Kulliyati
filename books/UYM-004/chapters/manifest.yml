@@ -112,7 +112,7 @@ chapters:
   - number: 28
     title: "Birim Testi, SIL, PIL, HIL ve CI"
     part: 6
-    status: planned
+    status: draft
   - number: 29
     title: "Kart Üstü Entegrasyon, Üretim ve Kabul"
     part: 6

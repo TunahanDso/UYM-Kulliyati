@@ -1,0 +1,30 @@
+\begin{chaptergoalbox}
+Gereksinimden doğrulama yöntemine izlenebilirlik kurmak; birim, entegrasyon, MIL, SIL, PIL ve HIL kanıtlarını ayırmak; hata enjeksiyonu ve karşılaştırmalı test tasarlamak; CI ile fiziksel kabul arasındaki sınırı belirlemek.
+\end{chaptergoalbox}
+\section{Test sonucu ile mühendislik kanıtı arasındaki fark}
+Verification, tanımlı gereksinimlerin karşılanıp karşılanmadığına; validation ise ürünün amaçlanan ortam ve kullanım için uygunluğuna bakar. Test, analiz, inceleme ve gösterim birbirini tamamlayan kanıt yöntemleridir \cite{nasaver28}. Örneğin 20 kHz akım görevinin bir host testinde doğru sayıyı üretmesi, hedef kartın 50 mikrosaniyelik deadline'ı sağladığına kanıt değildir. Gerçek PWM kenarı, analog sensör, besleme ve yük ile yapılan ölçüm başka bir kanıt gerektirir. Bir testin PASS olması sadece o testin önkoşulları ve oracle'ı altında anlamlıdır.
+
+Ortak 300 mm, 35 kg servo vakasında gereksinim kimliği, koşul, ölçüm büyüklüğü, birim, sınır, belirsizlik, kullanılan donanım/yazılım sürümü, test yöntemi ve ham kanıt ilişkisi kayıt altına alınır. Bölüm 27'nin INVALID ve INCONCLUSIVE kararları, PASS ve FAIL kadar önemlidir. Test çalışmadıysa NOT RUN, ortam hazır değilse BLOCKED ayrı durumdur. Başarısız testleri filtreleyip yalnız geçenleri raporlamak uygunluk kanıtını bozar.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Gereksinim & Mevcut öğretim kanıtı & Açık hedef kanıtı\\\midrule
+EMB-001/003 & Boot, yetki ve hata kilidi modelleri & Fiziksel gate/reset, yeniden başlama\\
+EMB-002 & CRC, HMAC ve tazelik host testleri & Gerçek IPC ve oturum yaşam döngüsü\\
+EMB-004/006 & Zaman analizi, sentetik trace & Hedef WCET, faz ve fiziksel update\\
+EMB-005 & Bütçe ve örnek ARM ELF & Nihai image/map/stack ölçümü\\
+EMB-007 & Prefix güç kesintisi modeli & Gerçek flash ve brownout\\
+EMB-008 & İdeal kontrol/duruş hesapları & Mekanik, elektriksel ve ısıl kabul\\\bottomrule
+\end{tabularx}
+\end{center}
+Gereksinim kapsamı ile kaynak kod kapsamı eşit değildir. Yüzde 100 branch coverage, yanlış gereksinimi veya yanlış oracle'ı tespit etmeyebilir. Kapsam ölçümü test edilmemiş kodu bulmaya yardımcı olur; tek başına güvenlik veya doğruluk iddiası değildir.
+
+\subsection{Birim testi ve oracle tasarımı}
+Birim testi küçük bir sözleşmenin giriş, çıkış ve durum değişimini sınar. Bağımlılık enjeksiyonu ile clock, register erişimi, flash ve taşıma katmanı test doubles üzerinden kontrol edilebilir. Stub önceden belirlenmiş veri verir, mock beklenen etkileşimi kontrol eder, fake basitleştirilmiş davranış uygular. Bunların gerçek donanım yan etkilerini taklit etme sınırı belgelenir. Örneğin RAM tabanlı flash fake'i programlamada yalnız 1'den 0'a bit geçişini modellemiyorsa önemli bir kusuru gizleyebilir.
+
+Oracle, beklenen davranışın bağımsız tanımıdır. Aynı algoritmayı aynı hatayla iki dilde yazmak bağımsız doğrulama değildir. Analitik çözüm, kapalı form, bağımsız kütüphane, fiziksel referans ve özellik tabanlı invariant birlikte kullanılabilir. Bölüm 19'un Q15 taraması gibi sınır ve aritmetik özellikleri, Bölüm 24'ün kesinti taraması gibi durum geçişleri test edilir. Rastgele testte seed, dağılım ve hata üreten giriş korunur. Regression test, düzeltilen hatanın yeniden ortaya çıkmasını engellemeye yöneliktir.
+
+\subsection{Sınır, eşdeğer sınıf ve mutasyon}
+20 ms komut ömrü için 19900 mikrosaniye nominal sınır, 100 mikrosaniye belirsizlik payı ile seçilmişti. 19899, 19900 ve 19901 gibi komşu değerler karşılaştırma eşitliğini sınar. 32 bit wrap, gelecekteki damga, yanlış oturum ve tekrar sıra ayrı eşdeğer sınıflardır. Test dizisi yalnız nominal başarı örneği içermemelidir.
+
+Mutasyon testi küçük yapay kusurlar ekleyip testlerin bunları yakalayıp yakalamadığını gözler. Örneğin \(age>19900\) yerine \(age\ge19900\) kullanılması sınır testinde fark yaratır; fault kilidini kaldırmak yeniden bağlantı testinde fark yaratır. Mutasyon skoru öldürülen mutasyonların değerlendirilebilir mutasyonlara oranıdır; eşdeğer mutasyonlar ve çalıştırılamayanlar açık tutulur. Tüm olası kusurların kapsandığı iddia edilmez.

@@ -60,3 +60,5 @@ Ch25: EMB-001/002/003/007 için [ADR-007](adr-007-trust-chain.md), 4200 politika
 Ch26: EMB-001/005/007/008 için [ADR-008](adr-008-config-lifecycle.md), 1200 semantik durum/dil, 99 prefix ve ideal aşınma [host deneyleri](../validation/ch26.md). Gerçek bellek, GC, transaction ve fiziksel kalibrasyon kabulü açık.
 
 Ch27: EMB-004/006 için [ölçüm planı](measurement-plan.md), 2772 iz/dil ve belirsizlikli dört zaman kapısı [host deneyleri](../validation/ch27.md). Hedef zaman kalibrasyonu, mutlak faz, gerçek WCET ve fiziksel ölçüm açık.
+
+Ch28: [gereksinim-doğrulama matrisi](verification-matrix.md), 576 tek adım/dil, 486 host kapalı çevrim satırı/dil ve bağımsız Python oracle [deneyi](../validation/ch28.md). Hedef PIL, HIL ve fiziksel kabul açık.

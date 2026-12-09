@@ -300,3 +300,15 @@ figures:
     chapter: 27
     source: chapters/ch27/04-laboratuvar.tex
     status: draft
+  - id: fig:ch28-levels
+    chapter: 28
+    source: chapters/ch28/02-katmanlar.tex
+    status: draft
+  - id: fig:ch28-hil
+    chapter: 28
+    source: chapters/ch28/02-katmanlar.tex
+    status: draft
+  - id: fig:ch28-loop
+    chapter: 28
+    source: chapters/ch28/03-laboratuvar.tex
+    status: draft
