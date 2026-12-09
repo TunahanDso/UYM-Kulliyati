@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Normalize zaman},ylabel={Normalize büyüklük},xmin=0,xmax=10,ymin=0,ymax=1.2,grid=major,legend pos=north east]
+\addplot[UYMBlue,thick] coordinates {(0,1)(3,1)(5,0)(8,0)(10,1)};
+\addlegendentry{Gerilim}
+\addplot[UYMGreen,thick] coordinates {(0,0)(3,0)(5,1)(8,1)(10,0)};
+\addlegendentry{Akım}
+\addplot[UYMRed,dashed,thick,domain=3:5,samples=40,forget plot]{(x-3)*(5-x)/4};
+\addplot[UYMRed,dashed,thick,domain=8:10,samples=40]{(x-8)*(10-x)/4};
+\addlegendentry{Güç çakışması}
+\end{axis}
+\end{tikzpicture}
