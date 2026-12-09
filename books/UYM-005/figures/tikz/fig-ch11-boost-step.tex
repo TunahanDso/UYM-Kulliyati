@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.3cm},width=.88\linewidth,height=4.7cm,grid=major,xlabel={Zaman (ms)}]
+\nextgroupplot[xmin=0,xmax=.1,ymin=39.99,ymax=40.03,ylabel={Gerilim (V)}]
+\addplot[UYMRed,thick] coordinates {(0,40)(.01,39.9975129)(.02,39.9961111)(.03,39.9957919)(.04,39.9965510)(.05,39.9983823)(.075,40.0075961)(.1,40.0232924)};
+\addplot[UYMGray,dashed] coordinates {(0,40)(.1,40)};
+\nextgroupplot[xmin=0,xmax=5,ylabel={Gerilim (V)}]
+\addplot[UYMBlue,thick] coordinates {(0,40)(.03,39.9957919)(.1,40.0232924)(.2,40.1454898)(.3,40.3435429)(.4,40.5838470)(.5,40.8278405)(.75,41.2263276)(1,41.1102685)(1.5,40.2475164)(2,40.6432605)(3,40.4409015)(4,40.9550097)(5,40.5304189)};
+\addplot[UYMGray,dashed] coordinates {(0,40.6779661)(5,40.6779661)};
+\end{groupplot}
+\end{tikzpicture}
