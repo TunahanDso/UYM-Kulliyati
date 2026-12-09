@@ -1,5 +1,5 @@
 book: UYM-011
-version: '0.4'
+version: '0.5'
 chapters:
   - number: '01'
     title: "Sistem düşüncesi ve model merkezli mühendislik"
@@ -24,7 +24,8 @@ chapters:
   - number: '05'
     title: "İşlevsel ayrıştırma ve mantıksal mimari"
     part: 2
-    status: planned
+    status: draft
+    file: chapters/05-islevsel-ayristirma.tex
   - number: '06'
     title: "Fiziksel mimari, arayüzler ve sözleşmeler"
     part: 2

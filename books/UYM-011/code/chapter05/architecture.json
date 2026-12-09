@@ -1,0 +1,104 @@
+{
+  "scope": "educational synthetic; no safety certification",
+  "functions": [
+    "F-01",
+    "F-02",
+    "F-03",
+    "F-04",
+    "F-05",
+    "F-06",
+    "F-07",
+    "F-08"
+  ],
+  "logical": [
+    "L-CMD",
+    "L-EST",
+    "L-CTRL",
+    "L-PERM",
+    "L-ACT",
+    "L-TWIN"
+  ],
+  "allocations": [
+    [
+      "F-01",
+      "L-CMD"
+    ],
+    [
+      "F-02",
+      "L-EST"
+    ],
+    [
+      "F-03",
+      "L-EST"
+    ],
+    [
+      "F-04",
+      "L-CTRL"
+    ],
+    [
+      "F-05",
+      "L-PERM"
+    ],
+    [
+      "F-06",
+      "L-ACT"
+    ],
+    [
+      "F-07",
+      "L-TWIN"
+    ],
+    [
+      "F-08",
+      "L-TWIN"
+    ]
+  ],
+  "requirements": {
+    "R-LOCAL": [
+      "F-01",
+      "F-02",
+      "F-03",
+      "F-04",
+      "F-05",
+      "F-06"
+    ],
+    "R-TWIN": [
+      "F-07",
+      "F-08"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "measure",
+      "ms": 1,
+      "after": []
+    },
+    {
+      "id": "estimate",
+      "ms": 1.5,
+      "after": [
+        "measure"
+      ]
+    },
+    {
+      "id": "control",
+      "ms": 0.8,
+      "after": [
+        "estimate"
+      ]
+    },
+    {
+      "id": "apply",
+      "ms": 0.7,
+      "after": [
+        "control"
+      ]
+    },
+    {
+      "id": "publish",
+      "ms": 2,
+      "after": [
+        "estimate"
+      ]
+    }
+  ]
+}

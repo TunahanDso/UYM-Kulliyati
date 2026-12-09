@@ -1,0 +1,238 @@
+\chapter{İşlevsel Ayrıştırma ve Mantıksal Mimari}
+\label{ch:functional-architecture}
+\begin{chaptergoalbox}
+Gereksinim, işlev, mantıksal bileşen ve fiziksel gerçekleştirme arasındaki ayrımı kurmak; işlevleri sınır ve akışlarıyla ayrıştırmak; davranış ve eşzamanlılık ilişkilerini modellemek; tahsis matrisleri ile kapsamı değerlendirmek; gecikme ve bağımlılık bütçeleri oluşturmak; nominal ve bozulmuş senaryolar için mimari kanıt planlamak.
+\end{chaptergoalbox}
+
+\section{Çözümden önce davranış}
+Bir sistemin hangi motoru, işlemciyi veya haberleşme protokolünü kullanacağı, hangi problemi çözeceği ve hangi davranışları sağlayacağı bilinmeden belirlenmemelidir. NASA sistem tasarım süreçlerinde mantıksal ayrıştırma, teknik gereksinimlerin işlevsel, davranışsal ve zamansal ilişkilerini açığa çıkararak tasarım çözümüne temel sağlar \cite{nasaLogical}. SEBoK işlevsel mimariyi sistemin görevini gerçekleştirmek için giriş akışlarını çıkış akışlarına dönüştüren işlevler ve alt işlevler üzerinden açıklar \cite{sebokFunctional}.
+
+\begin{definitionbox}{İşlev ve mimari}
+İşlev belirli bir girdiyi, durum ve koşullar altında bir çıktıya veya gözlenebilir etkiye dönüştüren amaçlı davranıştır. İşlevsel mimari bu davranışların ve akışların örgütlenişidir. Mantıksal mimari, işlevleri gerçekleştirmek üzere tanımlanan sorumluluk sahibi öğeler ile ilişkilerini düzenler. Fiziksel mimari ise gerçekleştirme bileşenlerini, yerleşimi ve fiziksel bağlantıları belirler.
+\end{definitionbox}
+
+Bu ayrım mutlak bir terminoloji kuralı değildir; modelleme yöntemleri işlevsel ve mantıksal görünümleri farklı biçimde gruplayabilir. Burada çözümden bağımsız davranıştan gerçekleştirme kararına doğru öğretici bir ayrım kullanılacaktır. Mimari kararlar gereksinim analizini geri besleyebilir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{27mm}XX}
+\toprule
+Düzey & Soru & Servo örneği\\
+\midrule
+Gereksinim & Ne sağlanmalı? & Hedef hız, süre, hata sınırı\\
+İşlev & Ne yapılmalı? & Hareketi ölç, komutu değerlendir\\
+Mantıksal öğe & Sorumluluk kimde? & Algılama, denetim ve izin yönetimi\\
+Fiziksel öğe & Nasıl gerçekleştirilir? & Enkoder, mikrodenetleyici, sürücü\\
+Kanıt & Nasıl gösterilir? & Ölçüm, analiz, entegrasyon testi\\
+\bottomrule
+\end{tabularx}
+\caption{Mimari düzeylerin örnek ayrımı.}
+\end{table}
+
+\section{Kara kutu ve beyaz kutu}
+İlk adım sistem sınırına göre dış girdileri, çıktıları, çevresel etkileri ve kısıtları belirlemektir. Kara kutu görünümü iç gerçekleştirmeden bağımsızdır. Beyaz kutu görünümü içerideki işlevleri ve ilişkilerini açığa çıkarır.
+
+Bir nedensel dinamik işlev için
+\[
+y(t)=\mathcal F_t(u_{[0,t]},x_0,d_{[0,t]},p)
+\]
+yazılabilir. Burada $u$ komutlar, $d$ bozucular, $x_0$ başlangıç durumu ve $p$ parametrelerdir. Alt indis geçmiş girdilerin etkisini belirtir. Belleksiz statik bir işlevde bu geçmişe gerek olmayabilir. Enerji ve madde akışlarını taşıyan fiziksel alt işlevler için nedensellik önceden her zaman atanamaz; denklem tabanlı eşlenik portlar daha uygun olabilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,minimum width=44mm,minimum height=18mm}]
+\node[b] (s) {F-00\\Kontrollü hareket üret};
+\draw[->] ([xshift=-30mm]s.west)--node[above,font=\scriptsize]{Görev komutu}(s.west);
+\draw[->] (s.east)--node[above,font=\scriptsize]{Hareket}++(27mm,0);
+\draw[->] ([yshift=12mm]s.north)--node[right,font=\scriptsize]{Enerji, yük}(s.north);
+\draw[->] (s.south)--node[right,font=\scriptsize]{Durum, arıza}++(0,-12mm);
+\end{tikzpicture}
+\caption{Servo ekseninin kara kutu görünümü; oklar seçilmiş sınır akışlarını gösterir.}
+\end{figure}
+
+\section{İşlevsel ayrıştırma yöntemleri}
+Üst işlev, daha küçük ve sınanabilir alt işlevlere ayrılır. İyi bir ayrıştırma alt işlevlerin birlikte üst amaca nasıl katkıda bulunduğunu açıklar. Yalnızca bir ağaç oluşturmak yeterli değildir; kardeş işlevlerin akış ilişkileri, yürütülme koşulları ve zaman kısıtları da modellenir.
+
+Ayrıştırma derinliği risk, karmaşıklık, tahsis edilebilirlik ve test edilebilirlikle belirlenir. Aynı ayrıntı düzeyinde eylem odaklı adlandırma tercih edilebilir: ölç, yorumla, karar ver, uygula, doğrula. Bir bileşen adı kullanılması işlev ile çözümün erken karışmasına neden olabilir. Örneğin enkoder yerine mil açısını ölç ifadesi kullanılır.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{15mm}p{43mm}XX}
+\toprule
+Kimlik & İşlev & Girdi & Çıktı\\
+\midrule
+F-01 & Komutu değerlendir & Görev, mod & Geçerli hedef\\
+F-02 & Hareketi ölç & Fiziksel durum & Zamanlı ölçüm\\
+F-03 & Durumu kestir & Ölçüm, model & Kestirim ve kalite\\
+F-04 & Denetim talebi üret & Hedef, kestirim & Tork talebi\\
+F-05 & Yerel izin ve sınırı değerlendir & Talep, izin & Yetkili talep\\
+F-06 & Hareket üret & Yetkili talep, enerji & Fiziksel hareket\\
+F-07 & İkiz durumunu güncelle & Telemetri, model & Durum ve veri yaşı\\
+F-08 & Karar desteği üret & İkiz durumu & Yetki vermeyen öneri\\
+\bottomrule
+\end{tabularx}
+\caption{Sürekli servo örneğinin işlevsel ayrıştırması. F-05 öğretici bir sorumluluktur, sertifikalı emniyet tasarımı değildir.}
+\end{table}
+
+Alt işlevler üst işlevin bütün sınır girdilerini ve çıktılarını gerekli kapsamda açıklamalıdır. Bir üst işlevin enerji girişinin alt modelde kaybolması, aktüatör performansının enerji kaynağından bağımsız sanılmasına yol açabilir. İç akışlar yeni dış arayüzler gibi sayılmamalıdır.
+
+\subsection{İşlev ağacı ve akış grafiği}
+İşlev ağacı parça-bütün ilişkisini, akış grafiği ise bilgi veya fiziksel etkileşimleri gösterir. Ağacın kardeş düğümleri arasında akış bulunabilir. Her iki görünümün aynı işlev kimliklerini kullanması gerekir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=6mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=25mm,minimum height=11mm,font=\small}]
+\node[b] (f1) {F-01\\Komut};
+\node[b,right=of f1] (f4) {F-04\\Denetim};
+\node[b,right=of f4] (f5) {F-05\\İzin};
+\node[b,right=of f5] (f6) {F-06\\Hareket};
+\node[b,below=of f6] (f2) {F-02\\Ölçüm};
+\node[b,left=of f2] (f3) {F-03\\Kestirim};
+\node[b,below=of f3] (f7) {F-07\\İkiz};
+\node[b,left=of f7] (f8) {F-08\\Öneri};
+\draw[->] (f1)--(f4);
+\draw[->] (f4)--(f5);
+\draw[->] (f5)--(f6);
+\draw[->] (f6)--(f2);
+\draw[->] (f2)--(f3);
+\draw[->] (f3.west)-|(f4.south);
+\draw[->] (f3)--(f7);
+\draw[->] (f7)--(f8);
+\draw[->,dashed] (f8.west)--++(-8mm,0)|-(f1.west);
+\end{tikzpicture}
+\caption{İşlev akışları; kesikli öneri yolu yalnızca yetkili komut değerlendirmesine sunulur, doğrudan aktüatöre gitmez.}
+\end{figure}
+
+\section{Akış semantiği ve sözleşme}
+İşlevler arasında bilgi, enerji veya madde akışı olabilir. Bir hız ölçüm akışında büyüklük türü, birim, işaret, referans çerçevesi, örnekleme zamanı ve kalite alanları tanımlanır. Bir tork talebi ile gerçek uygulanan tork aynı değildir. Talep sınırlandırılabilir, sürücü doyuma girebilir veya enerji kaynağı yetersiz kalabilir.
+
+İşlev sözleşmesi varsayım ve garanti ile ifade edilebilir. İşlev $F_i$ için
+\[
+A_i(u,x,d)\Longrightarrow G_i(y,x')
+\]
+yazılır. Örneğin kestirim işlevi giriş verisinin zaman ve kalite şartlarını varsayar; bunlar altında belirli bir çıktı anlamını ve hata bütçesini garanti etmeyi hedefler. Varsayım sağlanmadığında garanti kendiliğinden geçerli değildir; geçersiz çıktı davranışı ayrıca tanımlanır.
+
+İki işlev art arda bağlandığında birinci işlevin garantisinin ikincinin varsayımına uygunluğu denetlenir. $G_1\Rightarrow A_2$ ilişkisi, ortak çevre varsayımları altında bileşim için yeterli bir yerel koşul olabilir. Bütün sistemin kararlılığı, eşzamanlılığı veya emniyeti bundan tek başına çıkmaz.
+
+\section{Davranış, eşzamanlılık ve geri besleme}
+Bir hareket döngüsünde ölçüm, kestirim, denetim ve uygulama tekrar eder. Grafik üzerindeki çevrim hatalı bir döngü olmak zorunda değildir; geri besleme fiziksel kontrolün temelidir. Ancak görev bağımlılık grafiğinde gecikmesiz karşılıklı bekleme kilitlenme oluşturabilir. Fiziksel dinamik, veri akışı ve yürütme sıralaması ayrı modellenmelidir.
+
+Bir örnek zaman diliminde olaylar kısmi sıralamayla gösterilebilir. Ölçüm $M_k$ tamamlanmadan o ölçümü kullanan kestirim $E_k$, kestirim tamamlanmadan denetim $C_k$ başlatılmaz. Telemetri gönderimi $P_k$, aynı kestirimden sonra ayrı bir yol izleyebilir. Bir sonraki ölçüm $M_{k+1}$ başka bir örnekleme olayına aittir. Bu indeksleme çevrimsel kontrolün tek örnek içindeki bağımlılıklarını yönlü çevrimsiz grafik olarak ifade etmeyi mümkün kılar.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=6mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=25mm,minimum height=11mm,font=\small}]
+\node[b] (m) {Ölçüm\\1 ms};
+\node[b,right=of m] (e) {Kestirim\\1.5 ms};
+\node[b,right=of e] (c) {Denetim\\0.8 ms};
+\node[b,right=of c] (a) {İzin ve çıkış\\0.7 ms};
+\node[b,below=of c] (p) {Telemetri\\2 ms};
+\draw[->] (m)--(e);
+\draw[->] (e)--(c);
+\draw[->] (c)--(a);
+\draw[->] (e.south)|-(p.west);
+\end{tikzpicture}
+\caption{Tek örnek içindeki sentetik yürütme bağımlılıkları. Telemetri yolu yerel denetimin önkoşulu değildir.}
+\end{figure}
+
+\subsection{Kritik yol ve zaman bütçesi}
+Görevlerin yürütme süreleri $c_i$ ve öncül kümesi $\operatorname{pred}(i)$ olsun. Yeterli bağımsız yürütme kaynağı ve iletişim maliyetinin bu sürelerde kapsandığı varsayımı altında en erken bitiş
+\[
+EF_i=c_i+\max_{j\in\operatorname{pred}(i)} EF_j
+\]
+ile bulunur; öncülü olmayan düğüm için maksimum sıfırdır. En uzun bağımlılık yolunun süresi bu ideal kaynak modelinde tamamlanma süresidir. Paylaşılan işlemci, kesme, öncelik ve kilitler varsa kaynak çizelgelemesi ayrıca analiz edilir.
+
+\begin{workedexamplebox}{Yerel kontrol ve telemetri}
+Ölçüm 1 ms, kestirim 1.5 ms, kontrol 0.8 ms ve izin/çıkış 0.7 ms sürsün. Yerel yol $1+1.5+0.8+0.7=4$ ms'dir. Kestirimden sonra telemetri 2 ms sürerse ideal bağımsız telemetri yolu $4.5$ ms olur. 5 ms yerel süre sınırında 1 ms marj bulunur. Tek kaynakta bütün işlemler sıralı yürütülürse toplam 6 ms'dir. Telemetri kontrolün önkoşulu olmasa bile kaynak yarışması kontrol süresini bozabilir. İşlevsel ayrılık fiziksel zaman yalıtımının kanıtı değildir.
+\end{workedexamplebox}
+
+\section{Mantıksal bileşenler ve sorumluluk}
+Mantıksal bileşenlerin sınırları işlevsel sorumluluk, değişim hızı, güvenlik alanı, performans ve hata yayılımına göre seçilir. Her işlevi ayrı bir süreç yapmak gerekmez; tek mantıksal bileşen birden fazla işlevi üstlenebilir. Bir işlev de birden fazla bileşenin işbirliğiyle gerçekleştirilebilir.
+
+Örnek mimaride L-CMD komut değerlendirmesi, L-EST ölçüm ve kestirim, L-CTRL denetim, L-PERM yerel izin, L-ACT hareket üretimi, L-TWIN ikiz ve karar desteği sorumluluklarını üstlenir. Bunların her birinin ayrı donanım olması henüz kararlaştırılmamıştır. Özellikle yerel izin işlevinin gereken bağımsızlığı risk analizine göre fiziksel mimaride ayrıca sağlanmalıdır.
+
+\section{Tahsis matrisleri ve kapsam analizi}
+$F=\{f_1,\ldots,f_n\}$ işlevler, $L=\{\ell_1,\ldots,\ell_m\}$ mantıksal öğeler olsun. İkili tahsis matrisi
+\[
+A_{ij}=\begin{cases}1& f_i\text{ işlevine }\ell_j\text{ katkı sağlıyorsa},\\0&\text{diğer durumda}\end{cases}
+\]
+olarak tanımlanabilir. Satır toplamı sıfır olan işlev tahsis edilmemiştir. Birden fazla öğeye tahsis edilen işlevde birincil sorumluluk, işbirliği protokolü ve kabul kanıtı açık olmalıdır. Sütun toplamı sıfır olan öğe gereksiz olabileceği gibi henüz modellenmemiş bir sorumluluğa da işaret edebilir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+İşlev & CMD & EST & CTRL & PERM & ACT & TWIN\\
+\midrule
+F-01&1&0&0&0&0&0\\
+F-02&0&1&0&0&0&0\\
+F-03&0&1&0&0&0&0\\
+F-04&0&0&1&0&0&0\\
+F-05&0&0&0&1&0&0\\
+F-06&0&0&0&0&1&0\\
+F-07&0&0&0&0&0&1\\
+F-08&0&0&0&0&0&1\\
+\bottomrule
+\end{tabular}
+\caption{Örnek birincil sorumluluk tahsisi. İşbirliği ve akış ilişkileri ayrı kayıtlardır.}
+\end{table}
+
+Gereksinim--işlev matrisi $B$ ile işlev--mantıksal öğe matrisi $A$ birleştirildiğinde Boole çarpımı
+\[
+C_{rk}=\bigvee_i (B_{ri}\land A_{ik})
+\]
+bir gereksinimin hangi mantıksal öğelerle ilişkilendirildiğini gösterir. Bu ilişki kapsamı ölçmeye yardım eder, gereksinimin karşılandığının kanıtı değildir. Bir gereksinime bağlı birden fazla işlev varsa her işlevin kapsamı ayrı kontrol edilmelidir.
+
+\subsection{Bağımlılık yoğunluğu ve aday bölümleme}
+İşlev akış grafiği $G=(F,E)$ ve bölümleme $\rho:F\to L$ olsun. İşlevler arasındaki akış ağırlıkları $w_{ij}\geq0$ için
+\[
+C_{\rm cut}(\rho)=\sum_{(i,j)\in E}w_{ij}\,\mathbf 1[\rho(i)\ne\rho(j)]
+\]
+mantıksal sınırları aşan ağırlıklı akış maliyetini ölçer. Ağırlıklar örneğin veri trafiği veya göreli entegrasyon maliyeti olabilir; farklı birimler doğrudan karıştırılmamalıdır. Tüm işlevleri tek öğeye koymak bu ölçüyü sıfırlayabilir fakat bağımsızlık, bakım, güvenlik ve gerçek zaman gereksinimlerini bozabilir. Amaç fonksiyonu kısıtlarla birlikte kullanılır.
+
+\section{Dijital ikiz ve yerel kontrolün ayrılması}
+Dijital ikizden gelen bakım veya performans önerisi, yerel hareket yetkisi değildir. İkiz veri kalitesi yetersiz olduğunda öneri geçersiz olarak işaretlenebilir. Yerel kontrol döngüsünün davranışı ağ bağlantısından bağımsız tanımlanmalıdır. İkizin uzak hizmette olması, yerel emniyet için gerekli bağımsız donanımın veya risk azaltma tedbirlerinin yerine geçmez.
+
+\begin{warningbox}{Mantıksal ayrılık fiziksel bağımsızlık değildir}
+İki yazılım modülü aynı işlemcide, aynı güç kaynağında ve aynı zamanlayıcı altında çalışıyorsa ortak arızalara maruz kalabilir. Emniyet veya kullanılabilirlik iddiası için ortak nedenli arızalar, kaynak paylaşımı ve hata sınırları ayrıca değerlendirilmelidir.
+\end{warningbox}
+
+\section{Mimari senaryo incelemesi}
+Nominal durumda geçerli komut alınır, ölçüm ve kestirim üretilir, kontrol talebi hesaplanır, yerel izin değerlendirilir ve fiziksel hareket üretilir. İkiz telemetriyi asenkron tüketir. Arıza durumunda eski veri, geçersiz ölçüm, kaybolan bağlantı veya sürücü doyumu için her işlevin çıktı durumu açık olmalıdır.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{27mm}XX}
+\toprule
+Olay & Beklenen mimari tepki & Kanıt adayı\\
+\midrule
+İkiz bağlantısı kesildi & Yerel kontrolün tanımlı davranışı sürer & Bağlantı kesme testi\\
+Ölçüm geçersiz & Kestirim kalite durumu iletilir & Hata enjeksiyonu\\
+Komut süresi doldu & Komut kabulü engellenir & Zaman damgası testi\\
+Sürücü doyumu & Gerçekleşen değer ile talep ayrılır & Doyum analizi ve test\\
+Model sürümü uyuşmadı & İkiz önerisi yayımlanmaz & Sürüm uyumu testi\\
+\bottomrule
+\end{tabularx}
+\caption{Bozulmuş senaryo incelemesi. Fiziksel emniyet tepkisi uygulamaya özel risk analizi gerektirir.}
+\end{table}
+
+\section{Uygulama ve mimari kabul}
+Ek Python uygulaması, işlev kimliklerinin tekilliğini, tahsis kapsamını ve tek örnek için çevrimsiz görev grafiğini denetler. Kritik yol hesabı ile yerel ve telemetri yollarını karşılaştırır. JSON örnek modeli, gereksinim--işlev ve işlev--mantıksal öğe ilişkilerini taşır. Bu örnek tam SysML modeli, gerçek zaman çizelgelenebilirlik ispatı veya emniyet doğrulaması değildir.
+
+Mimari incelemede üst işlevin kapsamı, dış arayüzler, tüm gereksinimlerin izleri, eşzamanlılık, hata senaryoları, kaynak paylaşımı ve doğrulama yöntemi değerlendirilmelidir. Kapsam analizi başarılı olsa bile dinamik davranış ve fiziksel entegrasyon ayrıca sınanır.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Servo ekseninin F-02 işlevini örnekleme, zaman damgalama ve kalite kontrolü alt işlevlerine ayırın.
+\item F-07 ile F-08'i ayrı mantıksal bileşenlere tahsis edin; aralarındaki sözleşmeyi tanımlayın.
+\item Kestirim süresi 2.7 ms olursa yerel yol süresini ve 5 ms sınırına göre marjı hesaplayın.
+\item Aynı işlemcide telemetri yerel kontrolden önce çalışırsa örnek yürütme süresini inceleyin.
+\item Bir gereksinime bağlı iki işlevden yalnızca biri tahsis edilmişse basit Boole kapsam denetiminin neden yeterli olmadığını gösterin.
+\item İkiz bağlantısı kesildiğinde yerel kontrol ve kullanıcı arayüzünün sorumluluklarını ayırın.
+\end{enumerate}
+\subsection*{Seçili çözümler}
+Üçüncü soruda yerel yol $1+2.7+0.8+0.7=5.2$ ms, marj eksi 0.2 ms'dir. Dördüncü soruda verilen başlangıç sürelerinde telemetri kestirimden sonra ve kontrolden önce aynı kaynakta çalışırsa yerel yol 6 ms olur. Beşinci soruda Boole çarpımı en az bir ilişkili öğe gösterebilir; her gerekli işlevin tahsisi ayrıca denetlenmelidir.
+
+\section{Sonuç}
+İşlevsel ayrıştırma, sistemin ne yapması gerektiğini, mantıksal mimari ise bu davranışın hangi sorumluluklar arasında örgütlendiğini tanımlar. İyi mimari hem nominal işlevleri hem bozulmuş senaryoları, zaman bütçelerini ve akış semantiğini kapsar. Sonraki bölüm mantıksal kararların fiziksel bileşenlere, arayüzlere ve gerçekleştirme sözleşmelerine nasıl dönüştürüldüğünü inceleyecektir.
+\chapterbibliography

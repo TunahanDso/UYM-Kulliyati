@@ -1,6 +1,6 @@
 # UYM-011 — Model Tabanlı Sistem Mühendisliği ve Dijital İkizler
 
-**Durum:** Yazım başladı. 32 bölüm, 8 kısım planlandı; Kısım I (Bölüm 1–4) ilk taslakları eklendi. Derleme ve fiziksel geçerleme henüz yapılmadı.
+**Durum:** Yazım başladı. 32 bölüm, 8 kısım planlandı; Bölüm 1–5 ilk taslakları eklendi; Kısım II başladı. Derleme ve fiziksel geçerleme henüz yapılmadı.
 
 - main.tex: derleme girişi
 - book-plan.md: plan
