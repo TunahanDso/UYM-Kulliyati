@@ -1,0 +1,247 @@
+\chapter{Yol ve Yörünge: Zaman Ölçekleme}
+\label{chap:path-time-scaling}
+\begin{chaptergoalbox}
+Okuyucu geometrik yol ile zamana bağlı yörüngeyi ayıracak; yol parametresine göre hız, ivme ve jerk zincir kurallarını türetecek; eklem ve görev uzayı yollarını oluşturacak; ortak yol parametresiyle senkron hareket sağlayacak; kinematik ve dinamik sınırları yol uzayına aktaracak; üçgen, trapez ve düzgün zaman yasalarını karşılaştıracak; minimum zamanlı yol parametrelemesinin temel denklemlerini anlayacak; 2R robot için tüm zaman aralığında geçerli muhafazakâr tork, hız ve ivme sınırı tasarlayacaktır.
+\end{chaptergoalbox}
+\section{Geometri ve zaman birbirinden farklı problemlerdir}
+İlk üç kısımda robotun pozunu, hız alanını ve kuvvet altında gelişen hareketini modelledik. Şimdi istenen hareketi üretme problemine geçiyoruz. Bir robotun iki konfigürasyon arasında geometrik olarak ulaşılabilir bir yolu bulunması, o yolu belirli süre içinde motor sınırlarını aşmadan izleyebileceği anlamına gelmez. Geometrik planlayıcı çarpışmasız bağlantı yolu arar; zaman parametreleyici bu yol boyunca ilerleme hızını seçer; kontrolör ise gerçek sistemin referansı izlemesini sağlar. Bunlar birbiriyle bilgi alışverişi yapan fakat ayrı kabul koşullarına sahip katmanlardır \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Yol \(q(s)\), \(s\in[0,1]\) boyutsuz parametresiyle tanımlı; zaman yasası \(s(t)\) monoton azalmayan ve uçlarda 0 ile 1 değerini alan fonksiyondur. Dinamik deney Bölüm 12'nin sabit tabanlı, ideal rijit ve yüksüz 2R modelini kullanır. Eklem hız sınırı mevcut JSON'dan alınır; 2 rad/s$^2$ ivme ve (8,2) Nm tork sınırları bu bölümün eğitim varsayımlarıdır. Bunlar gerçek motor kapasitesi değildir. Çarpışmasızlık, izleme kontrolü, temas ve motor elektriksel dinamiği deneyde doğrulanmaz.
+\end{assumptionbox}
+
+\section{Yol, yörünge ve referans sözleşmesi}
+Geometrik yol \(q:[0,1]\to\mathcal Q\) bir konfigürasyon eğrisidir. Yörünge \(q_d(t)=q(s(t))\) zamana bağlıdır. Aynı yolu iki farklı zaman yasasıyla izleyen robotlar aynı konfigürasyonları farklı hızlarda geçebilir. Bir yolun kendisi hız, ivme veya motor torku belirtmez. Yörüngenin konum, hız, ivme ve gerektiğinde jerk örnekleri kontrolöre tutarlı olarak verilmelidir. Örnekler bağımsız enterpolasyonlarla üretildiğinde birinin diğerinin türevi olmaması mümkündür; tek sürekli temsilin türevleri tercih edilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch17-path-time}
+\caption{Aynı geometrik yol farklı zaman yasalarıyla izlenebilir.}
+\end{figure}
+
+Yol parametresi bir mesafe olmak zorunda değildir. Örneğin \(s=0.5\) yolun tam yarı uzunluğuna karşılık gelmeyebilir. Kartezyen yay uzunluğu \(\ell(s)=\int_0^s\|p'(\sigma)\|\,d\sigma\); \(\|p'(s)\|>0\) olan düzenli bölgede ters parametreleme yapılabilir. Eklem uzayında karma dönel/prizmatik koordinatlar için ağırlıklı metrik \(W_q\succ0\) seçilerek \(\ell_q=\int\sqrt{q'^\trans W_q q'}\,ds\). Bu ağırlık fiziksel ve görev ölçekleriyle gerekçelendirilir; radyan ve metre doğrudan aynı uzunluk olarak yorumlanmaz.
+
+\section{Zincir kuralı: yol türevlerinden zaman türevlerine}
+Üst simge yerine alt indis \(q_s=dq/ds\), \(q_{ss}=d^2q/ds^2\), \(q_{sss}=d^3q/ds^3\) kullanılacaktır. Zincir kuralı:
+\[
+\dot q=q_s\dot s,\qquad
+\ddot q=q_s\ddot s+q_{ss}\dot s^2,
+\]
+\[
+\dddot q=q_s\dddot s+3q_{ss}\dot s\ddot s+q_{sss}\dot s^3.
+\]
+İkinci türevin iki katkısı farklıdır: yol boyunca hızlanma ve yolun eğriliğinden kaynaklanan ivme. Sabit \(\dot s\) ile ilerlemek, eğrisel yolda eklem ivmesinin sıfır olması demek değildir. Üçüncü türevde \(3\) katsayısı, \((q_s\ddot s)'\) ve \((q_{ss}\dot s^2)'\) toplamından gelir. Bu bağıntılar zaman ölçeklemesinin temelidir.
+
+Kartezyen konum \(p=f(q(s))\) için \(p_s=J_p q_s\), \(p_{ss}=J_pq_{ss}+(\partial_sJ_p)q_s\). Böylece
+\[
+\ddot p=p_s\ddot s+p_{ss}\dot s^2
+=J_p\ddot q+\dot J_p\dot q.
+\]
+Yolun Kartezyen hız ve ivme sınırları da aynı yöntemle yazılır. Geometrik Jacobian tekilliğinde bir Kartezyen yolun eklem türevleri büyüyebilir; zaman yavaşlatma konfigürasyonun varlığını veya geometrik ulaşılabilirliği değiştirmez.
+
+\section{Eklem uzayında geometrik yol}
+İki eklem vektörü arasındaki en basit yol
+\[
+q(s)=q_A+s(q_B-q_A).
+\]
+\(q_s=\Delta q,\ q_{ss}=0\). Doğrusal eklem yolu genel olarak doğrusal TCP yolu üretmez. Dönel eklemler için fiziksel limitler ile periyodik açı temsili ayrılmalıdır. Örneğin \(179^\circ\) ile \(-179^\circ\) arasındaki sayısal fark \(-358^\circ\) olsa da sürekli dönebilen eklem için kısa yol \(+2^\circ\) olabilir. Mekanik durdurucu varsa kısa periyodik yol geçersiz olabilir; açı dalı planlayıcıda açık tutulmalıdır.
+
+Birden fazla ara noktadan geçen parçalı doğrusal yol, köşede farklı yönlü \(q_s\) üretebilir. Köşe üzerinden sıfır olmayan \(\dot s\) ile geçmek genel olarak hız sıçraması gerektirir. Sonlu ivme sınırı altında köşede durmak veya yolu toleranslı düzgün bir geçiş eğrisiyle değiştirmek gerekir. Yolun biçimini değiştirmek, çarpışma ve görev toleranslarının yeniden doğrulanmasını gerektirir.
+
+\section{Görev uzayında yol ve ters kinematik dalı}
+Doğrusal konum yolu \(p(s)=p_A+s(p_B-p_A)\). Dönüş için \(R(s)=R_A\exp(s\widehat\varphi)\), \(\varphi=\log(R_A^\trans R_B)^\vee\) kullanılabilir. Bu sabit eksenli dönme yolu, öteleme ile birlikte genel olarak sabit SE(3) vida hareketi değildir. Alternatif
+\[
+T(s)=T_A\exp(s\log(T_A^{-1}T_B))
+\]
+sabit gövde vidası yönünde ilerler; TCP konumu eğri olabilir. Dönme açısı \(\pi\) civarında logaritma dalı ve eksen seçimi tutarlı tutulmalıdır. Görev uzayında bir poz yolu oluşturulması her \(s\) için geçerli ve sürekli ters kinematik çözüm bulunduğunu kanıtlamaz. Bölüm 7--9'un dal seçimi, tekillik, eklem sınırları ve çalışma uzayı denetimleri gereklidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch17-geometry}
+\caption{Eklem uzayı doğrusu ile görev uzayı doğrusu aynı geometrik yol değildir. Şematik 2R örneği.}
+\end{figure}
+
+\section{Sınırların skaler yol parametresine aktarılması}
+\(\dot s\ge0\) varsayımıyla \(|\dot q_i|\le v_i^{\max}\) için
+\[
+\dot s\le\min_{i:q_{s,i}\ne0}\frac{v_i^{\max}}{|q_{s,i}|}.
+\]
+\(q_{s,i}=0\) olan bileşen o noktada hız üst sınırı getirmez. Ancak \(q_{ss,i}\ne0\) ise ivme kısıtı getirebilir:
+\[
+-a_i^{\max}\le q_{s,i}\ddot s+q_{ss,i}\dot s^2\le a_i^{\max}.
+\]
+Sabit \(s,\dot s\) için bu \(\ddot s\) üzerinde bir aralıktır. \(q_{s,i}<0\) halinde eşitsizlik bölünürken yön tersine döner; sıfıra yakın katsayıda doğrudan kalan terimin fizibilitesi kontrol edilir. Tüm eklemlerin aralıkları kesiştirilir. Boş kesişim, seçilen yol hızı için fizibil olmayan ivmeyi gösterir.
+
+\begin{workedexamplebox}{Eğrilik tek başına hız sınırı getirebilir}
+Bir eklemde anlık \(q_s=0,\ q_{ss}=4\) rad ve \(a_{\max}=2\) rad/s$^2$ ise \(4\dot s^2\le2\), dolayısıyla \(\dot s\le1/\sqrt2\) s$^{-1}$. Hız sınırı o eklemde devreye girmese bile ivme sınırı yolu yavaşlatır. \(\ddot s\)'nin seçimi bu anlık ivmeyi değiştiremez.
+\end{workedexamplebox}
+
+\section{Düz yol için minimum zamanlı üçgen ve trapez}
+Düz eklem yolunda ortak skaler hız ve ivme sınırı \(V=\min_i v_i^{\max}/|\Delta q_i|\), \(A=\min_i a_i^{\max}/|\Delta q_i|\); sıfır hareket eden eklemler hesaba katılmaz. Yol uzunluğu parametre uzayında 1, başlangıç ve bitiş hızları sıfır. İdeal ivme sınırı dışında jerk veya tork sınırı yoksa en kısa zamanlı hareket ilk önce \(+A\), gerekirse \(0\), sonra \(-A\) kullanır. İvme sınırına göre her anda ileri erişilebilir hız ile duruşa geri erişilebilir hızın daha küçüğü üst zarfı oluşturur:
+\[
+\dot s_{\max}(s)=\min(V,\sqrt{2As},\sqrt{2A(1-s)}).
+\]
+\(V^2/A\ge1\) ise üçgen profil, \(V_p=\sqrt A\), \(T=2/\sqrt A\). Aksi halde trapez, \(t_a=V/A\), \(t_c=(1-V^2/A)/V\), \(T=2t_a+t_c\). Eşitlikte plato süresi sıfırdır. Trapez için
+\[
+s(t)=\begin{cases}
+At^2/2 &0\le t\le t_a,\\
+At_a^2/2+V(t-t_a)&t_a\le t\le t_a+t_c,\\
+1-A(T-t)^2/2&t_a+t_c\le t\le T.
+\end{cases}
+\]
+Hız süreklidir; ivme geçişlerde sıçrar. İdeal matematiksel jerk impulslar içerir; bu profil gerçek aktüatöre doğrudan jerk-sınırlı komut değildir. S-eğrileri Bölüm 18'de işlenecektir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch17-trapezoid}
+\caption{Düz eklem yolu için analitik trapez profil: skaler hız; ivme ayrı CSV sütununda saklanır.}
+\end{figure}
+
+\section{Düzgün zaman yasaları ve uç koşulları}
+Normalize zaman \(u=t/T\). Doğrusal yasa \(s=u\) sabit yol hızı verir fakat durgun başlangıç ve bitişle uyumsuzdur. Kübik yasa \(s=3u^2-2u^3\), uçlarda hız sıfır; ivme genel olarak sıfır değildir. Beşinci derece yasa
+\[
+s=10u^3-15u^4+6u^5
+\]
+konum, hız ve ivme uç koşullarını sağlar. Türevler
+\[
+s_u=30u^2(1-u)^2,\quad s_{uu}=60u(1-u)(1-2u),\quad
+s_{uuu}=60(1-6u+6u^2).
+\]
+\(s_u\ge0\) olduğundan geri hareket yoktur. Sürekli zaman türevleri \(s_u/T,s_{uu}/T^2,s_{uuu}/T^3\). \(s_{uu}=0\) uçlarda ve ortada; hız maksimumu \(u=1/2\). Jerk sıfırları \(u=(3\pm\sqrt3)/6\) olduğundan ivme uç büyüklükleri bu noktalarda değerlendirilir:
+\[
+\max|s_u|=15/8,\quad
+\max|s_{uu}|=10/\sqrt3,\quad \max|s_{uuu}|=60.
+\]
+Bu kesin küresel üst sınırlar, örnekleme yapmadan güvenli süre seçimine yardımcı olur. Beşinci derece yasa dinamik açıdan evrensel minimum zamanlı değildir. Durgun sabit referansa bağlandığında hız ve ivme süreklidir; jerk uçta sıfır olmadığı için jerk sürekliliği garanti edilmez.
+
+\section{Zaman ölçeklemesinin robot dinamiğine etkisi}
+Bölüm 13'ün ideal hareket denklemi \(M\ddot q+b(q,\dot q)+G=\tau\). \(b\) hızların ikinci dereceden homojen fonksiyonu olduğundan \(b(q,q_s\dot s)=b(q,q_s)\dot s^2\). Yerine koyarsak
+\[
+\tau=A(s)\ddot s+B(s)\dot s^2+G(q(s)),
+\quad
+A=Mq_s,\quad B=Mq_{ss}+b(q,q_s).
+\]
+Buradaki \(A,B\) yol katsayılarıdır; önceki skaler ivme sınırı \(A\) ile bağlam dışında karıştırılmamalıdır. Tork üst ve alt sınırları, belirli \(s,\dot s\) için \(\ddot s\)'ye doğrusal eşitsizlik getirir. Rotor ataleti sabit ve modele eklenmişse aynı form korunabilir. Viskoz sürtünme \(\dot s\)'ye doğrusal terim, Coulomb sürtünme yön bağımlı terim, esnek aktarım ve elektrik akımı ek durumlar getirir; yalnız \(s,\dot s\) ile aynı indirgeme genel olarak geçerli değildir.
+
+Sabit normalize şekil \(q(s(u))\) için \(T\) büyütülürse hız \(1/T\), ivme ve hız bağlaşımı \(1/T^2\), jerk \(1/T^3\) ile azalır. Yerçekimi torku değişmez. Dolayısıyla daha yavaş hareket etmek her tork sorununu çözmez. Bir pozda statik yerçekimi torku motor sınırını aşıyorsa durgun uç koşulu özellikle fizibil olmayabilir; bazı dinamik geçişlerde atalet katkısı yerçekimini azaltabileceğinden bütün yollar için statik tork aşımı otomatik olanaksızlık sonucu da çıkarılmaz.
+
+\section{Minimum zamanlı yol parametrelemesi (TOPP)}
+Monoton, iç bölgede pozitif hızlı yol için \(x(s)=\dot s^2,\ y(s)=\ddot s\).
+\[
+\frac{dx}{ds}=2y,\qquad T=\int_0^1\frac{ds}{\sqrt{x(s)}}.
+\]
+Hız sınırı \(0\le x\le x_{\max}(s)\), ivme sınırı \(-a_{\max}\le q_sy+q_{ss}x\le a_{\max}\), tork sınırı \(\tau_{\min}\le Ay+Bx+G\le\tau_{\max}\). Bu dönüşümle ikinci mertebe yol dinamiği durum ve kontrol açısından doğrusal eşitsizliklere indirgenir. Başlangıç ve bitişte duruş varsa \(x(0)=x(1)=0\); integral uçta tekil görünebilir fakat \(x\) uçtan doğrusal büyüyorsa integrallenebilirdir. İç bölgede sıfır hızda ayrı segment veya bekleme gerekir.
+
+İleri/geri erişilebilirlik yaklaşımında düğümler \(s_k\), aralık \(\Delta s_k\); parçalı sabit \(y_k\) ile
+\[
+x_{k+1}=x_k+2\Delta s_k y_k.
+\]
+Geri geçişte son durumdan ulaşılabilir aralıklar hesaplanır. İleri geçişte mevcut \(x_k\) için sonraki geri erişilebilir kümeye düşen en yüksek uygun \(x_{k+1}\) seçilebilir; kullanılan kısıt ayrıklaştırması ve algoritmanın koşulları sağlanmalıdır. Genel minimum zaman iddiası için erişilebilirlik ve optimalite varsayımları ayrıca gösterilmelidir. Bir aralıkta sabit \(y\) ve uç hız kareleri \(x_k,x_{k+1}\) ile
+\[
+\Delta t_k=\frac{2\Delta s_k}{\sqrt{x_k}+\sqrt{x_{k+1}}}
+\]
+iki hız da sıfır değilse sonludur. İkisi de sıfır ve aralık pozitifse bu parçalı sabit ivme modeliyle ilerleme yoktur. Düğüm fizibilitesi aradaki sürekli fizibiliteyi garanti etmez; adaptif ağ, analitik sınır veya interval doğrulama gerekir. Bu bölümde genel TOPP çözücüsü değil, analitik düz yol üst zarfı ve muhafazakâr beşinci derece zaman ölçekleme uygulanmıştır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch17-envelope}
+\caption{Düz yol hız karesi için ileri erişilebilirlik, geri frenleme ve ortak hız üst zarfı.}
+\end{figure}
+
+\section{Ortak 2R eğrisel yolunun süre tasarımı}
+Ortak model \(L_1=.4,L_2=.3\) m, Bölüm 12 JSON kütleleri ve yerçekimiyle kullanılır. Örnek yol
+\[
+q(s)=(-1.2+s,\ .4+.6s+.15\sin(\pi s))^\trans
+\]
+radyan cinsindedir. Uçlar \((-1.2,.4)\), \((-.2,1.0)\). \(q_s=(1,.6+.15\pi\cos\pi s)\), \(q_{ss}=(0,-.15\pi^2\sin\pi s)\), \(q_{sss}=(0,-.15\pi^3\cos\pi s)\). İkinci bileşen türevi en az \(0.6-0.15\pi>0\) olduğundan eklem açıları yol boyunca monoton artar ve mevcut \([-\pi,\pi]\) limitleri içinde kalır. Poz geometrisi ile temas veya engel denetimi bu sonuçtan çıkmaz.
+
+\(P_i,Q_i,R_i\) sırasıyla yolun birinci, ikinci ve üçüncü türev mutlak üst sınırları olsun. Bu eğri için
+\[
+P=(1,.6+.15\pi),\ Q=(0,.15\pi^2),\ R=(0,.15\pi^3).
+\]
+\(S_1=15/8,S_2=10/\sqrt3,S_3=60\). Bileşen bazında
+\[
+|\dot q|\le V_B/T,\quad V_B=P S_1,
+\]
+\[
+|\ddot q|\le A_B/T^2,\quad A_B=Q S_1^2+P S_2,
+\]
+\[
+|\dddot q|\le J_B/T^3,\quad J_B=R S_1^3+3Q S_1S_2+P S_3.
+\]
+Üçgen eşitsizliğinden dolayı üst sınırlar muhafazakârdır; farklı terimlerin maksimumları aynı anda oluşmayabilir. Jerk için bu bölümde bir sınır seçilmemiştir, yalnız tahmin edilen üst zarf raporlanır.
+
+Kütle matrisi bileşenlerinin mutlak üst sınırı
+\[
+\overline M=\begin{bmatrix}.312&.072\\.072&.024\end{bmatrix}
+\]
+ve \(\overline G=(6.6708,1.1772)\) Nm. Bölüm 13'ün \(B=.048\) kg m$^2$ bağlaşım katsayısıyla
+\[
+B_\tau=\overline M A_B+.048
+\begin{bmatrix}2V_{B,1}V_{B,2}+V_{B,2}^2\\V_{B,1}^2\end{bmatrix},
+\qquad |\tau|\le\overline G+B_\tau/T^2.
+\]
+\(\tau_{\max,i}>\overline G_i\) ise yeterli süre
+\[
+T\ge\max_i\left\{\frac{V_{B,i}}{v_{\max,i}},
+\sqrt{\frac{A_{B,i}}{a_{\max,i}}},
+\sqrt{\frac{B_{\tau,i}}{\tau_{\max,i}-\overline G_i}}\right\}.
+\]
+Bu formül yeterli, zorunlu olmayan koşuldur. Payda sıfır veya negatifse bu muhafazakâr yöntem süre garantisi üretemez; gerçek yol torku ayrıca incelenmelidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch17-curved}
+\caption{Eğrisel 2R yolunun ortak zaman yasasıyla üretilen iki eklem hızı.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch17-torque}
+\caption{İdeal ters dinamik torkları ve örnek tork sınırları.}
+\end{figure}
+
+\section{Senkronizasyon, bekleme ve çevrimiçi yeniden ölçekleme}
+Birden fazla eklem bağımsız süreyle hareket ederse ortak geometrik yol korunmayabilir. Tek \(s(t)\) tüm bileşenleri aynı ilerleme parametresine bağlar. Çok segmentli yolda uç hız ve ivme koşulları komşu segmentlerle uyumlu seçilir. Yol köşesinde durmak gerekli olabilir; düzgün geometrik geçişle durmadan geçilebilir. Bekleme süresinde \(\dot s=\ddot s=0\), ancak yerçekimi dengeleme torku sıfır değildir.
+
+Çevrimiçi hız çarpanı \(\alpha(t)\) için \(ds/dt=\alpha(t)f(s)\). İvme \(\ddot s=\dot\alpha f+\alpha^2 f'f\). Çarpanı aniden değiştirmek hız sıçraması, \(\dot\alpha\) büyüklüğü ise ivme ihlali oluşturabilir. Güvenli yavaşlama, mevcut durumdan frenleme mesafesi ve motor sınırlarıyla birlikte planlanmalıdır. Durdurma komutu sıfır referans hızının tek örnekte gönderilmesiyle eş anlamlı değildir. Haberleşme kaybı ve acil duruş ayrı sistem güvenlik politikalarına tabidir.
+
+\section{Deney sonuçları ve kabul ölçütleri}
+Ortak JSON'dan okunan 2R modeliyle, 1500 tohumlu örnekte merkezi fark ve dinamik eşdeğerlik testleri yapılmıştır. Fark adımı \(10^{-5}\) s (yol türevi için boyutsuz \(s\) adımı), kabul eşiği \(10^{-7}\). Torkun yol uzayı biçimi bağımsız doğrudan ters dinamik formuyla; anlık güç ise toplam mekanik enerjinin zaman türeviyle karşılaştırılmıştır.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Maksimum artık\\\midrule
+Yol türevi (rad)&\(8.492\times10^{-11}\)\\
+Eklem hızı (rad/s)&\(1.909\times10^{-10}\)\\
+Eklem ivmesi (rad/s$^2$)&\(2.850\times10^{-10}\)\\
+Eklem jerk'i (rad/s$^3$)&\(1.325\times10^{-9}\)\\
+Yol uzayında tork eşdeğerliği (Nm)&\(9.156\times10^{-16}\)\\
+Enerji türevi ve güç (W)&\(1.185\times10^{-9}\)\\\bottomrule
+\end{tabularx}
+\end{center}
+Süre alt sınırları yeterli üst zarf yaklaşımında hız için 2.008573 s, ivme için 2.386365 s ve tork için 1.545909 s. En büyük değer yukarı yuvarlanarak \(T=2.39\) s seçilmiştir. Bu süre minimum zaman optimumu değildir. Aşağıdaki tablo 1001 örnekte gözlenen tepe büyüklüklerini ve analitik sürekli üst sınırları ayrı gösterir.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule Nicelik & Örnek tepe & Analitik üst sınır & Limit\\\midrule
+J1 hız (rad/s)&.784519&.784519&1\\
+J2 hız (rad/s)&.624633&.840408&1\\
+J1 ivme (rad/s$^2$)&1.010748&1.010750&2\\
+J2 ivme (rad/s$^2$)&1.047090&1.993921&2\\
+J1 tork (Nm)&6.204257&7.226913&8\\
+J2 tork (Nm)&1.203918&1.327371&2\\
+J1 jerk (rad/s$^3$)&4.394987&4.394987&--\\
+J2 jerk (rad/s$^3$)&4.708081&10.475533&--\\\bottomrule
+\end{tabular}
+\end{center}
+Düz yol \(\Delta q=(1,.6)\) için yalnız hız/ivme sınırları altında \(V=1\) s$^{-1}$, \(A=2\) s$^{-2}$, rampalar .5 s ve plato .5 s; toplam süre 1.5 s. Bu ayrı geometrik yol ve ayrı kısıt kümesidir; 2.39 s ile kıyaslanarak eğri yolun zaman optimalitesi hakkında sonuç çıkarılmaz. İki deneyin 201'er zaman örneği CSV'de korunmuştur. Altı regresyon metriği geçmiştir; fiziksel motor ve çarpışma kabulü değildir.
+
+\section{Yörünge yazılım sözleşmesi}
+Planlama çıktısı model sürümü, koordinat çerçevesi, yol kimliği, başlangıç/bitiş zamanı, eklem türleri, açı dalı, sürekli zaman yasası, türev mertebesi, sınır varsayımları ve doğrulama durumu taşımalıdır. Kontrol çevrimi planlayıcının monotonic saatine göre örnek almalı; eski komutları yeni modelle sessizce birleştirmemelidir. Planın matematiksel geçerliliği ile izleme hatası, fiziksel limit, çarpışma mesafesi ve aktüatör durumu ayrı izlenir. Geometrik ve zaman doğrulaması tamamlanmadan yörüngeye donanım yürütme izni verilmez. Bu eğitim kodu referans üreticisidir, kapalı çevrim kontrolör değildir.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Aynı geometrik yol için üç farklı zaman yasası oluşturun; hız, ivme ve jerk farklarını açıklayın.
+\item Zincir kuralıyla üçüncü zaman türevini türetin. Eğrilik terimlerinin sabit yol hızında neden kaybolmadığını gösterin.
+\item İki dönel eklem için kısa açı dalı ile mekanik limitli dal seçimini karşılaştırın.
+\item Trapez hız profilinin ileri/geri hız zarfından minimum zamanlı olduğunu ideal koşullar altında gösterin.
+\item Beşinci derece yasanın türev maksimumlarını analitik olarak bulun.
+\item Ortak 2R eğrisel yolunun süre hesabını 1.5 rad/s$^2$ ivme sınırıyla yeniden yapın.
+\item Yerçekimi ve hız bağlaşımı dahil tork sınırlarını \(x=\dot s^2,y=\ddot s\) koordinatlarında yazın.
+\item İki TOPP düğümü arasında tork maksimumunun örnekleme noktasında bulunmadığı bir örnek kurun; sürekli kabul yaklaşımı önerin.
+\item Uç hız çarpanını aniden azaltmanın neden sonsuz ideal ivme gerektirebildiğini açıklayın.
+\item Üretilen yörüngenin motor, geometrik çarpışma ve kapalı çevrim takip kabulünü ayrı test planlarına ayırın.
+\end{enumerate}
+\chapterbibliography
