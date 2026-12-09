@@ -1,0 +1,6 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum width=28mm,minimum height=12mm,font=\small}]
+\node[n](e)at(0,0){Elektrik\\$R,L_e$};\node[n](m)at(4,0){Motor\\$Nk_ti$};\node[n](l)at(8,0){Mekanik\\$J_r,\tau_s$};
+\draw[->,thick](e)--(m)node[midway,above]{$i$};\draw[->,thick](m)--(l);
+\draw[->,UYMAmber,thick](l.south)--++(0,-1.3)-|(e.south);
+\node[below]at(4,-1.9){Ters EMK: $Nk_e\dot x$};
+\end{tikzpicture}
