@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=5.6cm,xlabel={Zaman [s]},ylabel={Dünya hızı [m/s]},grid=major,legend pos=south east]
+\addplot[UYMBlue,thick] table[x=t,y=u_rel,col sep=comma]{simulations/data/ch26_surge.csv};
+\addplot[UYMRed,thick] table[x=t,y=u_wrong,col sep=comma]{simulations/data/ch26_surge.csv};
+\addplot[UYMGray,dashed,domain=0:15]{1.043000468};
+\legend{Bağıl hız sönümü,Yanlış mutlak hız,Doğru terminal}
+\end{axis}
+\end{tikzpicture}
