@@ -1,0 +1,12 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=6mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=49mm,minimum height=10mm,font=\small}]
+\node[b](a){Şema, PCB ve BOM};
+\node[b,right=of a](b){Çıplak kart üretimi};
+\node[b,below=of b](c){Pasta, yerleştirme, reflow};
+\node[b,left=of c](d){Optik ve elektriksel test};
+\node[b,below=of d](e){Programlama ve kalibrasyon};
+\node[b,right=of e](f){Muhafaza ve sistem testi};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);\draw[->](e)--(f);
+\end{tikzpicture}
+\caption{PCB tasarımından sistem seviyesinde kabul kanıtına örnek üretim zinciri.}
+\end{figure}
