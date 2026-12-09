@@ -1,0 +1,206 @@
+\chapter{Çerçeveleme, hata tespiti ve CRC}
+\label{ch:uym009-framing}
+\begin{chaptergoalbox}
+Okuyucu bit akışını çerçevelere ayırabilecek, Hamming mesafesinden hata tespit ve düzeltme sınırlarını türetebilecek, GF(2) polinom bölmesiyle CRC hesaplayabilecek, CRC parametrelerini doğru tanımlayabilecek, hata patlamalarını ve sonlu mesaj uzunluğunu değerlendirebilecek, sınırlı bellekli akış ayrıştırıcısı tasarlayabilecek ve bütünlük denetimini zaman, kimlik ve güvenlik sözleşmelerinden ayırabilecektir.
+\end{chaptergoalbox}
+\section{Bit akışından mesaj sözleşmesine}
+Fiziksel katman bir sembol dizisi üretir; uygulama ise ölçüm veya komut gibi anlamlı kayıtlar bekler. Bir bit hatası değeri değiştirebilir, bir bayt eklenmesi veya kaybı ise sonraki alanların sınırlarını bozabilir. Bu nedenle çerçeveleme ile bütünlük birbirinden ayrılmaz fakat farklı işlevlerdir. Çerçeveleme başlangıç ve bitişi belirler; bütünlük denetimi aday çerçeveyi sınar. Sıra numarası tekrar ve bazı sıralama hatalarını, zaman sözleşmesi eskimeyi, kimlik doğrulama yetkisiz değişiklikleri ele alır.
+
+Sabit uzunluklu çerçeve basit bir zaman ve bellek bütçesi sağlar; ancak bir bayt kaybından sonra dış eşzamanlama olmadan sınır kayabilir. Uzunluk alanlı çerçeve esnektir fakat bozuk uzunluk alanı alıcıyı yanlış miktarda veri beklemeye zorlayabilir. Ayraç temelli çerçeve yeniden eşzamanlanmayı kolaylaştırır; ayracın yük içinde bulunması kaçış veya başka saydamlık yöntemini gerektirir. Zaman boşluğu temelli sınır ise gönderici ve alıcı saatleri ile fiziksel katmanın zamanlama davranışına bağlıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\w/\t in {0/1/SOF,1/2/Başlık,3/1.4/Sıra,4.4/3.4/Veri,7.8/1.4/CRC,9.2/1/EOF}{
+\draw[UYMBlue,fill=UYMLightBlue] (\x,0) rectangle ({\x+\w},.85);
+\node[font=\small] at ({\x+\w/2},.425) {\t};}
+\draw[<->,UYMGreen,thick] (1,-.3)--(7.8,-.3) node[midway,below] {CRC ile korunan alanlar};
+\end{tikzpicture}
+\caption{Örnek eğitim çerçevesi; gerçek protokoller farklı alan ve kapsama kuralları kullanabilir.}
+\end{figure}
+\section{Saydamlık: kaçış, bit doldurma ve yeniden eşzamanlama}
+Örnek bayt ayraçları \texttt{7E}, kaçış baytı \texttt{7D} (onaltılık) olsun. Yükteki 7E, 7D 5E; 7D ise 7D 5D olarak taşınsın. İkinci bayt özgün değerin 20 ile XOR'lanmış halidir. Bu bölümün eğitim protokolü yalnızca bu iki kaçış çiftini kabul eder. PPP'nin RFC 1662 çerçeveleme yaklaşımı benzer saydamlık ilkeleri kullanır, ancak kendi kontrol karakteri haritası ve FCS kuralları vardır \cite{rfc1662}. Eğitim protokolü PPP uyumlu değildir.
+
+Bit doldurmada örneğin ardışık beş birden sonra sıfır ekleyen HDLC-benzeri bir kural kullanılabilir. Alıcı çerçeve sınırlarını tanıdıktan sonra doldurma bitini çıkarır. Doldurma bitinin bozulması yalnız bit değerini değil çerçeve uzunluğunu da değiştirebilir. CRC'nin ham sabit uzunluklu bit hata garantileri bu tür ekleme ve silme olaylarına doğrudan genellenemez.
+
+$N$ baytlık gövde için her bayt en çok iki bayta genişliyorsa iki ayraçla toplam en çok $2N+2$ bayt olur. Ortalama kaçış oranı düşük olsa bile bellek ve zaman bütçesinde bu üst sınır kullanılabilir. Ayracın kaybolması veya yanlış üretilmesi halinde bir sonraki geçerli ayraca kadar veri atılabilir. Ayrıştırıcı taşma halinde belleğini büyütmemeli ve eski çerçeve parçalarını yeni komut olarak yorumlamamalıdır.
+\section{Hamming ağırlığı ve kod mesafesi}
+İkili bir vektörün Hamming ağırlığı $w_H(x)$ bir olan bileşen sayısıdır. Eşit uzunluklu $x,y$ için $d_H(x,y)=w_H(x\oplus y)$ farklı konumların sayısıdır. Bir kod kümesi $\mathcal C$ için
+\[
+d_{\min}=\min_{c_1\ne c_2\in\mathcal C}d_H(c_1,c_2).
+\]
+İki geçerli kod sözcüğü birbirine en az $d_{\min}$ bit değişimiyle dönüşebildiği için en çok $d_{\min}-1$ bit hatası kesin tespit edilir. En yakın kod sözcüğünü seçen düzeltici için yarıçapı $t$ olan Hamming kürelerinin çakışmaması gerekir. Üçgen eşitsizliği $2t<d_{\min}$ koşulunu verir:
+\[
+t=\left\lfloor(d_{\min}-1)/2\right\rfloor.
+\]
+Bu, ayrı tespit veya düzeltme garantisidir. Düzelticiye daha fazla hata ulaşırsa yanlış geçerli sözcüğü seçebilir; tüm $d_{\min}-1$ hataların düzeltme modunda tespit edileceği iddia edilemez.
+
+\begin{workedexamplebox}{Üçlü tekrar kodu}
+$\mathcal C=\{000,111\}$ için $d_{\min}=3$. Bir bit hatası çoğunluk oylamasıyla düzeltilebilir. 000 gönderilip 110 alınırsa en yakın kod 111 olduğundan iki bit hata yanlış düzeltilebilir. Kod hızı $1/3$'tür. Bağımsız bit hata olasılığı $p$ ise çoğunluk hata olasılığı $3p^2(1-p)+p^3=3p^2-2p^3$ olur.
+\end{workedexamplebox}
+\section{Parity, toplamsal checksum ve Fletcher yaklaşımı}
+Çift parity için $p=x_1\oplus\cdots\oplus x_k$ eklenir. Alıcının tüm bitleri XOR'laması sıfır vermelidir. Tek sayıda bit değişimi kesin tespit edilir; çift sayıda değişim parity'yi korur. En küçük mesafe 2'dir.
+
+Basit 8 bit toplamsal checksum $s=\sum_i b_i\bmod256$ biçimindedir. 01 02 ve 02 01 aynı toplamı verir. Bir baytın artışı diğerinin eşit azalışıyla örtülebilir. Internet checksum ise 16 bit birin tümleyeni toplamı ve taşıma katlama kuralları kullanır \cite{rfc1071}; mod 65536 toplamıyla aynı değildir. Fletcher-benzeri iki birikimli toplamda
+\[
+s_1[k]=(s_1[k-1]+b_k)\bmod M,\quad
+s_2[k]=(s_2[k-1]+s_1[k])\bmod M.
+\]
+İkinci toplam bayt konumuna duyarlılık ekler. Başlangıç değerleri, modül, alan sırası ve son işlem protokolle sabitlenmelidir. Bu denetimler kriptografik değildir.
+\section{GF(2): bitlerin cebirsel dünyası}
+GF(2), elemanları 0 ve 1 olan iki elemanlı cisimdir. Toplama ve çıkarma XOR, çarpma AND işlemiyle aynıdır. $1+1=0$ olduğundan borç veya taşıma yoktur. Bir bit dizisini polinom katsayıları olarak yorumlarız: 1101 dizisi $x^3+x^2+1$ olur. Örneğin $(x+1)(x^2+1)=x^3+x^2+x+1$; $(x+1)^2=x^2+1$ çünkü orta terim $2x=0$'dır.
+
+Polinom bölmesinde bölenin en yüksek dereceli terimi kalanla hizalanır ve XOR yapılır. Her adım en yüksek dereceyi azaltır. Monik $g(x)$ için $m(x)=q(x)g(x)+r(x)$ ve $\deg r<\deg g$ ayrışımı tektir. CRC, bu kalan işlemini doğrusal bir hata sendromuna dönüştürür.
+\section{CRC'nin adım adım türetilmesi}
+Üreteç $g(x)$ derecesi $r$, sabit terimi 1 olsun. İlk olarak sıfır başlangıçlı, yansımasız ve son XOR'suz öğretim modelini ele alıyoruz.
+\[
+R(x)=x^rm(x)\bmod g(x),\qquad T(x)=x^rm(x)+R(x).
+\]
+GF(2)'de $R+R=0$ olduğu için $T(x)\bmod g(x)=0$. Alınan $Y=T+E$ için
+\[
+S=Y\bmod g=E\bmod g.
+\]
+Alıcı sıfır sendrom gördüğünde ya hata yoktur ya da hata polinomu üretecin katıdır. Sıfır sendrom hatasızlığın mutlak kanıtı değildir.
+
+\begin{workedexamplebox}{CRC-3 elle polinom bölmesi}
+Mesaj 1101, üreteç 1011 ($x^3+x+1$) olsun. Sıfır eklenmiş mesaj 1101000'dir. Hizalanmış XOR adımları:
+\[
+\begin{array}{r}
+1101000\\
+\underline{\oplus\ 1011000}\\
+0110000\\
+\underline{\oplus\ 0101100}\\
+0011100\\
+\underline{\oplus\ 0010110}\\
+0001010\\
+\underline{\oplus\ 0001011}\\
+0000001
+\end{array}
+\]
+Kalan 001, gönderilen sistematik kod sözcüğü 1101001 olur. Alıcı bu sözcüğü 1011 ile böldüğünde sıfır kalan elde eder. Tek bit hata $x^j$ biçimindedir; sabit terimi 1 olan, en az iki terimli üreteç monomu bölemez.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,minimum width=11mm,minimum height=9mm,rounded corners}]
+\node[b] (r0) {$R_0$};
+\node[b,right=of r0] (r1) {$R_1$};
+\node[b,right=of r1] (r2) {$R_2$};
+\node[draw,circle,left=of r0] (x0) {$\oplus$};
+\node[draw,circle,above=of r1] (x1) {$\oplus$};
+\draw[-{Latex}] (x0)--(r0);\draw[-{Latex}] (r0)--(r1);\draw[-{Latex}] (r1)--(r2);
+\draw[-{Latex}] (r2.east)--++(.5,0)|-(x1.east);
+\draw[-{Latex}] (x1.west)-|(x0.north);
+\draw[-{Latex}] (x1.north)--++(0,.4) node[above] {Geri besleme};
+\node[left=of x0] (in) {Giriş};
+\draw[-{Latex}] (in)--(x0);
+\end{tikzpicture}
+\caption{Kaydırma yazmacı ve XOR geri besleme kavramı. Bu çizim belirli bir CRC polinomunun doğrudan donanım netlisti değildir; tap ve bit yönleri algoritmaya göre belirlenir.}
+\end{figure}
+\section{Hata patlamaları ve polinom seçimi}
+Bir burst hatasının uzunluğu ilk ve son hatalı bit arasındaki mesafeye bir eklenerek tanımlanır. İç bitlerin tamamının hatalı olması gerekmez. $b\leq r$ uzunluklu hata $E=x^j e(x)$, $\deg e=b-1<r$ biçimindedir. $g(0)=1$ olduğundan $\gcd(g,x^j)=1$ ve $g$ sıfır olmayan $e$'yi bölemez. Böylece bu koşullarda tüm $r$ bit veya daha kısa burst hataları tespit edilir.
+
+Üreteç $(x+1)$ çarpanına sahipse tek ağırlıklı hatalar yakalanır: tek sayıda katsayısı bir olan hata için $E(1)=1$, fakat üretecin tüm katları 1 noktasında sıfırdır. İki bit hata $x^i+x^j=x^j(x^{i-j}+1)$ olarak yazılabilir; tespit başarısı bit ayrımına ve polinomun mertebesine bağlıdır. CRC genişliği tek başına tüm iki bit hatalarının herhangi bir uzunlukta tespitini garanti etmez. Koopman ve Chakravarty, mesaj uzunluğu ile erişilebilir Hamming mesafesinin birlikte değerlendirilmesini vurgular \cite{koopman2004,koopman_crc}.
+
+Rastgele sendromların eş olasılıklı olduğu özel modelde algılanmamış hata oranı yaklaşık $2^{-r}$ olarak düşünülebilir. Bu evrensel bir arıza olasılığı değildir. Gürültü korelasyonu, mesaj uzunluğu, çerçeve bozulması ve hata örüntüleri sonucu değiştirir. 16 bit CRC için $1/65536$ sayısı tek başına tehlikeli arıza oranı hesaplamakta kullanılamaz.
+\section{CRC ailesi ve parametre sözleşmesi}
+Aynı polinom farklı başlangıç, bit yansıması ve son XOR değerleriyle farklı CRC verir. Tablo \texttt{123456789} ASCII dizisi için yaygın algoritmaları gösterir \cite{crc_catalogue}.
+\begin{table}[htbp]
+\centering\scriptsize
+\begin{tabular}{llllll}
+\toprule
+Algoritma & Poly & Init & RefIn/Out & XorOut & Check\\
+\midrule
+CRC-8/SMBUS & 07 & 00 & F/F & 00 & F4\\
+CRC-16/IBM-3740 & 1021 & FFFF & F/F & 0000 & 29B1\\
+CRC-16/MODBUS & 8005 & FFFF & T/T & 0000 & 4B37\\
+CRC-32/ISO-HDLC & 04C11DB7 & FFFFFFFF & T/T & FFFFFFFF & CBF43926\\
+\bottomrule
+\end{tabular}
+\caption{Onaltılık parametreler; en yüksek polinom terimi gösterime dahil değildir. Check sayısal sonuçtur, tel üzerindeki bayt sırası ayrıca tanımlanır.}
+\end{table}
+MSB-first algoritmada veri baytı yazmacın üst kısmıyla XOR'lanır; en yüksek bit bir ise sola kaydırılan yazmaç normal polinomla XOR'lanır. Her adımda genişlik maskesi uygulanır. LSB-first uygulamada sağa kaydırma ve yansıtılmış polinom kullanılır; örneğin MODBUS için A001. Bu iki kodun karıştırılması sık görülen hata kaynağıdır. Check vektörünün geçmesi tek başına tüm çerçeveleme uygulamasının doğru olduğunu göstermez; boş mesaj, sıfır baytlar, maksimum uzunluk, endian ve akış parçalaması da denenir.
+
+Bit başına algoritma küçük bellekli MCU'da uygundur. Tablo tabanlı yaklaşım sekiz adımı bir tablo erişimine indirger; 256 girişli tablo 16 bit CRC için ham 512 bayt, 32 bit CRC için 1024 bayt gerektirir. Donanımsal CRC çevre biriminde polinom, init, bit/bayt yansıması, veri besleme genişliği ve son XOR yazılımla karşılaştırılmalıdır.
+\section{Hamming(7,4) ve SECDED}
+GF(2) üzerinde doğrusal blok kodu $c=dG$ ve parity kontrolü $Hc^\mathsf T=0$ biçiminde kurulur. Hamming(7,4) kodunda konumlar 1 ile 7 arasında numaralanır. Parity bitleri 1,2,4 konumlarına, veri bitleri 3,5,6,7 konumlarına yerleşir. $H$ matrisinin sütunları konum numaralarının üç bitli ikili yazımıdır:
+\[
+H=\begin{bmatrix}1&0&1&0&1&0&1\\0&1&1&0&0&1&1\\0&0&0&1&1&1&1\end{bmatrix}.
+\]
+Tek bit hata konumunun sütununu sendrom olarak verir. Sıfır veya yinelenen sütun olmadığından ağırlık 1 ve 2 kod sözcüğü yoktur; 1,2,3 sütunlarının XOR'u sıfır olduğundan $d_{\min}=3$'tür. 1011 verisini 3,5,6,7 konumlarına sırasıyla yerleştirirsek parity bitleri 0,1,0 ve sözcük 0110011 olur. Beşinci konum terslenirse sendrom $101_2=5$ ve tek bit düzeltilebilir.
+
+Sekizinci genel parity biti eklenen genişletilmiş Hamming kodu $d_{\min}=4$ olur. Sendrom sıfır değil ve genel parity tek ise ilk yedi bitten biri; sendrom sıfır ve parity tek ise sekizinci bit hatalı kabul edilir. Sendrom sıfır değil ve genel parity çift ise iki bit hata tespit edilip düzeltme reddedilir. Bu SECDED davranışı en çok iki hata varsayımı altında garantilidir. Üç ve daha fazla hata yanlış düzeltmeye neden olabilir.
+\section{İleri hata düzeltme, tekrar ve gecikme}
+Blok kodu $k$ bilgi biti ve $n$ kod biti için $r_c=k/n$ kod hızına sahiptir. FEC yeniden gönderim olmadan belirli hata örüntülerini düzeltebilir, ancak fazladan bant genişliği ve hesaplama gerektirir. ARQ yeniden gönderimle güvenilirliği artırabilir; gecikme kuyruğunu uzatabilir. Hibrit ARQ iki yöntemi birleştirir. Reed--Solomon sembol hataları, konvolüsyonel kodlar, LDPC ve turbo kodlar farklı kullanım alanlarına sahiptir; ileri kod çözücü tasarımı bu giriş bölümünün kapsamı dışındadır.
+
+Kontrol çevrimi 1 ms ve son teslim anına kalan süre 100 $\mu$s ise 200 $\mu$s süren tekrar artık yararlı olmayabilir. Hata tespit edilmiş eski komutun yeniden iletilmesi yerine uygulamanın veri tazeliği sözleşmesi kullanılmalıdır. FEC'nin en kötü kod çözme süresi ve interleaving beklemesi de deadline bütçesine dahil edilir.
+\section{Eğitim protokolü: UYM-F1}
+Bu bölüm için özgün, gerçek saha standardı olmayan bir protokol tanımlanır. Gövde alanları sırasıyla sürüm (1 bayt, değer 1), tür (1 bayt), sıra (2 bayt little-endian), yük uzunluğu (2 bayt little-endian), yük (0--64 bayt) ve CRC-16/IBM-3740 (2 bayt big-endian) olsun. CRC sürümden yük sonuna kadar hesaplanır. Ayraç ve kaçış dönüşümü CRC hesaplandıktan sonra uygulanır; alıcı önce kaçışı çözer, sonra CRC'yi denetler. En kısa çözülmüş gövde 8, en uzun 72 bayttır; en kötü tel uzunluğu 146 bayttır.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+Alan & Bayt & Kural\\
+\midrule
+Sürüm & 1 & Yalnız 1 kabul edilir\\
+Tür & 1 & Taşıma katmanında opak; uygulama izin listesi ayrı\\
+Sıra & 2 & Little-endian, oturum bağlamı ayrı\\
+Uzunluk & 2 & Little-endian, en çok 64\\
+Yük & 0--64 & Tam uzunluk eşitliği gerekir\\
+CRC & 2 & IBM-3740, big-endian\\
+\bottomrule
+\end{tabularx}
+\caption{UYM-F1 eğitim protokolünün çözülmüş gövde sözleşmesi.}
+\end{table}
+CRC doğru olsa bile beklenmedik sürüm veya tutarsız uzunluk reddedilir. Bilinmeyen tür veya fiziksel aralığı aşan komut uygulama katmanında reddedilmelidir. Bir sıra numarası tek başına oturum kimliği değildir. 16 bit sıra numarası karşılaştırması yarım aralık kuralıyla yapılabilir: $d=(s_{\rm new}-s_{\rm old})\bmod65536$, $0<d<32768$ yeni kabul edilir. Bu kural oturum ve pencere varsayımlarına bağlıdır; 32768 fark belirsizdir ve yeniden başlatma ayrı ele alınmalıdır.
+\section{Sınırlı bellekli akış ayrıştırıcısı}
+Ayrıştırıcı baytları parçalar halinde alabilir. Bir seri okuma veya TCP read çağrısının sınırı mesaj sınırı değildir. Durumlar SEARCH (ayraç bekle), FRAME (gövde biriktir), ESCAPE (kaçış devamı bekle) ve DROP (sonraki ayraca kadar at) olarak seçilir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=24mm,b/.style={draw=UYMBlue,rounded corners,minimum width=24mm,minimum height=10mm,font=\small}]
+\node[b] (s) {SEARCH};
+\node[b,right=of s] (f) {FRAME};
+\node[b,below=of f] (e) {ESCAPE};
+\node[b,left=of e] (d) {DROP};
+\draw[-{Latex}] (s)--node[above]{7E}(f);
+\draw[-{Latex}] (f) edge[loop above] node[above]{Veri / 7E: sınır} (f);
+\draw[-{Latex}] (f) edge[bend left=15] node[right]{7D} (e);
+\draw[-{Latex}] (e) edge[bend left=15] node[left]{Geçerli çift} (f);
+\draw[-{Latex},UYMRed] (e)--node[below]{Hatalı çift}(d);
+\draw[-{Latex},UYMRed] (f)--node[above,sloped]{Taşma}(d);
+\draw[-{Latex}] (d) to[bend left=15] node[left]{7E} (s);
+\end{tikzpicture}
+\caption{Kavramsal durum makinesi. Uygulamada DROP veya ESCAPE sırasında gelen 7E eski gövdeyi atıp doğrudan yeni FRAME başlatır; DROP--SEARCH--FRAME geçişi aynı olayda tamamlanır.}
+\end{figure}
+Ayraç FRAME durumunda birikmiş aday gövdeyi sınar ve yeni gövde başlatır. Ardışık ayraçlar boş aday olarak yok sayılır. ESCAPE durumunda ayraç gelirse eksik kaçışlı aday atılır. Gövde 72 baytı aşarsa DROP durumuna geçilir ve bellek temizlenir. Timeout dışarıdan sağlanan monoton saatle uygulanmalı, eksik gövde temizlenmelidir. Uygulama, aday doğrulanmadan komutu fiziksel sisteme iletmemelidir. Çerçeve geçişlerinde ayrıştırıcı durumu yerel ve tek sahipli olmalı; eşzamanlı çağrılar ayrıca serileştirilmelidir.
+
+Rust ve C\# ek örnekleri aynı gövde CRC'sini ve doğrulama sırasını uygulayan, bağımlılıksız çekirdeklerdir. Bunlar tel ayrıştırıcısının tüm işlevlerini içermez; akış ayrıştırıcısı Python referans laboratuvarında bulunur. Üretim kodunda giriş zaman aşımı, kaynak kimliği, tanılama sayaçları, iş parçacığı modeli ve uygulama yetkisi ayrıca uygulanmalıdır.
+\section{CRC güvenlik mekanizması değildir}
+CRC açık ve doğrusal bir fonksiyondur. Bir saldırgan mesajı değiştirip CRC'yi yeniden hesaplayabilir. Kimlik doğrulama için uygun anahtar yönetimiyle mesaj doğrulama kodu (MAC) veya doğrulanmış şifreleme gerekir. Tekrar saldırılarını önlemek için oturum, nonce veya uygun sıra penceresi doğrulanmalıdır. CRC, rastlantısal hatalara karşı hızlı denetim olarak kullanılabilir; MAC varlığı zaman tazeliğini, güvenli komut sınırını veya bağımsız güvenlik işlevini otomatik olarak sağlamaz.
+\section{Servo hücresinde bit, zaman ve hata bütçesi}
+Dört eksenin toplam 36 baytlık uygulama verisini tek UYM-F1 çerçevesinde taşıdığımızı varsayalım. Gövde 44 bayt, ayraçlarla kaçışsız 46, en kötü kaçışla 90 bayt olur. Asenkron 8N1 seri hat için her bayt 10 fiziksel bit kaplar. 1 Mbit/s hat üzerinde tek yön 460--900 $\mu$s sürer. Komut ve ölçüm ayrı mesaj ve yarı çift yönlü tek hat üzerindeyse iki mesajın en kötü serileştirme süresi 1.8 ms olabilir; 1 ms çevrimle uyumlu değildir. Bu örnek hat erişimi, dönüş süresi, işleme ve yayılım gecikmesini dışarıda bıraktığı için iyimserdir.
+
+İkinci bölümün bağımsız BER modeli altında 44 baytlık çözülmüş gövdenin 352 bitinde $p_b=10^{-6}$ için en az bir bit bozulması yaklaşık $3.5194\cdot10^{-4}$ olur. Tel üzerindeki kaçış ve seri çerçeve bitleri bu hesabın dışındadır; gerçek paket kaybı değildir. Hamming mesafesi analizi sabit uzunluklu mantıksal gövde bitleri için ayrı yapılmalıdır.
+\section{Sayısal laboratuvar ve kabul}
+Python laboratuvarı standart CRC check vektörlerini, CRC-3 elle örneğini, tüm 7,4 kod sözcüklerinde tek bit düzeltmesini ve tüm SECDED çift bit hatalarında reddi kontrol eder. Belirlenmiş bir UYM-F1 gövdesinin bütün tek bit hataları ve bütün iki bit kombinasyonları taranır; bu yalnız test edilen uzunluk için kanıttır. Ayrıca her akış bölünme noktası, kaçış, eksik kaçış, bozuk CRC, yanlış uzunluk, taşma ve yeniden eşzamanlama sınanır. Kod ve testlerin amacı öğretimdir; fiziksel hata modeli, güvenlik sertifikası veya saldırıya dayanıklılık iddiası yoktur.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item Çerçeve sınırı, uzunluk ve kaçış sözleşmeleri belirli mi?
+\item CRC genişliği, polinom, init, yansıma, xorout, kapsama ve bayt sırası yazılı mı?
+\item Maksimum gövde uzunluğu için gerekli Hamming mesafesi analiz edildi mi?
+\item Bozuk veya aşırı uzun veri sınırlı bellekle reddediliyor mu?
+\item CRC doğru olsa bile sürüm, tür, oturum, tazelik ve fiziksel komut sınırları denetleniyor mu?
+\item En kötü kaçış ve hata kurtarma süreleri deadline bütçesine dahil mi?
+\end{itemize}
+\begin{enumerate}
+\item 10101 mesajını 10011 üreteciyle sistematik CRC-4 koduna dönüştürün.
+\item Parity denetiminde tespit edilmeyen iki farklı çift bit hata örneği üretin.
+\item Hamming(7,4) için 0101 verisini kodlayın; üçüncü bit hatasını sendromla düzeltin.
+\item CRC-16 algoritmalarından MODBUS ve IBM-3740 için aynı mesajda neden farklı sonuçlar çıktığını açıklayın.
+\item UYM-F1'de 64 baytlık yük için kaçışsız ve en kötü kaçışlı tel süresini 115200 baud, 8N1 modelinde bulun.
+\item CRC doğru fakat sıra numarası eski bir hız komutu için uygulama kararını gerekçelendirin.
+\item Akış ayrıştırıcısına monoton saatle timeout ekleyin ve gecikmeli parçalarla test edin.
+\item Aynı BER'de burst ve bağımsız hata modellerini kullanarak paket hata ve algılanmayan hata sonuçlarını ayrı raporlayın.
+\end{enumerate}
+\chapterbibliography
