@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=48mm,minimum height=10mm}]
+\node[n](a)at(0,0){Gereksinim / model};
+\node[n](b)at(0,-1.4){Nominal sayısal kanıt};
+\node[n](c)at(0,-2.8){Kapasite ve rezerv};
+\node[n](d)at(0,-4.2){Ürün SIL / PIL / HIL};
+\node[n](e)at(0,-5.6){Fiziksel kabul};
+\foreach \i/\j in {a/b,b/c,c/d,d/e}{\draw[->,thick](\i)--(\j);}
+\node[draw=UYMAmber,rounded corners,align=center,font=\small](r)at(4,-2.8){Açık kanıt\\tasarım iterasyonu};
+\draw[->,UYMAmber](c)--(r);\draw[->,UYMAmber](r.north)|-(a.east);
+\end{tikzpicture}
