@@ -68,7 +68,20 @@ Rijitlik etkin ise $m=\rho L(4FL^3/(E\delta_{\max}))^{1/2}$. Yalnız malzemeye b
 \subsection{Bütünleşik braket örneği}
 $L=0{,}12$ m, $F=300$ N, $\delta_{\max}=0{,}10$ mm ve $n_s=2$ için üç metal adayını karşılaştıralım. Dış hacim zarfı nedeniyle $b\leq30$ mm şartı olsun. Bu örnek önceki 0,10 mm eksen konum hedefiyle aynı sayıyı kullanmakla birlikte farklı bir yerel braket gereksinimidir; konum hata bütçesine doğrudan eklenmesi uygun değildir.
 
-Çelik ve alüminyumun rijitlik, dayanım ve kütle değerleri Python uygulamasında hesaplanır. Rijitlik sınırlı durumda alüminyum daha büyük kesit gerektirir fakat düşük yoğunluğu nedeniyle daha hafif olabilir. Ancak kesit zarfı daraldığında bu avantaj kullanılamayabilir. Uygulanabilirlik filtresi bu nedenle sıralamadan önce uygulanır.
+\begin{table}[htbp]\centering\small
+\caption{İdeal kare kesitli braketin hesaplanan boyutları ve kütlesi}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+Aday & $b_\delta$ (mm) & $b_\sigma$ (mm) & Kütle (kg)\\
+\midrule
+S & 17,727 & 10,727 & 0,2960\\
+A & 23,414 & 12,164 & 0,1776\\
+T & 20,652 & 8,143 & 0,2267\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Üç adayda da rijitlik etkin kısıttır ve 30 mm zarf sağlanır. Alüminyum adayın hesaplanan kütlesi çelikten yaklaşık yüzde 40 daha düşüktür. Zarf 20 mm olursa yalnız çelik aday bu üçlü içinde uygulanabilir kalır. Bu tarama bağlantı, gerilme yoğunlaşması, yorulma ve imalat geometrisini doğrulamaz.
+ Rijitlik sınırlı durumda alüminyum daha büyük kesit gerektirir fakat düşük yoğunluğu nedeniyle daha hafif olabilir. Ancak kesit zarfı daraldığında bu avantaj kullanılamayabilir. Uygulanabilirlik filtresi bu nedenle sıralamadan önce uygulanır.
 
 \begin{wrongmodelbox}{En büyük özgül dayanım her zaman en iyi seçim değildir}
 Yorulma, rijitlik veya sabit bağlantı geometrisi belirleyiciyse akma dayanımının artması kesiti küçültmeye izin vermeyebilir. Örneğin ısıl işlemle akma dayanımı önemli ölçüde değişirken elastisite modülü çok daha az değişebilir. Dayanımı yükseltmek, rijitlik sınırlı brakette aynı oranda kütle kazancı sağlamaz.
