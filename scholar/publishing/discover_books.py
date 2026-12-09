@@ -1,4 +1,4 @@
-"""Discover authoring branches and standard manifests in the canonical source tree.
+"""Discover authoring branches and authoring entrypoints in the canonical source tree.
 Legacy work/uym-NNN-slug or work/uymNNN-slug branches remain supported.
 A unique authoring branch takes precedence over the main-tree baseline.
 """
@@ -37,6 +37,15 @@ def tree(sha,recursive=False):
     if not isinstance(d.get("tree"),list):raise ValueError("invalid tree response")
     return d
 
+def authored_paths(paths):
+    # A planned README alone is not an authored book. Recognize legacy main-tree
+    # TeX + plan combinations as well as a standard publication manifest.
+    return sorted({p.split("/")[0] for p in paths
+        if re.fullmatch(BOOK.pattern+r"/main[.]tex",p)
+        and any(p.split("/")[0]+"/"+m in paths for m in
+          ("publication.json","chapters/manifest.yml","PLAN.md","book-plan.md"))}
+        | {p.split("/")[0] for p in paths if re.fullmatch(BOOK.pattern+r"/publication[.]json",p)})
+
 def canonical_books(main_sha):
     if not SHA.fullmatch(main_sha):raise ValueError("invalid main commit")
     root=tree(api("git/commits/"+main_sha)["tree"]["sha"])
@@ -45,7 +54,7 @@ def canonical_books(main_sha):
     if books is None:return []
     d=tree(books,True)
     if not d.get("truncated"):
-        return sorted({x["path"].split("/")[0] for x in d["tree"] if x["type"]=="blob" and re.fullmatch(BOOK.pattern+r"/publication[.]json",x["path"])})
+        return authored_paths({x["path"] for x in d["tree"] if x["type"]=="blob"})
     # Large repositories may exceed the recursive tree response cap.
     d=tree(books)
     if d.get("truncated"):raise ValueError("truncated book directory")
@@ -54,7 +63,13 @@ def canonical_books(main_sha):
         if x["type"]!="tree" or not BOOK.fullmatch(x["path"]):continue
         child=tree(x["sha"])
         if child.get("truncated"):raise ValueError("truncated manifest directory")
-        if any(y["path"]=="publication.json" and y["type"]=="blob" for y in child["tree"]):found.append(x["path"])
+        paths={x["path"]+"/"+y["path"] for y in child["tree"] if y["type"]=="blob"}
+        chap=next((y["sha"] for y in child["tree"] if y["path"]=="chapters" and y["type"]=="tree"),None)
+        if chap:
+            sub=tree(chap)
+            if sub.get("truncated"):raise ValueError("truncated chapters directory")
+            paths.update(x["path"]+"/chapters/"+y["path"] for y in sub["tree"] if y["type"]=="blob")
+        found.extend(authored_paths(paths))
     return sorted(found)
 
 def main():
