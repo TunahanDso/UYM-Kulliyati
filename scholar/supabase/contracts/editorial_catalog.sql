@@ -73,4 +73,19 @@ end;
 $$;
 revoke all on function public.scholar_activate_preview(text,text,text,text,text,bigint,integer) from public,anon,authenticated;
 grant execute on function public.scholar_activate_preview(text,text,text,text,text,bigint,integer) to service_role;
+-- A final release published through the original publisher must not retain the preview badge.
+create function public.scholar_clear_final_preview()
+returns trigger language plpgsql security invoker set search_path='' as $$
+begin
+  if new.active and split_part(new.version,'.',1)<>'0' then
+    update public.scholar_editorial_catalog
+      set preview_version=null,preview_source_commit=null,preview_pages=null,preview_chapters=null
+      where book_id=new.book_id and preview_version is not null;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.scholar_clear_final_preview() from public,anon,authenticated;
+create trigger scholar_clear_final_preview after insert or update of active on public.scholar_releases
+for each row when (new.active) execute function public.scholar_clear_final_preview();
 commit;
