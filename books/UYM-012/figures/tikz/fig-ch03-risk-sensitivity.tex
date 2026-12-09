@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\textwidth,height=6cm,xlabel={Risk olasılığındaki düşüş},ylabel={Net beklenen kazanç (PB)},xmin=0,xmax=.35,ymin=-65000,ymax=50000,grid=major,scaled y ticks=false]
+\addplot[UYMBlue,thick,domain=0:.35,samples=50]{300000*x-60000};
+\addplot[gray,dashed] coordinates {(0,0)(.35,0)};
+\addplot[only marks,UYMRed,mark=*] coordinates {(.20,0)(.27,21000)};
+\end{axis}
+\end{tikzpicture}
+\caption{60\,000 PB fikstür yatırımı ve 300\,000 PB olay kaybı varsayımıyla risk azaltmanın net beklenen değeri.}
+\label{fig:ch03-risk}
+\end{figure}
