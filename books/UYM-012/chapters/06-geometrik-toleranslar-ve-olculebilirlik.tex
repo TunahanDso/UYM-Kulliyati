@@ -1,0 +1,195 @@
+\chapter{Geometrik Toleranslar, Tolerans Zincirleri ve Ölçülebilirlik}
+\label{ch:tolerances}
+\begin{chaptergoalbox}
+Okuyucu boyutsal ve geometrik sapmaları ayırabilecek; işlevsel datum sistemini kurabilecek; geçme sınırlarını hesaplayabilecek; doğrusal ve doğrusal olmayan tolerans zincirlerini en kötü durum, kovaryans ve Monte Carlo yöntemleriyle inceleyebilecek; termal ve açısal sapmaları fiziksel performansa bağlayabilecek; ölçüm belirsizliğini ürün değişkenliğinden ayırabilecek ve uygunluk kararını izlenebilir şekilde verebilecektir.
+\end{chaptergoalbox}
+
+\section{Nominal geometriden fiziksel parçaya}
+CAD modeli nominal bir geometridir. Üretim sonucu ortaya çıkan parça ise takım aşınması, bağlama, sıcaklık, malzeme, titreşim ve proses değişkenliği nedeniyle nominal geometriden sapar. Bir motor flanşının çapı doğru olabilir ancak ekseni bağlantı düzlemine dik olmayabilir. Bir milin çapı bütün ölçüm kesitlerinde kabul edilebilirken mil ekseni eğri olabilir. İki yüzeyin ortalama mesafesi doğru olduğu halde yüzeyler birbirine paralel olmayabilir.
+
+Tolerans, ölçüm hatası değildir. Tasarımcının izin verdiği geometrik veya boyutsal değişim bölgesini belirtir. Ürün sapması fiziksel parçanın nominal geometriden farkıdır; ölçüm belirsizliği bu sapma hakkında elde edilen bilginin sınırlılığını ifade eder. Bu üç kavramın ayrılması gerekir.
+
+\begin{definitionbox}{Boyutsal ve geometrik tolerans}
+Boyutsal tolerans, belirtilen büyüklük karakteristiğinin izin verilen sınırlarını; geometrik tolerans, ilgili geometrik özelliğin biçim, yönelim, konum veya salınım bakımından izin verilen bölgesini tanımlar. Tam anlamları çizimde belirtilen toleranslandırma sistemine ve ilgili özellik tanımına bağlıdır.
+\end{definitionbox}
+ISO GPS yaklaşımında ISO 1101 geometrik toleranslandırmanın sembol dilini ve yorum kurallarını tanımlar. ASME Y14.5 ayrı bir GD\&T çerçevesidir \cite{iso1101,asme145}. Bu bölüm eğitim amaçlı kavramsal açıklamalar içerir. İki sistemin varsayılan kuralları, datum ve malzeme koşulu yorumları aynı kabul edilmemelidir. Üretim çiziminde uygulanacak standart ve baskı, sözleşme ile birlikte belirlenmelidir. Standartların tam metni bu bölümde yeniden üretilmemiştir.
+
+\section{Geometrik karakteristikler ve işlevsel anlam}
+Geometrik toleransın seçimi kontrol edilmek istenen fiziksel arayüze bağlıdır.
+\begin{table}[htbp]\centering\small
+\caption{Geometrik karakteristiklerin örnek işlevsel karşılıkları}
+\begin{tabularx}{\textwidth}{p{.23\textwidth}XX}
+\toprule
+Karakteristik & Fiziksel soru & Servo ekseni örneği\\
+\midrule
+Doğrusallık & Çizgisel özellik ne ölçüde doğru? & Kılavuz boyunca hareket sapması\\
+Düzlemsellik & Yüzey düzlem bölgesinde mi? & Motor braketinin oturma yüzeyi\\
+Dairesellik & Dairesel kesitler ne ölçüde ideal? & Mil kesiti ve temas geometrisi\\
+Silindiriklik & Silindirik yüzey biçimi yeterli mi? & Yatak oturma yüzeyi\\
+Paralellik & Referansa göre yönelim korunuyor mu? & İki kılavuzun ilişkisi\\
+Diklik & Referansa göre dik yönelim sağlanıyor mu? & Motor bağlantı yüzeyi\\
+Konum & Özellik teorik yerleşime ne kadar yakın? & Bağlantı delikleri ve mil ekseni\\
+Profil & Çizgi/yüzey nominal profile uygun mu? & Karmaşık kapak ve conta yüzeyi\\
+Salınım & Datum ekseni etrafındaki değişim ne? & Dönen milin fonksiyonel yüzeyi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Bu tablo çizim sembollerinin normatif yorumu değildir. Tolerans bölgesinin biçimi, uygulanan özellik, datum bağı ve değiştiriciler seçilen standarda göre belirlenir. Özellikle biçim toleranslarını datum referanslı yönelim toleranslarıyla eşitlemek yanlış olur. Bir yüzey düz olabilir ancak datum düzlemine eğik olabilir.
+
+\input{figures/tikz/fig-ch06-geometric-zones}
+
+\subsection{Konum toleransında çap ve radyal sapma}
+İdealize iki boyutlu delik merkezinin nominal koordinatları $(x_0,y_0)$, ölçülen koordinatları $(x,y)$ olsun. $\Delta x=x-x_0$, $\Delta y=y-y_0$ (mm). Çapı $t$ mm olan dairesel konum bölgesinde yalnız merkez sapması incelenirse:
+\[
+r=\sqrt{\Delta x^2+\Delta y^2},\qquad 2r\leq t.
+\]
+Örneğin $\Delta x=0{,}04$ mm, $\Delta y=0{,}03$ mm ise $r=0{,}05$ mm, çap eşdeğeri 0,10 mm olur. 0,10 mm çap bölgesinde nominal olarak sınırdadır. Ancak gerçek üç boyutlu eksen toleransı boyunca yönelim, datum kurulumu, malzeme koşulu değiştiricileri ve ölçüm belirsizliği ayrıca dikkate alınır. Tek bir kesitte merkez ölçmek eksenin tamamını doğrulamaz.
+
+\section{Datum sistemi ve serbestlik dereceleri}
+Datum, gerçek bir özelliğin kendisi değil, standardın tanımladığı ilişkilendirme veya simülasyon yoluyla elde edilen ideal referanstır. Parçada datum özelliği (datum feature) seçilir. Ölçüm ve montaj referans sisteminin aynı işlevsel ilişkiyi temsil etmesi istenir.
+
+Rijit cismin altı serbestlik derecesi vardır: üç öteleme ve üç dönme. İdeal 3-2-1 yerleştirmede birincil düzlem üç, ikincil düzlem iki, üçüncül düzlem bir bağımsız hareketi kısıtlar. Örneğin birincil A tabanı $z$ ötelemesi ve $x,y$ eksenleri çevresindeki dönmeleri; ikincil B yan yüzeyi $y$ ötelemesi ve $z$ çevresinde dönmeyi; üçüncül C uç yüzeyi $x$ ötelemesini sınırlar. Bu açıklama ideal birbirine dik düzlemler ve uygun bağımsız temaslar içindir.
+
+\input{figures/tikz/fig-ch06-datum}
+
+Bir kılavuz rayının taşıyıcıya oturduğu yüzey A, yan dayama B ve uç referansı C olarak seçilebilir. Motor deliklerinin yerleşimi aynı işlevsel referans sistemine bağlanırsa montaj ölçümü ürünün çalışmasına daha anlamlı bağlanır. Ölçüm yazılımının serbest en iyi uyum (best fit) işlemi, zorunlu datum sırasına göre yapılan uygunluk değerlendirmesinin yerine geçirilemez. Esnek parçalarda bağlama kuvveti ve ölçüm koşulları ayrıca tanımlanmalıdır.
+
+\section{Geçmeler: boşluk, sıkılık ve ara geçme}
+Bir delik ile milin ideal eş eksenli boyutlarını $D_h$ ve $D_s$ (mm) olarak gösterelim. Çapsal boşluk $C=D_h-D_s$ (mm) olsun. Boyut aralıkları:
+\[
+D_h\in[h_l,h_u],\qquad D_s\in[s_l,s_u].
+\]
+İzin verilen uç boyutlar bağımsız olarak gerçekleşebiliyorsa:
+\[
+C_{\min}=h_l-s_u,\qquad C_{\max}=h_u-s_l.
+\]
+$C_{\min}>0$ ise boyutsal olarak boşluklu, $C_{\max}<0$ ise sıkı, aralık sıfırın iki tarafını içeriyorsa ara geçme davranışı oluşabilir. Sıfır uç değeri varsa temas sınırı ayrıca yorumlanır. ISO 286 kod sistemi doğrusal boyut toleransları ve geçmeler için referans çerçevedir \cite{iso286}. Bu bölümdeki sayılar örnektir; herhangi bir H7/g6 tablosunun normatif değerleri olarak verilmemiştir.
+
+\begin{workedexamplebox}{Yatak kılavuzlama çapı}
+Delik 20,000--20,021 mm, mil 19,980--19,993 mm olsun. Minimum çapsal boşluk 0,007 mm, maksimum 0,041 mm'dir. İdeal eş eksenli silindirlerde radyal boşluk bunun yarısı, 0,0035--0,0205 mm olur. Biçim, eksen kaçıklığı ve yüzey pürüzlülüğü bu basit hesapta yer almaz. Sıkı geçme halinde negatif boşluk değeri çap girişimini ifade eder; montaj kuvveti, gerilme ve yüzey hasarı için ayrı mekanik analiz gerekir.
+\end{workedexamplebox}
+
+\subsection{Isıl geçme değişimi}
+Referans sıcaklığında delik ve mil çapları $D_{h0},D_{s0}$ (mm), doğrusal genleşme katsayıları $\alpha_h,\alpha_s$ (K$^{-1}$) ve referansa göre sıcaklık farkları $\Delta T_h,\Delta T_s$ (K) olsun. Serbest, homojen ve küçük ısıl genleşme için:
+\[
+C(T)=D_{h0}(1+\alpha_h\Delta T_h)-D_{s0}(1+\alpha_s\Delta T_s).
+\]
+Örnek alüminyum delik için $\alpha_h=23\times10^{-6}$ K$^{-1}$, çelik mil için $\alpha_s=12\times10^{-6}$ K$^{-1}$ alınsın. Her ikisi 20 mm civarında ve aynı 30 K sıcaklık artışında ise boşluk artışı yaklaşık 6,6 mikrometredir. Delik aynı sıcaklıkta kalıp yalnız mil 30 K ısınırsa boşluk yaklaşık 7,2 mikrometre azalır. İlk minimum 7 mikrometre olduğundan ikinci senaryoda yaklaşık 0,2 mikrometre girişim olasılığı ortaya çıkar. Bu model montaj gerilmesini ve sıcaklık alanının düzensizliğini içermez; gerçek alaşım ve sınır koşulları doğrulanmalıdır.
+
+\section{Doğrusal tolerans zinciri ve en kötü durum}
+Bir montajda iki dayama arasındaki açıklık $A$, yerleştirilen iki bileşen boyu $B$ ve $C$ olsun. Kalan eksenel boşluk $g=A-B-C$ (mm). Nominal değerler $A_0=50{,}00$, $B_0=20{,}00$, $C_0=29{,}70$ mm ise $g_0=0{,}30$ mm. Boyut yarı toleransları sırasıyla $t_A=0{,}08$, $t_B=0{,}05$, $t_C=0{,}06$ mm olsun.
+
+\input{figures/tikz/fig-ch06-stack}
+
+Genel doğrusal model:
+\[
+g=g_0+\sum_{i=1}^n a_i\Delta x_i,\qquad |\Delta x_i|\leq t_i.
+\]
+$a_i$ duyarlılık katsayısıdır (bu örnekte boyutsuz), $\Delta x_i$ mm. Üçgen eşitsizliği ile:
+\[
+|g-g_0|\leq\sum_i|a_i|t_i.
+\]
+Bağımsız uç değerler fiziksel olarak mümkünse bu sınır erişilebilirdir. Örnekte $a=(1,-1,-1)$ ve toplam yarı aralık 0,19 mm; $g_{\min}=0{,}11$ mm ve $g_{\max}=0{,}49$ mm olur. İşlevsel boşluk gereksinimi 0,15--0,45 mm ise en kötü durum tasarımı sağlanmaz.
+
+Bütün parçaların kendi boyut toleransı içinde olması, montajın işlevsel sınır içinde olduğunu garanti etmez. Parça toleransı ile ürün seviyesindeki tolerans zinciri ayrı gereksinimlerdir. Tersine işlevsel montajın uygun olması da tek tek parçaların sözleşme şartlarına uygunluğunu kendiliğinden kanıtlamaz.
+
+\section{İstatistiksel tolerans analizi ve kovaryans}
+Üretim değişkenliği olasılık dağılımları ile temsil edildiğinde doğrusal zincirin ortalaması $\mu_g=g_0+\vect{a}^{\trans}\vect{\mu}$, varyansı:
+\[
+\sigma_g^2=\vect{a}^{\trans}\matr{\Sigma}\vect{a}
+=\sum_i a_i^2\sigma_i^2+2\sum_{i<j}a_ia_j\operatorname{Cov}(x_i,x_j).
+\]
+$\matr{\Sigma}$ giriş kovaryans matrisidir (mm$^2$), $\sigma_i$ standart sapmadır (mm). Bu eşitlik doğrusal zincir için dağılımın normal olmasını gerektirmez; sonlu ikinci moment yeterlidir. Bağımsızlık veya sıfır kovaryans halinde çapraz terimler sıfırdır. RSS (root sum square) yaklaşımı bu özel durumda ortaya çıkar.
+
+Örnek olarak her girişin ortalaması nominale eşit, birbirinden bağımsız ve normal dağıldığını, ayrıca $t_i=3\sigma_i$ olduğunu varsayalım. Bu varsayım teknik çizim toleransından otomatik çıkarılamaz. Elde edilen standart sapmalar 0,026667, 0,016667 ve 0,020000 mm; birleşik standart sapma yaklaşık 0,03727 mm olur. Üç sigma aralığı 0,1882--0,4118 mm'dir. Bu aralık en kötü durum sınırı değildir. Normal dağılım sonsuz destekli olduğundan girişler tolerans dışında da gerçekleşebilir.
+
+İşlevsel sınırlar $L=0{,}15$, $U=0{,}45$ mm ise normal modelde:
+\[
+P(L\leq g\leq U)=\Phi((U-\mu_g)/\sigma_g)-\Phi((L-\mu_g)/\sigma_g).
+\]
+$\Phi$ standart normal birikimli dağılım fonksiyonudur. Sonuç yaklaşık yüzde 99,9943'tür. Bu yalnız seçilen normal, merkezli, bağımsız modelin öngörüsüdür; gerçek üretim verimi değildir. Giriş parçaları ölçülerek ayıklanıyorsa kabul sonrası dağılımlar değişir ve model buna göre güncellenir.
+
+\subsection{Korelasyonun işareti}
+Aynı işleme referansından üretilen A ve B arasında pozitif korelasyon $\rho_{AB}=0{,}6$ olsun. $g=A-B-C$ olduğundan varyans katkısı $-2\rho_{AB}\sigma_A\sigma_B$ olur. Diğer korelasyonlar sıfırken $\sigma_g\approx0{,}02925$ mm'ye iner. Aynı korelasyon B ile C arasında olsaydı iki katsayı da negatif olduğu için varyans artardı. Ortak bir fiziksel sebep, zincirdeki işaretlere göre toplam sapmayı azaltabilir veya büyütebilir. Korelasyon varsayımla değil, uygun eşleştirilmiş proses verileriyle belirlenmelidir.
+
+\begin{wrongmodelbox}{Her toleransı üç sigma saymak}
+Tasarım limitleri proses dağılımının standart sapmasını belirlemez. Ortalama kayması, parti farkı, takım aşınması, ayıklama, çok tepeli dağılımlar ve bağımlılıklar normal RSS modelini geçersiz kılabilir. İstatistiksel yaklaşım kontrollü üretim verisi ve kabul edilebilir risk ile gerekçelendirilmelidir.
+\end{wrongmodelbox}
+
+\section{Monte Carlo ile dağılım yayılımı}
+Monte Carlo yöntemi girişlerin ortak olasılık modelinden çok sayıda örnek üreterek her örneği fiziksel fonksiyondan geçirir. Doğrusal olmayan geometri, farklı dağılımlar ve korelasyonlar doğrudan modellenebilir. JCGM 101 ölçüm belirsizliği bağlamında dağılım yayılımı için Monte Carlo yöntemini açıklamaktadır \cite{jcgm101}. Buradaki üretim tolerans simülasyonu ise ayrı bir kullanım olup ölçüm belirsizliği çalışmasıyla karıştırılmaz.
+
+Her örnekte $g_k=f(\vect{x}_k)$ hesaplanır. $M$ örnek için uygunluk oranı:
+\[
+\hat p=\frac{1}{M}\sum_{k=1}^M\mathbf{1}(L\leq g_k\leq U).
+\]
+Bağımsız simülasyon örnekleri için $\hat p$ tahmininin standart hatası yaklaşık $\sqrt{p(1-p)/M}$ olur. Çok seyrek kusurlarda az sayıda örnek güvenilir kuyruk tahmini vermez. Sıfır simülasyon kusuru, sıfır model kusur olasılığı anlamına gelmez. Birinci ve üçüncü bölümlerdeki sıfır başarısızlık sınırı simülasyon örnekleme hatasını değerlendirmek için de kullanılabilir; fakat giriş modelindeki yanlışlığı ölçmez.
+
+Bu bölümde bağımsız normal model ve $\rho_{AB}=0{,}6$ korelasyonlu model için sabit tohumla 200\,000 örnek üretilir. Analitik ortalama ve standart sapma simülasyonla kıyaslanır. Korelasyonlu normal örnek üretiminde bağımsız standart normal değişkenler $Z_1,Z_2$ ile:
+\[
+X_A=\sigma_A Z_1,\quad X_B=\sigma_B(\rho Z_1+\sqrt{1-\rho^2}Z_2).
+\]
+C bağımsız alınır. Betikte ayrıca üçgen olmayan, sınırlı düzgün dağılım modeli karşılaştırılır; giriş yarı aralıkları aynı olsa da standart sapma $t_i/\sqrt{3}$ olur. Normal modeldeki $t_i/3$ ile eşit değildir. Dağılım seçimi sonuçları önemli biçimde değiştirir.
+
+\input{figures/tikz/fig-ch06-distributions}
+
+\section{Açısal sapma, doğrusal hata ve Abbe etkisi}
+Bir ölçüm ekseni veya hareket doğrultusu hedefe göre küçük $\theta$ açısı (rad) ile eğikse, $L$ mesafesindeki yanal sapma $e_y=L\tan\theta\approx L\theta$ olur. Örnek $L=300$ mm ve $\theta=0{,}1$ mrad için $e_y\approx0{,}030$ mm. Bu büyüklük önceki bölümlerdeki 0,10 mm konum hedefinin yüzde 30'una eşittir; ancak hata bileşeninin hedef ölçüm doğrultusuyla ilişkisi ayrıca kurulmalıdır.
+
+Abbe hatası, ölçüm doğrusu ile ölçülen işlevsel doğrultu arasındaki ofset ve açısal hareket etkileşiminden kaynaklanır. Basit düzlemsel durumda ofset $h$ (mm), açısal hareket $\theta$ (rad) ise $e_A=h\sin\theta\approx h\theta$ (mm). $h=50$ mm ve $\theta=0{,}2$ mrad için yaklaşık 10 mikrometre hata bulunur. Enkoder çözünürlüğünün artırılması bu geometrik hatayı kendiliğinden gidermez. Sensör yerleşimi ve referans tasarımı önemlidir.
+
+\section{Tolerans tahsisi ve ekonomik optimizasyon}
+Sistem toleransını alt bileşenlere dağıtırken her bileşene eşit tolerans vermek ekonomik olmayabilir. Basit öğretim modelinde tolerans yarı genişliği $t_i>0$ (mm) daraldığında üretim maliyetinin $c_i=k_i/t_i$ (PB) gibi arttığını varsayalım. $k_i$ PB mm birimindedir. Duyarlılıklar bir, en kötü durum toplam sınırı $T$ (mm) iken:
+\[
+\min_{t_i>0}\sum_i\frac{k_i}{t_i},\qquad \sum_i t_i\leq T.
+\]
+Lagrange fonksiyonu $\mathcal{L}=\sum_i k_i/t_i+\lambda(\sum_i t_i-T)$ olur. İç optimumda $-k_i/t_i^2+\lambda=0$; dolayısıyla
+\[
+t_i^\star=\frac{T\sqrt{k_i}}{\sum_j\sqrt{k_j}}.
+\]
+$T=0{,}15$ mm ve $k=(4,1,9)$ PB mm için optimum $(0{,}05,0{,}025,0{,}075)$ mm; toplam maliyet 240 PB'dir. Eşit 0,05 mm tahsisinde 280 PB olur. Fark 40 PB. Modelde maliyet fonksiyonu konveks, pozitif ve monoton azalandır. Gerçek prosesin minimum/maximum toleransları, basamaklı yatırım maliyeti ve tedarikçi teklifi ayrı kısıtlar oluşturur. Bu örnek gerçek bir imalat fiyat modeli değildir.
+
+\section{Ölçüm sistemi ve belirsizlik bütçesi}
+Bir karakteristiğin ölçümü için cihaz kalibrasyonu, çözünürlük, tekrarlanabilirlik, sıcaklık, referans kurulumu ve ölçüm yöntemi belirsizlik kaynaklarıdır. Bağımsız standart belirsizlik bileşenleri $u_i$ (mm) ve duyarlılıklar $c_i$ ile birleşik standart belirsizlik $u_c=\sqrt{\sum_i(c_iu_i)^2}$ olur. Kovaryans varsa çapraz terimler eklenir. Burada $c_i$ ölçüm modelinin duyarlılığıdır; önceki ekonomik modeldeki maliyet değişkeni değildir.
+
+Örnek boşluk ölçümünde kalibrasyon standart belirsizliği 0,003 mm, tekrarlanabilirlik 0,004 mm, sıcaklık katkısı 0,002 mm ve çözünürlük adımı 0,001 mm olsun. Yuvarlama hatası düzgün dağılımlı kabul edilirse çözünürlük katkısı $0{,}001/\sqrt{12}$ mm'dir. Birim duyarlılık ve sıfır kovaryans için $u_c\approx0{,}005393$ mm. Örnek kapsam faktörü $k=2$ ile genişletilmiş belirsizlik $U_m=ku_c\approx0{,}010786$ mm. Kapsam faktörü iki her dağılım ve örneklem için kesin yüzde 95 kapsam sağlamaz.
+
+Ölçülen değer $m$ mm, işlevsel alt/üst sınırlar 0,15 ve 0,45 mm ise eğitim amaçlı muhafazakâr kabul kuralı:
+\[
+m-U_m\geq L,\qquad m+U_m\leq H.
+\]
+$H$ üst sınırı gösterir. Kabul bölgesi yaklaşık 0,16079--0,43921 mm olur. Ölçülen 0,155 mm, nominal sınır içinde olduğu halde bu kuralla uygunluk kanıtı vermez; otomatik olarak kesin uygunsuzluk da değildir. Ölçüm aralığı bütünüyle spesifikasyon dışındaysa ayrı uygunsuzluk kanıtı oluşabilir. ISO 14253-1 ölçüm belirsizliğini dikkate alan uygunluk karar kurallarını kapsar \cite{iso14253}. Sözleşmede geçerli kural seçilmeli; burada kullanılan basit kural standardın bütün hükümlerinin yerine geçirilmemelidir.
+
+\input{figures/tikz/fig-ch06-guard-band}
+
+\section{Servo ekseni için bütünleşik tolerans planı}
+Önceki bölümlerde belirlenen statik mutlak konum hatası 0,10 mm hedefi bir ürün gereksinimidir. Bu hedefi tek bir mil toleransına dönüştürmek doğru değildir. Montaj açıklığı, ray düzlemselliği ve paralelliği, motor ekseni yönelimi, termal değişim, sensör ofseti ve kontrolün yerleşme davranışı farklı mekanizmalarla katkı verir.
+
+Birinci adım fiziksel ölçüm modelini kurmaktır. İkinci adım kritik karakteristiklerin nominal ve geometrik sınırlarını tahsis etmektir. Üçüncü adım işlevsel datum ve ölçüm sistemini belirlemektir. Dördüncü adım temsil edici üretim örnekleriyle dağılım ve korelasyonları değerlendirmektir. Beşinci adım kabul kuralını, revizyonu ve çevresel koşulları kaydetmektir.
+
+Örnek açıklık zincirinde en kötü durum gereksinimi karşılanmadığı için 0,15 mm toplam yarı aralığa geçilmesi önerilebilir. Ancak 0,30 mm nominal boşluk için 0,15 mm tam sınır tahsisi ilave fiziksel etkiler veya tasarım marjı bırakmaz. Optimizasyonun uygulanmasından önce termal, montaj ve ölçüm etkileri ayrı değerlendirilmelidir. Üretim serbest bırakma kararı sadece istatistiksel öngörüyle verilmez.
+
+\section{Yeniden üretilebilir uygulama ve kontrol listesi}
+Python betiği geçme sınırlarını, doğrusal zincirin en kötü durum aralığını, kovaryans yayılımını, normal olasılıkları, Monte Carlo örneklemesini, termal ve açısal etkileri, maliyet tahsisini ve ölçüm kabul bölgesini hesaplar. CSV kayıtları kritik karakteristiklerin örnek ölçüm planını ve hata bütçesini içerir. Hiçbir örnek gerçek fiziksel üretim verisi olarak sunulmamaktadır.
+\begin{itemize}
+\item Kullanılan GPS/GD\&T standardı ve baskısı belirli mi?
+\item Tolerans bölgesi işlevsel arayüze ve doğru datum sistemine bağlı mı?
+\item Çapsal ve radyal değerler, açı ve uzunluk birimleri ayrıldı mı?
+\item En kötü durum ile istatistiksel modelin varsayımları kaydedildi mi?
+\item Korelasyon, ortalama kayması ve ayıklama değerlendirildi mi?
+\item Termal ve geometrik bağlaşım modele dahil mi?
+\item Ölçüm belirsizliği ürün değişkenliğinden ayrı mı?
+\item Uygunluk kararı, test yöntemi ve revizyon kayıtları izlenebilir mi?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Delik 25,010--25,030 mm, mil 25,000--25,018 mm ise çapsal boşluk aralığı ve geçme türü nedir?
+\item Örnek boşluk zincirinde A yarı toleransı 0,04 mm'ye düşürülürse en kötü durum aralığını bulunuz.
+\item B ve C korelasyonu 0,6, diğerleri sıfırsa örnek zincirin standart sapmasını hesaplayınız.
+\item 80 mm Abbe ofsetinde 0,15 mrad açısal hareketin yaklaşık etkisini bulunuz.
+\item Ölçüm belirsizliği 0,02 mm ise muhafazakâr kabul aralığını hesaplayınız.
+\item Bir rulman-mil veya kılavuz-gövde arayüzü için fonksiyon, datum, kritik özellik, tolerans zinciri, ölçüm ve kabul planını oluşturunuz. Kullanılan standardın normatif gereksinimlerini ayrıca doğrulayınız.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 1. $[-0{,}008,0{,}030]$ mm, ara geçme; 2. $[0{,}15,0{,}45]$ mm; 3. yaklaşık 0,0423 mm; 4. 12 mikrometre; 5. 0,17--0,43 mm.
+\chapterbibliography
