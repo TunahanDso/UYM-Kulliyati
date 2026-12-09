@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=46mm,minimum height=10mm}]
+\node[n](p)at(0,0){Adım ve temas planı};
+\node[n](c)at(0,-1.4){Centroidal referans};
+\node[n](w)at(0,-2.8){Bütün gövde QP};
+\node[n](r)at(0,-4.2){Eklem torkları ve robot};
+\node[n](s)at(4,-3.5){Durum ve temas\\kestirimi};
+\foreach \a/\b in {p/c,c/w,w/r}{\draw[->,thick](\a)--(\b);}
+\draw[->,UYMAmber](r.east)-|(s.south);
+\draw[->,UYMAmber](s.north)|-(w.east);
+\end{tikzpicture}
