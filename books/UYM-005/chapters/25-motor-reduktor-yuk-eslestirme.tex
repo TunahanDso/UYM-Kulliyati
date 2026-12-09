@@ -1,0 +1,185 @@
+\chapter{Motor, Redüktör ve Yük Eşleştirme; Görev Çevrimi}
+\label{chap:drive-sizing}
+\begin{chaptergoalbox}
+Okuyucu bir hareket ekseninin mekanik gereksinimlerini motor miline indirgeyebilecek; redüksiyonun moment, hız, atalet, çözünürlük ve enerji kaybı üzerindeki etkilerini işaretli güç modeliyle türetebilecek; hareket profili boyunca tepe, RMS ve sürekli çalışma gereksinimlerini ayırabilecek; motor/evirici/redüktör adaylarını akım, gerilim, sıcaklık ve mekanik kapasite kısıtlarıyla karşılaştırabilecek; periyodik görev çevriminin termal sabit noktasını hesaplayabilecek ve izlenebilir bir seçim dosyası oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{Bileşen seçimi değil, sistem boyutlandırması}
+Önceki dört kısımda motorun fiziksel modeli, evirici, akım ve servo kontrolü ile enerji geri kazanımı incelendi. Şimdi bunlar bir tasarım gereksinimiyle birleştirilir. Bir motorun nominal gücü, uygulamanın gerekli moment ve hızını aynı anda karşılayacağını göstermez. Örneğin iki motor aynı mekanik gücü farklı hız ve moment kombinasyonlarında üretebilir. Kısa süreli ivme momenti, sürekli termal kapasite, düşük hız tutma, hız zarfı, yük ataleti ve tahrik esnekliği birlikte değerlendirilmelidir \cite{gearing25,sizing25}.
+
+Gereksinim tablosu yük tarafında tanımlanır: hareket mesafesi veya açı, süre, izin verilen hız/ivme/jerk, dış kuvvet/moment zarfı, kütle/atalet, sürtünme, yükün yönü, tekrar süresi, dinlenme ve tutma, konum doğruluğu, ortam, soğutma ve enerji kaynağı. En ağır yük, en kısa çevrim, düşük bara gerilimi, sıcak ortam ve arıza senaryoları birbirine karıştırılmadan belirtilir. Sonra motor tarafındaki talep hesaplanır. Tasarım, aday motorun kendi ataleti ve kayıpları değiştikçe yeniden yapılır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch25-ports}
+\caption{Motor, redüktör ve yük portları. Referans, fiziksel yük gereksinimlerinden motor ve sürücü kapasitesine taşınır.}
+\end{figure}
+
+\section{Yük modeli ve hareket gereksinimi}
+Rijit tek eksenli dönel yük için redüktörün yük tarafına uygulaması gereken moment
+\[
+T_\ell=J_\ell\dot\omega_\ell+B_\ell\omega_\ell+
+T_c\operatorname{sgn}(\omega_\ell)+T_g(\theta_\ell)+T_p(t,\theta_\ell,\omega_\ell).
+\]
+$T_g$ yerçekimi, $T_p$ proses momenti; ikisi de işaretlidir. Duruşta Coulomb sürtünmesinin işaret fonksiyonu statik sürtünme davranışını tek başına modellemez. $T_c$ katsayısı ve statik kalkış momenti ayrı belirlenir. Yük ataleti konumla değişiyorsa rijit sabit $J_\ell$ denklemi yeterli değildir. Genel koordinatlarda kinetik enerji $W_k=\dot{\vect q}^\trans\matr M(\vect q)\dot{\vect q}/2$; ters dinamikte atalet, Coriolis/merkezkaç ve yerçekimi bileşenleri birlikte hesaplanır. Tek eksen değişken ataletinde $J(q)\ddot q+\tfrac12J'(q)\dot q^2$ terimi ortaya çıkar.
+
+Doğrusal yükte gereken kuvvet $F=m a+bv+F_c\operatorname{sgn}v+mg\sin\beta+F_p$. Eğim açısı $\beta$, pozitif yön yukarı kabul edilirse yerçekimi teriminin işareti pozitiftir. Kaldırma ve indirme gücü $Fv$ işaretleriyle farklı rejimler oluşturur; yük tutma kuvveti duruşta da gerekebilir. Hareket profili Bölüm 21'in trapez, S-eğrisi veya beşinci derece modeliyle tanımlanabilir. Bir katalogdan motor seçmeden önce tüm hareket ve tutma segmentleri için kuvvet/moment-zaman dizisi çıkarılır.
+
+\section{İdeal redüksiyon: kinematik ve enerji}
+$n=\omega_m/\omega_\ell>0$ redüksiyon oranı; yön tersleyen mekanik yapı varsa işaret ayrı koordinat dönüşümünde ele alınır. İdeal rijit aktarmada
+\[
+\theta_m=n\theta_\ell,\quad \omega_m=n\omega_\ell,\quad
+T_g^{(m)}=T_\ell/n.
+\]
+$T_g^{(m)}$ redüktör girişindeki moment, motor elektromanyetik momenti değildir. Motor kendi rotorunu da ivmelendirir. Kinetik enerji
+\[
+W_k=\tfrac12 J_m\omega_m^2+\tfrac12 J_\ell(\omega_m/n)^2
+=\tfrac12(J_m+J_\ell/n^2)\omega_m^2.
+\]
+Dolayısıyla motor tarafına indirgenmiş yük ataleti $J_\ell'=J_\ell/n^2$ ve yük tarafına indirgenmiş rotor ataleti $n^2J_m$ olur. Aynı ilke ara millerin gerçek hız oranlarına ayrı ayrı uygulanır; tüm dişli kütleleri çıkış ataletiymiş gibi tek oranla indirgenemez. İdeal motor momenti
+\[
+T_m=(J_m n+J_\ell/n)a_\ell+
+(B_m n+B_\ell/n)\omega_\ell+T_{\rm ext}/n.
+\]
+Redüksiyon büyüdükçe yük ataleti motor açısından azalır, fakat istenen motor ivmesi ve hız artar. Yük tarafında rotorun etkisi büyür. Bu, robotlarda yüksek redüksiyonun yansıtılmış atalet ve geri sürülebilirlik üzerindeki etkisinin temelidir \cite{gearing25}.
+
+\begin{derivationbox}{Salt atalet için optimum redüksiyon}
+Kayıpsız, yalnız sabit ataletli ivmelenme, aynı motor ve aynı yük ivmesi koşulunda moment katsayısı $f(n)=J_mn+J_\ell/n$. $f'(n)=J_m-J_\ell/n^2$ olduğundan $n^*=\sqrt{J_\ell/J_m}$; $f''(n)=2J_\ell/n^3>0$. Bu noktada yansıtılmış yük ataleti motor ataletiyle eşittir. En küçük ivme momenti $2\sqrt{J_mJ_\ell}|a_\ell|$ olur. Bu sonuç sabit yük momenti, kayıp, hız kısıtı, termal tasarım, değişken motor boyutu veya redüktör ataletini içermediği için genel optimum değildir.
+\end{derivationbox}
+
+Bir görev boyunca ideal modelde $T_m(t)=nA(t)+B(t)/n$ yazılırsa ($A=J_m a_\ell+B_m\omega_\ell$, $B=J_\ell a_\ell+B_\ell\omega_\ell+T_{\rm ext}$), kare ortalaması
+\[
+\langle T_m^2\rangle=n^2\langle A^2\rangle+2\langle AB\rangle+n^{-2}\langle B^2\rangle.
+\]
+İki ortalama kare pozitif ise yalnız RMS moment için $n^*_{\rm RMS}=(\langle B^2\rangle/\langle A^2\rangle)^{1/4}$. Bu dahi enerji veya maliyet optimumu değildir; kayıplı sistemde yön bağımlı verim ve hızla değişen kayıplar sonucu değiştirir.
+
+\section{Yön bağımlı verim ve mekanik pasiflik}
+$P_\ell=T_\ell\omega_\ell$ çıkış gücü, $P_g=T_g^{(m)}\omega_m$ redüktör giriş gücü olsun. İleri güç aktarımında $P_\ell\ge0$ için $P_g=P_\ell/\eta_f$; geri sürüşte $P_\ell<0$ için $P_g=\eta_r P_\ell$ ($0<\eta_f,\eta_r\le1$). Buna karşılık
+\[
+T_g^{(m)}=\begin{cases}
+T_\ell/(n\eta_f),&P_\ell>0,\\
+\eta_r T_\ell/n,&P_\ell<0.
+\end{cases}
+\]
+Her iki rejimde $P_{\rm gear,loss}=P_g-P_\ell\ge0$. Negatif güçte ileri verime bölmek, girişte çıkıştan daha fazla geri enerji hesaplayarak pasiflik ihlali yaratır. Duruşta güç sıfır olduğundan bu enerji bağıntısı tutma momentini belirlemez; statik sürtünme, kendinden kilitleme, boşluk ve gerçek redüktör verileri gerekir. Sayısal deney yalnız açıkça belirtilmiş bir tutma momenti varsayımı kullanacaktır. Sabit verim düşük hız, küçük yük ve yön değişiminde kaba bir yaklaşımdır; gerçek model $T,\omega,T_{\rm gear}$ ile değişebilir.
+
+Motorun elektromanyetik momenti
+\[
+T_e=J_m n a_\ell+B_mn\omega_\ell+T_g^{(m)}
+\]
+olur. Redüktör giriş ve çıkış güç işaretleri, motor elektromanyetik güç işaretiyle her zaman aynı değildir: motor rotorunun enerjisi değişmektedir. Bu nedenle verim dalı doğrudan redüktör çıkış gücünden seçilir.
+
+\section{Vidalı, kayışlı ve tamburlu eksenler}
+Bilyalı vida ilerlemesi $l$ m/tur, vida açısı $\theta_s$ için $x=l\theta_s/(2\pi)$; $v=l\omega_s/(2\pi)$. İdeal kuvvet-moment ilişkisi $T_s=Fl/(2\pi)$ ve doğrusal yükün vida tarafına indirgenmiş ataleti $J_x=m(l/(2\pi))^2$. İleri güçte $\eta_f$ ile moment bölünür, geri güçte $\eta_r$ ile çarpılır. Vida ataleti, destek yatakları, eksenel ön yük ve somun sürtünmesi ayrıca eklenir. Kritik vida hızı, burkulma, dinamik yük ömrü ve izin verilen eksenel kuvvet, motorun momenti yeterli olsa bile tasarımı sınırlayabilir.
+
+\begin{workedexamplebox}{Doğrusal ekseni motor tarafına indirgeme}
+5 mm/tur vida, 0,2 m/s hareket hızı ve 1000 N ilerleme kuvveti için vida hızı 2400 rpm, ideal moment 0,7958 N m; ileri verim 0,9 ise vida giriş momenti 0,8842 N m. 20 kg doğrusal kütlenin vida tarafı eşdeğer ataleti yaklaşık $1,2665\cdot10^{-5}$ kg m$^2$. İlave redüksiyon uygulanırsa hız ve moment yeniden eşlenir. Vida kritik hızı, burkulma ve yatak kabulü bu hesapta yoktur.
+\end{workedexamplebox}
+
+Kayış-kasnakta kaymasız etkin yarıçap $r$ için $v=r\omega$, $T=Fr$, $J_x=mr^2$. Tamburda kablo katmanı arttıkça etkin yarıçap değişebilir, sabit oran varsayımı bozulur. Bir tasarımın doğrudan tahrik, planet redüktör, harmonik redüktör, sikloidal mekanizma, vida veya kayışla yapılması yalnız moment yoğunluğu seçimi değildir: boşluk, burulma sertliği, konum çözünürlüğü, geri sürülebilirlik, bakım, titreşim ve maliyet birlikte değişir.
+
+\section{Tepe moment, RMS moment ve termal görev çevrimi}
+$T_{\rm pk}=\max_t|T_e(t)|$, $T_{\rm RMS}=\sqrt{T_{\rm cyc}^{-1}\int_0^{T_{\rm cyc}} T_e^2(t)\dd t}$. Parçalı sabit momentli çevrimde $T_{\rm RMS}=\sqrt{\sum_kT_k^2\Delta t_k/\sum_k\Delta t_k}$. Duruşta tutma momenti varsa dinlenme segmentine sıfır konmaz. Sabit $K_t$ ve $i_d=0$ için $i_q=T_e/K_t$; dq akım büyüklüğünün RMS zaman değeri $I_{q,\rm RMS}=T_{\rm RMS}/K_t$; dengeli sinüzoidal faz RMS eşdeğeri bunun $\sqrt2$'ye bölümüdür (elektriksel açı ortalamasının dengeli olduğu koşullarda). Duruşta tek fazdaki sıcaklık dağılımı bu faz RMS ortalamasından farklı olabilir. DC bakır kaybı zaman ortalaması $(3/2)R_s\langle i_q^2\rangle$.
+
+\begin{workedexamplebox}{Tutma segmentinin etkisi}
+Bir çevrim 0,5 s 4 N m, 0,5 s -2 N m, 1 s +1 N m tutma ve 2 s sıfır moment içeriyorsa RMS moment $\sqrt{(8+2+1)/4}=1,6583$ N m. Tutma momentini yanlışlıkla sıfırlamak 1,5811 N m verir. Tepe moment her iki hesapta 4 N m'dir.
+\end{workedexamplebox}
+
+RMS moment yalnız sabit moment sabiti, direnç ve karşılaştırılabilir soğutma koşullarında termal ön eleme sağlar. Hızla değişen nüve/rüzgar kayıpları, alan zayıflatma d akımı, duruşta azalan mil fanı debisi, sıcaklık geri beslemesi ve kısa yüksek güçlü darbeler ayrı ele alınmalıdır. Motor nominal momenti belirli montaj, ortam, soğutma ve hız koşullarına aittir. Üretici çalışma rejimi ve tekrarlı aşırı yük eğrileri incelenmeden yalnız RMS momentle kabul verilmez.
+
+\section{Periyodik termal sabit nokta}
+Bölüm 18'in termal ağını görev çevrimine bağlayalım. Tek düğümlü basit model $x=T-T_a$, sabit ortam, $p_0(t)=(3/2)R_0i_q^2$ ve diğer kayıp $p_o(t)$:
+\[
+C_\theta\dot x=p_0(t)(1+\alpha x)+p_o(t)-x/R_\theta.
+\]
+Bir zaman hücresinde sabit $p_0,p_o$ varsayılırsa $\dot x=ax+b$, $a=(\alpha p_0-1/R_\theta)/C_\theta$, $b=(p_0+p_o)/C_\theta$. Tam hücre geçişi
+\[
+x_{k+1}=m_kx_k+c_k,\quad
+m_k=e^{a_k h},\quad c_k=b_k(e^{a_kh}-1)/a_k.
+\]
+$a_k=0$ için $c_k=b_kh$. Küçük $a_kh$ için sayısal olarak \texttt{expm1} kullanılması çıkarma kaybını azaltır. Tüm çevrim geçişi $x_{\rm end}=Mx_{\rm start}+c$, $M=\prod_km_k$ ve $c$ ardışık afin bileşimdir. $0<M<1$ ise tek kararlı periyodik başlangıç $x_{\rm start}=c/(1-M)$. $M\ge1$ pozitif kayıplı bu modelde kararlı periyodik çözüm bulunmadığını gösterir. İlk soğuk çevrim sıcaklığıyla sürekli tekrarlı üretimin sıcaklığı aynı değildir. Çok düğümlü ağda benzer biçimde $\vect x_{\rm end}=\matr M\vect x_{\rm start}+\vect c$; spektral yarıçap $\rho(\matr M)<1$ ise $(I-\matr M)^{-1}\vect c$ sabit noktasına ulaşılır. Doğrusal olmayan, değişken soğutmalı model için bu kapalı form genel olarak geçerli değildir.
+
+\section{Elektriksel çalışma zarfıyla eşleştirme}
+Aday motor için her zaman noktasında $(T_e,\omega_m)$ ikilisi Bölüm 22'deki akım-gerilim haritası ve sıcaklık sınırlarıyla karşılaştırılır. En yüksek hız ve en yüksek moment farklı zamanlarda meydana gelebilir; iki bağımsız katalog üst sınırını sağlamak ortak kapasiteyi kanıtlamaz. $i_d=0$ varsayımlı doğrusal PMSM'de $i_q=T_e/K_t$, kararlı gerilim büyüklüğü
+\[
+V_{\rm qs}=\sqrt{(-p\omega_mL_qi_q)^2+(R_s(T)i_q+p\omega_m\psi_f)^2}.
+\]
+Geçici gerilimde $L_q\dot i_q$ terimi de vardır. Sargı sıcaklığına göre direnç değişir; mıknatıs akısı değişirse moment sabiti ve gerilim zarfı yeniden hesaplanır. Doyumlu makine için akı tablosu gerekir. Evirici RMS ve tepe faz akımı, anahtarlama kayıpları, bara toleransı, PWM marjı, rejeneratif enerji kabulü ve koruma sınırları ayrı değerlendirilir.
+
+Redüktörün katalog moment sınırı sadece sürekli yük momenti olmayabilir. Tepe/acil durum momenti, tekrarlı darbe, giriş hız sınırı, yatak radyal/eksenel yükü, mekanik ömür ve burulma sertliği ayrı gereksinimlerdir. Boşluk ve esneklik, yüksek çözünürlüklü motor enkoderinin yük tarafında aynı doğruluğu sağlamasını engelleyebilir. Motor enkoderinin ideal yük çözünürlüğü $2\pi/(nN_c)$ rad olsa da gerçek yük hatası boşluk, elastik sapma $T/k_s$, sıcaklık ve sensör kalibrasyonuyla belirlenir. Atalet oranı bir kontrol tasarım göstergesidir; evrensel bir kabul oranı yoktur. Bölüm 21'in iki kütleli rezonans modeliyle kontrol bant genişliği ve yük tarafı sensör gereksinimi sınanmalıdır.
+
+\section{Karar matrisi, marjlar ve duyarlılık}
+Her aday motor-redüktör çifti için aynı yük profili ve en kötü durum parametreleriyle bir fizibilite matrisi üretilir. Örneğin $u_I=I_{\rm pk}/I_{\rm lim}$, $u_V=\max_t V(t)/V_{\rm lim}(t)$, $u_\omega=\omega_{\rm pk}/\omega_{\rm lim}$; her biri 1'i aşmamalı, tasarım marjı ayrıca belirtilmelidir. Marj yük, sürtünme, sıcaklık ve gerilim belirsizlikleriyle ilişkilendirilir; bütün büyüklüklere gelişigüzel aynı yüzdeyi uygulamak yeterli değildir. Birden fazla aday fizibil ise enerji, kütle, fiyat, bakım, hacim, kontrol performansı ve ömür kriterleriyle karşılaştırılır. Ağırlıklı toplamın birimleri normalize edilmeli; güvenlik sınırı bir maliyet cezasıyla satın alınabilir hale getirilmemelidir. Fizibilite önce, sıralama sonra gelir.
+
+\begin{table}[H]
+\centering
+\caption{Örnek boyutlandırma dosyasının kabul kalemleri.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Alan & Hesap/kanıt & Kabul kaynağı\\
+\midrule
+Yük & Moment, hız, konum ve çevrim & Gereksinim ve ölçüm\\
+Motor & Tepe/RMS akım, gerilim, sıcaklık & Motor eğrileri ve termal deney\\
+Redüktör & Giriş/çıkış momenti, hız, ömür & Üretici verisi ve mekanik analiz\\
+Sürücü & Bara, akım, PWM, geri enerji & Gerilim-akım zarfı ve deney\\
+Kontrol & Rezonans, takip, konum hatası & SIL/HIL ve fiziksel kabul\\
+Koruma & Duruş, fren, aşırı hız ve arıza & Risk analizi ve bağımsız test\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Sayısal laboratuvar: tekrarlı kaldırma-benzeri dönel eksen}
+\texttt{simulations/python/ch25-sizing.py} dönel eksende sabit yerçekimi benzeri 0,8 N m dış yük, $J_\ell=0,08$ kg m$^2$, $B_\ell=0,02$ N m s/rad, $J_m=0,001$ kg m$^2$, $B_m=0,0005$ N m s/rad kullanır. Yük 0,8 s içinde 2 rad yükselir, 0,4 s tutulur, 0,8 s içinde geri döner, 0,4 s tutulur. Her iki hareket beşinci derece profildir. Toplam çevrim 2,4 s. Sabit ileri/geri verim 0,9/0,85; duruşta $T_\ell/(n\eta_f)$ tutma momenti vekili kullanılır. Bu tutma varsayımı gerçek redüktör statik modelinin sonucu değildir. Redüktör giriş ataleti motor ataleti içinde sabit kabul edilir.
+
+Makine $p=4$, $L_d=1,2$ mH, $L_q=2$ mH, $\psi_f=0,045$ Wb-sarım, $K_t=0,27$ N m/A, $i_d=0$. $R_0=0,3$ ohm, $T_a=25$ derece C, $\alpha=0,00393$ K$^{-1}$, $C_\theta=100$ J/K, $R_\theta=2$ K/W; tek düğüme motor viskoz kaybı da atanır. Nüve, inverter ve redüktör termal modelleri dahil değildir. Her adayın periyodik sıcaklık sabit noktası hesaplanır. Sentetik ön eleme sınırları: 8 A dq tepe, $48/\sqrt3$ V yarı-kararlı gerilim, 150 rad/s motor hızı, 80 derece C düğüm sıcaklığı ve 5 N m yük tarafı tepe momenti. Bunlar ürün değerleri değildir.
+
+1--20 arası 0,1 adımla 191 oran; 4 ve 2 ms hücrelerde 382 aday-çözünürlük koşulu. 343800 hücre örneği oluşturulur; her koşulda afin termal geçiş ve periyodik sıcaklık yörüngesi hesaplanır. Yük ve rotor hızları önceden verilmiş kinematik referanstır, kapalı çevrim takibi değil. Net terminal enerjisi $\int[T_e\omega_m+(3/2)R_s(T)i_q^2]\dd t$ ideal elektriksel makine portundan hesaplanır. Geri dönüş enerjisi ideal alıcıya iade edilir; batarya kabulü ve evirici kaybı yoktur. Yük potansiyel enerjisi çevrim sonunda aynı değere döner. Enerji artığı, net terminal enerjisinden bakır, redüktör, motor viskoz kaybı ve işaretli yük portu enerjisinin çıkarılmasıdır; çevrim rotor kinetik enerji değişimi sıfırdır. Yük portu enerjisi yük viskoz kaybını ve çevrim boyunca birbirini götüren atalet/dış sabit moment işini içerir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch25-cycle}
+\caption{Normal yük çevriminin analitik konum, hız ve ivme profili; iki tutma segmenti de hesaplanır.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{2 ms çözünürlükte seçilmiş redüksiyon adayları. $I_{\rm RMS}$ dq zaman RMS akımıdır.}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & $I_{\rm pk}$ (A)& $I_{\rm RMS}$ (A)& $V_{\rm pk}$ (V)& $T_{\rm pk,\theta}$ ($^\circ$C)& $E_{\rm net}$ (J)& Kabul\\
+\midrule
+1 &9,478&4,410&3,499&43,855&23,3919& Hayır\\
+5 &2,235&1,026&4,499&26,103&2,1455& Evet\\
+7 &1,839&0,845&6,108&25,938&1,9487& Evet\\
+10 &1,649&0,770&8,591&26,133&2,1826& Evet\\
+20 &1,887&0,956&16,999&28,219&4,6822& Evet\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch25-sweep}
+\caption{Seçilmiş 2 ms deney noktalarında net terminal enerjisi ve tepe dq akımı. 7:1 noktası tüm 0,1 aralıklı ızgarada enerji minimumudur.}
+\end{figure}
+
+189 aday ön eleme sınırlarını sağlar (1,2--20). Net enerji minimumu 7:1; 1,948722 J/çevrim, 0,773845 J sıcak bakır kaybı, 0,539163 J redüktör kaybı. Tepe motor hızı 32,8121 rad/s, tepe yük momenti 2,285837 N m, tepe motor elektromanyetik momenti $0,27\cdot1,839473=0,49666$ N m. 10:1 daha düşük RMS akım üretmesine rağmen daha fazla net terminal enerjisi tüketir; motor viskoz kaybı hızın karesiyle büyür. Salt atalet optimumu $\sqrt{80}=8,9443$, enerji optimumu değildir. 1:1 için de sabit verimli redüktör varsayılmıştır; gerçek doğrudan tahrik adayının redüktör kaybı farklı olacağından ayrı aday olarak modellenmesi gerekir.
+
+Maksimum net enerji inceltme farkı $1,0492\cdot10^{-5}$ J (eşik 0,02 J), ince ızgara maksimum mutlak çevrim enerji artığı $2,1705\cdot10^{-14}$ J. Her redüktör örneğinde pasiflik, her koşulda termal periyodik kapanış ve enerji muhasebesi sınandı. İki CSV toplam 1391 veri satırı (191 aday, seçilen çevrimde 1200 hücre). Sonuç yalnız sentetik kinematik görev, sabit parametreler, kararlı gerilim yaklaşımı ve bu aday aralığı için geçerlidir. Gerçek redüktörlerin ayrık katalog oranları, kütle, fiyat, akı zayıflatma, dişli ömrü, termal sıcak nokta, mekanik rezonans, kontrol gecikmesi, batarya/AFE, gerçek evirici ve tolerans taraması dahil değildir.
+
+\begin{wrongmodelbox}{En düşük RMS moment her zaman en iyi tahrik değildir}
+Yük ataleti motor ataletine eşit olacak şekilde oran seçmek yararlı bir başlangıçtır; fakat hız, gerilim, viskoz ve dişli kayıpları, termal kısıtlar, konum doğruluğu ve geri sürüş gereksinimi değiştikçe optimum değişir. Bu nedenle tek bir atalet oranı veya nominal güç değeriyle motor satın alma kararı verilmemelidir.
+\end{wrongmodelbox}
+
+\section{Alıştırmalar ve uygulama çalışması}
+\begin{enumerate}
+\item $J_\ell=0,16$ ve $J_m=0,0025$ kg m$^2$ için salt atalet optimumu? \emph{Cevap:} 8.
+\item 10:1 ideal redüksiyonda 50 rad/s yük hızı ve 20 N m yük momenti için motor tarafı hız ve redüktör giriş momenti? \emph{Cevap:} 500 rad/s, 2 N m.
+\item Geri sürüşte -100 W çıkış gücü ve 0,8 geri verim için giriş gücü ve kayıp? \emph{Cevap:} -80 W, 20 W.
+\item 2 s 3 N m, 6 s 0 N m görevde RMS moment? \emph{Cevap:} 1,5 N m.
+\item 10 mm/tur vida ve 1000 N için ideal vida momenti? \emph{Cevap:} 1,59155 N m.
+\item Bir çevrimin afin termal haritası $x'=0,9x+2$ ise periyodik başlangıç sıcaklık artışı? \emph{Cevap:} 20 K.
+\end{enumerate}
+Betiğe farklı motor rotor ataletleri ve moment sabitleri ekleyerek motor-redüktör çiftlerini ortak kısıtlarla karşılaştırın. Yük momentini, çevrim süresini, sıcak ortamı ve minimum bara gerilimini ayrı ayrı değiştirerek optimum oran duyarlılığını çıkarın. Doğrudan tahrik adayına redüktörsüz kayıp modeli, gerçek redüktörlere ayrık katalog oranı ve moment-hız sınırı ekleyin. Gerilim denklemindeki akım türevini ve evirici enerji akışını dahil edin; Bölüm 21'in kapalı çevrim servo modeliyle takip kabulünü yeniden gerçekleştirin. Son seçim, donanım doğrulaması ve bağımsız güvenlik gereksinimleriyle tamamlanmalıdır.
+\chapterbibliography
