@@ -1,0 +1,64 @@
+name: UYM-007 independent technical acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['books/UYM-007/**','shared/**','latexmkrc','.github/workflows/build-uym-007.yml']
+permissions:
+  contents: read
+concurrency:
+  group: uym007-technical-acceptance
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install laboratory dependencies
+        run: python -m pip install -r books/UYM-007/requirements-labs.txt
+      - name: Validate source and all 18 laboratories
+        run: |
+          mkdir -p acceptance
+          python books/UYM-007/validation/verify_release.py --report acceptance/regression.json
+      - name: Install TeX and PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-science texlive-pictures texlive-fonts-recommended texlive-bibtex-extra qpdf poppler-utils
+      - name: Build UYM-007 only
+        run: |
+          cd books/UYM-007
+          latexmk -r ../../latexmkrc -pdf -pdflatex='pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error %O %S' main.tex
+          if grep -E 'There were undefined references|There were undefined citations|Citation .* undefined|Reference .* undefined|multiply defined labels' main.log; then exit 1; fi
+      - name: Verify PDF bytes and capture acceptance evidence
+        run: |
+          qpdf --check books/UYM-007/main.pdf
+          pdfinfo books/UYM-007/main.pdf
+          sha256sum books/UYM-007/main.pdf > acceptance/pdf.sha256
+          git rev-parse HEAD > acceptance/source.txt
+          pdftoppm -f 1 -l 3 -scale-to 1000 -png books/UYM-007/main.pdf acceptance/page
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UYM-007-technical-evidence
+          path: acceptance/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UYM-007-reviewed-candidate-PDF
+          path: books/UYM-007/main.pdf
+          if-no-files-found: error
+      - name: Preserve failed diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: UYM-007-diagnostics
+          path: |
+            acceptance/
+            books/UYM-007/*.log
+            books/UYM-007/*.blg
+          if-no-files-found: warn

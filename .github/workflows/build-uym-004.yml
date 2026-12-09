@@ -1,0 +1,223 @@
+name: UYM-004 independent technical acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["books/UYM-004/**", "shared/**", ".github/workflows/build-uym-004.yml"]
+  pull_request:
+    paths: ["books/UYM-004/**", "shared/**", ".github/workflows/build-uym-004.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install source validation dependencies
+        run: python -m pip install PyYAML==6.0.2
+      - name: Check catalog and LaTeX structure
+        run: |
+          python3 tools/check_catalog.py
+          python3 tools/check_latex_structure.py books/UYM-004
+          python3 books/UYM-004/tools/check_sources.py
+      - name: Compile and run C11 contract tests
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch01_contract.c -o /tmp/uym004-ch01
+          /tmp/uym004-ch01
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch04_session.c -o /tmp/uym004-ch04
+          /tmp/uym004-ch04
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch07_registers.c -o /tmp/uym004-ch07
+          /tmp/uym004-ch07
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined books/UYM-004/code/c/ch08_timer.c -o /tmp/uym004-ch08
+          /tmp/uym004-ch08
+      - name: Check C11 frame contract with GCC and Clang
+        run: |
+          for compiler in gcc clang; do
+            "$compiler" -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch11_frame.c -o /tmp/uym004-ch11
+            /tmp/uym004-ch11
+          done
+      - name: Test Rust register contract
+        run: |
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch07_registers.rs -o /tmp/uym004-rust-ch07
+          /tmp/uym004-rust-ch07
+      - name: Test Rust frame ownership and numerical contract
+        working-directory: books/UYM-004/code/rust/ch12_frame
+        run: |
+          cargo test --locked
+          cargo test --locked --release
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo fmt --check
+      - name: Verify bare-metal event and deadline transitions
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch13_dispatch.c -o /tmp/uym004-ch13
+          /tmp/uym004-ch13
+      - name: Verify SPSC concurrency contracts in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -pthread -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch15_spsc.c -o /tmp/uym004-ch15-c
+          timeout 20s /tmp/uym004-ch15-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch15_spsc.rs -o /tmp/uym004-ch15-rust
+          timeout 20s /tmp/uym004-ch15-rust
+      - name: Verify timing trace contract
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch16_trace.c -o /tmp/uym004-ch16
+          /tmp/uym004-ch16
+      - name: Verify sensor calibration in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch17_sensor.c -o /tmp/uym004-ch17-c
+          /tmp/uym004-ch17-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch17_sensor.rs -o /tmp/uym004-ch17-rust
+          /tmp/uym004-ch17-rust
+      - name: Verify actuator PI in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch18_pi.c -o /tmp/uym004-ch18-c
+          /tmp/uym004-ch18-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch18_pi.rs -o /tmp/uym004-ch18-rust
+          /tmp/uym004-ch18-rust
+      - name: Verify Q15 arithmetic in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch19_q15.c -o /tmp/uym004-ch19-c
+          /tmp/uym004-ch19-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch19_q15.rs -o /tmp/uym004-ch19-rust
+          /tmp/uym004-ch19-rust
+      - name: Verify wire protocol in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch20_wire.c -o /tmp/uym004-ch20-c
+          /tmp/uym004-ch20-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch20_wire.rs -o /tmp/uym004-ch20-rust
+          /tmp/uym004-ch20-rust
+      - name: Verify hybrid authority in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch21_session.c -o /tmp/uym004-ch21-c
+          /tmp/uym004-ch21-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch21_session.rs -o /tmp/uym004-ch21-rust
+          /tmp/uym004-ch21-rust
+      - name: Verify watchdog progress and fault latch in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch22_guard.c -o /tmp/uym004-ch22-c
+          /tmp/uym004-ch22-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch22_guard.rs -o /tmp/uym004-ch22-rust
+          /tmp/uym004-ch22-rust
+      - name: Verify power qualification in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch23_power.c -o /tmp/uym004-ch23-c
+          /tmp/uym004-ch23-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch23_power.rs -o /tmp/uym004-ch23-rust
+          /tmp/uym004-ch23-rust
+      - name: Verify A/B metadata and boot policy in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch24_update.c -o /tmp/uym004-ch24-c
+          /tmp/uym004-ch24-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch24_update.rs -o /tmp/uym004-ch24-rust
+          /tmp/uym004-ch24-rust
+      - name: Verify boot trust and monotonic security policy in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch25_policy.c -o /tmp/uym004-ch25-c
+          /tmp/uym004-ch25-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch25_policy.rs -o /tmp/uym004-ch25-rust
+          /tmp/uym004-ch25-rust
+      - name: Verify persistent configuration in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch26_config.c -o /tmp/uym004-ch26-c
+          /tmp/uym004-ch26-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch26_config.rs -o /tmp/uym004-ch26-rust
+          /tmp/uym004-ch26-rust
+      - name: Verify trace evidence classification in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch27_measure.c -o /tmp/uym004-ch27-c
+          /tmp/uym004-ch27-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch27_measure.rs -o /tmp/uym004-ch27-rust
+          /tmp/uym004-ch27-rust
+      - name: Verify host closed loop back-to-back
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch28_loop.c -o /tmp/uym004-ch28-c
+          rustc --edition=2021 -D warnings books/UYM-004/code/rust/ch28_loop.rs -o /tmp/uym004-ch28-rust
+          /tmp/uym004-ch28-c > /tmp/uym004-ch28-c.csv
+          /tmp/uym004-ch28-rust > /tmp/uym004-ch28-rust.csv
+          python3 books/UYM-004/simulations/python/ch28_loop.py
+          diff -u books/UYM-004/data/ch28_closed_loop.csv /tmp/uym004-ch28-c.csv
+          diff -u books/UYM-004/data/ch28_closed_loop.csv /tmp/uym004-ch28-rust.csv
+      - name: Verify integration evidence gates in C and Rust
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch29_accept.c -o /tmp/uym004-ch29-c
+          /tmp/uym004-ch29-c
+          rustc --edition=2021 --test -D warnings books/UYM-004/code/rust/ch29_accept.rs -o /tmp/uym004-ch29-rust
+          /tmp/uym004-ch29-rust
+      - name: Verify final integrated authority model
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all books/UYM-004/code/c/ch30_authority.c -o /tmp/uym004-ch30-c
+          rustc --edition=2021 -D warnings books/UYM-004/code/rust/ch30_authority.rs -o /tmp/uym004-ch30-rust
+          /tmp/uym004-ch30-c > /tmp/uym004-ch30-c.csv
+          /tmp/uym004-ch30-rust > /tmp/uym004-ch30-rust.csv
+          python3 books/UYM-004/simulations/python/ch30_authority.py
+          diff -u books/UYM-004/data/ch30_authority.csv /tmp/uym004-ch30-c.csv
+          diff -u books/UYM-004/data/ch30_authority.csv /tmp/uym004-ch30-rust.csv
+      - name: Generate budget data
+        run: |
+          python3 books/UYM-004/simulations/python/ch02_budget.py
+          python3 books/UYM-004/simulations/python/ch03_selection.py
+          python3 books/UYM-004/simulations/python/ch05_boot_policy.py
+          python3 books/UYM-004/simulations/python/ch08_phase.py
+          python3 books/UYM-004/simulations/python/ch09_interfaces.py
+          python3 books/UYM-004/simulations/python/ch10_dma.py
+          python3 books/UYM-004/simulations/python/ch14_rtos.py
+          python3 books/UYM-004/simulations/python/ch15_inversion.py
+          python3 books/UYM-004/simulations/python/ch16_timing.py
+          python3 books/UYM-004/simulations/python/ch17_calibration.py
+          python3 books/UYM-004/simulations/python/ch18_antiwindup.py
+          python3 books/UYM-004/simulations/python/ch19_estimation.py
+          python3 books/UYM-004/simulations/python/ch20_protocol.py
+          python3 books/UYM-004/simulations/python/ch21_watchdog.py
+          python3 books/UYM-004/simulations/python/ch22_stopping.py
+          python3 books/UYM-004/simulations/python/ch23_holdup.py
+          python3 books/UYM-004/simulations/python/ch24_powercut.py
+          python3 books/UYM-004/simulations/python/ch25_auth.py
+          python3 books/UYM-004/simulations/python/ch26_config.py
+          python3 books/UYM-004/simulations/python/ch27_measure.py
+          python3 books/UYM-004/simulations/python/ch29_accept.py
+          git diff --exit-code -- books/UYM-004/data/ch30_authority.csv books/UYM-004/data/ch29_acceptance.csv books/UYM-004/data/ch28_closed_loop.csv books/UYM-004/data/ch27_trace.csv books/UYM-004/data/ch26_endurance.csv books/UYM-004/data/ch25_bandwidth.csv books/UYM-004/data/ch24_powercut.csv books/UYM-004/data/ch23_holdup.csv books/UYM-004/data/ch22_stopping.csv books/UYM-004/data/ch21_watchdog.csv books/UYM-004/data/ch20_bandwidth.csv books/UYM-004/data/ch20_golden.hex books/UYM-004/data/ch19_filter.csv books/UYM-004/data/ch19_estimator.csv books/UYM-004/data/ch18_antiwindup.csv books/UYM-004/data/ch17_calibration.csv books/UYM-004/data/ch14_block_sweep.csv books/UYM-004/data/ch15_inversion.csv books/UYM-004/data/ch16_budget.csv books/UYM-004/data/ch16_control.csv
+      - name: Cross compile Cortex-M4 and verify ELF
+        run: |
+          if ! command -v clang || ! command -v ld.lld; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
+          bash books/UYM-004/code/arm/build_ch06.sh
+      - name: Install TeX and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-science texlive-pictures texlive-fonts-recommended texlive-bibtex-extra qpdf poppler-utils
+      - name: Build PDF
+        run: make BOOK=UYM-004 build
+      - name: Check included chapters and final references
+        run: python3 books/UYM-004/tools/check_pdf.py
+      - name: Preserve diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: UYM-004-diagnostics
+          path: |
+            books/UYM-004/*.log
+            books/UYM-004/*.blg
+          if-no-files-found: warn
+      - name: Verify PDF bytes and capture acceptance evidence
+        run: |
+          qpdf --check books/UYM-004/main.pdf
+          pdfinfo books/UYM-004/main.pdf
+          mkdir -p acceptance
+          sha256sum books/UYM-004/main.pdf > acceptance/pdf.sha256
+          git rev-parse HEAD > acceptance/source.txt
+          pdftoppm -f 1 -l 3 -scale-to 1000 -png books/UYM-004/main.pdf acceptance/page
+      - name: Upload technical acceptance evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: UYM-004-technical-evidence
+          path: acceptance/
+          if-no-files-found: error
+      - name: Upload draft PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: UYM-004-draft-PDF
+          path: books/UYM-004/main.pdf
+          if-no-files-found: error
