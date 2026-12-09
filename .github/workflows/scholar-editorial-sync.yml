@@ -1,0 +1,35 @@
+name: Scholar independent editorial sync
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/scholar-editorial-sync.yml']
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scholar-editorial-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f378994338e638010b24b18461113e3c139c776a
+          persist-credentials: false
+      - name: Install trusted parser dependencies
+        run: python -m pip install PyYAML==6.0.2 -r scholar/publishing/requirements.txt
+      - name: Discover and inspect source without running book code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python scholar/publishing/sync_editorial.py collect --file editorial.json
+      - name: Reconcile catalog only, retaining published PDF
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
+        run: python scholar/publishing/sync_editorial.py apply --file editorial.json
