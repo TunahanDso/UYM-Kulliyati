@@ -1,0 +1,150 @@
+\chapter{Kamera kalibrasyonu, distorsiyon ve rolling shutter}
+\label{ch:007-camera-calibration}
+\begin{chaptergoalbox}
+Okuyucu mercek distorsiyonunu normalize görüntü koordinatlarında modelleyebilmeli; düzlemsel hedef homografilerinden iç parametre kısıtlarını türetebilmeli; çoklu poz kalibrasyonunu ağırlıklı doğrusal olmayan optimizasyon olarak kurabilmeli; rolling shutter zaman modelini ve kamera-IMU ekstrinsik kalibrasyonunun gözlenebilirlik sınırlarını değerlendirebilmelidir.
+\end{chaptergoalbox}
+
+\section{Kalibrasyonun kapsamı}
+Bir kamera için iç parametreler görüntü koordinatlarının ışın geometrisine dönüşümünü, dış parametreler kamera ile seçilen dünya veya gövde çerçevesinin ilişkisini tanımlar. Kalibrasyon ayrıca distorsiyon, fotometrik yanıt ve zamanlama parametrelerini içerebilir. Bunlar farklı deneylerle belirlenir. Bir fabrikada kalibre edilen lens odak veya zoom ayarı değiştiğinde eski iç parametreler geçerliliğini kaybedebilir. Görüntü çözünürlüğü veya crop değiştiğinde piksel koordinatı modeli de güncellenmelidir.
+
+\section{Radyal ve teğetsel distorsiyon}
+İdeal normalize koordinatlar $(x,y)$ ve $r^2=x^2+y^2$ olsun. Brown--Conrady tipi polinom modelde
+\begin{align}
+a&=1+k_1r^2+k_2r^4+k_3r^6,\\
+x_d&=xa+2p_1xy+p_2(r^2+2x^2),\\
+y_d&=ya+p_1(r^2+2y^2)+2p_2xy.
+\end{align}
+$k_i,p_i$ normalize koordinat tanımında boyutsuz katsayılardır. Ardından $u=f_xx_d+sy_d+c_x$, $v=f_yy_d+c_y$ hesaplanır. Radyal katsayıların işareti idealden bozulmuş koordinata doğru tanımlanmıştır; ters modelde işaretleri doğrudan kopyalamak yanlış olabilir. Teğetsel terimler lens elemanlarının eksen kaçıklığı gibi etkileri yaklaşık temsil eder. Bazı kamera modelleri rasyonel veya ince prizma terimleri ekler; yalnız daha fazla parametre kullanmak daha doğru genelleme garantisi değildir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.3]
+\foreach \a in {-1,-.5,0,.5,1}{
+\draw[gray!55] (\a-3,-1)--(\a-3,1);
+\draw[gray!55] (-4,\a)--(-2,\a);
+\draw[UYMBlue,domain=-1:1,samples=50] plot ({\a*(1-.14*(\a*\a+\x*\x))},{\x*(1-.14*(\a*\a+\x*\x))});
+\draw[UYMBlue,domain=-1:1,samples=50] plot ({\x*(1-.14*(\x*\x+\a*\a))},{\a*(1-.14*(\x*\x+\a*\a))});}
+\node[below] at (-3,-1.15){İdeal ızgara};
+\node[below] at (0,-1.15){Negatif radyal katsayı};
+\end{tikzpicture}
+\caption{Radyal distorsiyonun ideal normalize koordinat ızgarasına etkisi.}
+\end{figure}
+
+\begin{workedexamplebox}{Normalize koordinattan bozulmuş piksele}
+$(x,y)=(0,5;0)$, $k_1=-0,2$, diğer katsayılar sıfır olsun. $r^2=0,25$, $a=0,95$, $x_d=0,475$ elde edilir. $f_x=800$, $c_x=640$ için ideal piksel 1040, bozulmuş piksel 1020 olur. 20 piksel fark küçük bir mekanik ölçüm veya stereo derinlik problemi için önemli olabilir.
+\end{workedexamplebox}
+
+\section{Distorsiyon Jacobianı ve ters dönüşüm}
+$g=k_1+2k_2r^2+3k_3r^4$ tanımıyla $a_x=2xg$, $a_y=2yg$ olur. Distorsiyon Jacobianı
+\[
+J_d=\begin{bmatrix}
+a+2x^2g+2p_1y+6p_2x & 2xyg+2p_1x+2p_2y\\
+2xyg+2p_1x+2p_2y & a+2y^2g+6p_1y+2p_2x
+\end{bmatrix}.
+\]
+Tam piksel Jacobianı, iç parametrelerin ikiye iki ölçek/skew bloğu, $J_d$ ve perspektif bölmenin Jacobianı çarpımıdır. Ters distorsiyon için hedef normalize bozulmuş nokta $q_d$ verilince $D(q)-q_d=0$ çözülür. Newton adımı $J_d(q)\delta=q_d-D(q)$ ile elde edilebilir. Jacobian tekil veya model çalışma bölgesinde terslenemez ise ters dönüşüm güvenilir değildir. Kalibrasyon dışında polinom ekstrapolasyonu yanlış kök üretebilir; geçerli ışın alanı ve yakınsama kontrolü gerekir.
+
+Görüntünün tümünü distorsiyonsuz hale getirirken hedef pikselden kaynak görüntü koordinatına ters haritalama kullanılması boşlukları azaltır. Bilinear enterpolasyon yeni piksel değerlerini komşulardan üretir; görüntü gürültüsünde korelasyon ve kenar bulanıklığı yaratabilir. Çıktı kamera matrisi değişirse sonraki geometri o yeni matrisi kullanmalıdır.
+
+\section{Geniş açılı ve fisheye modeller}
+Perspektif modelde normalize yarıçap $\tan\theta$ olup $\theta$ optik eksen ile ışın açısıdır. Equidistant ideal modelde görüntü yarıçapı $r_{\rm im}=f\theta$, equisolid modelde $2f\sin(\theta/2)$, stereografik modelde $2f\tan(\theta/2)$ olur. Gerçek fisheye kalibrasyonunda açısal polinomlar kullanılabilir. Çok geniş açıda perspektif polinomunu zorlamak kenarlarda kötü koşulluluk ve terslenebilirlik sorunları doğurabilir. Uygun model seçiminde yeniden projeksiyon artığı kadar ışın geometrisi, kullanılabilir görüş alanı ve bağımsız doğrulama önemlidir.
+
+\section{Düzlemsel kalibrasyon hedefi ve homografi}
+Bilinen hedef noktaları $P=[X,Y,0]^\trans$ olsun. Kamera pozunun sütunları $r_1,r_2,r_3$ ve ötelemesi $t$ ise distorsiyonsuz piksel için
+\[
+\widetilde u\sim K[r_1\ r_2\ t]
+\begin{bmatrix}X\\Y\\1\end{bmatrix}
+=\mathcal H\widetilde P.
+\]
+Homografi $\mathcal H$ ölçeğe kadar tanımlı üçe üç matristir. En az dört genel konumlu düzlemsel noktayla kestirilebilir; kollinear veya kötü dağılımlı noktalar problemi zayıflatır. DLT (direct linear transform) öncesinde koordinatların normalizasyonu sayısal koşulluluğu iyileştirir. Distorsiyon belirginse ham noktalardan kestirilen homografi yalnız başlangıç yaklaşımıdır.
+
+\section{Zhang yönteminin iç parametre kısıtları}
+$\mathcal H=[h_1,h_2,h_3]$ ve $B=K^{-\trans}K^{-1}$ olsun. Bir poz için $r_1=\lambda K^{-1}h_1$, $r_2=\lambda K^{-1}h_2$. Rotasyon sütunları dik ve eşit normlu olduğundan
+\[
+h_1^\trans Bh_2=0,\qquad h_1^\trans Bh_1-h_2^\trans Bh_2=0.
+\]
+Simetrik $B$ altı bağımsız bileşen taşır ve ölçeğe kadar belirlenir. Her genel poz iki doğrusal kısıt sağlar. Tüm beş iç parametre serbestse en az üç uygun poz gereklidir; ek bilinen parametre varsayımları gerekli poz sayısını azaltabilir. Pratikte farklı eğim ve uzaklıklarda çok sayıda iyi dağılımlı görüntü kullanılır \cite{zhang2000}.
+
+$b=[B_{11},B_{12},B_{22},B_{13},B_{23},B_{33}]^\trans$ seçilirse $h_i^\trans Bh_j=v_{ij}^\trans b$ için
+\[
+v_{ij}=\begin{bmatrix}
+h_{1i}h_{1j}\\
+h_{1i}h_{2j}+h_{2i}h_{1j}\\
+h_{2i}h_{2j}\\
+h_{3i}h_{1j}+h_{1i}h_{3j}\\
+h_{3i}h_{2j}+h_{2i}h_{3j}\\
+h_{3i}h_{3j}
+\end{bmatrix}.
+\]
+Her homografiden $v_{12}^\trans$ ve $(v_{11}-v_{22})^\trans$ satırları yığılır. Homojen $Vb=0$ çözümü uygun SVD ile bulunur. Gürültü altında $B$ pozitif tanımlı olmayabilir; işaret, rütbe ve fiziksel geçerlilik denetlenmeden Cholesky uygulanmamalıdır. Geçerli $B=K^{-\trans}K^{-1}$ için üst üçgensel Cholesky faktörü $U$ ile $B=U^\trans U$, $K=U^{-1}$ (ölçek normalizasyonu dahil) çıkarılabilir.
+
+Dış poz başlangıcı $\lambda=1/\|K^{-1}h_1\|$, $r_1,r_2$ yukarıdaki gibi, $r_3=r_1\times r_2$ ve $t=\lambda K^{-1}h_3$ olarak bulunur. Gürültü nedeniyle yaklaşık rotasyon SO(3)'e izdüşürülmelidir; işaret seçimi noktaların pozitif derinliğini sağlamalıdır.
+
+\section{Doğrusal olmayan ortak kalibrasyon}
+İç parametreler $\theta$, pozlar $T_j$, hedef noktaları $P_i$ ve ölçülen köşeler $u_{ij}$ olsun. Kalibrasyon problemi
+\[
+\min_{\theta,\{T_j\}}\frac12\sum_{ij}
+\rho\!\left(\|u_{ij}-\pi_\theta(T_jP_i)\|_{R_{ij}^{-1}}^2\right)
+\]
+olarak kurulabilir. Burada $\rho$ karesel maliyet için kimlik veya seçilmiş robust fonksiyon, $R_{ij}$ piksel kovaryansıdır. DLT/Zhang başlangıcı ardından doğrusal olmayan optimizasyon uygulanabilir. Analitik veya otomatik türev, doğru parametre ölçeklendirmesi ve geçerli derinlik gerekir. Pozlar ve iç parametreler korelasyonlu olduğundan yalnız iç parametre Hessian bloğunun tersini almak marjinal kovaryans değildir; Bölüm \ref{ch:007-smoothing}'deki Schur complement kullanılabilir.
+
+\begin{workedexamplebox}{Altı pozlu sentetik deney}
+9 sütun, 6 satır ve 35 mm nokta adımlı bir düzlemsel hedef altı farklı kamera pozunda gözlensin. Gerçek iç parametreler $f_x=800$, $f_y=810$, $c_x=640$, $c_y=360$ piksel; $k_1=-0,12$, $k_2=0,025$, $p_1=0,001$, $p_2=-0,002$ olsun. Her piksel bileşenine 0,15 piksel standart sapmalı bağımsız Gauss gürültüsü eklenmiştir. Eşlik eden laboratuvar yaklaşık başlangıç pozları ve iç parametrelerden ortak doğrusal olmayan çözüm kurar. 324 nokta gözleminde piksel bileşeni başına artık RMSE 0,13815 piksel, kestirilen odaklar yaklaşık 796,46 ve 806,25 piksel bulunur. $k_2$ kestirimi yaklaşık 0,06007'dir; küçük artık tüm parametrelerin gerçek değerlerine yakın olduğu anlamına gelmez. Bu deney Zhang başlangıç aşamasını değil ortak iyileştirme aşamasını sınar.
+\end{workedexamplebox}
+
+\section{Deney geometrisi, tanımlanabilirlik ve metrologi}
+Yalnız ön-paralel hedef görüntülerinde odak, derinlik ve hedef boyutu arasında güçlü korelasyon oluşabilir. Köşeleri tüm görüntü alanına yaymak radyal distorsiyon parametrelerinin belirlenmesine yardım eder. Yalnız merkez bölgesini örnekleyen deney yüksek mertebeli distorsiyon katsayılarını zayıf belirler. Hedef düzlemselliği, gerçek nokta aralığı, baskı deformasyonu ve termal genleşme metrik kalibrasyon hatasına dönüşebilir. Büyük eğimlerde köşe tespit belirsizliği yön bağımlı olabilir. Tek bir global RMSE yerine poz başına artık, görüntü bölgesine göre vektörel hata haritası, rütbe, parametre korelasyonu ve bağımsız kontrol verisi incelenmelidir.
+
+\section{Görüntü boyutlandırması ve iç parametreler}
+Piksel dönüşümü $\widetilde u'=A_{\rm img}\widetilde u$ ile tanımlanıyorsa $K'=A_{\rm img}K$ olur. Basit ölçek $s_x,s_y$ ve crop başlangıcı $(a,b)$ için önce crop sonra ölçek durumunda $f_x'=s_xf_x$, $f_y'=s_yf_y$, $c_x'=s_x(c_x-a)$ ve $c_y'=s_y(c_y-b)$ bulunur. Bu formül koordinatların köşe veya piksel merkezi olarak tanımlanmasına bağlıdır; bazı yeniden boyutlandırıcılar yarım piksel ötelemesi kullanır. Normalize ışın modeli korunuyorsa distorsiyon katsayıları değişmeden kalabilir. Sensör binning veya gerçek optik zoom farklı fiziksel model gerektirebilir.
+
+\section{Global ve rolling shutter}
+Global shutter ideal olarak tüm piksellerin pozlama zaman aralığını ortak başlatır ve bitirir. Rolling shutter satırların pozlama başlangıcını zamanla kaydırır. Kare zaman referansı $t_0$, satır zamanı $T_\ell$, referans satır $v_0$ ve pozlama $T_e$ için satırın orta pozlama anı
+\[
+t(v)=t_0+(v-v_0)T_\ell+T_e/2
+\]
+olarak tanımlanabilir; burada $t_0$ referans satırın pozlama başlangıcıdır. Ters tarama yönünde işaret veya indeks dönüşümü değişir. Üreticinin frame timestamp semantiği, readout süresi ve satır sırası doğrulanmalıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+\draw[->] (0,0)--(10,0) node[right]{Zaman};
+\draw[->] (0,0)--(0,5) node[above]{Satır};
+\foreach \i in {0,1,2,3,4,5}{
+\draw[UYMBlue,very thick] ({1+.9*\i},{.5+.65*\i})--({3+.9*\i},{.5+.65*\i});
+\fill[UYMGreen] ({2+.9*\i},{.5+.65*\i}) circle(2pt);}
+\draw[<->] (1,.2)--(3,.2) node[midway,below]{$T_e$};
+\draw[dashed,gray] (1,.5)--(5.5,3.75);
+\node[above] at (6,4.3){Orta pozlama anları};
+\end{tikzpicture}
+\caption{Rolling shutter satırlarının farklı zamanlarda pozlanması.}
+\end{figure}
+
+Hareketli kamera için gözlem $u_i=\pi_\theta(T_{CW}(t(v_i))P_i)$ olur. Ölçülmüş satır $v_i$ üzerinden artık kurulabilir. İleri görüntü oluşturma probleminde projeksiyonun kendi satırı zaman denklemine bağlı olduğundan örtük çözüm gerekebilir. Satır boyunca pozlamanın orta nokta modeli bulanıklığı tamamen temsil etmez; büyük hareket için zaman boyunca ışınım integrali gerekir.
+
+\begin{workedexamplebox}{Satır zamanı kaynaklı piksel farkı}
+Optik eksene dik 1,5 m/s sabit kamera ötelemesi, 5 m derinlik ve $f_x=800$ piksel olsun. İlk ve son satırın etkin zamanları arasında 20 ms fark varsa ideal yatay görüntü kayması büyüklüğü $800(1,5)(0,02)/5=4,8$ pikseldir. Bu fark pozlama süresindeki bulanıklık değil, farklı satırların farklı pozlardan ölçülmesidir. Dönme ve değişken derinlik daha karmaşık geometrik deformasyon oluşturabilir.
+\end{workedexamplebox}
+
+\section{Kamera-IMU ekstrinsik ve zaman kalibrasyonu}
+$T_{WB}(t)$ gövde pozu ve $T_{BC}$ kameradan gövdeye sabit dönüşüm ise $T_{WC}(t)=T_{WB}(t)T_{BC}$ olur. Kamera saatini IMU zamanına eşleyen model $t_B=a t_C+b$ ile saat ölçeği ve ofset ayrılır. Rolling shutter varsa satır ofseti kamera zamanına eklenip uygun saat ölçeğiyle dönüştürülmelidir. Bir kamera pozu artığının zaman ofseti türevi platformun yerel hareketine bağlıdır; hareketsiz veri bu parametreyi belirleyemez. Tekdüze hareket zaman ofsetini öteleme veya dönme ekstrinsiğiyle karıştırabilir. Birden çok eksende dönme ve farklı hız/ivme profilleri kalibrasyonun tanımlanabilirliğini artırabilir. Kamera-IMU füzyon kısmında bu faktörlerin dinamik kestirime entegrasyonu yeniden ele alınacaktır.
+
+\section{Kalibrasyon veri sözleşmesi ve kabul}
+Kalibrasyon paketi kamera seri veya donanım kimliği, görüntü boyutu, lens/odak ayarı, $K$, distorsiyon modeli ve katsayı sırası, ekstrinsik yönü, zaman ofseti, satır süresi, sıcaklık ve geçerlilik aralığı ile sürüm kimliği taşımalıdır. Kovaryans varsa parametre sırası ve birimleri belgelenir. Üretici modeli ile yazılım kütüphanesi farklı katsayı sırası kullanabilir. Kalibrasyon değişiminden sonra izleyici veya füzyon modüllerinin eski parametreleri kullanması hatalı sonuç üretir; atomik sürüm geçişi veya yeniden başlatma politikası gerekir.
+
+\section{Kontrol listesi ve uygulama}
+\begin{itemize}
+\item Distorsiyon modeli, normalize koordinatlar ve ters yön doğru mu?
+\item Kalibrasyon görüntüleri farklı eğim, uzaklık ve alan bölgelerini kapsıyor mu?
+\item Parametre korelasyonları ve bağımsız doğrulama artıkları incelendi mi?
+\item Crop, yeniden boyutlandırma ve piksel merkezi konvansiyonu kayıtlı mı?
+\item Pozlama ve rolling shutter zamanları fiziksel zamanla eşleşiyor mu?
+\item Kalibrasyon sürümü, ekstrinsik yönü ve geçerlilik koşulları saklanıyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item Brown distorsiyon Jacobianını merkezî farkla doğrulayın ve kenar bölgelerde terslenebilirliğini inceleyin.
+\item Farklı eğimlerden üretilmiş ideal homografilerle $Vb=0$ sistemini çözün; tüm pozlar ön-paralelken rütbeyi karşılaştırın.
+\item Sentetik ortak kalibrasyonda nokta gürültüsünü, poz çeşitliliğini ve hedef alan kapsamını değiştirin. Artık RMSE ile iç parametre hatalarını ayrı raporlayın.
+\item Rolling shutter'lı bir hareketli kamera için satır zamanlarına göre projeksiyon üretin; tek poz ve zaman bağımlı poz modellerini karşılaştırın.
+\end{enumerate}
