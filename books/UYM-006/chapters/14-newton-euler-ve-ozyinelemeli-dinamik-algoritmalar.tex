@@ -1,0 +1,256 @@
+\chapter{Newton--Euler ve Özyinelemeli Dinamik Algoritmalar}
+\label{chap:recursive-dynamics}
+\begin{chaptergoalbox}
+Okuyucu uzaysal Newton--Euler dengesinden özyinelemeli ters dinamiği (RNEA), bileşik rijit cisim algoritmasını (CRBA) ve eklemli cisim algoritmasını (ABA) türetecek; açık zincir ve ağaç topolojilerinde hareket ve kuvvet taşımasını uygulayacak; yerçekimi başlatmasını ve dış wrench sözleşmesini doğru kuracak; üç algoritmayı bağımsız enerji yöntemi ve doğrusal sistem çözümüyle doğrulayacak; sayısal karmaşıklığı gerçek zaman garantisinden ayıracaktır.
+\end{chaptergoalbox}
+
+\section{Neden özyinelemeli dinamik?}
+Bölüm 13'te \(M(q)\ddot q+b(q,\dot q)+G(q)=\tau+Q_{\rm ext}\) denklemi enerji türevleriyle elde edildi. Az eklemli robotlarda kapalı form yararlıdır. Çok eklemli robotta tüm Christoffel sembollerini açıkça üretmek, saklamak ve her çevrimde değerlendirmek gereksiz olabilir. Newton--Euler yaklaşımı aynı fiziksel dengeyi bağlantı bazında kurar, hareketleri ebeveynden çocuğa, kuvvetleri çocuktan ebeveyne taşır. RNEA ters dinamiği doğrudan, CRBA kütle matrisini, ABA ise ileri dinamiği açık kütle matrisi oluşturmadan hesaplar. Bunlar farklı fizik yasaları değil, aynı ideal rijit cisim modelinin farklı hesaplama düzenleridir. Temel kaynaklar \cite{lynch2017,siciliano2009,spong2006,featherstone2008}.
+
+\begin{assumptionbox}
+Sabit tabanlı, çevrimsiz ağaç topolojisi; her hareketli bağlantıya tek bağımsız dönel veya prizmatik eklem bağlanır. Bağlantı kütle ve gövde ataletleri sabit, mafsallar idealdir. Dış wrench bilinen uygulama işaretiyle girilir. Sürtünme, rotor ataleti, esneklik ve temas kısıtları temel algoritmada yoktur. Kütle matrisi ileri dinamik için pozitif tanımlı olmalıdır. Kapalı zincir ve tek taraflı kısıtlar Bölüm 16'da ayrı ele alınır.
+\end{assumptionbox}
+
+\section{Topoloji, çerçeve ve hareket sözleşmesi}
+Bağlantılar \(i=1,\ldots,n\), ebeveyn \(\pi(i)<i\), taban \(0\) ile numaralanır. Kardeş dalların birbirinin atası olması gerekmez. Bölüm 5'teki bağıl dönüşüm \(A_i=P_iU_i(q_i)C_i={}^{\pi(i)}T_i\) olsun; \(P_i,C_i\) sabit montaj dönüşümleri, \(U_i=\exp(\widehat S_i^0q_i)\). \(S_i^0=(a_i,0)\) dönel ve \(S_i^0=(0,a_i)\) prizmatik eklem için, \(a_i\) birim eksendir. Çocuk bazında
+\[
+X_i=\operatorname{Ad}_{A_i^{-1}},\qquad
+S_i=\operatorname{Ad}_{C_i^{-1}}S_i^0.
+\]
+\(X_i\) ebeveyn twist'ini çocuğun baz ve orijinine taşır. \(S_i\) sabittir. Mafsal ekseni çocuk orijininden geçmiyorsa dönel vidanın alt bloğu sıfır olmayabilir; \(C_i\) ofsetinin atlanması hatalı moment kolu üretir. Dünya FK dönüşümü \(T_i=T_{\pi(i)}A_i\). Model dosyası ebeveyn, eklem türü, eksen, iki sabit dönüşüm, kütle, kütle merkezi ve merkezî ataleti içerir. Döngü, geçersiz ebeveyn, sıfır eksen ve fiziksel olmayan kütle parametreleri kabul edilmemelidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch14-tree}
+\caption{Ağaç mekanizmasında hareketin ileri, wrench'in geriye doğru taşınması. Kardeş dallar yalnız ortak ataları üzerinden bağlaşır.}
+\end{figure}
+
+\section{Tek rijit cisimden bağlantı denklemine}
+Bölüm 12'nin açısal-önce uzaysal ataleti \(\mathcal I_i\) ve moment-önce momentum \(H_i=\mathcal I_iV_i\). Gövde bazında fiziksel wrench dengesi
+\[
+F_i^{\rm total}=\mathcal I_i\dot V_i+
+\operatorname{ad}_{V_i}^*\mathcal I_iV_i,
+\qquad \operatorname{ad}_{V_i}^*=-\operatorname{ad}_{V_i}^{\trans}.
+\]
+İlk terim momentum bileşen türevi, ikinci terim dönen ve taşınan referansın katkısıdır. Açık bloklarda \(\operatorname{ad}_{(\omega,v)}^*(m,f)=(\omega\times m+v\times f,\omega\times f)\). Aynı işaret Bölüm 11'de tanımlandı. Saf dönme halinde kütle merkezindeki \(\omega\times I_C\omega\) jiroskopik terimi buradan gelir.
+
+\(F_i^{\rm ext}\), yerçekimi hariç, çevrenin bağlantıya uyguladığı bilinen wrench olsun. Yerçekimi ayrı kütle kuvveti olarak eklenebilir; burada sabit taban için eşdeğer ivme başlatması kullanacağız. Çocuktan ebeveyne taşınan kuvvet \(X_i^\trans F_i\)'dir: ebeveyn hızının çocuğa taşınması \(V'=X_iV\) ise \(F_i^\trans V'=(X_i^\trans F_i)^\trans V\). Bu ilişki transpozun neden doğru, sıradan tersin neden yanlış olduğunu gösterir.
+
+\section{RNEA: ileri hareket, geri kuvvet}
+İleri geçiş Bölüm 11 ile aynıdır. Ancak yerçekimini gövde ataletinin içindeki eşdeğer yük olarak temsil etmek üzere
+\[
+V_0=0,\quad a_0=(0,-g_W),
+\]
+\[
+V_{J,i}=S_i\dot q_i,\quad V_i=X_iV_{\pi(i)}+V_{J,i},\quad c_i=\operatorname{ad}_{V_i}V_{J,i},
+\]
+\[
+a_i=X_ia_{\pi(i)}+S_i\ddot q_i+c_i.
+\]
+Burada \(a_i\) yerçekimi başlatması içeren uzaysal bileşen türevidir; fiziksel ivmeölçer çıktısı veya sıradan doğrusal dünya ivmesi olarak yorumlanmaz. Gövde referans orijininin fiziksel doğrusal ivmesi için yerçekimi başlatması geri eklenmeli ve Bölüm 11'in \(\omega\times v\) terimi dikkate alınmalıdır. Yerçekimini hem \(a_0\)'da hem dış wrench'te eklemek iki kez saymaktır.
+
+Yerel dinamik wrench
+\[
+f_i=\mathcal I_i a_i+\operatorname{ad}_{V_i}^*\mathcal I_iV_i-F_i^{\rm ext}.
+\]
+Bu kuvvet yalnız bağlantının kendi ataleti ve dış yüklerini içerir. Geri geçişte çocukların tüm katkıları birikir:
+\[
+\tau_i=S_i^\trans f_i,\qquad
+f_{\pi(i)}\leftarrow f_{\pi(i)}+X_i^\trans f_i.
+\]
+Her \(i\) için \(\tau_i\) alınmadan önce tüm çocukları işlenmiş olmalıdır. Mafsal reaksiyonunun \(S_i\) üzerinde iş yapan bileşeni genelleştirilmiş aktüatör kuvvetidir; diğer bileşenler pasif reaksiyonları taşır. Sabit taban wrench'i istenirse tabana biriken toplamla hesaplanır; fiziksel dış yük ve destek reaksiyonu işaretleri açık tanımlanmalıdır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch14-rnea}
+\caption{RNEA'nın iki geçişi: hız/ivme ileri, birikimli kuvvet ve tork geri.}
+\end{figure}
+
+\begin{derivationbox}{Yerçekimi başlatmasının gerekçesi}
+Duran tek gövdede \(V=0,\ddot q=0\) iken \(a=(0,-R^\trans g_W)\) olur. Uzaysal ataletle çarpılırsa doğrusal blok \(-mR^\trans g_W\), moment bloğu \(-c\times mR^\trans g_W\) elde edilir. Bunlar gerçek yerçekimi wrench'inin tersidir: gövdeyi dengede tutmak için gerekli reaksiyondur. Böylece kütle başına ayrı yerçekimi wrench'i oluşturmaya gerek kalmaz. Aynı yöntem tabandan bütün bağlantılara taşınır.
+\end{derivationbox}
+
+\subsection{RNEA ile dinamik bileşenleri ayırmak}
+Ters dinamik fonksiyonu \(\mathcal R(q,v,a;g,F)\) olsun. İdeal modelde
+\[
+G(q)=\mathcal R(q,0,0;g,0),\quad
+b(q,v)=\mathcal R(q,v,0;0,0),
+\]
+\[
+M(q)e_j=\mathcal R(q,0,e_j;0,0),\quad
+Q_{\rm ext}=\mathcal R(q,v,a;g,0)-\mathcal R(q,v,a;g,F).
+\]
+\(e_j\) eklem koordinatının birim vektörüdür. Birim ivmeyle alınan sütunlar tüm matrisi verir; bu yöntem bağımsız test referansı olarak değerlidir ama her sütun için tam RNEA çağırır. Genel bir seri zincirde \(O(n^2)\) iş yapar. \(G\) ve \(b\) için iki ayrı çağrı gerekmeden toplam bias \(\mathcal R(q,v,0;g,F)\) kullanılabilir.
+
+\section{CRBA: bileşik rijit cisim ataleti}
+Sabit konfigürasyonda bir bağlantının tüm alt ağacındaki eklemler kilitlenmiş kabul edilsin. Bu alt ağaç, \(i\) gövde bazında tek bileşik ataletle temsil edilebilir:
+\[
+I_i^C=\mathcal I_i+\sum_{j:\pi(j)=i}X_j^\trans I_j^C X_j.
+\]
+Bu ifade Bölüm 12'nin atalet kongrüansıdır. Önce \(I_i^C=\mathcal I_i\) atanır, yapraklardan köke işlenir. Birim \(i\) eklem hareketi alt ağacın momentumu için \(h_i=I_i^C S_i\) üretir. Diagonal kütle matrisi girdisi
+\[
+M_{ii}=S_i^\trans h_i.
+\]
+\(j=\pi(i)\) için \(h\leftarrow X_i^\trans h\), \(M_{ji}=S_j^\trans h\); atalar boyunca tekrarlanır ve simetrik \(M_{ij}=M_{ji}\) atanır. Ebeveyn zincirinde olmayan eklemler ortak hareketli bağlantıya etki etmez: sabit tabanlı ağaçta kardeş alt ağaçların doğrudan \(M_{ij}\) girdisi sıfırdır. Bununla birlikte ortak ata serbestçe ivmelenebiliyorsa \(M^{-1}\) üzerinden dinamik bağlaşım oluşabilir. Sıfır kütle matrisi girdisi bağımsız kapalı çevrim davranışı garantisi değildir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch14-crba}
+\caption{CRBA'da alt ağacın bileşik ataleti ve momentum sütununun atalara taşınması.}
+\end{figure}
+
+\subsection{Kütle matrisiyle ileri dinamik}
+\(h(q,v)=\mathcal R(q,v,0;g,F)\) hesaplanır. Sonra
+\[
+M(q)\ddot q=\tau-h(q,v)
+\]
+Cholesky veya uygun simetrik pozitif tanımlı çözümle çözülür. Matrisin açık tersini almak zorunlu değildir. Küçük ve orta boyutlarda bu yol basit ve denetlenebilirdir. Kısıtlı kontrol, optimizasyon, kütle matrisi özdeğerleri ve operasyonel uzay dinamiği gibi uygulamalar zaten \(M\)'ye ihtiyaç duyabilir. Sadece ileri ivme isteniyorsa ABA daha doğrudan bir yöntem sunar.
+
+\section{ABA: eklemli cisim algoritmasının türetilmesi}
+CRBA'nın alt ağaç eklemleri kilitli bileşik ataleti ile ABA'nın serbest eklemli etkin ataleti aynı değildir. ABA, alt ağaçtaki bilinmeyen eklem ivmelerini Schur tamamlayıcısıyla elimine eder. Her bağlantı için şu afin wrench modeli kullanılır:
+\[
+f_i=I_i^A a_i+p_i^A.
+\]
+İlk atama \(I_i^A=\mathcal I_i\), \(p_i^A=\operatorname{ad}_{V_i}^*\mathcal I_iV_i-F_i^{\rm ext}\). İleri hız geçişinde RNEA ile aynı \(V_i,c_i\) bulunur; henüz ivme bilinmez. Çocukların indirgenmiş katkıları geriye eklenince \(I_i^A,p_i^A\) tüm alt ağacı temsil eder. \(a_i=X_ia_{\pi(i)}+c_i+S_i\ddot q_i=\bar a_i+S_i\ddot q_i\) yazalım.
+
+Mafsal torku
+\[
+\tau_i=S_i^\trans f_i=S_i^\trans I_i^A\bar a_i
++S_i^\trans I_i^AS_i\ddot q_i+S_i^\trans p_i^A.
+\]
+Tanımlar:
+\[
+U_i=I_i^AS_i,\quad d_i=S_i^\trans U_i,\quad
+u_i=\tau_i-S_i^\trans p_i^A.
+\]
+\(d_i>0\) düzenli tek serbestlikli eklem koşulunda
+\[
+\ddot q_i=(u_i-U_i^\trans\bar a_i)/d_i.
+\]
+Bu çözüm \(f_i=I_i^A(\bar a_i+S_i\ddot q_i)+p_i^A\)'ya yerleştirildiğinde
+\[
+f_i=\bar I_i^A\bar a_i+p_i^A+U_i u_i/d_i,\qquad
+\bar I_i^A=I_i^A-U_iU_i^\trans/d_i.
+\]
+Dolayısıyla ebeveyn ivmesi cinsinden
+\[
+f_i=\bar I_i^AX_ia_{\pi(i)}+\bar p_i^A,\quad
+\bar p_i^A=p_i^A+\bar I_i^Ac_i+U_i u_i/d_i.
+\]
+Ebeveyne
+\[
+I_{\pi(i)}^A\leftarrow I_{\pi(i)}^A+X_i^\trans\bar I_i^AX_i,\qquad
+p_{\pi(i)}^A\leftarrow p_{\pi(i)}^A+X_i^\trans\bar p_i^A
+\]
+katkıları eklenir. Bu, alt eklemin serbest ivmesini elimine eden mekanik Schur tamamlayıcısıdır. İndirgenmiş atalet pozitif yarı tanımlı olabilir; her \(\bar I_i^A\)'nın pozitif tanımlı olması gerekmez. \(d_i\) sayısal olarak çok küçükse model veya ölçek sorunu araştırılır. Sessizce büyük bir düzenlileştirme eklemek fiziksel modeli değiştirir.
+
+Son ileri geçişte \(a_0=(0,-g_W)\) ve saklanan \(U_i,d_i,u_i\) ile
+\[
+\bar a_i=X_ia_{\pi(i)}+c_i,\quad
+\ddot q_i=(u_i-U_i^\trans\bar a_i)/d_i,\quad a_i=\bar a_i+S_i\ddot q_i.
+\]
+Böylece kütle matrisi oluşturmadan bütün eklem ivmeleri hesaplanır. Çok serbestlikli eklemde \(S_i\) matris, \(d_i\) blok matris olur ve skaler bölme yerine yerel doğrusal çözüm gerekir. Bu bölümün kodu tek serbestlikli R/P eklemleri destekler.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch14-aba}
+\caption{ABA'nın üç geçişi: kinematik bias, eklem ivmelerinin geriye doğru eliminasyonu ve ileri ivme çözümü.}
+\end{figure}
+
+\begin{workedexamplebox}{Tek eklemli ABA ve fiziksel sarkaç}
+Yaprak tek dönel çubuk, \(S=(e_z,0)\), \(I_O=0.064\) kg m$^2$ olsun. \(d=S^\trans\mathcal I S=0.064\). Duran yatay çubuk için \(\tau=0\), \(G=1.2(9.81)(0.2)=2.3544\) Nm. Son geçişte \(\ddot q=-G/d=-36.7875\) rad/s$^2$. Bu, Bölüm 13'ün sarkaç denklemiyle aynıdır. Sönüm veya sürücü sınırı eklenmemiştir.
+\end{workedexamplebox}
+
+\section{Dış wrench'in uygulanması ve iki kez sayma hatası}
+Bir kuvvet \(f_W\) ve serbest moment \(m_W\), bağlantı O orijininden dünya bazında \(r_W\) kadar ötede uygulanıyorsa gövde wrench'i
+\[
+F_i^{\rm ext}=(R_i^\trans(m_W+r_W\times f_W),R_i^\trans f_W).
+\]
+Birden fazla kuvvet aynı orijin ve bazda toplanır. Ters dinamik gerekli aktüatör kuvvetini bulduğundan \(F_i^{\rm ext}\)'i yerel dengeden çıkarır. İleri dinamikte aynı dış wrench hareketi hızlandırabilir. Aynı kuvveti hem yerel \(F_i^{\rm ext}\) hem ayrı \(J^\trans F\) eklem kuvveti olarak uygulamak yanlış olur. Bağımsız testte tüm bağlantıların gövde Jacobianlarıyla
+\[
+Q_{\rm ext}=\sum_iJ_{b,i}^\trans F_i^{\rm ext}
+\]
+hesaplanır ve dış yükü açık/kapalı RNEA farkı ile karşılaştırılır. Dış momentin uygulanma noktası farklıysa önce wrench taşınmalıdır.
+
+\section{Önceki 2R modelle eşdeğerlik}
+Ortak JSON parametreleri ve yerel mafsal çerçeveleri kullanılır. \(P_1=I\), \(P_2=\operatorname{Trans}_x(0.4)\), \(C_1=C_2=I\), her iki eksen \(e_z\). Gövde kütle merkezleri \(c_1=(.2,0,0),c_2=(.15,0,0)\) m. RNEA için Bölüm 13 referansı \(q=(0,\pi/2)\), \(\dot q=(.5,-.2)\), \(\ddot q=(.1,.3)\):
+\[
+\tau=(5.53008,\ .0216)^\trans\ {\rm Nm}.
+\]
+CRBA aynı pozda \(M=\left[\begin{smallmatrix}.216&.024\\.024&.024\end{smallmatrix}\right]\) üretir. ABA'ya bu torklar ve aynı başlangıç durumu verildiğinde \((.1,.3)\) rad/s$^2$ geri dönmelidir. Bu üç algoritmanın eşdeğerliği yalnız tek bir pozda değil, rastgele açılarda, hızlarda ve dış yüklerle sınanır. Geometrik tekil pozların varlığı, Bölüm 12'de ispatlanan pozitif kütle matrisi nedeniyle bu ideal 2R ileri dinamiğini tekilleştirmez.
+
+\section{6R ve karma ağaç örneği}
+Önceki 6R eğitim geometrisinin eksenleri z--y--y--x--y--x; eklem öncesi yer değiştirmeler metre olarak \((0,0,.25),(0,0,0),(.4,0,0),(.3,0,0),(0,0,0),(0,0,0)\). Bu deney gövde orijinlerini mafsallara yerleştirir, bütün \(C_i=I\). Son takımın 0.10 m geometrik ofseti için ayrı rijit yük eklenmez; son bağlantı merkezi 0.05 m x ofsetlidir. Bunlar gerçek donanım verisi değil, yeni eğitim ataleti seçimleridir.
+\begin{center}
+\small
+\begin{tabular}{crl}
+\toprule Bağlantı & Kütle (kg) & Yerel merkez (m)\\\midrule
+1&1.4&$(0,0,.10)$\\
+2&1.2&$(.20,0,0)$\\
+3&0.8&$(.15,0,0)$\\
+4&0.3&$(.02,0,0)$\\
+5&0.25&$(0,.01,0)$\\
+6&0.2&$(.05,0,0)$\\\bottomrule
+\end{tabular}
+\end{center}
+Merkezî atalet \(I_{C_i}=\operatorname{diag}(.004,.005,.006)/i\) kg m$^2$ (1 tabanlı indis); tüm değerler pozitif ve üçgen eşitsizliğini sağlar. Yerçekimi ortak modelle aynı \(-y\) yönündedir. Gerçek endüstriyel robotun dikey tabanı veya motor kapasitesi hakkında bu sayıların iddiası yoktur.
+
+Rastgele testlere ek olarak dallanmış dört eklemli R/P/R/R ağaç kullanılır. Ebeveynleri 1 tabanlı indisle \((0,1,1,2)\), eksenleri \((e_z,e_x,e_y,e_y)\). İkinci eklem prizmatiktir. İlk bağlantıda sabit dönme/ofset, ikinci eklem öncesinde farklı baz kullanılarak hem karma birim hem sabit montaj dönüşümü sınanır. Parametrelerin tamamı eşlik eden deney kodunda bulunur. Kardeş alt ağacın wrench'leri doğru ebeveynde toplanmalı, birbirine doğrudan aktarılmamalıdır.
+
+\section{Karmaşıklık ve uygulama mimarisi}
+Sabit boyutlu 6D cebir ve tek serbestlikli eklem varsayımında RNEA iki, ABA üç topolojik geçiş yapar; \(O(n)\) işlem ve çalışma belleği. CRBA'nın bileşik atalet toplama kısmı \(O(n)\), kütle matrisi sütunlarının ata taşıması \(O(n d)\) (ağaç derinliği \(d\)); seri zincirde en kötü \(O(n^2)\). Yoğun \(M\) çıktısı zaten \(n^2\) sayı taşır. Yoğun Cholesky'nin genel maliyeti \(O(n^3)\), ağaç yapısından yararlanan özel çözümler farklı olabilir. Sabit boyutlu matris işlemleri, ayrışım maliyetleri ve donanım özellikleri bu asimptotik ifadelerde sabit katsayıdır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch14-counts}
+\caption{Kuramsal geçiş ziyareti ve CRBA ata çifti sayısı. İşlem süresi ölçümü değildir; bir ziyaret ile bir ata taşımasının aritmetik maliyetleri farklıdır.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule Algoritma & Girdi ve çıktı & Tipik kullanım\\\midrule
+RNEA & $q,v,a,F\to\tau$ & Ters dinamik, bias, kontrol\\
+CRBA & $q\to M$ & Optimizasyon, kütle matrisi analizi\\
+ABA & $q,v,\tau,F\to a$ & İleri simülasyon, büyük ağaç\\
+CRBA+çözüm & $q,v,\tau,F\to a$ & Açık kütle matrisi gerekli ise\\\bottomrule
+\end{tabularx}
+\caption{Temel algoritmaların seçim ölçütleri; her birinde aynı model ve yerçekimi sözleşmesi geçerlidir.}
+\end{table}
+
+Üretim çekirdeği topolojiyi önceden doğrulamalı, eklem indekslerini ve sabit montajları önceden derlemeli, gövde ataletini değişmez veri olarak tutmalıdır. Çalışma tamponları her çağrıda doğru sıfırlanmalı; CRBA/ABA geçici matrisleri orijinal fiziksel ataletin üzerine yazmamalıdır. İleri dinamik ve ters dinamik aynı durum örneği ve parametre sürümünü kullanmalıdır. Eklem hızları ve torkları ayrı birim sözleşmesine sahiptir. Dış yükler her kontrol çevrimi için zaman damgalı olmalıdır.
+
+Gerçek zaman kabulünde ortalama süre yeterli değildir: en kötü gözlenen süre, jitter, bellek tahsisi, planlayıcı gecikmesi, önbellek ve donanım hedefi ölçülür. Bu bölümün eğitim JavaScript kodu okunabilir yoğun matris cebiri kullanır; gerçek zamanlı üretim çekirdeği veya hız benchmark'ı değildir.
+
+\section{Bağımsız doğrulama yöntemi ve ölçülen sonuçlar}
+Ortak 2R JSON'u doğrudan kullanılmıştır. Üç modelde 300'er tohumlu örnek, toplam 900 konfigürasyon. Açısal hızlar \([-1,1]\) rad/s, açısal ivmeler \([-2,2]\) rad/s$^2$; prizmatik eklemin konumu 0.10--0.20 m, hız ve ivmeler kendi SI biriminde aynı sayısal aralıktadır. Dış wrench bileşenleri \([-1,1]\) aralığında kendi SI biriminde seçilmiştir. Bu dağılım fiziksel çalışma izinleri değildir.
+
+Dünya kütle merkezi Jacobianları ve merkezî ataletlerden bağımsız \(M_E\) kurulur. Merkezi farkla \(\partial M_E/\partial q_i\) hesaplanıp Bölüm 13 Christoffel formülüyle Lagrange referansı üretilir. CRBA hem \(M_E\) hem sıfır hız/yerçekimli RNEA sütunlarıyla, ABA hem RNEA geri dönüşü hem Cholesky çözümüyle karşılaştırılır. Dış wrench sanal iş testi her bağlantıyı kapsar. Fark adımı \(10^{-5}\) eklemin kendi koordinat birimindedir.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Regresyon & Maksimum sayısal artık\\\midrule
+CRBA / bağımsız COM kütle matrisi & \(8.89\times10^{-16}\)\\
+CRBA / RNEA sütunları & \(2.23\times10^{-16}\)\\
+RNEA / sonlu fark Lagrange torku & \(5.00\times10^{-11}\)\\
+ABA / RNEA ivme geri dönüşü & \(4.58\times10^{-13}\)\\
+ABA / CRBA ve Cholesky & \(3.33\times10^{-13}\)\\
+Dış wrench sanal iş eşdeğerliği & \(4.06\times10^{-15}\)\\
+2R kapalı form tork & \(3.56\times10^{-15}\) Nm\\\bottomrule
+\end{tabularx}
+\end{center}
+Karma R/P modelde tork/kuvvet, açısal/doğrusal ivme ve kütle matrisi elemanları farklı birimler taşır. Tablo bunların SI sayısal bileşenlerini regresyon karşılaştırması olarak verir; tek fiziksel hata birimi çıkarılmaz. Lagrange farkı için eşik \(10^{-7}\), diğer metriklerde \(10^{-9}\) seçilmiş ve yedi metrik geçmiştir.
+
+6R için \(q=(.2,-.4,.7,.3,.8,-.2)\) rad, \(\dot q=(.1,.2,-.1,.05,-.2,.15)\) rad/s ve \(\ddot q=(.4,-.2,.3,.1,-.1,.2)\) rad/s$^2$, dış yük sıfır. RNEA örnek torkları Nm olarak
+\[
+\tau\simeq(11.122885,\ .375694,\ -.225151,\ .063339,\ .003825,\ -.00002861)^\trans.
+\]
+Tabanın z ekseninde büyük tork, seçilen \(-y\) yerçekimi ve moment kolları ile ilişkilidir; bu örneğin belirli bir fabrika robotunu temsil ettiği varsayılmaz. Kod ve tam sonuçlar doğrulama kaydında korunur. Kuramsal 1--64 eklem taramasında geçiş/ata çiftleri CSV'ye yazılmıştır. Node.js dosya kabuğu ve PDF derlemesi ayrıca doğrulanmamıştır; fiziksel model tanılama ve süre ölçümü ileride yapılmalıdır.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Ebeveyn twist'i ve çocuk wrench'i için \(X,X^\trans\) dönüşümlerini sanal güçten türetin.
+\item 2R robotun durgun yatay pozundaki yerçekimi torklarını RNEA ile elle hesaplayın.
+\item RNEA'dan birim ivme sütunlarıyla \(M\)'yi çıkarın; CRBA ile karşılaştırın.
+\item ABA'nın \(I^A-UU^\trans/d\) ifadesini mafsal ivmesini elimine ederek türetin.
+\item Dallanan dört eklemli bir robotta kardeşler arası kütle matrisi sıfırlarını ve ters matris bağlaşımını inceleyin.
+\item TCP'de 5 N kuvvet ve 0.2 Nm serbest moment uygulayın; gövde wrench'i ile Jacobian transpozu sonuçlarını karşılaştırın.
+\item CRBA ve ABA'yı aynı model için ayrı ayrı ölçün; kuramsal karmaşıklık, tahsis ve süre ölçümünü ayırın.
+\item Bir fiziksel robotun eklem rotor ataletini ve sürtünmesini eklemeden önce mevcut ideal algoritmalar için hangi yeni regresyonları yazacağınızı belirtin.
+\end{enumerate}
+\chapterbibliography
