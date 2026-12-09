@@ -80,7 +80,7 @@ chapters:
   - number: 20
     title: "Hesaplanmış Tork ve Model Tabanlı Kontrol"
     part: 4
-    status: planned
+    status: draft
   - number: 21
     title: "Kuvvet, Empedans ve Admitans Kontrolü"
     part: 4
