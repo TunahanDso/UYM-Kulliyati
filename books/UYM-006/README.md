@@ -1,8 +1,8 @@
 # UYM-006 — Modern Robotik: Kinematik, Dinamik ve Hareket
 
-**Durum:** Aktif geliştirme; 7/31 bölüm taslağı (%22,58); Kısım I içerik taslağı tamamlandı (4/4). Teknik ve görsel kabulü tamamlanan bölüm: 0/31.
+**Durum:** Aktif geliştirme; 8/31 bölüm taslağı (%25,81); Kısım I içerik taslağı tamamlandı (4/4). Teknik ve görsel kabulü tamamlanan bölüm: 0/31.
 
-[Kitap planı](book-plan.md) · [Bölüm manifesti](chapters/manifest.yml) · [Ortak vaka](case-study/requirements.md) · [Kalite kapıları](quality-standard.md) · [Bölüm 01 doğrulama kaydı](validation/ch01-review.md) · [Bölüm 02 doğrulama kaydı](validation/ch02-review.md) · [Bölüm 03 doğrulama kaydı](validation/ch03-review.md) · [Bölüm 04 doğrulama kaydı](validation/ch04-review.md) · [Bölüm 05 doğrulama kaydı](validation/ch05-review.md) · [Bölüm 06 doğrulama kaydı](validation/ch06-review.md) · [Bölüm 07 doğrulama kaydı](validation/ch07-review.md)
+[Kitap planı](book-plan.md) · [Bölüm manifesti](chapters/manifest.yml) · [Ortak vaka](case-study/requirements.md) · [Kalite kapıları](quality-standard.md) · [Bölüm 01 doğrulama kaydı](validation/ch01-review.md) · [Bölüm 02 doğrulama kaydı](validation/ch02-review.md) · [Bölüm 03 doğrulama kaydı](validation/ch03-review.md) · [Bölüm 04 doğrulama kaydı](validation/ch04-review.md) · [Bölüm 05 doğrulama kaydı](validation/ch05-review.md) · [Bölüm 06 doğrulama kaydı](validation/ch06-review.md) · [Bölüm 07 doğrulama kaydı](validation/ch07-review.md) · [Bölüm 08 doğrulama kaydı](validation/ch08-review.md)
 
 Derleme: `make BOOK=UYM-006 build`. İlk bölüm sayısal regresyonu: `python3 books/UYM-006/simulations/python/ch01_planar.py` — 1000 tohumlu örnek geçti; maksimum merkezi fark Jacobian hatası 1,33e-10 m/rad altında. PDF derlemesi, görsel kabul ve fiziksel donanım kabulü henüz doğrulanmadı.
 
@@ -17,3 +17,5 @@ Bölüm 05: `node books/UYM-006/simulations/javascript/ch05_serial_fk.cjs`. V8 �
 Bölüm 06: `node books/UYM-006/simulations/javascript/ch06_dh_poe.cjs`. V8 üzerinde 2000 tohumlu set (6000 model konfigürasyonu), 13 metrik ve negatif kontrol testleri geçti; 181 CSV örneği. Klasik DH, MDH, uzay/gövde PoE ve DH'den otomatik eksen çıkarımı fiziksel zincirle karşılaştırıldı. PDF ve Node dosya yazma kabuğu ayrıca doğrulanmadı.
 
 Bölüm 07: `node books/UYM-006/simulations/javascript/ch07_inverse_kinematics.cjs`. V8 üzerinde 1500 analitik set, 12000 düzenli 6R aday doğrulaması ve 400 ortak 2R hedef/başlangıç çifti (1600 sayısal çözücü çalıştırması). Newton/pinv 361, DLS 394, uyarlamalı LM 400 başarılı. Tam tekillikte dört yöntem de durdu; eksen üzeri 6R aile sınıflandırması ve genel 6R sayısal LM kapsam dışı. PDF ve Node dosya yazma kabuğu ayrıca doğrulanmadı.
+
+Bölüm 08: `node books/UYM-006/simulations/javascript/ch08_jacobians.cjs`. V8 üzerinde 1000 tohumlu set, 3000 model konfigürasyonu ve 15 metrik geçti. Geometrik/uzay/gövde Jacobianları, bağımsız FK sonlu farkı, Jacobian türevi, ivme, takım noktası ve sanal güç kontrol edildi. 60 konfigürasyonda sekiz sonlu fark adımı tarandı. PDF ve Node dosya yazma kabuğu ayrıca doğrulanmadı.
