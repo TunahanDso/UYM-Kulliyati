@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.7.0; 7/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.8.0; 8/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -38,3 +38,9 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Rust BRG örneği](code/rust/ch07_brg.rs)
 - [C# parçalı akış okuma örneği](code/csharp/Ch07SerialChunks.cs)
 - [Bölüm 7 doğrulama kaydı](validation/ch07.md)
+
+- [Bölüm 8 — SPI ve I2C](chapters/08-spi-i2c.tex)
+- [Bölüm 8 Python laboratuvarı](simulations/python/ch08-spi-i2c.py): `python3 books/UYM-009/simulations/python/ch08-spi-i2c.py`
+- [Rust SPI zamanlama örneği](code/rust/ch08_spi_timing.rs)
+- [C# I2C birleşik işlem örneği](code/csharp/Ch08I2cCombined.cs)
+- [Bölüm 8 doğrulama kaydı](validation/ch08.md)
