@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.86\linewidth,height=6cm,xlabel={Zaman [s]},ylabel={TCP hata [mm]},grid=major,legend pos=south west,ymin=.00005]
+\addplot[UYMBlue,thick] table[x=t,y expr=max(0.00005,\thisrow{error_mm}),col sep=comma]{simulations/data/ch29_nominal.csv};
+\addplot[UYMAmber,thick] table[x=t,y expr=max(0.00005,\thisrow{error_mm}),col sep=comma]{simulations/data/ch29_delay.csv};
+\addplot[UYMRed,thick] table[x=t,y expr=max(0.00005,\thisrow{error_mm}),col sep=comma]{simulations/data/ch29_mismatch.csv};
+\addplot[UYMGray,dashed,domain=0:4]{2};
+\legend{Nominal,Gecikme,Model sapması,2 mm eşik}
+\end{semilogyaxis}
+\end{tikzpicture}
