@@ -1,6 +1,6 @@
 # UYM-009 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.16.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve teknik derinlik sayfa hedefinden önceliklidir. UYM-003 kontrol, UYM-004 gömülü sistemler, UYM-008 otonomi ile çapraz bağlantı kurulur. Protokoller ürün özelinde değil, fiziksel ve matematiksel sözleşmeleri üzerinden karşılaştırılır.
+Geliştirme baskısı 0.17.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve teknik derinlik sayfa hedefinden önceliklidir. UYM-003 kontrol, UYM-004 gömülü sistemler, UYM-008 otonomi ile çapraz bağlantı kurulur. Protokoller ürün özelinde değil, fiziksel ve matematiksel sözleşmeleri üzerinden karşılaştırılır.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -20,7 +20,7 @@ Geliştirme baskısı 0.16.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve 
 | III. Endüstriyel Ethernet | 14 | IP, adresleme, UDP ve TCP | İlk taslak |
 | III. Endüstriyel Ethernet | 15 | VLAN, QoS, multicast ve ağ topolojileri | İlk taslak |
 | III. Endüstriyel Ethernet | 16 | EtherCAT ve çevrimsel süreç verisi | İlk taslak |
-| III. Endüstriyel Ethernet | 17 | PROFINET RT ve IRT | Planlandı |
+| III. Endüstriyel Ethernet | 17 | PROFINET RT ve IRT | İlk taslak |
 | III. Endüstriyel Ethernet | 18 | EtherNet/IP, CIP ve diğer gerçek zamanlı Ethernet aileleri | Planlandı |
 | III. Endüstriyel Ethernet | 19 | TSN, zaman duyarlı kuyruklama ve planlama | Planlandı |
 | IV. Zaman ve dağıtık kontrol matematiği | 20 | Saat modelleri, PTP ve senkronizasyon | Planlandı |

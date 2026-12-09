@@ -9,7 +9,8 @@
 - Bölüm 5: DFM/DFA, frezeleme, takım sehimi, montaj grafiği ve proses maliyet analizi. Dört şekil ve iki CSV kaydı eklendi.
 - Bölüm 6: geometrik toleranslar, geçmeler, kovaryans, Monte Carlo, tolerans tahsisi ve ölçüm belirsizliği. Beş şekil ve iki CSV kaydı eklendi.
 - Bölüm 7: malzeme indisleri, braket taraması, yorulma, yüzey ve yaşam döngüsü maliyeti. Dört şekil ve iki CSV kaydı eklendi.
-- Kitap planı: 28 bölüm; mevcut kaynak: 7 bölüm. Önizleme hazır olarak işaretlenmemiştir.
+- Bölüm 8: PCB/PCBA, güç ve sinyal bütünlüğü, termal model, SMT/THT, test kapsaması, üretim verimi ve elektromekanik tolerans. Altı şekil ve iki CSV kaydı eklendi.
+- Kitap planı: 28 bölüm; mevcut kaynak: 8 bölüm. Önizleme hazır olarak işaretlenmemiştir.
 
 ## Bölüm 2 — bağımsız sayısal kontrol (2026-12-09)
 
@@ -30,3 +31,7 @@ Yerel Python çalıştırması başarılı. Git blob eşleşmesi: doğrulandı. 
 ## Bölüm 7 — bağımsız sayısal kontrol
 
 Yerel Python ile üç adayın rijitlik ve dayanım boyutları hesaplandı; S/A/T için gerekli kenarlar 17,72664/23,41364/20,65166 mm ve kütleler 0,296008/0,177616/0,226723 kg. Üçü de 30 mm zarf içinde; rijitlik etkin kısıt. K_I=9,416385 MPa sqrt(m), iskonto edilmiş maliyetler 266,684329/274,605560 PB. Bunlar sentetik girdilerle bağımsız hesap kontrolüdür. Depodaki betiğin birebir çalıştırılması ve LaTeX derlemesi henüz doğrulanmadı.
+
+## Bölüm 8 — sayısal doğrulama (2026-12-09)
+
+Yerel Python betiği tüm assertion kontrollerinden geçti. Git blob eşleşmesi: doğrulandı (7459c311c52ea3d592afa9011c62e64737d63120). Bakır yol 24,57143 mOhm, 49,14286 mV, 98,28571 mW; via 1,167985 mOhm; PDN 62,36364 mV; termal 60 s 78,72539 C; 800 fırsatta 50 ppm/10 ppm için verim 0,9607884783/0,9920318752; kabul sonrası kusur olasılığı 0,001029654; iyi kart maliyeti 449,74619 PB; 99,5% hedef için 6,26566 ppm; muhafaza minimum boşluğu 0,45 mm. Sentetik modeldir. IPC kamuya açık kapsam bilgileri kullanıldı; normatif tam metin, fiziksel doğrulama ve LaTeX derleme bekliyor.

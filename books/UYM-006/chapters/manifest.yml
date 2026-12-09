@@ -116,7 +116,7 @@ chapters:
   - number: 29
     title: "Simülasyon, SIL, HIL ve Fiziksel Doğrulama"
     part: 5
-    status: planned
+    status: draft
   - number: 30
     title: "İki Eklemli Robotik Manipülatörün Uçtan Uca Tasarımı"
     part: 6

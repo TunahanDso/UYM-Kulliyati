@@ -1,0 +1,215 @@
+\chapter{PROFINET RT ve IRT}
+\label{ch:uym009-profinet}
+\begin{chaptergoalbox}
+Okuyucu PROFINET IO rollerini, cihaz modeli ve iletişim ilişkilerini açıklayabilecek; DCP, LLDP ve GSDML üzerinden devreye alma sözleşmesi kurabilecek; RT çevrimsel veri yapısını ve durum bilgisini yorumlayabilecek; IRT için port bazlı zamanlama, saat belirsizliği ve faz bütçesi hesaplayabilecek; PROFIdrive ile ağ ve sürücü durumlarını ayırabilecek ve EtherCAT ile mimari düzeyde karşılaştırma yapabilecektir.
+\end{chaptergoalbox}
+
+\section{PROFINET IO: uygulama ve taşıma katmanları}
+PROFINET, endüstriyel Ethernet üzerinde kontrolcü ve saha cihazları arasındaki süreç verisi, parametreleme, teşhis ve cihaz profili sözleşmelerini tanımlar. PROFIBUS DP ile ortak uygulama profilleri bulunabilse de fiziksel ortam, bağlantı katmanı ve zamanlama farklıdır. Bir PROFINET IO cihazı sıradan Ethernet portuna sahip herhangi bir IP cihazıyla eşdeğer değildir.
+PROFINET iletişimi, genel IP tabanlı trafik, gerçek zamanlı RT ve izokron IRT gibi hizmet kanallarını ayırır. Yaygın çevrimsel RT aktarımı doğrudan Ethernet katmanında yapılır; IP tabanlı yapılandırma ve kayıt erişimi ayrı iletişim işlemleridir. IRT, uygun donanım ve planlama ile zamanlanmış iletim ve senkronizasyon sağlar \cite{pi_pn_technology,pi_pn_channels}. Yeni TSN tabanlı PROFINET yetenekleri ayrı sınıf ve konfigürasyon gerektirir; bu bölüm klasik RT/IRT odaklıdır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum width=32mm,minimum height=10mm,align=center,font=\small}]
+\node[b,fill=UYMLightBlue,minimum width=10cm] (a) at (0,2.5) {PROFINET IO uygulama modeli};
+\node[b] (ip) at (-3.6,1) {IP / RPC};
+\node[b] (rt) at (0,1) {RT};
+\node[b] (irt) at (3.6,1) {IRT};
+\node[b,minimum width=10cm] (e) at (0,-.5) {Ethernet MAC / PHY};
+\foreach \n in {ip,rt,irt}{\draw[<->] (a)--(\n);\draw[<->] (\n)--(e);}
+\end{tikzpicture}
+\caption{PROFINET hizmet kanallarının kavramsal ayrımı. Gerçek protokol katmanları ve alarm hizmetleri sadeleştirilmiştir.}
+\end{figure}
+
+\section{IO-Controller, IO-Device ve IO-Supervisor}
+IO-Controller, yapılandırılmış saha cihazlarıyla süreç veri alışverişini ve kontrol uygulamasını yürütür. IO-Device, girişlerini yayınlayan ve çıkışlarını alan saha cihazıdır. IO-Supervisor tipik olarak mühendislik, parametreleme ve teşhis için kullanılan uygulama veya istasyondur. Bir cihaz birden fazla rolü destekleyebilir; I-Device bir kontrolcünün üst seviye kontrolcüye IO-Device olarak görünmesine olanak tanıyabilir \cite{pi_pn_roles,pi_pn_technology}.
+Provider ve consumer terimleri veri yönüne göre belirlenir: giriş verisinde IO-Device provider, IO-Controller consumer; çıkış verisinde roller tersidir. Çevrimsel iletişim yalnız klasik istek-cevap sorgulaması değildir. Aynı cihaz üzerindeki birden çok ilişkinin kaynak sahipliği ve erişim izinleri yapılandırılır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum width=30mm,minimum height=11mm,align=center,font=\small}]
+\node[b,fill=UYMLightBlue] (c) at (-3,2) {IO-Controller};
+\node[b] (s) at (3,2) {IO-Supervisor};
+\node[b] (d) at (0,0) {IO-Device};
+\draw[->,UYMBlue,thick,bend right=12] (c) to node[left,font=\scriptsize]{Çıkış}(d);
+\draw[->,UYMGreen,thick,bend right=12] (d) to node[right,font=\scriptsize]{Giriş}(c);
+\draw[<->,dashed] (s)--node[right,font=\scriptsize]{Teşhis}(d);
+\end{tikzpicture}
+\caption{IO rolleri ve veri yönleri. Uygulama ilişkilerinin tümü gösterilmemiştir.}
+\end{figure}
+
+\section{DCP, istasyon adı ve LLDP topolojisi}
+Discovery and basic Configuration Protocol (DCP), yerel Ethernet ortamında cihaz keşfi ve temel istasyon adı/IP konfigürasyonu için kullanılır. Cihazın station name değeri mühendislik projesindeki beklenen kimlikle eşleşmelidir. IP adresi veya MAC tek başına uygulama kimliği ve yetki kanıtı değildir. DCP işlemleri yönlendirilen genel IP iletişimi gibi ele alınmaz. Ad çakışması, yanlış IP parametresi veya yanlış fiziksel cihaz seçimi devreye alma hatası oluşturabilir.
+Link Layer Discovery Protocol (LLDP), doğrudan komşu portlar hakkında bilgi verir. PROFINET mühendislik araçları bu bilgiyi fiziksel topoloji doğrulaması ve uygun cihaz değiştirme işlevleri için kullanabilir \cite{pi_pn_commission}. LLDP haritası uçtan uca gecikme ölçümü değildir; her portun forwarding, kuyruk ve fiziksel özellikleri ayrıca belirlenir. Otomatik cihaz değiştirme, doğru cihaz kimliği, konfigürasyon, güvenlik politikası ve desteklenen topolojiye bağlıdır. Fiziksel hareket yetkisi kendiliğinden geri verilmez.
+
+\section{GSDML ve modüler cihaz modeli}
+General Station Description Markup Language (GSDML), XML tabanlı PROFINET cihaz açıklamasıdır. Cihaz kimliği, modül ve alt modül seçenekleri, iletişim özellikleri, süreç alanları, parametre ve teşhis bilgileri mühendislik aracına aktarılır \cite{pi_gsdml}. PROFIBUS GSD ve EtherCAT ESI ile benzer mühendislik amacı olsa da dosya biçimleri ve protokol semantiği farklıdır.
+Bir cihaz modeli API (Application Process Identifier), slot ve subslot ile hiyerarşik olarak adreslenebilir. DAP (Device Access Point) cihazın erişim ve arayüz yapısını temsil eder. Slot modül, subslot alt modül ve veri/teşhis birimi olarak kullanılır. Gerçek yerleşim GSDML ve cihazın desteklediği konfigürasyonla belirlenir. Örnek özgün harita:
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule
+Slot/subslot & Giriş & Çıkış & İşlev\\
+\midrule
+0/1 & -- & -- & DAP örneği\\
+1/1 & 8 B & 8 B & Eksen durum ve hedef alanı\\
+2/1 & 4 B & -- & Proses ölçümleri\\
+3/1 & -- & 2 B & Yardımcı çıkış\\
+\bottomrule
+\end{tabularx}
+\caption{Eğitim amaçlı mantıksal cihaz haritası; normatif DAP veya telegram tanımı değildir.}
+\end{table}
+Modül kimliği, alt modül kimliği, yön, veri boyu ve mühendislik sürümü karşılaştırılmadan girişler geçerli kabul edilmemelidir. Çevrimsel yerleşim yalnız bu tablodaki uygulama baytlarından oluşmaz; IO status alanları ve yapılandırılmış ofsetler de dikkate alınır.
+
+\section{Application Relation ve Communication Relation}
+Application Relation (AR) bir kontrolcü ile cihaz arasındaki uygulama ilişkisini kurar. AR altında Communication Relation (CR) yapıları farklı veri ve alarm hizmetlerini taşır. IOCR, çevrimsel süreç verisinin yön, zamanlama, FrameID ve veri yerleşimi sözleşmesini tanımlar. AlarmCR olay bildirimini koordine eder. Record read/write gibi çevrim dışı erişimler bağlantı ve kayıt bağlamıyla yönetilir \cite{ti_pn_defs,pi_pn_technology}.
+Öğretim amaçlı başlatma akışı keşif/kimlik doğrulaması, AR/CR kurulumu, beklenen modül eşleşmesi, parametre aktarımı ve uygulamanın hazır olduğunun bildirilmesi biçiminde düşünülebilir. Gerçek sıralama, kontrol ve durum mesajları, alarm işleme ve timeout kuralları protokol yığınına aittir. AR kaybında önceki oturumdaki çıkış verisinin geçerliliği sona erdirilir. Yeni AR kurulduğunda eski komut görüntüsü kendiliğinden devam ettirilmez.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,rounded corners,minimum height=10mm,align=center,font=\small}]
+\node[b,fill=UYMLightBlue] (ar) {Application Relation};
+\node[b,below left=12mm and 9mm of ar] (i) {Input IOCR};
+\node[b,below=12mm of ar] (o) {Output IOCR};
+\node[b,below right=12mm and 9mm of ar] (a) {AlarmCR};
+\foreach \n in {i,o,a}{\draw[->] (ar)--(\n);}
+\end{tikzpicture}
+\caption{Bir AR altındaki örnek iletişim ilişkileri. Gerçek ilişkilerin sayısı ve türü yapılandırmaya bağlıdır.}
+\end{figure}
+
+\section{RT çerçevesi, FrameID ve APDU Status}
+Doğrudan Ethernet üzerinde PROFINET RT için EtherType 8892h kullanılır \cite{wireshark_pnrt}. Yaygın çevrimsel RT veri yapısında iki bayt FrameID, yapılandırılmış cyclic service data unit (C\_SDU) ve dört bayt APDU Status bulunur. APDU Status iki bayt CycleCounter, bir bayt DataStatus ve bir bayt TransferStatus taşır \cite{ti_pn_defs}. VLAN etiketi kullanımı ve çerçeve biçimi ilgili sınıf/yapılandırmaya bağlıdır. FrameID, AR/IOCR ile ilişkilendirilir; herhangi bir 16 bit değerin her RT sınıfında geçerli olduğu varsayılmaz.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.8cm,y=.9cm]
+\foreach \a/\b/\t in {0/2/FrameID,2/8/C\_SDU,8/11/CycleCounter,11/12.5/DS,12.5/14/TS}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\a,0) rectangle (\b,1);
+\node[font=\scriptsize] at ({(\a+\b)/2},.5) {\t};}
+\draw[<->,UYMGreen] (8,-.4)--(14,-.4) node[midway,below] {APDU Status (4 B)};
+\end{tikzpicture}
+\caption{Sadeleştirilmiş çevrimsel RT Ethernet yükü. C\_SDU, yapılandırılmış veri, IOXS ve gerekli padding içerebilir.}
+\end{figure}
+CycleCounter ağ çevrim referansına ilişkin 16 bit alandır. Her paket için bir artan uygulama sequence numarası değildir; artış beklentisi send clock ve reduction ratio yapılandırmasına bağlıdır. Sayaç sarması için $d=(c_{\rm new}-c_{\rm old})\bmod 2^{16}$ kullanılabilir. Örneğin 65504'ten 0'a geçişin farkı 32'dir. Bu fark tek başına veri tazeliği veya yeni oturum kanıtı değildir; beklenen artış, zaman penceresi, AR ve veri durumuyla birlikte yorumlanır.
+IOPS (provider status) ve IOCS (consumer status) ilgili süreç nesnesinin üretici/tüketici kalite bilgisini taşır. APDU DataStatus ise çerçeve/ilişki düzeyindeki durum bilgisiyle bağlantılıdır. İyi Ethernet FCS ve doğru FrameID, kötü kalite durumunu geçerli fiziksel ölçüme dönüştürmez. Yerleşim, status bitlerinin yorumlanması ve izinli FrameID aralıkları yığın ve konfigürasyona göre doğrulanır. Laboratuvar yalnız yapılandırılmış sabit ofset ve ham status alanlarını işler.
+
+\section{Send clock, reduction ratio ve güncelleme periyodu}
+Örnek PROFINET zamanlama modelinde temel zaman kuantası $q=31.25$ mikro saniye, send clock factor $s$ ve reduction ratio $r$ olsun:
+\[
+T_s=qs,\qquad T_u=T_s r.
+\]
+Örneğin $s=8$ ve $r=4$ ile temel gönderim 250 mikro saniye ve cihaz güncellemesi 1 ms olur. İzinli faktörler, faz ve minimum periyot cihaz sınıfı ve GSDML desteğine bağlıdır. Aritmetik olarak hesaplanabilen her çift gerçek cihazda geçerli değildir. Farklı reduction ratio değerleri ile aynı fiziksel portta farklı periyotlu akışlar bulunabilir.
+Phase, akışın temel gönderim çevrimlerine göre hangi çevrimde servis edildiğini belirlemeye yardım eder. $r=4$ için dört farklı faza birer iş dağıtmak burst'ü azaltabilir. Ancak çok portlu yolun aynı anda kullanılabilir olması ve verinin üretim zamanı korunmalıdır. Bir akışın güncelleme periyodu 1 ms iken PLC uygulama döngüsü 4 ms olabilir; bu durumda PLC'nin her ağ kaydını ayrı işlemesi garanti değildir.
+Data hold/watchdog süresi cihaz ve IOCR zamanlama sözleşmesine göre belirlenir. Öğretim örneğinde üç güncelleme aralığına izin veren 1 ms akış için 3 ms ölçeğinde eşik düşünülebilir; normatif DataHoldFactor hesabı ve başlangıç/sonlandırma kuralları yığınla doğrulanmalıdır. Kontrol uygulaması daha kısa tazelik eşiği gerektiriyorsa ayrı yerel watchdog kullanır.
+
+\section{RT önceliği ve port işgal hesabı}
+RT, sıradan IP işleme yolunu atlayarak ve uygun Ethernet önceliklendirmesi ile düşük gecikmeli çevrimsel iletişim sağlayabilir. IEEE 802.1Q önceliği kullanılabilse de kuyruk davranışı, trafik yükü, port hızı ve diğer çerçevelerin engellemesi sürer \cite{pi_pn_rt}. Bölüm~\ref{ch:uym009-vlan-qos} kesintisiz strict-priority modelinde başlamış düşük öncelikli çerçeve beklenir.
+Etiketsiz Ethernet için 40--1494 bayt aralığında yapılandırılmış C\_SDU uzunluğu $n$, 6 bayt FrameID/APDU Status ile $L=n+6$ Ethernet yükü olsun. Port işgali
+\[
+C=\frac{8(n+6+38)}{R}.
+\]
+Bu eğitim modeli padding'i C\_SDU içinde sayar, IP veya VLAN ek yükü yoktur. $n=64$ bayt için 100 Mbit/s portta 8.64 mikro saniye; dört çerçeve 34.56 mikro saniye sürer. Her birine dört bayt VLAN etiketi eklenirse aynı boyda toplam 35.84 mikro saniye olur. Maksimum standart etiketli düşük öncelikli çerçevenin 123.36 mikro saniye işgali, 250 mikro saniye çevrimde yaklaşık yüzde 49.34 paya sahiptir. Bu oran ağın ortalama yükünden bağımsız tek çerçeve engellemesinin önemini gösterir.
+
+\section{IRT: saat alanı ve planlanmış iletim}
+IRT, uygun senkronizasyon ve zamanlanmış anahtarlama donanımıyla kritik trafiği diğer Ethernet trafiğinden zaman alanında ayırır. Senkronizasyon alanında PTCP mekanizmaları ve cihaz/port gecikmeleri dikkate alınır. Ortak saat, iletim slotunun ve cihaz uygulama fazının doğru anlarda yürütülmesini destekler. Sıradan bir yönetilebilir switch'in VLAN ve QoS desteği, IRT zamanlama yeteneği anlamına gelmez \cite{pi_pn_irt,ti_pn_fwhal}.
+Yaygın IRT öğretim gösteriminde çevrim, ayrılmış zamanlanmış trafik ve kalan açık trafik alanlarına ayrılır. RED/GREEN ve geçiş/guard davranışları sürüm ve donanım konfigürasyonuna bağlıdır. Bazı belgelerde farklı faz ve optimizasyonlar bulunabilir; burada iki bölge ve guard kullanan basit model geliştirilir. PI teknik açıklamalarında uygun sistemlerde 31.25 mikro saniyeye kadar çevrim ve mikro saniye ölçeğinde senkronizasyon performansı belirtilir; bu bütün cihazlar için garanti değildir \cite{pi_pn_determinism}.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.04cm,y=.8cm]
+\draw[fill=UYMRed!25,draw=UYMRed] (0,0) rectangle (60,1);
+\draw[fill=UYMGreen!20,draw=UYMGreen] (60,0) rectangle (125,1);
+\draw[fill=gray!25,draw=gray] (125,0) rectangle (250,1);
+\node[font=\small] at (30,.5) {IRT};
+\node[font=\small] at (92.5,.5) {Açık trafik};
+\node[font=\small] at (187.5,.5) {Guard örneği};
+\draw[->] (0,-.35)--(255,-.35) node[right] {$t$};
+\foreach \x in {0,60,125,250}{\draw (\x,-.35)--(\x,-.48) node[below,font=\scriptsize]{\x};}
+\end{tikzpicture}
+\caption{250 mikro saniyelik soyut periyotta ayrılmış kritik pencere ve muhafazakâr guard. Normatif IRT faz düzeni değildir.}
+\end{figure}
+
+\section{Port bazlı zamanlama ve çok atlamalı yol}
+Aynı egress portu $p$ üzerinde akış $i$ için başlangıç $s_{i,p}$ ve işgal $C_{i,p}$ olsun. Bir periyot $T$ içinde
+\[
+0\le s_{i,p},\quad s_{i,p}+C_{i,p}\le T,\quad
+[s_{i,p},s_{i,p}+C_{i,p})\cap[s_{j,p},s_{j,p}+C_{j,p})=\varnothing
+\]
+olmalıdır. Bağımsız portlardaki eşzamanlı iletim bu kısıtı ihlal etmez. Yol üzerindeki iki ardışık port için store-and-forward varsayımıyla sonraki başlangıç, önceki fiziksel son bit varışı ve işleme gecikmesinden önce olamaz. IRT donanımında geçiş/pipeline davranışı farklı olabilir; ölçülmüş veya garanti edilmiş forwarding modeline göre yol bağımlılıkları kurulur. Sadece port çakışmalarını önlemek tam bir IRT planı üretmez.
+\begin{workedexamplebox}{Dört ayrı çevrimsel akış}
+100 Mbit/s kontrolcü çıkış portunda dört adet 64 bayt C\_SDU'lu etiketsiz çerçeve için $C=8.64$ mikro saniye olsun. Başlangıçlar 0, 10, 20 ve 30 mikro saniye seçilirse en son işgal 38.64 mikro saniyede biter. 50 mikro saniye pencereye sığar. İkinci akış 5 mikro saniyede başlatılırsa ilk akışla çakışır. Farklı bir bağımsız egress portunda 5 mikro saniyede iletim yapılması ise bu port kısıtını bozmaz.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.2cm,y=.8cm]
+\foreach \i in {0,1,2,3}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] ({10*\i},1) rectangle ({10*\i+8.64},1.65);
+\node[font=\small] at ({10*\i+4.32},1.325) {F\i};}
+\draw[fill=UYMGreen!20,draw=UYMGreen] (5,0) rectangle (13.64,.65);
+\node[font=\small] at (9.32,.325) {G};
+\node[left] at (0,1.325) {P1};\node[left] at (0,.325) {P2};
+\draw[->] (0,-.3)--(51,-.3) node[right] {$t$};
+\foreach \x in {0,10,20,30,40,50}{\draw (\x,-.3)--(\x,-.42) node[below,font=\scriptsize]{\x};}
+\end{tikzpicture}
+\caption{İki bağımsız çıkış portu için örnek çakışmasız zaman çizelgesi (mikro saniye).}
+\end{figure}
+
+\section{Guard, saat hatası ve faz marjı}
+Zamanlanmış pencere başlangıcından önce açık trafikte başlamış bir çerçevenin kritik slotu engellememesi gerekir. Kesintisiz klasik Ethernet ve basit guard modelinde maksimum açık trafik işgali $C_{\max}$, toplam göreli zaman belirsizliği $E$, donanım ek rezervi $H$ ise
+\[
+G\ge C_{\max}+E+H.
+\]
+100 Mbit/s, maksimum tek etiketli çerçeve için $C_{\max}=123.36$ mikro saniye; $E=1$, $H=0.64$ mikro saniye ile $G=125$ mikro saniye seçilebilir. 250 mikro saniye periyot ve 60 mikro saniye kritik pencere altında açık trafik için 65 mikro saniye kalır. Bu oldukça muhafazakâr öğretim hesabıdır. IRT ürünlerinin gerçek faz geçiş ve optimizasyon yöntemleri daha farklı olabilir; TSN frame preemption ile karıştırılmamalıdır.
+Saat farkı küçük olsa dahi kontrolcü hesaplaması gecikebilir. Ölçüm anı $t_s$, kabul üst gecikmesi $D_i$, kontrol hesabı $D_c$, çıkış ağ süresi $D_o$, sürücü hazırlığı $S_o$ ve belirsizlik $E$ için
+\[
+t_{\rm apply}-t_s\ge D_i+D_c+D_o+S_o+E.
+\]
+Örnek 250 mikro saniye uygulama hedefinde 55,70,55,20,2 mikro saniye bütçeleri toplamı 202 mikro saniye ve kalan marj 48 mikro saniyedir. 60 mikro saniye ek scheduler gecikmesi marjı -12 mikro saniyeye düşürür. Senkronizasyon performansı tek başına uçtan uca deadline değildir.
+
+\section{PROFIdrive ve uygulama sınıfları}
+PROFIdrive, PROFIBUS ve PROFINET üzerinde sürücülerin ortak uygulama davranışını, parametre ve telegram sözleşmelerini tanımlar \cite{pi_profidrive}. Uygulama sınıfları hız kontrolü, yerel konumlama ve merkezi hareket kontrolü gibi farklı iş bölümlerini destekler. Örneğin AC1 temel hız hedefi uygulamaları, AC3 sürücü içinde konumlama, AC4 merkezi konum kontrolü ve izokron eşzamanlılık gerektiren uygulamalarla ilişkilidir. Ürün destek kapsamı ve profil sürümü ayrıca doğrulanır.
+Controlword ve statusword, sürücünün komut ve gözlenen durum sözleşmesini taşır. Setpoint ve actual value alanları seçilen standart veya üretici telegramına bağlıdır. Örnek bir hız alanının fiziksel değer çözümü $v=v_{\rm ref}r/K$ biçiminde olabilir; $K$ ve referans değerinin normatif anlamı ilgili telegram/cihaz kılavuzundan alınır. Öğretim örneğinde $K=16384$, referans 3000 rpm ve ham 8192 için 1500 rpm elde edilir. Bu sayı her PROFIdrive alanının evrensel ölçeği değildir. CiA 402 nesne indeksleri ve stateword maskeleri PROFIdrive telegramlarına doğrudan uygulanmaz.
+IOCR kurulmuş ve kalite iyi olsa da sürücünün güç katı etkin olmayabilir; sürücü durumu, komut geçerliliği, bağımsız güvenlik izni ve fiziksel geri besleme ayrı değerlendirilir. Yeniden başlatma sonrası hareket izni açık bir uygulama politikası gerektirir.
+
+\section{Dört eksenli hücre ve EtherCAT karşılaştırması}
+Önceki EtherCAT bölümünde dört eksenin her biri 32 bayt giriş ve 32 bayt çıkış taşıyordu. PROFINET örneğinde her cihaz yönü için 64 bayt yapılandırılmış C\_SDU varsayalım; uygulama 32 bayt, geri kalan alanlar örnek status/padding ve ilave süreç sözleşmesidir, gerçek bir minimum zorunlu boy değildir. Sekiz ayrı etiketsiz çerçeve 100 Mbit/s portta toplam 69.12 mikro saniye işgal eşdeğeri oluşturur; dört giriş ve dört çıkış ayrı full-duplex yönlerde 34.56 mikro saniyedir. Kontrol nedenselliği nedeniyle iki yönün zamanı uygulama düzeyinde ardışık olabilir.
+EtherCAT örneğinde 256 bayt tek LRW 24.64 mikro saniye port işgali taşıyordu. Bu iki hesap farklı protokol yerleşimi ve frame toplama koşullarına dayanır; aynı cihazlar üzerinde ölçülmüş kıyas değildir. EtherCAT tek çerçevede geçiş sırasında işlem, PROFINET RT ayrı provider/consumer ilişkileri ve anahtarlanmış veri yolları, IRT ise port bazlı zamanlanmış iletişim ile farklı tasarım seçenekleri sunar. Gerçek seçim; sürücü ekosistemi, mevcut PLC, uygunluk, zamanlama, teşhis, yedeklilik, kablolama ve mühendislik maliyetine bağlıdır.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Ölçüt & EtherCAT (klasik) & PROFINET RT/IRT\\
+\midrule
+Çevrimsel taşıma & Ortak datagram/süreç görüntüsü & Yapılandırılmış IOCR akışları\\
+Cihaz açıklaması & ESI/SII & GSDML\\
+Senkronizasyon & Distributed Clocks & PTCP / IRT alanı\\
+Sürücü profili örneği & CoE / CiA 402 & PROFIdrive\\
+Geçerlilik & WKC, ESM, cihaz durumu & IOXS, APDU, AR, cihaz durumu\\
+\bottomrule
+\end{tabularx}
+\caption{Özet mimari karşılaştırma; performans sıralaması değildir.}
+\end{table}
+
+\section{Arıza, teşhis, yedeklilik ve güvenlik}
+Kayıp IOCR, DataStatus hatası, alt modül kalite hatası, cihaz teşhisi, senkronizasyon kaybı ve sürücü fault ayrı olaylardır. Bir watchdog tetiklenmeden önce ölçüm eskimiş olabilir. Uygulamada son geçerli kayıt, üretim/edinim zamanı, kalite, kaynak ve oturum ayrı saklanır. MRP, sistem yedekliliği ve diğer desteklenen seçenekler farklı arıza senaryolarını hedefler. Halka toparlanması tüm kontrolcü ve cihaz arızalarını kapsamaz. Bölüm~\ref{ch:uym009-vlan-qos} ortak nedenli arıza modeli burada da önemlidir.
+PROFIsafe ayrı güvenlikle ilgili iletişim profilidir; normal RT/IRT ve iyi IO status fonksiyonel güvenlik sertifikası değildir. Ağ erişim izinleri, konfigürasyon değişiklikleri ve cihaz kimliği ayrı siber güvenlik önlemleri gerektirir. Güvenli durum ve kontrollü yeniden katılım, aktüatör ve mekanik sistem riskine göre tanımlanır.
+
+\section{Sayısal laboratuvar ve kabul yaklaşımı}
+Eşlik eden Python betiği yapılandırılmış sabit uzunluklu RT yük alt kümesini kodlar/çözer, kesik tampon ve FrameID denetimini uygular, 16 bit sayaç farkını ve aritmetik update time modelini sınar. Port çizelgesi aynı egress portu üzerindeki zaman aralığı çakışmalarını reddeder. Bu, PROFINET yığını, DCP/RPC/AR durum makinesi, IRT schedule compiler, gerçek NIC sürücüsü veya PROFIdrive uygulaması değildir. FrameID/status semantiği ve GSDML uyumluluğu gerçek stack tarafından doğrulanır.
+Kabul deneyleri GSDML/cihaz revizyonu ve gerçek modül eşlemesi, DCP/LLDP ve topoloji, AR kurulumu, IO status/alarmlar, her IOCR periyodu, port kuyrukları, senkronizasyon hatası, uçtan uca kontrol fazı, arızalı cihaz ve güvenli yeniden başlatmayı kapsamalıdır. PI'nin uygunluk testleri bağımsız kabul sürecidir \cite{pi_pn_test}. Analitik süre üst sınırı, deneyde gözlenen maksimum ve istatistiksel yüzdelik birbirinden ayrılır.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item İstasyon adı, cihaz kimliği, GSDML ve alt modül yerleşimi eşleşiyor mu?
+\item AR/IOCR ve provider/consumer yönleri doğru mu?
+\item FrameID, CycleCounter, IOXS ve APDU durumları ayrı doğrulanıyor mu?
+\item Send clock ve reduction ratio cihaz tarafından destekleniyor mu?
+\item IRT port çizelgesi, forwarding bağımlılıkları ve guard birlikte hesaplandı mı?
+\item Sürücü durumu, veri tazeliği ve fonksiyonel güvenlik ayrıldı mı?
+\end{itemize}
+\begin{enumerate}
+\item Send clock factor 16, reduction ratio 8 için güncelleme süresini hesaplayın.
+\item 128 bayt C\_SDU için 100 Mbit/s etiketsiz ve tek etiketli port işgalini bulun.
+\item 16 bit sayaç 65520'den 16'ya geçerse modüler farkı hesaplayın; oturum kontrolünün neden gerekli olduğunu açıklayın.
+\item Dört akışın 50 mikro saniye penceresine yerleşimini bir beşinci akışla yeniden çözün.
+\item 1 Gbit/s varsayımsal port için maksimum etiketli çerçeve ve 2 mikro saniye belirsizlik altında guard hesabı yapın. Donanımın IRT yeteneği hakkında çıkarım yapmayın.
+\item 250 mikro saniye kontrol hedefinde giriş ve çıkış bütçelerinin her biri 15 mikro saniye artarsa örnek faz marjını hesaplayın.
+\item PROFIdrive hız hedefi ile CiA 402 hedef konum sözleşmesini ayrı bir gateway veri modelinde temsil edin.
+\item Dört eksenli hücrede kötü IOPS, AR kaybı ve senkronizasyon kaybı için güvenli test matrisi hazırlayın.
+\end{enumerate}
+\chapterbibliography

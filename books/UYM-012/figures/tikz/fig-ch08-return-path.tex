@@ -1,0 +1,13 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[fill=UYMLightBlue] (0,0) rectangle (10,1.5);
+\draw[fill=orange!55] (0,.15) rectangle (10,.29);
+\draw[fill=orange!55] (1,1.2) rectangle (9,1.36);
+\draw[fill=gray!20] (.5,1.5) rectangle (2.4,2.2);
+\draw[fill=gray!20] (7.6,1.5) rectangle (9.5,2.2);
+\node at (1.45,1.85){Sürücü};\node at (8.55,1.85){Alıcı};
+\draw[->,very thick,UYMRed] (2,1.28)--(8,1.28) node[midway,above]{Sinyal akımı};
+\draw[->,very thick,UYMBlue] (8,.22)--(2,.22) node[midway,below=3mm]{Referans dönüşü};
+\end{tikzpicture}
+\caption{Sinyal yolu ve referans dönüşünün birlikte oluşturduğu elektromanyetik çevrim.}
+\end{figure}

@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.4cm,xlabel={Zaman [s]},ylabel={Yetki / hız [rad/s]},xmin=1.35,xmax=1.55,ymin=0,ymax=1.2,grid=major,legend pos=north west]
+\addplot[UYMRed,thick,const plot] table[x=t,y=enabled,col sep=comma]{simulations/data/ch29_loss.csv};
+\addplot[UYMBlue,thick] table[x=t,y=v1,col sep=comma]{simulations/data/ch29_loss.csv};
+\addplot[UYMGreen,thick] table[x=t,y=v2,col sep=comma]{simulations/data/ch29_loss.csv};
+\addplot[UYMGray,dashed] coordinates {(1.5,0)(1.5,1.2)};
+\legend{Yetki (0/1),Eklem 1 hızı,Eklem 2 hızı,Kayıp başlangıcı}
+\end{axis}
+\end{tikzpicture}

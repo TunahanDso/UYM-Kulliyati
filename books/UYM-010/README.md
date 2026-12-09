@@ -1,6 +1,6 @@
 # UYM-010 — İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama
 
-**Durum:** 0.16.0 geliştirme baskısı; 16/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
+**Durum:** 0.17.0 geliştirme baskısı; 17/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Güvenlik problemini kurmak](chapters/01-guvenlik-problemi.tex)
@@ -78,3 +78,8 @@ Tüm sayısal örnekler eğitim amaçlıdır; gerçek ürünün uygunluk veya se
 - [Bölüm 16 laboratuvarı](simulations/python/ch16-eta.py)
 - [Bölüm 16 model kaydı](validation/ch16-event-tree.json)
 - [Bölüm 16 doğrulama kaydı](validation/ch16.md)
+
+- [Bölüm 17 — STPA ve sistem etkileşimleri](chapters/17-stpa-sistem-etkilesimleri.tex)
+- [STPA analiz kaydı](validation/ch17-stpa.json)
+- [Bölüm 17 laboratuvarı](simulations/python/ch17-stpa.py)
+- [Bölüm 17 doğrulama kaydı](validation/ch17.md)

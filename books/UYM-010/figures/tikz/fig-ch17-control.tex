@@ -1,0 +1,19 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw,rounded corners,align=center,minimum width=34mm,minimum height=11mm}]
+\node[b] (org) at (0,3.7){Tasarım / işletim yönetimi};
+\node[b] (op) at (0,2.1){Operatör};
+\node[b,fill=UYMLightBlue] (ctrl) at (-3,0){Hareket denetçisi};
+\node[b,fill=UYMLightBlue] (acc) at (3,0){Erişim denetçisi};
+\node[b] (drv) at (-3,-1.8){Sürücü / fren};
+\node[b] (lock) at (3,-1.8){Kilit};
+\node[b,fill=green!7] (plant) at (0,-3.4){Fiziksel eksen / erişim};
+\draw[-{Latex}] (org)--(op);
+\draw[-{Latex}] (op)--(ctrl);\draw[-{Latex}] (op)--(acc);
+\draw[<->] (ctrl)--node[above,font=\scriptsize]{Durum sözleşmesi}(acc);
+\draw[-{Latex}] (ctrl)--(drv);\draw[-{Latex}] (acc)--(lock);
+\draw[-{Latex}] (drv)--(plant);\draw[-{Latex}] (lock)--(plant);
+\draw[-{Latex},dashed] (plant.west) -| (-5,-.2) -- (ctrl.west);
+\draw[-{Latex},dashed] (plant.east) -| (5,-.2) -- (acc.east);
+\end{tikzpicture}
+\caption{Öğretim kontrol yapısı. Kesikli oklar fiziksel geri bildirimi temsil eder.}
+\end{figure}

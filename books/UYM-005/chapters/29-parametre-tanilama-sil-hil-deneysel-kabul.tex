@@ -1,0 +1,193 @@
+\chapter{Parametre Tanılama, SIL/HIL ve Deneysel Kabul}
+\label{chap:identification-validation}
+\begin{chaptergoalbox}
+Okuyucu fiziksel modelin bilinmeyen parametrelerini ölçüm verisinden kestirmek için deney tasarlayabilecek; yapısal ve pratik tanılanabilirliği ayırabilecek; integral regresyon, en küçük kareler, QR çözümü ve parametre belirsizliğini türetebilecek; bağımsız doğrulama verisiyle model tahminini sınayabilecek; MIL, SIL, PIL ve HIL katmanlarını gerçek donanım kabulünden ayırabilecek; gereksinim, test, ölçüm belirsizliği ve sürüm bilgisi arasında izlenebilirlik kurabilecektir.
+\end{chaptergoalbox}
+
+\section{Model, parametre ve kabul sorularının ayrılması}
+Önceki bölümlerde direnç, endüktans, moment sabiti, atalet, sürtünme ve termal parametreler verilmiş kabul edildi. Gerçek mühendislikte bu değerlerin kaynağı katalog, ölçüm, tanılama veya bir başka modeldir. Bir modelin parametrelerini ayarlamak ile o modelin fiziksel yapısının doğru olduğunu göstermek farklı görevlerdir. Bir veri kümesinde küçük artık elde etmek de başka görev çevrimlerinde doğru tahmin veya emniyetli ürün davranışı garantisi değildir \cite{ljung29}. Üç ayrı soru sorulur: denklem ve kod doğru mu, model kullanım alanını temsil ediyor mu, bütünleşik ürün şartnameyi karşılıyor mu? İlk soru doğrulama (verification), ikincisi geçerleme (validation), üçüncüsü kabul (acceptance) zinciriyle ilişkilidir; proje terminolojisi baştan kaydedilir.
+
+Fiziksel parametreleri $\vect p$, durumları $\vect x$, komutu $\vect u$, bozucuyu $\vect d$ ve ölçümü $\vect y$ ile gösterelim:
+\[
+\dot{\vect x}=f(\vect x,\vect u,\vect d,\vect p),\qquad
+\vect y=h(\vect x,\vect u,\vect p)+\vect n.
+\]
+Süreç gürültüsü ve model uyuşmazlığı gerekirse ilk denklemde ayrı terimdir. Bir parametrenin birimi, ölçüm referansı ve geçerli sıcaklık/hız aralığı kayıt altına alınır. Örneğin soğuk faz direnci ile sıcak faz direnci tek sabit sayıyla karşılaştırılamaz. Üç fazlı motorlarda hat ve faz direnci ayrımı, genlik değişmez dq ölçeği ve elektriksel/mekanik hız dönüşümü önceki bölümlerdeki sözleşmeyle korunur.
+
+\section{Tanılanabilirlik, uyarım ve deney planı}
+Yapısal tanılanabilirlik, ideal gürültüsüz gözlemler ve belirtilen girişler altında farklı parametrelerin ayırt edilebilmesidir. Pratik tanılanabilirlik ise sonlu veri, sınırlı uyarım, gürültü ve model hatası altında bunu ne kadar güvenilir yapabildiğimizdir. Örneğin $v=Ri+L\dot i+K\omega$ denkleminde yalnız sabit hız ve sabit akım verisiyle $L$ hakkında bilgi oluşmaz. $i$ ve $\omega$ her ölçümde sabit oranda değişirse $R$ ve $K$ birbirine karışabilir. Kestirim algoritmasını karmaşıklaştırmak eksik bağımsız bilgiyi oluşturmaz.
+
+Bir deney planında önce hedef parametreler ve fiziksel sınırlar, sonra uyarım türü, ölçülecek portlar, örnekleme ve durdurma şartları belirlenir. Basamak, çoklu sinüs, chirp veya sınırlandırılmış PRBS (pseudo-random binary sequence) farklı frekans bölgelerinde uyarım sağlayabilir. Gerçek sürücüde giriş genliği akım, gerilim, hız, mekanik hareket ve termal güvenlik zarfıyla sınırlıdır; sistem rezonanslarını uyarmanın tehlikesi ayrıca değerlendirilir. Bu bölümün sayısal uyarımları fiziksel deney talimatı değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch29-workflow}
+\caption{Parametre tanılama ve bağımsız doğrulama iş akışı. Kabul verisi parametre ayarı için kullanılmaz.}
+\end{figure}
+
+Deney örnekleri aynı koşul altında binlerce kez alınsa bile bağımsız uyarım sayısı artmış olmayabilir. Doğrusal regresyonda $\Phi^\trans\Phi$ matrisinin pozitif tanımlı olması sonlu veri için tam sütun rütbesine eşdeğerdir. Bir pencere boyunca $\sum\phi_k\phi_k^\trans\succeq\mu I$ ($\mu>0$), uygun normalize koordinatlarda sürekli uyarımın sonlu pencere karşılığı olarak düşünülebilir. Özdeğerlerin yalnız sıfırdan farklı olması yeterli değildir: en küçük tekil değer çok küçükse küçük ölçüm hatası büyük parametre farkına neden olabilir. Fiziksel birimleri farklı sütunları ölçeklemeden hesaplanan koşul sayısı yanıltıcıdır. Ölçeklemeden sonra da tekil değer spektrumu, parametre korelasyonu ve fiziksel hata yayılımı ayrı incelenir.
+
+\section{Elektriksel ve mekanik parametrelerin fiziksel deneyleri}
+DC makine veya doğrusal eşdeğer model için kararlı, hareket etmeyen ve $\dot i=0$ olan durumda $v=Ri$. Bu ilişki motorun fiziksel olarak kilitlenerek nominal akımla denenmesi gerektiği anlamına gelmez. Düşük enerjili uygun ölçüm, kablo düşümü, fırça/iletim düşümü ve sıcaklık düzeltmesi gerekir. Fırçalı motorda $v=Ri+v_b\operatorname{sgn}i$ gibi ek gerilim modeli gerekebilir. PMSM'de üretici faz bağlantısına göre hat ölçümü faz parametresine çevrilir; bağlantı ve genlik sözleşmesi kayıtlı olmalıdır.
+
+Sabit hızda açık devre EMK genliğinden mıknatıs akısı veya geri EMK sabiti kestirilebilir. Bu işlem güvenli harici tahrik, izin verilen hız ve gerilim ile yapılmalıdır; dönmekte olan mıknatıslı motorun enerjisiz kabul edilmesi doğru değildir. Sabit gerilim altında ideal RL akım cevabı $i(t)=V(1-e^{-tR/L})/R$ ve zaman sabiti $L/R$. Gerçek motor hareketi ve PWM gerilimi bu basit cevabı değiştirir. Doyum ve rotor konumuna bağlı diferansiyel endüktans için tek RL sabiti yeterli değildir.
+
+Mekanik denklem
+\[
+J\dot\omega=K_t i-B\omega-T_c\operatorname{sgn}\omega-T_L.
+\]
+Akım, hız ve dış moment ölçümleriyle $J,B,T_c$ tanılanabilir; yük momenti bilinmiyorsa sürtünme ile karışabilir. Yüksüz, elektromanyetik momentin ihmal edilebilir olduğu ideal viskoz serbest yavaşlamada $\omega(t)=\omega_0e^{-Bt/J}$. Buradan yalnız $B/J$ bulunur; ayrı $J$ ve $B$ belirlenemez. Coulomb sürtünmesi eklenirse eğri değişir; gerçek duruş bölgesinde statik sürtünme gerekir. Redüktörün geri sürüş kaybı ve rotor ataleti Bölüm 25'in port modeline göre ayrı ele alınır.
+
+\begin{workedexamplebox}{Aynı zaman sabiti, farklı fiziksel eksen}
+$J=0,02$ kg m$^2$, $B=0,004$ N m s/rad ile $J=0,04$, $B=0,008$ aynı 5 s mekanik zaman sabitini verir. Yalnız viskoz coastdown verisi bu iki modeli ayıramaz. Bilinen ek atalet veya ölçülen tahrik momentiyle başka bir bağımsız deney gerekir.
+\end{workedexamplebox}
+
+Termal parametreler için sabit kayıp ve kararlı sıcaklık artışı tek düğümde $R_\theta=\Delta T/P$; geçici cevaptan $\tau$, sonra $C_\theta=\tau/R_\theta$. İki veya daha çok düğümde yalnız bir sensör ve dar zaman aralığı bütün fiziksel kapasiteleri benzersiz belirlemeyebilir. Bölüm 28'in Foster/Cauer ayrımı burada önemlidir: terminal sıcaklık cevabını iyi taklit eden bir modelin ara düğümleri fiziksel sıcaklık sensörüyle aynı anlamı taşımayabilir.
+
+\section{İntegral regresyon: türev gürültüsünü azaltma}
+Bölüm 12'nin doğrusal DC motor modeli:
+\[
+v=Ri+L\dot i+K\omega,\qquad K i=J\dot\omega+B\omega+T_L .
+\]
+SI birimlerinde ideal enerji tutarlı model için moment ve EMK sabitlerinin sayısal değeri aynı $K$'dır; farklı üretici RMS/tepe ve rpm tanımlarında doğrudan eşitlik kurulmaz. Bir pencere $[t_a,t_b]$ boyunca
+\[
+\int v\dd t=R\int i\dd t+L[i(t_b)-i(t_a)]+K\int\omega\dd t,
+\]
+\[
+K\int i\dd t-\int T_L\dd t=J[\omega(t_b)-\omega(t_a)]+B\int\omega\dd t .
+\]
+Elektriksel satırın her terimi V s; mekanik satırın her terimi N m s birimindedir. Bu dönüşüm, gürültülü akımı örnekten örneğe türevlemek yerine uç nokta farkı ve integraller kullanır. Uç nokta gürültüsü ortadan kalkmaz; uzun pencere hızlı dinamik bilgi kaybına neden olabilir. Trapez integrasyonu zaman damgalarına göre yapılır. Eksik örnek, doyum ve zaman kayması olan pencere sessizce nominal adımla doldurulmaz.
+
+Önce elektriksel regresyondan $R,L,K$, sonra mekanik regresyondan $J,B$ belirlenebilir. İkinci aşama birinci aşamadaki $K$ hatasını taşır; iki ayrı güven aralığı bağımsız kabul edilemez. Alternatif olarak fiziksel parametre eşitliği korunan ortak bir kestirim problemi kurulabilir. Bilinmeyen yük momenti varsa mekanik satırın sağ tarafına ek parametre sütunu gerekir; yeterli bağımsız deney olmadan çözüm belirsiz kalabilir.
+
+\section{En küçük kareler, QR ve hata yayılımı}
+Doğrusal model $\vect y=\matr\Phi\vect p+\vect\epsilon$ için
+\[
+\hat{\vect p}=\arg\min_{\vect p}\|\matr\Phi\vect p-\vect y\|_2^2.
+\]
+Türev $\Phi^\trans(\Phi\hat p-y)=0$. Tam sütun rütbesinde normal denklem tek çözüm verir; ancak $\Phi^\trans\Phi$ oluşturulması 2-norm koşul sayısını karesine yükseltir. Bunun yerine sütun ölçekleme, QR veya SVD tercih edilir. İnce QR ayrışımı $\Phi=QR$, $Q^\trans Q=I$ için $R\hat p=Q^\trans y$ üst üçgensel sistem çözülür. Burada $R$ üçgensel matris, motor direnci değildir. Üretim amaçlı sayısal kütüphanede pivotlu Householder QR veya SVD kullanılabilir. Eğitim betiği değiştirilmiş Gram--Schmidt ve normalize sütunlara ait basit rütbe eşiği kullanır; eşik genel SVD rütbe ölçütü değildir.
+
+\begin{derivationbox}{Ağırlıklı kareler ve yerel kovaryans}
+Artık kovaryansı bilinen pozitif tanımlı $\Sigma$ için $\min r^\trans\Sigma^{-1}r$ problemi, beyazlatılmış regresyonla çözülür. Regresörler kesin, hata sıfır ortalamalı, bağımsız normal ve $\Sigma=\sigma^2 I$ ise
+\[
+\operatorname{Cov}(\hat p)=\sigma^2(\Phi^\trans\Phi)^{-1},
+\quad
+\hat\sigma^2=\|y-\Phi\hat p\|^2/(N-m).
+\]
+$N$ satır ve $m$ bilinmeyen. Bu kovaryans gerçek parametre belirsizliğinin her durumda doğru ifadesi değildir. Ölçüm gürültüsü $\Phi$ içinde de varsa errors-in-variables problemi oluşur ve olağan LS yanlı olabilir. Ortak pencere uçları da artıklar arasında korelasyon üretebilir. Uygun araç değişkenler, ortak olasılık modeli, tekrarlı deney veya blok bootstrap gerekebilir.
+\end{derivationbox}
+
+Fiziksel sınırlar $R,L,J>0$, $B\ge0$ gibi kısıtlar getirebilir. Negatif sonuç yalnız kırpılıp gizlenmemeli; yanlış işaret, yetersiz uyarım veya model uyuşmazlığı araştırılmalıdır. Düzenlileştirme $\min\|\Phi p-y\|^2+\lambda\|D(p-p_0)\|^2$ kötü koşullanmayı azaltabilir ancak ön bilgiye bağlı yanlılık getirir. $\lambda$ doğrulama verisi üzerinden seçilip son kabul verisi ayrı tutulur. Doğrusal olmayan parametrelerde $\hat p$ etrafında duyarlılık $S_{kj}=\partial\hat y_k/\partial p_j$ ve ağırlıklı bilgi matrisi $S^\trans W S$ yerel tanılanabilirliği incelemeye yardımcı olur; global tekillik ve çoklu minimumları ispatlamaz.
+
+\section{Çevrimiçi tanılama ve model uyarlama}
+Ölçeklenmiş doğrusal regresyon $y_k=\phi_k^\trans p+e_k$ için unutma katsayılı RLS:
+\[
+g_k=\frac{P_{k-1}\phi_k}{\lambda+\phi_k^\trans P_{k-1}\phi_k},
+\quad \hat p_k=\hat p_{k-1}+g_k(y_k-\phi_k^\trans\hat p_{k-1}),
+\]
+\[
+P_k=\lambda^{-1}(P_{k-1}-g_k\phi_k^\trans P_{k-1}),\quad 0<\lambda\le1.
+\]
+$\lambda$ küçüldükçe yeni ölçümler ağırlık kazanır; gürültü hassasiyeti ve zayıf uyarımda kovaryans büyümesi artabilir. Uyarım kaybında kestirimi dondurma, fiziksel sınırlandırma ve güven ölçütü ayrı gerekir. Çevrimiçi tahminin doğrudan akım regülatörü parametrelerini değiştirmesi kararlılığı bozabilir. Önce arka planda izleme, kabul edilmiş parametre aralığı, değişim hızı ve geri dönüş stratejisi tanımlanmalıdır. Bu bölümün deneyinde RLS uygulanmamış, toplu integral regresyon kullanılmıştır.
+
+\section{Bağımsız doğrulama ve hata ölçütleri}
+Tanılama verisi model parametresini belirler. Doğrulama verisi model yapısı ve hiperparametre kararına hizmet edebilir. Nihai kabul/holdout verisi bu kararlar dondurulduktan sonra kullanılır. Zaman serisinin komşu örneklerini rastgele eğitim ve test diye bölmek, ortak yörünge ve filtre geçmişi nedeniyle bilgi sızıntısı oluşturabilir. Farklı çevrimler, uyarımlar, sıcaklıklar ve cihaz örnekleri ayırmak daha anlamlı olabilir. Bu bölümde iki farklı sentetik giriş profili kullanılır; aynı fiziksel model ailesinden gelen holdout, gerçek model uyuşmazlığını sınamaz.
+
+Hata $e_k=y_k-\hat y_k$ için
+\[
+{\rm RMSE}=\sqrt{\frac1N\sum e_k^2},\quad
+{\rm MAE}=\frac1N\sum |e_k|,\quad
+e_{\max}=\max|e_k|,\quad
+\bar e=N^{-1}\sum e_k.
+\]
+Akım RMSE A, hız RMSE rad/s; farklı birimler normalize edilmeden tek skora toplanmaz. Tepe hatası, gecikme, enerji artığı, frekans cevabı ve güvenlik sınırı ihlali göreve göre eklenir. Bir adım ileri tahmin, geçmiş ölçümleri kullanabilir; serbest çalıştırılan model ise kendi durumunu entegre eder. İkisini aynı metrikmiş gibi karşılaştırmak doğru değildir. Artıkların otokorelasyonu ve girişle korelasyonu eksik dinamik veya yanlı modele işaret edebilir, ancak tek bir korelasyon testi modelin doğruluğunu ispatlamaz.
+
+\section{MIL, SIL, PIL ve HIL katmanları}
+Model-in-the-loop (MIL), kontrol algoritmasının referans bitki modeliyle simülasyonudur. Software-in-the-loop (SIL), hedeflenen kontrol kaynak kodunun veya derlenmiş yazılımının bilgisayar ortamında aynı sözleşme ve bitkiyle sınanmasıdır. Processor-in-the-loop (PIL), kodun hedef veya temsili işlemci üzerinde çalıştırılmasıyla sayısal eşdeğerlik ve işlemciye özgü davranışların gözlenmesine hizmet eder. Hardware-in-the-loop (HIL), gerçek kontrol donanımını sanal fiziksel bitki ve uygun I/O arayüzüyle kapalı çevrime bağlar \cite{hil29,code29}. HIL'in gerçek zamanlı olması ve I/O zamanlamasının amaca uygunluğu kritik olabilir. Gerçek inverter veya motorla güç seviyesinde etkileşim içeren power-HIL farklı bir risk ve arayüz problemidir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch29-layers}
+\caption{Modelden fiziksel ürün kabulüne doğrulama katmanları. Her katman farklı hata sınıflarını ortaya çıkarır; biri diğerinin yerine geçmez.}
+\end{figure}
+
+SIL testinde kayan nokta ve sabit nokta altın vektörleri, saturasyon, zaman damgası, işaretli güç ve sınır koşulları kıyaslanır. Hedef donanımda ADC/PWM kuantizasyonu, timer güncellemesi, DMA, kesme gecikmesi ve watchdog davranışı Bölüm 26'nın zamanlama sözleşmesiyle ölçülür. Bir masaüstü Python simülasyonu gerçek motor kontrol firmware'ini çalıştırmadığı sürece SIL olarak dahi etiketlenmemelidir. HIL bitkisi de fiziksel sistemin bağımsız doğrulanmış modeli olmalıdır; aynı hatalı denklem hem kontrolörde hem simülatörde varsa yanlış davranış görünmeyebilir.
+
+Gerçek zamanlı bitki adımı $h$ için bir örnek çevriminin hesap, I/O ve iletişim süresi $h$'yi aşmamalıdır. Gecikme ve jitter bitkiyi yapay olarak değiştirebilir. Anahtarlamalı bitki hızlı geçiciler için küçük adım ister; ortalama model daha hızlı hesaplanır ama ölü zaman, PWM dalgalanması ve kısa devre davranışını temsil etmeyebilir. Model ayrıntısı testin hedeflediği hata sınıfına göre seçilir. HIL başarısı gerçek termal, EMC, izolasyon veya mekanik emniyet kabulü değildir.
+
+\section{Arıza enjeksiyonu ve gereksinim izlenebilirliği}
+Arıza enjeksiyonunda sensör ofseti, donma, kayıp örnek, geçersiz zaman damgası, gerilim kabulünün düşmesi, hız işareti değişimi, hesaplama son tarihi aşımı ve model parametresi sapması gibi senaryolar ayrı tanımlanır. Bir arızanın başlangıç anı, süresi, büyüklüğü, hangi portta oluştuğu ve beklenen tepki kaydedilir. Hata algılama süresi ile güvenli duruş süresi aynı değildir. Kombine arızalar ve ortak nedenli hatalar risk analiziyle seçilir. Bölüm 28'deki soyut mantık testleri fiziksel gate kesme gecikmesini ölçmediği için gerçek güvenlik kabulü yerine kullanılamaz.
+
+\begin{table}[H]
+\centering
+\caption{Eğitim amaçlı örnek izlenebilirlik matrisi; değerler ürün limitleri değildir.}
+\small
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Kimlik & Gereksinim & Deney ve ölçüt & Kanıt durumu\\
+\midrule
+ID-01 & Model parametreleri geri kazanılsın & Sentetik veri, en büyük bağıl hata $<0,05$ & Bu bölümde test\\
+ID-02 & Farklı profilde serbest tahmin & Akım RMSE $<0,05$ A; hız RMSE $<0,1$ rad/s & Bu bölümde test\\
+RT-01 & PWM son tarihi karşılanmalı & Hedef işlemcide zaman ölçümü & Donanım bekliyor\\
+SF-01 & Geçersiz sensörde güvenli davranış & HIL ve bağımsız koruma ölçümü & Fiziksel kabul bekliyor\\
+TH-01 & Termal zarf aşılmamalı & Tanımlı görev, sıcaklık ve belirsizlik & Fiziksel kabul bekliyor\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Her test için gereksinim kimliği, ön koşullar, donanım/yazılım kimliği, kalibrasyon tarihi, birimler, giriş dosyası, test kodu sürümü, beklenen sonuç, tolerans ve ham çıktı kaydedilir. Başarısız deney silinmez; neden, düzeltme ve yeniden test ilişkisi korunur. Git commit kimliği model ve betiğin sürümünü gösterir; ölçüm dosyasının bütünlüğü için içerik hash'i, cihaz kimliği ve deney zaman bilgisi ayrı saklanabilir. Test toleransı sonuç görüldükten sonra değiştirilirse eski ve yeni kabul gerekçeleri ayrı kayda geçmelidir.
+
+\section{Ölçüm belirsizliği ve karar kuralı}
+Bölüm 26'nın ölçüm hatalarından hareketle $z=g(x_1,\ldots,x_n)$ türetilmiş ölçüt için küçük belirsizlikte $u_z^2\simeq\nabla g^\trans\Sigma_x\nabla g$. Korelasyonlar çapraz terimlerde korunur. Örneğin $P=vi$ ölçümünde $u_P^2=i^2u_v^2+v^2u_i^2+2vi\,\operatorname{Cov}(v,i)$. Zaman senkronizasyonu hatası, PWM sisteminde bağımsız bir belirsizlik kaynağı olabilir. Tekrarlı deney değişkenliği ve kalibrasyon belirsizliği ayrı kaydedilir; çok sayıda örnek almak sistematik ofseti azaltmaz. Genişletilmiş belirsizlik $U=ku$ kullanılırsa kapsama katsayısı ve varsayımlar belirtilmelidir. Üst sınır $L_{\rm lim}$ için konservatif örnek karar kuralı $z+U\le L_{\rm lim}$ ise kabul; $z-U>L_{\rm lim}$ ise ret; ara bölge belirsizdir. Bu kural uygulamaya özel seçilir, evrensel standart hükmü değildir. Sayısal çözücünün inceltme hatası ile fiziksel sensör belirsizliği de ayrı bütçelerdir.
+
+\section{Yeniden üretilebilir laboratuvar: beş motor parametresi}
+\texttt{simulations/python/ch29-identification.py} standart Python kullanır. Gerçek değerler (sentetik referans) $R=0,8$ ohm, $L=4$ mH, $K=0,12$ N m/A, $J=0,015$ kg m$^2$, $B=0,003$ N m s/rad. Her deney sıfır akım ve sıfır hızdan başlar. 8 s tanılama profili
+\[
+v=5+3\sin(2\pi\,1,7t)+2\sin(2\pi\,11t),\quad
+T_L=0,2+0,1\sin(2\pi\,0,8t).
+\]
+4 s bağımsız profil
+\[
+v=4+2\sin(2\pi\,2,3t)+1,5\cos(2\pi\,17t),\quad
+T_L=0,15+0,12\cos(2\pi\,1,2t).
+\]
+Gerilim V, yük N m, frekans Hz ve zaman s. RK4 adımı 0,5 ms; referans holdout 0,25 ms ile yeniden hesaplanır. Eğitim verisinde 16001 zaman noktası, 50 ms uzunluklu 160 bitişik pencere. Akım ölçümüne 0,001 A, hıza 0,01 rad/s bağımsız Gauss standart sapmalı gürültü (tohum 29); gerilim ve yük tam biliniyor kabul edilir. Gürültüsüz kıyas da vardır. Elektriksel ve mekanik integraller trapezle hesaplanır; sütun ölçekli değiştirilmiş Gram--Schmidt QR çözümüyle parametreler bulunur. Sonra yeni giriş profilinde hiçbir ölçüm geri beslemesi olmaksızın kestirilen parametrelerle serbest simülasyon yürütülür.
+
+\begin{table}[H]
+\centering
+\caption{Yerel deneydeki gürültülü eğitim verisiyle elde edilen parametreler.}
+\begin{tabularx}{\linewidth}{lrrX}
+\toprule
+Parametre & Referans & Kestirim & Bağıl hata (\%)\\
+\midrule
+$R$ (ohm)&0,8&0,800002021&0,000253\\
+$L$ (H)&0,004&0,003999625&0,009385\\
+$K$ (N m/A)&0,12&0,119999169&0,000693\\
+$J$ (kg m$^2$)&0,015&0,015002769&0,018458\\
+$B$ (N m s/rad)&0,003&0,003002803&0,093418\\
+\bottomrule
+\end{tabularx}
+\end{table}
+En büyük bağıl hata yüzde 0,093418; kabul sınırı yüzde 5. Gürültüsüz tanılamada bütün bağıl hatalar yüzde 0,2 altında; ideal referansla farkın bir kısmı integral ve zaman ayrıklaştırmasından gelir. Holdout akım RMSE 0,000417412 A, mekanik hız RMSE 0,002674506 rad/s; sırasıyla 0,05 A ve 0,1 rad/s deney kabul sınırlarının altında. Zaman adımı inceltme karşılaştırmasında akım ve hızın ayrı birimlerdeki mutlak farklarının her biri $10^{-4}$ ilgili birimin altında; en büyük sayısal değer $2,23573\cdot10^{-6}$. Dört RK4 çalışması toplam 48000 entegrasyon adımı. İki CSV 8001 holdout zaman satırı ve 5 parametre satırı içerir. Rütbesi eksik iki sütunlu yapay regresyonun reddi ayrıca sınanır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch29-errors}
+\caption{Gürültülü sentetik veriden tanılanan parametrelerin bağıl hata büyüklükleri. Küçük hata bu özel model ve uyarıma aittir.}
+\end{figure}
+
+\begin{warningbox}{Aynı model ailesinden veri, fiziksel model geçerlemesi değildir}
+Bu deneyde referans ve kestirim aynı doğrusal motor denklemlerini kullanır. Gerilim ve yük hatası, sıcaklık sürüklenmesi, fırça düşümü, doyum, Coulomb sürtünmesi, PWM ve mekanik esneklik yoktur. Tek gürültü tohumu kullanılmıştır; istatistiksel güven aralığı, gerçek motor parametre ölçümü veya HIL sonucu raporlanmaz. Testler parametre geri kazanımı, kodun rütbe reddi, bağımsız girişte serbest tahmin ve sayısal inceltme kontrolüdür.
+\end{warningbox}
+
+\section{Alıştırmalar ve mühendislik çalışması}
+\begin{enumerate}
+\item Sabit akım ve sabit hız deneyinde $\dot i=0$ ise hangi elektriksel parametre hakkında bilgi yoktur? \emph{Cevap:} $L$.
+\item $J=0,01$ kg m$^2$, $B=0,002$ N m s/rad için ideal coastdown zaman sabiti? \emph{Cevap:} 5 s.
+\item Ölçülen 10 V, 2 A; bağımsız standart belirsizlikler 0,1 V ve 0,02 A ise güç standart belirsizliği? \emph{Cevap:} $\sqrt{0,2^2+0,2^2}=0,282843$ W.
+\item Normal denklem neden kötü koşullu regresyonda tercih edilmez? \emph{Cevap:} koşul sayısı karesine yükselir.
+\item Üst limit 80 derece C, ölçülen 79 ve genişletilmiş belirsizlik 2 K: örnek konservatif karar? \emph{Cevap:} belirsiz; $79+2>80$, $79-2<80$.
+\item Yalnız masaüstünde model çalıştırmak HIL midir? \emph{Cevap:} hayır; gerçek kontrol donanımı ve bitki I/O etkileşimi gerekir.
+\end{enumerate}
+Gürültü tohumunu ve genliğini değiştirerek parametre dağılımlarını çıkarın; pencere süresini 5--200 ms arasında tarayın ve uyarım frekansıyla ilişkilendirin. Gerilim ofseti ve bilinmeyen Coulomb sürtünmesi eklenmiş farklı referans bitkiyle model uyuşmazlığını sınayın. Hedef kontrol kaynak kodu için ayrı SIL altın vektörleri oluşturun; daha sonra gerçek MCU üzerinde PWM son tarihi, sensör kaybı ve haberleşme kesintisini uygun HIL düzeneğinde inceleyin. Kabul matrisi fiziksel test kanıtı oluşana kadar ilgili satırları bekliyor olarak tutmalıdır. Böylece tümleşik sürücü mühendisliği kısmı, tasarım varsayımlarından ölçülebilir kabul gereksinimlerine uzanan zincirle kapanır.
+\chapterbibliography

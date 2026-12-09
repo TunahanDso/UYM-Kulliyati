@@ -1,0 +1,13 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw,rounded corners,align=center,minimum width=31mm,minimum height=13mm},node distance=6mm]
+\node[b,fill=UYMLightBlue] (a){Amaç ve\\kayıplar};
+\node[b,right=of a] (b){Kontrol\\yapısı};
+\node[b,right=of b] (c){Güvensiz\\eylemler};
+\node[b,right=of c] (d){Kayıp\\senaryoları};
+\foreach \x/\y in {a/b,b/c,c/d}{\draw[-{Latex}] (\x)--(\y);}
+\node[b,below=of b,fill=green!8] (r){Kısıtlar ve gereksinimler};
+\draw[-{Latex},dashed] (d.south) |- (r.east);
+\draw[-{Latex},dashed] (r.west) -| (a.south);
+\end{tikzpicture}
+\caption{STPA aşamaları ve yinelemeli kısıt türetimi.}
+\end{figure}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=37mm,minimum height=15mm}]
+\node[n](c)at(0,0){Gerçek kontrol\\kartı};
+\node[n](i)at(4.1,0){I/O emülatörü\\ve saat};
+\node[n](p)at(4.1,-2){Gerçek zamanlı\\bitki simülatörü};
+\node[draw=UYMAmber,rounded corners,align=center,font=\small](l)at(0,-2){Test yöneticisi\\ve kayıt};
+\draw[->,thick](c.east)--(i.west)node[midway,above,font=\scriptsize]{Komut};
+\draw[->,UYMGreen](i.north)--++(0,.45)-|(c.north);
+\draw[<->,thick](i)--(p);
+\draw[->,UYMAmber](l)--(p);\draw[->,UYMAmber](c)--(l);
+\end{tikzpicture}

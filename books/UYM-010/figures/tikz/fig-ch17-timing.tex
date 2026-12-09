@@ -1,0 +1,15 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+\draw[->] (0,0)--(11,0) node[right]{\(t\)};
+\foreach \x/\s in {1/Talep,3/ACK,7/Duruş}{\draw[dashed,gray] (\x,0)--(\x,3.3);\node[above,font=\scriptsize] at (\x,3.3){\s};}
+\draw[very thick,UYMBlue] (0,2.5)--(1,2.5)--(1,3)--(10,3);
+\node[left,font=\scriptsize] at (0,2.7){Komut};
+\draw[very thick,UYMAmber] (0,1.5)--(3,1.5)--(3,2)--(10,2);
+\node[left,font=\scriptsize] at (0,1.7){ACK};
+\draw[very thick,UYMGreen] (0,.6)--(3,.6)--(7,.1)--(10,.1);
+\node[left,font=\scriptsize] at (0,.6){Hız};
+\fill[red!12] (3,-.75) rectangle (7,-.2);
+\node[font=\scriptsize] at (5,-.47){Erken erişim tehlikesi};
+\end{tikzpicture}
+\caption{Komut kabulü ile fiziksel duruş farklı olaylardır; zaman ekseni ölçekli değildir.}
+\end{figure}
