@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=25mm,minimum height=13mm}]
+\node[n](s)at(0,0){Sürücü};
+\node[n](m)at(3,0){Motor\\$J_m,k_t$};
+\node[n](g)at(6,0){Redüktör\\$N,\eta$};
+\node[n](q)at(9,0){Eklem\\$q,\dot q$};
+\foreach \a/\b in {s/m,m/g,g/q}{\draw[->,thick](\a)--(\b);}
+\node[draw=UYMAmber,rounded corners,font=\small](e)at(3,-1.8){Motor enkoderi};
+\draw[->,UYMAmber](m)--(e);\draw[->,UYMAmber](e.west)-|(s.south);
+\end{tikzpicture}
