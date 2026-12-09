@@ -10,6 +10,30 @@ def sources():
     main=next(x["commit"]["sha"] for x in refs if x["name"]=="main")
     return discover(refs,canonical_books(main))
 
+def read_registry():
+    import base64
+    sha=api("branches/main")["commit"]["sha"]
+    if not SHA.fullmatch(sha):raise ValueError("invalid registry source")
+    def read_file(path):
+        obj=api("contents/"+path+"?ref="+sha)
+        if obj.get("encoding")!="base64":raise ValueError("invalid registry file")
+        return base64.b64decode(obj["content"]).decode("utf-8")
+    meta=json.loads(read_file("engineering-plan.json"))["books"]
+    tags={b["book_id"]:b for b in meta}
+    if len(tags)!=len(meta):raise ValueError("duplicate engineering metadata")
+    rows=[]
+    for line in read_file("CATALOG.md").splitlines():
+        m=re.fullmatch(r"\| \[(UYM-\d{3})\]\(books/(UYM-\d{3})/\) \| ([^|]+) \| [^|]+ \|",line)
+        if not m:continue
+        book,path,title=m.groups()
+        if book!=path or not BOOK.fullmatch(book) or not 1<=len(title.strip())<=300:raise ValueError("invalid plan row")
+        t=tags.get(book,{})
+        if t and t["title"]!=title.strip():raise ValueError("plan title mismatch")
+        rows.append({"book_id":book,"title":title.strip(),"department":t.get("department"),"category":t.get("category")})
+    ids={x["book_id"] for x in rows}
+    if not rows or len(ids)!=len(rows) or not set(tags)<=ids:raise ValueError("invalid registry")
+    return {"kind":"plan","source_commit":sha,"books":rows}
+
 def collect(output):
     results=[];failures=[]
     for row in sources():
@@ -28,7 +52,7 @@ def collect(output):
         except Exception as e:
             print(book,"catalog inspection failed:",type(e).__name__)
             failures.append(book)
-    output.write_text(json.dumps({"items":results,"failed":failures},ensure_ascii=False))
+    output.write_text(json.dumps({"items":results,"failed":failures,"registry":read_registry()},ensure_ascii=False))
     print("Inspected",len(results),"books; failures",len(failures))
 
 def apply(path):
@@ -40,6 +64,13 @@ def apply(path):
     with urllib.request.urlopen(req,timeout=15) as response:
         token=json.load(response)["value"]
     endpoint="https://mdknugxofamcvjbxyhcy.supabase.co/functions/v1/scholar-ci-editorial"
+    registry=data["registry"]
+    if read_registry()!=registry:raise RuntimeError("registry advanced; retry next cycle")
+    req=urllib.request.Request(endpoint,data=json.dumps(registry,ensure_ascii=False).encode(),headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},method="POST")
+    with urllib.request.urlopen(req,timeout=35) as response:
+        receipt=json.load(response)
+    if receipt.get("state")!="plan_synced":raise RuntimeError("registry receipt mismatch")
+    print("Planned catalogue",len(registry["books"]),"rows; changed",receipt["changed"])
     current={x["book"]:x["sha"] for x in sources()}
     for d in data["items"]:
         book,sha=d["book_id"],d["source_commit"]
