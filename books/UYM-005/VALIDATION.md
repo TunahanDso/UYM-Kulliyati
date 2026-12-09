@@ -41,3 +41,21 @@ DC ve harmonik gerilimli güç kontrolü, Fourier izdüşümü, Parseval, üç f
 | 1 | 10,504226244 | 1,251359599 | 0,278299167 |
 
 Model sentetiktir; gerçek malzeme eğrisi, donanım doğrulaması veya ürün kabulü değildir. CSV betikle yeniden üretilir. Tam PDF derlemesi ve görsel kabul henüz yapılmadı.
+
+## Bölüm 04 — elektromekanik enerji dönüşümü
+
+Yerel Python 3 ortamında ch04-actuator.py kaynak metni çalıştırıldı ve 5001 satırlı nominal CSV üretildi (başlık hariç). Aynı kaynak Git dalına eklendi. 20 ve 10 mikro saniye adımlarında 5001 ve 10001 örnek, toplam 15002 örnek. 3 konum × 3 işaretli akım noktasında sabit akım eşenerjisi, sabit akı enerjisi ve hava aralığı basıncı analitik kuvvetle karşılaştırıldı; bütün assert kontrolleri geçti.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Nominal maksimum enerji artığı | 1,2332193263537433e-11 J |
+| İnce maksimum enerji artığı | 7,649764915756366e-13 J |
+| Nominal tepe konum | 0,1440550004 mm |
+| Nominal tepe akım | 0,7525399204 A |
+| Nominal tepe kuvvet | 0,3463833548 N |
+| Giriş enerjisi | 0,0880550923958312 J |
+| Sargı kayıp enerjisi | 0,08802316092410187 J |
+| Viskoz kayıp enerjisi | 0,000029254668411969685 J |
+| Son depolanan enerji | 0,0000026768156495054303 J |
+
+Bu sonuçlar ideal, tersinir, tek değişken aralıklı modelin sayısal tutarlılığını gösterir. Donanım testi, gerçek ürün kabulü, CI derlemesi veya PDF görsel incelemesi değildir.
