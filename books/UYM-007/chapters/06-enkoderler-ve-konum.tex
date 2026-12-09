@@ -1,0 +1,132 @@
+\chapter{Enkoderler, takometreler ve konum ölçümü}
+\label{ch:007-encoders}
+\begin{chaptergoalbox}
+Okuyucu açısal ve doğrusal konum algılayıcılarının fiziksel çalışma prensiplerini ayırt edebilmeli; enkoder çözünürlüğünü, elektriksel kenar hızını ve mekanik hata bütçesini hesaplayabilmeli; quadrature çözümleyici, sayaç taşması ve hız kestirimi tasarlayabilmeli; diferansiyel sürüş odometrisinin belirsizliğini değerlendirebilmelidir.
+\end{chaptergoalbox}
+
+\section{Mekanik hareketi bilgiye dönüştürmek}
+Bir milin açısı, enkoderin elektriksel çıkışından bağımsız fiziksel büyüklüktür. Milin bir disk üzerindeki işaretleri, manyetik kutupları veya elektromanyetik kuplajı değiştirerek ölçülebilir işaret üretmesi bu büyüklüğe erişim sağlar. Enkoder motor miline bağlandığında motor açısını ölçer; yükün açısını doğrudan ölçmez. Dişli boşluğu, esnek mil, kavrama kayması ve tekerlek patinajı aradaki kinematik modeli bozar. Bu nedenle çözünürlük, doğruluk ve görev açısından gözlenebilirlik ayrı değerlendirilmelidir.
+
+Optik artımlı enkoderde ışık kaynağı, desenli disk ve fotodedektör bulunur. Diskteki geçirgen ve geçirimsiz bölgelerin hareketi alıcı akımını değiştirir. Analog yükselteç, eşik ve histerezis devresi bunu sayısal işarete dönüştürür. Kirlenme, eksen kaçıklığı ve optik kontrast kaybı kenar zamanlarını bozabilir. Manyetik enkoderde Hall elemanları veya magnetorezistif elemanlar konuma bağlı alan bileşenlerini ölçer. Mekanik temas gerektirmeyen bu yöntem kirli ortamlara uygun olabilir, ancak harici alanlar, mıknatıs boşluğu ve sıcaklık etkileri değerlendirilir.
+
+Resolver, rotor ve stator sargılarının açısal konuma bağlı elektromanyetik kuplajına dayanır. İdeal demodülasyon sonrası $s=A\sin\theta$, $c=A\cos\theta$ elde edilir; $\widehat\theta=\operatorname{atan2}(s,c)$ açıyı verir. Ortak genlik değişimi ideal durumda açıya yansımaz, ancak kazanç eşitsizliği, ofset, faz farkı ve harmonikler periyodik açı hatası yaratır. Resolver uyarım ve demodülasyon elektroniği gerektirir; sistemin gecikme ve bant genişliği bütçesi buna göre düzenlenir.
+
+\section{Artımlı ve mutlak konum}
+Artımlı (incremental) enkoder konum değişimini temsil eden darbeler üretir. Açılışta bir referans sayacı veya homing gerekir. Mutlak (absolute) enkoder bir tur içindeki konuma doğrudan kod atar; çok turlu modellerde tur bilgisi de korunabilir. Mutlak sözcüğü kusursuz doğruluk veya enerji kesintisinde her koşulda tur bilgisinin korunduğu anlamına gelmez.
+
+İkili kodda 0111 ile 1000 arasında dört bit değişebilir. Gray kodu $g=b\oplus(b\gg1)$ ile üretilir; ideal ardışık kodlar yalnız bir bitte farklılaşır. Bitlerin aynı fiziksel anda örneklenmemesi nedeniyle oluşan geçiş hatalarını azaltabilir, ancak iletişim hatası ve çoklu bit bozulmasına karşı tek başına hata düzeltme sağlamaz. Gray çözümünde en üst bit korunur, her alt ikili bit bir üst çözülmüş bit ile ilgili Gray bitinin XOR işlemidir.
+
+\section{Quadrature ve yön bilgisi}
+A ve B kanalları ideal durumda elektriksel periyodun dörtte biri kadar faz farkıyla değişir. Pozitif yönü 00, 10, 11, 01, 00 sırası olarak seçelim. Ters sıra negatif yöndür. Bir çevrimde dört kenar sayılırsa x4 çözümleme elde edilir. x1 yalnız seçili bir A kenarını, x2 A'nın iki kenarını, x4 iki kanalın tüm kenarlarını işler \cite{ni_encoder}. Z veya index kanalı çoğunlukla tur başına referans işareti verir; işaretin konumu ve aktif aralığı cihazın veri sayfasına bağlıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=.8cm]
+\draw[->] (0,0)--(9,0) node[right]{$t$};
+\draw[UYMBlue,thick] (0,2)--(1,2)--(1,3)--(3,3)--(3,2)--(5,2)--(5,3)--(7,3)--(7,2)--(8,2);
+\draw[UYMGreen,thick] (0,.5)--(2,.5)--(2,1.5)--(4,1.5)--(4,.5)--(6,.5)--(6,1.5)--(8,1.5)--(8,.5);
+\node[left] at (0,2.5){A}; \node[left] at (0,1){B};
+\foreach \x/\n in {1/1,2/2,3/3,4/4,5/5,6/6,7/7,8/8}{
+\draw[dashed,gray] (\x,.1)--(\x,3.2);
+\node[below] at (\x,0){\n};}
+\end{tikzpicture}
+\caption{A önde olan pozitif quadrature hareketi ve x4 kenar sayımı. Özgün ideal şema.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Önceki ve yeni AB durumuna göre işaretli sayım tablosu}
+\begin{tabular}{c|rrrr}
+\toprule
+Önceki / Yeni & 00 & 01 & 10 & 11\\
+\midrule
+00 &0&-1&+1&geçersiz\\
+01 &+1&0&geçersiz&-1\\
+10 &-1&geçersiz&0&+1\\
+11 &geçersiz&+1&-1&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+İki bitin birlikte değiştiği geçiş, ideal tek kenarlı harekette geçersizdir. Örnekleyici iki kenarı kaçırmış olabilir veya elektriksel bozulma oluşmuş olabilir. Buradan yönü kesin çıkarmak mümkün değildir. Geçersiz geçiş sayacı ayrı tutulmalı; gerçek hareket hakkında kanıtsız olarak iki adım eklenmemelidir. Bununla birlikte dört kenarın birden kaçırılması başlangıç durumuna dönebileceğinden geçersiz geçiş sayısının sıfır olması kayıpsız ölçüm garantisi değildir.
+
+\section{Çözünürlük ve kenar hızı}
+$P$ tur başına A kanalının elektriksel çevrim sayısı, $m\in\{1,2,4\}$ çözümleme katsayısı, $N=mP$ tur başına sayım olsun. Sayım farkı $\Delta c$ için
+\[
+\Delta\theta=\frac{2\pi}{N}\Delta c,\qquad
+q_\theta=\frac{2\pi}{N}.
+\]
+$q_\theta$ radyan/sayım cinsindedir. Üreticiler PPR ve CPR kısaltmalarını farklı kullanabildiğinden veri sayfasındaki tanım kontrol edilmelidir. $G$ motor turu/yük turu oranı ise ideal yük çözünürlüğü $q_\theta/G$ olur; boşluk ve esneme bu sonucu fiziksel doğruluğa dönüştürmez.
+
+\begin{workedexamplebox}{Servo ekseni ve işlemci bütçesi}
+1024 elektriksel çevrim/tur ve x4 sayım için $N=4096$, açı adımı 0,087890625 derece olur. Motor 6000 dev/dak ile dönerse saniyede 100 tur ve 409600 sayım kenarı oluşur. İdeal ardışık kenarlar arasında 2,4414 mikrosaniye vardır. Bir kesmenin ortalama işlem maliyeti 2 mikrosaniye ise yalnız bu kesmelerin teorik işlemci kullanım oranı $409600(2\cdot10^{-6})=0,8192$, yani yüzde 81,92'dir. Gecikme dağılımı ve başka görevler hesaba katılmadan bu mimari güvenilir sayılamaz. Donanım quadrature sayacı veya timer capture tercih edilebilir.
+\end{workedexamplebox}
+
+\section{Elektriksel arayüz ve güvenilir sayım}
+Tek uçlu çıkışlar ortak toprak potansiyeline bağlıdır; uzun kablolarda diferansiyel sürücü ve uygun alıcı ortak mod bozulmasını azaltabilir. Hat empedansı, sonlandırma, ekranlama ve alıcının izin verilen ortak mod aralığı üretici şartlarına göre belirlenir. Open-drain çıkışta yükselme süresi kablo ve giriş kapasitansı ile pull-up direncine bağlıdır. Yaklaşık RC yükselme süresi $t_{10-90}\simeq2,2RC$ olur. Filtre veya debounce süresi, gerçek en kısa darbeden uzun olursa geçerli kenarlar kaybolabilir. Schmitt tetikleyici eşik yakınındaki gürültü kaynaklı çoklu geçişleri azaltabilir; bant genişliği kısıtını kaldırmaz.
+
+Asenkron girişler saat alanına alınırken metastabilite riski vardır. Uygun senkronlayıcı, donanım sayacı ve giriş zamanlama kısıtları gerekir. A ve B'nin farklı filtre gecikmeleri yön bilgisini bozabilir. Tek bir hızlı GPIO okuması tüm kenarları görebileceğini kanıtlamaz; en kötü kenar aralığı ve işlemci zamanlaması birlikte doğrulanmalıdır.
+
+\section{Sayaç taşması ve işaretli fark}
+$b$ bit sayaç için $M=2^b$ olsun. İki ham sayaç değeri $c_0,c_1\in[0,M-1]$ arasında
+\[
+\Delta c=((c_1-c_0+M/2)\bmod M)-M/2
+\]
+formülü işaretli farkı $[-M/2,M/2)$ aralığında verir. Gerçek işaretli değişim büyüklüğü $M/2$ değerinden küçük olmalıdır; tam yarım aralıkta yön belirsizdir. Örneğin 16 bit sayaç 65530'dan 7'ye geçerse pozitif fark 13'tür. 7'den 65530'a geçiş eksi 13 verir. Yüksek hızlarda okuma aralığı bu varsayımla sınırlandırılır. Birden çok kelimeden oluşan sayacın atomik okunması ve zaman damgasıyla ilişkilendirilmesi ayrıca gerekir.
+
+\section{Hız kestiriminin iki temel yöntemi}
+Sabit pencere süresi $T$ saniye içinde $n$ işaretli kenar sayılırsa $\widehat\omega=q_\theta n/T$ rad/s olur. Bir sayım adımı hızda $q_\theta/T$ değişime karşılık gelir. Pencere kısa olduğunda gecikme azalır ancak düşük hızda sıfır ve bir sayım arasında salınım görülebilir. Pencere ortalamasının fiziksel zamanı pencere ortasıdır; güncel değer olarak kullanıldığında faz gecikmesi oluşur.
+
+Periyot yöntemi iki ardışık aynı yönlü kenarın zaman farkı $\Delta t_e$ ile $\widehat\omega=\pm q_\theta/\Delta t_e$ verir. Küçük zaman belirsizliğinde $\sigma_\omega\simeq q_\theta\sigma_{\Delta t}/\Delta t_e^2$ olur. Düşük hızda uzun periyot iyi zaman çözünürlüğü sağlar, ancak veri yenilenmesi seyrekleşir. Yüksek hızda zamanlayıcı kuantalaması önemli hale gelir. Yön değişiminde tek kenar aralığının aynı yönde kat edilen bir açı olduğu varsayımı bozulabilir. Durmada yeni kenar gelmez; zaman aşımı, son kenarın yaşı ve sıfır hız kararı ayrı taşınmalıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.87\linewidth,height=6cm,xmode=log,ymode=log,xlabel={Ölçüm penceresi (s)},ylabel={Hız adımı (rad/s)},domain=.001:1,samples=100]
+\addplot[UYMBlue,thick] {2*pi/(4096*x)};
+\addplot[UYMGreen,dashed,thick] {2*pi/(1024*x)};
+\legend{4096 sayım/tur,1024 sayım/tur}
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit pencere hız kestiriminde çözünürlük ve pencere süresi ilişkisi.}
+\end{figure}
+
+\section{Mekanik hata ve analog sin-cos enterpolasyonu}
+Sin-cos enkoderin ideal açı kestirimi atan2 ile yapılır. Küçük normalize ofsetler $e_s,e_c$ altında $\delta\theta\simeq e_s\cos\theta-e_c\sin\theta$ elde edilir. Sinüs ve kosinüs kazanç hataları $g_s,g_c$ ise $\delta\theta\simeq(g_s-g_c)\sin\theta\cos\theta$ olur. Birinci ifade tur başına bir, ikinci ifade iki periyodik hata üretir. Kalibrasyon için tam turda artıkların harmonik içeriği incelenebilir. Yük eksenindeki backlash motor enkoderinin kod enterpolasyonuyla giderilemez; çift enkoder veya doğrudan yük konumu ölçümü gerekebilir.
+
+\section{Diferansiyel sürüş odometrisi}
+Sol ve sağ tekerlek yarıçapı ideal olarak $r$ metre, iz genişliği $L$ metre, sayım adımı $q_\theta$ olsun:
+\[
+d_l=rq_\theta\Delta c_l,\quad d_r=rq_\theta\Delta c_r,\quad
+d=(d_r+d_l)/2,\quad \delta\psi=(d_r-d_l)/L.
+\]
+Kaymasız düzlemsel sabit eğrilik varsayımı altında dünya poz değişimi
+\[
+\Delta x=d\,\operatorname{sinc}(\delta\psi/2)\cos(\psi+\delta\psi/2),\quad
+\Delta y=d\,\operatorname{sinc}(\delta\psi/2)\sin(\psi+\delta\psi/2)
+\]
+olur; burada $\operatorname{sinc}(u)=\sin u/u$ ve sıfırda limit 1'dir. Eşit mesafede düz hareket, zıt eşit mesafede yerinde dönüş elde edilir.
+
+\begin{workedexamplebox}{İki tekerlekli robot}
+$r=0,08$ m, $L=0,4$ m, $N=4096$, sol sayım 800, sağ sayım 1000 olsun. $d_l\simeq0,09817$ m, $d_r\simeq0,12272$ m, $d\simeq0,11045$ m ve $\delta\psi\simeq0,06136$ rad elde edilir. Başlangıç yönelimi sıfırsa $\Delta x\simeq0,11038$ m, $\Delta y\simeq0,00339$ m'dir. Bu kinematik sonuç kayma veya yarıçap asimetrisi varsa yanlı olabilir.
+\end{workedexamplebox}
+Tekerlek mesafelerinin kovaryansı $P_d$ için $[d,\delta\psi]^\trans$ dönüşüm Jacobianı
+\[
+J=\begin{bmatrix}1/2&1/2\\-1/L&1/L\end{bmatrix}
+\]
+olur; $JP_dJ^\trans$ ile adım belirsizliği taşınır. Ortak zemin etkisi ve yarıçap kalibrasyonu adımlar arasında korelasyon yaratabilir. Bağımsız beyaz sayım hatası bütün odometri sürüklenmesini temsil etmez.
+
+\section{Deney ve mühendislik kontrol listesi}
+\begin{itemize}
+\item PPR/CPR tanımı, x1/x2/x4 seçimi ve yön işareti belgelenmiş mi?
+\item En yüksek hızda elektriksel kenar bütçesi ölçülmüş mü?
+\item Geçersiz geçiş, taşma, durma ve yön değişimi test edilmiş mi?
+\item Motor ve yük konumu arasındaki mekanik belirsizlik modellenmiş mi?
+\item Odometrinin kaymasızlık varsayımı bağımsız referansla sınanmış mı?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item 2048 çevrim/tur enkoder 3000 dev/dak hızda x4 ile kaç kenar/s üretir?
+\item 16 bit sayaç ve 400000 sayım/s için işaretli farkın belirsizleşmeyeceği okuma aralığı üst sınırını bulun.
+\item 0,1 derece backlash bulunan 50:1 redüktörde motor çözünürlüğünün artırılması hangi hataları gidermez?
+\item Laboratuvar: sentetik AB geçişleri, yön değişimi ve taşma üretin; kaçan kenarları enjekte edin. Sabit pencere ve periyot yöntemlerini düşük ve yüksek hızda karşılaştırın. Odometrinin düz hareket, yerinde dönüş ve sabit eğrilik sınırlarını test edin.
+\end{enumerate}

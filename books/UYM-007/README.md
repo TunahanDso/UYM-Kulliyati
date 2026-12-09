@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.2.0; 5/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.3.0; 7/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)
@@ -8,6 +8,8 @@
 - [Bölüm 3](chapters/03-ornekleme-ve-zaman.tex)
 - [Bölüm 4](chapters/04-koordinatlar-ve-se3.tex)
 - [Bölüm 5](chapters/05-kalibrasyon-ve-tanimlanabilirlik.tex)
+- [Bölüm 6](chapters/06-enkoderler-ve-konum.tex)
+- [Bölüm 7](chapters/07-mems-ve-imu.tex)
 - [Kısım I doğrulama kaydı](validation/part-01.md)
 - [Doğrulama kaydı](validation/foundations.md)
 
