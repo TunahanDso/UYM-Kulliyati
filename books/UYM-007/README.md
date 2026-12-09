@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.12.0; 27/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.13.0; 29/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)
@@ -30,6 +30,8 @@
 - [Bölüm 25](chapters/25-pnp-homografi-ve-poz.tex)
 - [Bölüm 26](chapters/26-optik-akis-ve-gorsel-odometri.tex)
 - [Bölüm 27](chapters/27-nokta-bulutlari-ve-yuzey.tex)
+- [Bölüm 28](chapters/28-icp-ndt-ve-kayit.tex)
+- [Bölüm 29](chapters/29-nesne-tespiti-segmentasyon-derinlik.tex)
 - [Kısım I doğrulama kaydı](validation/part-01.md)
 - [Doğrulama kaydı](validation/foundations.md)
 
@@ -57,3 +59,5 @@ Görüntü işleme ve öznitelik laboratuvarı: `python3 books/UYM-007/simulatio
 Çok görünüşlü geometri laboratuvarı: `python3 books/UYM-007/simulations/multiview_lab.py` (NumPy, OpenCV). [Doğrulama kaydı](validation/part-04-multiview.md).
 
 Optik akış ve nokta bulutu laboratuvarı: `python3 books/UYM-007/simulations/flow_cloud_lab.py` (NumPy, SciPy, OpenCV). [Doğrulama kaydı](validation/part-04-05-flow-cloud.md).
+
+Kayıt ve algılama ölçütleri laboratuvarı: `python3 books/UYM-007/simulations/registration_metrics_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-05-registration-metrics.md).
