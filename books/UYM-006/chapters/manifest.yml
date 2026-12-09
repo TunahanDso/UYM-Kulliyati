@@ -60,7 +60,7 @@ chapters:
   - number: 15
     title: "Sürtünme, Esneklik, Dişli Boşluğu ve Aktüatör Dinamiği"
     part: 3
-    status: planned
+    status: draft
   - number: 16
     title: "Temas, Çarpışma ve Kısıtlı Dinamik"
     part: 3
