@@ -1,0 +1,301 @@
+\chapter{Kalibrasyon, Parametre Tanılama ve Hata Bütçesi}
+\label{chap:identification}
+\begin{chaptergoalbox}
+Okuyucu robot parametrelerinin ölçüm ve fiziksel model arasındaki yerini açıklayacak; kalibrasyon, durum kestirimi ve model doğrulamasını ayıracak; geometrik parametre regresyonunu, temel atalet parametrelerini, rank ve uyarım koşullarını türetecek; ağırlıklı ve sağlam en küçük kareler yöntemlerini uygulayacak; belirsizliği Jacobian ve Monte Carlo yöntemleriyle yayacak; bağımsız kabul ölçütleri ve sürümlü kalibrasyon sözleşmesi hazırlayacaktır.
+\end{chaptergoalbox}
+
+\section{Doğru denklem, doğru parametre anlamına gelmez}
+Bir mekanizmanın kinematik dönüşümlerini eksiksiz türetmek, gerçek robotun CAD nominaliyle aynı uzunluklara ve eksenlere sahip olduğunu göstermez. Montaj toleransı, enkoder sıfırı, eksen kaçıklığı, dişli esnekliği, sıcaklık, yük, takım ofseti ve zaman senkronizasyonu farklı hata kaynaklarıdır. Aynı şekilde \(M(q)\) matrisinin simetrik olması, doğru kütlelerin ve ataletlerin kullanıldığını kanıtlamaz. Model doğrulama bir denklem doğrulamasından daha geniştir.
+
+Kalibrasyon, tanımlı ölçüm ve referans zinciriyle parametreler veya düzeltmeler arasındaki ilişkiyi belirler. Parametre tanılama, seçilen model yapısının bilinmeyenlerini gözlemlerden kestirir. Durum kestirimi, verilen model altında zamana bağlı durum değişkenlerini bulur. Model doğrulama, modelin kullanım amacı için bağımsız verilerle ne ölçüde yeterli olduğunu sınar. Bunlar birbirinin yerine geçmez. Bu bölümde temel atalet parametreleri yaklaşımı için Gautier'in çalışması, belirsizlik dili için JCGM ölçüm belirsizliği kılavuzu temel kaynaklardandır \cite{gautier1991base,jcgm100,lynch2017,siciliano2009}.
+
+\begin{assumptionbox}
+Deneyler üç ayrı sentetik örnektir. Geometrik kalibrasyonda nominal .4 ve .3 m bağlantılar yerine gizli .402 ve .297 m bağlantılar ile .012 ve -.018 rad enkoder ofsetleri kullanılır. Dinamik tanılama, bu değiştirilmiş geometrinin değil, ortak orijinal 2R JSON modelinin ideal ters dinamiğinin deneyidir. Belirsizlik yayılımı yine nominal geometri çevresinde ayrı bir Monte Carlo deneyidir. Ölçülen fiziksel robot, izlenebilir cihaz sertifikası, gerçek sensör saati veya gerçek motor akımı yoktur. Tüm doğrulama sonuçları sentetik model kapsamıyla sınırlıdır.
+\end{assumptionbox}
+
+\section{Ölçüm modeli ve parametrelerin sınıflandırılması}
+Genel ölçüm modeli
+\[
+y_k=h(x_k,u_k,\vartheta)+b_k+\epsilon_k
+\]
+olarak kurulabilir. \(x_k\) durum, \(u_k\) bilinen uyarım, \(\vartheta\) tanılanacak parametre vektörü, \(b_k\) modele katılmamış sistematik etki, \(\epsilon_k\) ölçüm gürültüsüdür. Gerçekte durum ve uyarım da ölçüm hatası taşıyabilir. Parametreler arasında kinematik uzunluk, eksen yönü, enkoder sıfırı ve ölçeği; kütle, birinci moment, atalet; sürtünme ve motor sabiti; kamera, IMU veya LiDAR dış kalibrasyonu ve zaman ofseti bulunabilir. Parametreleri sabit, sıcaklığa bağlı, çalışma noktasına bağlı ve zamanla değişen sınıflara ayırmak gerekir.
+
+Bir ölçümün değeri ile referansın aynı çerçeve, zaman ve fiziksel noktaya ait olması zorunludur. Bir TCP pozunu takım flanşı ölçümüyle veya eklem torkunu motor mili torkuyla doğrudan karşılaştırmak, hatayı yanlış parametreye yükleyebilir. Ölçüm modelinin eksikliği çok iyi bir eğitim hatası altında saklanabilir. Bir dişli boşluğu modelinin iki farklı yaklaşım yönü yerine tek ofsetle temsil edilmesi bunun tipik örneğidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch28-workflow}
+\caption{Model, ölçüm, tanılama ve bağımsız kabul zinciri.}
+\end{figure}
+
+\section{Ölçüm artığı ve en küçük kareler}
+\(r_k(\vartheta)=y_k-h_k(\vartheta)\), birleşik artık \(r\). Ağırlıklı maliyet
+\[
+J(\vartheta)=\tfrac12r^\trans W r,\quad W\succ0 .
+\]
+Ağırlıkların birimleri, farklı ölçüm türlerini karşılaştırmayı mümkün kılmalıdır. Ölçüm gürültüsü sıfır ortalamalı, kovaryansı \(\Sigma\) bilinen Gauss dağılımı ve model doğru ise \(W=\Sigma^{-1}\) seçimi maksimum olabilirlik kestirimiyle uyumludur. Bu sonuç aykırı değer, parametreye bağlı kovaryans ve hatalı regresör durumlarına otomatik uygulanmaz. Zaman korelasyonu varsa blok köşegen bağımsız örnek varsayımı yanlış olabilir. Whitening dönüşümü \(L^\trans L=W\) ile maliyet \(\|Lr\|^2/2\) olur.
+
+Doğrusal model \(y=Y\vartheta+\epsilon\) için
+\[
+Y^\trans W Y\hat\vartheta=Y^\trans Wy .
+\]
+Tam sütun ranklı \(LY\) ile çözüm tektir. Normal denklemler matematiksel türetim için uygundur, ancak uygulamada \(\kappa_2((LY)^\trans LY)=\kappa_2(LY)^2\) olduğundan koşullanma kötüleşebilir. QR veya SVD daha güvenilir bir çözüm yoludur. QR ile \(LY=QR\), \(Q^\trans Q=I\), \(R\) üst üçgensel; \(R\hat\vartheta=Q^\trans Ly\). Eğitim çözücüsü sütunları normlarına göre ölçekler, değiştirilmiş Gram--Schmidt işlemini iki geçişle gerçekleştirir ve küçük üçgensel pivotları reddeder. Bu küçük referans çözücü rank açığa çıkaran pivotlu QR veya genel SVD'nin yerini almaz.
+
+\subsection{Doğrusal olmayan parametreler}
+\(H=\partial h/\partial\vartheta\) ve küçük adım \(\Delta\vartheta\):
+\[
+r(\vartheta+\Delta\vartheta)\simeq r(\vartheta)-H\Delta\vartheta.
+\]
+Gauss--Newton adımı \((H^\trans WH)\Delta\vartheta=H^\trans Wr\); Levenberg--Marquardt \(\lambda^2D^\trans D\) ekleyerek kötü koşullanmış adımları sınırlayabilir. Doğrusal olmayan modelde yerel minimum, başlangıç, koordinat seçimi ve fiziksel sınırlar önemlidir. Pozitif uzunluk ve kütle için log parametreleme kullanılabilir; ataletin fiziksel geçerliliği sadece elemanlara pozitiflik zorlamasıyla sağlanmaz. Dönme parametreleri için SO(3) üzerinde yerel güncelleme \(R^+=R\exp([\Delta\phi]_\times)\) birim quaternion bileşenlerinin bağımsız kısıtsız güncellenmesinden farklıdır.
+
+Düzenlileştirme
+\[
+J_\lambda=\tfrac12\|Lr\|^2+\tfrac12\lambda^2\|D(\vartheta-\vartheta_0)\|^2
+\]
+ile zayıf tanılanan doğrultulara ön bilgi getirilebilir. Ancak düzenlileştirme ölçümden yeni bilgi yaratmaz. Sonuçta hangi bileşenin ölçümle, hangisinin ön bilgiyle belirlendiği ayrı raporlanmalıdır.
+
+\section{Yapısal tanılanabilirlik ve deney uyarımı}
+İki parametre vektörü tüm izinli uyarımlar altında aynı gözlemleri üretiyorsa yalnız bu ölçümlerden ayrıştırılamaz. Bu yapısal tanılanabilirlik problemidir. Belirli bir deneyin yetersiz hareketi nedeniyle iki sütun aynı veya yaklaşık bağımlı hale geliyorsa pratik tanılanabilirlik sorunu ortaya çıkar. Tam rank, küçük tekil değerin yeterince büyük olduğunu garanti etmez.
+
+Ölçeklenmiş \(LYD_\vartheta\)'nın SVD'si \(U\Sigma V^\trans\). Küçük tekil değerli sağ tekil vektör parametre uzayında zayıf gözlenen birleşimi gösterir. Rank eşiklerinin birim ve ölçüm gürültüsüne bağlı olduğu unutulmamalıdır. Örneğin metre cinsindeki uzunluk ile kg m$^2$ cinsindeki atalet sütunlarının büyüklüklerini doğrudan karşılaştırmak anlamsız olabilir. \(D_\vartheta\) referans parametre ölçeği veya beklenen değişim aralığı olarak seçilebilir. Doğrusal Gauss modelinde bilgi matrisi \(\mathcal I=Y^\trans\Sigma^{-1}Y\) ve ideal kestirim kovaryansı \(\mathcal I^{-1}\)'dir. D-optimal tasarım \(\log\det \mathcal I\)'yi artırmaya, E-optimal tasarım küçük özdeğeri büyütmeye çalışabilir. Bu ölçütler fiziksel kısıtları içermediğinde uygulanamaz deney hareketi önerebilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch28-rank}
+\caption{İki parametre için iyi uyarılmış ve rankı eksik ölçüm geometrileri; şematik.}
+\end{figure}
+
+Uyarım yörüngesi konum, hız, ivme, jerk, tork, çarpışma, ısınma ve mekanik rezonans sınırları altında tasarlanır. Fourier serisi veya çok sinüslü referanslar farklı dinamik terimleri ayırt etmeye yardım edebilir. Durağan ölçüm yerçekimi parametrelerine bilgi verir fakat atalet ve hız bağımlı terimleri belirlemez. Tek frekanslı küçük hareket, benzer faz ve genlik etkilerinin ayrılmasını zorlaştırabilir. Ölçüm cihazı doygunluğu veya robotun takip hatası nedeniyle planlanan uyarımın gerçekten uygulanmadığı durumlar ayrıca değerlendirilmelidir.
+
+\section{2R geometrik kalibrasyon: doğrusal hale getirme}
+Nominal eklem okumaları \(q_1,q_2\), gerçek açıları \(q_i+\delta_i\). İki bağlantı uzunluğu \(L_1,L_2\); taban ve TCP referansı biliniyor varsayılır. Ölçülen düzlemsel nokta
+\[
+\begin{split}
+x &=L_1\cos(q_1+\delta_1)+L_2\cos(q_1+q_2+\delta_1+\delta_2),\\
+y &=L_1\sin(q_1+\delta_1)+L_2\sin(q_1+q_2+\delta_1+\delta_2).
+\end{split}
+\]
+Dört bilinmeyen uzunluk ve ofset ilk bakışta doğrusal değildir. Ancak
+\[
+\beta=(L_1\cos\delta_1,L_1\sin\delta_1,
+L_2\cos(\delta_1+\delta_2),L_2\sin(\delta_1+\delta_2))^\trans
+\]
+tanımıyla her ölçüm \(p_k=Y_k\beta\):
+\[
+Y_k=\begin{bmatrix}
+\cos q_1&-\sin q_1&\cos(q_1+q_2)&-\sin(q_1+q_2)\\
+\sin q_1&\cos q_1&\sin(q_1+q_2)&\cos(q_1+q_2)
+\end{bmatrix}.
+\]
+Kestirilen \(\beta\) ile
+\[
+L_1=\sqrt{\beta_1^2+\beta_2^2},\quad L_2=\sqrt{\beta_3^2+\beta_4^2},
+\]
+\[
+\delta_1=\operatorname{atan2}(\beta_2,\beta_1),\quad
+\delta_2=\operatorname{atan2}(\beta_4,\beta_3)-\delta_1
+\]
+elde edilir. Açısal ofsetler modulo \(2\pi\) belirlendiğinden fiziksel montaj aralığına uygun dal seçilir. Sıfır uzunluk halinde ilgili açı tanımsızdır. Bu özel reparametrizasyon genel 6R kalibrasyonunun tamamını doğrusal yapmaz.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch28-geometry}
+\caption{Nominal eklem sıfırı ve gerçek bağlantı geometrisi arasındaki fark.}
+\end{figure}
+
+\(q_2\) deney boyunca sabitse ikinci dönüşüm bloğu birincinin sabit dönüşle çarpımıdır. Dolayısıyla istiflenmiş matris rankı en fazla ikidir: \(L_1,\delta_1,L_2,\delta_2\) ayrı belirlenemez. Karmaşık düzlemde \(x+iy=e^{iq_1}(z_1+e^{iq_2}z_2)\) olduğundan ölçüm yalnız birleşik karmaşık katsayıyı görür. Farklı \(q_2\) açıları ise ideal durumda iki bloğu ayrıştırabilir. Bu bölümün negatif kontrolü sabit \(q_2=0\) ile rank eksikliğini çözücüde de yakalar. Gerçek taban dönüşü ve birinci enkoder ofseti ikisi de bilinmiyorsa ek gauge özgürlüğü oluşabilir; birini bağımsız referansla sabitlemek gerekir.
+
+\section{El-göz ve dış çerçeve kalibrasyonu}
+Robot-kamera sistemi için sabit kamera-gövde dönüşümü \(X\) bilinmiyor, iki göreli hareket çifti \(A_i,B_i\) aynı fiziksel hareketi farklı bazlarda temsil ediyor olsun. Hareketlerin yönleri tutarlı seçilirse
+\[
+A_i X=X B_i
+\]
+elde edilir. \(A_i=(R_A,t_A)\), \(B_i=(R_B,t_B)\), \(X=(R_X,t_X)\) için
+\[
+R_A R_X=R_X R_B,\qquad
+(R_A-I)t_X=R_Xt_B-t_A .
+\]
+Tek sabit dönme ekseni çevresindeki hareketler bazı dönüş ve öteleme bileşenlerini ayırt edemeyebilir. Farklı bağımsız dönme eksenleri ve yeterli öteleme uyarımı gereklidir. Sadece düz öteleme ile öteleme kalibrasyonunun tamamı ortaya çıkmaz. Ölçüm çiftlerinin aynı zaman aralıklarına ait olması gerekir; kamera gecikmesini geometrik ofset olarak kestirmek model yanlılığı yaratabilir.
+
+Zaman ofseti \(\Delta t\) de tanılanacaksa \(T_B(t+\Delta t)\) interpolasyonla değerlendirilir. Sabit hız veya sabit twist sırasında bazı zaman kaymaları sabit dış dönüşümle karışabilir. Değişen hız ve yön, saat ofsetini geometrik parametrelerden ayırmak için bilgi sağlar. Saat drift'i uzun deneylerde tek ofset yerine affine saat modeli gerektirebilir. Bu bölümde el-göz ve zaman ofseti için çalışan sayısal çözücü verilmemiştir; matematiksel sözleşme ve uyarım koşulları işlenmiştir.
+
+\section{Dinamik tanılama ve temel atalet parametreleri}
+Bölüm 13'teki robot dinamiği
+\[
+\tau=M(q)\ddot q+b(q,\dot q)+G(q)
+\]
+standart rijit cisim atalet parametrelerine uygun seçimle doğrusal yazılabilir. Kütle, birinci momentler \(mc_x,mc_y,mc_z\) ve referans orijini etrafındaki atalet bileşenleri ayrı sütunlar oluşturur. Kütle ve ağırlık merkezi ayrı bağımsız çarpanlar olarak doğrusal değildir; birinci moment kullanmak bu problemi çözer. Ters dinamik regresyonu \(\tau=Y(q,\dot q,\ddot q)\pi\) biçimindedir. Farklı bağlantıların bazı parametreleri yalnız birleşimler halinde görünür. Bu nedenle standart parametrelerin tümünün birebir tanılanması beklenmemelidir \cite{gautier1991base}.
+
+Ortak 2R modelinde \(a=L_1\), \(c_i\) bağlantı merkezinin eksen uzaklığı, \(I_i\) merkez etrafındaki z ataleti. Dört bağımsız birleşim seçelim:
+\[
+A=I_1+m_1c_1^2+m_2a^2+D,\quad D=I_2+m_2c_2^2,\quad
+P=m_1c_1+m_2a,\quad Q=m_2c_2.
+\]
+Bilinen \(a\) ile bağlaşım \(B=aQ\). \(C=\cos q_2\), \(S=\sin q_2\), \(g_{12}=g\cos(q_1+q_2)\).
+\[
+M=\begin{bmatrix}A+2aQC&D+aQC\\D+aQC&D\end{bmatrix},
+\quad
+b=\begin{bmatrix}-aQS(2v_1v_2+v_2^2)\\aQSv_1^2\end{bmatrix},
+\]
+\[
+G=\begin{bmatrix}gP\cos q_1+Qg_{12}\\Qg_{12}\end{bmatrix}.
+\]
+\(\vartheta=(A,D,P,Q)^\trans,\ u=\ddot q,\ v=\dot q\) ile regresör
+\[
+Y_\tau=\begin{bmatrix}
+u_1&u_2&g\cos q_1&a(2Cu_1+Cu_2-S(2v_1v_2+v_2^2))+g_{12}\\
+0&u_1+u_2&0&a(Cu_1+Sv_1^2)+g_{12}
+\end{bmatrix}.
+\]
+Böylece \(\tau=Y_\tau\vartheta\). \(A,D\) kg m$^2$, \(P,Q\) kg m birimindedir. \(a\) bilinmediğinde \(B=aQ\) kısıtı farklı bir tanılama problemi yaratır. Bu modelde \(B\)'yi bağımsız beşinci parametre olarak tanılamak mümkün bir genişletilmiş regresyondur, fakat gerçek parametre ilişkisini bozabilir.
+
+Orijinal JSON ile \(A=.216,D=.024,P=.56,Q=.12\). Örneğin statik \(q=(0,0)\) ölçümü yalnız \(G=(6.6708,1.1772)\) Nm üretir. Her ne kadar çok sayıda farklı statik konumla \(P,Q\) belirlenebilse de \(A,D\) sütunları sıfırdır; rank en fazla iki. Dinamik ivme uyarımı gerekir. Temel parametrelerden tek tek bütün kütleleri ve ataletleri geri bulmak genel olarak tek çözüm vermez. CAD, tartı ve bağımsız atalet deneyleri ek bilgi sağlayabilir.
+
+\begin{workedexamplebox}{Model fiziksel geçerliliği}
+\(\det M=(A+2aQC)D-(D+aQC)^2=D(A-D)-(aQ)^2C^2\). Tüm açılarda \(M\succ0\) için \(D>0\) ve \(D(A-D)>(aQ)^2\) yeterli ve bu model için gerekli koşuldur. Nominal değerlerle \(D(A-D)=.004608\), \((aQ)^2=.002304\). Kısıtsız regresyonun bu eşitsizliği otomatik koruduğu varsayılmamalıdır. Ayrıca \(M\succ0\) olması, kestirilen birleşimlerin tüm fiziksel bağlantı kütle ve atalet koşullarını tek başına doğrulamaz.
+\end{workedexamplebox}
+
+\subsection{Sürtünme, motor ve ölçüm yanlılığı}
+Bölüm 15'teki viskoz ve Coulomb sürtünme yaklaşımı \(\tau_f=b_v\dot q+f_c\operatorname{sgn}\dot q\) uygun hız bölgesinde doğrusal regresöre sütun olarak eklenebilir. Duruşta statik sürtünme küme değerli olduğundan \(\operatorname{sgn}(0)=0\) fiziksel tutunma modelini tamamlamaz. Düşük hız örnekleri ayrı sınıflandırılabilir; yaklaşım yönü, sıcaklık ve yük değişimi ölçülür. Motor akımı üzerinden tork tahmini \(N k_t i\) ancak dişli verimi, akım ofseti, rotor ataleti ve iç kayıplar hesaba katıldığında uygun referans olabilir. Tork sabiti ve kütle parametreleri bilinmiyorsa ortak ölçek belirsizliği doğabilir. Bu deneyde sürtünme ve motor parametreleri tanılanmamıştır.
+
+\section{Aykırı değerler, sağlam regresyon ve tanılama sınırları}
+Kare maliyet büyük artıkların etkisini karesel artırır. Yansıma, yanlış özellik eşlemesi, iletişim veya algılama hatası gibi aykırı örnekler kestirimi belirgin kaydırabilir. Huber kaybı
+\[
+\rho_\delta(r)=\begin{cases}
+r^2/2&|r|\le\delta,\\
+\delta(|r|-\delta/2)&|r|>\delta
+\end{cases}
+\]
+küçük artıklarda karesel, büyük artıklarda doğrusal büyür. İteratif yeniden ağırlıklı en küçük kareler (IRLS) için \(w(r)=\min(1,\delta/|r|)\), \(r=0\) halinde \(w=1\). Her iterasyonda yeni ağırlıklarla doğrusal veya yerel doğrusal problem çözülür. Huber eşiği artık biriminde veya önceden whiten edilmiş artıkta boyutsuz tanımlanır. Bu yöntem yanlış veri kaynağı doğrulamasının yerine geçmez. Model sistematik olarak yanlışsa büyük artıkları küçümsemek gerçek fiziksel hatayı gizleyebilir. Deneyde her koordinat ayrı ağırlıklandırılır; iki boyutlu ortak ölçüm kovaryansı ve grup sağlam kaybı farklı seçeneklerdir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch28-huber}
+\caption{Normalize edilmiş Huber ve kare kaybının büyük artıklara farklı duyarlılığı.}
+\end{figure}
+
+Regresör hataları önemlidir. \(\dot q,\ddot q\) gürültülü enkoder verisinden sayısal türevlenirse hata büyüyebilir. Bağımsız eş varyanslı konum gürültüsü \(\sigma_q^2\) için merkezi hız farkının varyansı \(\sigma_q^2/(2h^2)\); üç noktalı ikinci farkın varyansı \(6\sigma_q^2/h^4\). Adımı küçültmek kesme hatasını azaltırken gürültüyü artırabilir. Offline sıfır fazlı filtre, çevrimdışı tanılama için kullanılabilir; gerçek zamanda gelecekteki ölçüme dayanan filtre nedensel değildir. Filtrelenmiş tork, hız ve ivme aynı zaman hizalamasında olmalıdır. Girdi hatası klasik OLS'nin yansızlık koşullarını bozabilir. Toplam en küçük kareler, araç değişkenleri, durum-uzayı maksimum olabilirliği veya bütünleşik enerji regresyonu uygun varsayımlarla kullanılabilir; hiçbirinin bütün ölçüm hatalarında otomatik doğru olduğu söylenemez.
+
+\section{Belirsizlik yayılımı: varyans ve en kötü durum ayrımı}
+Bir çıktı \(z=f(\eta)\), giriş tahmini \(\bar\eta\), kovaryans \(P_\eta\). İlk mertebe
+\[
+\Delta z\simeq H_\eta\Delta\eta,\qquad P_z\simeq H_\eta P_\eta H_\eta^\trans,
+\quad H_\eta=\left.\frac{\partial f}{\partial\eta}\right|_{\bar\eta}.
+\]
+Korelasyon varsa çapraz kovaryanslar korunur. İki skaler giriş için \(u_z^2\simeq h_1^2u_1^2+h_2^2u_2^2+2h_1h_2\operatorname{cov}(\eta_1,\eta_2)\). Bağımsızlık kanıtı olmadan kareler toplamı yapmak yanlış olabilir. JCGM GUM kılavuzu ölçüm modelindeki bileşen ve birleşik belirsizliğin açık tanımlanması için referanstır \cite{jcgm100}. Bir standart sapma deterministik maksimum hata değildir. Bir Gauss modelinde destek sınırsızdır; güvenlik tamponu için olasılıksal risk kabulü veya doğrulanmış deterministik üst sınırlar gereklidir.
+
+Eğer \(|\Delta\eta_i|\le b_i\) deterministik olarak biliniyorsa doğrusal modelde çıktı bileşeni için \(|\Delta z_j|\le\sum_i|H_{ji}|b_i\). Doğrusal olmayan modelde kalan terimler veya bütün aralıkta Jacobian sınırı eklenir. Bu hesap olasılıksal kovaryansla aynı iddia değildir. Kalibrasyon yanlılığı, tekrar edilebilir gürültü ve model eksikliği ayrı hata bütçesi kalemleri olarak saklanmalıdır.
+
+\subsection{2R konum belirsizliği}
+Girişler \(\eta=(L_1,L_2,q_1,q_2)\). \(p=(x,y)\) ve \(s=q_1+q_2\):
+\[
+H_\eta=\begin{bmatrix}
+\cos q_1&\cos s&-y&-L_2\sin s\\
+\sin q_1&\sin s&x&L_2\cos s
+\end{bmatrix}.
+\]
+Açı hatalarının etkisi bağlantı uzunluğuyla büyür. Yakın tekillik ileri kinematik belirsizliğinin mutlaka sonsuz olması anlamına gelmez; ters kinematik duyarlılığı ile ileri duyarlılık farklıdır. Kinematik kalibrasyonun kovaryansı gerçek eklem ölçüm kovaryansıyla ortak olabilir; bu örnekte geometrik uzunluk hataları bağımsız, iki açı hatası .6 korelasyonludur.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch28-covariance}
+\caption{Nominal TCP çevresinde birinci mertebe kovaryans elipsi; eksenler mm.}
+\end{figure}
+
+Monte Carlo yaklaşımında tanımlanan ortak giriş dağılımından örnekler çekilir ve doğrusal olmayan ileri model her örnek için hesaplanır. Örnek ortalama ve kovaryans, gerekirse ampirik yüzdelikler bulunur. Monte Carlo sonuçları giriş dağılımı yanlışsa doğru fiziksel belirsizlik vermez. Nadir olay olasılığı için örnek sayısı ve güven aralığı önemlidir. Bu bölüm 30000 örnekle yalnız kovaryans karşılaştırması yapar; uç risk veya güvenlik sertifikası üretmez.
+
+\subsection{Tork belirsizliği}
+Dinamik regresör tam biliniyorsa \(\tau=Y_\tau\vartheta\) ve \(P_\tau=Y_\tau P_\vartheta Y_\tau^\trans\). Durum ölçümleri de hatalıysa \(H_xP_xH_x^\trans\) ve varsa çapraz kovaryans terimleri eklenir. Referans tork ile aktüatörün gerçekten ürettiği tork arasındaki fark ayrıca motor modeli ve ölçümden gelir. Bilinen parametre kovaryansını bütün dinamik model hatası saymak eksiktir. Yük değişikliği, sıcaklık ve esneklik gibi model eksiklikleri, belirsizlik modelinin dışında bırakılmışsa kabul testinde ayrıca incelenir.
+
+\section{Hata bütçesi ve bağımsız kabul}
+Bir robot görevi için örneğin 2 mm TCP hata hedefi konum ölçüm cihazı, eklem ölçümü, kalibrasyon, zaman hizalama, mekanik esneklik ve kontrol artığı arasında paylaştırılabilir. Bu bölüm herhangi bir gerçek robot için bu hedefin sağlandığını iddia etmez. Hata bütçesi kullanım konfigürasyonuna, yük ve hız bölgesine bağlıdır; tek home pozundaki ölçüm bütün çalışma uzayının temsilcisi değildir. Ölçülen referansın kendisi de belirsizdir. Kalibrasyon sonrası kullanılan doğrulama verisi eğitimle aynı örnekler olmamalıdır. Zaman serisinde ardışık örneklerin rastgele karıştırılması sızıntı yaratabilir; farklı hareket, farklı deney oturumu ve ayrı fiziksel koşullar daha güçlü doğrulama sağlar.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule Kaynak & Kabulde ayrı tutulacak büyüklük\\\midrule
+Geometri & Uzunluk, eksen ve takım ofseti duyarlılığı\\
+Enkoder & Çözünürlük, sıfır, tekrarlanabilirlik, boşluk\\
+Dış ölçüm & Referans çerçevesi ve cihaz belirsizliği\\
+Zaman & Saat ofseti, drift, veri yaşı\\
+Yapısal model & Yük, esneklik, sürtünme, termal etki\\
+Kontrol & Takip artığı, doyum ve gecikme\\\bottomrule
+\end{tabularx}
+\end{center}
+Hata türlerinin birbiriyle korelasyonu ve kabul kararı riski kaydedilmelidir. Ölçüm belirsizliğiyle birlikte sınır kabulü için karar kuralı önceden seçilir. RMS ortalama davranışı, maksimum örnek hatası uç gözlemi, yüzdelik ise dağılımı temsil eder; bunların hiçbiri tek başına tüm zaman ve tüm çalışma uzayı garantisi değildir.
+
+\section{Sayısal deneyler: geometri}
+6028 tohumuyla 240 eğitim ve bağımsız 160 doğrulama konfigürasyonu, her eklem \([-2.5,2.5]\) rad içinde seçilir. İdeal gerçek uzunluklar .402,.297 m, ofsetler .012,-.018 rad. Temiz eğitim ölçümlerine her TCP koordinatında .4 mm standart sapmalı bağımsız Gauss gürültüsü eklenir. Aykırı eğitim kümesinde her 17. konfigürasyonda aynı gürültülü örneğe \(+12,-9\) mm sapma eklenmiştir; toplam 15 ölçüm çifti. Normal regresyon her iki veri kümesine, Huber IRLS yalnız aykırı kümeye uygulanır. Huber eşik değeri 1 mm, iterasyon sayısı 25; durma toleransına göre optimalite sertifikası verilmez. Doğrulama hedefleri bağımsız konfigürasyonlarda gürültüsüz sentetik gerçek modelden üretilir; gerçek ölçüm cihazı belirsizliği içeren test değildir.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule Model&$L_1$ (mm)&$L_2$ (mm)&$\delta_1$ (mrad)&$\delta_2$ (mrad)\\\midrule
+Gizli gerçek&402&297&12&-18\\
+Temiz OLS&402.013&296.974&12.006&-17.973\\
+Aykırı OLS&402.056&297.036&11.403&-17.790\\
+Huber IRLS&402.017&296.975&11.959&-17.983\\\bottomrule
+\end{tabular}
+\end{center}
+Doğrulamada Öklid konum hatasının RMS değeri:
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule Model & RMS (mm)\\\midrule
+Nominal&5.799857\\
+Temiz OLS&.028648\\
+Aykırı OLS&.297798\\
+Huber IRLS&.032696\\\bottomrule
+\end{tabular}
+\end{center}
+Aynı aykırı veri için Huber, OLS'nin doğrulama RMS hatasını yaklaşık yüzde 89 azaltmıştır. Temiz eğitim modeli de ayrıca iyi sonuç verir. Parametre kestiriminin gürültü standart sapmasından daha küçük hata vermesi, çok örnekli ortalamayla uyumludur; gerçek cihazın mikrometre hassasiyeti anlamına gelmez. Gürültüsüz regresyonun birleşik \(\beta\) farkı \(2.777\times10^{-16}\) m'dir. Sabit dirsek açısı rank negatif kontrolü reddedilmiştir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch28-geometry-errors}
+\caption{Bağımsız konfigürasyonlarda nominal, temiz ve aykırı verili kalibrasyonun konum hata normu.}
+\end{figure}
+
+\section{Sayısal deneyler: temel dinamik parametreler}
+Orijinal 2R JSON modeliyle 600 bağımsız sentetik durum: \(q_i\in[-2.5,2.5]\), \(\dot q_i\in[-1,1]\), \(\ddot q_i\in[-2,2]\). Bunlar birbirinden bağımsız anlık örneklerdir; fiziksel olarak sürekli yürütülebilir bir tanılama yörüngesi değildir. İlk 400 durumun iki tork çıktısına .02 Nm standart sapmalı bağımsız Gauss gürültüsü eklenerek 800 satırlı regresyon çözülür. Son 200 durumun 400 tork bileşeni gürültüsüz doğrulama hedefidir.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule Parametre&Gerçek&Kestirim&Birim\\\midrule
+$A$&.216&.21679210&kg m$^2$\\
+$D$&.024&.02349307&kg m$^2$\\
+$P$&.56&.56010604&kg m\\
+$Q$&.12&.11991763&kg m\\\bottomrule
+\end{tabular}
+\end{center}
+Tork bileşeni RMS hatası \(0.00123512\) Nm. Regresör ile doğrudan dinamik ifade arasındaki maksimum iki bileşenli norm \(1.7902\times10^{-15}\) Nm. Gürültüsüz temel parametre farkının karma birimli normu \(5.663\times10^{-16}\). Yalnız statik durumlarda rank eksikliği algılanmıştır. Kestirimde fiziksel atalet eşitsizliği sert kısıt olarak uygulanmamıştır; sonuçların üretim modeline kabulünde bu denetim gerekir. Dinamik deneyde geometrik kalibrasyonda kestirilen farklı uzunluk ve ofsetler kullanılmamıştır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch28-torque}
+\caption{Bağımsız durumlarda kestirilen temel parametreler ile gürültüsüz referans arasındaki tork artıkları.}
+\end{figure}
+
+\section{Sayısal deneyler: korelasyonlu belirsizlik}
+Nominal \(q=(.3,1.0)\) rad, \(L=(.4,.3)\) m. Uzunluk standart sapmaları .5 mm, açı standart sapmaları .002 rad; yalnız açı çiftinde korelasyon .6. Birinci mertebe kovaryans, mm$^2$ biriminde:
+\[
+P_{\rm lin}=\begin{bmatrix}1.808894&-1.110269\\-1.110269&1.313011\end{bmatrix}.
+\]
+30000 ortak Gauss örneğiyle doğrusal olmayan ileri kinematik kullanıldığında ampirik kovaryans:
+\[
+P_{\rm MC}=\begin{bmatrix}1.803893&-1.112204\\-1.112204&1.313208\end{bmatrix}.
+\]
+Göreli Frobenius farkı \(\|P_{\rm lin}-P_{\rm MC}\|_F/\|P_{\rm lin}\|_F=.0020882\), yani yüzde .20882. Bu küçük hata seçilen düşük belirsizlik ve örnek sayısı altında birinci mertebe yaklaşımı destekler; büyük açısal hata, çok modlu dağılım veya başka konfigürasyonlar için aynı sonuç garanti değildir. İki boyutlu bir standart kovaryans elipsi \(e^\trans P^{-1}e=1\) iki boyutlu Gauss modelinde yaklaşık yüzde 39.35 olasılık içerir, yüzde 68 değildir. İstenen güven düzeyi için uygun ki-kare eşiği gerekir.
+
+\section{Sürümlü kalibrasyonun yürütücüye aktarılması}
+Bölüm 27'deki model kimliği ve epoch sözleşmesine kalibrasyonun veri kaynağı, ölçüm zamanı, parametre birimleri, belirsizlik modeli, geçerlilik bölgesi ve doğrulama kaydı eklenir. Önerilen akış: ham veriyi değişmeden sakla; ölçüm kalite denetimini yap; kalibrasyon ve doğrulama kümelerini ayır; çözücü ve parametre ölçeklerini kaydet; rank ve fiziksel geçerliliği denetle; bağımsız hata metriğini hesapla; kabul koşulunu değerlendir; yeni modeli yetkili ve atomik şekilde etkinleştir. Başarısız kabul, eski modelin sonsuza kadar geçerli olduğu anlamına gelmez; geçerlilik süresi ve çalışma koşulu ayrıca izlenir.
+
+Saha kalibrasyonunda tek bir iyi RMS sayısı üzerinden model değiştirilmemelidir. Donanım değişikliği, yeniden montaj, takım değişimi, sıcaklık veya aşınma ile model geçerliliği sona erebilir. Kalibrasyon verisinin gerçekten hangi robota ait olduğu, ham ölçümün işlenme zinciri, yazılım sürümü, ölçüm referansının izlenebilirliği ve tekrar edilebilirlik önemlidir. Tekrar kalibrasyon politikası model değişiminin kontrol ve güvenlik katmanlarında yarattığı etkileri de kapsamalıdır.
+
+Deneylerde V8 üzerinde 240 eğitim/160 doğrulama geometrik konfigürasyonu, 400 eğitim/200 doğrulama dinamik durumu ve 30000 Monte Carlo örneği çalıştırılmıştır. İki CSV'de 360 bağımsız doğrulama satırı saklanır. Gerçek ölçüm, fiziksel tanılama yörüngesi, el-göz ve zaman ofseti çözücüsü, genel fiziksel atalet kısıtlı regresyon, donanım kabulü, Node.js dosya katmanı, PDF derlemesi ve bağımsız teknik/görsel inceleme henüz doğrulanmamıştır.
+
+\section{Düşünme soruları ve uygulamalar}
+\begin{enumerate}
+\item Kalibrasyon, parametre tanılama, durum kestirimi ve model doğrulama arasındaki farkı bir robot örneğiyle açıklayın.
+\item Ağırlıklı en küçük kareler ve whitening işlemini türetin. Normal denklemlerin koşullanma etkisini gösterin.
+\item 2R geometrik parametre dönüşümünü karmaşık sayı gösterimiyle kurun; sabit dirsek açısındaki rank kaybını ispatlayın.
+\item Bilinmeyen taban dönüşümü eklenirse hangi parametrelerin gauge özgürlüğüne sahip olduğunu tartışın.
+\item El-göz probleminde tek dönme ekseni uyarımının zayıf doğrultularını inceleyin.
+\item Ortak 2R modelinin dört temel dinamik parametre regresörünü doğrudan Lagrange denklemlerinden çıkarın.
+\item Statik verilerle \(A,D\)'nin tanılanamamasını gösterin. Güvenli, süreklilik ve ivme sınırlarına uyan dinamik uyarım yörüngesi önerin.
+\item Huber eşiğini değiştirerek bağımsız doğrulama hatasını karşılaştırın. Eşik seçimini doğrulama verisine aşırı uyarlamayın.
+\item Enkoder gürültüsünden ikinci fark ivme varyansını türetin. Örnek aralığı ve filtre gecikmesinin etkisini tartışın.
+\item Korelasyon .6 yerine 0 ve -.6 olduğunda TCP kovaryansını hesaplayın; güvenlik tamponuyla standart sapmanın farkını açıklayın.
+\item Kestirilen dinamik parametreler için tüm açılarda pozitif tanımlılık koşulunu sınayın. Bağlantı ataletinin fiziksel geçerliliğinin neden ayrı olduğunu açıklayın.
+\item Bir gerçek robot kalibrasyonu için ayrı eğitim, doğrulama, ölçüm belirsizliği ve model etkinleştirme kabul matrisi hazırlayın.
+\end{enumerate}
+\chapterbibliography
