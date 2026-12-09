@@ -47,6 +47,14 @@ jobs:
         run: |
           mkdir -p output
           /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json
+      - name: Reproduce embedded-system figure data
+        if: matrix.book == 'UYM-004'
+        run: |
+          set -euo pipefail
+          cd source/books/UYM-004
+          for script in ch02_budget ch03_selection ch05_boot_policy ch08_phase ch09_interfaces ch10_dma; do
+            python3 "simulations/python/$script.py"
+          done
       - name: Build preview without publishing credentials
         env:
           BOOK: ${{ matrix.book }}
