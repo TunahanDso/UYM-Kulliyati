@@ -44,7 +44,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 | 21 | Hız, konum ve moment çevrimleri | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 22 | Alan zayıflatma, MTPA ve gerilim sınırları | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 23 | Sensörlü ve sensörsüz rotor kestirimi | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 24 | Rejeneratif frenleme ve dört bölgeli çalışma | Planlandı |
+| 24 | Rejeneratif frenleme ve dört bölgeli çalışma | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 
 ## V — Tümleşik sürücü mühendisliği
 
