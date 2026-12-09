@@ -2,13 +2,10 @@
 import argparse,json,re,subprocess,tempfile
 from pathlib import Path
 from preview_catalog import inspect
-from discover_books import discover,canonical_books,api,BOOK,SHA
+from discover_books import canonical_sources,api,BOOK,SHA
 
 def sources():
-    pages=api("branches?per_page=100","--paginate","--slurp")
-    refs=[x for page in pages for x in page]
-    main=next(x["commit"]["sha"] for x in refs if x["name"]=="main")
-    return discover(refs,canonical_books(main))
+    return canonical_sources(api("branches/main")["commit"]["sha"])
 
 def read_registry():
     import base64
@@ -65,7 +62,9 @@ def apply(path):
         token=json.load(response)["value"]
     endpoint="https://mdknugxofamcvjbxyhcy.supabase.co/functions/v1/scholar-ci-editorial"
     registry=data["registry"]
-    if read_registry()!=registry:raise RuntimeError("registry advanced; retry next cycle")
+    fresh_registry=read_registry()
+    if fresh_registry["books"]!=registry["books"]:raise RuntimeError("registry changed; retry next cycle")
+    registry=fresh_registry
     req=urllib.request.Request(endpoint,data=json.dumps(registry,ensure_ascii=False).encode(),headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},method="POST")
     with urllib.request.urlopen(req,timeout=35) as response:
         receipt=json.load(response)

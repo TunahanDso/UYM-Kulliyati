@@ -2,7 +2,7 @@
 Legacy work/uym-NNN-slug or work/uymNNN-slug branches remain supported.
 A unique authoring branch takes precedence over the main-tree baseline.
 """
-import json, re, subprocess
+import base64, functools, json, re, subprocess
 BRANCH=re.compile(r"work/uym-?((?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2}))-[a-z0-9][a-z0-9-]{0,100}")
 BOOK=re.compile(r"UYM-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})")
 SHA=re.compile(r"[a-f0-9]{40}")
@@ -31,6 +31,7 @@ def discover(refs, canonical_books=()):
 def api(path,*flags):
     return json.loads(subprocess.check_output(["gh","api",*flags,"repos/"+REPO+"/"+path],text=True))
 
+@functools.lru_cache(maxsize=512)
 def tree(sha,recursive=False):
     if not SHA.fullmatch(sha):raise ValueError("invalid tree identity")
     d=api("git/trees/"+sha+("?recursive=1" if recursive else ""))
@@ -72,11 +73,63 @@ def canonical_books(main_sha):
         found.extend(authored_paths(paths))
     return sorted(found)
 
+@functools.lru_cache(maxsize=512)
+def root_entries(commit):
+    if not SHA.fullmatch(commit):raise ValueError("invalid commit")
+    d=tree(api("git/commits/"+commit)["tree"]["sha"])
+    if d.get("truncated"):raise ValueError("truncated root")
+    return {x["path"]:x["sha"] for x in d["tree"]}
+
+@functools.lru_cache(maxsize=512)
+def book_entries(commit):
+    root=root_entries(commit)
+    if "books" not in root:return {}
+    d=tree(root["books"])
+    if d.get("truncated"):raise ValueError("truncated books")
+    return {x["path"]:x["sha"] for x in d["tree"] if x["type"]=="tree" and BOOK.fullmatch(x["path"])}
+
+def build_identity(commit,book):
+    root=root_entries(commit)
+    return (book_entries(commit).get(book),root.get("shared"),root.get("latexmkrc"))
+
+def canonical_text(commit,path):
+    r=api("contents/"+path+"?ref="+commit)
+    if r.get("encoding")!="base64":raise ValueError("invalid canonical metadata")
+    return base64.b64decode(r["content"]).decode("utf-8")
+
+def latest_path_commit(main,path):
+    r=api("commits?sha="+main+"&path="+path+"&per_page=1")
+    if not isinstance(r,list) or not r:return None
+    sha=r[0]["sha"]
+    if not SHA.fullmatch(sha):raise ValueError("invalid path history")
+    return sha
+
+def choose_snapshot(book,main,receipt,shared_revs):
+    identity=build_identity(main,book)
+    if not identity[0]:raise ValueError("missing canonical book")
+    # Imported author revisions are valid sources only if every build input
+    # exactly matches the canonical main tree. This keeps old release ancestry.
+    if receipt and receipt.get("tree")==identity[0]:
+        source=receipt.get("commit")
+        if isinstance(source,str) and SHA.fullmatch(source) and build_identity(source,book)==identity:return source
+    candidates=[latest_path_commit(main,"books/"+book),*shared_revs]
+    for source in dict.fromkeys(candidates):
+        if source and build_identity(source,book)==identity:return source
+    # Never use an author branch head whose bytes differ from main.
+    return main
+
+def canonical_sources(main):
+    active=set(re.findall(r"^\| \[(UYM-[0-9]{3})\]\(books/\1/\)",canonical_text(main,"CATALOG.md"),re.M))
+    if not active:raise ValueError("missing active registry")
+    manifest=json.loads(canonical_text(main,"scholar/docs/BOOK-SOURCE-IMPORT.json"))
+    receipts={x["book_id"]:x for x in manifest["sources"]}
+    if len(receipts)!=len(manifest["sources"]):raise ValueError("duplicate source receipts")
+    shared_revs=[latest_path_commit(main,p) for p in ("shared","latexmkrc")]
+    return [{"book":book,"branch":"main","sha":choose_snapshot(book,main,receipts.get(book),shared_revs)}
+            for book in canonical_books(main) if book in active]
+
 def main():
-    pages=api("branches?per_page=100","--paginate","--slurp")
-    refs=[item for page in pages for item in page]
-    main_sha=next((x["commit"]["sha"] for x in refs if x["name"]=="main"),None)
-    if main_sha is None:raise ValueError("canonical main branch missing")
-    print(json.dumps({"include":discover(refs,canonical_books(main_sha))},ensure_ascii=False,separators=(",",":")))
+    main_sha=api("branches/main")["commit"]["sha"]
+    print(json.dumps({"include":canonical_sources(main_sha)},ensure_ascii=False,separators=(",",":")))
 
 if __name__=="__main__":main()

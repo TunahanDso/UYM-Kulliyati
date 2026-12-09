@@ -13,7 +13,7 @@ import boto3
 from botocore.config import Config
 from manifest import build_manifest
 import oidc_preview
-from discover_books import api as github_api,discover,canonical_books
+from discover_books import api as github_api,canonical_sources
 from publish import BUCKET, ENDPOINT, SUPABASE, upload_verified, verify_pdf
 
 BOOK_ID=re.compile(r"UYM-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})")
@@ -74,9 +74,8 @@ def ancestor(older,newer):
     return result.get("status") in ("ahead","identical") and result.get("merge_base_commit",{}).get("sha")==older
 
 def live_head(book):
-    refs=[x for page in github_api("branches?per_page=100","--paginate","--slurp") for x in page]
-    main=next(x["commit"]["sha"] for x in refs if x["name"]=="main")
-    return next((x["sha"] for x in discover(refs,canonical_books(main)) if x["book"]==book),None)
+    main=github_api("branches/main")["commit"]["sha"]
+    return next((x["sha"] for x in canonical_sources(main) if x["book"]==book),None)
 
 def activate_snapshot(book,source,payload):
     for attempt in range(3):
