@@ -1,0 +1,252 @@
+\chapter{Tek ve Üç Fazlı Eviriciler, PWM ve SVPWM}
+\label{chap:inverters}
+\begin{chaptergoalbox}
+Bu bölüm sonunda okuyucu gerilim kaynaklı eviricinin anahtarlama durumlarını ve akım yollarını açıklayabilecek; tek fazlı H-köprüde bipolar ve unipolar PWM'yi ayırabilecek; üç fazlı iki seviyeli köprünün kutup, faz ve hat gerilimlerini türetebilecek; uzay vektörü geometrisinden SVPWM bekleme sürelerini hesaplayabilecek; SPWM ile SVPWM'nin doğrusal modülasyon sınırlarını karşılaştırabilecek; ölü zaman, ortak mod, sayısal çözünürlük, minimum darbe ve akım örnekleme kısıtlarını denetleyebilecektir.
+\end{chaptergoalbox}
+
+\section{DC enerji portundan kontrollü AC gerilime}
+Evirici (inverter), DC bara enerjisinin zaman içinde anahtarlanmasıyla alternatif gerilim oluşturur. Motorun akımı yalnız PWM komutuna bağlı değildir: sargı endüktansı, direnç, geri EMK ve mekanik durum da belirleyicidir. Bölüm 9'daki DC bara enerji denklemi evirici için giriş sınırını; Bölüm 6'daki sürücü ve koruma ilkeleri fiziksel anahtarlamanın sınırlarını oluşturur. Bu bölüm gerilim kaynaklı, iki seviyeli evirici (VSI) üzerinde yoğunlaşır. Akım kaynaklı, çok seviyeli ve rezonanslı eviriciler farklı depolama ve komütasyon koşullarına sahiptir \cite{mitinv17,mitinv23,erickson2020}.
+
+$V_{\rm dc}>0$ sabit ideal DC bara gerilimi (V), $O$ negatif bara referansı, $S_k\in\{0,1\}$ bacağın ideal üst anahtar durumu olsun. $S_k=1$ üst, $S_k=0$ alt anahtar iletim komutudur; iki fiziksel anahtarın birlikte iletmemesi için Bölüm 6'daki donanım ve zamanlama gerekir. İdeal kutup gerilimi $v_{kO}=S_kV_{\rm dc}$. Yüke akan faz akımı $i_k$ pozitif kabul edilir. Negatif faz akımında üst veya alt ters iletim yolu cihaz tipine göre değişir; lojik $S_k$ akımın işaretini belirlemez.
+
+\section{Tek fazlı H-köprü}
+İki bacağın orta uçları arasındaki yük gerilimi
+\[
+v_{ab}=V_{\rm dc}(S_a-S_b)
+\]
+olur. $(1,0)$ için $+V_{\rm dc}$, $(0,1)$ için $-V_{\rm dc}$, $(0,0)$ ve $(1,1)$ için sıfırdır. İdeal sıfır gerilim durumunda endüktif yük akımı dolaşabilir; sıfır gerilim, sıfır akım değildir. $p_{\rm ac}=v_{ab}i$ negatif olduğunda enerji DC baraya dönebilir. Kaynağın ve kondansatörün kabul kapasitesi ayrıca değerlendirilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch10-bridge}
+\caption{H-köprü ve yük gerilimi işaret sözleşmesi. Güç anahtarlarının ters iletim yolları cihaz mimarisine bağlıdır.}
+\end{figure}
+
+\subsection{Kare dalga ve temel harmonik}
+Her yarı periyotta sırasıyla $+V_{\rm dc}$ ve $-V_{\rm dc}$ uygulanırsa odd simetrili kare dalga elde edilir:
+\[
+v_{ab}(\theta)=\frac{4V_{\rm dc}}{\pi}
+\sum_{h=1,3,5,\ldots}\frac{\sin(h\theta)}{h}.
+\]
+Temel gerilim RMS'i $4V_{\rm dc}/(\pi\sqrt2)$, tüm dalganın RMS'i $V_{\rm dc}$. THD $\sqrt{\pi^2/8-1}$. Bu değer gerilim THD'sidir, motor akım THD'si değildir. Lineer RL yükte her harmonik için $I_{h,\rm rms}=V_{h,\rm rms}/\sqrt{R^2+(h\omega L)^2}$; geri EMK bulunan motor için gerilim farkı ve frekansa bağlı model gerekir.
+
+\subsection{Bipolar ve unipolar sinüzoidal PWM}
+Taşıyıcı üçgeninin genliği $\pm1$, referans $r=m\sin\omega t$, $0\le m\le1$. Bipolar H-köprüde karşılaştırıcıya bağlı olarak $v_{ab}\in\{\pm V_{\rm dc}\}$, bir taşıyıcı periyodunda pozitif durum oranı $d=(1+r)/2$ ise
+\[
+\overline v_{ab}=(2d-1)V_{\rm dc}=mV_{\rm dc}\sin\omega t.
+\]
+Unipolar PWM'de iki bacak $r_a=r$, $r_b=-r$ ile aynı taşıyıcıya göre ayrı karşılaştırılır. $d_a=(1+r)/2$, $d_b=(1-r)/2$; aynı ortalama gerilim elde edilir ancak anlık çıkış $\{-V_{\rm dc},0,+V_{\rm dc}\}$ seviyelerindedir. Simetrik taşıyıcı ve uygun örnekleme koşullarında hat geriliminin baskın anahtarlama bileşenleri daha yüksek frekansa taşınabilir. Bu her çalışma noktasında tam iki kat etkin frekans veya yarı kayıp garantisi değildir.
+
+\begin{workedexamplebox}{48 V tek faz köprü}
+$m=0{,}8$ için ideal doğrusal PWM temel tepe gerilimi 38,4 V, RMS 27,153 V. Kare dalgada temel RMS 43,215 V olsa da düşük dereceli harmonikler mevcuttur. Motor veya filtre seçimi yalnız temel RMS'e bakılarak yapılamaz.
+\end{workedexamplebox}
+
+\section{Üç fazlı iki seviyeli evirici}
+Üç bacak ve altı aktif anahtar kullanılır. Üç telli yıldız bağlı, dengeli ve sıfır bileşen yolu olmayan ideal yükte $i_a+i_b+i_c=0$. Yükün faz empedansları eşit ve iç kaynak gerilimlerinin toplamı sıfırsa yüzen nötr potansiyeli
+\[
+v_{nO}=\frac{V_{\rm dc}}{3}(S_a+S_b+S_c).
+\]
+Böylece
+\[
+\begin{bmatrix}v_{an}\\v_{bn}\\v_{cn}\end{bmatrix}
+=\frac{V_{\rm dc}}3
+\begin{bmatrix}2&-1&-1\\-1&2&-1\\-1&-1&2\end{bmatrix}
+\begin{bmatrix}S_a\\S_b\\S_c\end{bmatrix}.
+\]
+Hat gerilimleri $v_{ab}=V_{\rm dc}(S_a-S_b)$, $v_{bc}=V_{\rm dc}(S_b-S_c)$, $v_{ca}=V_{\rm dc}(S_c-S_a)$. Nötrün fiziksel olarak bağlandığı veya faz empedanslarının dengesiz olduğu sistemde nötr denklemi ayrıca çözülmelidir. Hat gerilimi farkları ise kutup denklemlerinden doğrudan gelir.
+
+İdeal DC akımı, üst bara iletim durumlarından
+\[
+i_{\rm dc}=S_ai_a+S_bi_b+S_ci_c.
+\]
+Güç eşitliği $V_{\rm dc}i_{\rm dc}=\sum_k v_{kn}i_k$; nötr gerilimi terimi toplam akım sıfır olduğu için iptal olur. Bu, ortalama DC akımının her anda sabit olduğu anlamına gelmez.
+
+\begin{table}[H]
+\centering
+\caption{Sekiz durumun ideal faz gerilimleri ($V_{\rm dc}/3$ biriminde) ve uzay vektörü açısı.}
+\begin{tabular}{crrrl}
+\toprule
+$S_aS_bS_c$ & $v_{an}$ & $v_{bn}$ & $v_{cn}$ & Vektör\\
+\midrule
+000&0&0&0&$V_0$\\
+100&2&-1&-1&$V_1$ (0 derece)\\
+110&1&1&-2&$V_2$ (60 derece)\\
+010&-1&2&-1&$V_3$ (120 derece)\\
+011&-2&1&1&$V_4$ (180 derece)\\
+001&-1&-1&2&$V_5$ (240 derece)\\
+101&1&-2&1&$V_6$ (300 derece)\\
+111&0&0&0&$V_7$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{SPWM: taşıyıcı karşılaştırmalı üç faz modülasyonu}
+Üç dengeli referans $r_a=m\cos\theta$, $r_b=m\cos(\theta-2\pi/3)$, $r_c=m\cos(\theta+2\pi/3)$ olsun. $m$ burada faz referansının taşıyıcı tepesine oranıdır. Doğrusal bölgede $d_k=(1+r_k)/2$ ve yüzen nötr için faz temel tepe büyüklüğü $mV_{\rm dc}/2$ olur. Hatlar arası temel RMS:
+\[
+V_{LL,1,\rm rms}=\frac{\sqrt3}{2\sqrt2}mV_{\rm dc}.
+\]
+$m\le1$ ideal sinüzoidal taşıyıcı modülasyonu sınırıdır. Referans taşıyıcıyı aşarsa görev oranı kırpılır, doğrusal kazanç kaybolur. PWM frekansı $f_s$, temel frekans $f_e$ oranı yan bantları ve örnekleme davranışını belirler; faz referansının periyot içinde sabit varsayılması ancak uygun zaman ölçeği ayrımıyla geçerlidir.
+
+\section{Uzay vektörü: fazlardan düzleme}
+Genlik değişmez Clarke ölçeklemesini kullanalım. $a=e^{j2\pi/3}$ için
+\[
+\underline v=\frac23(v_{an}+av_{bn}+a^2v_{cn}).
+\]
+$1+a+a^2=0$ nedeniyle ortak nötr terimi iptal olur:
+\[
+\underline V(S_a,S_b,S_c)=\frac{2V_{\rm dc}}3(S_a+aS_b+a^2S_c).
+\]
+Altı aktif vektörün genliği $2V_{\rm dc}/3$, komşu açıları 60 derece ve iki sıfır vektörü orijindedir. Düzlemde erişilebilir ortalama vektörler bu altıgenin konveks birleşimleridir; bir periyotta zaman oranları negatif olamaz. Dengeli fazların ters dönüşümü $v_a=\Re(\underline v)$, $v_b=\Re(\underline v/a)$, $v_c=\Re(\underline v/a^2)$. Bu genlik ölçeklemesi, Bölüm 19'daki güç değişmez dönüşümle karıştırılmamalıdır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch10-hexagon}
+\caption{Altı aktif uzay vektörü, doğrusal dairesel referans sınırı ve birinci sektörde referans sentezi.}
+\end{figure}
+
+\begin{derivationbox}{SVPWM bekleme süreleri}
+Referans $\underline v^*=V^*e^{j\theta}$, sektör $k=1,\ldots,6$, yerel açı $\gamma=\theta-(k-1)\pi/3\in[0,\pi/3]$ olsun. Komşu aktif vektörler $\underline V_k$ ve $\underline V_{k+1}$ (son sektörde $V_1$), iki sıfır vektörü toplam $T_0$ süresince uygulanır.
+\[
+\underline v^*T_s=\underline V_kT_1+\underline V_{k+1}T_2,\quad
+T_s=T_1+T_2+T_0.
+\]
+Denklemi sektörün ilk eksenine döndürüp sanal ve gerçek bileşenlere ayırırsak
+\[
+V^*T_s\sin\gamma=(2V_{\rm dc}/3)T_2\sin(\pi/3),
+\]
+\[
+V^*T_s\cos\gamma=(2V_{\rm dc}/3)[T_1+T_2\cos(\pi/3)].
+\]
+Çözüm:
+\[
+\frac{T_1}{T_s}=\frac{\sqrt3V^*}{V_{\rm dc}}\sin(\pi/3-\gamma),
+\quad
+\frac{T_2}{T_s}=\frac{\sqrt3V^*}{V_{\rm dc}}\sin\gamma,
+\quad
+T_0=T_s-T_1-T_2.
+\]
+$T_0<0$ referansın ilgili açıdaki altıgen sınırını aştığını gösterir; negatif süre fiziksel değildir. Doğrusal dairesel çalışma için iç teğet çember yarıçapı $V_{\rm dc}/\sqrt3$'tür. Tek bir açıda daha büyük genlik mümkün olsa da tam tur sabit genlikli sinüzoidal referans sınırı budur.
+\end{derivationbox}
+
+\subsection{Simetrik yedi parçalı dizi ve sektör geçişleri}
+Sektör 1 için örnek dizi $000,100,110,111,110,100,000$. Süreler $T_0/4,T_1/2,T_2/2,T_0/2,T_2/2,T_1/2,T_0/4$. Her komşu durum yalnız bir bacağı değiştirir. Çift sektörlerde tek üst anahtarlı aktif durum önce gelir; ilgili bekleme süreleri durumla birlikte yer değiştirir. Sıfır süreli parçalar uygulamada kaldırılabilir, fakat minimum darbe ve gerçek sürücü davranışı dikkate alınır. Yedi parça tek mümkün dizi değildir; kesikli PWM farklı sıfır vektör dağıtımlarıyla bazı anahtarlama olaylarını azaltabilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch10-sequence}
+\caption{Sektör 1, 48 V bara, 24 V tepe ve 30 derece referans için simetrik dizi.}
+\end{figure}
+
+\begin{workedexamplebox}{Sektör 1'de sayısal sentez}
+$V_{\rm dc}=48$ V, $V^*=24$ V, $\theta=30$ derece, $f_s=20$ kHz. $T_s=50$ mikro s, $T_1=T_2=21{,}650635$ mikro s, $T_0=6{,}698730$ mikro s. Üst anahtar görev oranları $d_a=0{,}933012702$, $d_b=0{,}5$, $d_c=0{,}066987298$. Faz referansları yaklaşık 20,7846 V, 0 V, -20,7846 V. Hat ortalamaları $v_{ab}=20{,}7846$ V ve $v_{bc}=20{,}7846$ V. Burada 24 V, faz gerilim temel tepe genliğidir; hat RMS'i değildir.
+\end{workedexamplebox}
+
+\section{Ortak mod enjeksiyonu ve taşıyıcı eşdeğerliği}
+Üç dengeli faz gerilimi hedefi $u_a,u_b,u_c$ için her bacak görev oranını
+\[
+d_k=\tfrac12+\frac{u_k+u_0}{V_{\rm dc}}
+\]
+şeklinde yazalım. Her $d_k$'nın $[0,1]$ içinde kalması için $u_0$ aralığı
+\[
+-\tfrac12 V_{\rm dc}-\min(u_k)\le u_0
+\le \tfrac12 V_{\rm dc}-\max(u_k).
+\]
+Bu aralığın merkezi
+\[
+u_0=-\tfrac12[\max(u_k)+\min(u_k)]
+\]
+olur. Bu merkezleme, iki sıfır vektörüne eşit toplam süre veren SVPWM ile aynı ortalama görev oranlarını üretir \cite{imperixsv10,imperixcompare10}. Ortak terim hat gerilimi farkından iptal olur; ortak mod gerilimi ve anahtarlama sırası ise aynı olmak zorunda değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch10-injection}
+\caption{SPWM faz referansı ve merkezlenmiş ortak mod eklenmiş kutup referansları. Sınır çizgileri ideal bara yarı gerilimidir.}
+\end{figure}
+
+\section{Doğrusal modülasyon sınırları ve aşırı modülasyon}
+\begin{table}[H]
+\centering
+\caption{İdeal iki seviyeli eviricide temel gerilim sınırları. Tek faz için H-köprü, üç faz için yüzen nötr kabulü.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Yöntem & Faz/tek faz yük temel tepe & Hat/tek faz yük temel RMS\\
+\midrule
+Tek faz SPWM & $V_{\rm dc}$ & $V_{\rm dc}/\sqrt2$\\
+Üç faz SPWM & $V_{\rm dc}/2$ & $\sqrt3 V_{\rm dc}/(2\sqrt2)$\\
+Üç faz SVPWM & $V_{\rm dc}/\sqrt3$ & $V_{\rm dc}/\sqrt2$\\
+Üç faz altı adım & $2V_{\rm dc}/\pi$ & $\sqrt6 V_{\rm dc}/\pi$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+SVPWM'nin SPWM'ye göre doğrusal temel gerilim avantajı $2/\sqrt3-1=15{,}47\%$. 48 V baraya göre SPWM 29,393877 V, SVPWM 33,941125 V hat temel RMS sınırına sahiptir. Altı adımda daha yüksek temel gerilim elde edilebilir fakat düşük dereceli harmonikler ve doğrusal olmayan kazanç oluşur. Aşırı modülasyon özel algoritma gerektirir; negatif bekleme süresini sessizce sıfırlamak referansı bozar. FOC akım çevriminde gerilim doyumu, bara ölçümü ve anti-windup birlikte tasarlanır.
+
+\section{Ölü zaman, ortak mod ve akım kalitesi}
+Ölü zamanda iki fiziksel anahtar kapalıdır; endüktif akım ters iletim yoluna geçer. Bir bacakta faz akımı eviriciden yüke doğru pozitif ise düğüm çoğu ideal diyotlu köprü modelinde alt baraya kenetlenir, negatifse üst baraya. Simetrik PWM'de çevrim başına bir etkin darbe kısalması/uzaması varsayımıyla ortalama kutup gerilimi hatası
+\[
+\Delta \overline v_{kO}\simeq-\operatorname{sgn}(i_k)V_{\rm dc}t_df_s.
+\]
+$48$ V, $t_d=200$ ns ve 20 kHz için büyüklük 0,192 V. Bu yaklaşım akımın işaret değiştirmediği, minimum darbe ve cihaz gecikmeleri ihmal edilen bölgede geçerlidir. Sıfır akım yakınında işaret kestirimi, gerçek ters iletim ve parazitik kapasite daha karmaşıktır. Faz gerilimi hatası ortak bileşenin çıkarılmasıyla bulunur. Düşük hız ve küçük referanslarda hata oransal olarak büyür; moment dalgalanması ve akım distorsiyonu doğurabilir.
+
+Kutup gerilimlerinin orta bara referansına göre ortalaması
+\[
+v_{\rm cm}=V_{\rm dc}\left(\frac{S_a+S_b+S_c}{3}-\frac12\right)
+\]
+olur. 000 ve 111 durumları aynı yük uzay vektörünü oluşturur, fakat ortak mod gerilimleri sırasıyla $-V_{\rm dc}/2$ ve $+V_{\rm dc}/2$. Motor kablosu, gövde kapasitansı ve rulman yolları üzerinden ortak mod akımları oluşabilir. İzolasyon ve EMC tasarımı yalnız faz temel gerilimi veya THD ile kabul edilmez. Kablo yansıması ve yüksek $\dd v/\dd t$ için gerçek sistem parametreleri gerekir.
+
+\section{Sayısal PWM ve gerçek zamanlı uygulama}
+Merkez hizalı PWM'de yukarı/aşağı sayan zamanlayıcı bir taşıyıcı periyodunu oluşturur. Sayaç çözünürlüğü, saat hızı, prescaler ve donanım moduna bağlıdır; çift eğimli sayaçta frekans hesabının tek eğimli sayaçtan farkı unutulmamalıdır. Bu bölümde $N$ eşit duty kademesi tanımlanır ve $q_k=\mathrm{round}(Nd_k)/N$ kullanılır. Bu soyut çözünürlük modeli belirli MCU register tanımı değildir. Kutup hataları en çok $V_{\rm dc}/(2N)$, hat hataları en çok $V_{\rm dc}/N$ olur. Uzay vektörü için üçgensel eşitsizlik de $|\Delta\underline v|\le V_{\rm dc}/N$ üst sınırını verir.
+
+Akım örnekleme anı anahtarlama kenarından uzak, akım sensörünün oturma süresi ve ADC dönüşüm penceresine uygun seçilir. Tek şönt, iki şönt ve üç şönt akım ölçümü farklı gözlenebilirlik aralıkları oluşturur; sıfır veya çok kısa aktif vektörlerde tek şöntten tüm faz akımlarını yeniden kurmak mümkün olmayabilir. Minimum darbe, sürücü yayılma gecikmesi, ADC tetikleme, PWM gölge register güncellemesi ve hesaplama gecikmesi ortak zaman bütçesinde kontrol edilir. Koruma trip'i yazılımsal çevrimden bağımsız donanımsal kapı engelleme yoluna sahip olmalıdır.
+
+\begin{validitybox}{Sentez doğruluğu fiziksel sürüş doğruluğu değildir}
+Bekleme sürelerinin toplamının periyoda eşit olması ve referans vektörün doğru üretilmesi, gerçek yarıiletkenlerde çakışma olmadığını, akımın istenen değere ulaştığını veya termal limitlerin sağlandığını kanıtlamaz. Bara salınımı, cihaz düşümü, ölü zaman, örnekleme, motor geri EMK'sı ve güvenli çalışma alanı ayrı doğrulanmalıdır.
+\end{validitybox}
+
+\section{Tekrarlanabilir sayısal doğrulama}
+\texttt{simulations/python/ch10-inverters.py} betiği 48 V bara için dört genlik oranında ($0$, $0{,}25$, $0{,}5$, $1/\sqrt3$) 720 açı noktası tarar. Toplam 2880 referansta sektör, normalize bekleme süreleri, görev oranı ve yedi parçalı dizi üretilir. Üç faz merkezleme ile doğrudan bekleme süresi sonucu $10^{-12}$ duty toleransında karşılaştırılır. Komşu durumlar bir bacak geçişi, süre toplamı 1, referans yeniden sentezi $10^{-10}$ V sınırı, duty aralığı ve 2000 kademeli soyut zamanlayıcı hatası denetlenir. 30 derece yönünde $0{,}60V_{\rm dc}$ referansı negatif sıfır süre nedeniyle reddedilir. Bu deney periyot ortalaması sentez testidir; anahtarlama dalga şeklinin zaman integrasyonu veya motor akımı simülasyonu değildir.
+
+\begin{table}[H]
+\centering
+\caption{Yerel Python 3 deneyinin çıktıları.}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Büyüklük & Sonuç\\
+\midrule
+Referans sayısı & 2880\\
+En büyük ideal sentez hatası & $2{,}91344\cdot10^{-14}$ V\\
+En büyük kuantalanmış vektör hatası & 0,015493846 V\\
+Kuantalanma üst sınırı & 0,024 V\\
+24 V, 30 derece örneği kuantalanma hatası & 0,000704010 V\\
+SPWM maksimum temel hat RMS & 29,393877 V\\
+SVPWM maksimum temel hat RMS & 33,941125 V\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mühendislik kontrol listesi ve çalışmalar}
+\begin{itemize}
+\item Faz tepe, faz RMS, hat RMS ve kutup referansları birbirinden ayrıldı mı?
+\item Clarke ölçeklemesi ile modülasyon genliği aynı sözleşmede mi?
+\item Sektör sınırı, sıfır vektör ve aşırı modülasyon için tanımlı davranış var mı?
+\item Gerçek zamanlayıcı çözünürlüğü, minimum darbe ve ölü zaman denetlendi mi?
+\item Akım örnekleme, bara gerilimi ve kontrol gecikmesi ölçülüyor mu?
+\item Ortak mod, rejenerasyon ve donanım koruma yolları ayrı değerlendirildi mi?
+\end{itemize}
+\subsection{Düşünme soruları}
+\begin{enumerate}
+\item Sıfır vektörler neden aynı faz gerilimlerine rağmen farklı ortak mod gerilimi üretir?
+\item SVPWM'nin iç teğet çemberi neden altıgenin köşe yarıçapından küçüktür?
+\item Endüktif yükte gerilim THD'si neden doğrudan akım THD'si değildir?
+\item Akım çevriminde gerilim sınırının aşılması neden integratör birikimine yol açabilir?
+\end{enumerate}
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 60 V baralı H-köprüde $S_a=0,S_b=1$. \emph{Cevap:} $-60$ V.
+\item 48 V baralı üç faz köprüde 110 durumu. \emph{Cevap:} faz gerilimleri 16, 16, -32 V.
+\item 48 V bara ve SVPWM doğrusal dairesel sınırı. \emph{Cevap:} faz tepe 27,7128 V.
+\item 48 V, 2000 duty kademesi için üst sınır. \emph{Cevap:} 0,024 V uzay vektörü hatası.
+\item $V^*=0$ için ideal merkezlenmiş duty. \emph{Cevap:} her faz 0,5; yalnız sıfır vektörleri.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Betiğe 500 ve 1000 duty kademesi ekleyerek vektör hatası dağılımını inceleyin. Aynı genlikte sektör sınırlarını daha ince açıyla tarayın. Ardından ideal RL faz modelinde gerçek anahtarlama dizilerini parça parça entegre ederek akım dalgalanmasını inceleyin; bu ek deney mevcut sentez deneyiyle karıştırılmamalıdır. Fiziksel sürücü için cihaz verileri, koruma ve ölçüm planı gereklidir.
+\chapterbibliography
