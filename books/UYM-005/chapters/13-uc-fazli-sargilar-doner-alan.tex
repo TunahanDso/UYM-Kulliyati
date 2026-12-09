@@ -1,0 +1,211 @@
+\chapter{Üç Fazlı Sargılar, Döner Alan ve Uzay Vektörleri}
+\label{chap:rotating-fields}
+\begin{chaptergoalbox}
+Okuyucu mekanik ve elektriksel açıları, kutup sayısını, oluk adımını ve faz kuşağını birbirinden ayırabilecek; dağıtılmış ve kısa adımlı sargının temel ve harmonik sargı faktörlerini fazör toplamından türetebilecek; dengeli üç faz akımının sabit genlikli döner MMK dalgası oluşturduğunu ispatlayabilecek; uzay harmoniklerinin yön ve hızlarını, indüklenen EMK'yı ve rotor alanıyla moment etkileşimini hesaplayabilecek; ideal alan modelinin gerçek makinenin oluk, doyum, kaçak ve termal etkileriyle hangi noktalarda ayrıldığını değerlendirebilecektir.
+\end{chaptergoalbox}
+
+\section{Dönen makinenin koordinatları ve geometrisi}
+Bir elektrik makinesinin statorunda elektriksel olarak sabit sargılar bulunabilir; bunların akımları zamanla değişerek uzayda ilerleyen bir alan oluşturur. Rotorun fiziksel konumu $\theta_m$ (mekanik rad), kutup çifti sayısı $p$, toplam kutup sayısı $2p$ olsun. Elektriksel açı $\theta_e=p\theta_m+\theta_0$; $\theta_0$ seçilen elektriksel eksen ofsetidir. Bir mekanik turda $p$ elektriksel periyot görülür. Stator hava aralığındaki gözlem açısı $\vartheta_m$, elektriksel uzay koordinatı $x=p\vartheta_m$ olarak tanımlanacaktır. Rotor açısı ile gözlem noktasının uzay açısı aynı nicelik değildir.
+
+Elektriksel frekans $f_e$ (Hz), $\omega_e=2\pi f_e$ (rad/s) için temel döner alanın mekanik açısal hızı $\omega_s=\omega_e/p$, devir/dakika cinsinden $n_s=60 f_e/p=120 f_e/(2p)$. Bu, alanın hızıdır; asenkron rotor hızı yük altında bu değerden farklıdır. Senkron bir makine kararlı senkron çalışmada bu hızla döner.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch13-poles}
+\caption{Dört kutuplu makine için mekanik açı ve elektriksel açı ilişkisi. Sargı yerleşimi gösterilmemiş kavramsal kutup kesiti.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{50 Hz elektriksel beslemede temel senkron alan hızları.}
+\begin{tabular}{rrrr}
+\toprule
+Kutup çifti $p$ & Kutup sayısı & $n_s$ (rpm) & $\omega_s$ (rad/s)\\
+\midrule
+1&2&3000&314,159\\
+2&4&1500&157,080\\
+3&6&1000&104,720\\
+4&8&750&78,540\\
+\bottomrule
+\end{tabular}
+\end{table}
+Mekanik hızdan elektriksel frekans bulma işlemi ters yönde de uygulanır. Örneğin dört kutuplu bir senkron makine 3000 rpm'de 100 Hz elektriksel frekansa sahiptir; 3000 rpm değerini doğrudan elektriksel açı türevi olarak kullanmak hatalıdır.
+
+\section{Oluklar, bobinler ve faz kuşakları}
+$Q$ toplam stator oluk sayısı, $m$ faz sayısı (bu bölümde 3), $N$ bir fazın seri bağlı toplam sarım sayısı (eşdeğer paralel kol gerilimi için ilgili seri yolun sarımları), $y$ bobin adımı (oluk cinsinden). Kutup ve faz başına oluk sayısı
+\[
+q=\frac{Q}{2pm},\qquad
+\alpha_m=\frac{2\pi}{Q},\qquad \alpha=p\alpha_m=\frac{2\pi p}{Q}.
+\]
+$\alpha$ elektriksel oluk açısıdır. Tam bobin adımı $y_{\rm full}=Q/(2p)$, elektriksel açıklığı $\beta=y\alpha=\pi$ olur. Kısa adımda $\beta<\pi$, kısaltma açısı $\epsilon=\pi-\beta$. Tam sayılı oluklu düzenli sargılarda $q$ tamsayıdır. Kesirli oluklu sargılarda $q$ rasyonel olabilir; aşağıdaki düzenli faz kuşağı formülleri her kesirli yerleşime doğrudan uygulanmaz.
+
+Bir bobinin iki aktif kenarı farklı oluklarda bulunur. Olukların bir veya iki katmanlı olması, uç sargısı bağlantısı, seri ve paralel yollar, faz polaritesi ve bobin sarım sayısı ayrı tasarım girdileridir. Uç sargısının akı bağlanımına katkısı, ana aktif uzunluktan farklıdır ancak bakır direnci, kaçak endüktans ve termal model için önemlidir. Bir oluk-faz etiketi tek başına üretime hazır sargı bağlantı şeması değildir.
+
+\begin{workedexamplebox}{24 oluk, dört kutup, üç faz}
+$Q=24$, $p=2$, $m=3$ için $q=2$, mekanik oluk açısı 15 derece ve elektriksel oluk açısı 30 derecedir. Tam adım 6 oluk (180 elektriksel derece); 5 oluklu kısa adım 150 elektriksel derece ve 30 derece kısaltma verir. Bir elektriksel turda 12 oluk bulunur; iki elektriksel tur statorun tamamını kapsar.
+\end{workedexamplebox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch13-belts}
+\caption{24 oluk/dört kutup için bir elektriksel turdaki örnek üst katman faz kuşakları. Bütün fiziksel bağlantılar ve alt katman yerleşimi gösterilmez.}
+\end{figure}
+
+\section{Sargı fonksiyonu, MMK ve hava aralığı}
+Ampere yasası $\oint\vect H\cdot\dd\vect\ell=NI$ ile, akım taşıyan oluk kenarlarının ideal akım levhası olarak modellenmesi hava aralığı boyunca basamaklı manyetomotor kuvvet (MMK) dağılımı oluşturur. Sargı fonksiyonu $n_a(x)$ fazın işaretli etkin sarım dağılımını, $F_a(x,t)=n_a(x)i_a(t)$ MMK'yı (A-sarım) ifade eder. Sabit hava aralığı $g$, yüksek geçirgenlikli demir, ihmal edilen saçaklanma ve doğrusal alan yaklaşımında $B_g(x,t)\simeq\mu_0 F(x,t)/g$. Oluk açıklığı ve doyum varsa etkin permeans uzayda ve akımla değişir; MMK ile akı yoğunluğu harmonikleri aynı oranlarda olmayabilir.
+
+İdeal tam adımlı yoğunlaştırılmış faz sargısının MMK dalgası yarım dalga antisimetriye sahip kare dalgaya benzer. Faz toplam seri sarım sayısı $N$ kutup çiftlerine eşit bölünmüş, simetrik seri sargı varsayımında kare dalga seviyeleri $\pm Ni/(2p)$ olur. Temel bileşenin genliği $2Ni/(\pi p)$; tek fazın tek harmonikli yaklaşık alanı $F_{a1}=F_p\cos x$ (sargı ekseni referans alınmıştır). Gerçek dağıtılmış sargıda temel genlik sargı faktörüyle çarpılır. Yarım dalga antisimetri nedeniyle çift uzay harmonikleri yoktur; bu sonuç asimetrik veya arızalı sargılara genellenemez.
+
+\section{Sargı faktörlerinin türetilmesi}
+Bir uzay harmonik sırası $h$ için bobinin iki kenarında indüklenen gerilimler ters elektriksel bağlantıyla toplanır. Aynı genlikli kenar fazörleri merkez açısı $\xi$ çevresinde $\pm\beta/2$ ise
+\[
+e^{jh(\xi+\beta/2)}-e^{jh(\xi-\beta/2)}
+=2j e^{jh\xi}\sin(h\beta/2).
+\]
+Kenar gerilimlerinin mutlak toplamına göre imzalı adım faktörü $k_{p,h}=\sin(h\beta/2)$. $h=1$ için $k_{p,1}=\cos(\epsilon/2)$; tek $h$ için $|k_{p,h}|=|\cos(h\epsilon/2)|$. İşaret harmonik fazını taşır; yalnız büyüklük kullanıldığında bu faz bilgisi kaybolur.
+
+\begin{derivationbox}{Dağıtım faktörü}
+Bir kutup-faz grubunda $q$ eş sarımlı bobin merkezinin elektriksel açısı $\xi_j=\xi_c+(j-(q-1)/2)\alpha$ olsun. Normalize fazör toplamı
+\[
+k_{d,h}=\frac{1}{q}\sum_{j=0}^{q-1}
+e^{jh(j-(q-1)/2)\alpha}
+=\frac{\sin(qh\alpha/2)}{q\sin(h\alpha/2)}.
+\]
+Geometrik seri eşitliğinde payda sıfırsa doğrudan sonlu toplam veya limit kullanılmalıdır. Simetrik merkez seçimi nedeniyle sonuç gerçektir ve negatif olabilir. Tam faktör $k_{w,h}=k_{p,h}k_{d,h}$; sargı ekseni referansı sabitken işaret de korunur. Bu çarpım düzenli, eş sarımlı, aynı adımlı sargı içindir \cite{kirtleywind13,windcomplex13}.
+\end{derivationbox}
+
+Oluk veya rotor çubuklarının eksen boyunca toplam $\gamma_{\rm sk}$ elektriksel açı kadar düzgün eğik olması, ideal eksenel ortalama yaklaşımında $k_{{\rm sk},h}=\sin(h\gamma_{\rm sk}/2)/(h\gamma_{\rm sk}/2)$ ek faktörünü oluşturur. $\gamma_{\rm sk}=0$ limitinde 1'dir. Eğiklik gerçek kaçak, uç etkisi ve moment dağılımını da değiştirir; bu tek boyutlu çarpan bunları çözmez.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch13-phasors}
+\caption{İki eş genlikli bobin fazörünün elektriksel oluk açısı ile ayrılması ve vektörel toplamı. Temel bileşende $k_d=\cos(15^\circ)$.}
+\end{figure}
+
+\begin{workedexamplebox}{Temel akı ile uzay harmonikleri arasındaki ödünleşim}
+24 oluklu örnekte $q=2$ ve $\alpha=30$ derece. Tam adımda $k_{d,1}=\cos15^\circ=0{,}965926$, $k_{p,1}=1$. Beş oluk adımında $k_{p,1}=\sin75^\circ=0{,}965926$, $k_{w,1}=0{,}933013$. Temel genlikte göreli azalma yüzde 3,4074. Beşinci harmonikte $|k_w|$ 0,258819'dan 0,066987'ye düşer; yedinci için de aynı büyüklük değişimi olur. Yüksek dereceli harmoniklerin tamamının aynı oranda azaldığı sonucu çıkmaz. Özellikle bu ideal düzende 11. ve 13. uzay harmoniklerinin temele oranları değişmez.
+\end{workedexamplebox}
+
+\section{Dengeli üç fazın döner alanı}
+Fazların elektriksel uzay eksenleri $\alpha_a=0$, $\alpha_b=2\pi/3$, $\alpha_c=4\pi/3$. Akım tepe genliği $I_m$ (RMS değil), $i_k=I_m\cos(\omega_et-\alpha_k)$. Temel sargı fonksiyonu $n_{k1}=n_1\cos(x-\alpha_k)$, tek fazın tepe MMK ölçeği $F_m=n_1I_m$. 
+\begin{derivationbox}{Sabit genlikli döner alan}
+\[
+F_1(x,t)=F_m\sum_{k=a,b,c}
+\cos(x-\alpha_k)\cos(\omega_et-\alpha_k).
+\]
+Çarpım-toplam özdeşliği ile her faz iki dalga verir:
+\[
+F_1=\frac{F_m}{2}\sum_k[
+\cos(x-\omega_et)+\cos(x+\omega_et-2\alpha_k)].
+\]
+İlk terimler aynı fazda toplanır; ikinci terimlerin fazör toplamı $1+e^{-j4\pi/3}+e^{-j8\pi/3}=0$. Sonuç
+\[
+\boxed{F_1(x,t)=\frac32F_m\cos(x-\omega_et)}.
+\]
+Tepe MMK sabittir ve maksimum $x=\omega_et$ boyunca ilerler. Mekanik uzayda $x=p\vartheta_m$ olduğundan hız $\omega_e/p$ olur. İki fazın akım bağlantısı yer değiştirirse zaman faz sırası terslenir ve alan ters yönde ilerler.
+\end{derivationbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch13-rotating}
+\caption{Dengeli üç faz temel MMK dalgasının üç zaman anındaki uzaysal konumu. Elektriksel açı ekseni kullanılmıştır.}
+\end{figure}
+
+Tek fazlı sinüzoidal akımın temel MMK'sı ileri ve geri dönen iki eş genlikli dalganın toplamına ayrılabilir. Dengeli üç fazda bunlardan biri iptal olur. Faz kaybı, genlik ve faz dengesizliği geri dönen bileşeni yeniden oluşturabilir. Negatif sıra alanı, ileri yönde dönen rotora göre yüksek bağıl frekansta değişir; indüklenen rotor akımları ve ısınma oluşabilir. Dengesizliğin kabul edilebilirliği yalnız akım RMS'inden değil, negatif sıra ve makine termal sınırlarından değerlendirilir.
+
+\section{Uzay harmonikleri, yönleri ve rotorla bağıl hız}
+Düzenli simetrik sargı için tek fazın $h$-inci MMK katsayısı ortak ölçeğe göre $k_{w,h}/h$ ile orantılıdır. Dengeli akımlarda
+\[
+F_h\propto \sum_k\cos(hx-h\alpha_k)\cos(\omega_et-\alpha_k).
+\]
+Çarpım-toplam açılımı iki terim verir: $\cos(hx-\omega_et-(h-1)\alpha_k)$ ve $\cos(hx+\omega_et-(h+1)\alpha_k)$. Birinci toplam yalnız $h-1$ üçün katıysa, ikincisi yalnız $h+1$ üçün katıysa sıfırdan farklıdır. Tek $h$ koşuluyla:
+\[
+h=6r+1:\ \text{ileri},\qquad
+h=6r-1:\ \text{geri},\qquad h=3,9,15,\ldots:\ \text{iptal}.
+\]
+Bu iptal dengeli temel frekans akımları ve simetrik üç faz sargıları içindir. Sıfır sıra akımının aktığı nötr veya özel sargı bağlantısında farklı sonuçlar mümkündür. Akımın zamansal harmonik sırası $\nu$ varsa seçilim koşulları $h\pm\nu$ üzerinden yeniden değerlendirilir; uzay harmonik sırası ve zaman harmonik sırası farklıdır.
+
+Uzay harmonik dalgası $\cos(hp\vartheta_m-\sigma\omega_et)$, $\sigma=\pm1$ için mekanik alan hızı $\sigma\omega_e/(hp)$. Rotor $\omega_m$ ile dönerken gördüğü işaretli açısal frekans $\sigma\omega_e-hp\omega_m$; büyüklüğü indüksiyon frekansıdır. Örneğin dört kutuplu 50 Hz makinede temel alan 1500 rpm, 5. harmonik -300 rpm, 7. harmonik yaklaşık +214,286 rpm döner. Rotor 1500 rpm iken 5. ve 7. harmoniklerin rotor referansındaki frekans büyüklükleri 300 Hz'dir. Bu alan bileşenleri parazitik momentler, ek kayıplar ve gürültüye katkıda bulunabilir; büyüklükleri rotor geometrisi, oluk permeansı ve frekansa bağlı malzemeden etkilenir. Modelden doğrudan titreşim genliği veya termal ömür çıkarılamaz.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch13-spectrum}
+\caption{Tam ve kısa adımlı örneğin ideal MMK harmoniklerinin kendi temel bileşenlerine göre yüzde büyüklükleri. Üçün katları dengeli üç fazda iptal edilmiştir.}
+\end{figure}
+
+\section{Akı bağlanımı, Faraday yasası ve EMK}
+Fazın temel akı bağlanımı $\lambda_a=\hat\lambda\cos(\theta_e)$ olsun. Faraday işaret sözleşmesine göre indüklenen kaynak EMK $-\dd\lambda_a/\dd t$, pasif terminal denklemindeki geri EMK ise $+\dd\lambda_a/\dd t$ biçiminde yer alabilir. Sinüzoidal dalganın RMS büyüklüğü
+\[
+E_{\rm ph,rms}=\omega_e\hat\lambda/\sqrt2
+=\sqrt2\pi f_eN\Phi_1|k_{w,1}|\simeq4{,}44288 f_eN\Phi_1|k_{w,1}|.
+\]
+Burada $\Phi_1$ sinüzoidal temel kutup akısı (Wb); sarım sayısı $N$ bir seri faz yoluna aittir. $4,44$ katsayısı sinüzoidal akı için geçerlidir, rastgele dalga biçimi için kullanılmaz. Gerçek terminal gerilimi sargı direnci, kaçak ve reaksiyon düşümleri nedeniyle iç EMK'dan farklıdır.
+
+Yıldız bağlı dengeli fazlarda $V_{LL}=\sqrt3V_{\rm ph}$, $I_L=I_{\rm ph}$; üçgende $V_{LL}=V_{\rm ph}$, $I_L=\sqrt3I_{\rm ph}$. Bu RMS ilişkileri dengeli sinüzoidal temel için yazılmıştır; PWM dalgalarının toplam RMS'i, ortak mod ve üçgen içi dolaşan harmonikler ayrı analiz edilir. Sargı bağlantısı, faz gerilimi ve faz akımı sınırları yanlış seçilirse aynı motorun termal ve gerilim çalışma koşulları değişir.
+
+\begin{workedexamplebox}{İdeal sinüzoidal iç EMK}
+$N=80$ seri sarım, $f_e=50$ Hz, $\Phi_1=2$ mWb, kısa adım $k_w=0{,}933013$. Faz temel RMS EMK yaklaşık 33,16 V; ideal yıldız hat RMS EMK yaklaşık 57,44 V. Bu yalnız iç temel EMK'dır, yükteki terminal gerilimi veya eviricinin gereken bara gerilimi değildir.
+\end{workedexamplebox}
+
+\section{Uzay vektörü ve güç ölçeklemesi}
+Bölüm 10'daki genlik değişmez sözleşmeyi sürdürelim. $a=e^{j2\pi/3}$ ile $\underline i=(2/3)(i_a+a i_b+a^2 i_c)$, aynı biçimde $\underline v$ tanımlansın. Dengeli akımlar için $\underline i=I_me^{j\omega_et}$; sargının temel MMK ekseni bu vektörle ilişkilidir. $i_0=(i_a+i_b+i_c)/3$ ve $v_0$ benzer biçimde alınırsa
+\[
+p_{\rm el}=v_ai_a+v_bi_b+v_ci_c
+=\frac32\Re(\underline v\underline i^*)+3v_0i_0.
+\]
+İspat, ters dönüşüm $i_k=i_0+\Re(\underline i e^{-j\alpha_k})$ ve $\sum e^{j2\alpha_k}=0$ kullanılarak yapılır. Güç değişmez Clarke dönüşümü farklı ölçek taşır; $3/2$ katsayısı her sözleşmede otomatik eklenmez. Fazların RMS fazörü ile anlık uzay vektörü farklı niceliklerdir.
+
+Döner çerçevede $\underline i_{dq}=\underline i e^{-j\theta_r}$, rotor elektriksel açısı $\theta_r=p\theta_m+\theta_0$. Dengeli temel akım ve senkron rotor durumunda dq büyüklükleri sabit olabilir. Bu gözlem FOC'nin temelini oluşturur, fakat rotor akısı ile rotor mekanik açısının her makine tipinde aynı referans olduğu anlamına gelmez. Asenkron makinede rotor akısı yönü kayma dinamiğini içerir; ayrıntı Bölüm 14 ve 19'da ele alınacaktır.
+
+\section{Alan etkileşiminden elektromanyetik moment}
+Sinüzoidal, sabit rotor akı bağlanımlı, belirgin kutupluluk ihmal edilen ideal makine için rotor kaynaklı faz bağlanımı $\lambda_{r,k}=\psi_r\cos(\theta_r-\alpha_k)$ olsun. Akımlar $i_k=I_m\cos(\theta_i-\alpha_k)$. Karşılıklı koenerji terimi $W'_{\rm int}=\sum_k i_k\lambda_{r,k}$, sabit akımda moment $T_e=\partial W'_{\rm int}/\partial\theta_m$.
+\[
+T_e=-p\psi_r\sum_k i_k\sin(\theta_r-\alpha_k)
+=\frac32p\psi_r I_m\sin(\theta_i-\theta_r).
+\]
+Burada $\psi_r$ tepe faz akı bağlanımı (Wb-sarım), $\theta_i$ akım vektörü açısı, $\delta=\theta_i-\theta_r$ elektriksel açı farkıdır. $i_q=I_m\sin\delta$ tanımıyla $T_e=(3/2)p\psi_r i_q$. Bu, sabit rotor akılı ve konuma bağlı endüktansı ihmal edilen modeldir; relüktans momenti, doyum ve harmonikler dahil değildir. Asenkron makinede rotor akısı bağımsız bir dinamik durumdur. Aynı moment formülünü bütün motorlara parametreleri değiştirmeden uygulamak doğru değildir.
+
+\section{Sayısal doğrulama: sargı fazörleri ve alan spektrumu}
+\texttt{simulations/python/ch13-windings.py} betiği iki bobin adımını (5 ve 6 oluk), 1--19 arasındaki 10 tek uzay harmonik sırasını ele alır. Bir elektriksel kutup çiftindeki iki simetrik faz kuşağının tüm bobin kenar fazörleri doğrudan toplanır; sonuç imzalı $k_d k_p$ ifadesiyle karşılaştırılır. Her iki adım için sargı merkez ekseni ayrı sıfır referansına alınmıştır; bobin merkezinin oluk ağına göre yarım oluk kayması fiziksel yerleşim etüdünde ayrıca tutulmalıdır. Betik gerçek katman bağlantısı veya üretim sargı şeması üretmez.
+
+Sonra 24 zaman açısı ve 360 elektriksel uzay örneği üzerinde üç faz MMK'sının kesilmiş Fourier serisi toplanır. Ayrık uzay Fourier projeksiyonu $c_h=(2/N_x)\sum_j F(x_j,t)e^{-jh x_j}$, analitik $c_h=1{,}5(k_{w,h}/h)e^{-j\sigma\omega_et}$ ile, üçün katlarında sıfırla karşılaştırılır. Ortak ölçek ve akım tepe değeri normalize edilmiştir. Toplam 17280 uzay-zaman örneği, 480 harmonik projeksiyon ve 20 sargı faktörü satırı hesaplanmıştır.
+
+\begin{table}[H]
+\centering
+\caption{Yerel deneyden sargı faktörü büyüklüğü ve her adımın kendi temel MMK'sına göre yüzde harmonik genliği.}
+\begin{tabular}{rrrrr}
+\toprule
+$h$ & $|k_w|$, 6 & $|k_w|$, 5 & MMK \%, 6 & MMK \%, 5\\
+\midrule
+1&0,965926&0,933013&100&100\\
+5&0,258819&0,066987&5,358984&1,435935\\
+7&0,258819&0,066987&3,827846&1,025668\\
+11&0,965926&0,933013&9,090909&9,090909\\
+13&0,965926&0,933013&7,692308&7,692308\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En büyük karmaşık harmonik katsayısı farkı $1{,}36289\cdot10^{-15}$ (normalize birim); kabul eşiği $10^{-11}$. Bobin kenarı fazörü kontrolü $10^{-12}$ toleransında geçti. Deney matematiksel Fourier ve sargı faktörü tutarlılığını sınar; oluklu hava aralığı FEM modeli, elektromanyetik prototip, tam spektrum, termal ve akustik doğrulama değildir. Kesilmiş seri özellikle oluk yakınındaki keskin dağılımı temsil etmekte sınırlıdır.
+
+\section{Mühendislik denetimi ve çalışmalar}
+Sargı tasarımı, yalnız en yüksek temel faktörü bulma problemi değildir. Temel akı, harmonik alan, oluk doluluğu, bakır uzunluğu, kaçak endüktans, izolasyon, soğutma, üretilebilirlik, mekanik gürültü ve evirici sınırları birlikte değerlendirilir.
+\begin{itemize}
+\item Mekanik açı, elektriksel açı, kutup çifti ve faz sırası aynı sözleşmede mi?
+\item Sargı seri/paralel bağlantısı, adımı ve faz polaritesi belirli mi?
+\item Temel ve harmonik faktörler karmaşık fazör bilgisiyle incelendi mi?
+\item Uzay ve zaman harmonikleri, rotor bağıl frekansları ayrıldı mı?
+\item Temel EMK ile terminal gerilimi ve hat/faz RMS değerleri ayrıldı mı?
+\item Moment hesabının akı ve dönüşüm ölçeği sonraki kontrol modeliyle tutarlı mı?
+\end{itemize}
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 36 oluk, altı kutup, üç faz: $q$, elektriksel oluk açısı? \emph{Cevap:} 2 ve 30 derece.
+\item Altı kutuplu 60 Hz makinenin senkron hızı? \emph{Cevap:} 1200 rpm.
+\item 150 derece adımlı bobinin temel adım faktörü? \emph{Cevap:} 0,965926.
+\item Dört kutuplu, 50 Hz makinede 5. uzay harmonik hızı? \emph{Cevap:} -300 rpm.
+\item $p=2$, $\psi_r=0{,}08$ Wb-sarım, $i_q=5$ A, genlik değişmez model? \emph{Cevap:} 1,2 N m.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Betiği 36 oluk, dört kutup için uyarlayın; $q$ ve adım seçeneklerini yeniden hesaplayın. Bir faz akımının genliğini yüzde 10 düşürerek temel ileri ve geri dalga katsayılarını iki boyutlu Fourier analiziyle ayırın. Harmonik kesim derecesinin alan çizimine etkisini raporlayın. Kesirli oluk düzeni için gerçek işaretli oluk tablosundan karmaşık faktör çıkaran ayrı bir algoritma geliştirin; düzenli kuşak formülünü zorla uygulamayın.
+\chapterbibliography
