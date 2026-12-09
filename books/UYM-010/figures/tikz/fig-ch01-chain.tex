@@ -1,0 +1,16 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\small\sffamily,align=center}]
+\node[draw,rounded corners,fill=UYMLightBlue,minimum width=31mm,minimum height=13mm] (h) {Tehlike\\kaynağı};
+\node[draw,rounded corners,right=of h,minimum width=31mm,minimum height=13mm] (i) {Tetikleyici\\koşul};
+\node[draw,rounded corners,right=of i,minimum width=31mm,minimum height=13mm] (b) {Bariyerin\\başarısızlığı};
+\node[draw=UYMRed,rounded corners,fill=red!8,right=of b,minimum width=24mm,minimum height=13mm] (l) {Zarar};
+\draw[-{Latex},thick] (h)--(i);
+\draw[-{Latex},thick] (i)--(b);
+\draw[-{Latex},thick] (b)--(l);
+\node[draw=UYMGreen,fill=green!5,rounded corners,below=of b] (s) {Bariyer etkinse\\senaryo kesilebilir};
+\draw[-{Latex},UYMGreen,thick] (i.south) |- (s.west);
+\end{tikzpicture}
+\caption{Basitleştirilmiş zarar senaryosu ve koruma bariyeri. Her tehlike aynı zinciri izlemez.}
+\label{fig:ch01-chain}
+\end{figure}

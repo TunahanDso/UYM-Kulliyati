@@ -1,7 +1,13 @@
 # UYM-010 — İşlevsel Güvenlik, Güvenilirlik ve Sistem Doğrulama
 
-**Durum:** Planlandı
+**Durum:** 0.1.0 geliştirme baskısı; 1/40 bölüm ilk taslak. Yayın kabulü, LaTeX derlemesi ve bağımsız teknik inceleme henüz tamamlanmadı.
 
-Bu dizin, kitabın LaTeX kaynakları, bölüm dosyaları, şekilleri, simülasyonları, kod ekleri ve doğrulama kayıtları için ayrılmıştır.
+- [Akademik kapsam](book-plan.md)
+- [Bölüm 1 — Güvenlik problemini kurmak](chapters/01-guvenlik-problemi.tex)
+- [Sayısal laboratuvar](simulations/python/ch01-safety.py)
+- [Doğrulama kaydı](validation/ch01.md)
 
-Aktif geliştirmeye alındığında yapı `templates/book-template/` standardına göre genişletilir.
+Depo kökünden: make build BOOK=UYM-010.
+Laboratuvar: python3 books/UYM-010/simulations/python/ch01-safety.py.
+
+Tüm sayısal örnekler eğitim amaçlıdır; gerçek ürünün uygunluk veya sertifikasyon kanıtı değildir.

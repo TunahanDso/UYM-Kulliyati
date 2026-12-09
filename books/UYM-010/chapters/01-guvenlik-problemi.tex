@@ -1,0 +1,180 @@
+\chapter{Güvenlik problemini kurmak}
+\label{ch:safety-problem}
+\begin{chaptergoalbox}
+Bu bölüm sonunda okuyucu tehlike, zarar, arıza, hata, başarısızlık ve risk kavramlarını ayırabilecek; işlevsel güvenlik ile genel güvenliği ve güvenilirliği karşılaştırabilecek; bir hareket sisteminin güvenlik gereksinimini nicel olarak türetebilecek; varsayım, test ve kanıt arasındaki izlenebilirlik zincirini kurabilecektir.
+\end{chaptergoalbox}
+
+\section{Başarım neden yeterli değildir?}
+Bir doğrusal taşıma ekseni her çevrimde hedef konumuna ulaşabilir, fakat sınır anahtarının yapıştığı bir durumda hareketi sürdürebilir. Konum hatasının küçük olması güvenli olduğunun kanıtı değildir. Başarım ölçümü, sistemin amaçlanan görevi ne kadar iyi yaptığını; güvenlik analizi, sistem davranışının hangi koşullarda kabul edilemez kayıplara yol açabileceğini sorgular. İkisi farklı sorulara yanıt verir.
+
+Mekanik enerji, ısıl enerji, basınç, elektriksel enerji ve kimyasal enerji zarara dönüşebilen fiziksel büyüklüklerdir. Yazılımın rolü çoğu zaman bu enerjilerin yönünü, miktarını veya açığa çıkma zamanını belirlemektir. Bu nedenle bir yazılım bitinin değişmesi fiziksel bir sonuca yol açabilir. Buna karşılık bir mekanik koruyucunun kırılması, kontrol yazılımında hiçbir arıza bulunmasa bile tehlikeli olabilir.
+
+\begin{definitionbox}{Tehlike ve zarar}
+Tehlike (hazard), zarar oluşturma potansiyeli taşıyan kaynak ya da durumdur. Zarar (harm), bu potansiyelin gerçekleşmesiyle ortaya çıkan olumsuz sonuçtur. Risk, ilgili koşullar altında zararın gerçekleşme olasılığı ile şiddetini birlikte ele alan kavramdır.
+\end{definitionbox}
+Bir robot kolunun kütlesi ve hareketi tehlike kaynağı olabilir; insan ile temas olayı; yaralanma ise zarar örneğidir. İnsanın çalışma alanına erişebilmesi, robotun hareket profili ve koruyucu tedbirler bu zincirin olasılığını değiştirir. Tehlike ile zarar aynı şey değildir.
+
+\input{figures/tikz/fig-ch01-chain}
+
+\section{İşlevsel güvenlik, güvenilirlik ve kullanılabilirlik}
+İşlevsel güvenlik (functional safety), toplam güvenliğin, güvenlikle ilgili işlevlerin doğru çalışmasına bağlı kısmını ifade eder \cite{association-fs}. Fiziksel bir bariyer, yapısal dayanım ve pasif yalıtım da genel güvenliğe katkıda bulunur; bunların tamamını bir yazılım güvenlik mekanizmasına indirgemek doğru değildir.
+
+Bir güvenlik işlevi, örneğin belirlenmiş bir erişim ihlalinden sonra hareketi durdurmak olabilir. Algılama, karar, eylem, enerji kesme ve gerektiğinde yeniden başlatmanın engellenmesi birlikte ele alınmalıdır. Güvenlik işlevi, tek bir sensör veya bir fonksiyon çağrısı ile özdeş değildir.
+
+\begin{table}[htbp]
+\centering
+\caption{Birbirine karıştırılmaması gereken sistem nitelikleri.}
+\begin{tabularx}{\linewidth}{p{34mm}XX}
+\toprule
+Nitelik & Ana soru & Örnek ölçüt veya kanıt\\
+\midrule
+Başarım & Görev ne kadar iyi yapılıyor? & Konum hatası, üretim hızı\\
+Güvenilirlik & Belirli süre boyunca işlev sürüyor mu? & Sağkalım olasılığı\\
+Kullanılabilirlik & İstenildiğinde hizmet hazır mı? & Hazır olma oranı\\
+Bakım yapılabilirlik & Hizmet ne kadar etkili geri kazanılıyor? & Onarım süresi dağılımı\\
+Güvenlik & Kabul edilemez zarar önleniyor mu? & Risk analizi, güvenlik işlevi kanıtı\\
+Siber güvenlik & Yetkisiz veya kötü niyetli etkiler kontrol altında mı? & Tehdit analizi ve güvenlik kontrolleri\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Güvenilir fakat tehlikeli bir sistem düşünülebilir: bir eksen yanlış tasarlanmış hız sınırını her seferinde kusursuz biçimde uygular. Güvenli fakat kullanılabilirliği düşük bir sistem de mümkündür: aşırı hassas bir koruma mekanizması tehlikesiz durumlarda sürekli duruş üretebilir. Güvenliğin gerektirdiği duruş ile üretim kaybı arasında bir tasarım problemi vardır; ancak üretim hedefi, güvenlik kısıtını kendiliğinden geçersiz kılmaz.
+
+\section{Arıza, hata ve başarısızlık}
+Bu kitapta arıza (fault), hata durumunu doğurabilecek fiziksel veya mantıksal neden; hata (error), sistemin iç durumundaki yanlışlık; başarısızlık (failure), gözlenen hizmetin belirtimden sapması anlamında kullanılacaktır. Terminoloji sektör ve standartlara göre değişebildiğinden her analizde sözcükler tanımlanmalıdır. NASA sistem mühendisliği sözlüğü de arızayı başarısızlığı açıklayan fiziksel veya mantıksal neden olarak ele alır \cite{nasa-seh-appendix}.
+
+Örneğin bir enkoder kablosunun kopması arızadır. Son geçerli hızın güncelmiş gibi bellekte kalması bir hata durumudur. Kontrolcünün artık geçerli hız bilgisini sunamaması bir hizmet başarısızlığıdır. Güvenlik denetleyicisi güncellik ihlalini tespit edip sistemi uygun duruma alırsa bu zincirin zarara dönüşmesi engellenebilir.
+
+Rastlantısal donanım arızaları olasılık modelleriyle incelenebilir; sistematik tasarım hataları için aynı sabit arıza oranının gerekçesiz kullanılması uygun değildir. Bir gereksinim hatası bir milyon çevrimde hiç gözlenmeyip belirli bir giriş birleşiminde her zaman ortaya çıkabilir. Tanılamanın da kendisi arızalanabilir. Bir koruma işlevinin varlığı, başarısızlık olasılığının sıfır olduğu anlamına gelmez.
+
+\section{Sistem sınırı ve güvenlik iddiası}
+Bir hareket ekseni için sistem sınırı sürücüden ibaret değildir. Motor, güç kaynağı, sensör, mekanik yük, fren, operatör, koruma alanı, bakım işlemi ve çevre birlikte değerlendirilir. Önce sistemin hangi koşullarda kullanılacağı açıklanmalıdır: hız aralığı, yük, sıcaklık, aşınma, insan erişimi ve enerji kaynakları.
+
+Bir güvenlik iddiası en az şu unsurlara sahiptir: tehlike, koruma işlevi, tetikleyici koşul, izin verilen azami tepki süresi, beklenen fiziksel sonuç, geçerli çevre sınırı ve kanıt yöntemi. \enquote{Robot güvenlidir} denetlenebilir bir gereksinim değildir. \enquote{Belirtilen hız ve yük aralığında koruma tetiklenince eksen ayrılmış mesafe içinde durmalıdır} ise ölçülebilirliğe giden bir başlangıçtır.
+
+\begin{warningbox}{Güvenli durumun bağlama bağımlılığı}
+Bir kara ekseninde enerjiyi kesmek uygun olabilirken, yerçekimine karşı yük tutan bir eksende fren olmadan enerji kesmek yükün düşmesine yol açabilir. Deniz platformunda tahrikin kesilmesi akıntıda sürüklenme tehlikesini artırabilir. Güvenli durum her sistem için fiziksel ve operasyonel bağlamdan türetilir.
+\end{warningbox}
+
+\section{Riskin olasılıksal gösterimi}
+Bir senaryo için zararlı sonuç olayı \(H\), tetikleyici olay \(I\) ve bariyer başarısızlığı \(B\) olsun. Eğer bu basitleştirilmiş modelde zarar ancak bu iki olay birlikte gerçekleşirse ve ikisinin gerçekleşmesi zarar için yeterliyse,
+\begin{equation}
+ P(H)=P(I\cap B)=P(I)P(B\mid I).
+ \label{eq:conditional}
+\end{equation}
+Bu bir bağımsızlık varsayımı içermez. \(P(B\mid I)=P(B)\) eşitliği yalnızca bağımsızlık gerekçelendirildiğinde kullanılabilir. Aynı enerji kaynağını, işlemciyi veya yazılım gereksinimini kullanan bariyerler ortak nedenlerle birlikte başarısız olabilir.
+
+Birden fazla ayrık sonuç sınıfı \(H_i\) ve sayısal kayıp \(L_i\) tanımlanırsa beklenen kayıp
+\begin{equation}
+ \mathbb{E}[L]=\sum_i P(H_i)L_i
+\end{equation}
+olur; burada sınıflar tüm sonuçları kapsamalı veya diğer sonuçların kaybı sıfır olmalıdır. Bu büyüklük risk kararına yardımcı olabilir; ancak farklı türde kayıpların aynı ölçeğe çevrilmesi, nadir fakat ağır sonuçların kabulü ve etik sınırlar ayrıca ele alınmalıdır. Beklenen kaybın küçük olması her bir senaryonun kabul edilebilir olduğunu göstermez.
+
+\begin{workedexamplebox}{Bağımlı koruma bariyeri}
+Bir eğitim senaryosunda çevrim başına tetikleyici olay olasılığı \(10^{-3}\), bu olay gerçekleştiğinde korumanın başarısız olma koşullu olasılığı \(0.02\) olsun. Model varsayımı altında \(P(H)=2\times10^{-5}\) elde edilir. Bu sayı ölçülmüş saha verisi değildir. Koşullu olasılık yerine normal çalışma sırasında elde edilmiş bir test başarısızlığı oranı koymak hatalı olabilir; tetikleyici olay aynı anda güç kaybına da neden oluyorsa koruma işlevi farklı davranabilir.
+\end{workedexamplebox}
+
+\section{Fiziksel güvenlik bütçesi: durma mesafesi}
+Bir doğrusal hareket sisteminde tehlike algılandığı anda hız \(v_0>0\), algılama ve yürütme toplam gecikmesi \(\tau\), frenleme büyüklüğü \(a>0\) olsun.
+\begin{assumptionbox}
+Düz hareket, gecikme boyunca sabit hız, frenleme boyunca sabit ivme, ani fren başlangıcı ve bilinen asgari frenleme büyüklüğü varsayılır. Ölçüm, mekanik aşınma ve model hatası için ayrı bir mesafe payı \(m\geq0\) kullanılır. Yük, sıcaklık, eğim ve aktüatör dinamiği bu basit modelde açıkça modellenmemiştir.
+\end{assumptionbox}
+Gecikme boyunca hareket \(d_1=v_0\tau\) olur. Frenleme sırasında \(v(t)=v_0-at\), durma süresi \(t_b=v_0/a\) ve integral
+\begin{align}
+d_2&=\int_0^{v_0/a}(v_0-at)\,\dd t\\
+&=\frac{v_0^2}{2a}
+\end{align}
+sonucunu verir. Toplam gerekli ayrım mesafesi
+\begin{equation}
+d_{\rm req}=v_0\tau+\frac{v_0^2}{2a}+m.
+\label{eq:distance}
+\end{equation}
+\begin{dimensionbox}{Mesafe}
+\(v_0\tau\) birimi \(\mathrm{m\,s^{-1}}\cdot\mathrm{s}=\mathrm{m}\); \(v_0^2/a\) birimi \(\mathrm{m^2s^{-2}}/(\mathrm{ms^{-2}})=\mathrm{m}\). Gecikme milisaniye cinsinden ölçülüyorsa hesap öncesi saniyeye dönüştürülmelidir.
+\end{dimensionbox}
+
+\input{figures/tikz/fig-ch01-stop}
+\begin{workedexamplebox}{Gecikme bütçesinin türetilmesi}
+Eğitim modelinde \(v_0=1.2\,\mathrm{m/s}\), \(a=2.0\,\mathrm{m/s^2}\), \(\tau=0.08\,\mathrm{s}\), \(m=0.10\,\mathrm{m}\) ve ayrılmış mesafe \(D=0.70\,\mathrm{m}\) olsun.
+\[
+ d_{\rm req}=1.2(0.08)+\frac{1.2^2}{4}+0.10
+ =0.556\,\mathrm{m}.
+\]
+Modelde kalan mesafe \(D-d_{\rm req}=0.144\,\mathrm{m}\) olur. Gecikme için üst sınır
+\[
+ \tau_{\max}=\frac{D-m-v_0^2/(2a)}{v_0}=0.20\,\mathrm{s}.
+\]
+Bu sınır algılama, iletişim, karar, komut ve fiziksel tepkinin toplamına aittir. Bir alt bileşene ayrı ayrı 200 ms verilmesi doğru değildir.
+
+Frenleme büyüklüğü \(1.0\,\mathrm{m/s^2}\) değerine düşerse aynı gecikme ile \(d_{\rm req}=0.916\,\mathrm{m}\) bulunur ve koşul sağlanmaz. Hatta sıfır gecikmede bile \(0.82\,\mathrm{m}\) gerekir. Bu durumda yalnızca yazılımı hızlandırmak çözüm değildir; hız sınırı, fren kapasitesi veya fiziksel ayrım yeniden tasarlanmalıdır.
+\end{workedexamplebox}
+
+\section{Belirsizlik, duyarlılık ve çalışma sınırı}
+Modelin yerel duyarlılıkları
+\begin{align}
+\frac{\partial d_{\rm req}}{\partial v_0}&=\tau+\frac{v_0}{a},&
+\frac{\partial d_{\rm req}}{\partial \tau}&=v_0,&
+\frac{\partial d_{\rm req}}{\partial a}&=-\frac{v_0^2}{2a^2}
+\end{align}
+şeklindedir. Örnekte hız duyarlılığı \(0.68\,\mathrm{s}\), gecikme duyarlılığı \(1.2\,\mathrm{m/s}\) olur. Bunlar yalnızca yerel değişimleri açıklar; büyük değişimlerde denklem yeniden değerlendirilmelidir.
+
+Aralık sınırları \(v_0\leq v_{\max}\), \(\tau\leq\tau_{\max}\), \(a\geq a_{\min}>0\) ise model monotonluğundan
+\[
+d_{\rm req}\leq v_{\max}\tau_{\max}+\frac{v_{\max}^2}{2a_{\min}}+m_{\max}
+\]
+elde edilir. Örneğin \(v_{\max}=1.3\), \(\tau_{\max}=0.12\), \(a_{\min}=1.6\), \(m_{\max}=0.10\) için gerekli üst sınır \(0.784125\,\mathrm{m}\) olur; 0.70 m'lik ayrım bu zarfın tüm köşelerine karşı yetersizdir. Ortalama parametrelerde başarılı olmak tüm çalışma zarfında başarılı olmak değildir.
+
+\begin{validitybox}{Modelin sınırları}
+Sabit ivme modeli fren torkunun oluşma gecikmesi, jerk sınırı, hızın gecikme sırasında artması, zemin tutuşu ve insan yaklaşma hızı gibi etkenleri kapsamaz. Gerçek koruma mesafesi hesabı ilgili makineye, çevreye ve uygulanabilir standartlara göre yeniden yapılmalıdır. Buradaki sayılar tasarım onayı değildir.
+\end{validitybox}
+
+\section{Gereksinimden kanıta}
+Doğrulama (verification) belirtilmiş gereksinimin karşılanıp karşılanmadığını; geçerleme (validation) ürünün hedef kullanım ve paydaş beklentilerini karşılayıp karşılamadığını değerlendirir. NASA, test, analiz, inceleme ve gösterim gibi yöntemlerin uygun kombinasyonlarını sistem mühendisliği sürecinde ele alır \cite{nasa-seh-realization}.
+
+\begin{table}[htbp]
+\centering
+\caption{Eğitim modeli için örnek izlenebilirlik matrisi.}
+\begin{tabularx}{\linewidth}{p{18mm}XX}
+\toprule
+Kimlik & İddia / gereksinim & Öngörülen kanıt\\
+\midrule
+HZ-01 & Koruma sınırının aşılması temas riski yaratabilir. & Sistem sınırı ve senaryo incelemesi\\
+SR-01 & \(D=0.70\,\mathrm{m}\) sınırı tanımlı çalışma zarfında aşılmamalı. & Analiz, kalibreli duruş testi\\
+SR-02 & Geçersiz hız bilgisi belirlenen süre içinde tanılanmalı. & Zaman damgası ve hata enjeksiyonu testi\\
+SR-03 & Duruştan sonra izinsiz tekrar başlama engellenmeli. & Durum makinesi incelemesi, yeniden başlama testleri\\
+\bottomrule
+\end{tabularx}
+\end{table}
+SR-02 için süre henüz türetilmediğinden gereksinim tam kabul edilebilir değildir. SR-03'ün yeniden başlatma koşulları da bağlamdan türetilmelidir. Bu açıklık, tasarım boşluklarının saklanması yerine izlenmesini sağlar.
+
+Bir test raporunun kanıt niteliği taşıması için test edilen konfigürasyon, ölçüm sistemi, örnekleme hızı, belirsizlik, kabul kriteri, ham veri ve sapmalar kayıt altına alınmalıdır. Simülasyon sonuçları modelin geçerli olduğu alanla sınırlıdır. Bir yazılım birim testinin başarılı olması fiziksel frenin gerçek yük altında zamanında durduğunu göstermez.
+
+\section{Güvenilirlik hesabına ilk bakış}
+Rastlantısal arıza zamanını \(T\) ile gösterelim. Güvenilirlik \(R(t)=P(T>t)\) ve arızalanmış olma olasılığı \(F(t)=1-R(t)\) olarak tanımlanabilir. Sabit hazard oranı \(\lambda\) varsayımıyla
+\[
+\frac{\dd R}{\dd t}=-\lambda R,\quad R(0)=1,\quad R(t)=e^{-\lambda t}.
+\]
+\(\lambda=10^{-5}\,\mathrm{h^{-1}}\) ve \(t=1000\,\mathrm{h}\) için \(R(t)\approx0.99005\) bulunur. Bu değer yalnızca tanımlı işlev, çevre ve sabit oran varsayımı altında yorumlanır; tehlikeli başarısızlık olasılığıyla özdeş değildir.
+
+Bağımsız ve her ikisi de gerekli iki bileşen için \(R_s=R_1R_2\). İkisinden en az birinin yeterli olduğu ideal bağımsız yapıda \(R_p=1-(1-R_1)(1-R_2)\). Bu ikinci ifade ortak neden, geçiş mekanizması, tanılamanın başarısı ve bakım gibi etkenleri içermez. Bir yedek bileşen eklemek kendi başına işlevsel güvenlik bütünlük düzeyini belirlemez.
+
+\section{Sıfır arızalı testin sınırı}
+Bağımsız, aynı dağılımdan gelen \(n\) Bernoulli denemesinde gerçek başarısızlık olasılığı \(p\) ise sıfır başarısızlık gözleme olasılığı \((1-p)^n\) olur. Tek taraflı tam binom üst güven sınırı, sıfır başarısızlık gözlendiğinde
+\[
+p_U=1-\alpha^{1/n}
+\]
+şeklindedir. \(n=1000\), \(\alpha=0.05\) için \(p_U\approx0.002991\). Sıfır gözlenen başarısızlık, sıfır gerçek risk demek değildir. Bu hesap bağımsız ve temsil edici denemeler varsayar; sistematik hatalar, gözlenmeyen koşullar ve ölçüm kusurları için genel güvenlik garantisi vermez.
+
+\section{Sayısal laboratuvar}
+\texttt{simulations/python/ch01-safety.py} dosyası yalnızca Python standart kütüphanesi ile çalışır. Nominal ve zarf durumlarını hesaplar, sınır gecikmesini çıkarır, güvenilirlik ve sıfır arıza üst sınırını değerlendirir. Beklenen sonuçlar doğrulama kaydında belirtilmiştir. Deney, daha sonra yapılacak fiziksel testin yerini almaz.
+
+\section{Bölüm özeti ve alıştırmalar}
+Güvenlik bir ürün özelliği listesi değil; fiziksel kayıplar, sistem bağlamı, risk kontrolü ve kanıt arasındaki ilişkidir. Sayısal modelin çıktısı ancak varsayımlarının geçerli olduğu ölçüde kullanılabilir.
+\begin{enumerate}
+\item \(v=1.5\,\mathrm{m/s}\), \(a=2.5\,\mathrm{m/s^2}\), \(\tau=0.1\,\mathrm{s}\), \(m=0.12\,\mathrm{m}\) için gerekli mesafeyi bulun. Sonuç 0.72 m'dir.
+\item \(D=0.60\,\mathrm{m}\), \(m=0.10\,\mathrm{m}\), \(a=2\,\mathrm{m/s^2}\), \(\tau=0.10\,\mathrm{s}\) için izin verilen hızı ikinci derece eşitsizlikten türetin. Pozitif kök yaklaşık \(1.228\,\mathrm{m/s}\) olur.
+\item Aynı beslemeyi kullanan iki hız sensörünün neden bağımsız sayılamayabileceğini en az üç senaryo ile açıklayın.
+\item Bir asansörün enerji kaybı durumunda güvenli davranışını tanımlamak için gerekli varsayımları listeleyin. Frenin varlığını ve tutma kapasitesini ayrı gereksinim olarak tartışın.
+\item 10000 bağımsız denemede sıfır başarısızlık için yüzde 95 tek taraflı üst sınırı hesaplayın. Sonuç yaklaşık \(2.9953\times10^{-4}\) olur.
+\item SR-01 için nominal, sınır ve hata enjeksiyonu testlerini tasarlayın. Hangi testin hangi iddiayı desteklediğini ve hangi iddiayı desteklemediğini belirtin.
+\end{enumerate}
+\chapterbibliography
