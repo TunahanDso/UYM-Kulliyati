@@ -1,0 +1,260 @@
+\chapter{Asenkron Makineler ve Eşdeğer Devreler}
+\label{chap:induction-machines}
+\begin{chaptergoalbox}
+Okuyucu kafesli ve sargılı rotorun fiziksel yapısını, indüksiyon ve kayma mekanizmasını açıklayabilecek; rotor frekansına bağlı fiziksel devreyi stator frekansına indirgenmiş faz başına eşdeğer devreye dönüştürebilecek; Thévenin eşdeğerinden moment--hız eğrisini ve devrilme momentini türetebilecek; motor, jeneratör ve ters akım frenlemesinde işaretli güç bilançosu kurabilecek; kalkış, parametre tanılama, V/f kontrolü ve alan zayıflatmanın geçerlilik sınırlarını yorumlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Fiziksel makine: döner alanın kısa devreli rotoru}
+Bölüm 13'te dengeli üç fazın sabit genlikli, dönen temel MMK dalgası oluşturduğu gösterildi. Asenkron (indüksiyon) makinede stator sargısı bu alanı üretir; rotor devresi alanın kendisine göre hareketinden dolayı indüklenen gerilimle akım taşır. Rotor akımının stator alanıyla etkileşimi elektromanyetik moment oluşturur. Ayrı bir rotor DC beslemesi veya kalıcı mıknatıs zorunlu değildir.
+
+Sincap kafesli rotorda iletken çubuklar rotor oluklarına yerleştirilir ve iki uçtaki kısa devre halkalarıyla elektriksel olarak bağlanır. Çubuk ve halkalar birden fazla bağlı akım yolundan oluşur; rotor üç faz terminali olan fiziksel bir transformatör değildir. Eşdeğer faz sargısı temel alanın devre modelidir. Rotor sac nüvesi, mil ve yataklar mekanik yapıyı tamamlar. Eğik oluklar, çift kafes ve derin çubuk geometrileri kalkış empedansını, harmonik momentleri, gürültüyü ve çalışma kayıplarını değiştirebilir.
+
+Sargılı rotorda ise genellikle üç fazlı rotor sargısı ve bilezikler vardır. Dış direnç veya uygun dönüştürücü rotor devresine bağlanabilir. Bu, kayma enerjisinin yönetilmesine ve farklı moment karakteristiğine olanak verir; fırça ve bilezik bakımı gibi ek gereksinimler getirir. Çift beslemeli asenkron jeneratörde rotor portu da aktif güç alışverişine katılır. Bu bölümün ana eşdeğer devresi kısa devreli rotor içindir; dış rotor elektrik portu olan makinelerde enerji bilançosu genişletilmelidir \cite{kirtleyim14,imenergy14}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch14-cage}
+\caption{Kafesli rotorun kavramsal geometrisi: çubuklar ve uç halkaları. Nüve ve eğiklik ayrıntıları sadeleştirilmiştir.}
+\end{figure}
+
+\section{Kayma, rotor frekansı ve alanın bağıl hareketi}
+$p$ kutup çifti, $f_e>0$ stator elektriksel frekansı, $\omega_e=2\pi f_e$ ve $\omega_s=\omega_e/p$ temel alanın mekanik açısal hızı olsun. Pozitif alan yönü referans alınır. Rotor mekanik hızı $\omega_m$ için
+\[
+s=\frac{\omega_s-\omega_m}{\omega_s},
+\quad \omega_m=(1-s)\omega_s,\quad
+\omega_{\rm slip}=\omega_e-p\omega_m=s\omega_e.
+\]
+Buradaki $s$ boyutsuz kaymadır; Laplace değişkeniyle karıştırılmamalıdır. Rotorun fiziksel akım frekansı $f_r=|s|f_e$; işaretli rotor elektriksel açısal frekansı $s\omega_e$ bağıl alan yönünü belirtir. Stator alanı mekanik rotora göre $\omega_s-\omega_m$ ile ilerler. Rotor akımlarının kendi alanı rotor referansına göre bu bağıl hızla hareket ettiğinden, temel rotor MMK dalgası stator referansında yine senkron hızda ilerler. Rotor mekanik hızı ile rotor MMK alan hızı aynı değildir.
+
+\begin{table}[H]
+\centering
+\caption{Pozitif senkron alan yönü için kayma bölgeleri. Net terminal gücü ayrıca kayıplara bağlıdır.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Kayma & Rotor hızı & Elektromanyetik çalışma\\
+\midrule
+$s<0$ & $\omega_m>\omega_s$ & Jeneratör yönlü moment\\
+$s=0$ & $\omega_m=\omega_s$ & İdeal temel rotor indüksiyonu sıfır\\
+$0<s<1$ & $0<\omega_m<\omega_s$ & Motor\\
+$s=1$ & $\omega_m=0$ & Kilitli rotor\\
+$s>1$ & $\omega_m<0$ & Ters yönlü rotor, elektromanyetik fren\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{workedexamplebox}{Dört kutup ve 50 Hz}
+$p=2$, $n_s=1500$ rpm. Rotor 1425 rpm dönerse $s=0{,}05$, rotor akım frekansı 2,5 Hz. Rotor 1575 rpm dönerse $s=-0{,}05$ ve frekans büyüklüğü yine 2,5 Hz ancak moment yönü değişir. 50 Hz stator beslemesi, rotorun normal çalışma sırasında da 50 Hz akım taşıdığı anlamına gelmez.
+\end{workedexamplebox}
+
+\section{Rotor devresinin stator frekansına indirgenmesi}
+Rotor dururken temel rotor faz EMK'sı $E_{20}$ ve kaçak reaktansı $X_{20}=2\pi f_e L_{\sigma2}$ olsun. Sabit akı ve lineer kaçak modeliyle işaretli kaymada rotor devresinin fazör denklemi, uygun karmaşık işaret sözleşmesi altında
+\[
+I_2=\frac{sE_{20}}{R_2+jsX_{20}}
+=\frac{E_{20}}{R_2/s+jX_{20}}\quad(s\ne0).
+\]
+Negatif kaymada işaretli frekans kullanımı fazörlerin karmaşık yönünü temsil eder; fiziksel direnç hiçbir zaman negatif olmaz. $s=0$ limitinde rotor akımı sıfırdır. $R_2/s$ ifadesi frekans dönüştürülmüş modelin etkin terimidir, rotor telinin ölçülen direnci değildir.
+
+Stator ve eşdeğer rotor faz sarımlarının etkin oranı $a=N_{1,\rm eff}/N_{2,\rm eff}$ ise $E'_2=aE_2$, $I'_2=I_2/a$, $R'_2=a^2R_2$, $X'_2=a^2X_2$. Kafesli rotorda etkin sarım ve akım dönüşümü fiziksel çubuk sayısı ve alan eşdeğerliğine dayanır. Parametreler statora indirgenmiş olduğunda tekrar sarım oranıyla çarpılmaz.
+
+\section{Dengeli faz başına eşdeğer devre}
+Tüm fazör büyüklükleri RMS ve stator fazına indirgenmiştir. $V_1$ faz gerilimi, $R_1$ stator direnci, $X_1=\omega_eL_{\sigma1}$ stator kaçak reaktansı, $X_m=\omega_e L_m$ mıknatıslanma reaktansı, $R_c$ toplu nüve kayıp direnci. Rotor dalı $R'_2/s+jX'_2$; $X'_2$ stator frekansına göre tanımlanır. Doyum, sıcaklık ve deri etkisi ihmal edildiğinde parametreler bir çalışma koşulunda sabit kabul edilir.
+\[
+Z_1=R_1+jX_1,\quad
+Z_m=(1/R_c+1/(jX_m))^{-1},\quad
+Z'_2=R'_2/s+jX'_2.
+\]
+\[
+Z_p=(Z_m^{-1}+Z_2'^{-1})^{-1},\qquad
+I_1=\frac{V_1}{Z_1+Z_p},\quad E=V_1-Z_1I_1,\quad I'_2=E/Z'_2.
+\]
+Mıknatıslanma akımı $E/(jX_m)$, nüve kayıp kolu akımı $E/R_c$ ve rotor akımı toplamı stator akımını verir. $s=0$ için rotor admitansı sıfır seçilir. Sayısal hesapta $Y'_2=s/(R'_2+jsX'_2)$ ifadesi sıfır kaymadaki tekilliği önler. Bu, dengeli temel frekans kararlı rejim modelidir. PWM harmonikleri, elektriksel geçiciler ve arızalı/dengesiz fazlar için doğrudan yeterli değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch14-equivalent}
+\caption{Statora indirgenmiş T eşdeğer devresi. Mıknatıslanma ve nüve kayıp kolları, stator seri empedansından sonra bağlanır.}
+\end{figure}
+
+\section{İşaretli güç bilançosu ve mekanik dönüşüm}
+Pasif elektrik portunda $P_{\rm in}=3\Re(V_1I_1^*)$. Reaktif güç $Q_{\rm in}=3\Im(V_1I_1^*)$; görünür güç büyüklüğü $3|V_1||I_1|$. İşaretli aktif güç oranı $P_{\rm in}/(3|V_1||I_1|)$ negatif olabilir; bu jeneratör yönünü belirtir, PF büyüklüğü veya önde/geride sınıflandırması değildir.
+\[
+P_{\rm Cu1}=3R_1|I_1|^2,\quad
+P_c=3|E|^2/R_c,\quad
+P_{\rm ag}=3|I'_2|^2R'_2/s.
+\]
+Hava aralığı gücü $P_{\rm ag}$ işaretlidir. Rotor bakır kaybı
+\[
+P_{\rm Cu2}=3R'_2|I'_2|^2=sP_{\rm ag}\ge0,
+\]
+dönüştürülen mekanik güç
+\[
+P_{\rm conv}=(1-s)P_{\rm ag},\qquad
+T_e=P_{\rm ag}/\omega_s,\qquad
+P_{\rm conv}=T_e\omega_m.
+\]
+Son moment bağıntısı kilitli rotorda da sonludur; $P_{\rm conv}/\omega_m$ ile sıfıra bölünmez. $s=0$ için bütün rotor güçleri limitte sıfırdır. Stator giriş bilançosu
+\[
+P_{\rm in}=P_{\rm Cu1}+P_c+P_{\rm Cu2}+P_{\rm conv}.
+\]
+Mil çıkış gücü için sürtünme, rüzgar ve ek kayıplar ayrıca çıkarılır. Bu bölümün sayısal deneyinde mekanik kayıplar dahil değildir; $P_{\rm conv}$ doğrudan ölçülmüş mil gücü değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch14-power}
+\caption{Motor yönünde güç akışının bileşenleri. Jeneratör rejiminde enerji dönüşüm okları terslenebilir; kayıpların işareti değişmez.}
+\end{figure}
+
+$0<s<1$ için rotor bakır kaybının hava aralığı gücüne oranı $s$'dir. Bu, toplam makine verimi $1-s$ demek değildir; stator, nüve ve mekanik kayıplar da vardır. $s=1$ iken $P_{\rm conv}=0$; rotor hava aralığı gücü bakır kaybına dönüşür ve elektromanyetik moment bulunabilir. $s>1$ için $P_{\rm conv}<0$ ve $P_{\rm ag}>0$: hem mekanik porttan hem elektrik portundan enerji alınarak özellikle rotorda ısı oluşabilir. Negatif kaymada ise $P_{\rm ag}<0$ ve $P_{\rm conv}<0$; net elektrik çıkışı için stator kayıplarının da karşılanması gerekir. Tam senkron hızın hemen üzerinde jeneratör yönlü moment olsa bile terminal net güç hâlâ pozitif olabilir.
+
+\section{Thévenin eşdeğeri ve moment--hız eğrisi}
+Rotor dalını çıkarıp kalan stator ağına bakıldığında
+\[
+V_{\rm th}=V_1\frac{Z_m}{Z_1+Z_m},\qquad
+Z_{\rm th}=\frac{Z_1Z_m}{Z_1+Z_m}=R_{\rm th}+jX_{\rm th}.
+\]
+Rotor akımı $I'_2=V_{\rm th}/(Z_{\rm th}+R'_2/s+jX'_2)$. $X_\Sigma=X_{\rm th}+X'_2$ için
+\[
+T_e(s)=\frac{3|V_{\rm th}|^2}{\omega_s}
+\frac{R'_2/s}{(R_{\rm th}+R'_2/s)^2+X_\Sigma^2}.
+\]
+Sıfır kaymaya yakın eşdeğer ve sayısal olarak kararlı ifade:
+\[
+T_e(s)=\frac{3|V_{\rm th}|^2 R'_2 s}
+{\omega_s[(R_{\rm th}s+R'_2)^2+(X_\Sigma s)^2]}.
+\]
+Küçük kaymada moment yaklaşık kaymayla orantılıdır; çok büyük kaymada ideal sabit parametre modelinde $1/s$ ölçeğinde azalır.
+
+\begin{derivationbox}{Devrilme momenti ve negatif kayma ekstremumu}
+$u=R'_2/s$, $K=3|V_{\rm th}|^2/\omega_s$. $T=Ku/[(R_{\rm th}+u)^2+X_\Sigma^2]$ türevi
+\[
+\frac{\dd T}{\dd u}=
+K\frac{R_{\rm th}^2+X_\Sigma^2-u^2}{[(R_{\rm th}+u)^2+X_\Sigma^2]^2}.
+\]
+$A=\sqrt{R_{\rm th}^2+X_\Sigma^2}$ ile ekstremum noktaları $u=\pm A$, $s_\pm=\pm R'_2/A$. Pozitif kaymada
+\[
+T_{\max,+}=\frac{3|V_{\rm th}|^2}{2\omega_s(A+R_{\rm th})}.
+\]
+Negatif kaymada $T_{\min,-}=-3|V_{\rm th}|^2/[2\omega_s(A-R_{\rm th})]$ (sonlu $X_\Sigma\ne0$ varsayımı). Bu iki momentin mutlak büyüklüğü stator direnci nedeniyle eşit olmak zorunda değildir. Rotor direnci artırılırsa sabit kalan diğer parametrelerle ekstremum kayması büyür; ideal maksimum moment değişmez. Gerçekte direnç, sıcaklık, rotor deri etkisi ve kaçak reaktans birlikte değişebilir. Ekstremum fiziksel kullanılabilir hız aralığında değilse çalışma sınırı üzerinde maksimum aranır.
+\end{derivationbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch14-torque}
+\caption{50 Hz sentetik makinenin moment--hız eğrisi. Motor ve jeneratör bölgeleri, kilitli rotor ve senkron hız birlikte gösterilmiştir.}
+\end{figure}
+
+\subsection{Yük eğrisi ve yerel mekanik kararlılık}
+Elektriksel geçiciler kararlı rejime göre çok hızlı ise ilk mekanik yaklaşım
+\[
+J\dot\omega_m=T_e(s(\omega_m))-T_L(\omega_m)-B\omega_m.
+\]
+Denge noktasında sağ taraf sıfırdır. Yerel tek durumlu modelde
+$\partial(T_e-T_L-B\omega_m)/\partial\omega_m<0$ kararlılık koşuludur. Motor bölgesinde düşük kaymalı kol genellikle sabit moment yüke karşı kararlıdır, devrilmenin ötesindeki yüksek kaymalı kol aynı yük altında kararsız olabilir. Fan tipi yüklerde eğim farklıdır. Bu analiz elektriksel durumları ihmal eder; kalkışın elektromanyetik geçicisini veya kapalı çevrim evirici dinamiğini kanıtlamaz.
+
+\section{Kalkış, rotor empedansı ve gerilim etkisi}
+Kilitli rotor $s=1$ iken rotor akım frekansı stator frekansına eşittir. Normal çalışma kaymasına göre yüksek rotor frekansı nedeniyle derin çubukta akım dağılımı ve etkin direnç değişebilir. Çift kafesli tasarımlarda dış ve iç akım yollarının farklı direnç ve kaçak endüktansları kalkış ile kararlı çalışma arasında ödünleşim yaratır. Sabit parametreli T devresi bu değişimleri kapsamaz.
+
+Gerilim genliği $kV_1$ olursa lineer devrede akımlar $k$, moment $k^2$ ile ölçeklenir (frekans ve kayma sabit). Yumuşak yol verici gerilimi azaltarak kalkış akımını sınırlandırabilir, fakat momenti de azaltır; yükün kalkış momenti ve süre boyunca ısınma incelenir. Yıldız-üçgen kalkış, aynı hat geriliminde normalde üçgen çalışmak üzere tasarlanmış uygun uçları erişilebilir makine için yıldız bağlantıda faz gerilimini $1/\sqrt3$ oranına düşürür. İdeal sabit empedans karşılaştırmasında hat akımı ve moment, doğrudan üçgen kalkışın yaklaşık üçte biri olur. Motorun etiket gerilimleri ve geçiş geçicileri bu varsayımdan bağımsız denetlenir.
+
+Sargılı rotorun dış seri direnci, rotor kayıp dağılımını ve devrilme kaymasını değiştirir. Değişken frekanslı sürücü ise senkron hızı da değiştirebildiği için kalkışı farklı bir fiziksel temelde yönetebilir. Akım sınırı ve hız rampası, yük ataleti ve mekanik sınırlarla eşleştirilir. Bu açıklama şebeke bağlantı veya canlı kalkış prosedürü değildir.
+
+\section{V/f denetimi ve alan zayıflatma}
+Stator gerilim denkleminin temel bileşeninde $V_1=R_1I_1+j\omega_e\lambda_1$; sargı direnç düşümü ihmal edilebilirse $|\lambda_1|\simeq |V_1|/\omega_e$. Dolayısıyla sabit $V/f$ yaklaşık sabit temel akı bağlanımı sağlayabilir. Bu, sabit stator akısı yaklaşımıdır; rotor akısının ve yük momentinin doğrudan kapalı çevrim kontrolü değildir \cite{imvf14,kirtleyvf14}.
+
+Düşük frekansta $R_1I_1$ gerilime göre büyür. Basit sabit oran alanı zayıflatabilir, kalkış momentini azaltabilir. Akım ve yük bilgisine dayalı gerilim telafisi veya uygun düşük hız artırımı düşünülebilir; gereğinden fazla gerilim doyum ve ısınmaya yol açabilir. Sıfır frekansta $V/f$ bölmesi kullanılmaz; duruş ve çok düşük hız denetimi ayrı ele alınır.
+
+Temel frekansın üzerinde evirici gerilim sınırına ulaştığında gerilim artırılamaz. Yaklaşık $|\lambda_1|\propto 1/f_e$ azalır. Akım sınırlı bölgede ideal sabit güç sezgisi ortaya çıkabilir, ancak asenkron makinede kaçak reaktans, devrilme momenti, rotor akı dinamiği ve akım gereksinimi nedeniyle geniş hız aralığında sabit güç garanti değildir. Sabit oran denetiminde gerçek rotor hızının hedefe göre farkı yük kaymasına bağlıdır. Kayma telafisi ile hız geri beslemesi bu hatayı azaltabilir. Hız veya momentin hızlı ve bağımsız denetimi için rotor akısı yönlendirmeli kontrol sonraki bölümlerde işlenecektir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch14-vf}
+\caption{İdeal doğrusal reaktans ölçeklemesi ve 48 V faz gerilimi üst sınırıyla dört farklı frekansın motor moment eğrileri. Akım sınırlaması uygulanmamıştır.}
+\end{figure}
+
+\section{Parametre tanılama ve gerçek makineye geçiş}
+Faz direnci $R_1$ DC ölçümden, bağlantı topolojisi ve sargı sıcaklığı dikkate alınarak tahmin edilir. Örneğin yıldız nötrü erişilemez ve iki faz ucu arasında ölçüm yapılıyorsa eşit sargılarda ölçülen direnç $2R_1$; üçgen bağlantıda eşit faz dirençlerinin bir kol ile diğer iki seri kolun paraleli $2R_1/3$ olur. Bu yalnız dengeli ve ek temas dirençleri ihmal edilen durumda geçerlidir.
+
+Yüksüz testte kayma küçük, rotor temel akımı düşük olabilir; ölçülen akımın reaktif bileşeni mıknatıslanma kolu hakkında bilgi verir. Aktif güç, stator bakır, nüve, sürtünme ve rüzgar kayıplarının toplamını içerir. Tek bir yüksüz noktadan bu kayıpları bağımsız ayırmak mümkün değildir. Farklı gerilim/hız noktaları, sargı sıcaklığı ve mekanik kayıp ölçümü gerekir.
+
+Kilitli rotor ölçümünde düşük gerilim altında ölçülen temel faz gerilimi, faz akımı ve üç faz aktif gücünden
+\[
+|Z_{\rm br}|=V_{\rm ph}/I_{\rm ph},\quad
+R_{\rm br}=P_{\rm br}/(3I_{\rm ph}^2),\quad
+X_{\rm br}=\sqrt{|Z_{\rm br}|^2-R_{\rm br}^2}.
+\]
+Mıknatıslanma kolu ihmaliyle $R_{\rm br}\simeq R_1+R'_2$, $X_{\rm br}\simeq X_1+X'_2$. Bu deney tek başına iki kaçak reaktansı ayırmaz. Frekans, sıcaklık, deri etkisi ve doyum tanılanan parametreleri etkiler. Kilitli rotor yüksek akım ve ısıl/mekanik stres doğurur; deney ancak yetkin laboratuvar, uygun koruma ve makine sınırlarıyla gerçekleştirilir. Burada fiziksel test yürütülmemiştir.
+
+\section{Dinamik akı modeli: vektörel denetime hazırlık}
+Kararlı eşdeğer devre, rotor akısının geçici oluşumunu temsil etmez. Bölüm 13'ün genlik değişmez uzay vektörü ölçeğinde statora indirgenmiş, simetrik, lineer ve kısa devreli rotor için genel dönen referans çerçevesi $\omega_k$:
+\[
+\underline v_s=R_s\underline i_s+\dot{\underline\psi}_s+j\omega_k\underline\psi_s,\qquad
+0=R'_r\underline i'_r+\dot{\underline\psi}'_r+j(\omega_k-p\omega_m)\underline\psi'_r,
+\]
+\[
+\underline\psi_s=L_s\underline i_s+L_m\underline i'_r,\qquad
+\underline\psi'_r=L_m\underline i_s+L'_r\underline i'_r.
+\]
+$L_s=L_{\sigma s}+L_m$, $L'_r=L'_{\sigma r}+L_m$ bu modelin tutarlı karşılıklı endüktans tanımıyla kullanılır. Enerji pozitifliği için $L_sL'_r>L_m^2$. Moment
+\[
+T_e=\tfrac32p\,\Im(\underline\psi_s^*\underline i_s)
+=\tfrac32p\frac{L_m}{L'_r}\Im(\underline\psi_r'^*\underline i_s).
+\]
+Rotor akısı yönü d ekseni seçilirse $\psi'_{rq}=0$ ve $\psi'_{rd}>0$ altında
+\[
+\dot\psi'_{rd}=-\frac{R'_r}{L'_r}\psi'_{rd}
++\frac{R'_r L_m}{L'_r}i_{sd},\qquad
+\omega_k-p\omega_m=\frac{R'_rL_m}{L'_r}\frac{i_{sq}}{\psi'_{rd}}.
+\]
+Akı sıfır yakınında ikinci ifade tekildir. Rotor zaman sabiti $\tau_r=L'_r/R'_r$ sıcaklıkla değişebilir; akı yönlendirme hatasına yol açabilir. Bu giriş modeli nüve kayıp kolunu, doyumu ve uzay harmoniklerini ihmal eder; bu nedenle önceki $R_c$ içeren devreyle kayıp düzeyinde bire bir eşdeğer değildir. Bölüm 19 ve 20'de dönüşüm ve denetim tasarımı ayrıntılandırılacaktır.
+
+\section{Yeniden üretilebilir sayısal deney}
+\texttt{simulations/python/ch14-induction.py} standart Python kütüphanesiyle dengeli, lineer faz başına T devresini ve bağımsız Thévenin formülünü çözer. Sentetik parametreler 50 Hz'de $R_1=0{,}5$, $R'_2=0{,}35$, $X_1=0{,}8$, $X'_2=0{,}65$, $X_m=18$, $R_c=150$ ohm, $p=2$, $V_1=48$ V RMS faz gerilimi. 10, 25, 50 ve 75 Hz için reaktanslar frekansla doğrusal ölçeklenir; $R_c$ sabit tutulur (gerçek frekans bağımlı demir kaybı modeli değildir). Gerilim $48\min(f_e/50,1)$ V. Kayma $-0{,}5$ ile $1{,}5$ arasında 0,001 adımla taranır: toplam 8004 kararlı nokta. Ayrıca analitik devrilme noktalarının her iki yanındaki moment büyüklüğü karşılaştırılır; bu noktalar tarama sınırının dışında da doğrudan hesaplanabilir.
+
+\begin{table}[H]
+\centering
+\caption{50 Hz modelinde seçilmiş işaretli güç ve moment değerleri.}
+\begin{tabular}{rrrrrr}
+\toprule
+$s$ & $n_m$ (rpm) & $|I_1|$ (A) & $P_{\rm in}$ (W) & $P_{\rm conv}$ (W) & $T_e$ (N m)\\
+\midrule
+-0,05&1575&7,2865&-857,600&-1032,711&-6,2614\\
+0&1500&2,5627&51,806&0&0\\
+0,05&1425&6,9290&871,594&725,453&4,8614\\
+1&0&29,0388&2094,293&0&5,2260\\
+1,2&-300&29,5328&2024,637&-141,628&4,5082\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Yüzde 5 pozitif kaymada stator bakır kaybı 72,016 W, nüve kaybı 35,944 W, rotor bakır kaybı 38,182 W, hava aralığı gücü 763,635 W. Mekanik kayıplar öncesi dönüşüm verimi $725{,}453/871{,}594\simeq83{,}23\%$. Negatif yüzde 5 kaymada rotor bakır kaybı 49,177 W ve stator/nüve kayıpları toplamı 125,934 W; mekanik dönüşüm girişinin 857,600 W'ı elektrik terminalinden dışarı aktarılır. Bu oranlar sentetik modeldeki dönüşüm verimleridir; bir katalog motorunun ölçülmüş verimi değildir.
+
+\begin{table}[H]
+\centering
+\caption{Frekans taramasında pozitif devrilme momenti. Gerilim faz RMS değeridir.}
+\begin{tabular}{rrrr}
+\toprule
+$f_e$ (Hz)&$V_1$ (V)&$s_{\max}$&$T_{\max}$ (N m)\\
+\midrule
+10&9,6&0,619941&3,885941\\
+25&24&0,406519&7,584939\\
+50&48&0,233947&10,237451\\
+75&48&0,160892&5,058320\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Her tarama noktasında rotor akımlarının iki devre çözümündeki karmaşık farkı $10^{-10}$ A altında, güç bilançosu ve $T_e\omega_m=P_{\rm conv}$ farkları $10^{-8}$ W altında kalmıştır. Taramanın en büyük mutlak güç bilançosu artığı $2{,}72848\cdot10^{-12}$ W. 8004 satırlı CSV üretilmiştir. Testler kararlı fazör denklemlerinin aritmetik ve fiziksel tutarlılığını sınar; zaman alanı, FEM veya gerçek motor ölçümü değildir.
+
+\section{Mühendislik denetimi ve alıştırmalar}
+Bir asenkron sürücü seçiminde güç etiketi tek başına yeterli değildir. Kalkış momenti, atalet, hız aralığı, devrilme payı, akım ve gerilim sınırları, soğutma ve rejeneratif enerji yolu beraber belirlenir. Düşük hızda mil fanının soğutması azalabilir; ayrı soğutma veya moment düşürme gerekebilir. Yük atma ve alan kaybı durumlarında mekanik hız, DC bara ve koruma koşulları ayrı doğrulanır.
+\begin{enumerate}
+\item 60 Hz ve altı kutuplu makinenin senkron hızı? \emph{Cevap:} 1200 rpm.
+\item 1500 rpm senkron alan, 1440 rpm rotor: kayma ve 50 Hz'de rotor frekansı? \emph{Cevap:} 0,04 ve 2 Hz.
+\item Hava aralığı gücü 2 kW ve kayma 0,03: rotor bakır kaybı ve dönüşüm gücü? \emph{Cevap:} 60 W ve 1940 W.
+\item Kayma -0,04 ve hava aralığı gücü -1000 W: rotor bakır kaybı? \emph{Cevap:} 40 W; dönüşüm gücü -1040 W.
+\item Sabit frekans/kaymada gerilim yüzde 80'e düşerse lineer moment oranı? \emph{Cevap:} 0,64.
+\item Rotor direnci iki katına çıkar, diğer parametreler sabit: devrilme kayması? \emph{Cevap:} iki kat; ideal ekstremum momenti değişmez.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+CSV'den pozitif kayma bölgesindeki moment, stator akımı ve dönüşüm verimini aynı hız ekseninde karşılaştırın. $R'_2$ değerini sıcaklık veya dış direnç varsayımıyla değiştirerek devrilme kaymasının hareketini doğrulayın. 10 Hz için farklı gerilim telafisi değerlerini yalnız lineer modelde deneyin ve doyumun neden ayrı modele ihtiyaç duyduğunu açıklayın. Sabit moment ve fan yüküyle denge noktalarını ve mekanik eğim ölçütünü hesaplayın. Sonraki adımda dinamik rotor akı modelini kullanarak fazör modelinin geçici rejimdeki sınırlarını inceleyin.
+\chapterbibliography
