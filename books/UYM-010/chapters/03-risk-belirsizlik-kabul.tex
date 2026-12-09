@@ -1,0 +1,223 @@
+\chapter{Risk modelleri, belirsizlik ve kabul ölçütleri}
+\label{ch:risk}
+\begin{chaptergoalbox}
+Okuyucu bir risk senaryosunun olasılık, frekans ve sonuç bileşenlerini ayırabilecek; olay birleşimlerinde bağımlılığı hesaplayabilecek; beklenen kayıp ile kuyruk riskini karşılaştırabilecek; risk matrislerinin bilgi kaybını gösterebilecek; aleatorik ve epistemik belirsizliği ayırabilecek; Beta--Bernoulli modelini türetebilecek; Monte Carlo kestirimini hata sınırıyla yorumlayabilecek ve gerekçelendirilmiş bir risk kabul sürecini tasarlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Riskin nesnesi: senaryo, zaman ve sonuç}
+Risk hesabına başlamadan önce olayın ve maruz kalma biriminin tanımlanması gerekir. Bir taşıma ekseninin koruma sınırını bir çevrimde aşma olasılığı, bir saat içinde tehlikeli başarısızlık yaşama frekansı ve bütün görev boyunca en az bir tehlikeli olay yaşama olasılığı farklı büyüklüklerdir. Bunları aynı sütunda birim belirtmeden sıralamak hatalıdır. NASA risk temelli karar verme yaklaşımı, belirsizliği ve alternatiflerin sonuçlarını kararın bağlamıyla birlikte ele alır \cite{nasa-ridm}.
+
+Bir senaryoyu \(S_i=(I_i,B_i,H_i,L_i,T_i,C_i)\) biçiminde gösterelim. \(I_i\) tetikleyici olay, \(B_i\) bariyer davranışı, \(H_i\) zararlı sonuç, \(L_i\) kayıp büyüklüğü, \(T_i\) değerlendirme ufku ve \(C_i\) bağlamdır. Bu gösterim bu kitabın öğretim amaçlı veri modelidir, bir standart gösterimi değildir.
+
+Bir çevrimde \(P(I)=0.002\) ve tetikleme altında \(P(B\mid I)=0.03\) olsun. Yalnızca bu iki olayın birlikte gerçekleşmesi sonucu meydana getiren bir senaryoda
+\[
+p_H=P(I\cap B)=0.002(0.03)=6\times10^{-5}.
+\]
+Bu değer çevrim başınadır. Çevrimlerin bağımsız, aynı dağılımlı ve aynı koşullarda olduğu varsayılırsa \(n\) çevrimde en az bir olay olasılığı
+\begin{equation}
+P(N_H\geq1)=1-(1-p_H)^n.
+\end{equation}
+\(n=1000\) için yaklaşık \(0.05824\) olur. Beklenen olay sayısı ise \(np_H=0.06\) değeridir. Beklenen olay sayısının olasılık olmadığını vurgulayalım: bu sayı birden büyük olabilir.
+
+\subsection{Frekans ile olasılığın dönüşümü}
+Homojen Poisson sürecinde olay frekansı \(\nu\) birim zaman başına beklenen olay sayısıdır. \(N(T)\sim\mathrm{Poisson}(\nu T)\) ise
+\[
+P(N(T)=0)=e^{-\nu T},\qquad P(N(T)\geq1)=1-e^{-\nu T}.
+\]
+Küçük \(\nu T\) için \(1-e^{-\nu T}\approx\nu T\) yaklaşımı kullanılabilir. Örneğin \(\nu=10^{-4}\,\mathrm{h^{-1}}\) ve \(T=1000\,\mathrm{h}\) için tam olasılık yaklaşık 0.09516, doğrusal yaklaşım 0.10'dur. Bu dönüşüm Poisson varsayımı altında geçerlidir; aşınma, zamanla değişen maruziyet veya kümelenmiş olaylar için başka süreçler gerekebilir.
+
+\begin{dimensionbox}{Risk birimleri}
+Olasılık boyutsuzdur; frekansın birimi zamanın tersidir. Kayıp \(L\) bir hasar ölçeğinde tanımlanırsa \(pL\) beklenen kayıp, \(\nu L\) ise beklenen kayıp hızıdır. İnsan yaşamı, çevre hasarı ve ekonomik zarar gibi farklı sonuç türleri keyfî birim dönüşümüyle eşdeğer sayılamaz.
+\end{dimensionbox}
+
+\section{Bağımlı olaylar ve birleşim sınırları}
+İki tehlike senaryosu için
+\begin{equation}
+P(H_1\cup H_2)=P(H_1)+P(H_2)-P(H_1\cap H_2).
+\end{equation}
+Toplam olasılık yalnızca ayrık olaylarda eşitlik verir. Bağımlılık bilinmiyorsa
+\[
+\max(p_1,p_2)\leq P(H_1\cup H_2)\leq\min(1,p_1+p_2).
+\]
+\(p_1=0.01,p_2=0.02\) için birleşim 0.02 ile 0.03 arasındadır; bağımsızlık altında 0.0298 olur. Aynı güç kaynağına veya sensör verisine bağlı iki bariyer için bağımsızlık varsayımı ayrıca kanıtlanmalıdır.
+
+Bir ortak neden \(C\) ile koşullu hesap yapılabilir:
+\[
+P(B_1\cap B_2)=\sum_c P(C=c)P(B_1\cap B_2\mid C=c).
+\]
+Örnek olarak ortak neden olasılığı \(10^{-4}\), bu neden gerçekleştiğinde iki bariyerin birlikte başarısız olduğu, diğer durumda bağımsız olarak \(0.01\) olasılıkla başarısız oldukları varsayılsın. Sonuç
+\[
+10^{-4}+(1-10^{-4})(0.01)^2=0.00019999.
+\]
+Ortak neden yok sayıldığında \(10^{-4}\) bulunurdu. Bu basit örnek bağımlılığın özellikle yedekli yapılarda önemini gösterir; gerçek ortak neden modeli değildir.
+
+\section{Beklenen kayıp ve dağılımın kuyruğu}
+Bir kayıp değişkeni \(L\) için risk yalnızca \(\mathbb E[L]\) ile temsil edilirse kuyruk davranışı kaybolur. A sistemi her görevde 1 birim kayıp üretirken B sistemi yüzde 99 olasılıkla sıfır, yüzde 1 olasılıkla 100 birim kayıp üretsin. Her iki sistemin beklenen kaybı 1'dir. Ancak \(P(L\geq50)\) A için sıfır, B için 0.01'dir.
+
+Kayıp dağılımının aşım fonksiyonu
+\[
+\overline F_L(\ell)=P(L>\ell)
+\]
+ile tanımlanır. Negatif olmayan kayıplar için
+\[
+\mathbb E[L]=\int_0^\infty P(L>\ell)\,\dd\ell.
+\]
+Bu eşitlik, kayıp eğrisinin altındaki alanın ortalamayı verdiğini fakat farklı eğrilerin aynı alana sahip olabileceğini açıklar.
+
+\input{figures/tikz/fig-ch03-tail}
+
+\subsection{Kantil ve beklenen kuyruk kaybı}
+\(0<q<1\) için değer-risk kantili \(\mathrm{VaR}_q=\inf\{\ell:F_L(\ell)\geq q\}\) olarak tanımlanabilir. Ayrık dağılımlarda kuyruk kaybını doğrudan \(E[L\mid L>\mathrm{VaR}_q]\) şeklinde tanımlamak her zaman doğru sonuç vermez. Genel tanım
+\[
+\mathrm{ES}_q=\frac{1}{1-q}\int_q^1\mathrm{VaR}_u\,\dd u
+\]
+şeklindedir. Önceki B örneğinde \(\mathrm{VaR}_{0.95}=0\), \(\mathrm{ES}_{0.95}=20\) olur; A için ikisi de 1'dir. Bunlar karar destek göstergeleridir; tek başına güvenlik kabul kıstası değildir.
+
+\section{Risk matrisleri ve sıralama hataları}
+Risk matrisi, olasılık ve sonuç büyüklüğünü sınıflara ayırarak iletişimi kolaylaştırır. Ancak sıralı kategorilerin çarpımı nicel risk anlamına gelmez. Cox'un çalışması, risk matrislerinin çözünürlük ve sıralama sorunlarına dikkat çeker \cite{cox2008matrix}.
+
+Öğretim örneği olarak olasılık sınıfları P1: \(0<p\leq0.001\), P2: \(0.001<p\leq0.01\), P3: \(0.01<p\leq0.1\); sonuç sınıfları S1: \(0<L\leq10\), S2: \(10<L\leq100\), S3: \(100<L\leq1000\) olsun. Kategori puanı P ve S sınıf numaralarının çarpımıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Sıralı kategori puanının nicel sıralamayı bozduğu örnek.}
+\begin{tabular}{lrrrr}
+\toprule
+Senaryo & \(p\) & \(L\) & Puan & \(pL\)\\
+\midrule
+A & 0.0011 & 10.1 & 4 & 0.01111\\
+B & 0.0010 & 1000 & 3 & 1.00000\\
+C & 0.0099 & 99 & 4 & 0.98010\\
+\bottomrule
+\end{tabular}
+\end{table}
+A ve C aynı puana sahiptir fakat beklenen kayıpları yaklaşık 88 kat farklıdır. B, A'dan daha düşük puan aldığı halde nicel beklenen kaybı çok daha büyüktür. Bu, tüm risk matrislerinin yararsız olduğunu göstermez; kategorik tarama, öncelik tartışması ve kayıt düzeni için yararlı olabilirler. Ancak karar sıralamasının fiziksel risk sıralamasıyla uyumlu olduğu ayrıca sınanmalıdır.
+
+\begin{warningbox}{Sıralı sayılar aralık ölçeği değildir}
+Bir şiddet sınıfının 4, diğerinin 2 olması fiziksel kaybın iki kat olduğu anlamına gelmez. Sınıf aralıkları ve kabul gerekçesi tanımlanmadan çarpım yapmak sayısal görünüm üretir, nicel kanıt üretmez.
+\end{warningbox}
+
+\section{Aleatorik ve epistemik belirsizlik}
+Aleatorik belirsizlik, aynı model ve bilgi düzeyinde olayların doğal değişkenliği ile ilgilidir. Epistemik belirsizlik ise parametre, model yapısı ve mevcut bilgi eksikliğine ilişkindir. Bu ayrım model ve bilgi durumuna bağlıdır; yeni ölçüm epistemik belirsizliği azaltabilir, fakat tüm fiziksel değişkenliği ortadan kaldırmaz \cite{nas-uncertainty}.
+
+Bir koşullu olay olasılığı \(p(\theta)\) bilinmeyen parametreye bağlı olsun. Parametre için dağılım \(\pi(\theta)\) kabul edilirse öngörü olasılığı
+\[
+P(H)=\int p(\theta)\pi(\theta)\,\dd\theta
+\]
+olur. Bu ortalama, yüksek riskli parametre değerlerinin olasılığını saklayabilir. Karar için hem öngörü olasılığını hem \(p(\theta)\) üzerindeki dağılımı incelemek gerekir.
+
+Toplam varyans yasası
+\[
+\operatorname{Var}(Y)=
+\mathbb E[\operatorname{Var}(Y\mid\theta)]
++\operatorname{Var}(\mathbb E[Y\mid\theta])
+\]
+ile iki katkı ayrılır. İlk terim koşullu rastlantısal değişkenliği, ikinci terim koşullu ortalamaların değişimini ifade eder. Bu ayrım seçilen koşullandırma ve modelle sınırlıdır.
+
+\section{Bayesçi güncelleme: Beta--Bernoulli modeli}
+Bir güvenlik işlevinin talep başına başarısızlık olasılığı \(p\) için \(n\) bağımsız, aynı dağılımlı talepte \(k\) başarısızlık gözlensin. Olabilirlik
+\[
+\mathcal L(p)\propto p^k(1-p)^{n-k}.
+\]
+Önsel dağılım
+\[
+\pi(p)=\frac{p^{\alpha-1}(1-p)^{\beta-1}}{B(\alpha,\beta)},\qquad
+B(\alpha,\beta)=\int_0^1t^{\alpha-1}(1-t)^{\beta-1}\dd t
+\]
+olan Beta dağılımı seçilirse Bayes kuralı
+\[
+\pi(p\mid k,n)=\frac{\mathcal L(p)\pi(p)}
+{\int_0^1\mathcal L(u)\pi(u)\,\dd u}
+\]
+ve üslerin toplanması sonucunda
+\begin{equation}
+p\mid k,n\sim\operatorname{Beta}(\alpha+k,\beta+n-k).
+\end{equation}
+Sonsal ortalama ve varyans, \(a=\alpha+k\), \(b=\beta+n-k\) için
+\[
+\mu=\frac{a}{a+b},\qquad
+\sigma^2=\frac{ab}{(a+b)^2(a+b+1)}.
+\]
+Bir sonraki bağımsız ve aynı süreçten gelen talebin öngörü başarısızlık olasılığı \(\mu\)'dür.
+
+\begin{workedexamplebox}{Sıfır gözlem ile sıfır risk arasındaki fark}
+Tekdüze Beta(1,1) önseli altında 1000 talepte sıfır başarısızlık gözlenirse sonsal Beta(1,1001) olur. Ortalama \(1/1002\approx0.0009980\). Bu özel dağılım için
+\[
+F(p)=1-(1-p)^{1001}.
+\]
+Yüzde 95 tek taraflı Bayesçi üst kantil
+\[
+p_{0.95}=1-0.05^{1/1001}\approx0.0029883.
+\]
+Örnek kabul hedefi \(10^{-4}\) ise
+\[
+P(p\leq10^{-4}\mid D)=1-(1-10^{-4})^{1001}\approx0.09526.
+\]
+Sıfır gözlenen hata, bu hedefin yüksek sonsal güvenle karşılandığını göstermez. Hedef yalnızca öğretim örneğidir, belirli bir SIL düzeyi değildir.
+\end{workedexamplebox}
+\input{figures/tikz/fig-ch03-posterior}
+
+Önsel seçimin etkisi saklanmamalıdır. Beta(1,1) ile Beta(1,99) önselleri aynı veride farklı sonuç verir. Güçlü önsel bilgilerin aktarımı için benzer cihaz, konfigürasyon, talep türü ve çevresel koşullar gerekçelendirilmelidir. Testlerin gerçek saha taleplerini temsil etmemesi durumunda daha fazla aynı tür test yapmak model yanlılığını çözmez.
+
+Sıkçı tek taraflı tam binom sınırı, sıfır başarısızlık için \(1-\gamma^{1/n}\) olur \cite{nist-binomial}. Bayesçi kantil ise önsel dağılıma bağlıdır. Sayısal yakınlık iki yorumun aynı olduğu anlamına gelmez: sıkçı güven düzeyi tekrarlı örneklem prosedürüne, sonsal olasılık seçilen modele ve gözlenen veriye ilişkindir.
+
+\section{Monte Carlo kestirimi ve nadir olaylar}
+\(X_i\) bağımsız simülasyon girdileri ve \(g(X_i)\leq0\) tehlike koşulu olsun. Gösterge \(Z_i=\mathbf 1_{\{g(X_i)\leq0\}}\) tanımlandığında
+\[
+\hat p=\frac1N\sum_{i=1}^{N}Z_i,\qquad
+\operatorname{Var}(\hat p)=\frac{p(1-p)}N.
+\]
+Merkezî limit yaklaşımıyla standart hata \(\sqrt{\hat p(1-\hat p)/N}\) olarak kestirilebilir, ancak çok az olayda normal yaklaşım güvenilir değildir. Sıfır gözlenen olayda bu formülün sıfır hata vermesi gerçek belirsizliğin sıfır olduğu anlamına gelmez.
+
+Küçük \(p\) için göreli standart hata yaklaşık \(1/\sqrt{Np}\)'dir. \(p=10^{-6}\) ve yüzde 10 göreli standart hata hedefinde yaklaşık \(10^8\) bağımsız örnek gerekir. Bu nedenle sıradan Monte Carlo, nadir olaylarda pahalı olabilir. Önem örneklemesi gibi yöntemler uygun ağırlık düzeltmesi ve destek koşulu gerektirir; yalnızca arızalı senaryoları daha sık örneklemek yanlı bir olasılık kestirimi üretir.
+
+\subsection{Duruş modelinde belirsizlik}
+Önceki bölümün \(g=D-m-v\tau-v^2/(2a)\) ayrım payını kullanalım. Öğretim amacıyla \(v\sim U(0.9,1.3)\), \(\tau\sim U(0.04,0.12)\), \(a\sim U(1.6,2.4)\) bağımsız; \(D=0.7\), \(m=0.1\) sabit olsun. Simülasyonda \(g<0\) model koşulu ihlalidir; fiziksel yaralanma olasılığı değildir. Girdilerin dağılımları saha verisine dayanmamaktadır.
+
+Yerel belirsizlik yayılımında \(\nabla g\) ve kovaryans matrisi \(\Sigma\) kullanılır:
+\[
+\operatorname{Var}(g)\approx\nabla g^\top\Sigma\nabla g.
+\]
+Burada
+\[
+\nabla g=(-\tau-v/a,\ -v,\ v^2/(2a^2))^\top
+\]
+değişken sırası \(v,\tau,a\) içindir. Bağımsız olmayan girdiler için çapraz kovaryans terimleri önemlidir. Yerel doğrusallaştırma geniş aralıklarda ve kuyruklarda yanlış sonuç verebilir. Laboratuvarda doğrudan örnekleme ile karşılaştırma yapılır.
+
+\input{figures/tikz/fig-ch03-uncertainty}
+
+\section{Risk kabulü, karar yetkisi ve açık varsayımlar}
+Kabul ölçütleri analiz sonucundan önce belirlenmelidir. Kabul kararının sahibi, sistem sınırı, zarar türleri, maruziyet birimi, yasal ve normatif gereklilikler, belirsizlik politikası ve doğrulama yöntemi belirtilmelidir. Evrensel bir sayısal kabul eşiği yoktur. ALARP gibi yaklaşımların hukuki ve sektörel uygulanabilirliği ilgili yetki alanı ve standartlara bağlıdır; bu bölüm bir uygunluk görüşü sunmaz.
+
+Öğretim örneğinde karar kuralı, belirlenen model koşulunun kabul hedefini karşıladığına ilişkin hem nicel kanıt hem model geçerleme şartı isteyebilir. Belirsizlik üst sınırı hedefi aşıyorsa karar açık kalır; yalnızca ortalama değerin hedef altında olması yeterli değildir.
+
+\begin{table}[htbp]
+\centering
+\caption{Risk kararında örnek izlenebilirlik kaydı.}
+\begin{tabularx}{\linewidth}{p{27mm}XX}
+\toprule
+Alan & Örnek kayıt & Eksik kanıt\\
+\midrule
+Senaryo & H2: ayrım sınırı ihlali & Gerçek kullanım dağılımı\\
+Ölçüt & Model payı \(g\geq0\) & İnsan ve çevre etkileri\\
+Belirsizlik & Girdi aralıkları ve dağılım varsayımı & Kalibreli ölçümler\\
+Karar & Eğitim örneği, saha kabulü yok & Bağımsız uzman değerlendirmesi\\
+Değişiklik & Yeni fren ve yazılım sürümü & Yeniden analiz ve test\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Laboratuvar ve alıştırmalar}
+Python laboratuvarı sabit tohumlu Monte Carlo, Bayesçi sıfır başarısızlık güncellemesi, Wilson aralığı ve risk matrisi karşı örneğini içerir. Wilson aralığı simülasyon örnekleme hatasını ifade eder; giriş modeli belirsizliği veya gerçek saha güvenliği kanıtı değildir.
+
+\begin{enumerate}
+\item Bir çevrimde \(p=2\times10^{-4}\) ve 500 bağımsız çevrim için en az bir olay olasılığını hesaplayın. Yaklaşık 0.09517.
+\item \(\nu=2\times10^{-5}\,\mathrm{h^{-1}}\) için 1000 saatlik Poisson olay olasılığını bulun. Yaklaşık 0.01980.
+\item İki senaryo olasılığı 0.03 ve 0.05 ise birleşimin bağımlılık bilinmeden alt ve üst sınırlarını verin. 0.05 ve 0.08.
+\item Beta(2,98) önseli ve 200 talepte bir başarısızlık için sonsalı ve ortalamayı bulun. Beta(3,297), ortalama 0.01.
+\item Yüzde 95 tek taraflı tam binom üst sınırının \(10^{-4}\) altında olması için sıfır başarısızlıkla gereken en küçük bağımsız talep sayısını türetin. 29956.
+\item Risk matrisi sınıf sınırlarını değiştirerek A ve B örneğini yeniden sınıflandırın; sıralama duyarlılığını tartışın.
+\item Duruş simülasyonunda hız ve fren kapasitesi arasındaki olası bağımlılığı modelleyin. Marjinal dağılımlar sabitken ortak dağılımın risk sonucunu nasıl değiştirebileceğini araştırın.
+\item Monte Carlo örnek sayısını on kat artırın. Örnekleme hatası ile model hatasının neden aynı hızda azalmadığını açıklayın.
+\end{enumerate}
+\chapterbibliography

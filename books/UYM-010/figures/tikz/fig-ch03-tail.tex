@@ -1,0 +1,13 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.87\linewidth,height=57mm,xlabel={Kayıp eşiği},ylabel={Aşım olasılığı},xmin=0,xmax=105,ymin=0,ymax=1.08,grid=major,legend pos=north east]
+\addplot[UYMBlue,very thick] coordinates {(0,1)(1,1)(1,0)(105,0)};
+\addlegendentry{A: sabit kayıp}
+\addplot[UYMRed,very thick,dashed] coordinates {(0,.01)(100,.01)(100,0)(105,0)};
+\addlegendentry{B: nadir ağır kayıp}
+\end{axis}
+\end{tikzpicture}
+\caption{Aynı beklenen kayıp, farklı aşım eğrileri. Dikey geçişler dağılım sıçramalarını gösterir.}
+\label{fig:ch03-tail}
+\end{figure}
