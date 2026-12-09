@@ -1,7 +1,13 @@
 id: UYM-007
 title: "Algılama, Sensör Füzyonu ve Makine Görüsü"
+subtitle: "Fiziksel ölçümden güvenilir çevre bilgisine"
 series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
-status: planned
+status: in_progress
+edition: "0.1.0"
 source_format: latex
+current_part: 1
+current_chapter: 2
+planned_chapters: 38
+draft_chapters: 2

@@ -1,0 +1,22 @@
+\documentclass[11pt,openany,oneside]{book}
+\makeatletter
+\def\input@path{{../../shared/}}
+\makeatother
+\usepackage{uym-book}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={UYM-007 -- Algılama, Sensör Füzyonu ve Makine Görüsü},pdfauthor={Tunahan Delisalihoğlu}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{frontmatter/cover}
+\clearpage
+\hypersetup{pageanchor=true}
+\frontmatter
+\input{frontmatter/preface}
+\tableofcontents
+\mainmatter
+\part{Fiziksel Dünyadan Sayısal Bilgiye}
+\input{chapters/01-algilama-problemi}
+\input{chapters/02-olcum-belirsizligi}
+\backmatter
+\printbibliography[heading=bibintoc,title={Toplu Kaynakça}]
+\end{document}

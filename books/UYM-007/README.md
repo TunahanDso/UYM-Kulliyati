@@ -1,7 +1,11 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Planlandı
+**Durum:** Geliştirme baskısı 0.1.0; 2/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
-Bu dizin, kitabın LaTeX kaynakları, bölüm dosyaları, şekilleri, simülasyonları, kod ekleri ve doğrulama kayıtları için ayrılmıştır.
+- [Kitap planı](book-plan.md)
+- [Bölüm 1](chapters/01-algilama-problemi.tex)
+- [Bölüm 2](chapters/02-olcum-belirsizligi.tex)
+- [Doğrulama kaydı](validation/foundations.md)
 
-Aktif geliştirmeye alındığında yapı `templates/book-template/` standardına göre genişletilir.
+Depo kökünden: `make build BOOK=UYM-007`. Ortak pdfLaTeX/biber altyapısı kullanılır.
+Sayısal örnek denetimi: `python3 books/UYM-007/simulations/measurement_lab.py`.

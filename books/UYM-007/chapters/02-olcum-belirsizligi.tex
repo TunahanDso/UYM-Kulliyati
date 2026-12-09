@@ -1,0 +1,137 @@
+\chapter{Ölçüm belirsizliği ve hata modelleri}
+\label{ch:007-uncertainty}
+\begin{chaptergoalbox}
+Bu bölüm sonunda okuyucu hata ile belirsizliği ayırabilir, ölçüm verilerinden ortalama ve varyans hesaplayabilir, korelasyonun füzyona etkisini türetebilir, doğrusal ve doğrusal olmayan modellerde belirsizlik yayılımını sınayabilir ve bir ölçüm zinciri için belirsizlik bütçesi kurabilir.
+\end{chaptergoalbox}
+\section{Hata, doğruluk ve belirsizlik}
+Bir cetvel aynı uzunluğu her seferinde 100,5 mm olarak okuyabilir; referans uzunluk 100,0 mm ise tekrarlanabilirlik iyi görünürken sistematik sapma 0,5 mm'dir. Bir başka cetvelin okumaları 99,7 ile 100,3 mm arasında dağılabilir. İkinci cihaz daha gürültülü olmakla birlikte ortalamada referansa daha yakın olabilir. Ölçüm hatası referansa göre farktır; belirsizlik ise sonuca atfedilen nicelik değerlerinin saçılımını nitelendirir. Referansın kendisinin de belirsizliği olabilir. Metrolojik raporlama için GUM çerçevesi \cite{jcgm100} temel alınır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\linewidth,height=6cm,xlabel={Ölçüm sapması (mm)},ylabel={Olasılık yoğunluğu (1/mm)},domain=-1:1.5,samples=100,legend style={at={(0.5,-0.25)},anchor=north},ymin=0]
+\addplot[UYMBlue,thick] {1/(0.12*sqrt(2*pi))*exp(-((x-0.5)^2)/(2*0.12^2))};
+\addlegendentry{Düşük saçılım, bias}
+\addplot[UYMGreen,thick,dashed] {1/(0.3*sqrt(2*pi))*exp(-(x^2)/(2*0.3^2))};
+\addlegendentry{Yüksek saçılım, sıfır bias}
+\end{axis}
+\end{tikzpicture}
+\caption{Sentetik Gauss modelleri: tekrarlanabilirlik ve sistematik sapmanın ayrımı.}
+\end{figure}
+
+\section{Örnek istatistikleri ve ortalamanın belirsizliği}
+Sabit bir büyüklüğe ait bağımsız, aynı dağılımlı $N$ gözlem $z_i$ olsun. Örnek ortalaması ve düzeltilmiş örnek varyansı
+\begin{equation}
+\bar z=\frac{1}{N}\sum_{i=1}^N z_i,\qquad
+s^2=\frac{1}{N-1}\sum_{i=1}^N(z_i-\bar z)^2
+\end{equation}
+şeklindedir. $N>1$ olmalıdır. $z_i$ milimetre ise $s^2$ milimetre kare, $s$ milimetredir. Bağımsız gözlemlerde ortalamanın standart belirsizliği $s/\sqrt{N}$ olarak kestirilebilir. Tek gözlemin standart sapması ile ortalamanın belirsizliği farklıdır. Ortak bir bias örnek ortalamasıyla yok olmaz.
+
+\begin{workedexamplebox}{Mikrometre deneyi}
+Beş okuma 10,01; 10,03; 9,99; 10,02; 10,00 mm olsun. Ortalama 10,01 mm'dir. Sapmalar 0; 0,02; -0,02; 0,01; -0,01 mm'dir. Kareler toplamı 0,001 mm kare; örnek varyansı 0,00025 mm kare; standart sapma 0,01581 mm; ortalamanın standart belirsizliği 0,007071 mm'dir. Bu sonuç yalnızca tekrarlama bileşenidir; referans, sıcaklık ve çözünürlük ayrıca değerlendirilmelidir.
+\end{workedexamplebox}
+
+\section{Tip A ve Tip B değerlendirmesi}
+Tip A, belirsizlik bileşeninin istatistiksel gözlemlerle değerlendirilmesini; Tip B, kalibrasyon sertifikası, çözünürlük, geçmiş veri veya diğer bilgi kaynaklarıyla değerlendirilmesini ifade eder. Bunlar rastgele ve sistematik hata sınıflarıyla bire bir eş anlamlı değildir. Örneğin kalibrasyon sertifikasında verilen genişletilmiş belirsizlik $U$ ve kapsama faktörü $k$ biliniyorsa standart belirsizlik $u=U/k$ alınabilir. Yalnızca üretici toleransının $\pm a$ olduğu ve aralık içinin eşit olasılıklı kabul edildiği bir modelde $u=a/\sqrt{3}$ olur. Dikdörtgen dağılım seçimi bilgiye dayalı bir varsayımdır; her tolerans için otomatik kural değildir.
+
+İdeal yuvarlayan ADC için kuantalama adımı $q$ ve hata $e\in[-q/2,q/2]$ olsun. Düzgün dağılım varsayımıyla
+\begin{equation}
+E[e]=0,\qquad E[e^2]=\frac1q\int_{-q/2}^{q/2}e^2\,\dd e=\frac{q^2}{12}.
+\end{equation}
+$u_q=q/\sqrt{12}$ elde edilir. Doygunluk, periyodik girişle eşzamanlı örnekleme veya durağan küçük işaretlerde kuantalama hatası bağımsız beyaz gürültü sayılamayabilir.
+
+\section{Kovaryansın fiziksel anlamı}
+Rastgele vektör $\vect{z}$ ve ortalaması $\vect{\mu}$ için
+\[
+\Sigma=E[(\vect{z}-\vect{\mu})(\vect{z}-\vect{\mu})^\trans].
+\]
+Köşegen elemanları varyans, köşegen dışı elemanlar kovaryanstır. $\Sigma$ simetrik ve pozitif yarı tanımlıdır, çünkü herhangi bir $\vect{a}$ için $\vect{a}^\trans\Sigma\vect{a}=E[(\vect{a}^\trans(\vect{z}-\vect{\mu}))^2]\ge0$. Korelasyon katsayısı $\rho_{ij}=\Sigma_{ij}/(\sigma_i\sigma_j)$ olup standart sapmalar sıfır değilse tanımlıdır.
+
+İki sensörün aynı güç kaynağı, sıcaklık ortamı veya kalibrasyon referansı kullanması ölçümlerini ilişkilendirebilir. Bir sensörün çıktısı diğerinin ön işlemesinden elde edilmişse iki bağımsız gözlem varsaymak aynı bilginin iki kez sayılmasına yol açabilir.
+
+\section{Ağırlıklı füzyonun türetilmesi}
+İki yansız skaler ölçüm $z_1=x+v_1$, $z_2=x+v_2$ olsun. Varyanslar $\sigma_1^2,\sigma_2^2$, kovaryans $c$ ile gösterilsin. $\widehat x=w z_1+(1-w)z_2$ yansızdır. Hata varyansı
+\begin{equation}
+V(w)=w^2\sigma_1^2+(1-w)^2\sigma_2^2+2w(1-w)c.
+\end{equation}
+Türev sıfıra eşitlenirse, $\sigma_1^2+\sigma_2^2-2c>0$ koşuluyla
+\begin{equation}
+w^*=\frac{\sigma_2^2-c}{\sigma_1^2+\sigma_2^2-2c},
+\qquad V(w^*)=\frac{\sigma_1^2\sigma_2^2-c^2}{\sigma_1^2+\sigma_2^2-2c}.
+\end{equation}
+$V''=2(\sigma_1^2+\sigma_2^2-2c)>0$ olduğundan minimum elde edilir. Bu formül işaret kısıtı olmayan ağırlıklar içindir; fiziksel uygulamada konveks ağırlık zorunlu tutuluyorsa $w$ ayrıca $[0,1]$ aralığına kısıtlanır. Paydanın sıfır olduğu durumda hata farkının varyansı sıfırdır ve problem ayrı değerlendirilir.
+
+Bağımsız durumda $c=0$ ile ters varyans ağırlıkları ortaya çıkar:
+\[
+\widehat x=\frac{z_1/\sigma_1^2+z_2/\sigma_2^2}{1/\sigma_1^2+1/\sigma_2^2},\qquad
+V=\frac1{1/\sigma_1^2+1/\sigma_2^2}.
+\]
+Bu, Gauss olabilirliği ve düz önsel altında bir Bayes kestirimi olarak da yorumlanabilir; genel doğrusal yansız en küçük varyans sonucu için Gauss dağılımı zorunlu değildir \cite{thrun2005}.
+
+\begin{workedexamplebox}{İki mesafe ölçümünün birleştirilmesi}
+$z_1=2{,}00$ metre, $\sigma_1=0{,}10$ metre; $z_2=2{,}12$ metre, $\sigma_2=0{,}20$ metre ve bağımsızlık kabul edilsin. Ağırlıklar 0,8 ve 0,2; kestirim 2,024 metre; varyans 0,008 metre kare; standart sapma 0,08944 metredir. Korelasyon 0,5 ise $c=0,01$ metre kare olur. Optimal ağırlık 1,0 ve 0,0, varyans 0,01 metre karedir. Gürültülü ikinci sensör bu özel kovaryans yapısında birinci sensöre ek bilgi sağlamaz.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={Birinci sensör ağırlığı},ylabel={Varyans (m$^2$)},domain=0:1,samples=101,legend pos=north east]
+\addplot[UYMBlue,thick] {0.01*x^2+0.04*(1-x)^2};
+\addlegendentry{Bağımsız}
+\addplot[UYMGreen,thick,dashed] {0.01*x^2+0.04*(1-x)^2+0.02*x*(1-x)};
+\addlegendentry{Korelasyon 0,5}
+\end{axis}
+\end{tikzpicture}
+\caption{Ağırlığın ve korelasyonun füzyon varyansına etkisi; sentetik model.}
+\end{figure}
+
+\section{Jacobian ile belirsizlik yayılımı}
+Girdi vektörü $\vect{x}$, ortalaması $\vect{\mu}$ ve kovaryansı $\Sigma_x$ olsun. $\vect{y}=g(\vect{x})$ dönüşümü birinci mertebeden
+\[
+\vect{y}\simeq g(\vect{\mu})+J(\vect{x}-\vect{\mu}),\qquad
+J=\left.\frac{\partial g}{\partial\vect{x}}\right|_{\vect{\mu}}
+\]
+şeklinde yazılır. Beklenen değer çıkarılıp dış çarpımın beklentisi alınırsa $\Sigma_y\simeq J\Sigma_x J^\trans$ bulunur. Doğrusal dönüşümde eşitlik tamdır; güçlü doğrusal olmayanlık ve büyük saçılımda birinci mertebe yeterli olmayabilir.
+
+\begin{workedexamplebox}{Stereo derinlik belirsizliği}
+İdeal doğrultulmuş stereo modelinde $Z=fB/d$. $f$ piksel cinsinden odak uzaklığı, $B$ metre cinsinden kamera tabanı, $d$ piksel cinsinden disparity (yatay eşleme farkı), $Z$ metre cinsinden derinliktir. Model, paralel doğrultulmuş kamera geometrisi ve güvenilir eşleme varsayar \cite{hartley2004}.
+\[
+\frac{\partial Z}{\partial f}=B/d,\qquad
+\frac{\partial Z}{\partial B}=f/d,\qquad
+\frac{\partial Z}{\partial d}=-fB/d^2.
+\]
+$f=800$ piksel, $B=0,12$ metre, $d=24$ piksel ise $Z=4$ metredir. Sadece disparity belirsizliği $\sigma_d=0,5$ piksel kabul edilirse $\sigma_Z\simeq96(0,5)/24^2=0,08333$ metredir. $d=6$ piksel olduğunda derinlik 16 metre, standart belirsizlik 1,333 metreye çıkar. Sabit piksel hassasiyeti uzaklıkta sabit metre hassasiyeti sağlamaz. Eşleme hataları normal dağılımlı olmayabilir; sıfıra yakın disparity için bu model dikkatle sınanmalıdır.
+\end{workedexamplebox}
+
+\section{Belirsizlik bütçesi ve sınırları}
+Önceki mikrometre örneğinde ortalamanın standart belirsizliği 0,007071 mm olsun. Kalibrasyon sertifikası $U=0,020$ mm, $k=2$ veriyorsa $u_{\rm cal}=0,010$ mm; çözünürlük $q=0,010$ mm ise ideal kuantalama modeliyle $u_q=0,002887$ mm'dir. Bu bileşenler bağımsız ve tekrarlama saçılımıyla çift sayılmıyor kabul edilirse
+\[
+u_c=\sqrt{0{,}007071^2+0{,}010^2+0{,}002887^2}\simeq0{,}01258\ {\rm mm}.
+\]
+$k=2$ seçilirse genişletilmiş belirsizlik yaklaşık 0,0252 mm'dir. Bu değer otomatik olarak tam yüzde 95 kapsama garantisi vermez; dağılım ve serbestlik derecesi dikkate alınmalıdır. Özellikle az sayıda tekrar ile sertifika bileşeninin birleşiminde kapsama faktörü ayrıca gerekçelendirilmelidir.
+
+\section{Renkli gürültü ve ortak hata tabanı}
+Birden çok gözlemin ortalaması için genel varyans
+\[
+\operatorname{Var}(\bar z)=\frac{1}{N^2}\sum_{i=1}^{N}\sum_{j=1}^{N}\operatorname{Cov}(z_i,z_j)
+\]
+biçimindedir. Tüm gözlemlerde ortak rastgele bias $b$ ile bağımsız gürültü $e_i$ bulunursa $z_i=x+b+e_i$ ve $\operatorname{Var}(\bar z)=\sigma_b^2+\sigma_e^2/N$ elde edilir. $N\to\infty$ iken ortak hata bileşeni ortadan kalkmaz. Bu durum, sıcaklık sürüklenmesi ya da ortak referansla yapılan çoklu ölçümlerde önemli bir tasarım sınırıdır.
+
+\section{Monte Carlo ile kontrol}
+Doğrusal olmayan dönüşümlerde girdi dağılımından örnekler çekilip modelin her örnek için çıktısı hesaplanabilir. Bu yöntem örnekleme hatası içerir ve yanlış girdi dağılımını düzeltmez. Stereo örneğinde sıfıra çok yakın disparity fiziksel olarak geçersiz kabul ediliyorsa bu veri açıkça reddedilmeli ve ret oranı raporlanmalıdır; sessiz kırpma çıktı dağılımını değiştirir. Eşlik eden sentetik Python laboratuvarı bağımsız ve korelasyonlu füzyon örneklerini sabit tohumla üretir, analitik varyanslarla karşılaştırır. Gerçek ölçüm zinciri için kalibrasyon ve saha verisi gereklidir.
+
+\section{Özet, kontrol listesi ve uygulama}
+Belirsizlik ölçümün bağlamına aittir. Bağımsızlık, Gauss dağılımı ve doğrusal model otomatik varsayımlar değildir. Füzyon ağırlıklarının hesabı ölçümlerin ortak hata kaynaklarını dikkate almalıdır. Birim analizi ve sınır durumları, sayısal kestirimlerin güvenilirliğini değerlendirmek için ilk savunma hattıdır.
+\begin{itemize}
+\item Belirsizlik bileşenleri ile sistematik düzeltmeler ayrı tutuldu mu?
+\item Kovaryans matrisi simetrik ve pozitif yarı tanımlı mı?
+\item Ortak referans ve ön işlem nedeniyle çift sayım riski incelendi mi?
+\item Birinci mertebe yayılım ile doğrusal olmayan sayısal deney karşılaştırıldı mı?
+\item Kapsama faktörü, örnek sayısı ve kalibrasyon koşulları kaydedildi mi?
+\end{itemize}
+\begin{enumerate}
+\item İki eşit varyanslı ölçümün ortalamasında korelasyon 0, 0,5 ve 1 için varyansı bulunuz.
+\item 12 bitlik ideal ADC'nin 0--3,3 V aralığında $q=3,3/4096$ V kabulüyle standart kuantalama belirsizliğini hesaplayınız.
+\item Stereo sistem için taban ve odak uzaklığı belirsizliğini de hesaba katan Jacobian bütçesini kurunuz. Korelasyonlu kalibrasyon parametrelerinin etkisini tartışınız.
+\item Uygulama: ortak bias standart sapması 0,03 metre, bağımsız hata standart sapması 0,1 metre olan sentetik ölçümleri 1, 10 ve 1000 örnekte karşılaştırınız. Tekrarlama sayısının etkisini teorik ve deneysel olarak raporlayınız.
+\end{enumerate}

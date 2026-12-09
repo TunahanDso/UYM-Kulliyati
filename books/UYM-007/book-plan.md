@@ -1,0 +1,46 @@
+# UYM-007 — Akademik kapsam ve bölüm planı
+
+Geliştirme baskısı 0.1.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
+
+| Kısım | Bölüm | Kapsam | Durum |
+|---|---:|---|---|
+| I. Ölçüm ve bilgi | 1 | Algılama probleminin kurulması, gözlem, gözlenebilirlik, sistem sözleşmeleri | İlk taslak |
+| I | 2 | Ölçüm belirsizliği, hata modelleri, korelasyon ve yayılım | İlk taslak |
+| I | 3 | Örnekleme, kuantalama, aliasing, gecikme ve saat modelleri | Planlandı |
+| I | 4 | Koordinat çerçeveleri, SE(3), Lie cebiri ve kovaryans dönüşümü | Planlandı |
+| I | 5 | Kalibrasyon, deney tasarımı ve tanımlanabilirlik | Planlandı |
+| II. Fiziksel algılayıcılar | 6 | Enkoderler, takometreler ve konum ölçümü | Planlandı |
+| II | 7 | MEMS ivmeölçer, jiroskop ve IMU hata fiziği | Planlandı |
+| II | 8 | Manyetometre, barometre ve çevresel ölçümler | Planlandı |
+| II | 9 | GNSS gözlemleri, RTK, multipath ve bütünlük | Planlandı |
+| II | 10 | Ultrason, ToF, LiDAR ve tarama geometrisi | Planlandı |
+| II | 11 | FMCW radar, menzil-Doppler ve açısal kestirim | Planlandı |
+| II | 12 | Sonar, sualtı algılama ve akustik yayılım | Planlandı |
+| III. Olasılıksal kestirim | 13 | Bayes çıkarımı ve ölçüm olabilirliği | Planlandı |
+| III | 14 | En küçük kareler, ağırlıklandırma ve robust kayıp | Planlandı |
+| III | 15 | Kalman, bilgi filtresi ve sayısal kararlılık | Planlandı |
+| III | 16 | EKF, UKF ve hata-durum kestirimi | Planlandı |
+| III | 17 | Parçacık filtreleri ve çok kipli dağılımlar | Planlandı |
+| III | 18 | Veri eşleme, kapılama ve çoklu hedef izleme | Planlandı |
+| III | 19 | Faktör grafikleri, smoothing ve artımlı optimizasyon | Planlandı |
+| IV. Görü geometrisi | 20 | Optik, kamera modeli ve görüntü oluşumu | Planlandı |
+| IV | 21 | Kamera kalibrasyonu, distorsiyon ve rolling shutter | Planlandı |
+| IV | 22 | Görüntü işleme, filtreler, kenar ve morfoloji | Planlandı |
+| IV | 23 | Öznitelikler, betimleyiciler ve eşleme | Planlandı |
+| IV | 24 | Epipolar geometri, stereo ve üçgenleme | Planlandı |
+| IV | 25 | PnP, homografi, robust poz kestirimi | Planlandı |
+| IV | 26 | Optik akış ve görsel odometri | Planlandı |
+| V. Üç boyutlu ve öğrenmeli algılama | 27 | Nokta bulutları, voxel, normal ve yüzey temsilleri | Planlandı |
+| V | 28 | ICP, NDT, kayıt ve dejenerasyon | Planlandı |
+| V | 29 | Nesne tespiti, segmentasyon ve derinlik ağları | Planlandı |
+| V | 30 | Öğrenmeli algılamada kalibrasyon, OOD ve değerlendirme | Planlandı |
+| VI. Çoklu sensör mimarisi | 31 | Erken, geç ve hibrit füzyon; korelasyon ve çift sayım | Planlandı |
+| VI | 32 | Kamera-IMU, LiDAR-IMU ve GNSS-INS entegrasyonu | Planlandı |
+| VI | 33 | Zaman eşleme, tamponlama, gecikmiş veri ve deterministik replay | Planlandı |
+| VI | 34 | Sensör arızaları, sağlık izleme ve kontrollü bozulma | Planlandı |
+| VI | 35 | Gömülü algılama, bant genişliği ve hesaplama bütçesi | Planlandı |
+| VII. Bütünleşik laboratuvar | 36 | Mobil robot için çoklu sensör kestirim deneyleri | Planlandı |
+| VII | 37 | Endüstriyel görsel kalite kontrolü ve metrolojik kabul | Planlandı |
+| VII | 38 | Kara/deniz robotu algılama sistemi: veri, replay, SIL/HIL ve saha kabulü | Planlandı |
+
+Her bölümde ölçülebilir öğrenme hedefi, varsayım, birim kontrolü, fiziksel yorum, türetim, çözümlü örnek, karşı örnek, saha kararı, yeniden üretilebilir doğrulama ve uygulama çalışması aranır.
