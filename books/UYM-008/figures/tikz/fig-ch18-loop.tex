@@ -1,0 +1,10 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=29mm,minimum height=13mm,align=center}]
+\node[b] (r) at (0,2) {Referans ve\\kısıtlar};
+\node[b] (x) at (0,0) {Güncel durum\\kestirimi};
+\node[b] (q) at (4,1) {Sonlu ufuk\\optimizasyonu};
+\node[b,fill=UYMAmber!15] (v) at (8,1) {Bağımsız\\doğrulama};
+\node[b] (p) at (12,1) {Fiziksel sistem\\ilk komut};
+\draw[-{Latex}] (r)--(q);\draw[-{Latex}] (x)--(q);\draw[-{Latex}] (q)--(v);\draw[-{Latex}] (v)--(p);
+\draw[-{Latex},dashed] (p.south)--++(0,-1.2)-|(x.south);
+\node[below,font=\scriptsize] at (6,-.4) {Yeni ölçüm ve yeni optimizasyon};
+\end{tikzpicture}

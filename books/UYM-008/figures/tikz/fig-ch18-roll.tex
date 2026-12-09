@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xmin=0,xmax=6,ymin=0,ymax=2.2,xtick={0,1,2,3,4,5,6},xlabel={Adım},ylabel={Konum hatası (m)},grid=major,legend pos=north east]
+\addplot[UYMBlue,thick,mark=*] coordinates {(0,2)(1,1)(2,.27272727)(3,.07438017)(4,.0202855)(5,.00553241)(6,.00150884)};\addlegendentry{Uygulanan}
+\addplot[UYMAmber,dashed,mark=square*] coordinates {(0,2)(1,1)(2,.33333333)};\addlegendentry{İlk tahmin}
+\addplot[UYMGreen,dashed,mark=triangle*] coordinates {(1,1)(2,.27272727)(3,.09090909)};\addlegendentry{İkinci tahmin}
+\end{axis}
+\end{tikzpicture}

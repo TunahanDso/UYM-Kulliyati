@@ -1,0 +1,6 @@
+operation,baseline_s,redesign_s,source
+base preparation,10,10,synthetic
+supports and fasteners,40,0,synthetic
+cover positioning,14,11,synthetic
+cover fasteners,40,21,synthetic
+final inspection,8,6,synthetic

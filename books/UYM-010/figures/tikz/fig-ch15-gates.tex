@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=22mm,minimum height=10mm}]
+\foreach \x/\name/\eq in {0/AND/{A\wedge B},5/OR/{A\vee B}}{
+\node[b] (g\x) at (\x,0){\name};
+\node[b] (a\x) at (\x-1.3,-1.5){A};
+\node[b] (b\x) at (\x+1.3,-1.5){B};
+\node at (\x,1){\(\eq\)};
+\draw[-{Latex}] (a\x)--(g\x);\draw[-{Latex}] (b\x)--(g\x);
+}
+\end{tikzpicture}\caption{Mantık kapıları; dikdörtgenler öğretim gösterimidir, normatif FTA sembolleri değildir.}\end{figure}
