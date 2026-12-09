@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum width=23mm,minimum height=10mm,align=center}]
+\node[n] (b) at (0,0) {Taban\\$B$};
+\node[n] (t) at (3,0) {Takım\\$T$};
+\node[n] (c) at (6,0) {Kamera\\$C$};
+\node[n] (p) at (9,0) {Hedef\\$P$};
+\draw[->,thick] (t)--(b) node[midway,above] {\({}^BT_T\)};
+\draw[->,thick] (c)--(t) node[midway,above] {\({}^TT_C\)};
+\draw[->,thick] (p)--(c) node[midway,above] {\({}^Cp\)};
+\draw[UYMGreen,->,thick] (c.south) to[bend left=25] node[below] {\({}^BT_C\)} (b.south);
+\end{tikzpicture}
