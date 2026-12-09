@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\textwidth,height=6cm,ybar,bar width=10pt,ymin=0,ymax=11, ylabel={Süre (ms)},symbolic x coords={Kontrol,Ağ,Tanı,Telemetri},xtick=data,legend pos=north west]
+\addplot[fill=UYMBlue!65,draw=UYMBlue] coordinates {(Kontrol,.26)(Ağ,.56)(Tanı,1.43)(Telemetri,2.71)};
+\addlegendentry{Yanıt süresi}
+\addplot[fill=UYMGreen!35,draw=UYMGreen] coordinates {(Kontrol,1)(Ağ,2)(Tanı,5)(Telemetri,10)};
+\addlegendentry{Son teslim}
+\end{axis}
+\end{tikzpicture}
+\caption{Varsayımsal WCET ve bloklama girdileriyle sabit öncelikli analiz.}
+\end{figure}
