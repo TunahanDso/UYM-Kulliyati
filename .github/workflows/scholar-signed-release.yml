@@ -102,6 +102,11 @@ jobs:
           Copy-Item src/advancedCalc.test.mjs calc-test/advancedCalc.test.mjs
           node calc-test/advancedCalc.test.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx tsc src/markupGeometry.ts --target ES2022 --module ES2022 --outDir annotation-test --skipLibCheck
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item src/markupGeometry.test.mjs annotation-test/markupGeometry.test.mjs
+          node annotation-test/markupGeometry.test.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/icons.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run build
@@ -129,7 +134,7 @@ jobs:
           Copy-Item $sig.FullName release-output/uym-scholar-setup.exe.sig
           $url = "$env:UPDATE_BASE_URL/$env:RELEASE_VERSION/uym-scholar-setup.exe"
           $platform = @{url=$url;signature=$signature}
-          $manifest = @{version=$env:RELEASE_VERSION;pub_date=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ');notes="UYM Scholar $env:RELEASE_VERSION — Publishing Engine: canli bolum katalogu, gelistirme baskilari, otomatik katalog yenileme.";platforms=@{'windows-x86_64'=$platform;'windows-x86_64-nsis'=$platform}}
+          $manifest = @{version=$env:RELEASE_VERSION;pub_date=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ');notes="UYM Scholar $env:RELEASE_VERSION — Annotation Editor: sayfada metin kutulari, sag tusla coklu secim, grup tasima, duzenleme ve silme.";platforms=@{'windows-x86_64'=$platform;'windows-x86_64-nsis'=$platform}}
           $manifest | ConvertTo-Json -Depth 8 | Set-Content release-output/latest.json -Encoding utf8
           (Get-FileHash release-output/uym-scholar-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content release-output/installer.sha256
       - uses: actions/upload-artifact@v4
