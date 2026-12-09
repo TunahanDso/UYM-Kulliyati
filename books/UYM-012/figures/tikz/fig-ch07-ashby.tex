@@ -1,0 +1,12 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=.86\textwidth,height=7cm,xlabel={Yoğunluk (kg/m$^3$)},ylabel={Elastisite modülü (GPa)},xmin=2000,xmax=10000,ymin=40,ymax=300,grid=major]
+\addplot[UYMBlue,only marks,mark=*,mark size=3pt] coordinates {(7850,210)(2700,69)(4430,114)};
+\node[anchor=south west,font=\small] at (axis cs:2700,69){A};
+\node[anchor=south west,font=\small] at (axis cs:4430,114){T};
+\node[anchor=north east,font=\small] at (axis cs:7850,210){S};
+\addplot[UYMGreen,dashed,domain=2000:10000,samples=60]{69*(x/2700)^2};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Temsili aday noktaları ve sabit $\sqrt{E}/\rho$ doğrusu; kapsamlı malzeme veri tabanı değildir.}
+\end{figure}
