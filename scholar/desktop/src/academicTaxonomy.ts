@@ -6,18 +6,19 @@ const tagMap:Record<string,string[]>=taxonomy.book_tags;
 const departmentMap:Record<string,string[]>=taxonomy.book_departments;
 export const departments=taxonomy.faculties.flatMap(f=>f.departments.map(d=>({...d,faculty:f.id})));
 export type Collection={id:string;title:string;description:string;books?:string[];categories?:string[]};
-function belongs(book:string,d:typeof departments[number]){return departmentMap[book]?departmentMap[book].includes(d.id):d.categories.some(t=>tagsFor(book).includes(t))}
+function belongs(book:string,d:typeof departments[number],plan?:LivePlan){return plan?.department?plan.department===d.id:departmentMap[book]?departmentMap[book].includes(d.id):d.categories.some(t=>tagsFor(book,plan).includes(t))}
 export const collections:Collection[]=[...taxonomy.collections,...departments.map(d=>({id:"department:"+d.id,title:d.title+" · Bölüm koleksiyonu",description:"UYM editoryal bölüm eşleştirmesine göre önerilen kitaplar.",books:Object.keys(tagMap).filter(b=>belongs(b,d))}))];
-export function tagsFor(book:string){return tagMap[book]??[]}
-export function matchesAcademic(book:string,f:AcademicFilter){
- const tags=tagsFor(book);
+export type LivePlan={book_id:string;title:string;department:string|null;category:string|null};
+export function tagsFor(book:string,plan?:LivePlan){return plan?.category?[...new Set([plan.category,...(tagMap[book]??[])])]:tagMap[book]??[]}
+export function matchesAcademic(book:string,f:AcademicFilter,plan?:LivePlan){
+ const tags=tagsFor(book,plan);
  if(f.category&&!tags.includes(f.category))return false;
- if(f.department){const d=departments.find(d=>d.id===f.department);if(!d||!belongs(book,d))return false}
- if(f.faculty){const group=taxonomy.faculties.find(x=>x.id===f.faculty);if(!group||!departments.some(d=>d.faculty===group.id&&belongs(book,d)))return false}
- if(f.collection){const c=collections.find(c=>c.id===f.collection);if(!c||!(c.books?.includes(book)||c.categories?.some(t=>tags.includes(t))))return false}
+ if(f.department){const d=departments.find(d=>d.id===f.department);if(!d||!belongs(book,d,plan))return false}
+ if(f.faculty){const group=taxonomy.faculties.find(x=>x.id===f.faculty);if(!group||!departments.some(d=>d.faculty===group.id&&belongs(book,d,plan)))return false}
+ if(f.collection){if(f.collection.startsWith("department:")){const d=departments.find(x=>x.id===f.collection.slice(11));if(!d||!belongs(book,d,plan))return false}else{const c=collections.find(c=>c.id===f.collection);if(!c||!(c.books?.includes(book)||c.categories?.some(t=>tags.includes(t))))return false}}
  return true;
 }
-export function categoryTitles(book:string){return tagsFor(book).map(id=>taxonomy.categories.find(c=>c.id===id)?.title??id)}
+export function categoryTitles(book:string,plan?:LivePlan){return tagsFor(book,plan).map(id=>taxonomy.categories.find(c=>c.id===id)?.title??id)}
 export function validateTaxonomy(){
  const unique=(ids:string[])=>new Set(ids).size===ids.length;
  const cats=new Set(taxonomy.categories.map(c=>c.id));
