@@ -1,0 +1,9 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\textwidth,height=6cm,xlabel={Zaman (s)},ylabel={Jonksiyon sıcaklığı tahmini (C)},xmin=0,xmax=180,ymin=50,ymax=90,grid=major]
+\addplot[UYMBlue,thick,domain=0:180,samples=100]{55+29.25*(1-exp(-x/36))};
+\addplot[UYMRed,dashed] coordinates {(0,84.25)(180,84.25)};
+\end{axis}
+\end{tikzpicture}
+\caption{Sabit güç altında tek düğümlü termal tepki; gerçek muhafaza ölçümü değildir.}
+\end{figure}
