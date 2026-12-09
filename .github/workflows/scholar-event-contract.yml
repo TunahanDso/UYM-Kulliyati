@@ -1,0 +1,73 @@
+name: Scholar event publication security checks
+on:
+  push:
+    branches: ['work/scholar-event-publishing']
+    paths: ['scholar/supabase/**', '.github/workflows/scholar-event-contract.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: ci-disposable
+          POSTGRES_DB: scholar_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: ci-disposable
+      PGDATABASE: scholar_ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create minimal synthetic Supabase auth contract
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create role service_role nologin bypassrls;
+          create role supabase_auth_admin nologin;
+          create schema auth;
+          create table auth.users(id uuid primary key,email text unique,email_confirmed_at timestamptz,banned_until timestamptz);
+          create function auth.jwt() returns jsonb language sql stable as
+            $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+          create function auth.uid() returns uuid language sql stable as
+            $$ select (auth.jwt()->>'sub')::uuid $$;
+          grant usage on schema auth to authenticated,anon,service_role,supabase_auth_admin;
+          SQL
+      - name: Apply migrations and test privileges
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/migrations/202612080001_identity.sql
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/migrations/202612080002_publication.sql
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/contracts/editorial_catalog.sql
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/tests/editorial_catalog_contract.sql
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/contracts/event_preview.sql
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/tests/event_preview_contract.sql
+  oidc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.2.12
+      - name: Check publisher and run signed token tests
+        run: |
+          deno check scholar/supabase/functions/scholar-ci-publisher/index.ts
+          deno test scholar/supabase/functions/scholar-ci-publisher/verify_test.ts
+      - name: Validate trusted Python publisher syntax
+        run: python3 -m py_compile scholar/publishing/event_stage.py
