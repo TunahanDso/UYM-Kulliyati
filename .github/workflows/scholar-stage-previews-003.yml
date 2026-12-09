@@ -1,0 +1,114 @@
+name: Scholar stage verified preview batch 3
+on:
+  push:
+    branches: ['work/scholar-publishing-engine']
+    paths: ['.github/workflows/scholar-stage-previews-003.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - book: UYM-004
+            source: 618d7ce1ba46c7d3856a8648e78b550dcc907949
+            artifact: '16277397541'
+            digest: aab2ee17fde1ad7b25a518b4169f34f9421fdac924206d0d36f38393dae1a375
+            pages: 81
+            bytes: 688614
+          - book: UYM-005
+            source: 98ce8fbc7e856931b74567353756593d2a592bf4
+            artifact: '16278742523'
+            digest: 0d45f5aad9827f3d15e8f248575a9131fbb39afc073107d93b70183166a69432
+            pages: 25
+            bytes: 435689
+          - book: UYM-006
+            source: 4ffa989491157da4d25c645b2e9796e8e7324665
+            artifact: '16278757348'
+            digest: 98c12b87100d92f972300821940476570264fe93f7041e04c4f868c6b73e176a
+            pages: 20
+            bytes: 427866
+          - book: UYM-007
+            source: 1a6d2b2a8c6b209b9773386d9ca4a7fdfbf1cfe2
+            artifact: '16277142644'
+            digest: 2d6e088ec14781b82ce26f189b27e05187479e2efa89334a4914352c9e7b616b
+            pages: 15
+            bytes: 388562
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4819b1ddd7a8388a52dd70aed980697b8459fee7
+          path: trusted
+          persist-credentials: false
+      - name: Verify exact build identity and artifact archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ matrix.book }}
+          ARTIFACT: ${{ matrix.artifact }}
+          DIGEST: ${{ matrix.digest }}
+          SOURCE: ${{ matrix.source }}
+          PAGES: ${{ matrix.pages }}
+          BYTES: ${{ matrix.bytes }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48292394373" > run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT" > artifact.json
+          python - <<'PY'
+          import json,os
+          r=json.load(open('run.json'))
+          a=json.load(open('artifact.json'))
+          assert r['conclusion']=='success' and r['head_sha']=='9913a1e4a12afcbe0e141a97427991d724b2742a'
+          assert a['workflow_run']['id']==48292394373 and a['name']=='preview-'+os.environ['BOOK']
+          assert a['digest']=='sha256:'+os.environ['DIGEST'] and not a['expired']
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > candidate.zip
+          printf '%s  candidate.zip\n' "$DIGEST" | sha256sum -c -
+          mkdir -p candidate
+          python - <<'PY'
+          import json,os,zipfile,hashlib,pathlib
+          with zipfile.ZipFile('candidate.zip') as z:
+              for name,limit in [('catalog.json',65536),('book.pdf',104857600)]:
+                  i=z.getinfo(name)
+                  assert i.file_size<=limit
+                  pathlib.Path('candidate',name).write_bytes(z.read(i))
+          d=json.load(open('candidate/catalog.json'))
+          pdf=pathlib.Path('candidate/book.pdf')
+          assert d['book_id']==os.environ['BOOK'] and d['source_commit']==os.environ['SOURCE'] and d['edition']=='preview'
+          assert d['artifact']['bytes']==pdf.stat().st_size==int(os.environ['BYTES'])
+          assert d['artifact']['pages']==int(os.environ['PAGES'])
+          assert d['artifact']['sha256']==hashlib.sha256(pdf.read_bytes()).hexdigest()
+          print('Verified PDF SHA-256:',d['artifact']['sha256'])
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
+          python -m pip install -r trusted/scholar/publishing/requirements.txt
+      - name: Upload immutable preview to private R2 only
+        env:
+          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
+          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
+          BOOK: ${{ matrix.book }}
+          SOURCE: ${{ matrix.source }}
+          PAGES: ${{ matrix.pages }}
+        run: |
+          set -euo pipefail
+          test "$(qpdf --show-npages candidate/book.pdf)" = "$PAGES"
+          title=$(python -c 'import json; print(json.load(open("candidate/catalog.json"))["title"])')
+          python trusted/scholar/publishing/publish.py --book "$BOOK" --version 0.1.3 --title "$title" --pdf candidate/book.pdf --source-commit "$SOURCE" --stage-only --receipt receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staged-${{ matrix.book }}
+          path: |
+            receipt.json
+            candidate/catalog.json
+          if-no-files-found: error
+          retention-days: 14
