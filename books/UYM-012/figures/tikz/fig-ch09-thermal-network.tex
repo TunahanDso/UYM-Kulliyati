@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,font=\small,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=29mm,minimum height=10mm}]
+\node[b](j) at (-4,0){Jonksiyon};
+\node[b](c) at (0,0){Gövde};
+\node[b](a) at (4,0){Ortam};
+\draw[->,thick] (j)--(c) node[midway,above]{$R_{\rm local}$} node[midway,below]{3 W};
+\draw[->,thick] (c)--(a) node[midway,above]{$R_{\rm ext}$} node[midway,below]{12 W};
+\draw[->,UYMRed,thick] (0,1.6)--(c.north) node[midway,right]{Diğer kaynaklar: 9 W};
+\end{tikzpicture}
+\caption{Yerel bileşen ısı akışı ile ortak gövde ısı akışının ayrılması.}
+\end{figure}
