@@ -1,0 +1,206 @@
+\chapter{UART, RS-232, RS-422 ve RS-485}
+\label{ch:uym009-serial}
+\begin{chaptergoalbox}
+Okuyucu UART karakterlerinin zaman alanı gösterimini kurabilecek, baud üretecini ve saat sapması bütçesini hesaplayabilecek, alıcı FIFO'su ile yazılım tamponunu boyutlandırabilecek, RS-232/422/485 elektriksel arayüzlerini ayırt edebilecek, yarı çift yönlü sürücü kontrolünü tasarlayabilecek ve PIC16F887 ile STM32 üzerinde donanım uygulamasına ilişkin doğrulama planı hazırlayabilecektir.
+\end{chaptergoalbox}
+\section{Seri haberleşmenin katmanları}
+Bir mikrodenetleyicinin UART birimi paralel veri yazmacından aldığı bitleri zaman sırasıyla seri hatta aktarır. UART, universal asynchronous receiver/transmitter, ortak saat hattına ihtiyaç duymadan karakterleri zamanlar. USART buna ek olarak donanıma göre eşzamanlı çalışma sunabilir. UART'ın lojik pin seviyeleri bir RS-232 veya RS-485 hattının elektriksel seviyeleri değildir. Örneğin 3.3 V CMOS TX çıkışı, RS-232 gerilimine doğrudan bağlanmamalıdır. Uygun transceiver elektriksel dönüşümü sağlar. Modbus RTU gibi bir uygulama protokolü ise adres, işlev, çerçeve sınırı ve hata kontrolünü ayrıca tanımlar.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm,b/.style={draw=UYMBlue,rounded corners,minimum height=12mm,align=center,font=\small}]
+\node[b] (a) {Uygulama\\mesajı};
+\node[b,right=of a] (f) {Çerçeve\\ve CRC};
+\node[b,right=of f] (u) {UART\\karakteri};
+\node[b,right=of u] (p) {Elektriksel\\transceiver};
+\draw[-{Latex}] (a)--(f);\draw[-{Latex}] (f)--(u);\draw[-{Latex}] (u)--(p);
+\end{tikzpicture}
+\caption{Seri haberleşmenin mantıksal, karakter ve fiziksel katmanları.}
+\end{figure}
+\section{Asenkron karakter ve hat verimi}
+Terslenmemiş lojik UART için boşta hat 1, başlangıç biti 0, veri bitleri en düşük anlamlı bitten (LSB) başlayarak, isteğe bağlı parity ve bir veya daha fazla stop biti 1 olarak gönderilir. Bu bölümde temel format 8N1: sekiz veri biti, parity yok, bir stop bitidir. 0x53 sayısı MSB-first gösterimde 01010011, tel sırasındaki veri bitleri 11001010'dur. Start ve stop ile toplam 10 bit oluşur.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.88cm,y=1cm]
+\draw[UYMBlue,very thick] (-.6,1)--(0,1)--(0,0)--(1,0)--(1,1)--(3,1)--(3,0)--(5,0)--(5,1)--(6,1)--(6,0)--(7,0)--(7,1)--(8,1)--(8,0)--(9,0)--(9,1)--(10.6,1);
+\foreach \i/\b in {0/S,1/1,2/1,3/0,4/0,5/1,6/0,7/1,8/0,9/P}{
+\draw[dashed,gray!60] (\i,-.25)--(\i,1.3);
+\node[above] at (\i+.5,1.35) {\b};
+\fill[UYMRed] (\i+.5,-.18) circle (.035);
+}
+\draw[dashed,gray] (10,-.25)--(10,1.3);
+\draw[<->] (1,-.65)--(2,-.65) node[midway,below] {$T_b$};
+\node[below] at (5,-1.1) {S: start, P: stop; noktalar ideal merkez örnekleri};
+\end{tikzpicture}
+\caption{0x53 karakterinin LSB-first, 8N1 mantıksal UART dalga biçimi.}
+\end{figure}
+Bit hızı $B$ baud (ikili fiziksel sembol başına bir bit varsayımıyla bit/s), bit süresi $T_b=1/B$ saniyedir. $n$ veri biti, $p$ parity biti (0 veya 1), $s$ stop bit süresi ile karakter uzunluğu $N=1+n+p+s$ bit süresidir. Kesintisiz akışta $R_{\rm data}=Bn/N$ bit/s; $n=8$ için bayt hızı $B/N$ olur. 115200 baud, 8N1 için $T_b=8.68056\,\mu$s, karakter süresi 86.8056 $\mu$s, en çok 11520 bayt/s ham karakter yükü elde edilir. Protokol başlığı, kaçış, boşluk, yeniden gönderim ve yön değiştirme bu verimi azaltır.
+\section{Saat uyuşmazlığı ve örnekleme geometrisi}
+Asenkron alıcı başlangıç kenarıyla her karakterde yeniden faz referansı kurar. Verici bit süresi $T_t$, alıcı tahmini $T_r$, ilk algılama hatası $\delta$ olsun. İdeal merkez örneği $k$ numaralı bit için
+\[
+t_k=\delta+(k+1/2)T_r,\quad k=0,\ldots,N-1
+\]
+olur. Gürültüsüz ve geçişlerin anlık olduğu modelde doğru bit hücresinin koşulu $kT_t<t_k<(k+1)T_t$'dir. $\eta=\delta/T_t$, $\epsilon=T_r/T_t-1=B_t/B_r-1$ ile
+\[
+-\tfrac12<\eta+(k+\tfrac12)\epsilon<\tfrac12.
+\]
+Tüm hücreler için yeterli muhafazakâr koşul $|\eta|+(N-1/2)|\epsilon|<1/2$ olur. 8N1 ve ideal sıfır faz hatasında $|\epsilon|<0.5/9.5=5.263\%$ bulunur. Bu iki cihazın toplam ideal bit periyodu uyuşmazlığıdır, her cihaz için izin verilen osilatör toleransı değildir. 16 kat ideal oversampling başlangıç nicemleme hatasını bir örnek aralığıyla sınırlıyorsa $|\eta|\leq1/16$ yaklaşımı altında yeterli sınır yaklaşık yüzde 4.605'tir; gerçek başlangıç algılama filtresi, çoğunluk örnekleri ve gürültü bu hesabı değiştirir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.6cm,xlabel={Bit indeksi $k$},ylabel={Merkezden sapma (bit süresi)},xmin=0,xmax=9,ymin=-.65,ymax=.7,grid=major,legend pos=north west]
+\addplot[UYMBlue,thick,domain=0:9] {.0625+(x+.5)*.02};
+\addlegendentry{Faz 1/16, oran +2\%}
+\addplot[UYMRed,thick,domain=0:9] {.0625+(x+.5)*.06};
+\addlegendentry{Faz 1/16, oran +6\%}
+\addplot[gray,dashed,domain=0:9] {.5};
+\addplot[gray,dashed,domain=0:9] {-.5};
+\end{axis}
+\end{tikzpicture}
+\caption{Karakter boyunca örnekleme fazı birikir. Sınır dışına çıkmak hata olasılığını doğurur.}
+\end{figure}
+İki saatin bağıl frekans hataları $e_t,e_r$ ise $\epsilon=(1+e_t)/(1+e_r)-1$ olur. Örneğin nominal hıza göre verici +2\%, alıcı -2\% ise uyuşmazlık yaklaşık 4.0816\%'dır. Baud bölücü yuvarlama hatası, kristal toleransı, sıcaklık, yaşlanma ve saat değişimi birlikte bütçelenir. Alıcının stop biti sırasında boşta seviye görmesi tek başına doğru veri aldığı anlamına gelmez. Sürekli karakterlerde geç örnekleme sonraki start bitine taşabilir.
+\section{Baud üreteci ve PIC16F887}
+PIC16F887 EUSART biriminde asenkron hız $B=F_{\rm osc}/[K(N+1)]$ ile hesaplanır; $N$ BRG yazmacının tamsayı değeridir. Donanımın BRGH ve BRG16 bitleri dört çalışma seçeneği oluşturur \cite{pic887ds}.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{cccc}
+\toprule
+BRG16 & BRGH & $K$ & Yazmaç aralığı\\
+\midrule
+0&0&64&0--255\\
+0&1&16&0--255\\
+1&0&16&0--65535\\
+1&1&4&0--65535\\
+\bottomrule
+\end{tabular}
+\caption{PIC16F887 asenkron BRG seçenekleri; SYNC=0.}
+\end{table}
+İdeal $N^*=F_{\rm osc}/(KB)-1$ tamsayı olmayabilir. Uygun aralığa kırpılmış alt ve üst tamsayı adayları gerçek baud hatası üzerinden karşılaştırılır; yalnız tamsayıya yuvarlama en küçük frekans hatasını her durumda garanti etmez.
+\begin{workedexamplebox}{8 MHz saat ile EUSART}
+$K=4$ ve hedef 9600 baud için $N^*=207.333$, $N=207$ ile $B=9615.3846$, hata +0.160256\% olur. 115200 baud için $N^*=16.3611$, $N=16$ ile $B=117647.06$, hata +2.12418\%'dir. İkinci sonuçta osilatör ve karşı cihaz hatası için daha az marj kalır. 8 MHz nominal kabulü gerçek osilatörün ölçüldüğü anlamına gelmez.
+\end{workedexamplebox}
+PIC uygulamasında RC6/TX ve RC7/RX pin işlevleri, uygun port yönü ve EUSART etkinleştirme ayarları veri sayfasıyla birlikte seçilir. SPEN, TXEN, CREN, SYNC, BRGH, BRG16 ve SPBRGH:SPBRG ayarları belirli cihaz başlıklarıyla yapılandırılır. TXIF gönderme tamponunun yazılabilir olduğunu, TRMT kaydırma yazmacının boş olduğunu ifade eder. FERR alıcının karakter çerçeve hatası, OERR taşma durumudur; OERR sonrası alıcı kurtarma prosedürü veri sayfasına göre yapılır. FERR durumuyla ilişkilendirilen karakter RCREG okunmadan önce denetlenir. Donanım FIFO'su iki karakter saklayabilir; üçüncü tamamlanmadan önce hizmet gereklidir. Uygulamada hata bayrakları sayaçlanır, bozuk çerçeve geçersizleştirilir. Bu anlatım register dizisinin doğrulanmış bir firmware imajı değildir; saat, pin ve derleyici konfigürasyonu hedef karta özgüdür.
+\section{Verici ve alıcı donanım veri yolu}
+Gönderici veri yazmacı veya FIFO CPU'nun veriyi önceden vermesini sağlar. Kaydırma yazmacı her bit süresinde fiziksel çıkışı değiştirir. Alıcı start algılayıcısı ve bit örnekleyicisi karakteri kaydırma yazmacında toplar, ardından FIFO'ya aktarır. Yazılım tamponu doluluğu ile donanım taşması birbirinden ayrıdır. Parity hatası, framing hatası ve overrun ayrı kaydedilmelidir. Break sinyali normal karakter süresinden uzun aktif düşük seviyedir; donanım ve protokole göre ayrı olay olarak tanınır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,rounded corners,minimum height=10mm,align=center,font=\small}]
+\node[b] (c) {CPU/DMA};
+\node[b,right=of c] (f) {TX FIFO};
+\node[b,right=of f] (s) {TX kaydırma};
+\node[b,right=of s] (l) {TX pin};
+\node[b,below=of l] (r) {RX pin};
+\node[b,left=of r] (rs) {Örnekleme};
+\node[b,left=of rs] (rf) {RX FIFO};
+\node[b,left=of rf] (rc) {CPU/DMA};
+\draw[-{Latex}] (c)--(f);\draw[-{Latex}] (f)--(s);\draw[-{Latex}] (s)--(l);
+\draw[-{Latex}] (r)--(rs);\draw[-{Latex}] (rs)--(rf);\draw[-{Latex}] (rf)--(rc);
+\end{tikzpicture}
+\caption{UART işlevsel donanım mimarisi; FIFO ve DMA desteği cihaza göre değişir.}
+\end{figure}
+Polling düşük yükte basit fakat CPU bekleme ve deadline problemleri yaratabilir. Kesme tabanlı alıcı, FIFO'yu zamanında boşaltıp yazılım ring buffer'ına aktarır. DMA ardışık veriyi belleğe taşır; CPU yükünü azaltır fakat tampon sahipliği, sayaç sarması, cache coherency ve taşma hâlâ çözülmelidir. DMA idle-line kesmesi ile mesaj sınırı aynı şey değildir; Bölüm~\ref{ch:uym009-framing} çerçeveleyicisi akış parçaları üzerinde korunmalıdır.
+\section{Tampon ve işlemci bütçesi}
+$B/N$ bayt/s giriş, en uzun tüketici durması $L$ saniye, başlangıç doluluğu $q_0$ ve ilave burst $b$ bayt ise basit tampon alt sınırı
+\[
+Q\geq q_0+b+\left\lceil BL/N\right\rceil
+\]
+olur. Faz ve donanımda bekleyen baytlar ayrıca hesaba katılır. 115200 baud 8N1 ve 2 ms bekleme için boş başlangıç, ilave burst yoksa 24 bayt hesaplanır; pratik ring buffer kullanılabilir kapasitesi ve marj ayrı seçilir. Tampon büyük olsa bile tüketicinin uzun dönem hızı girişten düşükse taşma kaçınılmazdır.
+
+16 MHz işlemcide 11520 bayt/s ve bayt başına 200 işlemci çevrimi ideal kesme yükü yüzde 14.4'tür. Kesme giriş/çıkış, öncelik, cache ve parser maliyeti dahil değilse gerçek CPU bütçesi daha büyük olabilir. PIC16F887'de komut çevrimi $F_{\rm osc}/4$ olduğundan 8 MHz osilatörde aynı 200 komut çevrimi varsayımı yüzde 115.2 yük oluşturur; bu durumda bayt başına işlem azaltılmalı veya hız düşürülmelidir. Bu öğretim tahmini ölçülen WCET değildir.
+\section{RS-232, RS-422 ve RS-485 elektriksel ayrımı}
+RS-232 tek uçlu, ortak referanslı ve tipik noktadan noktaya bağlantıdır. Geleneksel RS-232'de mark (lojik 1) negatif, space (lojik 0) pozitif gerilimle temsil edilir. Lojik UART ile doğrudan eşleştirilemez; seviye dönüştürücü ve uygun referans bağlantısı kullanılır. DE-9 konektöründe PC-tipi DTE için yaygın pinler RXD 2, TXD 3, sinyal referansı 5'tir; karşı cihazın DTE/DCE rolü, pinout'u ve düz/null-modem kablo gereği doğrulanmadan bağlantı yapılmaz.
+
+RS-422 dengeli diferansiyel sürüş kullanır ve bir sürücünün birden çok alıcıya ulaştığı düzeni destekler. İki ayrı diferansiyel çiftle çift yönlü bağlantı kurulabilir; aynı çiftte birden fazla etkin sürücü RS-422'nin tipik kullanım sözleşmesi değildir. RS-485 dengeli ve çok sürücülü veri yollarını destekleyen elektriksel arayüzdür; üç durumlu sürücüler bus sahipliğiyle kullanılabilir. RS-485 adresleme, çakışma çözümü, CRC veya zamanlama protokolü tanımlamaz. Bunları üst katman sağlar \cite{adi_serialguide,ti_rs485bias}.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Özellik & RS-232 & RS-422 & RS-485\\
+\midrule
+Sinyal & Tek uçlu & Diferansiyel & Diferansiyel\\
+Sürücü & Tipik tek & Bir/çift & Çoklu, sırayla\\
+Düzen & Noktadan noktaya & Tek yönlü çok alıcı & Ortak çift veya iki çift\\
+Temel risk & Referans farkı & Denge, yansıma & Bus sahipliği, bias, yansıma\\
+\bottomrule
+\end{tabularx}
+\caption{Kavramsal karşılaştırma; normatif sayısal limitler ilgili standardın ve transceiver'ın kapsamına göre değerlendirilir.}
+\end{table}
+Kablo uzunluğu ile hız ilişkisi kenar süresi, kablo kaybı, topoloji, sonlandırma, eşik ve ortam koşullarına bağlıdır. Tek bir metre/baud çarpımı bütün cihazlar için garanti vermez. Bölüm~\ref{ch:uym009-transmission-lines} ve Bölüm~\ref{ch:uym009-emc} analizleri doğrudan uygulanır.
+\section{RS-485 topolojisi, sonlandırma ve birim yük}
+İki telli yarı çift yönlü bus doğrusal ana hat, iki uç sonlandırma ve kısa dallarla tasarlanabilir. Her alıcının eşdeğer birim yükü (unit load, UL) veri sayfası ve ortak mod aralığı üzerinden değerlendirilir. Klasik 32 UL bütçesi, 1/8 UL alıcılarla ideal olarak 256 alıcı yüküne karşılık gelir; adres alanı, kablo, kapasitans, kaçak akım, bias ve protokol ayrıca sınır oluşturur. 256 düğüm garantisi değildir. Uçlarda 120 ohm nominal kabloya uygun iki 120 ohm direnç paralelde 60 ohm DC yük oluşturur; her ara düğüme sonlandırıcı eklenmez.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[UYMBlue,very thick] (0,1)--(10,1) (0,1.7)--(10,1.7);
+\draw[thick] (0,1)--(0,1.7) (10,1)--(10,1.7);
+\node[left] at (0,1.35) {$R_T$};\node[right] at (10,1.35) {$R_T$};
+\foreach \x in {1.5,5,8.5}{
+\draw (\x,1.7)--(\x,2.5) (\x+.2,1)--(\x+.2,2.5);
+\node[draw,rounded corners,fill=UYMLightBlue,minimum width=1.6cm] at (\x+.1,2.8) {PHY};
+}
+\node at (1.6,3.35) {Kontrolcü};\node at (5.1,3.35) {Düğüm 1};\node at (8.6,3.35) {Düğüm 2};
+\node[below] at (5,.9) {A/B ana hat};
+\end{tikzpicture}
+\caption{İki uç sonlandırmalı iki telli RS-485 bus. Direnç çizgileri kavramsal bağlantıyı temsil eder.}
+\end{figure}
+\section{Fail-safe bias hesabı}
+Tüm sürücüler yüksek empedans durumundayken ideal iki sonlandırma A/B farkını sıfıra yaklaştırır. Alıcıların fail-safe özelliği açık, kısa veya boşta hat için farklı koşullar altında garanti edilebilir; veri sayfası incelenir. Harici bias gerekiyorsa bir uç $R_b$ üzerinden beslemeye, diğer uç eş $R_b$ üzerinden referansa çekilsin. İdeal eşdeğer sonlandırma $R_T$ ile
+\[
+V_{\rm idle}=\frac{V_{CC}R_T}{2R_b+R_T},\quad I_{\rm bias}=\frac{V_{CC}}{2R_b+R_T}.
+\]
+5 V, iki 120 ohm ve $R_b=680\,\Omega$ için 211.27 mV ve 3.521 mA elde edilir. Bu örnek alıcı için gerekli 200 mV artı tasarım marjı varsayımında zayıf kalabilir: besleme toleransı, direnç toleransı, kablo ve alıcı yükü dikkate alındığında en kötü değer daha düşük olabilir. 4.75 V, $R_T=60$ ohm ve nominal dirençlerde yalnız 200.70 mV kalır. Bileşen seçimi en kötü koşuldan yapılır; bias yönü transceiver'ın lojik eşlemesine göre seçilir. Birden fazla düğümde kontrolsüz bias ağı sürücüyü aşırı yükleyebilir.
+\section{Yarı çift yönlü sürücü etkinleştirme}
+DE sürücüyü etkinleştirir; aktif düşük RE alıcıyı etkinleştirebilir. Pin işlevleri bileşene göre doğrulanır. Tipik gönderme dizisi: bus sahipliği al, DE'yi etkinleştir, transceiver açılma üst süresini bekle, karakterleri ver, son stop bitinin fiziksel çıkışını doğrula, gerekirse hold süresini bekle, DE'yi bırak, alıcının etkinleşmesini doğrula. Gönderim tamponu boş veya DMA tamamlandı sinyali son bitin hattan çıktığını göstermez. STM32 için USART TC bayrağıyla fiziksel gönderim tamamlanması yönetilebilir \cite{st_an3070}; cihazın FIFO, TC temizleme ve DE otomasyonu ayrıntıları ilgili referans kılavuzuna bağlıdır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[UYMBlue,thick] (0,0)--(1,0)--(1,1)--(9.5,1)--(9.5,0)--(11,0);
+\node[left] at (0,.5) {DE};
+\draw[UYMGreen,thick] (0,2)--(2,2)--(2,1.4)--(3,1.4)--(3,2)--(4,2)--(4,1.4)--(5,1.4)--(5,2)--(6,2)--(6,1.4)--(7,1.4)--(7,2)--(11,2);
+\node[left] at (0,1.7) {TX};
+\foreach \x/\t in {1/{DE açık},2/{Start},6/{DMA bitti},8/{TC},9.5/{DE kapalı}}{
+\draw[dashed,gray] (\x,-.2)--(\x,2.35);
+\node[above,rotate=45,font=\scriptsize] at (\x,2.35) {\t};}
+\draw[<->] (1,-.5)--(2,-.5) node[midway,below,font=\small] {Setup};
+\draw[<->] (8,-.5)--(9.5,-.5) node[midway,below,font=\small] {Hold};
+\end{tikzpicture}
+\caption{Örnek DE zamanlaması; DMA bitişi ve USART TC farklı olaylardır. Çizim ölçekli gerçek dalga biçimi değildir.}
+\end{figure}
+Erken DE bırakılması stop bitini veya son veri bitini kesebilir; geç bırakılması karşı düğümün cevabıyla çakışabilir. Firmware reset anında DE varsayılan pasif tutulmalı, harici direnç ve pin başlangıç durumu güvenli biçimde seçilmelidir. Sürücü çakışması için akım sınırlaması ve hata davranışı veri sayfasından kontrol edilir; çakışma testi yalnız güvenli laboratuvar düzeninde yapılır.
+
+\section{İstek-cevap çevrimi ve zaman bütçesi}
+$N_q,N_a$ istek ve cevap bayt sayıları, $B$ baud, karakter $N$ bit süresi, toplam yön değiştirme/işleme/boşluk bütçesi $T_g$, tek yön yayılımı $t_d$ olsun. Seri istek-cevap çevrimi için
+\[
+T_{\rm cycle}\geq (N_q+N_a)N/B+T_g+2t_d.
+\]
+$N_q=N_a=16$, $N=10$, $B=115200$, $T_g=100\,\mu$s ve $t_d=0.2\,\mu$s için 2.87818 ms bulunur. Dört eksene ayrı sıralı işlem en az 11.5127 ms sürer; 1 ms koordinasyon hedefiyle uyumlu değildir. Aynı soyut mesajlar 1 Mbaud'da 420.4 $\mu$s sürer; dört ayrı işlem 1.6816 ms'dir. Toplu mesaj, farklı ağ mimarisi veya yerel kontrol gerekebilir. Maksimum protokol mesaj boyu, cevap bekleme timeout'u ve yeniden gönderim bütçesi ayrıca tanımlanır.
+\section{Mikrodenetleyici ve ana bilgisayar yazılımı}
+PIC EUSART için örnek konfigürasyon planı: osilatörü ölç, BRG modunu seç, TX/RX işlevlerini aç, alıcı hata durumunu ve FIFO'yu denetle, gönderim bitince TRMT'yi bekle. Donanım bekleme döngüsü sonsuz olmamalı, monoton süre sınırı bulunmalıdır. STM32 için donanımsal DE destekli USART varsa pin ve DE assertion/deassertion zamanları ilgili modele göre ayarlanır. Aksi halde GPIO DE, DMA veya TX kesmesi ve TC ile bir durum makinesinde yönetilir. DMA transferi sırasında tampon belleği değiştirilmez. Dairesel RX DMA durumunda üretici ve tüketici indeksleri monoton sayaçla takip edilirse wrap sırasında kayıp tespiti mümkün olur; DMA yazma konumunu tek başına okumak birden fazla turu ayırt etmeyebilir.
+
+Rust örneği bağımlılıksız BRG ve zaman hesabı sağlar; belirli PIC Rust derleyicisine veya STM32 HAL'e bağlanmamıştır. C\# örneği Stream parçalı okumalarından gelen baytların tüketiciye aktarılmasını gösterir; seri port açma ve işletim sistemi sürücüsü ayrı katmandır. Masaüstü USB--UART/RS-485 dönüştürücülerinin tamponlama ve işletim sistemi zamanlaması sert deadline garantisi sağlamaz. Yazılımın Write işleminin tamamlanması fiziksel son stop bitiyle eş anlamlı olmayabilir. DE yönü donanım tarafından otomatik yönetilen dönüştürücü tercih edilebilir, gerçek davranışı ölçülmelidir.
+\section{Ölçüm ve arıza tanılama}
+Mantıksal analizörle TX/RX ve DE eşzamanlı kaydedilir. Osiloskopla A/B diferansiyel gerilim, ortak mod, kenar süresi ve yansıma incelenir. Baud, parity, stop ve polarite iki uçta eşleştirilir; RS-485 A/B etiketleri üreticilerde farklı yorumlanabileceği için veri sayfasındaki doğruluk tablosu esastır. RS-232 ile lojik UART veya iki farklı besleme alanı doğrudan bağlanmaz. Canlı endüstriyel kabloya uygun olmayan prob ve toprak klipsi kullanılmaz.
+
+Ölçüm senaryoları: 0x55 ile düzenli kenar, 0x00 ve 0xFF ile uzun sabit seviyeler, aralıksız karakterler, maksimum mesaj, reset sırasında DE, kontrollü cevap gecikmesi, alıcı taşması ve kopuk bağlantı. Hata sayaçları parity/framing/overrun/CRC/timeout olarak ayrılır. Fiziksel hata ile uygulama hata nedeni zaman damgalarıyla ilişkilendirilir.
+\section{Sayısal laboratuvar}
+Python betiği tüm 256 baytı 8N1 olarak kodlar; üç ideal bit periyodu oranı ve iki başlangıç fazı için 1536 senaryoda merkez örnekleme doğruluğunu sınar. Ayrıca parity, PIC BRG, geç stop örneklemesi, fail-safe bias, tampon kapasitesi ve çevrim zamanı hesaplarını denetler. Gürültü, metastabilite, gerçek çoğunluk örnekleyicisi ve analog eşik modeli dahil değildir. Bu testlerin geçmesi donanımın tüm saat toleransında güvenilir olduğunu göstermez.
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item UART formatı, baud ve gerçek saat hatası iki uçta belirli mi?
+\item TX FIFO boş ve fiziksel gönderim tamamlanması ayrı ele alınıyor mu?
+\item Transceiver gerilim sınırları, pin eşlemesi, sonlandırma ve bias bütçesi doğrulandı mı?
+\item DE açılma/kapanma, cevap gecikmesi ve watchdog süreleri tanımlı mı?
+\item RX FIFO ve yazılım tamponunun kapasitesi en kötü gecikmeye göre hesaplandı mı?
+\item Parçalı okuma, framing hatası ve kayıp sonrası yeniden eşzamanlama sınandı mı?
+\end{itemize}
+\begin{enumerate}
+\item 0xA6 baytını 8E1 ve 8O1 formatlarında zaman alanında çizin.
+\item 20 MHz PIC saatiyle 9600 ve 115200 baud için dört BRG modunu karşılaştırın.
+\item 8E1 formatı için $|\eta|=1/16$ altında yeterli saat uyuşmazlığı sınırını hesaplayın.
+\item 57600 baud 8N1 ve 5 ms tüketici durması için en küçük ideal tamponu bulun.
+\item 3.3 V bias beslemesi ve 60 ohm eşdeğer sonlandırma için 250 mV hedefini sağlayan ideal eş bias direnç üst sınırını hesaplayın; tolerans etkisini inceleyin.
+\item 32 bayt istek ve 64 bayt cevap için 115200 ve 1000000 baud çevrimlerini karşılaştırın.
+\item DMA bitişinden DE'nin kapatılmasına kadar oluşabilecek hatayı bir durum diyagramıyla açıklayın.
+\item UYM-F1 ayrıştırıcısını UART parçalı alıcı akışıyla birleştirin; hatalı karakterde yeniden eşzamanlama stratejisini deneyin.
+\end{enumerate}
+\chapterbibliography
