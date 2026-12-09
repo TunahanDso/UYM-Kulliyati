@@ -1,0 +1,10 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\textwidth,height=6cm,xlabel={Nihai verim (yüzde)},ylabel={İyi ürün başına maliyet (PB)},grid=major,domain=80:100,samples=81,scaled y ticks=false,yticklabel style={/pgf/number format/fixed}]
+\addplot[UYMBlue,very thick]{(420000+9000+100*(100-x))/x};
+\end{axis}
+\end{tikzpicture}
+\caption{100 başlatılan ürün, 15 yeniden işleme ve sabit parti maliyeti varsayımı altında nihai verim duyarlılığı.}
+\label{fig:ch01-yield-cost}
+\end{figure}
