@@ -52,3 +52,5 @@ Ch21: EMB-001/002/003/004/006 için [ADR-003](adr-003-hybrid-authority.md), 2001
 Ch22: EMB-001/003/004/008 için [ADR-004](adr-004-watchdog-ownership.md), 25704 durum/dil ve 61 ideal duruş mesafesi [host deneyleri](../validation/ch22.md). Fiziksel fren, gerçek watchdog ve risk kabulü açık.
 
 Ch23: EMB-001/003/007/008 için [ADR-005](adr-005-power-authority.md), 96016 durum/dil ve 19 hold-up noktası [host deneyleri](../validation/ch23.md). Hedef güç, reset, flash ve fiziksel inhibit kabulü açık.
+
+Ch24: EMB-001/005/007 için [ADR-006](adr-006-ab-update.md), 128 bit değişimi/48 boot kararı/dil ve 90 kesinti modeli [host deneyleri](../validation/ch24.md). Gerçek flash, güven zinciri ve inhibit kabulü açık.

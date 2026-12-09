@@ -244,3 +244,15 @@ figures:
     chapter: 23
     source: chapters/ch23/03-reset.tex
     status: draft
+  - id: fig:ch24-map
+    chapter: 24
+    source: chapters/ch24/01-slot.tex
+    status: draft
+  - id: fig:ch24-commit
+    chapter: 24
+    source: chapters/ch24/02-metadata.tex
+    status: draft
+  - id: fig:ch24-trial
+    chapter: 24
+    source: chapters/ch24/03-trial.tex
+    status: draft

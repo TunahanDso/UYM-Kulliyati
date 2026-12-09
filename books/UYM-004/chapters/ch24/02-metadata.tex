@@ -1,0 +1,43 @@
+\section{Güç kaybına dayanıklı metadata}
+Flash bellekte silme ve programlama farklı işlemlerdir. Yaygın NOR flash modelinde erase bitleri bire, programlama izinli bitleri sıfıra çevirir; erase granülü ile program granülü farklıdır. Minimum program birimi, ECC, tekrar programlama yasağı ve güç kaybında ortaya çıkabilecek bozulma alanı parça özeldir. Model, bağımsız iki metadata erase bölgesinden birini değiştirirken diğerinin okunabilir kalmasını varsayar. Gerçek donanım bu varsayımı sağlamıyorsa çözüm geçerli değildir.
+
+Öğretim kaydı 16 bayt olarak tanımlanır:
+\begin{center}\small
+\begin{tabular}{rll}\toprule
+Ofset & Boyut & Alan\\\midrule
+0 & 4 & Magic: UYM4\\
+4 & 4 & Generation, little-endian\\
+8 & 1 & Confirmed slot (0/1)\\
+9 & 1 & Candidate slot (0/1/255)\\
+10 & 1 & Trial attempts left (0/1)\\
+11 & 1 & Şema sürümü (1)\\
+12 & 2 & CRC-16/IBM-3740, ilk 12 bayt\\
+14 & 2 & Commit marker: 0xA55A\\\bottomrule
+\end{tabular}
+\end{center}
+Aday yoksa candidate 255 ve attempts 0 olmalıdır. Aday varsa confirmed ile farklı olmalıdır. Aday 0 deneme hakkıyla kaydedilmişse deneme hakkı tüketilmiş anlamına gelir. CRC Bölüm 20 ile aynı parametreleri kullanır. Commit marker en son yazılır. Bu küçük kayıt bir gerçek flash programlama ABI'si değildir: hedef minimum program granülü 2 bayttan büyükse marker ayrı hizalı granüle taşınmalıdır. ECC ve torn-write davranışı kabul deneyinde doğrulanır.
+
+\subsection{İki kopyalı commit}
+Önce iki kayıt okunur, magic, şema, alanlar, CRC ve marker doğrulanır. İki geçerli kayıt varsa generation seri sayı aritmetiğiyle seçilir. 32 bit modüler fark \(d=g_a-g_b\) unsigned aritmetik ile elde edilir. \(0<d<2^{31}\) ise A daha yenidir; \(d>2^{31}\) ise B daha yenidir. Tam yarım aralık ve aynı generation ile farklı içerik belirsizdir; bu model kurtarma kipine geçer. Aynı içerik ve aynı generation iki eşdeğer kopya olarak kabul edilebilir. Uygulama bir tam devirden eski kayıtların bulunmadığını ve commit artımlarının bir olduğunu varsayar.
+
+Yeni kaydı yazmak için seçilmiş geçerli kopya korunur, diğer erase bölgesi temizlenir. Payload ve CRC yazılır ve readback doğrulanır. Commit marker ayrı son program adımında yazılır. Yeni kayıt baştan sona tekrar okunur. Önceki kopya hemen silinmez; sonraki commit sırasında artık eski olan bölge hedeflenir. Bu sıra modelde her kesinti sonrasında eski veya yeni tam kaydın seçilmesini sağlar.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=1cm,y=1cm]
+\node[anchor=east] at (0,1.5){Kopya A};
+\node[anchor=east] at (0,.4){Kopya B};
+\foreach \x/\t in {0/Eski,3/Erase,6/Payload,9/Commit}{
+\node[above] at (\x+1,2){\t};
+\draw[fill=UYMGreen!20,draw=UYMGreen](\x,1.1) rectangle(\x+2,1.8);
+\node at (\x+1,1.45){Geçerli};}
+\foreach \x/\t/\c in {0/Eski/UYMGray,3/Boş/UYMGray,6/Eksik/UYMAmber,9/Yeni/UYMGreen}{
+\draw[fill=\c!20,draw=\c](\x,0) rectangle(\x+2,.7);\node at (\x+1,.35){\t};}
+\draw[->](.1,-.6)--(11,-.6) node[right]{\(t\)};
+\end{tikzpicture}
+\caption{Eski geçerli kopya, yeni metadata commit tamamlanana kadar korunur.}\label{fig:ch24-commit}
+\end{figure}
+
+Güç kaybında yalnız marker'ın varlığı yeterli değildir; CRC ve alanlar da kontrol edilir. CRC'nin çarpışma olasılığı vardır, kötü niyetli metadata değişikliğini engellemez. Model marker'ın tamamlanmış yazımını son adım kabul eder; tüm olası analog brownout bit desenlerini ispatlamaz. Erase/program işleminin kesintisi komşu bölgeyi bozabiliyorsa eski kayıt korunumu varsayımı bozulur.
+
+\subsection{Yazım ömrü}
+Her güncelleme metadata'yı hazırlama, deneme hakkını tüketme ve onay veya geri dönüş için birden fazla defa değiştirebilir. İki erase bölgesi sırayla kullanılır. Örnek 10000 erase çevrimi/bölge ve günde 3 metadata commit varsayımında ideal toplam 20000 commit, yaklaşık 6667 gün elde edilir. Bu yalnız aritmetik bir ömür tahminidir; sıcaklık, veri tutma, hata dağılımı, başka yazımlar ve parça garantisi dahil değildir. Hata logunu aynı sık kullanılan metadata bölgesine sınırsız yazmak ömrü düşürür.

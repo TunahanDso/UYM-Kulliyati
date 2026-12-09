@@ -1,0 +1,31 @@
+\section{Deneme açılışı, onay ve geri dönüş}
+İmgenin indirildiği, yazıldığı ve hash kontrolünden geçtiği durum ile güven zincirinden geçtiği durum ayrı tutulur. Güvenilir doğrulayıcı imge bütünlüğünü, imzasını, hedef donanım ve sürüm politikasını değerlendirir. Bölüm 25 bu mekanizmaların güvenlik ayrıntısını ele alır. Bu bölümün laboratuvarında doğrulama sonucu boolean giriştir; kriptografi uygulanmaz. Her boot'ta seçilecek imgenin doğrulanması gerekir; yalnız metadata'nın geçerli olması imgenin geçerli olduğunu göstermez.
+
+Başlangıçta A confirmed ve B aday yoktur. B eksiksiz yazılıp doğrulandıktan sonra metadata confirmed A, candidate B, attempts 1 olarak commit edilir. Deneme hakkı \emph{aday imgeye kontrol devredilmeden önce} kalıcı olarak 0'a indirilir. Bu commit readback ile doğrulanamazsa aday başlatılmaz. Bu sıra kritik bir tasarım kararıdır: hakkı yalnız başarısız boot sonrasında azaltmak, başarısız boot tam o noktada resetlenirse sonsuz denemeye yol açabilir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum height=9mm,align=center}]
+\node[st](a) at (0,0){A confirmed};
+\node[st](b) at (4,0){B aday\\1 hak};
+\node[st](c) at (8,0){B aday\\0 hak};
+\node[st](d) at (8,-2.3){B deneme};
+\node[st,draw=UYMGreen](e) at (4,-2.3){B confirmed};
+\node[st,draw=UYMAmber](f) at (0,-2.3){A'ya dönüş};
+\draw[->](a)--node[above]{hazırla}(b);
+\draw[->](b)--node[above]{commit}(c);
+\draw[->](c)--node[right]{boot}(d);
+\draw[->](d)--node[above]{sağlık onayı}(e);
+\draw[->,UYMAmber](d) to[bend left=28] node[below]{reset / başarısızlık}(f);
+\draw[->,UYMAmber](c) to[bend right=25] node[above,sloped]{devirden önce reset}(f);
+\end{tikzpicture}
+\caption{Tek deneme hakkı politikası. Hak kalıcı olarak tüketilmeden aday yürütülmez.}\label{fig:ch24-trial}
+\end{figure}
+
+Deneme açılışı sırasında firmware, hareket kapalıyken yerel self-test, konfigürasyon ve protokol uyumu, watchdog ilerlemesi ve gerekli çevrebirim denetimini yapar. Onay belirli deneme imgesine ve oturumuna bağlıdır. Eski imgenin yeni adayı onaylaması veya önceki boot'tan gelen onay kabul edilmez. Başarıda yeni confirmed B, aday yok ve attempts 0 kaydı commit edilir. Onay commit'i yarım kalırsa sonraki boot eski kayıt üzerinden A'ya dönebilir; bu muhafazakâr seçim kullanılabilirlikten ödün verir ancak onaylanmamış imgeyi kalıcı seçmez.
+
+Deneme hakkı tüketilmiş ve onay yoksa confirmed imge tekrar doğrulanır. O da geçersizse kurtarma kipine geçilir; doğrulanmamış bir imge seçilmez. Aday geçersiz fakat confirmed geçerliyse geri dönüş mümkündür. Rollback sürüm güvenliğiyle çatışabilir: önceki imge bilinen açığa sahipse geri dönüş yasaklanabilir. Anti-rollback sürüm tabanı ve imza politikası Bölüm 25'te ele alınacaktır. Eski imgeyi korumak, onu her koşulda güvenle başlatabileceğimiz anlamına gelmez.
+
+\subsection{Bootloader sınırları ve güncelleme taşıması}
+Bootloader mümkün olduğunca küçük ve denetlenebilir tutulur. Dağıtım taşıması kimlik doğrulaması, yeniden başlatılabilir chunk aktarımı, toplam imge hash'i ve yükleme adresi sınırı gerektirir. Uzaktan güncelleme sırasında bir bağlantı kesilmesi pasif slotu yarım bırakabilir; aday commit edilmediği sürece etkin imge değişmez. İmge yazılmadan önce \(offset\le slot\_size\) ve \(length\le slot\_size-offset\) denetimi yapılması toplama taşması riskini azaltır. Header'ın uzunluğuna güvenilmez.
+
+Bootloader'ın kendi güncellemesi daha risklidir: değişmez bir ROM kökü, ayrı kurtarma boot katmanı veya üretici tarafından doğrulanmış mekanizma gerekebilir. Bu bölümde boot alanı değiştirilmez. Linux rootfs A/B yaklaşımı MCU slot yönetimiyle eşdeğer değildir; dosya sistemi, bootloader environment ve uygulama veri göçü için ayrı yaşam döngüsü gerekir \cite{rauc24}. MCU ve Linux güncellemesi birlikte ele alınırken uyumlu geçiş sırası ve her ara sürüm çifti doğrulanır.

@@ -1,0 +1,43 @@
+\section{Güç kesintisi ve boot kararı laboratuvarı}
+C11 ve Rust, 16 bayt kayıt doğrulama, generation seçimi ve boot kararını aynı şekilde gerçekleştirir. Kayıt mantığı, tüm 128 tek bit değişimi, marker ve CRC hatası, yanlış slot alanları, generation wrap, eşit ve yarım aralık belirsizlikleri ile sınanır. Güç kesintisi modelinde hedef kopya önce tamamen erased kabul edilir, ardından 0--16 bayt yazılmış prefix'ler oluşturulur. İlk 14 bayt payload/CRC, son iki bayt marker'dır. Her kesinti konumunda eski veya yeni tam kayıt seçilir. Prefix modeli gerçek flash elektriksel davranışını temsil etmez; özellikle torn erase ve komşu erase birimi bozulması kapsam dışıdır.
+
+Boot kararı için geçerli kayıtlar confirmed 0/1, aday yok veya diğer slot, deneme hakkı 0/1 olmak üzere altı durumdur. Bu altı durum, iki imgenin doğrulama sonuçları ve deneme hakkı commit onayı ile toplam 48 kombinasyon oluşturur. Beklenen sonuç confirmed, candidate veya recovery'dir. Candidate ancak hak 1, aday doğrulanmış, confirmed doğrulanmış ve tüketim commit'i başarılıysa yürütülür. Confirmed geçersizse muhafazakâr recovery seçilir. Bu politika doğrulanmış adayın acil kurtarma için kullanılabileceği başka politikaları dışlamaz.
+
+Python laboratuvarı beş commit geçişinde her 17 prefix konumunu ve erase öncesi eski hedef durumunu ayrı sınar: 90 senaryo. Hazırlama, deneme hakkı tüketme, onay, geri dönüş ve generation wrap temsil edilir. Yarım kayıt, önceki geçerli imgeyi seçen metadata'yı değiştirmez. CSV, her aşamada seçilen generation ve slot bilgisini saklar.
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch24_update.c \
+  -o /tmp/ch24-c
+/tmp/ch24-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch24_update.rs -o /tmp/ch24-rust
+/tmp/ch24-rust
+python3 simulations/python/ch24_powercut.py
+\end{lstlisting}
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Güç kaybı ve deneme hakkı}
+A confirmed, B aday ve attempts 1 olsun. Yeni kayıt attempts 0 olacak şekilde commit edilirken güç kesilirse eski veya yeni tam kayıt seçilir. Eski kayıt seçilirse B henüz çalıştırılmadığı için deneme hakkı korunabilir. Yeni kayıt seçilirse B'ye devir yapılmadan güç kesilmiş olsa bile sonraki boot A'ya döner. Bu, en çok bir deneme politikasının muhafazakâr sonucudur.
+\end{workedexamplebox}
+\paragraph{1. Slot boyutu.} 196608 bayt slot, 256 bayt header ve 1024 bayt trailer için 195328 bayt payload bırakır. Linker ve imge manifest'i aynı sınırı kullanmalıdır.
+\paragraph{2. Generation devri.} Eski generation 0xFFFFFFFF ve yeni 0 ise unsigned fark 1'dir. Yeni kayıt seçilir. Fark tam 0x80000000 ise sıra belirlenemez ve recovery gerekir.
+\paragraph{3. Sürüm uyumsuzluğu.} Yeni MCU firmware yalnız protokol v2 kabul ediyor, Linux v1 kullanıyorsa aday sağlık onayını geçmemelidir. Firmware imzasının doğru olması uyum sorununu çözmez.
+\paragraph{4. Süre bütçesi.} Bölüm 23'te 1.8424 ms örnek hold-up süresi hesaplandı. Gerçek erase süresi bu bütçeyi aşıyorsa brownout kesmesinde erase başlatılamaz. Güncelleme tasarımı güç kaybında işlemi bitirmeye değil, kesintiden sonra güvenli kayıt seçimine dayanmalıdır.
+
+\section{Hedef kabul matrisi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Senaryo & Beklenen politika & Hedef kanıt\\\midrule
+Aday imge yarım yazılmış & Confirmed korunur & Flash ve boot izi\\
+Metadata erase/program kesintisi & Geçerli kayıt veya recovery & Gerçek kesinti taraması\\
+Hak tüketiminden sonra reset & Confirmed geri dönüş & Kalıcı kayıt ve boot izi\\
+Deneme self-test başarısız & Onay yok, geri dönüş & Watchdog ve tanılama\\
+Her iki imge doğrulanamıyor & Recovery, hareket kapalı & Gate ve kurtarma davranışı\\
+Linux/MCU sürüm uyuşmazlığı & Sağlık onayı yok & Protokol uyumluluk matrisi\\\bottomrule
+\end{tabularx}
+\end{center}
+Gerçek kartta flash geometrisi, program granülü, ECC, erase ömrü, reset alanları, watchdog ve güven zinciri doğrulanır. Kontrollü güç kesintileri erase, program, readback, metadata commit ve boot handoff aşamalarında yapılır. Güncelleme boyunca fiziksel gate inhibit bağımsız ölçülür. Adayın kabulü, fiziksel hareketin yeniden yetkilendirilmesi değildir. Host modelleri ürün güvenliği veya kriptografik doğrulama sağlamaz.
+
+\section{Bölüm özeti}
+Güncelleme yaşam döngüsü, doğrulanmış imgeyi koruma, atomik kayıt seçimi ve sınırlı deneme hakkını birleştirir. Güç kaybı sonrası eski veya yeni tam kayıt seçilebilir; belirsizlikte recovery gerekir. İmza, anahtar güveni ve anti-rollback bu dayanıklılık mekanizmasının ayrı güvenlik katmanıdır.
