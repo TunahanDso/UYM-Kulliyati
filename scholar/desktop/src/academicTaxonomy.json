@@ -3,7 +3,7 @@
   "source": {
     "url": "https://yildiz.edu.tr/egitim/akademik-birimler/fakulteler",
     "checked": "2026-12-09",
-    "note": "Resmî akademik birimler sayfasındaki bölüm/program etiketleri. Rektörlüğe bağlı bölümler ayrı grup; kategori eşleştirmeleri UYM editoryal önerisidir."
+    "note": "Yalnızca YTÜ resmî fakülteler sayfasında mühendislik olarak adlandırılan bölümler. Konu ve koleksiyon eşleştirmeleri bağımsız UYM editoryal önerisidir."
   },
   "faculties": [
     {
@@ -50,84 +50,6 @@
             "networks",
             "software",
             "embedded"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "education",
-      "title": "Eğitim Fakültesi",
-      "departments": [
-        {
-          "id": "education-technology",
-          "title": "Bilgisayar ve Öğretim Tek. Öğretmenliği",
-          "categories": [
-            "education",
-            "software"
-          ]
-        },
-        {
-          "id": "education-sciences",
-          "title": "Eğitim Bilimleri",
-          "categories": [
-            "education",
-            "social"
-          ]
-        },
-        {
-          "id": "science-teaching",
-          "title": "Fen Bilgisi Öğretmenliği",
-          "categories": [
-            "education",
-            "physics",
-            "chemistry",
-            "biology"
-          ]
-        },
-        {
-          "id": "math-teaching",
-          "title": "İlköğretim Matematik Öğretmenliği",
-          "categories": [
-            "education",
-            "math"
-          ]
-        },
-        {
-          "id": "preschool",
-          "title": "Okul Öncesi Öğretmenliği",
-          "categories": [
-            "education"
-          ]
-        },
-        {
-          "id": "primary",
-          "title": "Sınıf Öğretmenliği",
-          "categories": [
-            "education"
-          ]
-        },
-        {
-          "id": "social-teaching",
-          "title": "Sosyal Bilgiler Öğretmenliği",
-          "categories": [
-            "education",
-            "social"
-          ]
-        },
-        {
-          "id": "turkish-teaching",
-          "title": "Türkçe Öğretmenliği",
-          "categories": [
-            "education",
-            "languages"
-          ]
-        },
-        {
-          "id": "english-teaching",
-          "title": "İngilizce Öğretmenliği",
-          "categories": [
-            "education",
-            "languages"
           ]
         }
       ]
@@ -180,74 +102,6 @@
       ]
     },
     {
-      "id": "science",
-      "title": "Fen-Edebiyat Fakültesi",
-      "departments": [
-        {
-          "id": "western-languages",
-          "title": "Batı Dilleri ve Edebiyatları",
-          "categories": [
-            "languages"
-          ]
-        },
-        {
-          "id": "molecular-biology",
-          "title": "Moleküler Biyoloji ve Genetik",
-          "categories": [
-            "biology"
-          ]
-        },
-        {
-          "id": "physics",
-          "title": "Fizik",
-          "categories": [
-            "physics",
-            "math",
-            "simulation"
-          ]
-        },
-        {
-          "id": "statistics",
-          "title": "İstatistik",
-          "categories": [
-            "math",
-            "ai",
-            "research"
-          ]
-        },
-        {
-          "id": "chemistry",
-          "title": "Kimya",
-          "categories": [
-            "chemistry",
-            "materials"
-          ]
-        },
-        {
-          "id": "mathematics",
-          "title": "Matematik",
-          "categories": [
-            "math"
-          ]
-        },
-        {
-          "id": "turkish-literature",
-          "title": "Türk Dili ve Edebiyatı",
-          "categories": [
-            "languages"
-          ]
-        },
-        {
-          "id": "human-society",
-          "title": "İnsan ve Toplum Bilimleri",
-          "categories": [
-            "social",
-            "research"
-          ]
-        }
-      ]
-    },
-    {
       "id": "maritime",
       "title": "Gemi İnşaatı ve Denizcilik Fakültesi",
       "departments": [
@@ -269,36 +123,6 @@
             "thermal",
             "energy",
             "safety"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "economics",
-      "title": "İktisadi ve İdari Bilimler Fakültesi",
-      "departments": [
-        {
-          "id": "economics",
-          "title": "İktisat",
-          "categories": [
-            "economics",
-            "math"
-          ]
-        },
-        {
-          "id": "business",
-          "title": "İşletme",
-          "categories": [
-            "management",
-            "economics"
-          ]
-        },
-        {
-          "id": "politics",
-          "title": "Siyaset Bilimi ve Uluslararası İlişkiler",
-          "categories": [
-            "social",
-            "politics"
           ]
         }
       ]
@@ -434,108 +258,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "architecture",
-      "title": "Mimarlık Fakültesi",
-      "departments": [
-        {
-          "id": "architecture",
-          "title": "Mimarlık",
-          "categories": [
-            "architecture",
-            "materials",
-            "civil"
-          ]
-        },
-        {
-          "id": "urban-planning",
-          "title": "Şehir ve Bölge Planlama",
-          "categories": [
-            "architecture",
-            "geomatics",
-            "environment",
-            "social"
-          ]
-        },
-        {
-          "id": "conservation",
-          "title": "Kültür Varlıklarını Koruma ve Onarım",
-          "categories": [
-            "architecture",
-            "materials",
-            "art"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "art",
-      "title": "Sanat ve Tasarım Fakültesi",
-      "departments": [
-        {
-          "id": "art",
-          "title": "Sanat",
-          "categories": [
-            "art",
-            "design"
-          ]
-        },
-        {
-          "id": "communication-design",
-          "title": "İletişim Tasarımı",
-          "categories": [
-            "design",
-            "art",
-            "software"
-          ]
-        },
-        {
-          "id": "music",
-          "title": "Müzik ve Sahne Sanatları",
-          "categories": [
-            "music",
-            "art"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "rectorate",
-      "title": "Rektörlüğe Bağlı Bölümler",
-      "departments": [
-        {
-          "id": "revolution-history",
-          "title": "Atatürk İlkeleri ve İnkılap Tarihi",
-          "categories": [
-            "history",
-            "social"
-          ]
-        },
-        {
-          "id": "turkish-language",
-          "title": "Türk Dili",
-          "categories": [
-            "languages"
-          ]
-        },
-        {
-          "id": "informatics",
-          "title": "Enformatik",
-          "categories": [
-            "software",
-            "ai"
-          ]
-        },
-        {
-          "id": "physical-education",
-          "title": "Beden Eğitimi",
-          "categories": [
-            "sports",
-            "biomed"
-          ]
-        }
-      ]
     }
   ],
   "categories": [
@@ -652,28 +374,8 @@
       "title": "Yönetim ve endüstri"
     },
     {
-      "id": "economics",
-      "title": "Ekonomi ve finans"
-    },
-    {
       "id": "research",
       "title": "Bilimsel araştırma"
-    },
-    {
-      "id": "education",
-      "title": "Eğitim bilimleri"
-    },
-    {
-      "id": "social",
-      "title": "Sosyal bilimler"
-    },
-    {
-      "id": "politics",
-      "title": "Siyaset ve uluslararası ilişkiler"
-    },
-    {
-      "id": "languages",
-      "title": "Dil ve edebiyat"
     },
     {
       "id": "civil",
@@ -686,30 +388,6 @@
     {
       "id": "environment",
       "title": "Çevre ve sürdürülebilirlik"
-    },
-    {
-      "id": "architecture",
-      "title": "Mimarlık ve şehircilik"
-    },
-    {
-      "id": "art",
-      "title": "Sanat"
-    },
-    {
-      "id": "design",
-      "title": "Tasarım ve iletişim"
-    },
-    {
-      "id": "music",
-      "title": "Müzik ve sahne sanatları"
-    },
-    {
-      "id": "history",
-      "title": "Tarih"
-    },
-    {
-      "id": "sports",
-      "title": "Spor bilimleri"
     }
   ],
   "book_tags": {
@@ -969,6 +647,456 @@
       "mobility",
       "systems",
       "control"
+    ],
+    "UYM-051": [
+      "mechanics"
+    ],
+    "UYM-052": [
+      "mechanics"
+    ],
+    "UYM-053": [
+      "mechanics"
+    ],
+    "UYM-054": [
+      "mechanics"
+    ],
+    "UYM-055": [
+      "mechanics"
+    ],
+    "UYM-056": [
+      "mechanics"
+    ],
+    "UYM-057": [
+      "mechanics"
+    ],
+    "UYM-058": [
+      "mechanics"
+    ],
+    "UYM-059": [
+      "management"
+    ],
+    "UYM-060": [
+      "management"
+    ],
+    "UYM-061": [
+      "management"
+    ],
+    "UYM-062": [
+      "management"
+    ],
+    "UYM-063": [
+      "management"
+    ],
+    "UYM-064": [
+      "management"
+    ],
+    "UYM-065": [
+      "management"
+    ],
+    "UYM-066": [
+      "management"
+    ],
+    "UYM-067": [
+      "software"
+    ],
+    "UYM-068": [
+      "software"
+    ],
+    "UYM-069": [
+      "software"
+    ],
+    "UYM-070": [
+      "software"
+    ],
+    "UYM-071": [
+      "software"
+    ],
+    "UYM-072": [
+      "software"
+    ],
+    "UYM-073": [
+      "software"
+    ],
+    "UYM-074": [
+      "software"
+    ],
+    "UYM-075": [
+      "ai"
+    ],
+    "UYM-076": [
+      "ai"
+    ],
+    "UYM-077": [
+      "ai"
+    ],
+    "UYM-078": [
+      "ai"
+    ],
+    "UYM-079": [
+      "ai"
+    ],
+    "UYM-080": [
+      "ai"
+    ],
+    "UYM-081": [
+      "ai"
+    ],
+    "UYM-082": [
+      "ai"
+    ],
+    "UYM-083": [
+      "math"
+    ],
+    "UYM-084": [
+      "math"
+    ],
+    "UYM-085": [
+      "math"
+    ],
+    "UYM-086": [
+      "math"
+    ],
+    "UYM-087": [
+      "math"
+    ],
+    "UYM-088": [
+      "math"
+    ],
+    "UYM-089": [
+      "math"
+    ],
+    "UYM-090": [
+      "math"
+    ],
+    "UYM-091": [
+      "security"
+    ],
+    "UYM-092": [
+      "security"
+    ],
+    "UYM-093": [
+      "security"
+    ],
+    "UYM-094": [
+      "security"
+    ],
+    "UYM-095": [
+      "security"
+    ],
+    "UYM-096": [
+      "security"
+    ],
+    "UYM-097": [
+      "security"
+    ],
+    "UYM-098": [
+      "security"
+    ],
+    "UYM-099": [
+      "biomed"
+    ],
+    "UYM-100": [
+      "biomed"
+    ],
+    "UYM-101": [
+      "biomed"
+    ],
+    "UYM-102": [
+      "biomed"
+    ],
+    "UYM-103": [
+      "biomed"
+    ],
+    "UYM-104": [
+      "biomed"
+    ],
+    "UYM-105": [
+      "biomed"
+    ],
+    "UYM-106": [
+      "biomed"
+    ],
+    "UYM-107": [
+      "power"
+    ],
+    "UYM-108": [
+      "power"
+    ],
+    "UYM-109": [
+      "power"
+    ],
+    "UYM-110": [
+      "power"
+    ],
+    "UYM-111": [
+      "power"
+    ],
+    "UYM-112": [
+      "power"
+    ],
+    "UYM-113": [
+      "power"
+    ],
+    "UYM-114": [
+      "power"
+    ],
+    "UYM-115": [
+      "electronics"
+    ],
+    "UYM-116": [
+      "electronics"
+    ],
+    "UYM-117": [
+      "electronics"
+    ],
+    "UYM-118": [
+      "electronics"
+    ],
+    "UYM-119": [
+      "electronics"
+    ],
+    "UYM-120": [
+      "electronics"
+    ],
+    "UYM-121": [
+      "electronics"
+    ],
+    "UYM-122": [
+      "control"
+    ],
+    "UYM-123": [
+      "control"
+    ],
+    "UYM-124": [
+      "control"
+    ],
+    "UYM-125": [
+      "control"
+    ],
+    "UYM-126": [
+      "control"
+    ],
+    "UYM-127": [
+      "control"
+    ],
+    "UYM-128": [
+      "control"
+    ],
+    "UYM-129": [
+      "marine"
+    ],
+    "UYM-130": [
+      "marine"
+    ],
+    "UYM-131": [
+      "marine"
+    ],
+    "UYM-132": [
+      "marine"
+    ],
+    "UYM-133": [
+      "marine"
+    ],
+    "UYM-134": [
+      "marine"
+    ],
+    "UYM-135": [
+      "marine"
+    ],
+    "UYM-136": [
+      "marine"
+    ],
+    "UYM-137": [
+      "marine"
+    ],
+    "UYM-138": [
+      "marine"
+    ],
+    "UYM-139": [
+      "marine"
+    ],
+    "UYM-140": [
+      "marine"
+    ],
+    "UYM-141": [
+      "marine"
+    ],
+    "UYM-142": [
+      "marine"
+    ],
+    "UYM-143": [
+      "marine"
+    ],
+    "UYM-144": [
+      "marine"
+    ],
+    "UYM-145": [
+      "civil"
+    ],
+    "UYM-146": [
+      "civil"
+    ],
+    "UYM-147": [
+      "civil"
+    ],
+    "UYM-148": [
+      "civil"
+    ],
+    "UYM-149": [
+      "civil"
+    ],
+    "UYM-150": [
+      "civil"
+    ],
+    "UYM-151": [
+      "civil"
+    ],
+    "UYM-152": [
+      "civil"
+    ],
+    "UYM-153": [
+      "geomatics"
+    ],
+    "UYM-154": [
+      "geomatics"
+    ],
+    "UYM-155": [
+      "geomatics"
+    ],
+    "UYM-156": [
+      "geomatics"
+    ],
+    "UYM-157": [
+      "geomatics"
+    ],
+    "UYM-158": [
+      "geomatics"
+    ],
+    "UYM-159": [
+      "geomatics"
+    ],
+    "UYM-160": [
+      "geomatics"
+    ],
+    "UYM-161": [
+      "environment"
+    ],
+    "UYM-162": [
+      "environment"
+    ],
+    "UYM-163": [
+      "environment"
+    ],
+    "UYM-164": [
+      "environment"
+    ],
+    "UYM-165": [
+      "environment"
+    ],
+    "UYM-166": [
+      "environment"
+    ],
+    "UYM-167": [
+      "environment"
+    ],
+    "UYM-168": [
+      "environment"
+    ],
+    "UYM-169": [
+      "chemistry"
+    ],
+    "UYM-170": [
+      "chemistry"
+    ],
+    "UYM-171": [
+      "chemistry"
+    ],
+    "UYM-172": [
+      "chemistry"
+    ],
+    "UYM-173": [
+      "chemistry"
+    ],
+    "UYM-174": [
+      "chemistry"
+    ],
+    "UYM-175": [
+      "chemistry"
+    ],
+    "UYM-176": [
+      "chemistry"
+    ],
+    "UYM-177": [
+      "materials"
+    ],
+    "UYM-178": [
+      "materials"
+    ],
+    "UYM-179": [
+      "materials"
+    ],
+    "UYM-180": [
+      "materials"
+    ],
+    "UYM-181": [
+      "materials"
+    ],
+    "UYM-182": [
+      "materials"
+    ],
+    "UYM-183": [
+      "materials"
+    ],
+    "UYM-184": [
+      "materials"
+    ],
+    "UYM-185": [
+      "biology"
+    ],
+    "UYM-186": [
+      "biology"
+    ],
+    "UYM-187": [
+      "biology"
+    ],
+    "UYM-188": [
+      "biology"
+    ],
+    "UYM-189": [
+      "biology"
+    ],
+    "UYM-190": [
+      "biology"
+    ],
+    "UYM-191": [
+      "biology"
+    ],
+    "UYM-192": [
+      "biology"
+    ],
+    "UYM-193": [
+      "food"
+    ],
+    "UYM-194": [
+      "food"
+    ],
+    "UYM-195": [
+      "food"
+    ],
+    "UYM-196": [
+      "food"
+    ],
+    "UYM-197": [
+      "food"
+    ],
+    "UYM-198": [
+      "food"
+    ],
+    "UYM-199": [
+      "food"
+    ],
+    "UYM-200": [
+      "food"
     ]
   },
   "collections": [
@@ -1056,6 +1184,615 @@
         "math",
         "simulation"
       ]
+    },
+    {
+      "id": "engineering-expansion",
+      "title": "Mühendislik genişleme planı · 150 yeni cilt",
+      "description": "UYM-051–200, henüz yazımı başlamamış mühendislik ciltleri.",
+      "books": [
+        "UYM-051",
+        "UYM-052",
+        "UYM-053",
+        "UYM-054",
+        "UYM-055",
+        "UYM-056",
+        "UYM-057",
+        "UYM-058",
+        "UYM-059",
+        "UYM-060",
+        "UYM-061",
+        "UYM-062",
+        "UYM-063",
+        "UYM-064",
+        "UYM-065",
+        "UYM-066",
+        "UYM-067",
+        "UYM-068",
+        "UYM-069",
+        "UYM-070",
+        "UYM-071",
+        "UYM-072",
+        "UYM-073",
+        "UYM-074",
+        "UYM-075",
+        "UYM-076",
+        "UYM-077",
+        "UYM-078",
+        "UYM-079",
+        "UYM-080",
+        "UYM-081",
+        "UYM-082",
+        "UYM-083",
+        "UYM-084",
+        "UYM-085",
+        "UYM-086",
+        "UYM-087",
+        "UYM-088",
+        "UYM-089",
+        "UYM-090",
+        "UYM-091",
+        "UYM-092",
+        "UYM-093",
+        "UYM-094",
+        "UYM-095",
+        "UYM-096",
+        "UYM-097",
+        "UYM-098",
+        "UYM-099",
+        "UYM-100",
+        "UYM-101",
+        "UYM-102",
+        "UYM-103",
+        "UYM-104",
+        "UYM-105",
+        "UYM-106",
+        "UYM-107",
+        "UYM-108",
+        "UYM-109",
+        "UYM-110",
+        "UYM-111",
+        "UYM-112",
+        "UYM-113",
+        "UYM-114",
+        "UYM-115",
+        "UYM-116",
+        "UYM-117",
+        "UYM-118",
+        "UYM-119",
+        "UYM-120",
+        "UYM-121",
+        "UYM-122",
+        "UYM-123",
+        "UYM-124",
+        "UYM-125",
+        "UYM-126",
+        "UYM-127",
+        "UYM-128",
+        "UYM-129",
+        "UYM-130",
+        "UYM-131",
+        "UYM-132",
+        "UYM-133",
+        "UYM-134",
+        "UYM-135",
+        "UYM-136",
+        "UYM-137",
+        "UYM-138",
+        "UYM-139",
+        "UYM-140",
+        "UYM-141",
+        "UYM-142",
+        "UYM-143",
+        "UYM-144",
+        "UYM-145",
+        "UYM-146",
+        "UYM-147",
+        "UYM-148",
+        "UYM-149",
+        "UYM-150",
+        "UYM-151",
+        "UYM-152",
+        "UYM-153",
+        "UYM-154",
+        "UYM-155",
+        "UYM-156",
+        "UYM-157",
+        "UYM-158",
+        "UYM-159",
+        "UYM-160",
+        "UYM-161",
+        "UYM-162",
+        "UYM-163",
+        "UYM-164",
+        "UYM-165",
+        "UYM-166",
+        "UYM-167",
+        "UYM-168",
+        "UYM-169",
+        "UYM-170",
+        "UYM-171",
+        "UYM-172",
+        "UYM-173",
+        "UYM-174",
+        "UYM-175",
+        "UYM-176",
+        "UYM-177",
+        "UYM-178",
+        "UYM-179",
+        "UYM-180",
+        "UYM-181",
+        "UYM-182",
+        "UYM-183",
+        "UYM-184",
+        "UYM-185",
+        "UYM-186",
+        "UYM-187",
+        "UYM-188",
+        "UYM-189",
+        "UYM-190",
+        "UYM-191",
+        "UYM-192",
+        "UYM-193",
+        "UYM-194",
+        "UYM-195",
+        "UYM-196",
+        "UYM-197",
+        "UYM-198",
+        "UYM-199",
+        "UYM-200"
+      ]
     }
-  ]
+  ],
+  "book_departments": {
+    "UYM-051": [
+      "mechanical-eng"
+    ],
+    "UYM-052": [
+      "mechanical-eng"
+    ],
+    "UYM-053": [
+      "mechanical-eng"
+    ],
+    "UYM-054": [
+      "mechanical-eng"
+    ],
+    "UYM-055": [
+      "mechanical-eng"
+    ],
+    "UYM-056": [
+      "mechanical-eng"
+    ],
+    "UYM-057": [
+      "mechanical-eng"
+    ],
+    "UYM-058": [
+      "mechanical-eng"
+    ],
+    "UYM-059": [
+      "industrial-eng"
+    ],
+    "UYM-060": [
+      "industrial-eng"
+    ],
+    "UYM-061": [
+      "industrial-eng"
+    ],
+    "UYM-062": [
+      "industrial-eng"
+    ],
+    "UYM-063": [
+      "industrial-eng"
+    ],
+    "UYM-064": [
+      "industrial-eng"
+    ],
+    "UYM-065": [
+      "industrial-eng"
+    ],
+    "UYM-066": [
+      "industrial-eng"
+    ],
+    "UYM-067": [
+      "computer"
+    ],
+    "UYM-068": [
+      "computer"
+    ],
+    "UYM-069": [
+      "computer"
+    ],
+    "UYM-070": [
+      "computer"
+    ],
+    "UYM-071": [
+      "computer"
+    ],
+    "UYM-072": [
+      "computer"
+    ],
+    "UYM-073": [
+      "computer"
+    ],
+    "UYM-074": [
+      "computer"
+    ],
+    "UYM-075": [
+      "ai-data"
+    ],
+    "UYM-076": [
+      "ai-data"
+    ],
+    "UYM-077": [
+      "ai-data"
+    ],
+    "UYM-078": [
+      "ai-data"
+    ],
+    "UYM-079": [
+      "ai-data"
+    ],
+    "UYM-080": [
+      "ai-data"
+    ],
+    "UYM-081": [
+      "ai-data"
+    ],
+    "UYM-082": [
+      "ai-data"
+    ],
+    "UYM-083": [
+      "math-eng"
+    ],
+    "UYM-084": [
+      "math-eng"
+    ],
+    "UYM-085": [
+      "math-eng"
+    ],
+    "UYM-086": [
+      "math-eng"
+    ],
+    "UYM-087": [
+      "math-eng"
+    ],
+    "UYM-088": [
+      "math-eng"
+    ],
+    "UYM-089": [
+      "math-eng"
+    ],
+    "UYM-090": [
+      "math-eng"
+    ],
+    "UYM-091": [
+      "cyber"
+    ],
+    "UYM-092": [
+      "cyber"
+    ],
+    "UYM-093": [
+      "cyber"
+    ],
+    "UYM-094": [
+      "cyber"
+    ],
+    "UYM-095": [
+      "cyber"
+    ],
+    "UYM-096": [
+      "cyber"
+    ],
+    "UYM-097": [
+      "cyber"
+    ],
+    "UYM-098": [
+      "cyber"
+    ],
+    "UYM-099": [
+      "biomedical"
+    ],
+    "UYM-100": [
+      "biomedical"
+    ],
+    "UYM-101": [
+      "biomedical"
+    ],
+    "UYM-102": [
+      "biomedical"
+    ],
+    "UYM-103": [
+      "biomedical"
+    ],
+    "UYM-104": [
+      "biomedical"
+    ],
+    "UYM-105": [
+      "biomedical"
+    ],
+    "UYM-106": [
+      "biomedical"
+    ],
+    "UYM-107": [
+      "electrical-eng"
+    ],
+    "UYM-108": [
+      "electrical-eng"
+    ],
+    "UYM-109": [
+      "electrical-eng"
+    ],
+    "UYM-110": [
+      "electrical-eng"
+    ],
+    "UYM-111": [
+      "electrical-eng"
+    ],
+    "UYM-112": [
+      "electrical-eng"
+    ],
+    "UYM-113": [
+      "electrical-eng"
+    ],
+    "UYM-114": [
+      "electrical-eng"
+    ],
+    "UYM-115": [
+      "electronics-comms"
+    ],
+    "UYM-116": [
+      "electronics-comms"
+    ],
+    "UYM-117": [
+      "electronics-comms"
+    ],
+    "UYM-118": [
+      "electronics-comms"
+    ],
+    "UYM-119": [
+      "electronics-comms"
+    ],
+    "UYM-120": [
+      "electronics-comms"
+    ],
+    "UYM-121": [
+      "electronics-comms"
+    ],
+    "UYM-122": [
+      "control-eng"
+    ],
+    "UYM-123": [
+      "control-eng"
+    ],
+    "UYM-124": [
+      "control-eng"
+    ],
+    "UYM-125": [
+      "control-eng"
+    ],
+    "UYM-126": [
+      "control-eng"
+    ],
+    "UYM-127": [
+      "control-eng"
+    ],
+    "UYM-128": [
+      "control-eng"
+    ],
+    "UYM-129": [
+      "naval-architecture"
+    ],
+    "UYM-130": [
+      "naval-architecture"
+    ],
+    "UYM-131": [
+      "naval-architecture"
+    ],
+    "UYM-132": [
+      "naval-architecture"
+    ],
+    "UYM-133": [
+      "naval-architecture"
+    ],
+    "UYM-134": [
+      "naval-architecture"
+    ],
+    "UYM-135": [
+      "naval-architecture"
+    ],
+    "UYM-136": [
+      "naval-architecture"
+    ],
+    "UYM-137": [
+      "marine-operation"
+    ],
+    "UYM-138": [
+      "marine-operation"
+    ],
+    "UYM-139": [
+      "marine-operation"
+    ],
+    "UYM-140": [
+      "marine-operation"
+    ],
+    "UYM-141": [
+      "marine-operation"
+    ],
+    "UYM-142": [
+      "marine-operation"
+    ],
+    "UYM-143": [
+      "marine-operation"
+    ],
+    "UYM-144": [
+      "marine-operation"
+    ],
+    "UYM-145": [
+      "civil-eng"
+    ],
+    "UYM-146": [
+      "civil-eng"
+    ],
+    "UYM-147": [
+      "civil-eng"
+    ],
+    "UYM-148": [
+      "civil-eng"
+    ],
+    "UYM-149": [
+      "civil-eng"
+    ],
+    "UYM-150": [
+      "civil-eng"
+    ],
+    "UYM-151": [
+      "civil-eng"
+    ],
+    "UYM-152": [
+      "civil-eng"
+    ],
+    "UYM-153": [
+      "geomatics"
+    ],
+    "UYM-154": [
+      "geomatics"
+    ],
+    "UYM-155": [
+      "geomatics"
+    ],
+    "UYM-156": [
+      "geomatics"
+    ],
+    "UYM-157": [
+      "geomatics"
+    ],
+    "UYM-158": [
+      "geomatics"
+    ],
+    "UYM-159": [
+      "geomatics"
+    ],
+    "UYM-160": [
+      "geomatics"
+    ],
+    "UYM-161": [
+      "environment"
+    ],
+    "UYM-162": [
+      "environment"
+    ],
+    "UYM-163": [
+      "environment"
+    ],
+    "UYM-164": [
+      "environment"
+    ],
+    "UYM-165": [
+      "environment"
+    ],
+    "UYM-166": [
+      "environment"
+    ],
+    "UYM-167": [
+      "environment"
+    ],
+    "UYM-168": [
+      "environment"
+    ],
+    "UYM-169": [
+      "chemical-eng"
+    ],
+    "UYM-170": [
+      "chemical-eng"
+    ],
+    "UYM-171": [
+      "chemical-eng"
+    ],
+    "UYM-172": [
+      "chemical-eng"
+    ],
+    "UYM-173": [
+      "chemical-eng"
+    ],
+    "UYM-174": [
+      "chemical-eng"
+    ],
+    "UYM-175": [
+      "chemical-eng"
+    ],
+    "UYM-176": [
+      "chemical-eng"
+    ],
+    "UYM-177": [
+      "materials-eng"
+    ],
+    "UYM-178": [
+      "materials-eng"
+    ],
+    "UYM-179": [
+      "materials-eng"
+    ],
+    "UYM-180": [
+      "materials-eng"
+    ],
+    "UYM-181": [
+      "materials-eng"
+    ],
+    "UYM-182": [
+      "materials-eng"
+    ],
+    "UYM-183": [
+      "materials-eng"
+    ],
+    "UYM-184": [
+      "materials-eng"
+    ],
+    "UYM-185": [
+      "bioengineering"
+    ],
+    "UYM-186": [
+      "bioengineering"
+    ],
+    "UYM-187": [
+      "bioengineering"
+    ],
+    "UYM-188": [
+      "bioengineering"
+    ],
+    "UYM-189": [
+      "bioengineering"
+    ],
+    "UYM-190": [
+      "bioengineering"
+    ],
+    "UYM-191": [
+      "bioengineering"
+    ],
+    "UYM-192": [
+      "bioengineering"
+    ],
+    "UYM-193": [
+      "food"
+    ],
+    "UYM-194": [
+      "food"
+    ],
+    "UYM-195": [
+      "food"
+    ],
+    "UYM-196": [
+      "food"
+    ],
+    "UYM-197": [
+      "food"
+    ],
+    "UYM-198": [
+      "food"
+    ],
+    "UYM-199": [
+      "food"
+    ],
+    "UYM-200": [
+      "food"
+    ]
+  }
 }
