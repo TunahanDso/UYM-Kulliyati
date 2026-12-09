@@ -7,7 +7,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 | Bölüm | Başlık | Durum |
 |---|---|---|
 | 01 | Enerji, güç ve elektromekanik sistem sınırları | Taslak (derleme ve inceleme bekliyor) |
-| 02 | Elektrik devreleri, AC güç ve harmonikler | Planlandı |
+| 02 | Elektrik devreleri, AC güç ve harmonikler | Taslak (sayısal deney geçti; derleme ve inceleme bekliyor) |
 | 03 | Manyetik alanlar, manyetik devreler ve malzemeler | Planlandı |
 | 04 | Elektromekanik enerji dönüşümü, kuvvet ve moment | Planlandı |
 
