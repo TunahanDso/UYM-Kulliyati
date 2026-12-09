@@ -462,3 +462,17 @@ PASS: step peak, energy, refinement, DC gain and damping; toplam 1405 CSV satır
 | Tepe sıcaklık adım inceltme farkı (K) | 4,8796806595419184e-9 |
 
 Kapanış ve enerji artığı eşiği 1e-7 (sırasıyla K/J), inceltme eşiği 1e-4 K. 100 sıcaklık CSV örneği. Üç durum ve yedi Boolean giriş için 384 geçiş; arıza halinde gate=false, FAULT'tan RUN'a doğrudan geçiş yok, sağlıklı + durmuş + reset + enable yok ile READY. Altı adımlık ek senaryoda trip, kalıcı enable, enable ile reset reddi, ayrı reset ve enable ile yeniden etkinleşme doğrulandı. İki CSV 484 satır. PASS. Soyut yazılım mantığı, fiziksel gate kesme, bağımsızlık, gerçek zamanlama, güvenli duruş veya sertifikasyon kanıtı değildir; yeni enable kenarı, güç çevrimi ve komut tazeliği ayrıca tasarlanmalıdır. IEC 61800-5-1:2022 ve 61800-5-2:2016+AMD1:2026 kapsam/sürüm bilgileri resmi IEC sayfasından kontrol edildi, normatif tam metin incelenmedi. Tam PDF derlemesi, donanım ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 29 — integral regresyon ve bağımsız model tahmini
+
+2026-12-09. ch29-identification.py yerel Python 3 ortamında çalıştırıldı, aynı kaynak çalışma dalına eklendi. Sentetik doğrusal DC motor R=0,8 ohm, L=0,004 H, K=0,12 Nm/A, J=0,015 kg m², B=0,003 Nm s/rad. 8 s çoklu sinüs tanılama, 4 s farklı gerilim/yük profili holdout; RK4 0,5 ms ve referans holdout için 0,25 ms; dört çalışmada 48000 adım. Eğitim 16001 örnek, 160 adet 50 ms pencere. Trapez integral, sütun ölçekli MGS QR; akım/hız Gaussian ölçüm gürültüsü 0,001 A/0,01 rad/s, tohum 29; gerilim/yük kesin. İki CSV 8006 satır.
+
+| Parametre | Gürültüsüz | Gürültülü | Gürültülü bağıl hata |
+|---|---:|---:|---:|
+| R | 0.8000019832263956 | 0.8000020209121738 | 2.526140217229411e-6 |
+| L | 0.003999727566864703 | 0.003999624599042769 | 9.385023930785774e-5 |
+| K | 0.11999977507895443 | 0.11999916895036436 | 6.925413630343158e-6 |
+| J | 0.014999758447392996 | 0.015002768681254445 | 0.00018457875029631587 |
+| B | 0.0029999965212294355 | 0.0030028025306804034 | 0.000934176893467864 |
+
+Holdout serbest tahmin RMSE: 0.0004174115492500712 A, 0.002674506245684719 rad/s. İnceltilmiş referansla ortak noktalarda iki değişkenin ayrı birimlerindeki farkların en büyük sayısal değeri 2.235729258615038e-6 (her iki değişken için 1e-4 ilgili birim eşiği). PASS: rank rejection, parameter recovery, independent holdout and step refinement. Bağıl hata eşiği gürültülü 0,05 ve gürültüsüz 0,002; holdout eşikleri 0,05 A/0,1 rad/s. Rütbe eksik regresyon reddedildi. Tek gürültü tohumu; regresör gürültüsü yanlılığı, model uyuşmazlığı, gerçek ölçüm, RLS uygulaması, hedef firmware, SIL/PIL/HIL ve fiziksel kabul testleri kapsam dışı. Tam PDF derlemesi ve akademik inceleme bekliyor.
