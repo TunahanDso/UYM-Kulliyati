@@ -1,8 +1,8 @@
 # UYM-006 — Modern Robotik: Kinematik, Dinamik ve Hareket
 
-**Durum:** Aktif geliştirme; 10/31 bölüm taslağı (%32,26); Kısım I ve II içerik taslakları tamamlandı (4/4 ve 6/6). Teknik ve görsel kabulü tamamlanan bölüm: 0/31.
+**Durum:** Aktif geliştirme; 11/31 bölüm taslağı (%35,48); Kısım I ve II içerik taslakları tamamlandı (4/4 ve 6/6). Teknik ve görsel kabulü tamamlanan bölüm: 0/31.
 
-[Kitap planı](book-plan.md) · [Bölüm manifesti](chapters/manifest.yml) · [Ortak vaka](case-study/requirements.md) · [Kalite kapıları](quality-standard.md) · [Bölüm 01 doğrulama kaydı](validation/ch01-review.md) · [Bölüm 02 doğrulama kaydı](validation/ch02-review.md) · [Bölüm 03 doğrulama kaydı](validation/ch03-review.md) · [Bölüm 04 doğrulama kaydı](validation/ch04-review.md) · [Bölüm 05 doğrulama kaydı](validation/ch05-review.md) · [Bölüm 06 doğrulama kaydı](validation/ch06-review.md) · [Bölüm 07 doğrulama kaydı](validation/ch07-review.md) · [Bölüm 08 doğrulama kaydı](validation/ch08-review.md) · [Bölüm 09 doğrulama kaydı](validation/ch09-review.md) · [Bölüm 10 doğrulama kaydı](validation/ch10-review.md)
+[Kitap planı](book-plan.md) · [Bölüm manifesti](chapters/manifest.yml) · [Ortak vaka](case-study/requirements.md) · [Kalite kapıları](quality-standard.md) · [Bölüm 01 doğrulama kaydı](validation/ch01-review.md) · [Bölüm 02 doğrulama kaydı](validation/ch02-review.md) · [Bölüm 03 doğrulama kaydı](validation/ch03-review.md) · [Bölüm 04 doğrulama kaydı](validation/ch04-review.md) · [Bölüm 05 doğrulama kaydı](validation/ch05-review.md) · [Bölüm 06 doğrulama kaydı](validation/ch06-review.md) · [Bölüm 07 doğrulama kaydı](validation/ch07-review.md) · [Bölüm 08 doğrulama kaydı](validation/ch08-review.md) · [Bölüm 09 doğrulama kaydı](validation/ch09-review.md) · [Bölüm 10 doğrulama kaydı](validation/ch10-review.md) · [Bölüm 11 doğrulama kaydı](validation/ch11-review.md)
 
 Derleme: `make BOOK=UYM-006 build`. İlk bölüm sayısal regresyonu: `python3 books/UYM-006/simulations/python/ch01_planar.py` — 1000 tohumlu örnek geçti; maksimum merkezi fark Jacobian hatası 1,33e-10 m/rad altında. PDF derlemesi, görsel kabul ve fiziksel donanım kabulü henüz doğrulanmadı.
 
@@ -23,3 +23,5 @@ Bölüm 08: `node books/UYM-006/simulations/javascript/ch08_jacobians.cjs`. V8 �
 Bölüm 09: `node books/UYM-006/simulations/javascript/ch09_manipulability.cjs`. V8 üzerinde 2000 tohumlu set, 11 metrik geçti. 2R kapalı form ve Jacobi SVD, 6R determinant faktörlemesi, hız/kuvvet dualitesi, beş rank örneği ve hız sınırı/sönüm taraması doğrulandı. İki CSV, toplam 362 veri noktası. PDF ve Node dosya yazma kabuğu ayrıca doğrulanmadı.
 
 Bölüm 10: `node books/UYM-006/simulations/javascript/ch10_parallel.cjs`. V8 üzerinde 1000 tohumlu set, 2000 dört çubuk dalı, 14 metrik ve 200 yakın başlangıçlı Stewart FK çözümü geçti. Beş çubuk, Delta küre kesişimi, hız/ivme ve güç eşdeğerliği sınandı. 361 tarama verisi. Genel global Stewart çözümü, fiziksel limitler, PDF ve Node dosya yazma kabuğu ayrıca doğrulanmadı.
+
+Bölüm 11: `node books/UYM-006/simulations/javascript/ch11_twists_wrenches.cjs`. V8 üzerinde 1200 tohumlu set, 4800 ara bağlantı örneği ve 16 metrik geçti. Hareketli baz türevi, Coriolis, dual wrench, çapraz operatörler ve R/P/R/R gövde özyinelemesi sınandı. 101 dönen kızak örneği. PDF ve Node dosya yazma kabuğu ayrıca doğrulanmadı.
