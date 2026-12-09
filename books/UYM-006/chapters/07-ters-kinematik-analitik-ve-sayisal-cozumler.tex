@@ -69,7 +69,7 @@ Bilek merkezi ilk üç eklemle belirlenir. \(p_w=(X,Y,Z)^\trans\), \(r_0=\sqrt{X
 r=a\cos q_2+b\cos(q_2+q_3),\quad
 h-Z=a\sin q_2+b\sin(q_2+q_3).
 \]
-Her taban dalı için 2R algoritması \((r,h-Z)\) üzerinde uygulanır. \(r_0=0\) olduğunda taban açısı konumdan belirlenmez; sürekli bir aile için limit ve yönelim koşullarının birlikte çözülmesi gerekir. Örnek algoritma bu durumu \texttt{family} olarak bildirir; sonlu aday listesiyle tüm aileyi temsil ettiğini iddia etmez.
+Her taban dalı için 2R algoritması \((r,h-Z)\) üzerinde uygulanır. \(r_0=0\) olduğunda taban açısı konumdan belirlenmez; sürekli bir aile için limit ve yönelim koşullarının birlikte çözülmesi gerekir. Örnek algoritma önce \((r_0,h-Z)\) erişim halkasını denetler; erişilebilir eksen hedefinde \texttt{family}, halka dışındaysa \texttt{unreachable} döndürür. Sayısal eksen yakınlığı eşiği $10^{-10}$ m'dir; aile statüsü eklem limitleri veya sonlu aday üretimi garantisi değildir.
 
 \begin{figure}[htbp]
 \centering
@@ -199,7 +199,7 @@ DLS &394&0&6&16.37\\
 Uyarlamalı LM &400&0&0&10.78\\\bottomrule
 \end{tabular}
 \end{center}
-Tolerans \(10^{-8}\) m, bütçe 100 iterasyon ve adım üst sınırı 0.5 rad; sabit DLS sönümü 0.03, LM başlangıç sönümü 0.01. Başarı oranları bu örnek dağılımına özgüdür. Newton ve pseudoinverse için düzenli kare sistemde benzer adımlar beklenir. Tam uzanmış örnekte dört yöntem de durmuştur. İlk sınır testinde yuvarlama nedeniyle çift dal oluşmuş, kosinüsün birime dört makine epsilonu içindeki sapması düzeltilerek deney tekrar edilmiştir. Yakın sınırda çözümün gerçek ileri model artığı ayrıca kontrol edilmelidir. Eksen üzerindeki 6R hedefinde erişim koşulu sağlanmadan aile statüsü verilmemelidir; deney kodunun bu özel dalı yalnız aile adayını bildirir ve genel eksen üzeri erişim sınıflandırıcısı değildir.
+Tolerans \(10^{-8}\) m, bütçe 100 iterasyon ve adım üst sınırı 0.5 rad; sabit DLS sönümü 0.03, LM başlangıç sönümü 0.01. Başarı oranları bu örnek dağılımına özgüdür. Newton ve pseudoinverse için düzenli kare sistemde benzer adımlar beklenir. Tam uzanmış örnekte dört yöntem de durmuştur. İlk sınır testinde yuvarlama nedeniyle çift dal oluşmuş, kosinüsün birime dört makine epsilonu içindeki sapması düzeltilerek deney tekrar edilmiştir. Yakın sınırda çözümün gerçek ileri model artığı ayrıca kontrol edilmelidir. Yayın öncesi regresyonda eksen üzerinde erişilebilir .4 m, dış halka ötesinde .8 m ve iç halka içinde .05 m bilek merkezi uzaklıkları ayrı sınanmıştır. İlk hedef aile statüsü, diğer ikisi erişilemez statüsü verir. Bu düzeltme genel eklem-limitli aile çözücüsü değildir; yakın eksen sınıflandırması belirtilen toleransa bağlıdır. Regresyonun mevcut yakınsama CSV'si değişmemiştir.
 
 \section{Düşünme soruları ve uygulama}
 \begin{enumerate}
