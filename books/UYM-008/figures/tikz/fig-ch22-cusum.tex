@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=6.2cm,xmin=0,xmax=6,ymin=0,ymax=6.5,xtick={0,1,2,3,4,5,6},xlabel={Arızalı örnek sayısı},ylabel={Boyutsuz istatistik},grid=major,legend pos=north west]
+\addplot[UYMBlue,thick,mark=*] coordinates {(0,0)(1,1)(2,2)(3,3)(4,4)(5,5)(6,6)};
+\addlegendentry{Pozitif CUSUM}
+\addplot[UYMAmber,mark=square*,dashed] coordinates {(0,0)(1,1.5)(2,1.5)(3,1.5)(4,1.5)(5,1.5)(6,1.5)};
+\addlegendentry{Artık}
+\addplot[UYMRed,dotted,thick] coordinates {(0,5)(6,5)};
+\addlegendentry{CUSUM eşiği}
+\end{axis}
+\end{tikzpicture}

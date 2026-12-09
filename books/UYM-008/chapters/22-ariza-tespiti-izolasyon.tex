@@ -1,0 +1,182 @@
+\chapter{Arıza tespiti, izolasyon ve kontrollü bozulma}
+\label{ch:008-fdi}
+\begin{chaptergoalbox}
+Okuyucu arıza, hata ve işlev kaybını birbirinden ayırabilmeli; sensör, eyleyici ve süreç arızalarını durum uzayı modeline yerleştirebilmeli; gözlemci artığı, normalleştirilmiş yenilik, parite uzayı ve CUSUM yöntemlerini türetebilmeli; tespit edilebilirlik ile ayırt edilebilirliği farklı kavramlar olarak değerlendirebilmeli; yanlış alarm, kaçırılan tespit ve teşhis gecikmesini ölçebilmeli; arıza hipotezlerine göre fiziksel kapasiteyi ve güvenli görev kümesini yeniden hesaplayabilmeli; bilinmeyen arızayı zorla tek sınıfa atamayan tekrarlanabilir bir teşhis laboratuvarı tasarlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Arıza yönetimi bir yaşam döngüsüdür}
+Bölüm \ref{ch:008-rta}'de bağımsız güvence ve kontrol devri, Bölüm \ref{ch:008-tracking}'de eyleyici kapasitesi incelendi. Bu bölümde kapasitenin neden değiştiğini ve sistemin bunu hangi kanıtlarla anlayabileceğini ele alacağız. Bir sensörün arızalanması, kontrolcüde yanlış bir durum kestirimi oluşturabilir; yanlış kestirim ise fiziksel hizmetin kaybına yol açabilir. Arıza (fault) işlevin bozulmasına yol açabilen kusur veya anormallik, hata (error) iç durumun veya bilginin yanlışlığı, işlev kaybı (failure) ise dışarıya verilen hizmetin gereksinimini karşılayamaması anlamında kullanılacaktır. Bu ayrım, arıza bulunduğu halde yedeklilik sayesinde hizmetin sürdürülebildiği durumları açıklamaya yardım eder.
+
+Fault Detection and Isolation (FDI) üç ayrı soruyu kapsar: normal davranıştan ayrılma var mı, hangi bileşen veya süreç bununla uyumlu, büyüklüğü ve kalan kapasite nedir? Son soru fault identification veya estimation olarak adlandırılır. Teşhis sonrası yeniden yapılandırma, güvenli görev seçimi ve yeniden yetkilendirme ise ayrı işlemlerdir \cite{isermann2006,blanke2016}. Bir anormallik alarmının tek başına motor arızası kanıtı olarak kullanılması yanlış yeniden yapılandırmaya neden olabilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch22-chain.tex}}
+\caption{Arıza gözleminden teşhise, kapasite değerlendirmesine ve yeni görev yetkisine uzanan zincir.}
+\label{fig:008-fdi-chain}
+\end{figure}
+
+\section{Arıza modelleri ve gözlem sınırları}
+Ayrık doğrusal modelde
+\begin{align}
+x_{k+1}&=Ax_k+B u_k+E_a f^a_k+E_p f^p_k+w_k,\\
+y_k&=Cx_k+D u_k+E_s f^s_k+v_k
+\end{align}
+olsun. $f^a$ eyleyici, $f^p$ süreç, $f^s$ sensör arızası bileşenleridir; $w,v$ süreç ve ölçüm belirsizliği taşır. Matrisler ilgili giriş ve çıkış birimlerini eşler. Eyleyici etkisizliği çoğu kez toplamsal sabit arıza değil, girişe bağlı çarpımsal bir etkidir. Örneğin gerçek kuvvet $F_{\rm act}=\eta F_{\rm cmd}+F_{\rm bias}$, $\eta\in[0,1]$ etkilik katsayısı olabilir. $F_{\rm cmd}=0$ iken $\eta$ değişimini bu kanaldan gözlemek mümkün değildir. Bu yüzden bazı arızalar ancak belirli çalışma kiplerinde tespit edilebilir.
+
+Ani bias, yavaş drift, sıkışmış değer, kesikli bağlantı, artan gürültü, gecikmiş zaman damgası ve tamamen kayıp ölçüm farklı arıza modelleridir. Sıkışmış sensör sabit gerçek durum sırasında normal değerle aynı görünebilir. Bir motorun komuta karşı beklenen ivmeyi üretememesi, motor kaybından, akıntıdan, yanlış kütle modelinden veya ölçüm arızasından kaynaklanabilir. Arıza teşhisi fiziksel olarak ayırt edilemeyen hipotezleri yapay kesinlikle ayırmamalıdır.
+
+\section{Fiziksel ve analitik yedeklilik}
+Donanımsal yedeklilik aynı veya farklı fiziksel ilkeyle ölçüm sağlayan birden fazla kanal kullanır. Üç sensör için medyan, tek büyük aykırı değere karşı yararlı olabilir. Ancak iki sensör ortak bir sapma gösterirse çoğunluk yanlış olabilir. Farklı sensörlerin bağımsızlığı, ortak referans, besleme, sıcaklık, kalibrasyon ve çevresel etki bakımından sınanmalıdır.
+
+Analitik yedeklilik, fiziksel model ile ölçümlerin birbiriyle uyumunu kullanır. Örneğin doğrulanmış hız ölçümü $\hat v$ ve konum değişimi $\Delta p$ için $r=\Delta p-\hat v\Delta t$ metre artığı elde edilir. İvme, örnekleme, zaman senkronizasyonu ve hata sınırları ihmal edilirse bu artık normal manevrada da büyüyebilir. Analitik yedeklilik, modelin doğru kapsadığı davranışlarla sınırlıdır. Bir modelin eksik fiziğini arıza olarak yorumlamak, gözlemleri reddetmeye ve gerçek durumdan uzaklaşmaya yol açabilir.
+
+\section{Gözlemci tabanlı artık üretimi}
+Nominal sistem için Luenberger tipi gözlemci
+\[
+\hat x_{k+1}=A\hat x_k+Bu_k+L(y_k-C\hat x_k-Du_k)
+\]
+olsun. Yenilik veya çıkış artığı
+\[
+r_k=y_k-C\hat x_k-Du_k
+\]
+olarak tanımlansın. $e_k=x_k-\hat x_k$ için
+\begin{align}
+e_{k+1}&=(A-LC)e_k+E_a f^a_k+E_p f^p_k
+-L E_s f^s_k+w_k-Lv_k,\\
+r_k&=Ce_k+E_s f^s_k+v_k.
+\end{align}
+Bu denklemler sensör arızasının yalnız mevcut artığı değil, gözlemcinin gelecekteki iç durumunu da etkilediğini gösterir. Arıza geçtikten sonra artık hemen sıfıra dönmeyebilir. Nominal $A-LC$ matrisinin Schur kararlı olması başlangıç hatasının azaldığını gösterir; bilinmeyen girişlerin tamamen yok olduğunu göstermez. Gözlenebilirlik veya detectability şartları ve kazanç tasarımı modelle ilişkilidir.
+
+Örnek skaler modelde $A=0.8,C=1,L=0.4$ olsun. Sabit sensör biası $b_s$, başka hata bulunmadığında $e_{k+1}=0.4e_k-0.4b_s$ olur. Kararlı hata $e_\infty=-2b_s/3$, artık $r_\infty=b_s/3$ bulunur. Gözlemci arızalı ölçümü kısmen izlediği için artık biasın tamamını göstermez. Bu yüzden yalnız anlık sensör farkını kullanarak arıza büyüklüğünü tahmin etmek hatalı olabilir.
+
+\section{Normalleştirilmiş yenilik ve eşik seçimi}
+Kalman filtresinde tahmin yeniliği $r_k=y_k-H\hat x_{k|k-1}$, kovaryansı $S_k=HP_{k|k-1}H^\top+R$ olsun. Normalized Innovation Squared (NIS)
+\[
+J_k=r_k^\top S_k^{-1}r_k
+\]
+boyutsuzdur. $S_k$ pozitif tanımlı ve nominal yenilik sıfır ortalamalı, uygun Gauss dağılımlı ise $m$ ölçüm boyutu için $J_k\sim\chi_m^2$ olur. Matrisin tersini açıkça hesaplamak yerine Cholesky çözümü tercih edilebilir. Tekil kovaryans için bağımsız alt uzay ve gerçek serbestlik derecesi değerlendirilmelidir.
+
+Bir boyutlu standart normal örneğinde $|z|>3$ iki taraflı alarm olasılığı yaklaşık 0.0027'dir. Bağımsız 1000 ölçümde beklenen alarm sayısı yaklaşık 2.7 olur; en az bir alarm olasılığı $1-(1-0.0027)^{1000}\approx0.933$. Bu nedenle tek ölçüm eşiğini doğrudan bütün görev için yanlış alarm olasılığı olarak yorumlamak doğru değildir. Filtre yenilikleri korelasyonluysa bağımsızlık hesabı geçerli olmaz. Kovaryansın yanlış ayarlanması da eşik kalibrasyonunu değiştirir.
+
+Belirli bir zaman aralığında doğrulanmış deterministik artık sınırı varsa $|r|\leq\bar r$ tabanlı denetim kullanılabilir. Bu sınır sensör hatası, model farkı ve normal çalışma aralığını kapsamalıdır. İstatistiksel güven düzeyi ile sert fiziksel hata üst sınırı aynı anlamı taşımaz.
+
+\section{CUSUM ve küçük kalıcı sapmalar}
+Bir örnekte büyük hata aramak, küçük fakat sürekli driftleri kaçırabilir. Cumulative Sum (CUSUM) yöntemi ardışık gözlemlerin değişim kanıtını biriktirir \cite{page1954}. Standartlaştırılmış skaler artık $z_k$ için iki taraflı eğitim biçimi
+\[
+g_k^+=\max(0,g_{k-1}^++z_k-\nu),\quad
+g_k^-=\max(0,g_{k-1}^--z_k-\nu)
+\]
+olur. $\nu>0$ referans sapma, $H>0$ eşik; $\max(g^+,g^-)\geq H$ alarm koşuludur. Normal model $\mathcal N(0,1)$, değişmiş model $\mathcal N(\mu,1)$ ise log olabilirlik oranı $\mu z-\mu^2/2$ olduğundan pozitif değişim için $\nu=\mu/2$ seçimi ölçeklenmiş olabilirlik birikimiyle ilişkilidir. $H$ eşik seçimi hedeflenen tespit gecikmesi ve nominal ortalama alarm aralığıyla birlikte yapılır.
+
+\begin{workedexamplebox}{Küçük sabit sapmanın birikmesi}
+$\nu=0.5$, $H=5$, başlangıç $g^+=g^-=0$ ve her örnekte $z=1.5$ olsun. Tek örnek $3\sigma$ sınırını geçmez; ancak pozitif CUSUM her örnekte 1 artar ve beşinci örnekte alarm verir. 20 Hz örnekleme ile beş örnek 0.25 s eder; ilk arızalı örnek ile alarm arası dört örnek aralığıdır. Algılama fazı ve hesaplama gecikmesi ayrıca eklenir. Gerçek gürültülü durumda bu kesin gecikme garantisi değildir.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch22-cusum.tex}
+\caption{Tek örnek eşiği altında kalan kalıcı sapmanın CUSUM birikimiyle tespiti. Gürültüsüz eğitim dizisi.}
+\label{fig:008-fdi-cusum}
+\end{figure}
+
+\section{Parite uzayı ve arıza imzaları}
+Bir ölçüm penceresi $\mathcal Y=\mathcal O x_0+\mathcal T U+\mathcal F f+\epsilon$ biçiminde yığılabilir. $\mathcal O$ gözlenebilirlik matrisi, $\mathcal T$ bilinen giriş etkisi ve $\mathcal F$ arıza etkisi matrisidir. $\mathcal O$ için sol null-space matrisi $N$ seçilirse $N\mathcal O=0$ olur ve
+\[
+r=N(\mathcal Y-\mathcal T U)=N\mathcal F f+N\epsilon
+\]
+başlangıç durumundan bağımsız bir artık üretir. Bu bağıntı ancak model ve zaman hizalaması geçerliyken kullanılabilir. $N\mathcal F$ sütunları arıza imzalarını belirler. Bir sütun sıfırsa ilgili arıza bu artık üzerinden tespit edilemez. İki sütun aynı doğrultudaysa bilinmeyen arıza büyüklükleri için tek arızalar birbirinden ayırt edilemeyebilir.
+
+\section{Çözümlü örnek: üç sensör ve tek arıza}
+Aynı fiziksel büyüklüğü ölçen üç kanal
+\[
+y_i=x+f_i+n_i,\qquad |n_i|\leq\epsilon
+\]
+olsun. İki bağımsız parite artığı
+\[
+r=\begin{bmatrix}y_1-y_2\\y_2-y_3\end{bmatrix}
+=\begin{bmatrix}1&-1&0\\0&1&-1\end{bmatrix}f+
+\begin{bmatrix}n_1-n_2\\n_2-n_3\end{bmatrix}
+\]
+olur. Tek arıza için sütunlar $(1,0)^\top$, $(-1,1)^\top$, $(0,-1)^\top$ farklı imzalar üretir. Ancak $f_1=f_2=f_3=b$ ortak biası sıfır artık verir. İki eş zamanlı arıza da başka tek arıza hipoteziyle eşdeğer olabilir. Bu yapı ortak biası ölçemez; bağımsız referans veya farklı fiziksel ölçüm gerekir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch22-signatures.tex}
+\caption{Üç sensörün tek arıza imzaları ve ortak biasın parite uzayında görünmezliği.}
+\label{fig:008-fdi-signatures}
+\end{figure}
+
+Bir karar yöntemi, her hipotez için güvenilir gerçek değer aralığı üretir. Sağlıklı kanal $i$ için $x\in[y_i-\epsilon,y_i+\epsilon]$ olmalıdır. Tek kanal arızası hipotezinde o kanal dışındaki aralıkların kesişimi boş değilse hipotez mümkündür. Arızalı kanalın bias büyüklüğü veya işareti için bilgi yoksa o kanal üzerinden ek kısıt konmaz. Bütün kanalların kesişimi varsa NO\_ALARM, yoksa ve yalnız bir tek-arızalı hipotez mümkünse ISOLATED, birden fazla mümkünse AMBIGUOUS, hiçbir tek-arızalı hipotez mümkün değilse UNKNOWN sonucu üretilir. NO\_ALARM, fiziksel arıza olmadığına kanıt değildir.
+
+Örneğin $\epsilon=0.1$ m, ölçümler $(2.6,2.0,2.05)$ m olsun. İkinci ve üçüncü kanal aralıkları $[1.9,2.1]$ ve $[1.95,2.15]$ olup kesişim $[1.95,2.1]$ m'dir. Birinci kanalın aralığı ikisinden de ayrıdır. Tek arıza ve hata sınırı varsayımı altında birinci kanal izole edilir. Bias $f_1=y_1-x-n_1$ için $[0.4,0.75]$ m aralığı elde edilir. Bu sonuç noktasal bir bias kestirimi yerine doğrulanabilir bir aralık taşır.
+
+$(0,0.15,0.30)$ m ölçümleri ve aynı hata sınırında bütün kanalların kesişimi boştur; birinci veya üçüncü kanalın çıkarılması mümkündür. Bu durumda zorla bir kanalı seçmek, kalan durum kestirimini yanlış daraltabilir. Güvenlik denetimi iki hipotezin birleşimini muhafazakâr biçimde ele almalıdır.
+
+\section{Teşhis edilebilirlik ve aktif uyarım}
+Arıza büyüklükleri ve bozucular aynı çıktı etkisini üretiyorsa tek bir deney bunları ayırmayabilir. Bilinen girişin zamanla değiştirilmesi, arıza imzasını görünür kılabilir. Örneğin motor etkisizlik kestirimi için farklı itki komutları yararlıdır; fakat test manevrası otonom araçta yeni tehlike oluşturabilir. Aktif teşhis hareketi de bağımsız güvenlik kalkanından geçmeli, görev sahibinin izin alanı ve enerji sınırlarını sağlamalıdır. Fiziksel emniyet uğruna teşhis kesinliğinden vazgeçmek gerekebilir.
+
+Birden fazla arıza hipotezi mevcutsa Bayes güncellemesi $P(H_i|r)\propto p(r|H_i)P(H_i)$ ile olasılık üretilebilir. Bu hesap hipotez kümesinin yeterliliği ve olabilirlik modelinin kalibrasyonuna bağlıdır. Birbirine yakın iki hipotezin en yüksek olasılıklı olanını kesin arıza olarak bildirmek doğru değildir. Model dışı olaylara karşı UNKNOWN sınıfı ve bağımsız sağlık doğrulaması korunmalıdır.
+
+\section{Arızaya dayanıklı kontrol ve kontrollü kapasite kaybı}
+Passive Fault Tolerant Control, belirlenmiş arıza ve bozucu sınıflarını aynı kontrolcü ile tolere etmeyi hedefler. Active FTC teşhis sonucuna göre kontrolcü, model, sensör seçimi veya tahsis matrisini yeniden yapılandırır. İkinci yaklaşım teşhis hatasına ve gecikmeye duyarlıdır. Arıza tespit edilir edilmez doğrulanmamış yeni kontrolcüye geçmek yerine Bölüm \ref{ch:008-rta}'daki bağımsız geçiş sözleşmesi kullanılmalıdır.
+
+Bölüm \ref{ch:008-tracking}'deki iki itici için $F=f_L+f_R$, $M=0.25(f_R-f_L)$ olsun. Kalan eyleyici sınırları $0\leq f_L\leq L$, $0\leq f_R\leq R$ ise tam kuvvet-moment talebi ancak
+\[
+0\leq (F-4M)/2\leq L,\qquad
+0\leq (F+4M)/2\leq R
+\]
+olduğunda erişilebilirdir. Nominal $L=R=6$ N kapasitesi sol iticide yüzde 50 azalıp $L=3$ N olduğunda sıfır yaw momentinde azami ileri kuvvet $2\min(L,R)=6$ N olur. Sol itici tamamen kaybedilirse bu modelde sıfır momentle pozitif ileri kuvvet üretilemez. Normal görevde 8 N düz ilerleme isteniyorsa, 4 N isteyen azaltılmış görev kısmi arızada erişilebilir, tam kayıpta erişilemez. Bu yalnız anlık kuvvet uygunluğudur; görev süresince çevre ve enerji şartları ayrıca doğrulanmalıdır.
+
+Belirsiz sağlık hipotezleri $H$ için garanti edilen kuvvet talebi, her hipotezin erişilebilir kümesinin kesişiminde bulunmalıdır. Ancak bu geometrik kesişim, hipotezler ayırt edilmeden aynı eyleyici vektörünün bütün modellerde talebi üretebildiğini göstermez. Bilinmeyen gerçek model karşısında tek komut gerekiyorsa $\exists f\,\forall h$ niceliği ayrıca sağlanmalıdır. Kalan kapasiteyi en iyimser arıza teşhisinden almak güvenceyi bozar.
+
+\section{Graceful degradation ve görev yetkisi}
+Kontrollü bozulma, arıza sonrası işlevlerin açık biçimde daraltılmasıdır; görev performansının sessizce kötüleşmesi değildir. Örnek kipler NORMAL, LIMITED, RETURN, BACKUP ve LOCKOUT olsun. LIMITED için daha düşük hız, daha dar ODD veya daha küçük iş yükü belirlenebilir. RETURN ancak dönüş rotası, enerji ve kontrol kapasitesi doğrulandığında izinlidir. BACKUP güvenlik politikasını yürütür; LOCKOUT normal hareket yetkisini kapatır. Havadaki veya akıntıdaki araçta LOCKOUT'un eyleyici etkisi platforma özgü tasarlanmalıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek teşhis ve yetki ayrımı.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Teşhis & Kanıt & Yetki kararı\\
+\midrule
+NO\_ALARM & Nominal tutarlılık & Diğer koşullar sağlanırsa normal\\
+ISOLATED & Tek mümkün hipotez & Yeniden yapılandırma ve kabul testi\\
+AMBIGUOUS & Birden fazla hipotez & Ortak doğrulanabilir kapasite\\
+UNKNOWN & Model dışı veya eksik bilgi & Normal yetki verilmez\\
+RECOVERED & Sağlık yeniden doğrulandı & Yeni dönemle kontrollü dönüş\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Arıza olay kaydında ilk anormallik zamanı, tespit zamanı, teşhis hipotezleri, geçerli model sürümü, komut ve sensör geçmişi, etki alanı, kapasite güncellemesi ve yetki devri bulunmalıdır. Kalıcı arıza sırasında alarmı sıfırlamak arızayı ortadan kaldırmaz. Yeniden yetkilendirme, taze sağlık kanıtı, tutarlı kestirim, güvenli geçiş ve görev doğrulamasına bağlıdır.
+
+\section{Doğrulama ölçütleri ve arıza enjeksiyonu}
+Tespit duyarlılığı $TP/(TP+FN)$, yanlış alarm oranı $FP/(FP+TN)$, pozitif tahmin değeri $TP/(TP+FP)$ olarak tanımlanabilir. Paydanın sıfır olduğu durumda ölçüt tanımsızdır. Örnek başına ve olay başına sayımlar ayrıdır. Bir olayın 100 ardışık örnekte alarm üretmesi 100 farklı başarılı arıza tespiti değildir. Tespit gecikmesi, gerçek arıza başlangıcı ile ilk uygun alarm arasındaki süredir; tespit edilmeyen deneyler ayrı sansürlü sonuç olarak raporlanmalıdır. Ortalama gecikme yalnız başarılı deneylere koşulluysa bu belirtilmelidir. İzolasyon doğruluğu, belirsiz bırakılan ve yanlış sınıflanan olayları ayrı içermelidir.
+
+SIL ve HIL deneylerinde arıza tipi, başlangıç zamanı, genlik, süre, çevre ve görev kipi bağımsız değişkenler olarak kayıt altına alınır. Nominal geçişler, küçük arızalar, ortak nedenli arızalar, sensör zaman damgası hataları ve yanlış izolasyon örnekleri test kapsamına girer. Arıza enjeksiyonu donanımda gerçek fiziksel riske neden olabileceği için sınırlandırılmış ve yetkili deney ortamı gerektirir.
+
+\section{Laboratuvar: hipotez tutarlılığı, CUSUM ve kalan kapasite}
+\texttt{simulations/python/ch22-fdi.py} ölçümleri 0.1 m birimli tamsayı ızgarasında temsil eder; her sağlıklı sensör için hata sınırı bir birimdir. Gerçek değer $-2,\ldots,2$, üç bağımsız hata $-1,0,1$, arıza konumu üç kanal ve bias $-6,-3,0,3,6$ birim seçilir. Böylece 2025 üretim senaryosu vardır. Aralık kesişimi, mümkün gerçek değerin tamsayı taramasıyla karşılaştırılır. Tamsayı uçlu kapalı aralıklar nedeniyle bu referans bu deneyde tamdır. Büyük bias durumlarında bile doğru teşhisin tek arıza ve hata sınırı varsayımlarına bağlı olduğu korunur. Ortak bias ve çift arıza karşı örnekleri bu varsayımların dışında ayrı test edilir.
+
+CUSUM için $z_k$ değerleri $-1.5,0,1.5$ olan altı örnekli 729 dizide iki taraflı özyinelemeli istatistik, bütün geçmiş son-ek toplamlarının maksimumuyla karşılaştırılır. $\nu=0.5,H=5$ kullanılır; alarm oluşsa da deney istatistiği sıfırlamaz. Son olarak kalan motor sınırları $0,3,6$ N, kuvvet talepleri $0,2,4,6,8,10,12$ N ve moment eşdeğerleri $-6,-3,0,3,6$ N ile 315 kapasite kombinasyonu üretilir. Analitik ters eşleme ve doğrudan yarım Newton adımlı eyleyici taraması karşılaştırılır; seçilen talepler bu ızgarayla tam temsil edilebilir.
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Tespit, izolasyon, arıza büyüklüğü ve kalan kapasiteyi ayrı sonuçlar olarak tut.
+\item Artıkların model, zaman hizalaması ve gürültü varsayımlarını açık belirt.
+\item Tek ve ortak nedenli arızaların imzalarını karşılaştır; belirsizliği saklama.
+\item Eşik seçimini yanlış alarm, kaçırılan tespit ve gecikmeyle değerlendir.
+\item Arıza sonrası güvenli kümeyi ve eyleyici kapasitesini yeniden doğrula.
+\item Kontrollü bozulma ve normal yetkiye dönüşü bağımsız kabul koşullarına bağla.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Gözlemci örneğinde $L=0.2$ için sabit sensör biasının kararlı artık etkisini hesaplayınız.
+\item Üç sensör modelinde $f=(a,a,0)$ arızasının hangi tek sensör arızasıyla eşdeğer olduğunu bulunuz.
+\item $\epsilon=0.2$ m ve ölçümler $(1.1,1.4,1.7)$ m için mümkün hipotezleri bulunuz.
+\item CUSUM örneğinde $\nu=0.5$, $H=8$ ve sabit $z=-1.5$ ile alarm örneğini hesaplayınız.
+\item İki iticili araçta $L=2$, $R=6$ N iken 6 N kuvvet talebinin erişilebilir yaw moment aralığını bulunuz.
+\item Bir sualtı robotunda basınç sensörü driftini, düşey itici kaybını ve bilinmeyen akıntıyı ayıran arıza enjeksiyon matrisi oluşturunuz; ayırt edilemeyen hipotezlerde görev yetkisini tanımlayınız.
+\end{enumerate}
