@@ -42,7 +42,13 @@ $m=0{,}8$ için ideal doğrusal PWM temel tepe gerilimi 38,4 V, RMS 27,153 V. Ka
 \end{workedexamplebox}
 
 \section{Üç fazlı iki seviyeli evirici}
-Üç bacak ve altı aktif anahtar kullanılır. Üç telli yıldız bağlı, dengeli ve sıfır bileşen yolu olmayan ideal yükte $i_a+i_b+i_c=0$. Yükün faz empedansları eşit ve iç kaynak gerilimlerinin toplamı sıfırsa yüzen nötr potansiyeli
+Üç bacak ve altı aktif anahtar kullanılır.
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch10-threephase}
+\caption{İki seviyeli üç faz VSI. Altı aktif güç anahtarı ideal tamamlayıcı durumlarla gösterilmiştir; ters iletim yolları ve fiziksel ölü zaman ayrıntıları çizime dahil değildir.}
+\end{figure}
+ Üç telli yıldız bağlı, dengeli ve sıfır bileşen yolu olmayan ideal yükte $i_a+i_b+i_c=0$. Yükün faz empedansları eşit ve iç kaynak gerilimlerinin toplamı sıfırsa yüzen nötr potansiyeli
 \[
 v_{nO}=\frac{V_{\rm dc}}{3}(S_a+S_b+S_c).
 \]
