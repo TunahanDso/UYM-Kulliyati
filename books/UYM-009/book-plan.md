@@ -1,6 +1,6 @@
 # UYM-009 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.12.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve teknik derinlik sayfa hedefinden önceliklidir. UYM-003 kontrol, UYM-004 gömülü sistemler, UYM-008 otonomi ile çapraz bağlantı kurulur. Protokoller ürün özelinde değil, fiziksel ve matematiksel sözleşmeleri üzerinden karşılaştırılır.
+Geliştirme baskısı 0.13.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve teknik derinlik sayfa hedefinden önceliklidir. UYM-003 kontrol, UYM-004 gömülü sistemler, UYM-008 otonomi ile çapraz bağlantı kurulur. Protokoller ürün özelinde değil, fiziksel ve matematiksel sözleşmeleri üzerinden karşılaştırılır.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -16,7 +16,7 @@ Geliştirme baskısı 0.12.0. Hedef yaklaşık 580 sayfa; kapsam, doğrulama ve 
 | II. Seri ve saha veri yolları | 10 | CAN FD, CANopen ve J1939 | İlk taslak |
 | II. Seri ve saha veri yolları | 11 | Modbus RTU ve Modbus TCP | İlk taslak |
 | II. Seri ve saha veri yolları | 12 | PROFIBUS ve AS-Interface | İlk taslak |
-| III. Endüstriyel Ethernet | 13 | Ethernet fiziksel katmanı, MAC ve anahtarlama | Planlandı |
+| III. Endüstriyel Ethernet | 13 | Ethernet fiziksel katmanı, MAC ve anahtarlama | İlk taslak |
 | III. Endüstriyel Ethernet | 14 | IP, adresleme, UDP ve TCP | Planlandı |
 | III. Endüstriyel Ethernet | 15 | VLAN, QoS, multicast ve ağ topolojileri | Planlandı |
 | III. Endüstriyel Ethernet | 16 | EtherCAT ve çevrimsel süreç verisi | Planlandı |

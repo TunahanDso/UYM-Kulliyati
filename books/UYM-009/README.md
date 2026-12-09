@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.12.0; 12/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.13.0; 13/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -63,3 +63,7 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Bölüm 12 Python laboratuvarı](simulations/python/ch12-fieldbus.py): `python3 books/UYM-009/simulations/python/ch12-fieldbus.py`
 - [Bölüm 12 doğrulama kaydı](validation/ch12.md)
 - [Kısım II bütünleştirme kontrolü](validation/part-02.md)
+
+- [Bölüm 13 — Ethernet fiziksel katmanı, MAC ve anahtarlama](chapters/13-ethernet-mac-anahtarlama.tex)
+- [Bölüm 13 Python laboratuvarı](simulations/python/ch13-ethernet.py): `python3 books/UYM-009/simulations/python/ch13-ethernet.py`
+- [Bölüm 13 doğrulama kaydı](validation/ch13.md)
