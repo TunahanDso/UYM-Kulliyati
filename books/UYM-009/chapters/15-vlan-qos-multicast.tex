@@ -1,0 +1,229 @@
+\chapter{VLAN, QoS, multicast ve ağ topolojileri}
+\label{ch:uym009-vlan-qos}
+\begin{chaptergoalbox}
+Okuyucu IEEE 802.1Q etiketini kodlayabilecek, VLAN üyeliği ve IP alt ağını ayırabilecek, PCP ve DSCP sınıflandırmasının sınırlarını açıklayabilecek, kesintisiz öncelik ve ağırlıklı kuyruk modellerini hesaplayabilecek, multicast adres ve üyelik sözleşmelerini kurabilecek ve endüstriyel topolojilerin arıza alanı ile zamanlama bütçelerini karşılaştırabilecektir.
+\end{chaptergoalbox}
+
+\section{Ortak fiziksel ağda farklı hizmet sözleşmeleri}
+Bir fabrikada servo çevrimleri, kamera akışları, HMI, bakım istasyonları, zaman senkronizasyonu ve ofis erişimi aynı fiziksel anahtar altyapısını paylaşabilir. Bu akışların bant genişliği, burst, deadline, güvenilirlik ve güvenlik ihtiyaçları birbirinden farklıdır. VLAN, mantıksal bağlantı katmanı alanlarını; QoS (quality of service), sınıflandırma ve hizmet davranışını; multicast, çok sayıda alıcıya grup üzerinden dağıtımı; topoloji ise fiziksel bağlantı ve arıza alanlarını düzenler. Bu dört kavram birbirinin yerine geçmez.
+
+Bir akış için kaynak, hedef veya grup, VLAN, taşıma protokolü, maksimum çerçeve boyu, burst, uzun dönem hız, deadline ve izinli kayıp tanımlanmalıdır. Bir VLAN oluşturmak aynı fiziksel uplink üzerinde bant genişliği ayırmaz. Öncelik işaretlemek, ayrı kuyruk ve uygun zamanlama politikası yoksa hizmet garantisi vermez. Multicast, gönderici portunda tekrarları azaltabilir ancak her gerekli çıkış portunda veri yine iletilir. Yedek bağlantı ise döngü önleme ya da kopya bastırma olmadan ek bir hata kaynağı olabilir.
+
+\section{IEEE 802.1Q etiketi ve bit alanları}
+Tek C-tag içeren Ethernet çerçevesinde kaynak MAC'ten sonra dört baytlık etiket yer alır. TPID yaygın C-tag için 8100h, TCI ise 3 bit PCP (priority code point), 1 bit DEI (drop eligible indicator) ve 12 bit VID (VLAN identifier) taşır \cite{cisco_dot1q,rfc4363}. $p,d,v$ sırasıyla bu üç alan olsun:
+\[
+TCI=(p\ll13)\;|\;(d\ll12)\;|\;v,\qquad
+p=(TCI\gg13)\mathbin{\&}7,\quad
+d=(TCI\gg12)\mathbin{\&}1,\quad
+v=TCI\mathbin{\&}4095 .
+\]
+VID 1--4094 olağan VLAN kimlikleridir. VID 0, VLAN kimliği belirtmeyen priority-tagged çerçeve; VID 4095 ayrılmış değerdir. VID 0'ın VLAN 0 adında bağımsız bir broadcast alanı oluşturduğu varsayılmamalıdır. DEI, tıkanıklıkta düşürülmeye elverişlilik işareti olarak kullanılabilir; tek başına kesin düşürme sırası değildir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.55cm,y=.85cm]
+\foreach \a/\b/\t in {0/3/PCP,3/4/DEI,4/16/VID}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\a,0) rectangle (\b,1);
+\node[font=\small] at ({(\a+\b)/2},.5) {\t};}
+\node[below,font=\small] at (1.5,0) {3 bit};
+\node[below,font=\small] at (3.5,-.45) {1 bit};
+\node[below,font=\small] at (10,0) {12 bit};
+\node[above] at (8,1) {16 bit TCI};
+\end{tikzpicture}
+\caption{TCI alanları. En anlamlı bit soldadır.}
+\end{figure}
+\begin{workedexamplebox}{Öncelik 5 ve VLAN 20}
+$p=5,d=0,v=20$ için TCI A014h elde edilir. C-tag oktetleri 81 00 A0 14 olur. Sonraki iki bayt özgün Length/Type alanıdır. Etiket ekleme veya kaldırma Ethernet FCS'nin yeniden hesaplanmasını gerektirir.
+\end{workedexamplebox}
+Etiketsiz çerçeveye dört bayt eklenirse maksimum standart 1500 bayt veri alanlı MAC çerçevesi 1522 bayta, preamble ve IFG dahil işgal 1542 bayt eşdeğerine ulaşır. 100 Mbit/s portta üst işgal 123.36 mikro saniyedir. Minimum çerçeve boyu ve padding davranışı kullanılan oluşturma/etiketleme yoluna göre değerlendirilir: önceden 64 baytlık çerçeveye etiket eklemek 68 bayt üretir, doğrudan oluşturulan etiketli çerçevede 64 bayt minimumu sağlayacak daha kısa padding mümkün olabilir. Bu bölümde muhafazakâr eğitim bütçesi olarak etiketsiz minimuma dört bayt eklenir: 88 bayt işgal ve 7.04 mikro saniye.
+
+\section{Port üyeliği, PVID ve forwarding domain}
+Access port terimi çoğunlukla tek VLAN'a bağlı, uç cihazdan etiketsiz çerçeve kabul eden portu ifade eder. Trunk port birden çok VLAN'ı etiketli biçimde taşıyabilir. PVID, uygun giriş kuralları kapsamında etiketsiz veya priority-tagged çerçevenin VLAN sınıfını belirler. Egress tarafında portun üyelik ve etiketleme politikası uygulanır. Trunk üzerindeki native VLAN gibi üretici terimlerinin davranışı iki uçta tutarlı yapılandırılmalıdır.
+
+Basit VLAN-aware learning bridge için FDB anahtarı $(VID,MAC)$ olarak modellenebilir. Gerçek IEEE 802.1Q köprüleri filtering database kimlikleri ve bağımsız/paylaşımlı öğrenme yapılandırmaları kullanabilir. Aynı MAC adresi iki farklı VLAN'da görülürse eğitim modelinde iki ayrı kayıt oluşur. Hedef bilinmediğinde flood, yalnız ilgili VLAN'ın izinli portlarına yapılır; port güvenlik ve multicast kuralları ayrıca uygulanır. VLAN üyeliğinin bulunması bütün uçların her trafik sınıfını göndermeye yetkili olduğu anlamına gelmez.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum height=9mm,align=center,font=\small}]
+\node[b] (a) at (-3,2) {Kontrolcü\\VLAN 20};
+\node[b] (b) at (3,2) {Kamera\\VLAN 30};
+\node[b,fill=UYMLightBlue] (s) at (0,.5) {Switch A};
+\node[b,fill=UYMLightBlue] (t) at (0,-1.5) {Switch B};
+\node[b] (c) at (-3,-3) {Sürücü\\VLAN 20};
+\node[b] (d) at (3,-3) {Kayıtçı\\VLAN 30};
+\draw[UYMBlue,thick] (a)--(s);\draw[UYMGreen,thick] (b)--(s);
+\draw[very thick] (s)--node[right,font=\small]{Trunk: 20, 30}(t);
+\draw[UYMBlue,thick] (t)--(c);\draw[UYMGreen,thick] (t)--(d);
+\end{tikzpicture}
+\caption{İki mantıksal VLAN, ortak fiziksel trunk üzerinde taşınır.}
+\end{figure}
+
+\section{VLAN, IP alt ağı ve güvenlik bölgesi}
+VLAN katman 2 broadcast kapsamı, IP öneki katman 3 yönlendirme kapsamıdır. Uygulamada çoğu zaman her VLAN'a ayrı IP alt ağı tahsis edilir; bu zorunlu matematiksel özdeşlik değildir. Aynı VLAN üzerinde birden fazla IP öneki bulunabilir veya yanlış yapılandırma nedeniyle aynı önek iki ayrı VLAN'da kullanılabilir. İkinci durumda doğrudan komşu çözümleme başarısız olabilir. Inter-VLAN routing için bir yönlendirici veya katman-3 anahtar gerekir; bu geçişte erişim politikaları uygulanabilir.
+
+Örnek hücrede VLAN 20 192.168.20.0/24 kontrol, VLAN 30 192.168.30.0/24 görüntü, VLAN 40 192.168.40.0/24 bakım olsun. Bu adresler özgün eğitim örneğidir. Bakım erişimini kontrol VLAN'ına yalnız gerekli cihaz ve hizmetler için açmak, bütün VLAN'lar arasında sınırsız yönlendirmeden daha denetlenebilir bir sözleşmedir. VLAN kriptografik izolasyon değildir. Hatalı trunk üyeliği, yönetim yapılandırması veya inter-VLAN erişim kontrolü izolasyonu bozabilir. Kontrol ve güvenlik işlevlerinin bağımsız güven sınırları ilerleyen bölümlerde ayrıntılanacaktır.
+
+\section{PCP, DSCP ve güven sınırında sınıflandırma}
+PCP üç bit, IP DSCP altı bit genişliğindedir. IPv4 DS field ve IPv6 Traffic Class içindeki alt iki bit ECN için kullanılır. DSCP bir per-hop behavior seçim işaretidir; örneğin EF için 46 (101110), varsayılan trafik için 0 kullanılır \cite{rfc2474,rfc3246,rfc3168}. PCP ve DSCP arasında bütün ağlar için zorunlu tek eşleme yoktur. Anahtarın iç traffic class sayısı sekizden az olabilir; farklı PCP değerleri aynı kuyruğa gidebilir. PCP'nin sayısal büyüklüğü tek başına her ürünün hizmet sırası değildir.
+
+Ingress sınıflandırma fiziksel port, VLAN, MAC, EtherType, IP veya taşıma alanları ve yönetim politikasına dayanabilir. Güvenilmeyen uçların kendisini yüksek öncelik olarak işaretlemesine izin verilirse bakım veya görüntü trafiği kritik kuyruğu doldurabilir. Trust boundary üzerinde işaret yeniden atanabilir, hız ve burst denetlenebilir. DSCP'nin yönlendiriciden geçerken korunması yapılandırmaya, PCP'nin ise yeni katman-2 çerçeveye nasıl taşınacağı ilgili eşleme politikasına bağlıdır.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{lrrX}
+\toprule
+Örnek trafik & PCP & DSCP & Yerel hizmet sözleşmesi\\
+\midrule
+Hareket çevrimi & 6 & 46 & Sınırlı burst, sıkı deadline\\
+Zaman senkronizasyonu & 5 & -- & Ölçülmüş gecikme asimetrisi\\
+Proses telemetrisi & 3 & 24 & Sınırlı hız ve kuyruk\\
+Kamera / bakım & 0 & 0 & Artan kapasite, şekillendirme\\
+\bottomrule
+\end{tabularx}
+\caption{Özgün örnek sınıflandırma politikası; normatif PCP/DSCP eşlemesi değildir. Tire IP olmayan trafiği temsil edebilir.}
+\end{table}
+
+\section{FIFO, strict priority ve kesintisiz engelleme}
+FIFO'da hazır paketler geliş sırasına göre iletilir. Strict priority (SP) modelinde en yüksek hizmet sınıfının hazır işi seçilir; aynı sınıf içinde FIFO varsayılabilir. Frame preemption bulunmayan bir portta gönderim başlamış çerçeve ortasında kesilmez. Bölüm~\ref{ch:uym009-ethernet} servis işgali modeliyle maksimum etiketli çerçeve 100 Mbit/s'de 123.36 mikro saniye bütçe tüketir.
+\begin{workedexamplebox}{Dört hazır iş ve yüksek öncelik}
+Düşük öncelikli L0, L1 sırasıyla 0 ve 1 mikro saniyede, yüksek öncelikli H0, H1 2 ve 3 mikro saniyede hazır olsun. L çerçeveleri 123.36, H çerçeveleri 7.04 mikro saniye port işgali taşısın. FIFO sırası L0,L1,H0,H1, H0 başlangıcı 246.72 ve beklemesi 244.72 mikro saniyedir. SP sırası L0,H0,H1,L1; H0 başlangıcı 123.36 ve beklemesi 121.36 mikro saniyedir. Öncelik beklemeyi azaltır ancak başlamış L0 nedeniyle sıfırlamaz.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.033cm,y=.9cm]
+\foreach \y/\a/\b/\t in {1/0/123.36/L0,1/123.36/246.72/L1,0/0/123.36/L0,0/137.44/260.8/L1}{
+\draw[fill=UYMBlue!20,draw=UYMBlue] (\a,\y) rectangle (\b,{\y+.65});
+\node[font=\small] at ({(\a+\b)/2},{\y+.325}) {\t};}
+\foreach \y/\a/\b in {1/246.72/253.76,1/253.76/260.8,0/123.36/130.4,0/130.4/137.44}{
+\draw[fill=UYMRed!40,draw=UYMRed] (\a,\y) rectangle (\b,{\y+.65});}
+\node[left] at (0,1.325) {FIFO};\node[left] at (0,.325) {SP};
+\draw[->] (0,-.35)--(270,-.35) node[right] {$t$};
+\end{tikzpicture}
+\caption{İki düşük (mavi) ve iki yüksek (kırmızı) öncelikli çerçeve. Zaman birimi mikro saniye.}
+\end{figure}
+Yüksek sınıfın sürekli hazır olması düşük sınıfı aç bırakabilir. Giriş hızlarının toplamının port kapasitesinden küçük olması uzun dönem için gerekli bir koşuldur; belirli burst'lerin deadline'ı karşılamasını tek başına garanti etmez. Yüksek öncelik sınıfında da birden fazla akış bulunuyorsa kendi aralarındaki girişim bütçelenir.
+
+\section{Round-robin, WRR ve deficit round-robin}
+Round-robin, hazır kuyrukları dönüşümlü servis eder. Weighted round-robin (WRR) ideal paket sayısı modelinde sınıf $i$ için tur başına $w_i$ paket seçilebilir. Paket uzunlukları eşit değilse ağırlıkların oranı bayt hızına doğrudan dönüşmez. Örneğin iki sürekli dolu kuyruğun ağırlıkları 1:1 ve çerçeve işgalleri 88:1542 bayt ise kısa paket kuyruğu yaklaşık yüzde $88/(88+1542)=5.40$ hat süresi alır. Paket sayısı adil görünse de bit kapasitesi adil değildir.
+
+Deficit round-robin (DRR), her tur kuyruk için quantum kadar kredi ekleyip uygun çerçevelerin uzunluğunu krediden düşürür. Kullanılmayan kredi ilgili algoritmanın kurallarıyla bir sonraki tura taşınabilir; boş kuyruk için kredi sıfırlama davranışı tanımlanır. Sürekli dolu kuyruklarda yeterli quantum ve uzun zaman ufkunda bayt payı quantum oranına yaklaşır. Gerçek switch WRR/DRR implementasyonu, byte/packet modları ve hibrit SP kuyrukları ürün belgesinden doğrulanır. Ağırlıklı servis, tek başına kesin gecikme garantisi değildir.
+
+\section{Token bucket, policing ve shaping}
+Akışın bit cinsinden $b$ burst ve $r$ bit/s sürekli hız zarfı
+\[
+A(t+\tau)-A(t)\le b+r\tau
+\]
+ile ifade edilebilir. Token bucket, kapasite $b$ olan kredi havuzunu $r$ hızla doldurur; $L$ bit çerçeve için $L$ kredi gerekir. Paket başına maksimum boy bucket kapasitesinden büyükse o paket hiç uygun hale gelmeyebilir. Policing, sözleşme dışı trafiği düşürebilir veya yeniden işaretleyebilir. Shaping ise uygun hale gelene kadar bekletir, böylece kuyruk gecikmesi ve tampon ihtiyacı oluşturur. Kontrol komutunda shaping sonucu deadline'ı geçmiş paketin daha sonra gönderilmesi uygulama açısından yanlış olabilir.
+
+Örnek kamera akışı için $r=20$ Mbit/s, $b=8000$ bit varsayalım. Bu değer yalnız bir eğitim zarfıdır; gerçek kamera burst'leri daha büyük olabilir. Hat üzerindeki işgal mi, MAC boyu mu, IP yükü mü ölçüldüğü açık olmalıdır. Şekillendirilmiş trafik bir sonraki ağ düğümünde diğer akışlarla birleşince yeniden burst oluşturabilir. Her kritik portta toplulaştırılmış zarf hesaplanır.
+
+\section{Artık hizmet eğrisi ve gecikme üst bütçesi}
+Bölüm~\ref{ch:uym009-timing} ağ hesabını SP çıkışına uygulayalım. Sabit kapasite $C$, üst öncelikli trafik zarfı $b_h+r_h t$, ek sabit engelleme bütçesi $L_b$ bit olsun. Uygun iş-koruyan, kesintisiz servis ve başlangıç/backlog varsayımlarıyla alt sınıf için muhafazakâr artık hizmet modeli
+\[
+\beta_l(t)=[Ct-(b_h+r_h t)-L_b]^+
+=R_l[t-T_l]^+,
+\quad R_l=C-r_h,\quad T_l=(b_h+L_b)/R_l
+\]
+olur; $r_h<C$ gerekir. $L_b$ hesapta zaten sayılan bir paketin ikinci kez masrafı olmamalıdır; modelde ayrı engelleme veya paketleşme rezervidir. Servisin işgal birimleri ve paket sınırları bütün zarflarda aynı seçilmelidir. Alt sınıf $b_l+r_l t$ ve $r_l\le R_l$ ise yatay sapma hesabından $D_l\le T_l+b_l/R_l$ elde edilir. Paket teslim zamanı için kullanılan servis tanımına bağlı ek paketleşme gerekebilir.
+\begin{workedexamplebox}{100 Mbit/s portta artık servis}
+$C=100$ Mbit/s, $r_h=20$ Mbit/s, $b_h=8000$ bit, $L_b=12336$ bit ile $R_l=80$ Mbit/s, $T_l=254.2$ mikro saniye olur. Alt akış burst'ü 16000 bit, sürekli hızı 40 Mbit/s ise bu öğretim modelinde gecikme üst bütçesi 454.2 mikro saniyedir. Varsayımlar sağlanmazsa bu sonuç garanti değildir.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={Zaman (ms)},ylabel={Kümülatif bit (kbit)},xmin=0,xmax=1,ymin=0,ymax=85,grid=major,legend pos=north west]
+\addplot[UYMBlue,thick,domain=0:1] {16+40*x};
+\addlegendentry{Alt trafik zarfı}
+\addplot[UYMGreen,thick,domain=0:1,samples=101] {max(0,80*(x-.2542))};
+\addlegendentry{Artık hizmet}
+\draw[<->,UYMRed] (axis cs:0,16)--(axis cs:.4542,16);
+\end{axis}
+\end{tikzpicture}
+\caption{Örnek hizmet ve trafik eğrilerinin yatay sapması.}
+\end{figure}
+
+\section{Multicast adresleme ve MAC eşleme}
+Unicast tek hedef, broadcast yerel yayın alanı, multicast ise bir grup alıcı için dağıtım sağlar. IPv4 multicast adres uzayı 224.0.0.0/4'tür. Ethernet üzerinde IPv4 multicast adresinin düşük 23 biti 01:00:5E:00:00:00 tabanına eklenir \cite{rfc1112}. IPv4 grup adresinde 28 değişken bit olduğundan $2^{28-23}=32$ farklı IP multicast grubu aynı MAC'e eşlenebilir. Örneğin 239.1.2.3 adresi 01:00:5E:01:02:03 MAC'ine çevrilir. 224.1.2.3 de aynı MAC'i verir. Bu yüzden yalnız MAC filtrelemesi tüm IP grup üyeliklerini kesin ayıramaz. IPv6 multicast için Ethernet MAC 33:33 ve IPv6 adresinin düşük 32 biti kullanılır \cite{rfc2464}.
+
+Tek gönderici aynı 32 bayt uygulama verisini dört alıcıya gönderirse unicast dört ayrı pakete ihtiyaç duyabilir; multicast gönderici portunda tek paket yeterli olabilir. Anahtar dört çıkış portunda yine ayrı iletim yapar. Her portta işgal, replication kapasitesi ve alıcı işleme yükü değerlendirilir. Grup adresinin bilinmesi mesajın içeriğini doğrulamaz ve güvenlik yetkisi sağlamaz.
+
+\section{IGMP, MLD, snooping ve querier}
+IGMP, IPv4 sistemlerinin multicast grup üyeliklerini komşu multicast yönlendiricilere bildirmesini sağlar. IGMPv3'ün güncellenmiş tanımı RFC 9776'dır; kaynak filtreleme ile belirli kaynaklardan gelen grup trafiğinin seçilmesi mümkündür \cite{rfc9776}. IPv6 tarafında MLD benzer üyelik işlevini ICMPv6 üzerinden yürütür. IGMP snooping yapan katman-2 anahtar üyelik mesajlarından uygun çıkış portlarını öğrenebilir \cite{rfc4541}. Bu mekanizma multicast routing ile aynı değildir. Querier yoksa veya üyelik durumu zaman aşımına uğrarsa flood ya da erişim sorunu oluşabilir; ürün davranışı ölçülür. Bilinmeyen multicast, link-local kontrol grupları ve router portları için farklı forwarding kuralları bulunabilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum width=21mm,minimum height=9mm,font=\small}]
+\node[b] (a) at (0,2) {Yayıncı};
+\node[b,fill=UYMLightBlue] (s) at (0,.5) {Switch};
+\node[b] (b) at (-4,-1.2) {Üye A};
+\node[b] (c) at (0,-1.2) {Üye B};
+\node[b] (d) at (4,-1.2) {Üye değil};
+\draw[->,UYMBlue,thick] (a)--(s);
+\draw[->,UYMGreen,thick] (s)--(b);\draw[->,UYMGreen,thick] (s)--(c);
+\draw[dashed,gray] (s)--(d);
+\end{tikzpicture}
+\caption{Üyelik bilgisi mevcut olduğunda örnek multicast replikasyonu.}
+\end{figure}
+IGMP üyeliğinin taze olması alıcının kontrol kaydını uyguladığı anlamına gelmez. Uygulama sıra numarası, üretim zamanı, oturum ve kalite denetimlerine devam eder. Grup üyeliği ile erişim yetkisi ayrı mekanizmalardır. Çoklu alıcının onaylarının tek anda gönderilmesi geri bildirim burst'ü oluşturabilir; uygulamanın toplu onay politikası ayrıca tasarlanır.
+
+\section{Yıldız, hat, halka ve ağaç topolojileri}
+Yıldızda uç cihazlar merkezi anahtara bağlanır; tek uç bağlantısı arızası diğer uçları doğrudan kesmeyebilir, merkezi anahtar ortak hata alanıdır. Hat topolojisinde entegre iki portlu cihazlar kablolama avantajı sağlar ancak ara cihazın güç kesintisi aşağı yönü koparabilir. Halka ikinci fiziksel yol sağlar fakat katman-2 döngü kontrolü gerekir. Ağaç topolojisinde uplink'ler trafik toplulaştırma noktalarıdır; oversubscription ve mikroburst hesapları bu noktalarda özellikle önemlidir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={circle,draw=UYMBlue,minimum size=6mm,inner sep=1pt,font=\scriptsize}]
+\node (s) at (0,1) {S};
+\foreach \i/\x/\y in {1/-1/2,2/1/2,3/-1/0,4/1/0}{\node (a\i) at (\x,\y) {\i};\draw (s)--(a\i);}
+\foreach \i in {1,2,3,4}{\node (l\i) at ({2.3+\i*.8},1) {\i};}
+\draw (l1)--(l2)--(l3)--(l4);
+\foreach \i/\x/\y in {1/7/2,2/9/2,3/9/0,4/7/0}{\node (r\i) at (\x,\y) {\i};}
+\draw (r1)--(r2)--(r3)--(r4)--(r1);
+\node[draw=none] at (0,-.8) {Yıldız};
+\node[draw=none] at (4.3,-.8) {Hat};
+\node[draw=none] at (8,-.8) {Halka};
+\end{tikzpicture}
+\caption{Seçili fiziksel topolojiler. Halka ancak uygun döngü/yedeklilik mekanizmasıyla çalıştırılır.}
+\end{figure}
+Topoloji bir graf $G=(V,E)$ ile modellenebilir. Bir bağlantının kaldırılması grafı iki bileşene ayırıyorsa o bağlantı köprüdür. Bir düğümün çıkarılması bağlantıyı bozuyorsa kesim düğümüdür. Fiziksel graf bağlantılı olsa dahi VLAN üyelikleri veya bloklanmış forwarding portları belirli bir akışın kullanılabilir yolunu değiştirebilir. Her VLAN ve trafik sınıfı için normal ve arıza durumunda mantıksal yol ayrı çıkarılır.
+
+\section{STP/RSTP ve endüstriyel halka yedekliliği}
+Spanning tree, katman-2 döngülerini önlemek için bağlantılı bir grafın döngüsüz alt yapısını oluşturur. RSTP, uygun koşullarda rol ve port durumları arasında daha hızlı geçiş sağlar; BPDU alışverişi, root seçimi, yol maliyeti ve port rolleri önemlidir. Topoloji değişiminde FDB yenilenmesi ve geçici flooding oluşabilir. Her anahtar ve her topoloji için sabit bir toparlanma süresi varsayılmaz.
+
+MRP (Media Redundancy Protocol), IEC 62439-2 ailesinde halka yedekliliği yaklaşımıdır. Normalde yönetici, döngüyü önleyecek şekilde bir yolu veri aktarımına kapatabilir; bağlantı arızasında alternatif yol açılır. Uygun cihaz ve profil koşullarında 200 ms gibi toparlanma ölçekleri görülebilir \cite{cisco_industrial}. 1 ms kontrol çevriminde 200 ms kesinti yaklaşık 200 çevrim anlamına gelir. Bu nedenle MRP'nin varlığı hızlı servo için kesintisiz kontrol garantisi değildir. Halka boyu, profil, arıza türü ve gerçek yeniden yapılandırma süresi doğrulanır.
+
+\section{PRP, HSR ve kopya bastırma}
+IEC 62439-3 ailesindeki PRP (Parallel Redundancy Protocol) iki ayrı LAN'a kopya gönderme, HSR (High-availability Seamless Redundancy) uygun halka yapısında iki yönlü kopya dağıtımı prensiplerini kullanır. Alıcı ilk geçerli kopyayı kabul edip diğerini bastırır. Amaç tanımlanmış tek ağ arızasında yeniden yönlendirme beklemeden veri devamlılığıdır; mutlak sıfır paket kaybı veya ortak hata bağışıklığı değildir \cite{cisco_industrial}. PRP'nin iki LAN'ı ortak güç kaynağı veya ortak fiziksel kablo güzergahı kullanıyorsa bağımsızlık varsayımı bozulabilir. HSR forwarding ve çerçeve masrafları kendi mimarisine göre bütçelenir. Sıradan Ethernet anahtarına iki bağlantı eklemek PRP veya HSR uygulaması değildir.
+
+İdeal iki bağımsız yolun belirli aralıkta kullanılamama olasılıkları $p_A,p_B$ ise iki yolun birlikte kaybı $p_Ap_B$ olur. Ortak nedenli arıza olasılığı $q$ varsa, ortak arıza yokken bağımsızlık varsayımıyla
+\[
+p_{\rm loss}=q+(1-q)p_Ap_B.
+\]
+Örneğin $p_A=p_B=0.01$, $q=0.002$ için 0.0020998 elde edilir; ortak neden terimi bağımsız yol kazancını baskılar. Bunlar varsayımsal olasılıklardır, cihaz güvenilirlik verisi değildir. Tekrarlanan paketin uygulamaya iki kez fiziksel komut olarak iletilmesi engellenmelidir; ağ kopya bastırma ile uygulama işlem kimliği farklı sorumluluklardır.
+
+\section{Dört eksenli hücrede birleşik port hesabı}
+Dört sürücünün 1 ms periyotta IPv4/UDP ile 32 bayt ölçüm gönderdiğini varsayalım. Önceki bölümde IP boyu 60 bayt, etiketsiz işgal 98 bayttı. Tek VLAN etiketi eklenince 102 bayt, 100 Mbit/s'de 8.16 mikro saniye ve dört paket için 32.64 mikro saniye elde edilir. Komut yönü de dört aynı boyda paket için ayrı 32.64 mikro saniye kapasite kullanır. Ölçüm ve komutun nedensel zinciri bu iki yönü birbirinden bağımsız deadline olarak görmemelidir.
+
+Kontrolcü portunda düşük öncelikli maksimum etiketli paket nedeniyle tek yönde 123.36 mikro saniye, iki nedensel yönde iki ayrı engelleme varsa 246.72 mikro saniye ek bütçe gerekir. Örnek yalnız ilgili portlar içindir; ara anahtarlar, kaynak ölçüm ve sürücü uygulama süreleri dahil değildir. Görüntü trafiği farklı VLAN'da olsa bile aynı çıkış portunu kullanıyorsa bu engelleme oluşabilir. Multicast toplu komut gönderici portunda işgali azaltabilir ancak alıcıya özgü veri eşleme, yetki ve kayıp politikaları gerekir. 600 mikro saniye kontrol haberleşme hedefi için yol bazlı zamanlama ve ölçüm gereklidir.
+
+\section{Devreye alma, tanılama ve kabul}
+Portların VLAN membership, PVID, trunk izin listesi, PCP/DSCP trust ve queue mapping tabloları sürüm kontrollü kaydedilir. FDB ve IGMP/MDB durumları, kuyruğa göre düşürülen paketler, port yükü, yüksek su işareti, link hızları ve topoloji değişimleri ayrı izlenir. Ortalama ping süresi gerçek zamanlı multicast veya çevrimsel kontrolün kabul ölçüsü değildir. Trafik üreticisiyle izinli burst, eşzamanlı akış ve düşük öncelikli maksimum çerçeve senaryoları denenir. Arıza deneyleri izole düzenekte, güvenli fiziksel durum sağlanarak yapılır.
+
+Python laboratuvarı tüm geçerli TCI alan kombinasyonlarını, ayrılmış VID reddini, IPv4 multicast MAC alias kümelerini, FIFO/SP sıralamasını ve artık hizmet hesabını denetler. IEEE 802.1Q tam bridge implementasyonu, IGMP snooping motoru, gerçek switch scheduler veya IEC yedeklilik uygunluk testi değildir. Bir sonraki bölümde EtherCAT için özel çevrimsel işleme ve topoloji mekanizmaları ele alınacaktır.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item VLAN üyeliği, IP öneki ve güvenlik bölgeleri ayrı tanımlandı mı?
+\item PCP/DSCP işaretleri gerçek queue mapping ve trust politikasıyla uyumlu mu?
+\item Maksimum çerçeve engellemesi, burst ve artık hizmet her portta bütçelendi mi?
+\item Multicast grup üyeliği, querier ve bilinmeyen multicast davranışı sınandı mı?
+\item Yedek yollar ortak güç, güzergah ve anahtar hata alanlarından bağımsız mı?
+\item Normal ve arızalı durumda deadline, tazelik ve fiziksel güvenlik ayrı doğrulandı mı?
+\end{itemize}
+\begin{enumerate}
+\item PCP 3, DEI 1 ve VID 100 için TCI ve tam C-tag oktetlerini hesaplayın.
+\item Bir trunk üzerinde iki VLAN'ın aynı portu paylaşmasında oluşan kuyruk girişimini modelleyin.
+\item 1 Gbit/s portta maksimum etiketli ve minimum muhafazakâr etiketli çerçevelerin işgal sürelerini bulun.
+\item FIFO/SP örneğine 100 mikro saniyede gelen yeni yüksek öncelikli paket ekleyin; başlangıç ve bitişleri bulun.
+\item 100 Mbit/s port, 30 Mbit/s üst sınıf, 12000 bit burst ve 12336 bit engelleme için artık hizmet eğrisini çıkarın.
+\item 239.129.2.3 ve 239.1.2.3 multicast adreslerinin MAC eşlemelerini karşılaştırın.
+\item Altı düğümlü halka ve yıldız için tek bağlantı ve tek düğüm arızasını graf üzerinde inceleyin.
+\item Dört eksenli hücrenin VLAN, multicast ve yedeklilik politikasını çizip her kritik akışın deadline ve veri yaşı sözleşmesini yazın.
+\end{enumerate}
+\chapterbibliography
