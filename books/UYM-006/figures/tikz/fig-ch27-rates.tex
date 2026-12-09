@@ -1,0 +1,9 @@
+\begin{tikzpicture}[x=.18cm,y=.8cm]
+\foreach \y/\lab/\step in {3/Ölçüm/5,2/Kontrol/10,1/Plan/50,0/Yetki/1}{
+\node[left,font=\small]at(0,\y){\lab};
+\draw[gray!60](0,\y)--(50,\y);
+\foreach \t in {0,\step,...,50}{\draw[UYMBlue,thick](\t,\y-.18)--(\t,\y+.18);}
+}
+\foreach \t in {0,10,...,50}{\node[below,font=\small]at(\t,-.35){\t};}
+\node[below]at(25,-.9){Zaman [ms]};
+\end{tikzpicture}
