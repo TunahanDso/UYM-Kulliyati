@@ -1,0 +1,265 @@
+\chapter{Robot Yazılım Mimarisi, Model Sözleşmeleri ve Gerçek Zaman}
+\label{chap:robot-runtime}
+\begin{chaptergoalbox}
+Okuyucu fizik modeli, durum kestirimi, görev planı, nominal kontrol, güvenlik filtresi ve sürücü arasındaki sorumlulukları ayıracak; birim, çerçeve, zaman, sıra ve model sürümü taşıyan veri sözleşmeleri tasarlayacak; örneklemeli çok frekanslı yürütmeyi, görev zamanlama analizini ve gecikme bütçesini kuracak; eski ölçüm, sıra dışı paket, hesap süresi aşımı ve komut yetkisi kaybını ayrı teşhis edecek; deterministik sanal zamanlı bir referans yürütücü ile hata enjeksiyonu ve yeniden oynatma testleri yapacaktır.
+\end{chaptergoalbox}
+
+\section{Matematiksel modelden çalışan sisteme}
+Önceki bölümlerde doğru bir Jacobianın, enerji tutarlı dinamiğin ve kısıtlı optimizasyonun nasıl kurulacağını gördük. Fakat doğru denklem, yanlış zamanda veya yanlış fiziksel koordinatta uygulanırsa yanlış robot davranışı üretebilir. Bir kuvvet kontrolörü eski ölçümü güncel zannederse Bölüm 21'deki faz gecikmesi ortaya çıkar; bir dağıtıcı ENU ve NED işaretlerini karıştırırsa Bölüm 26'daki doğru itki matrisi yanlış kuvvet üretir; bir güvenlik filtresi yalnız hesaplandığı andaki engel modelini doğruluyorsa Bölüm 23'ün sürekli hareket güvencesi yürütme anında geçerli olmayabilir. Yazılım mimarisi yalnız kaynak kodun klasörlere ayrılması değildir; her matematiksel iddianın hangi veri, zaman, model ve fiziksel yetki altında kullanılabileceğinin tanımlanmasıdır.
+
+Robotun denetim zincirinde ölçüm, durum, görev, nominal komut, güvenli komut ve gerçekleşen fiziksel eylem farklı nesnelerdir. İstenen tork ile aktüatörün gerçekten uyguladığı tork aynı değişken olmamalıdır. Durum kestirimindeki bir değişiklik bütün model kullanıcılarına atomik olarak aktarılmalı; tek hesap içinde farklı zamanlardan ve model sürümlerinden gelen parçalar bilinçsizce birleştirilmemelidir.
+
+\begin{assumptionbox}
+Sayısal yürütücü ortak 2R dinamik-model JSON dosyasından yerçekimi terimlerini okur. Ölçümler analitik sentetik konum ve hız izidir; aktüatör komutları bir fizik bitkisine geri beslenmez. Sanal zaman tamsayı milisaniye, her senaryonun başlangıcı aynı, bütün olaylar tek iş parçacığı sırasıyla değerlendirilir. Paket gecikmesi, sıra değişimi ve deadline kaybı yapay olarak enjekte edilir. Bu kod gerçek işletim sistemi, ağ, WCET, donanım watchdog'u veya fiziksel emniyet doğrulaması değildir. Komutun devre dışı bırakılması fiziksel güvenli duruşun sağlandığı anlamına gelmez.
+\end{assumptionbox}
+
+\section{Sorumluluk sınırları ve veri akışı}
+İdeal bir robot yürütme hattı şu katmanlara ayrılabilir.
+\begin{itemize}
+\item Donanım bağdaştırıcıları: ham ölçümü, ölçüm zamanını, kalibrasyonu, sürücü ve veri kalitesi durumunu üretir.
+\item Durum kestirimi: farklı frekanslardaki sensörlerden aynı zaman referansında poz, hız, bias ve kovaryans kestirir.
+\item Dünya ve model katmanı: geometri, kütle, atalet, çevre, temas ve aktüatör parametrelerinin sürümlü, doğrulanmış görünümünü sağlar.
+\item Görev ve planlama: zaman etiketli hedef, yol ve uygulanabilir referans üretir; doğrudan donanım üzerinde yetki kullanmaz.
+\item Nominal kontrol: durum ve referanstan istenen hız, ivme veya wrench hesaplar.
+\item Kısıt ve dağıtım: fiziksel sınırları, geometrik kısıtları, çözüm durumunu ve gerçekleşebilir komutu belirler.
+\item Yürütme: aktüatör komutunun yetkisini, geçerlilik süresini, sürücü geri bildirimini ve arızaları yönetir.
+\end{itemize}
+Bağımsız izleyici kritik durumları bu hattın dışında veya yeterli hata izolasyonuyla gözlemlemelidir. Tek işlemde bütün modüllerin yaşaması geliştirilebilirlik sağlayabilir, fakat aynı bellek taşması, kilitlenme veya güç kaybının bütün katmanları etkilemesi mümkündür. Ayrı işlem, ayrı MCU veya bağımsız güvenlik rölesi seçimi yalnız mimari tercih değil ortak arıza nedenleri ve risk analizi meselesidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch27-architecture}
+\caption{Ölçümden fiziksel eyleme veri hattı; bağımsız gözetim ve gerçekleşen komut geri bildirimi.}
+\end{figure}
+
+Bir modülün giriş-çıkış sözleşmesi, bağımlı olduğu fiziksel varsayımları da içermelidir. Örneğin \(\mathcal D(Q,V,F,E;\mathcal M)\) ivme hesabı, çevre \(E\) ve model \(\mathcal M\) olmadan genel bir fonksiyon değildir. Kinematik taban türü, açısal-ilk twist sırası veya yüzer taban kısıtları değiştiğinde aynı imzalı altı elemanlı vektör farklı fiziksel anlam taşıyabilir. Platform bağımsızlığı, bu anlamların açık bir adaptörle çevrilmesini gerektirir.
+
+\section{Model sözleşmesi ve sürüm kimliği}
+Model dosyasının şeması ile fiziksel modelin sürümü ayrı tutulmalıdır. Şema sürümü, veri biçiminin nasıl ayrıştırılacağını belirtir; model kimliği, kullanılan geometrinin, parametrelerin ve kısıtların hangi birleşim olduğunu belirtir. Örneğin aynı \texttt{schema=1} ile iki farklı bağlantı uzunluğu yüklenebilir. İki kontrolör aynı şemayı kullanıyor olsa da farklı ataletle tork hesaplayabilir. Üretim sisteminde model kimliğine ek olarak doğrulanmış içerik özeti, kalibrasyon kimliği ve etkinleştirme zamanı saklanmalıdır. Eğitim deneyinde yalnız JSON içindeki model adı karşılaştırılır; kriptografik içerik doğrulaması uygulanmamıştır.
+
+Bir model kabulünde en az şu matematiksel denetimler bulunmalıdır: dönüşüm matrislerinin sağ elliliği ve ortogonalliği; kütle, ağırlık merkezi ve ataletin fiziksel geçerliliği; \(M\)'nin çalışma bölgesinde pozitif tanımlılığı; eklem, hız ve tork aralıklarının sırası; aktüatör matrisinin birimleri ve beklenen rankı; kalibrasyon geçerliliği; tanımsız veya sonsuz sayıların reddi. Bölüm 12'deki ideal çizgisel bağlantı merkezi ataletinin tek başına yarı tanımlı olabileceği, genelleştirilmiş hareket ataletiyle aynı şart olmadığı hatırlanmalıdır.
+
+Parametre değişimi iki aşamalı yönetilebilir: önce yeni model hazırlanır ve doğrulanır, sonra uygun bir yürütme sınırında tek sürüm olarak etkinleştirilir. Eski referans ve komutların yeni modele otomatik taşınması her zaman geçerli değildir. Sürücü polaritesi, eklem sırası veya kinematik çerçeve değiştiğinde yetkinin kaldırılması ve yeniden kabul gerekebilir. Bir hata sırasında otomatik olarak doğrulanmamış başka modelle devam etmek, arıza izolasyonu değildir.
+
+\section{Durum, hedef ve komut sözleşmeleri}
+Verinin yalnız sayısal dizisini değil, anlamını ve yetkisini de tanımlayalım. Üretim için aşağıdaki alanlar örnek bir asgari sözleşmedir.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule Alan & Anlam\\\midrule
+SchemaVersion & Veri biçimi ve uyumluluk\\
+ModelId / CalibrationId & Fiziksel model ve kalibrasyon kaynağı\\
+FrameId / PointId & Bileşen bazları ve wrench/twist referans noktası\\
+Units / Layout & SI, eksen sırası, dönel/prizmatik eklem birimi\\
+Epoch / Sequence & Oturum kimliği ve oturum içinde monoton paket sırası\\
+SourceStamp / ClockId & Ölçüm veya üretim zamanı ve saat alanı\\
+ReceiveStamp & Yerel alınma zamanı; ölçüm zamanı yerine geçmez\\
+Validity / Covariance & Veri durumu ve uygun belirsizlik gösterimi\\
+ValidUntil & Komut yetkisinin kesin bitiş zamanı\\
+Quality / FaultCode & Tahmin, ölçüm, doygunluk ve hata durumu\\\bottomrule
+\end{tabularx}
+\end{center}
+Bir durum mesajı, ölçüm zamanındaki kestirimi ve belirsizliği; bir referans mesajı, zaman yasasına göre hedefi; bir aktüatör mesajı ise açık fiziksel yetkiyi taşır. \(\tau_d\) istenen tork, \(\tau_{\rm lim}\) dağıtıcının uygulanabilir torku, \(\hat\tau_{\rm act}\) sürücüden kestirilen gerçekleşen tork olarak ayrılır. Gerçek ölçüm mevcut değilse sonuncu tahmin olduğu belirtilir. Her kontrolörün komut birimi, kabul edilen çerçevesi ve yetkili göndereni tanımlanır. Paket sırası güvenlik veya kaynak kimlik doğrulaması değildir; tehdit modeli gerektiriyorsa oturum doğrulaması ve bütünlük mekanizmaları ayrıca uygulanır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch27-contract}
+\caption{Bir durum görünümü ve kontrol komutu arasındaki veri, model ve zaman bağı.}
+\end{figure}
+
+Dizi uzunluğu doğru olmak fiziksel anlamın doğru olduğu anlamına gelmez. Örneğin iki dönel eklemin pozisyonunu derece cinsinden yollayan bir mesaj \(\texttt{rad}\) sözleşmesini sağlayamaz. JSON ayrıştırıcılarının NaN ve sonsuz sayı davranışı farklı olabilir; doğrulama ayrıştırıcının varsayılan davranışına bırakılmaz. Sıra numarası yalnız geçerli bir paket kabul edildikten sonra ilerletilmelidir: aksi halde yanlış modelden gelen büyük sıra numarası geçerli sonraki bütün paketleri bloke edebilir. Oturum yeniden başlatıldığında sıra sıfırlanması yeni epoch ile ayrılır. Sayacın taşması için açık protokol ve yeniden senkronizasyon kuralı bulunmalıdır.
+
+\section{Saat alanları ve zaman damgaları}
+Ölçümün oluştuğu zaman \(t_s\), işleme giriş zamanı \(t_r\), hesap başlangıcı \(t_b\), komutun üretilip yetkilendirildiği zaman \(t_c\), fiziksel uygulanma zamanı \(t_a\) ayrı olaylardır. Tüm değerler aynı senkronize saat alanına çevrilebiliyorsa veri yaşı \(A=t_{\rm now}-t_s\), iletişim gecikmesi \(t_r-t_s\), işlem süresi \(t_c-t_b\), uçtan uca gecikme \(t_a-t_s\). Bir paketin az önce gelmiş olması ölçümün yeni olduğu anlamına gelmez. Uzak cihaz kendi saatini kullanıyorsa bu farklar doğrudan anlamlı olmayabilir.
+
+Yerel monoton saat ve duvar saati ayrılmalıdır. Monoton saat süre ve deadline ölçümü için uygundur; UTC gibi duvar zamanı kullanıcı kayıtları ve çok cihazlı korelasyon için kullanılabilir, ancak saat ayarı nedeniyle sıçrayabilir. Sensör saatini yürütme saatine dönüştürmek için yerel affine model
+\[
+t_{\rm local}\simeq a t_{\rm sensor}+b
+\]
+kullanılabilir. \(a\) bağıl saat hızı, \(b\) ofsettir. Senkronizasyon hatası \(\epsilon_t\) ile sınırlıysa gerçek yaş için \(\hat A+\epsilon_t\) muhafazakâr üst sınırdır. Bir zaman etiketi ileri görünüyorsa bu her zaman kötü niyetli paket demek değildir; saat senkronizasyonu hatası da olabilir. Eğitim kodu tek saat alanı kullandığı için ileri tarihli paketi reddeder; gerçek sistem tolerans ve hata teşhisini saat belirsizliğine göre kurar. Örnek 50 ppm bağıl frekans sapması, yeniden senkronizasyon olmadan 20 saniyede yaklaşık 1 ms zaman sapması oluşturur.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch27-latency}
+\caption{Ölçüm zamanı, ulaşma, hesaplama ve eylem arasındaki gecikme bileşenleri.}
+\end{figure}
+
+Zaman belirsizliği fiziksel hata üretir. Dünya noktasının hız normu \(\bar v\), açısal hız normu \(\bar\omega\) ve referans noktasına uzaklığı \(r\) ise kısa süreli konum hatası üst sınırı, ilgili hız sınırları tüm aralıkta geçerliyken, yaklaşık model yerine integralle \((\bar v+r\bar\omega)|\Delta t|\) olarak elde edilir. Örneğin \(\bar v=.5\) m/s, \(\bar\omega=1\) rad/s, \(r=.3\) m ve 20 ms zaman belirsizliği, 16 mm'ye kadar yer değiştirme bütçesi doğurur. Bu hesap Bölüm 23'ün engel tamponu ile doğrudan ilişkilidir. Açısal hız yalnız tek örnekte ölçülmüşse bütün aralık için üst sınır olduğu varsayılmamalıdır.
+
+\section{Çok frekanslı kontrol ve tutarlı görünüm}
+Robotun tüm katmanları aynı hızda çalışmak zorunda değildir. Örnek bir mimaride sürücü akım çevrimi MCU'da hızlı, eklem hız çevrimi daha yavaş, gövde durum kestirimi ve görev planlama daha seyrek çalışabilir. Frekanslar donanıma, bitki bant genişliğine ve gecikme bütçesine göre seçilir; tek bir evrensel 1 kHz kontrol hızı kuralı yoktur. Örnekleme teoremindeki Nyquist sınırını sağlamak yeterli kapalı çevrim faz marjını otomatik garanti etmez. Bölüm 21 ve 23 örnekleri, tutma, gecikme ve fiziksel güvenlik arasında ayrım gerektiğini göstermişti.
+
+Yavaş katmandan hızlı katmana referans aktarılırken sıfırıncı mertebe tutma (ZOH), interpolasyon veya zaman etiketli polinom kullanılabilir. ZOH ile \(\dot q\) veya tork komutu bir örnek aralığı boyunca sabittir; bunun fiziksel karşılığında sürücü iç döngüsü ve aktüatör dinamiği bulunur. Geçerli polinom referansı belirli zaman aralığına aittir, aralık dışı sessiz ekstrapolasyon yapılmamalıdır. Geçersiz yavaş referansa hızlı döngünün devam etmesi, eski hedefi sonsuza dek uygulamak anlamına gelebilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch27-rates}
+\caption{Sanal deneyde 5 ms ölçüm, 10 ms kontrol, 50 ms referans ve 1 ms yetki denetimi.}
+\end{figure}
+
+Hızlı döngünün ihtiyaç duyduğu durum görünümü, tek kabul edilmiş paket veya açıkça aynı kestirim zamanında oluşturulmuş bileşik bir snapshot olmalıdır. Konum ve hızın farklı ölçüm anlarına ait olduğu durumlarda kestirici yeniden zamanlama yapmalıdır. Eşzamanlı olmayan sensörleri sırf aynı alım döngüsünde geldikleri için eşzamanlı saymak yanlıştır. Önceden tanımlanmış enterpolasyon aralığı dışında kestirimin belirsizliği ve veri yaşı artar.
+
+\section{Eşzamanlılık, bellek sahipliği ve kuyruklar}
+Üretici sensör iş parçacığı, tüketici kontrol iş parçacığı olsun. Bir vektörün iki bileşeni ardışık bellek yazımıyla değiştirilirse tüketici birinci bileşeni yeni, ikincisini eski okuyabilir. Kilit kullanmak tutarlılığı sağlayabilir ama bekleme süresi sınırlandırılmadığında deadline sorununa dönüşür. Değişmez snapshot, uygun atomik yayınlama ve bellek yaşam süresi yönetimi, okuma-yazma ayrımına imkân verir. Tek üretici tek tüketici için sınırlandırılmış halka kuyruk, doğru acquire/release semantiği ve indeks taşması yönetimiyle kullanılabilir. Çok üreticili yapıya bu algoritmayı aynen taşımak doğru değildir. Lock-free ifadesi her iş parçacığının sabit üst süre içinde tamamlandığı anlamına gelmez; wait-free ve bounded-wait özellikleri ayrı iddialardır.
+
+Double buffer kullanırken yayımlanan tamponun tüketici okumayı bitirmeden üretici tarafından yeniden yazılmayacağı garanti edilmelidir. Yalnız atomik aktif indeks, tek başına okuma yaşam süresi garantisi değildir. Sıra kilidi türü yaklaşım yeniden okuma isteyebilir; tekrar sayısının sınırsız olması gerçek zaman bütçesini bozabilir. Üretim tasarımında tampon boyutu, sahiplik, yeniden kullanım ve geri basınç açıkça belgelenir.
+
+Kuyruk politikası veri türüne göre değişir. Yüksek frekanslı kontrol durumu için güncel geçerli snapshot, yüzlerce eski örneğin sırayla tüketilmesinden daha yararlı olabilir. Olay kayıtları, güvenlik geçişi ve görev değişiklikleri ise sessizce kaybedilemez. Sınırsız kuyruk gecikme ve bellek tüketimini büyütebilir; sınırlı kuyrukta doluluk davranışı (reddet, eskiyi at, özetle veya hata durumuna geç) açık seçilmelidir. Ağdaki yeniden iletim güvenirliği artırabilir fakat eski komutun sonra yürütülmesi istenmez. Sıra ve geçerlilik denetimi iletişim katmanından bağımsız olarak aktüatör yetki sınırında yapılmalıdır.
+
+\section{Gerçek zaman kavramı ve zaman bütçesi}
+Gerçek zamanlı sistemin başarısı yalnız doğru sonuç üretmesi değil, o sonucu gerekli zaman sınırı içinde üretmesidir. Sert deadline kaçırma kabul kriterini ihlal eder; firm deadline sonrası sonuç artık yararsız olabilir; soft deadline'da gecikme performansı azaltabilir. Bir robot sisteminde bu sınıflar aynı anda bulunabilir. Operatör görsel telemetrisi gecikebilir; aktüatör komut yetkisi ve kritik gözetim kararı için aynı esneklik kabul edilemeyebilir. Bir görevin ortalama 0.1 ms'de çalışması, nadir 20 ms gecikmenin bulunmadığını göstermez.
+
+Periyodik görev \(i\) için periyot \(T_i\), göreli deadline \(D_i\), yürütme üst sınırı \(C_i\), release jitter \(J_i\), bloke olma üst sınırı \(B_i\) ve response time \(R_i\) tanımlanır. Bunlar farklı sürelerdir. \(C_i\) ölçülmüş ortalama değil, varsayımlar altında geçerli en kötü durum bütçesidir. Deadline release anından itibaren tanımlanıyorsa \(R_i\le D_i\) aranır. Sensör olayından itibaren uçtan uca deadline varsa önceki örnekleme, ağ ve sonraki sürücü gecikmeleri de dahil edilir. Bir modülün kendi deadline'ını sağlaması bütün veri hattının deadline'ını sağladığı anlamına gelmez.
+
+Tek işlemcide bağımsız periyodik, tamamen preemptible, deadline'ı periyoduna eşit, bloke olmasız ve ihmal edilen ek yük varsayımlarında Rate Monotonic (RM) kısa periyoda yüksek öncelik verir. Liu--Layland yeterli kullanım sınırı \cite{liulayland1973}
+\[
+U=\sum_i C_i/T_i\le n(2^{1/n}-1)
+\]
+biçimindedir. Bu sınırın aşılması tek başına zamanlanamazlık ispatı değildir. Aynı ideal implicit-deadline modelinde EDF için \(U\le1\) uygulanabilirlik koşuludur. Gerçek sistemde kesmeler, öncelik terslenmesi, cache/bus paylaşımı, yürütücü overhead'i ve iletişim beklemesi varsayımları bozabilir. Çok çekirdekli işlemci için tek işlemci formülü doğrudan yeterli değildir.
+
+Sabit öncelikli, bağımsız, release jitter ve blocking olmayan görevler için en kötü response-time yinelemesi
+\[
+R_i^{(0)}=C_i,\qquad
+R_i^{(k+1)}=C_i+\sum_{j\in hp(i)}
+\left\lceil R_i^{(k)}/T_j\right\rceil C_j .
+\]
+\(hp(i)\) daha yüksek öncelikli görevlerdir. Kritik anda birlikte release varsayımı altında monoton yineleme sabit noktaya ulaşırsa bu modeldeki response time bulunur. Deadline aşılırsa kabul reddedilir; o iterasyondaki değer henüz tam en kötü response time olmayabilir. Bloke olma ve jitter için kullanılan formül ve deadline referansı ayrı tanımlanmalıdır; genel ağlı sistem analizi bu basit yineleme değildir.
+
+\begin{workedexamplebox}{Dört periyodik görev}
+Gözetim \((T,C)=(2,.3)\), kontrol \((5,1.2)\), kestirim \((10,2)\), planlama \((50,8)\) ms ve \(D=T\). Kullanım \(U=.15+.24+.20+.16=.75\), dört görev sınırı \(4(2^{1/4}-1)\simeq.75683\). Yineleme response time değerlerini .3, 1.5, 3.8, 19.8 ms verir. Kontrolün varsayımsal \(C\)'si 4.8 ms olursa ikinci yinelemede 5.7 ms ile kendi 5 ms deadline'ı aşılır. Diğer görevlerin de etkilenmesi mümkündür. Bunlar gerçek ölçülmüş WCET değil, eğitim amaçlı görev parametreleridir.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch27-rta}
+\caption{İdeal sabit öncelikli görevlerin response time ve deadline değerleri.}
+\end{figure}
+
+\section{Yürütme mekanizmaları ve gerçek zamanlı kod yolu}
+Periyodik işin mutlak release zamanları \(t_k=t_0+kT\) olarak planlanması, her işin sonundan sonra \(T\) kadar bekleme yöntemindeki birikimli kaymayı önler. Ancak işletim sisteminin uyanma jitter'ı devam edebilir. Deadline kaçırıldığında tüm gecikmiş kontrol adımlarını arka arkaya yürütmek, eski sensörlerle ve yanlış fiziksel zamanla komut üretimine neden olabilir. Uygun politika kontrolün doğasına bağlıdır: geç sonucu reddetme, yeni snapshot ile yeniden başlatma, bağımsız gözetim ve sınırlı degradasyon gibi seçenekler önceden belirlenmelidir. Simülasyon alt adımlarının deterministik catch-up işlemi ile gerçek aktüatörde eski komutların tekrar edilmesi aynı şey değildir.
+
+Dinamik bellek tahsisi, sayfa hataları, disk/ağ I/O, uzun kilit beklemesi ve senkron log yazma kritik kod yolunda değişken süre üretir. ROS 2 gerçek zaman tasarım dokümanları da bu sınıf işlemlerin sınırlandırılmasını vurgular \cite{ros2rt}. Bu gereksinim dil seçiminden bağımsızdır. Bir dilin bellek güvenliği özelliği hard real-time kanıtı değildir. Yönetilen çalışma ortamında GC, JIT ve runtime faaliyetleri; yerel kodda tahsis, page fault, sürücü ve kilitler; MCU'da kesme gecikmesi ve bus erişimi değerlendirilmelidir. Hazırlık aşamasında ön tahsis, gerekiyorsa bellek yerleşimi ve sayfa kilitleme, sabit boyutlu çalışma alanları ve sınırlandırılmış kuyruklar kullanılabilir. Ölçüm ve ispat hedef donanım üzerinde yapılır.
+
+Öncelik terslenmesinde yüksek öncelikli görev düşük öncelikli görevin tuttuğu kaynağı beklerken orta öncelikli görev düşük öncelikliyi engelleyebilir. Priority inheritance veya ceiling protokolleri uygun koşullarda bloke süresini sınırlandırmaya yardım eder. Spinlock'un her durumda daha hızlı veya güvenli olduğu düşünülmemelidir; aynı çekirdekte kilit sahibinin çalışmasını engelleyen bir bekleme politikası ciddi hata oluşturabilir. Kritik görevlerde paylaşılan kaynakların sayısı ve tutma süresi minimize edilir. Çok çekirdekte CPU affinity, cache çekişmesi, DMA ve bellek bant genişliği ölçümlere dahil edilir.
+
+\section{Komut yetkisi, lease ve bağımsız watchdog}
+Aktüatör yürütme sınırında komutun geçerlilik sözleşmesi
+\[
+t_{\rm stamp}\le t_{\rm now}<t_{\rm until},\qquad
+0<t_{\rm until}-t_{\rm stamp}\le L_{\max}
+\]
+olarak tanımlanabilir. Üretim zamanı ile son yetki zamanı aynı saat alanında veya doğrulanmış dönüştürülmüş saat alanında olmalıdır. Teslim anında yeni lease başlatmak uzun süre ağda bekleyen eski komutu yanlışlıkla taze yapar. Komutun model/epoch/kimlik uyumluluğu, sıra ve fiziksel sınırları ayrıca kontrol edilir. Son yetkinin bitiş anı dahil değildir. Watchdog en son geçerli ve uygulanabilir komut üzerinden yürütülür; hatalı paket zamanlayıcıyı yenilemez.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch27-watchdog}
+\caption{Komut lease'i dolduğunda yetkinin kesilmesi ve latched hata durumuna geçiş.}
+\end{figure}
+
+Bir durum makinesinde \texttt{INIT}, \texttt{DISARMED}, \texttt{ARMED}, \texttt{FAULT\_LATCHED} gibi durumlar ayrılabilir. Arm talebi, taze veri, doğrulanmış model, sürücü sağlığı ve gerekli yetkiyle kabul edilir. Deadline veya iletişim kaybında uygun azaltılmış komut, frenleme ya da enerji izolasyonu seçimi fiziksel risk analizine bağlıdır. Veri akışının geri gelmesi otomatik yeniden arm için yeterli değildir. Hata nedeni teşhis edilir, fiziksel durum güvenli ve yeniden başlama koşulları geçerliyse açık yetkiyle reset yapılır. Bu bölümün deneyinde latch temizleme işlemi yoktur; sonraki otomatik arm denemesi reddedilir.
+
+\begin{warningbox}{Disable, sıfır tork ve güvenli durum farklı kavramlardır}
+Dikey bir robot kolunda torku sıfırlamak yükün düşmesine, bir uçan araçta rotorları durdurmak düşüşe yol açabilir. Motor akımını kesmek her platformda güvenli frenleme değildir. Deneyde sıfır sayısal komut yalnız yetki yok göstergesidir. Fiziksel güvenli durum; fren, enerji, tutma mekanizması, kontrollü iniş, yüzeye çıkma veya başka platforma özgü prosedürlerle bağımsız tasarlanır.
+\end{warningbox}
+
+Watchdog kontrol iş parçacığıyla aynı kilit, saat veya yürütme kaynağına tamamen bağlı ise ortak arıza nedeniyle tetiklenemeyebilir. Ayrı MCU veya bağımsız güvenlik bileşeni kullanıldığında bile güç, iletişim ve sürücü yetkisi ortak hata analizi gerektirir. Sadece heartbeat alımı, kontrol algoritmasının doğru sonuç ürettiğini kanıtlamaz. İşlevsel watchdog taze durum, geçerli model, komut sınırı ve gerekli hesap başarısını da gözlemleyebilir. Donanım güvenlik işlevleri ve mevzuat/standart kabulü bu eğitim kodunun kapsamı dışındadır.
+
+\section{Sayısal bitki ve yazılım zamanı}
+Fizik motorunda durum integrasyonu, sensör örnekleme, kontrol ve aktüatör komut tutma zamanları açık sıralanır. Aynı tamsayı zaman adımında olaylar eşzamanlı görünse bile önce sensör mü yayımlanır, kontrol mü çalışır, komut ne zaman bitkiye uygulanır soruları ayrık modelin parçasıdır. Simülatörün bitkisi için örneğin şu sözleşme seçilebilir: \(x_k\) ölçülür, zaman etiketli mesajlar teslim edilir, kontrol sonucu hesaplanır, sürücü geçerlilik denetimi yapılır, \(u_k\) belirlenir, bitki \([t_k,t_{k+1})\) boyunca integre edilir. Gecikme veya iç döngü varsa ilgili olaylar ayrıca sıraya eklenir. Daha sonra ölçümün gelecekteki bitki durumundan alınması nedenselliği bozar. Bu sıralama Bölüm 29'da SIL/HIL deney tasarımına aktarılacaktır.
+
+Sabit adım integrasyonla deterministik zaman izi elde etmek sayısal kararlılığı garanti etmez. Bölüm 13'ün enerji ve yakınsama deneyleri gibi adım büyüklüğü testleri ayrıca yapılır. Gerçek zamanlı bitki simülasyonunda bir adımın hesap süresi fiziksel adım süresini aşarsa gecikme ölçülür; zaman ölçeğinin sessizce yavaşlatılması gerçek donanım senkronizasyonunu bozabilir. Offline simülasyonda duvar zamanı ile sanal zamanın ayrı tutulması daha hızlı veya daha yavaş yeniden oynatmaya izin verir. Aynı girişler, model ve olay sırası ile deterministik iz üretmek, farklı donanım veya derleyicide bit düzeyinde aynı kayan nokta sonucu garantisi değildir.
+
+\section{Hata izolasyonu ve gözlemlenebilirlik}
+Hata kodları en az veri yok, eski veri, sıra ihlali, yanlış sözleşme, sayısal geçersizlik, fizibil olmama, deadline kaçırma, aktüatör doyumu ve fiziksel arıza durumlarını ayırmalıdır. Bir çözücünün fizibil olmama sonucu ile ağ timeout'u aynı davranışa zorlanmayabilir. Güvenli politika, nominal kontrol başarısız olsa bile kendi girdileri ve sınırları doğrulanmış olmalıdır. Tekrar deneme sınırlı olmalı, hatalı modülün kuyruk veya CPU kaynaklarını tüketmesi engellenmelidir.
+
+Telemetri yalnız çizilecek konum değerlerinden oluşmaz. Model sürümü, komut üretim zamanı, kontrol başlangıç/bitiş zamanı, ölçüm yaşı, sıra kayıpları, deadline sayacı, solver durumu, aktüatör doygunluğu, latch ve gerçekten uygulanan komut birlikte saklanmalıdır. Bir dağıtık sistemde korelasyon kimliği ile sensör görünümünden komuta kadar nedensel zincir izlenebilir. Log yazma kontrol döngüsünde sınırsız beklememeli; sınırlı kayıt tamponu ve kayıt kaybı sayacı bulunmalıdır. Güvenlik olayları için ayrı muhafaza politikası gerekir. Kritik verinin kaybolduğunu gizleyen sessiz telemetry drop, doğrulama kaydının bütünlüğünü zayıflatır.
+
+\section{Sanal yürütücü: ortak 2R modeliyle sözleşme deneyi}
+Ortak vaka modelinin \(L_1=.4,L_2=.3\) m, \(m_1=1.2,m_2=.8\) kg ve kütle merkezi uzaklıkları .2,.15 m değerleri JSON'dan okunur. Sentetik ölçüm \(t\) saniye iken
+\[
+q(t)=(.2\sin t,\;-.3+.1\cos2t),\qquad
+\dot q(t)=(.2\cos t,\;-.2\sin2t).
+\]
+Sabit referans \(q_d=(.35,-.2)\). Bölüm 13 yerçekimi vektörü
+\[
+G(q)=9.81\begin{bmatrix}
+.56\cos q_1+.12\cos(q_1+q_2)\\
+.12\cos(q_1+q_2)
+\end{bmatrix}.
+\]
+Nominal örnek komut \(\tau=G(q)+4(q_d-q)-.6\dot q\); eklem başına \([-8,8]\) ve \([-2,2]\) Nm aralığına kırpılır. Kazançlar sırasıyla Nm/rad ve Nm s/rad. Bu bir örnek arayüz üreticisidir; model bitkisi entegrasyonu ve takip doğruluğu ölçülmez. Tork kırpma yalnız komut sınırını sağlar, fiziksel tork veya hız sınırını garanti etmez.
+
+Sanal zaman 0--1000 ms, 1 ms artışlı. Ölçüm her 5 ms üretilir, nominal 2 ms sonra teslim edilir. Referans her 50 ms üretilip aynı tick içinde teslim edilir. Kontrol her 10 ms çalışır, komutu nominal 2 ms sonra alıcıya iletilir. Her tick içinde üretim, teslim (eşit zamanlı olaylarda enqueue sırası), kontrol, yetki denetimi ve kayıt sırası uygulanır. Son tick'te üretilip 1000 ms sonrasına zamanlanan mesajlar simülasyon ufku içinde teslim edilmez. Planlayıcı ve kontrol süreleri sıfır sanal süre kabul edilir; deadline senaryosunda hesap kaybı olay olarak enjekte edilir. Response-time analizi ise ayrı 2/5/10/50 ms periyotlu ideal görev setidir; sanal yürütücünün ölçülmüş görev zamanları değildir.
+
+Durum maksimum yaşı 15 ms (eşitlik kabul), plan 100 ms. Komut lease'i üretimden itibaren 20 ms, bitişte yetki geçersiz. Alıcılar şema, model adı, çerçeve, birim, epoch, tamsayı zaman/sıra, iki elemanlı sonlu dizi, ileri zaman, yaş ve monoton sıra kontrolü yapar. Sıra veya zaman ihlalinde eski snapshot korunur. Mesaj dizileri kabulde kopyalanır; gönderici dizisinin sonradan değiştirilmesinin saklanan veriye yansımadığı ayrı testle sınanır. Bu tek iş parçacıklı kod, eşzamanlı atomik yayınlama testi değildir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule Senaryo & Enjekte edilen olay\\\midrule
+Baseline & Nominal teslim ve hesaplama\\
+Reorder & 300 ms ölçümü 9 ms geciktirilir, 350 ms ölçümü tekrar teslim edilir\\
+Invalid & Yanlış birim, NaN, ileri zaman ve eski epoch içeren dört paket\\
+Sensor loss & 300--450 ms aralığında ölçüm üretim kaybı\\
+Deadline & 300--380 ms aralığında sekiz kontrol çıktısı reddedilir\\
+Command delay & 300--400 ms aralığında on komut 35 ms gecikmeli teslim\\\bottomrule
+\end{tabularx}
+\end{center}
+Arm isteği 15 ms'de, taze kabul edilmiş komut varsa başarılıdır. Lease dolunca armed bayrağı kaldırılır ve latch set edilir. Hatalı senaryolarda 500 ms'de latch varken yeniden arm talebi reddedilir; başarılı açık reset mekanizması testte yoktur. Latch sonrasında kontrol üretiminin sürmesi, fiziksel çıkış yetkisinin geri geldiği anlamına gelmez.
+
+\section{Deney sonuçları: sıra, veri yaşı ve yetki}
+Her senaryo iki kez çalıştırılmış ve her 1 ms'de kaydedilen enable, iki tork değeri ve latch izi birebir karşılaştırılmıştır. Altı tekrarın tamamı aynı V8 çalışma ortamında eşleşmiştir. Toplam 12 sanal yürütme, her biri 1001 tick gözlemi. CSV dosyaları yalnız ilk çalıştırmaların 5 ms aralıklı 201'er örneğini içerir; toplam 1206 veri satırı. Olaylar ara tick'lerde de denetlenmiştir.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule Senaryo&Yetki kesilme (ms)&Kontrol atlama&Deadline kaybı\\\midrule
+Baseline&--&1&0\\
+Reorder&--&1&0\\
+Invalid&--&1&0\\
+Sensor loss&330&15&0\\
+Deadline&310&1&8\\
+Command delay&310&1&0\\\bottomrule
+\end{tabular}
+\end{center}
+Başlangıçta \(t=0\) durum paketi henüz teslim edilmemiştir; bu nedenle ilk kontrol atlanır. Nominal durumda ilk komut 10 ms'de üretilip 12 ms'de kabul edilir, 15 ms'de yetki açılır. Nominal, reorder ve invalid koşullarında 986 tick boyunca enable açıktır; latch oluşmaz. Reorder'da iki paket sıra denetiminden reddedilir. Invalid koşulunda iki sözleşme hatası (birim ve epoch), bir sonlu sayı hatası ve bir ileri zaman hatası reddedilir. Bu paketlerin yüksek sıra numarası son geçerli sıra değerini değiştirmez.
+
+Sensor loss koşulunda son teslim edilen kesinti öncesi ölçümün damgası 295 ms'dir. 310 ms kontrolü 15 ms yaşla hâlâ geçerli sayılır ve 330 ms bitişli lease üretir. 320 ms'de durum yaşı 25 ms olduğundan komut üretilmez. 330 ms'de yetki kesilir. Bu, ilk kayıp üretimden 30 ms sonradır; 295 ms ölçümünden 35 ms sonra. Eğer güvenlik gereksinimi uygulanan komutun dayandığı ölçümün yaşını her tick'te en fazla 15 ms isteseydi bu tasarım yetersiz olurdu: lease bitişi ayrıca kaynak ölçüm geçerliliğiyle sınırlandırılmalıydı. Örneğin \(t_{\rm until}\le t_s+A_{\rm end,max}\) veya bağımsız durum yaşı denetimi uygulanabilir. Deney yalnız hesap anı yaşı ile komut lease'i ayrı sınırlar; aralarında otomatik end-to-end yaş garantisi yoktur.
+
+Deadline senaryosunda son geçerli komut 290 ms'de üretilir, lease 310 ms'de biter. Gecikmeli komut senaryosunda ilk geciken komut 300 ms üretim, 320 ms bitiş, 335 ms teslim taşır; kabul edilmez. On geç komut stale olarak reddedilir. Her iki koşulda da yetki 310 ms'de kesilir, geçerli veri veya komutların geri dönmesiyle açılmaz. Kesinti süreleri 1 ms gözetim tick'ine göre sayısaldır; gerçek iletişim ve sürücü gecikmeleri veya fiziksel tepki süresi ölçülmemiştir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch27-faults}
+\caption{Nominal, sensör kaybı, deadline ve gecikmeli komut koşullarında sanal yetki izi.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch27-age}
+\caption{Sensör kaybında kaynak ölçüm yaşı ve son komutun yaşı. Yaşın büyümesi ile lease bitişi farklı olaylardır.}
+\end{figure}
+
+Bütün senaryolarda tork komut sınırları, bitiş zamanı ve latch özdeşlikleri her tick'te assert ile denetlenmiştir. En yüksek birinci eklem komutu 7.923565 Nm, ikinci eklem komutu 1.825825 Nm. Bu değerler sentetik durum izinde oluşmuştur; motorun gerçek tork kapasitesi veya ölçülmüş dinamik performans değildir. En fazla olay kuyruğu doluluğu altı (invalid senaryosu). Kuyruk boyutu uygulamada sabit sınırlandırılmamıştır; ölçülen altı değeri WCET ya da bellek üst sınırı değildir.
+
+\section{Zamanlama regresyonu ve aşırı yük negatif kontrolü}
+Dört görevli ideal RM örneği response-time yinelemesi ve bağımsız 0.1 ms tamsayı tick zamanlayıcı ile 100 ms boyunca karşılaştırılmıştır. Görevler başlangıçta birlikte release edilir; kısa periyot önceliklidir, her tick bir işlemci kaynağı çalışır. Bu süre, periyotların en küçük ortak katı olan 50 ms'lik hiperperiyodun iki tekrarıdır. Sınırdaki son deadline gözlemi simülasyon ufku dışına taşınmaz; analitik response-time kabulü ayrıca yapılmıştır. Gözlenen maksimum süreler:
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule Görev&Analitik $R$ (ms)&Gözlenen $R$ (ms)&$D$ (ms)\\\midrule
+Gözetim&.3&.3&2\\
+Kontrol&1.5&1.5&5\\
+Kestirim&3.8&3.8&10\\
+Planlama&19.8&19.8&50\\\bottomrule
+\end{tabular}
+\end{center}
+Gözlenen deadline kaçırma sıfırdır. Kontrol bütçesinin 4.8 ms'ye çıktığı ayrı analitik aşırı yük negatif kontrolünde üç alt görev deadline denetiminde reddedilir. İlk aşım değerleri sırasıyla 5.7, 12.8, 67.5 ms; bunlar sabit noktaya devam edilmediği için nihai response time değerleri değildir. Toplam kullanım 1.47 olur. Bu ayrı negatif kontrol gerçek süre ölçümü veya sanal olay yürütücüsündeki sekiz kayıp ile aynı deney değildir.
+
+\section{Uygulamaya aktarım ve kabul}
+Platform bağımsız bir robot çekirdeğinde model sağlayıcı, zaman kaynağı, sensör bağdaştırıcısı, nominal kontrol, kısıt filtresi, dağıtıcı, sürücü ve izleyici arayüzleri ayrı test edilmelidir. Saat kaynağı enjekte edilebilirse aynı kontrol mantığı gerçek monoton saat veya sanal saat ile çalıştırılabilir. Kayıtlı ölçümlerin tekrar oynatımı fizik modelini değiştirmeden algoritma regresyonuna izin verir. Gerçek zaman kabulü için hedef işlemci, işletim sistemi sürümü, scheduler ayarları, thread öncelikleri, sensör sürücüleri, ağ yükü, termal durum ve en kötü çalışma koşulları açıkça kaydedilir. WCET analizine ek ölçülen jitter dağılımı, maksimum response time ve deadline kaçırma sayısı raporlanır. Kısa bir benchmark'ta kaçırma görülmemesi sert zaman garantisi değildir.
+
+Bu bölümün V8 referans çekirdeği doğrulanmıştır. Node.js dosya katmanı, gerçek eşzamanlı kuyruk, işletim sistemi zamanlama performansı, ağ saat senkronizasyonu, bitki kapalı çevrimi, gerçek sürücü watchdog'u, fiziksel güvenli duruş, PDF derlemesi ve bağımsız teknik/görsel kabul henüz doğrulanmamıştır. Bölüm 28 model parametrelerinin kaynağını ve hata bütçesini, Bölüm 29 ise simülasyon ve gerçek donanım arasındaki kabul zincirini ayrıntılandıracaktır.
+
+\section{Mühendislik uygulamaları}
+\begin{enumerate}
+\item Aynı twist vektörünün farklı referans noktaları ve sıralamalarındaki fiziksel anlamını Bölüm 11 ile ilişkilendirin. Bir sözleşme reddi örneği oluşturun.
+\item Model şema sürümü, içerik kimliği ve kalibrasyon kimliğini ayrı alanlar olarak tasarlayın. Aktif model değişiminde eski komut yetkisini nasıl kaldıracağınızı belirtin.
+\item Saat ofseti, drift ve senkronizasyon belirsizliğinden veri yaşı üst sınırı türetin.
+\item Üretici/tüketici snapshot'ında yırtık okuma örneği verin; değişmez veri ve bellek yaşam süresinin sorumluluğunu tanımlayın.
+\item Dört görevli RM örneğini response-time yinelemesiyle hesaplayın. Kullanım sınırı aşılıp yine de zamanlanabilir bir harmonik örnek bulun.
+\item Gecikme bütçesini ölçüm oluşumundan fiziksel tepkiye kadar kurun; Bölüm 23 frenleme tamponuyla birleştirin.
+\item Sensor loss senaryosunda son komutun kaynak ölçüm yaşını uygulama sonuna kadar sınırlandıran yeni lease kuralı ekleyin. Yetki kesilme zamanını yeniden ölçün.
+\item Kuyruk kapasitesi, sıra taşması, yeni epoch ve zaman senkronizasyon kaybı için ayrı negatif kontroller yazın.
+\item Gerçek sürücüde disable durumunun güvenli mekanik duruşla neden eşdeğer olmadığını iki farklı robot ailesinde açıklayın.
+\item Sanal yürütücüye ortak 2R fizik bitkisini ekleyin. Ölçüm, kontrol ve fizik adımı sırasını değiştirerek nedensellik ve adım yakınsamasını inceleyin.
+\item Aktüatör limitleri, çözüm fizibil olmaması ve eski ölçüm durumlarını ayıran telemetri kabul matrisi hazırlayın.
+\end{enumerate}
+\chapterbibliography
