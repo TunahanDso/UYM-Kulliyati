@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,scale=1.1]
+\coordinate(O)at(0,0);\coordinate(A)at(2.2,.5);\coordinate(P)at(3.2,1.9);
+\coordinate(B)at(1,2.1);\coordinate(Q)at(2.5,2.9);
+\draw[UYMBlue,line width=4pt](O)--(A)--(P);\draw[UYMGreen,line width=4pt](O)--(B)--(Q);
+\draw[UYMAmber,dashed,thick](P)--(Q)node[midway,right] {TCP doğrusu};
+\draw[UYMBlue,thick](P)..controls(3.9,2.4)and(3.6,3.2)..(Q);
+\fill(O)circle(.06)node[below]{Taban};\fill(P)circle(.06);\fill(Q)circle(.06);
+\node[above right]at(3.65,2.65){Şematik eğri};
+\end{tikzpicture}
