@@ -28,7 +28,7 @@ function candidate(raw:unknown){
  return {book:d.book_id,title:d.title,source:d.source_commit,chapters:d.chapters};
 }
 async function jsonBody(req:Request){
- const limit=100000;if(Number(req.headers.get("content-length")??0)>limit)throw Error("size");
+ const limit=800000;if(Number(req.headers.get("content-length")??0)>limit)throw Error("size");
  const reader=req.body?.getReader();if(!reader)throw Error("body");const parts:Uint8Array[]=[];let length=0;
  try{for(;;){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>limit){await reader.cancel();throw Error("size")}parts.push(value)}}finally{reader.releaseLock()}
  const all=new Uint8Array(length);let at=0;for(const part of parts){all.set(part,at);at+=part.length}return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(all));
@@ -36,9 +36,21 @@ async function jsonBody(req:Request){
 Deno.serve(async req=>{
  if(req.method!=="POST")return reply(405,{error:"method"});
  try{const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))throw Error("auth");await authenticate(auth.slice(7))}catch{return reply(401,{error:"unauthorized_workflow"})}
- let d;try{d=candidate(await jsonBody(req))}catch{return reply(400,{error:"invalid_catalog"})}
+ let raw;try{raw=object(await jsonBody(req))}catch{return reply(400,{error:"invalid_catalog"})}
  const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!url||!key)return reply(503,{error:"unconfigured"});
  async function api(path:string,body?:unknown){const r=await fetch(url+"/rest/v1/"+path,{method:body===undefined?"GET":"POST",headers:{apikey:key!,authorization:"Bearer "+key!,"content-type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error("database");return await r.json()}
+ if(raw.kind==="plan"){
+  try{
+   exact(raw,["kind","source_commit","books"]);
+   if(typeof raw.source_commit!=="string"||!sha.test(raw.source_commit)||!Array.isArray(raw.books)||raw.books.length<1||raw.books.length>999)throw Error("registry");
+   const ids=new Set<string>(),slug=/^[a-z][a-z0-9-]{0,63}$/;
+   for(const item of raw.books){const b=object(item);exact(b,["book_id","title","department","category"]);
+    if(typeof b.book_id!=="string"||!/^UYM-(?!000)[0-9]{3}$/.test(b.book_id)||ids.has(b.book_id)||!validText(b.title,300)||[b.department,b.category].some(v=>v!==null&&(typeof v!=="string"||!slug.test(v))))throw Error("row");ids.add(b.book_id);
+   }
+  }catch{return reply(400,{error:"invalid_registry"})}
+  try{const changed=await api("rpc/scholar_plan_sync",{p_source:raw.source_commit,p_books:raw.books});if(!Number.isInteger(changed))throw Error("receipt");return reply(200,{state:"plan_synced",changed})}catch{return reply(503,{error:"registry_unconfirmed"})}
+ }
+ let d;try{d=candidate(raw)}catch{return reply(400,{error:"invalid_catalog"})}
  try{
   const query="book_id=eq."+d.book;
   const active=await api("scholar_releases?select=version&active=eq.true&"+query);
