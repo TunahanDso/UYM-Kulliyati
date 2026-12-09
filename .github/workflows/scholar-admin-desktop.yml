@@ -1,0 +1,61 @@
+name: Scholar Admin desktop candidate
+on:
+  push:
+    branches: ['work/scholar-admin-ui']
+    paths:
+      - 'scholar/desktop/**'
+      - '.github/workflows/scholar-admin-desktop.yml'
+permissions:
+  contents: read
+concurrency:
+  group: scholar-admin-desktop
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: scholar/desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Calculator regression tests
+        run: |
+          npx tsc src/calculator.ts src/advancedCalc.ts --target ES2022 --module ES2022 --outDir calc-test --skipLibCheck
+          cp src/calculator.test.mjs src/advancedCalc.test.mjs calc-test/
+          node calc-test/calculator.test.mjs
+          node calc-test/advancedCalc.test.mjs
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: scholar/desktop
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare desktop assets
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/icons.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile Tauri commands and test native contracts
+        run: cargo test --manifest-path src-tauri/Cargo.toml
