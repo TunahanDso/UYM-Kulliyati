@@ -1,0 +1,8 @@
+\begin{tikzpicture}[>=Latex]
+\fill[UYMLightBlue](-2,-1.3)rectangle(2,1.3);
+\draw[UYMBlue,thick](-2,-1.3)rectangle(2,1.3);
+\foreach \x in {-2,2}{\foreach \y in {-1.3,1.3}{\fill[UYMBlue](\x,\y)circle(.09);}}
+\fill[UYMAmber](.6,.4)circle(.085)node[below left]{CoM};
+\draw[<->,UYMAmber,thick](.6,.4)--(.6,1.3)node[midway,right]{Marj};
+\draw[->](0,0)--(2.8,0)node[right]{$x$};\draw[->](0,0)--(0,1.8)node[above]{$y$};
+\end{tikzpicture}
