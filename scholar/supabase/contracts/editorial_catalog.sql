@@ -66,7 +66,7 @@ begin
   select version into old_version from public.scholar_releases where book_id=p_book and active;
   if old_version is distinct from p_expected_version then raise exception 'active release changed';end if;
   if old_version is not null and (split_part(old_version,'.',1)<>'0' or string_to_array(old_version,'.')::numeric[] >= string_to_array(p_version,'.')::numeric[]) then raise exception 'preview must not replace a final or newer release';end if;
-  result:=public.scholar_publish_release(p_book,c.title,p_version,p_sha,p_source,p_bytes,true);
+  result:=public.scholar_publish_release(p_book,left(c.title,270)||' — Geliştirme baskısı',p_version,p_sha,p_source,p_bytes,true);
   update public.scholar_editorial_catalog set preview_version=p_version,preview_source_commit=p_source,preview_pages=p_pages,preview_chapters=included where book_id=p_book;
   return result;
 end;
