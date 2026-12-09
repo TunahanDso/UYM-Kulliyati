@@ -1,6 +1,6 @@
 import React, {useEffect,useState,useRef,useCallback} from "react";
 import {createRoot} from "react-dom/client";
-import {invoke} from "@tauri-apps/api/core";
+import {invoke} from "./platform";
 import {BookOpen,Library as LibraryIcon,Search,Sun,Moon,LogOut,RefreshCw,ShieldCheck,ArrowRight,PanelLeftClose,PanelLeftOpen,GraduationCap,Settings,Pencil,CalendarDays,LayoutDashboard,NotebookPen,Timer,Calculator,Bell} from "lucide-react";
 import "./styles.css";
 import Reader from "./Reader";
