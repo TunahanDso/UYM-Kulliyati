@@ -1,6 +1,5 @@
 name: Scholar autonomous publication
-# Candidate CI 48305499520 passed build and independent verification for every discovered book.
-# Editorial progress is reconciled separately; activation retains its own integrity gate.
+# Scoped OIDC publication; initial single-book canary. Existing releases stay intact.
 on:
   push:
     branches: [main]
@@ -11,79 +10,39 @@ on:
 permissions:
   contents: read
   actions: read
+  id-token: write
 concurrency:
   group: scholar-autonomous-publication
   cancel-in-progress: false
 jobs:
   gate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    outputs:
-      ready: ${{ steps.ci.outputs.ready }}
-      target: ${{ steps.scope.outputs.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     steps:
-      - name: Require successful independent candidate CI for pinned publisher
-        id: ci
+      - name: Check trusted candidate unit test identity
         env:
           GH_TOKEN: ${{ github.token }}
-          PIN: 5da3a53889d293cf6001764c4a4e8f3615614e69
-          CI_RUN: '48305499520'
+          PIN: 5ae47b232821965507a776fd6cb39e1c44288132
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN" > ci.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48331455647" > ci.json
           python - <<'PY'
-          import json,os
+          import os,json
           d=json.load(open("ci.json"))
-          if d["head_sha"]!=os.environ["PIN"] or d["workflow_id"]!=446887335 or d["event"]!="push" or d["head_branch"]!="work/scholar-universal-catalog":
-              raise SystemExit("Candidate CI identity mismatch")
-          ready=d["status"]=="completed" and d["conclusion"]=="success"
-          print("Candidate CI:",d["status"],d["conclusion"])
-          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("ready="+str(ready).lower()+"\n")
-          if d["status"]=="completed" and not ready:raise SystemExit("Candidate CI did not pass; publication blocked")
-          PY
-      - uses: actions/checkout@v4
-        if: steps.ci.outputs.ready == 'true'
-        with:
-          ref: 5da3a53889d293cf6001764c4a4e8f3615614e69
-          persist-credentials: false
-      - name: Install trusted state reader
-        if: steps.ci.outputs.ready == 'true'
-        run: python -m pip install -r scholar/publishing/requirements.txt
-      - name: Verify rollout canary before opening all-book publication
-        if: steps.ci.outputs.ready == 'true'
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
-          CANARY_BOOK: UYM-008
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json,os,re,subprocess,sys
-          sys.path.insert(0,"scholar/publishing")
-          from auto_preview import snapshot
-          book=os.environ["CANARY_BOOK"]
-          c,a=snapshot(book)
-          target=book
-          if c and a and c["source_commit"]==a["source_commit"]==c["preview_source_commit"] and c["preview_version"]==a["version"]:
-              m=re.fullmatch(r"0[.]1[.]([1-9][0-9]{9,19})",a["version"])
-              if m:
-                  run=json.loads(subprocess.check_output(["gh","api","repos/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+m[1]],text=True))
-                  if run["status"]=="completed" and run["conclusion"]=="success" and run["head_branch"]=="main" and run["path"].split("@")[0]==".github/workflows/scholar-auto-publish.yml":
-                      target=""
-          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("target="+target+"\n")
-          print("Rollout:", "all discovered books" if not target else "canary "+target)
+          assert d["head_sha"]==os.environ["PIN"] and d["workflow_id"]==446884911 and d["event"]=="push" and d["head_branch"]=="work/scholar-universal-catalog"
+          assert d["status"]=="completed" and d["conclusion"]=="success"
           PY
   release:
     needs: gate
-    if: needs.gate.outputs.ready == 'true'
-    uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-universal-build.yml@5da3a53889d293cf6001764c4a4e8f3615614e69
+    uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-universal-build.yml@5ae47b232821965507a776fd6cb39e1c44288132
     with:
-      publisher_ref: 5da3a53889d293cf6001764c4a4e8f3615614e69
-      target_book: ${{ needs.gate.outputs.target }}
+      publisher_ref: 5ae47b232821965507a776fd6cb39e1c44288132
+      target_book: UYM-008
       incremental: true
       publish: true
     secrets:
-      SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
       SCHOLAR_R2_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
       SCHOLAR_R2_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
