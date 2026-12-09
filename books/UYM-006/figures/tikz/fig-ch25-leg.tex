@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex]
+\coordinate(O)at(0,2.8);\coordinate(K)at(-.8,1.4);\coordinate(F)at(.15,0);
+\draw[->](O)--(1.5,2.8)node[right]{$x$};\draw[->](O)--(0,3.8)node[above]{$z$};
+\draw[dashed](O)--(0,.9);
+\draw[UYMBlue,line width=5pt](O)--(K)node[midway,left]{$l_1$};
+\draw[UYMGreen,line width=5pt](K)--(F)node[midway,right]{$l_2$};
+\foreach \p in {O,K,F}{\fill[white,draw=UYMBlue,thick](\p)circle(.075);}
+\draw[->,UYMAmber](0,2.1)arc(-90:-119.7:.7);
+\node at(-.32,1.96){$q_1$};\node[left]at(K){$q_2$};
+\node[below]at(F){Ayak $(x,z)$};
+\end{tikzpicture}
