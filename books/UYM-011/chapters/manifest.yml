@@ -1,5 +1,5 @@
 book: UYM-011
-version: '0.1'
+version: '0.2'
 chapters:
   - number: '01'
     title: "Sistem düşüncesi ve model merkezli mühendislik"
@@ -9,7 +9,8 @@ chapters:
   - number: '02'
     title: "Paydaşlar, operasyonel kavram ve gereksinimler"
     part: 1
-    status: planned
+    status: draft
+    file: chapters/02-paydaslar-ve-gereksinimler.tex
   - number: '03'
     title: "Model semantiği, soyutlama ve metamodelleme"
     part: 1

@@ -1,0 +1,5 @@
+need,requirement,model,test,status
+N-01,R-01,M-01,T-01,analytic_fail
+N-02,R-02,M-02,T-02,planned
+N-02,R-03,M-03,T-03,planned
+N-03,R-04,M-04,T-04,planned

@@ -1,0 +1,208 @@
+\chapter{Paydaşlar, Operasyonel Kavram ve Gereksinim Mühendisliği}
+\label{ch:requirements}
+\begin{chaptergoalbox}
+Paydaş ihtiyaçlarını belirlemek, operasyonel senaryoları modellemek, ölçülebilir gereksinimler türetmek, fiziksel kısıtlar altında tahsis yapmak ve doğrulama kanıtını sürümlemek.
+\end{chaptergoalbox}
+
+\section{İhtiyaç, gereksinim ve tasarım kararı}
+Bir üretim hattının çevrim süresini azaltmak isteyen paydaşın ihtiyacı, motorun yüksüz hızını artırmakla aynı şey değildir. Yükleme, güvenli duruş veya operatör beklemesi baskın ise hız artışı hiçbir operasyonel kazanç sağlamayabilir. NASA sistem mühendisliği yaklaşımında paydaş beklentileri, operasyonel kavram ve teknik gereksinimler birbirini besleyen süreçlerdir \cite{nasaStake,nasaReq}. ISO/IEC/IEEE 29148:2018 gereksinim mühendisliğini yaşam döngüsü bağlamında ele alır \cite{iso29148}. Buradaki şablonlar öğreticidir; standart uygunluğu iddiası taşımaz.
+
+\begin{definitionbox}{İhtiyaç ve çözüm uzayı}
+İhtiyaç paydaşın elde etmek istediği sonucu, gereksinim sistemin doğrulanabilir yükümlülüğünü, kısıt ise kabul edilebilir çözüm uzayının sınırını ifade eder. Tasarım kararı bu uzay içinden seçilen gerçekleştirme biçimidir.
+\end{definitionbox}
+
+\section{Paydaş haritası}
+Paydaş yalnızca satın alan kişi değildir. Sistemi kullanan, bakım yapan, tasarlayan, üreten, etkilenebilen ve hizmetten çıkaran tarafların beklentileri değişir. Dijital ikizde ayrıca veri sahipliği, bilgi güvenliği ve model bakım sorumluluğu vardır.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{28mm}XX}
+\toprule
+Paydaş & İhtiyaç & Örnek kanıt\\
+\midrule
+Operatör & Öngörülebilir hareket & Kullanım senaryosu ve kullanıcı kabulü\\
+Üretim yöneticisi & Çevrim süresi ve kullanılabilirlik & Temsilî yükte çevrim ölçümü\\
+Bakım ekibi & Arıza teşhisi ve erişim & Bakım ve teşhis denemesi\\
+Emniyet sorumlusu & Tehlikelerin kontrolü & Risk analizi ve bağımsız test\\
+Veri sorumlusu & Yetkili erişim, veri kökeni & Erişim ve kayıt incelemesi\\
+Sistem mühendisi & Tutarlı arayüzler & Model ve test matrisi\\
+\bottomrule
+\end{tabularx}
+\caption{Öğretici servo ekseni ve ikizi için paydaş haritası.}
+\end{table}
+
+Her paydaş kaydı rolü, karar yetkisini, yaşam döngüsü aşamasını, ihtiyacın kaynağını ve onay durumunu içerir. Zorunlu emniyet kısıtları ile maliyet veya hız tercihleri aynı tür ölçüt değildir. Kısıtları sağlamayan tasarımlar önce elenir; kalan tasarımlar üzerinde tercih optimizasyonu yapılır.
+
+İhtiyaç keşfinde talep edilen özelliğin hangi problemi çözdüğü araştırılır. Operatörün hızlı hareket talebi, gerçek çevrimin gözlenmesiyle desteklenmelidir. Çelişkiler seçenek, etki, karar sahibi ve gerekçesi ile kaydedilir. Onaylanmamış bir beklenti kesin kabul şartı gibi sunulmaz.
+
+\section{Operasyonel kavram ve senaryolar}
+ConOps, sistemin yaşam döngüsü boyunca nasıl kullanılacağını açıklar. Aktörler, işletim modları, başlatma, normal görev, bozulmuş çalışma, bakım ve hizmetten çıkarma bu modelde ele alınır. Her senaryo bir tetik, önkoşul, olay dizisi, beklenen sonuç ve son koşul içerir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{20mm}XX}
+\toprule
+Senaryo & Tetik ve önkoşul & Beklenen sonuç\\
+\midrule
+S-01 & Başlatma, yerel izin var & Hazır durumuna geçiş\\
+S-02 & Hazır, geçerli komut & Tanımlı performansla hareket\\
+S-03 & İkiz telemetrisi eskimiş & İkiz önerisi engellenir\\
+S-04 & Yerel arıza veya emniyet talebi & Risk analizinde belirlenen tepki\\
+S-05 & Yetkili bakım talebi & Hareket izinleri bakım prosedürüne göre yönetilir\\
+S-06 & İkiz model güncellemesi & Sürüm uyumu doğrulanmadan etkinleştirilmez\\
+\bottomrule
+\end{tabularx}
+\caption{Nominal, bozulmuş ve bakım senaryoları.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=11mm,s/.style={draw=UYMBlue,rounded corners,align=center,fill=UYMLightBlue,minimum width=24mm,minimum height=10mm},l/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+\node[s] (off) {Kapalı};
+\node[s,right=of off] (ready) {Hazır};
+\node[s,right=of ready] (run) {Hareket};
+\node[s,below=of ready] (fault) {Arıza};
+\node[s,below=of off] (maint) {Bakım};
+\draw[->] (off)--node[l,above]{izin}(ready);
+\draw[->] (ready) to[bend left=18] node[l,above]{komut}(run);
+\draw[->] (run) to[bend left=18] node[l,below]{bitti}(ready);
+\draw[->] (ready)--(fault);
+\draw[->] (run)--(fault);
+\draw[->] (fault)--node[l,below]{yetki}(maint);
+\draw[->] (maint)--node[l,left]{kontrol}(off);
+\end{tikzpicture}
+\caption{Öğretici mod grafiği. Arızadan doğrudan harekete geçiş yoktur; grafik tek başına emniyet uygulaması değildir.}
+\end{figure}
+
+Bir sonlu durum makinesi $M=(Q,E,\delta,q_0)$ olarak gösterilebilir. $Q$ modlar, $E$ olaylar, $\delta$ geçiş fonksiyonu ve $q_0$ başlangıç modudur. Gerçek sistemde geçiş korulları ve zaman koşulları da gerekir. Hazırdan harekete geçiş için komut geçerliliği ve yerel izin birlikte sağlanmalıdır. Geçersiz olay varsayılan hareket komutu doğurmamalıdır. Yerel emniyet işlevleri uzak ikiz hizmetinden bağımsız tasarlanır.
+
+\section{Gereksinim dili ve kayıt şeması}
+Gereksinim yazımında koşul, yükümlü öğe, davranış, ölçü birimi, sınır ve kabul yöntemi belirlenir. Tek cümlede birden fazla bağımsız yükümlülük birleştirilirse bir testin geçmesi diğerinin durumunu belirsiz bırakabilir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{32mm}X}
+\toprule
+Alan & Anlamı\\
+\midrule
+Kimlik ve sürüm & Kalıcı referans ve değişiklik geçmişi\\
+İfade ve koşul & Yükümlülük ve işletim zarfı\\
+Kaynak ve gerekçe & İhtiyaç, üst gereksinim veya türetim\\
+Tahsis & Sorumlu sistem veya alt sistem\\
+Doğrulama yöntemi & Analiz, inceleme, gösterim veya test\\
+Kabul ölçütü & Ölçülen büyüklük, sınır, karar kuralı\\
+Kanıt durumu & Planlandı, geçti, başarısız veya belirsiz; sürümlü kayıt\\
+\bottomrule
+\end{tabularx}
+\caption{Araçtan bağımsız gereksinim kayıt modeli.}
+\end{table}
+
+\begin{principlebox}{Tekil doğrulanabilirlik ve bütünsel tutarlılık}
+Her gereksinimin kendi başına anlaşılır olması yeterli değildir. Gereksinim kümesi birlikte gerçekleştirilebilir, çelişkisiz ve amaçlanan kullanım açısından yeterli olmalıdır.
+\end{principlebox}
+
+Operasyonel etkinlik ölçüsü (MOE) paydaş amacına ilişkin sonucu; performans ölçüsü (MOP) sistemin teknik davranışını; teknik performans ölçüsü (TPM) geliştirme boyunca izlenen teknik hedefi ifade eder. Örneğin çevrim süresi MOE, eksen hız hedefi MOP, tahmin edilen tork marjı TPM olabilir. Bu sınıflandırma projeye göre uyarlanır.
+
+\section{Fiziksel gereksinim türetimi}
+Bölüm 1'deki R-01 şartı, $0.1$ Nm sabit net tork altında sıfır başlangıç hızından $0.5$ s içinde $2$ rad/s hızına erişilmesini istemektedir. Temel model bu gereksinimi karşılamamıştır. Kabul şartını değiştirmeden çözüm uzayını inceleyelim.
+
+\[
+\omega(T)=\frac{\tau}{b}(1-e^{-bT/J}),\qquad
+\tau_{\min}(J,b)=\frac{b\omega_r}{1-e^{-bT/J}}.
+\]
+$J,b,T,\omega_r>0$ ve $\tau>b\omega_r$ koşullarında sabit tork için
+\[
+J\leq \frac{-bT}{\ln(1-b\omega_r/\tau)}.
+\]
+$b=0.04$ Nm\,s/rad, $\tau=0.1$ Nm, $T=0.5$ s ve $\omega_r=2$ rad/s için $J_{\max}\simeq0.01243$ kg\,m$^2$ elde edilir. Nominal atalet $0.02$ kg\,m$^2$ olduğundan mekanik tasarım değişikliği gerekli olabilir. Nominal atalet ayrıca zorunlu şart olsaydı iki şart çelişirdi. Hangi büyüklüğün gereksinim, hangisinin tasarım değişkeni olduğu kayıt altına alınır.
+
+\subsection{Belirsizlik altında sağlam tahsis}
+Şimdi yeni bir performans hedefi için torku tasarım değişkeni kabul edelim. Bu, R-01'in otomatik revizyonu değildir. Sentetik üretim toleransları
+\[
+J\in[0.018,0.022],\qquad b\in[0.036,0.044]
+\]
+olsun. Sabit pozitif tork için çözüm
+\[
+\omega(T)=\frac{\tau}{J}\int_0^T e^{-bs/J}\dd s
+\]
+biçimindedir. $b$ arttıkça hız azalır. Ayrıca sabit $b$ için gerekli tork formülünün paydası $J$ arttıkça azalır. Dolayısıyla bu dikdörtgen tolerans zarfında en kötü köşe $J=0.022$, $b=0.044$ değerleridir.
+\[
+\tau_{\rm robust}=\frac{0.044\cdot2}{1-e^{-1}}\simeq0.139214\ {\rm Nm}.
+\]
+Nominal tork $0.126558$ Nm olup tolerans nedeniyle yaklaşık yüzde 10 artış gerekir. Bu sınır model biçimi hatasını, elektriksel geçici rejimleri ve termal davranışı kapsamaz.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Atalet (kg m$^2$)},ylabel={Gerekli tork (Nm)},xmin=.01,xmax=.03,grid=major,legend pos=north west]
+\addplot[UYMBlue,thick,domain=.01:.03,samples=70]{.08/(1-exp(-.02/x))};
+\addlegendentry{$b=0.040$}
+\addplot[UYMRed,dashed,domain=.01:.03,samples=70]{.088/(1-exp(-.022/x))};
+\addlegendentry{$b=0.044$}
+\addplot[UYMGreen,dotted,domain=.01:.03]{.1};
+\addlegendentry{R-01 torku}
+\end{axis}
+\end{tikzpicture}
+\caption{Süre ve hız hedefi için tork--atalet tasarım uzayı. Analitik, sentetik veriler.}
+\end{figure}
+
+\begin{workedexamplebox}{Aktüatör ve sürücüye tahsis}
+Doğrudan tahrikli örnekte $k_t=0.08$ Nm/A ve en kötü dış yük torku $0.025$ Nm olsun. $\tau_{\rm net}=k_t i-\tau_L$ tanımıyla
+\[
+i\geq\frac{0.139214+0.025}{0.08}\simeq2.053\ {\rm A}.
+\]
+Bu yalnızca ideal akım gereksinimidir. Akım yükselme süresi, gerilim sınırı, sıcaklık ve motorun sürekli/tepe akım ayrımı ayrıca analiz edilir. Sonuç bir fiziksel motor seçim onayı değildir.
+\end{workedexamplebox}
+
+\section{Dijital ikizin gecikme bütçesi}
+Örnekleme beklemesi, ağ, kuyruk, kestirim ve saat hatası ayrı katkılardır. Deterministik üst sınırlar tanımlanmış ve geçerliyse toplam veri yaşı için
+\[
+A_{\max}\leq T_s+L_n+L_q+L_e+\epsilon_c
+\]
+yazılabilir. Örnek bütçe $10+12+5+8+3=38$ ms'dir. $50$ ms hedefe göre $12$ ms marj kalır. Her terimin yüzde 99 yüzdelik değeri deterministik sınır değildir; toplamın dağılımı veya geçerli olasılıksal sınırı ayrıca değerlendirilir.
+
+Hız türevi $a_{\max}=10$ rad/s$^2$ ve ölçüm hata sınırı $0.03$ rad/s ise eski ölçümü güncel kabul etmenin toplam hata sınırı
+\[
+|\omega(t_d)-y(t_s)|\leq a_{\max}A_{\max}+0.03=0.41\ {\rm rad/s}
+\]
+olur. Uygulama toplam $0.15$ rad/s hata istiyorsa son ölçümü tutmak için veri yaşı en fazla $(0.15-0.03)/10=0.012$ s olmalıdır. Daha uzun gecikmede öngörü kullanılabilir ancak öngörü hatası bağımsız olarak değerlendirilmelidir.
+
+\section{Doğrulama ve kabul kararı}
+Analiz hesaplanabilir fiziksel sınırlara, inceleme belgelenmiş özelliklere, gösterim gözlenebilir işlevlere ve test kontrollü giriş-çıkış davranışına uygulanabilir. Bir gereksinim birden fazla kanıt gerektirebilir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{16mm}Xp{19mm}X}
+\toprule
+Kimlik & Ölçüt & Yöntem & Durum\\
+\midrule
+R-01 & 0.1 Nm ile 0.5 s içinde 2 rad/s & Analiz & Temel model başarısız\\
+R-02 & İkiz veri yaşı en çok 50 ms & Test & Planlandı\\
+R-03 & Eski veri ile ikiz önerisi yok & Test & Planlandı\\
+R-04 & Sonuçta model sürümü mevcut & İnceleme & Planlandı\\
+\bottomrule
+\end{tabularx}
+\caption{Örnek doğrulama matrisi. Planlanan kanıt yürütülmüş test değildir.}
+\end{table}
+
+Alt sınır gereksinimi için ölçülen $\hat y$ ve geçerli katı hata sınırı $u$ verildiğinde $\hat y-u\geq y_{\min}$ temkinli kabul kuralıdır. $\hat y+u<y_{\min}$ ise ret kesindir. Diğer durumlarda kanıt belirsizdir. Örneğin $2.02$ rad/s ölçümünde $0.03$ rad/s hata sınırı alt ucu $1.99$ rad/s yapar. $2$ rad/s hedefin karşılandığı gösterilemez. Standart ölçüm belirsizliği otomatik olarak katı hata sınırı değildir.
+
+\section{Değişiklik yönetimi ve izlenebilirlik}
+Bir gereksinim revize edilince tahsis, model parametresi, test prosedürü ve eski kanıtın geçerliliği birlikte incelenir. Eski test kaydı tarihsel olarak korunur; yeni şart için kendiliğinden kanıt sayılmaz.
+
+Bir yönlü bağımlılık grafiğinde $G=(V,E)$ düğümler ihtiyaç, gereksinim, model, test ve kanıt; kenarlar gerekçe veya bağımlılık ilişkisidir. Değişen düğümün erişilebilir ardılları inceleme adayıdır. Döngü durumunda ziyaret edilmiş düğümler yeniden işlenmez. Erişilebilirlik gerçek etkiyi kesinleştirmez, inceleme gereğini gösterir. Bu bölümün örnek CSV dosyası ihtiyaç, gereksinim, model ve test kimliklerini birbirine bağlar.
+
+\section{Alıştırmalar ve seçili yanıtlar}
+\begin{enumerate}
+\item Bakım teknisyeni ve veri yöneticisi için ayrı operasyon senaryoları ve gereksinimler yazın.
+\item $J=0.02$, $b=0.04$, hedef hız 2 rad/s ve süre 0.3 s için minimum torku hesaplayın.
+\item Ağ gecikmesi 12 ms yerine 27 ms olursa toplam bütçe ve marjı bulun.
+\item 2.06 rad/s ölçümü ve 0.03 rad/s katı hata sınırı için kabul kararı verin.
+\item Model güncellemesinin eski kanıtı geçersiz kılabileceği üç durumu açıklayın.
+\item Enerji verimliliği örneğiyle ihtiyaç, gereksinim ve tasarım kararını ayırın.
+\end{enumerate}
+İkinci soruda $0.08/(1-e^{-0.6})\simeq0.17731$ Nm bulunur. Üçüncü soruda toplam 53 ms, marj eksi 3 ms'dir. Dördüncü soruda alt uç 2.03 rad/s olup belirtilen hata sınırı ve diğer test koşulları altında kabul mümkündür.
+
+\section{Sonuç}
+Paydaş amacından teknik yükümlülüğe geçiş; senaryo, fiziksel sınır, tasarım tahsisi, test ve kanıt arasındaki ilişkiyle sağlanır. Sonraki bölüm bu ilişkilerin ortak anlamını model semantiği, soyutlama ve metamodelleme yoluyla ele alacaktır.
+\chapterbibliography
