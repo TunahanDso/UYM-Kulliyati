@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.5.0; 5/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.6.0; 6/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -25,3 +25,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 5 — Katmanlı, davranışsal ve hibrit otonomi mimarileri](chapters/05-otonomi-mimarileri.tex)
 - [Bölüm 5 laboratuvarı](simulations/python/ch05-architecture.py): `python3 books/UYM-008/simulations/python/ch05-architecture.py`
 - [Kısım I teknik kontrol kaydı](validation/part-01.md)
+
+- [Bölüm 6 — Görev modelleme, hedefler ve öncelikler](chapters/06-gorev-modelleme.tex)
+- [Bölüm 6 laboratuvarı](simulations/python/ch06-mission.py): `python3 books/UYM-008/simulations/python/ch06-mission.py`
+- [Bölüm 6 doğrulama kaydı](validation/ch06.md)
