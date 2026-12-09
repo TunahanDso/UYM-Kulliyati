@@ -1,0 +1,184 @@
+\chapter{Ürün Platformları, Varyantlar ve Sistem Mimarisi}
+\label{ch:platforms}
+\begin{chaptergoalbox}
+Okuyucu ürün ailesi ile platformu ayırabilecek; fonksiyonları fiziksel modüllere eşleyebilecek; mekanik, elektriksel, veri ve termal arayüz sözleşmeleri kurabilecek; geçerli varyantları mantıksal kısıtlarla tanımlayabilecek; ortaklaştırmanın maliyet ve fiziksel performans etkisini hesaplayabilecek; değişiklik yayılımı ve doğrulama kapsamını yönetebilecektir.
+\end{chaptergoalbox}
+
+\section{Tek makineden ürün ailesine}
+Önceki üç bölümde endüstriyel servo ekseninin ihtiyaçlarını, gereksinimlerini ve olgunluk ölçütlerini oluşturduk. Şimdi müşterilerin farklı hareket mesafeleri, yükler, arayüzler ve montaj yönleri talep ettiğini düşünelim. Her müşteri için sıfırdan yeni mekanik çizim, elektronik kart ve kontrol yazılımı üretmek kısa vadede esnek görünür. Ancak çeşitlilik arttıkça bakım belgeleri, tedarik kalemleri, yazılım sürümleri, yedek parçalar ve doğrulama deneyleri çoğalır. Ters yaklaşımda ise bütün müşterilere aynı en yüksek kapasiteli ürünü vermek, küçük yük uygulamalarında gereksiz kütle, maliyet ve enerji tüketimi oluşturabilir.
+
+\begin{definitionbox}{Ürün ailesi ve platform}
+Ürün ailesi, farklı kullanım ihtiyaçlarını karşılayan ilişkili ürünler kümesidir. Ürün platformu, bu ürünlerin kontrollü türetilmesine olanak veren ortak bileşenler, arayüzler, tasarım kuralları, yazılım ve üretim varlıklarının oluşturduğu altyapıdır. Varyant, tanımlanmış kurallara uygun bir ürün konfigürasyonudur.
+\end{definitionbox}
+Bir platform yalnız ortak kontrol kartı değildir. Örneğin iki farklı eksende aynı kart kullanılsa dahi pin atamaları, haberleşme protokolü, kalibrasyon yapısı ve üretim testleri birbirinden farklıysa ortak kartın sağladığı avantaj sınırlı kalabilir. Platformun ekonomik değeri tekrar kullanılabilen ve değişiklik karşısında yönetilebilen tasarım bilgisinden gelir \cite{ulrich1995,ulrich2020,meyer1997}.
+
+\section{Fonksiyonel mimariden fiziksel mimariye}
+Ürün mimarisi, işlevlerin düzenlenişini, fiziksel bileşenlere dağılımını ve etkileşen parçaların arayüzlerini kapsar \cite{ulrich1995}. Önce ürünün ne yapması gerektiği yazılır; fiziksel çözüm bundan sonra ayrıştırılır. Servo ekseninin işlevleri enerji alma, elektriksel gücü mekanik harekete dönüştürme, hareketi iletme, konumu ölçme, komutu işleme, hareketi denetleme, durumu bildirme, ısıyı uzaklaştırma ve tehlikeleri kontrol etme olarak örneklenebilir.
+
+Bir işlev birden çok bileşene dağıtılabilir. Örneğin konumu ölçmek için enkoder, sinyal işleme devresi, örnekleme zamanlaması ve kalibrasyon verisi birlikte çalışır. Bir bileşen de birden çok işlevi taşıyabilir. Alüminyum muhafaza, elektronik kartı fiziksel olarak korurken ısı yayıcı ve elektromanyetik ekranlamanın bir parçası olabilir.
+
+İşlev-bileşen eşlemesini $A_{ij}$ boyutsuz ikili matris ile gösterelim. $A_{ij}=1$ ise $i$ işlevi $j$ bileşenine tahsis edilmiştir; aksi halde sıfırdır. Her gerekli işlev için $\sum_j A_{ij}\geq1$ olması ilk kapsama kontrolüdür. Ancak bu koşul işlevin gerçekten gerçekleştirildiğini kanıtlamaz; arayüz, fiziksel performans ve doğrulama ayrıca incelenir.
+
+\input{figures/tikz/fig-ch04-platform-architecture}
+
+\subsection{Modüler ve bütünleşik mimari}
+Modüler mimaride belirli işlevler nispeten bağımsız modüllere tahsis edilir ve arayüzler açıkça tanımlanır. Bütünleşik (integral) mimaride işlevler ve fiziksel bileşenler daha yoğun biçimde iç içe geçer. Ayrı motor-sürücü modülleri servis kolaylığı ve çeşitlilik sağlayabilirken motor ve sürücünün aynı muhafazada bütünleşmesi kablo sayısını azaltabilir; ancak ısıl etkileşim ve servis bağımlılığı artabilir. Bu iki uç arasında hibrit düzenler bulunur. Her modül sınırı arayüz maliyeti, bağlantı kaybı, hacim ve hata kaynağı da oluşturabilir.
+
+\begin{principlebox}{Modülerlik hedef değil araçtır}
+Değişme sıklığı, fiziksel bağlaşım, servis ihtiyacı, üretim yöntemi ve doğrulama maliyeti birlikte değerlendirilerek modül sınırı seçilir. Yüksek modül sayısı kendiliğinden iyi mimari anlamına gelmez.
+\end{principlebox}
+
+\section{Modül sınırları ve arayüz sözleşmeleri}
+Arayüz (interface), iki alt sistemin birbirine bağımlı özelliklerini sınırda tanımlar. Bir konnektörün geometrik olarak takılabilmesi elektriksel veya işlevsel uyumluluğu kanıtlamaz. Arayüz sözleşmesi (interface contract) her iki tarafın yükümlülüklerini, varsayımlarını, izin verilen çalışma bölgesini ve hata davranışını birlikte belirtir.
+
+\begin{table}[htbp]\centering\small
+\caption{Servo platformu için arayüz sözleşmesi başlıkları}
+\begin{tabularx}{\textwidth}{p{.20\textwidth}XX}
+\toprule
+Alan & Tanımlanacak özellikler & Kanıt örneği\\
+\midrule
+Mekanik & Datum, bağlantı geometrisi, yük ve rijitlik sınırları & Çizim, yük deneyi, tolerans analizi\\
+Elektrik & Gerilim, akım, polarite, pin, geçici olay sınırları & Elektriksel test, şema, termal ölçüm\\
+Veri & Birim, endian, mesaj kimliği, sürüm, hata kodu & Protokol uyumluluk testi\\
+Zamanlama & Örnekleme, gecikme, jitter, zaman damgası & Zaman ölçüm kaydı\\
+Termal & Isı akışı, ortam ve yüzey sıcaklığı sınırları & Termal model ve deney\\
+Servis & Erişim, değişim, kalibrasyon ve revizyon & Bakım ve değişim deneyi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bir arayüzün çalışması, sağlayıcının garanti ettiği davranışın tüketicinin varsayımlarını karşılamasına bağlıdır. Örneğin 48 V nominal bir DC güç modülünün kullanılabilir çıkış gerilim aralığı 44--52 V, sürücünün kabul ettiği aralık 42--54 V ise yalnız kararlı gerilim açısından kapsama vardır. Ancak yük geçicileri, gerilim düşümü, kablo akımı, rejeneratif enerji, topraklama, aşırı akım koruması ve hata davranışları henüz kanıtlanmamıştır. Sayılar örnek tasarım değerleridir; güvenli devre tasarımının yerine geçmez.
+
+\subsection{Zamanlama sözleşmesi ve gecikme bütçesi}
+Algıla--hesapla--uygula zincirinde en kötü durumda sensör gecikmesi $t_s$, veri aktarımı $t_n$, hesaplama $t_c$, aktüatör güncellemesi $t_a$ (tümü ms) ve ortak zamanlama belirsizliği $t_j$ (ms) olsun. Ardışık ve örtüşmeyen gecikmeler için muhafazakâr toplam:
+\[
+t_{\mathrm{end}} \leq t_s+t_n+t_c+t_a+t_j.
+\]
+Örneğin 0,20, 0,10, 0,25, 0,15 ve 0,10 ms sınırları toplam 0,80 ms verir. 1 ms son teslim süresi için 0,20 ms marj vardır. Haberleşme modülü değiştiğinde $t_n$ 0,45 ms olursa toplam 1,15 ms'ye çıkar. Mesaj biçimi değişmemiş olsa da zamanlama sözleşmesi ihlal edilir. Bu değerler ölçülmüş gecikmeler değildir. Üst sınırlar bağımsız ölçüm, zaman senkronizasyonu ve ilgili yük koşullarında kanıtlanmalıdır.
+
+\section{Ürün ailesinin özellik modeli}
+Servo platformunda üç nominal hareket mesafesi (150, 300, 450 mm), iki motor sınıfı (S ve H), iki montaj yönü (yatay ve dikey), iki fren seçeneği (var/yok) ve iki haberleşme seçeneği (CAN ve EtherCAT) önerilsin. Bu seçeneklerin protokol uyumluluğu ve mekanik yeterliliği eğitim amacıyla henüz açık kabul edilir.
+
+Kısıtlar olmadan aday sayısı:
+\[
+N_{\mathrm{raw}}=\prod_{k=1}^{m}n_k=3\cdot2\cdot2\cdot2\cdot2=48.
+\]
+$n_k$ ilgili özellik grubunun seçenek sayısı, $m$ grup sayısıdır. Her gruptan tam bir seçenek seçilir.
+
+Örnek iç tasarım kuralı: 450 mm varyantı H motor ister. Dikey montaj fren seçeneğini zorunlu kılar. Bunlar bu ailenin kurgusal ürün kurallarıdır; frenin bulunması dikey eksenin güvenli olduğunu tek başına kanıtlamaz. Fren tipi, yük, enerji kaybı davranışı, mekanik tutma kapasitesi ve gerekli güvenlik fonksiyonları ayrı tasarlanır.
+
+$L_{450},M_H,O_V,B$ boyutsuz mantıksal değişkenler olsun. Kurallar:
+\[
+L_{450}\Rightarrow M_H,\qquad O_V\Rightarrow B.
+\]
+Birinci kural uzunluk-motor çiftlerini altıya karşı beşe indirir. İkinci kural yön-fren çiftlerini dörde karşı üçe indirir. Bağımsız bu iki kısıt ve iki haberleşme seçeneği için $N_{\mathrm{valid}}=5\cdot3\cdot2=30$. Geçerli konfigürasyon, fiziksel olarak doğrulanmış ürün anlamına gelmez; sadece tanımlanmış kombinasyon kurallarını ihlal etmemektedir.
+
+\input{figures/tikz/fig-ch04-feature-model}
+
+\subsection{Kurallı konfigürasyon ile ürün kimliği}
+Her varyantın tekil kodu, seçilen özellikler ve kullanılan revizyonlarla ilişkilendirilmelidir. Örneğin L300-H-V-B-CAN kodu 300 mm, H motor, dikey yön, frenli ve CAN seçeneklerini anlatır. Kod ürünün tam üretim kaydı değildir. Donanım, yazılım, parametre paketi, malzeme revizyonu, kalibrasyon dosyası ve seri numarası ayrıca kaydedilir.
+
+Bir müşteri siparişinde seçilemeyen özellikler arayüzde gizlense bile konfigürasyon doğrulaması sunucu veya üretim hazırlığı tarafında tekrar yapılmalıdır. Kullanıcı arayüzü kısıtı tek doğruluk kaynağı değildir. Konfigüratörün kuralları sürümlenmeli, daha önce üretilmiş ürünlerin kayıtları yeni kurallarla sessizce değiştirilmemelidir.
+
+\section{Parametrik mekanik tasarım ve fiziksel ölçekleme}
+Hareket mesafesini değiştirirken diğer tüm bileşenlerin değişmeden kalacağı varsayılamaz. Örneğin vidalı mil ve kılavuzun serbest açıklığı arttığında eğilme ve burkulma sınırları değişir. Basit, iki ucu mafsallı ideal kolon için Euler kritik yükü:
+\[
+F_{\mathrm{cr}}=\frac{\pi^2 EI}{(KL)^2}.
+\]
+$E$ elastisite modülü (Pa), $I$ kesit alan atalet momenti (m$^4$), $L$ serbest boy (m), $K$ boyutsuz etkin boy katsayısıdır. Dairesel dolu kesitte $I=\pi D^4/64$; $D$ çap (m). Örneğin $E=210$ GPa, $D=12$ mm, $K=1$ ve $L=0{,}40$ m için ideal kritik yük yaklaşık 13,19 kN; $L=0{,}60$ m için 5,86 kN'dir. Uzunluk 1,5 katına çıktığında kritik yük 4/9 oranına düşer.
+
+Bu değer gerçek vidalı milin yük sınırı değildir. Diş dibi çapı, uç bağlantıları, başlangıç eğriliği, ön yük, malzeme akması, yataklar ve üretici yük değerleri ayrıca ele alınmalıdır. Dönen milin kritik hızı ve titreşimi de benzer şekilde açıklıkla değişebilir; motoru büyütmek bu fiziksel sınırları kaldırmaz.
+
+\subsection{Dikey varyantın yük etkisi}
+İkinci bölümde yatay eksen için $m=8$ kg, $a=1$ m/s$^2$, karşı kuvvetlerin toplamı 40 N alınmıştı. Dikey yukarı ivmelenmede yerçekimi de karşı kuvvet olur:
+\[
+F_H=ma+40=48\ \mathrm{N},
+\qquad F_V=m(a+g)+40=126{,}48\ \mathrm{N},
+\]
+$g=9{,}81$ m/s$^2$. Önceki $p=0{,}005$ m/devir ve $\eta=0{,}85$ varsayımlarıyla yük torku yatayda 0,04494 N m, dikeyde yaklaşık 0,11841 N m. Dönel atalet ve diğer kayıp terimleri sabitse toplam motor torkları yaklaşık 0,08007 ve 0,15354 N m olur. Yatay platformun test kanıtları dikey varyanta doğrudan aktarılamaz.
+
+Yükün potansiyel enerjisindeki değişim $\Delta E=mg\Delta h$ (J) ile verilir. 0,24 m düşey hareket için 8 kg kütlede 18,8352 J elde edilir. Aşağı hareket veya enerji kesilmesinde bu enerji mekanik kayıplar, frenleme sistemi ve elektriksel enerji yönetimi tarafından uygun biçimde ele alınmalıdır. Bu hesap bir fren boyutlandırma veya güvenlik onayı değildir.
+
+\input{figures/tikz/fig-ch04-scaling}
+
+\section{Ortaklaştırmanın ölçülmesi}
+Bir ailede farklı modellerin ortak parçaları kullanması tasarım ve tedarik tekrarını azaltabilir. Ancak ortaklaştırma ölçütü amaca göre seçilmelidir. $P_i$ ürün $i$ için benzersiz parça tipleri kümesi olsun. İki ürün için Jaccard ortaklığı:
+\[
+J_{ij}=\frac{|P_i\cap P_j|}{|P_i\cup P_j|}.
+\]
+Örneğin iki varyantın sırasıyla 12 ve 15 farklı parça tipi, 9 ortak tipi varsa birleşim 18 ve $J=0{,}5$ olur. Ölçüt adet, fiyat ve kritikliği doğrudan içermez.
+
+Aile için başka bir basit ölçüt, parça tipi kullanımlarının tekrarını gösterir:
+\[
+C_{\mathrm{reuse}}=1-\frac{|\bigcup_iP_i|}{\sum_i |P_i|}.
+\]
+Bir ürünlü ailede değer sıfırdır; tüm ürünlerin aynı parça tiplerini kullandığı $n$ ürünlü ailede $1-1/n$ olur. Bu yüzden farklı aile büyüklüklerini karşılaştırırken dikkat gerekir. Maliyet ağırlıklı veya kritik parçaları ayıran ek ölçütler kullanılabilir. Bir vidanın ortak olması ile sürücü kartının ortak olması ekonomik ve teknik açıdan eşdeğer değildir.
+
+\section{Platform ekonomisi ve ortaklaştırmanın başabaş noktası}
+Bağımsız üç ürünün her biri için geliştirme ve üretime hazırlık sabit gideri 180\,000 PB olsun. Ortak platform için ilk sabit yatırım 300\,000 PB, her varyant için türetme gideri 45\,000 PB olsun:
+\[
+F_{\mathrm{ind}}=3\cdot180\,000=540\,000,
+\quad
+F_{\mathrm{plat}}=300\,000+3\cdot45\,000=435\,000.
+\]
+Ortak platform sabit giderde 105\,000 PB avantaj sağlar. Ancak ortak parçaların her uygulamaya uyacak biçimde seçilmesi değişken maliyeti yükseltebilir. Ürün $i$ için yaşam döngüsü satış adedi $q_i$ (adet), bağımsız tasarımın birim değişken maliyeti $c_i$ (PB/adet), platformun ek birim maliyeti $\delta_i$ (PB/adet) olsun. Diğer maliyetler eşit varsayılırsa:
+\[
+C_{\mathrm{ind}}-C_{\mathrm{plat}}
+=F_{\mathrm{ind}}-F_{\mathrm{plat}}-\sum_iq_i\delta_i.
+\]
+Pozitif fark platformun daha düşük toplam maliyetini gösterir. Üç varyantta sırasıyla $q_i=(500,1000,500)$ ve $\delta_i=(25,40,10)$ PB/adet alalım. Ek maliyet 57\,500 PB, net avantaj 47\,500 PB'dir. Hacimler sabit oranla büyüdüğünde başabaş çarpanı $105\,000/57\,500\approx1{,}8261$; yaklaşık 3652 toplam adet olur. Bu kesirli sürekli modelin tarama sonucudur; ayrık siparişler ve hacim basamakları ayrıca değerlendirilir.
+
+Bütün varyantlarda aynı 35 PB/adet ek maliyet varsayılırsa başabaş hacmi 3000 adettir. Daha yüksek hacimlerde bağımsız tasarım, sabit farkı telafi edebilir. Platformun servis, stok, tedarik, değişiklik, pazara çıkış ve yeniden doğrulama tasarrufları bu ilk örneğe dahil değildir. Gerçek karar için tüm yaşam döngüsü farkları ve nakit akışının zaman değeri incelenir.
+
+\input{figures/tikz/fig-ch04-platform-cost}
+
+\begin{wrongmodelbox}{En güçlü modülü her varyanta koymak}
+Bir ortak motor her modelin en büyük yükünü karşılayabilir. Ancak küçük modelin maliyetini, dönel ataletini, muhafaza hacmini ve enerji tüketimini artırıyorsa platformun görünürdeki ortaklaştırma başarısı müşteri değerini azaltabilir. Gerekirse iki motor sınıfı ve ortak mekanik/elektrik arayüzü daha uygun bir hibrit çözüm olabilir.
+\end{wrongmodelbox}
+
+\section{Ortak yazılım ve parametre yönetimi}
+Her varyant için kaynak kodunun kopyalanması kısa vadede hızlıdır fakat hata düzeltmeleri ve sürüm doğrulaması zamanla birbirinden ayrılır. Ortak çekirdek, donanım soyutlama katmanı, doğrulanmış özellik seçimi ve sürümlü parametre paketi daha sürdürülebilir olabilir. Donanım soyutlama katmanı yalnız fonksiyon isimlerini birleştirmez; ölçü birimleri, zamanlama, hata durumları ve kalibrasyon anlamını da korumalıdır.
+
+Bir parametre paketi nominal hareket mesafesi, izin verilen hız ve ivme sınırları, enkoder ölçeği, yön işareti, kalibrasyon kimliği ve donanım uyumluluk sürümünü içerebilir. Üretim sırasında geçersiz paket yüklenmesi algılanmalı; yazılım, doğrulanmamış bir paketi otomatik olarak uygun varsaymamalıdır. Parametrelerin bütünlük ve kimlik doğrulaması, sürüm uyumu, güvenli güncelleme ve hatalı güncellemeden kurtarma daha sonraki gömülü yazılım bölümünde ayrıntılandırılır.
+
+\section{Değişiklik yayılımı ve bağımlılık grafiği}
+Modül bağımlılıkları yönlü bir grafik olarak ele alınabilir. $D_{ij}=1$ ise $i$ modülü değiştiğinde $j$ modülünün yeniden incelenmesi gerekir; $D_{ij}=0$ bu belirli bağımlılığın kaydedilmediğini ifade eder. $n$ modüllü sistemde erişilebilirlik, Boole cebiri altında
+\[
+R=I\lor D\lor D^2\lor\cdots\lor D^{n-1}
+\]
+ile hesaplanabilir. $I$ birim matris; $\lor$ mantıksal veya işlemidir. Matris kuvvetleri Boole çarpımıyla hesaplanır. En fazla $n-1$ kenarlı basit yol, farklı bir düğüme erişimi göstermek için yeterlidir.
+
+Örnek olarak motor değişikliği sürücüyü, sürücü güç kaynağı ve kontrol yazılımını, yazılım ise EOL testi ve servis belgesini etkiliyor olsun. Motor düğümünden erişilebilen tüm düğümler inceleme adayıdır. Bu, hepsinin yeniden tasarlanacağı anlamına gelmez; etkilenmeme gerekçesi de belgelenebilir. Grafiğin eksiksizliği mühendislik incelemesine bağlıdır. Fiziksel etkileşimler, ortak sıcaklık ve titreşim gibi gizli bağımlılıklar yalnız veri bağlantılarından çıkarılamaz.
+
+\section{Varyant doğrulaması ve kanıt aktarımı}
+30 mantıksal olarak geçerli konfigürasyonun her birini tüm koşullarda test etmek maliyetli olabilir. Ortak bileşen testlerinin tekrar kullanılması, eşdeğerlik sınıfları ve sınır koşullarının seçilmesi test yükünü azaltabilir. Ancak aktarım için aynı konfigürasyon, aynı veya kapsanan çalışma zarfı, geçerli arayüz, değişiklik etkisi ve aynı kabul kriterleri gösterilmelidir.
+
+Örneğin L150 ve L450 aynı kontrolcü kartını kullansa dahi kablo uzunluğu, mekanik rezonans ve ısıl koşullar farklı olabilir. Kartın bileşen düzeyindeki belirli kanıtı ortak kalırken eksen seviyesinde EMC, dinamik cevap ve konum doğruluğu için yeni test gerekebilir. Sınır varyantlarını seçerken en uzun eksenin her kriter için en kötü durum oluşturduğu varsayılmamalıdır. En kısa eksende daha sık çevrim, en yüksek motor sınıfında daha fazla ısı, dikey varyantta farklı enerji ve güvenlik davranışı görülebilir.
+
+İkili kombinasyon kapsaması (pairwise coverage) fonksiyonel regresyon testi tasarımında yararlıdır. Ancak üç veya daha çok özelliğin etkileşiminden doğan kusurları garantiyle bulamaz. Zorunlu güvenlik ve fiziksel yük testleri ayrıca risk tabanlı tasarlanmalıdır. Depodaki konfigüratör yalnız mantıksal kuralları denetler, hiçbir varyantı sertifikalandırmaz.
+
+\section{Bütünleşik uygulama ve mühendislik kontrol listesi}
+Servo ailesi için ortak kontrolcü çekirdeği, ortak veri sözleşmesi, üç mekanik uzunluk, iki motor sınıfı ve seçilebilir haberleşme önerildi. Dikey montaj ve uzun varyant için ek kurallar getirildi. Python betiği geçerli konfigürasyonları çıkarır, ortaklaştırma maliyetini, fiziksel ölçeklemeyi ve değişiklik yayılımını hesaplar. CSV kayıtları örnek platform kurallarını ve modül arayüzlerini belgelendirir. Tüm sayısal veriler öğretim amaçlıdır; ürün kalifikasyonu yapılmamıştır.
+
+\begin{itemize}
+\item Ürün ailesi ve hedef kullanım zarfları tanımlı mı?
+\item Fonksiyonlar fiziksel modüllere ve arayüzlere tahsis edildi mi?
+\item Mekanik, elektriksel, zamanlama, termal ve veri sözleşmeleri açık mı?
+\item Konfigürasyon kuralları otomatik sınanıyor ve sürümleniyor mu?
+\item Ortak modüllerin maliyet ve performans etkisi hacme göre incelendi mi?
+\item Varyantlara özel yük, enerji ve emniyet koşulları ayrı değerlendirildi mi?
+\item Değişiklik bağımlılıkları ve yeniden doğrulama ölçütleri kayıtlı mı?
+\item Üretim konfigürasyonu, yazılım ve kalibrasyon seri numarasına bağlı mı?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Üçüncü bir haberleşme seçeneği eklenirse diğer kurallar sabitken kaç mantıksal varyant oluşur?
+\item Serbest mil boyu 0,40 m'den 0,80 m'ye çıkarılırsa ideal Euler yükü hangi orana düşer?
+\item Platform sabit gider avantajı 105\,000 PB, ek maliyet 35 PB/adet ise 4000 adette hangi yaklaşım maliyet avantajlıdır?
+\item İki üründe 20 ve 25 benzersiz parça tipi, 15 ortak tip varsa Jaccard ortaklığını hesaplayınız.
+\item Zamanlama sözleşmesinde 0,10 ms yerine 0,30 ms haberleşme gecikmesi olduğunda toplam sınırı bulunuz.
+\item Kendi mekatronik ürününüz için bir özellik modeli ve en az üç arayüz sözleşmesi oluşturunuz. Kanıt aktarımını engelleyen iki fiziksel etkileşim belirleyiniz.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 1. 45 varyant; 2. ilk değerin dörtte biri; 3. bağımsız tasarım 35\,000 PB daha düşük toplam maliyetli; 4. 0,50; 5. 1,00 ms, marj sıfır. Bu sınırda ilave belirsizlik için yer kalmaz.
+\chapterbibliography

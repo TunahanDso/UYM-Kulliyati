@@ -1,0 +1,6 @@
+id,provider,consumer,domain,illustrative_contract,status
+IF-01,mechanical module,motor,mechanical,datum and load envelope to be defined,OPEN
+IF-02,power module,drive,electrical,44-52 V supply within 42-54 V receiver steady-state range; transients open,PROPOSED
+IF-03,network,control,timing,0.10 ms one-way contribution to 1 ms budget,PROPOSED
+IF-04,parameter store,control,data,versioned units and compatible hardware IDs,OPEN
+IF-05,assembly,service,calibration,serial-linked calibration and replacement evidence,OPEN

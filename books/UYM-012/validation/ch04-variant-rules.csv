@@ -1,0 +1,4 @@
+id,rule,reason,status
+VR-01,450 mm implies H motor,illustrative internal sizing rule,PROPOSED
+VR-02,vertical orientation implies brake,illustrative configuration constraint not safety proof,PROPOSED
+VR-03,exactly one selection in each group,unambiguous configuration identity,PROPOSED

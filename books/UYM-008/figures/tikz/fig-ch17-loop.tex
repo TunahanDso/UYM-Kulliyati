@@ -1,0 +1,9 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=28mm,minimum height=13mm,align=center}]
+\node[b] (g) at (0,2) {Küresel yol};
+\node[b] (o) at (0,0) {Poz ve hareketli\\engeller};
+\node[b] (l) at (4,1) {Yerel aday\\üretimi};
+\node[b,fill=UYMAmber!15] (s) at (8,1) {Fiziksel\\doğrulama};
+\node[b] (u) at (12,1) {Komut ve\\yürütme};
+\draw[-{Latex}] (g)--(l);\draw[-{Latex}] (o)--(l);\draw[-{Latex}] (l)--(s);\draw[-{Latex}] (s)--(u);
+\draw[-{Latex},dashed] (u.south)--++(0,-1.2)-|(o.south);
+\end{tikzpicture}

@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\textwidth,height=6cm,xlabel={Serbest boy (m)},ylabel={İdeal kritik yük (kN)},xmin=.3,xmax=.8,grid=major,domain=.3:.8,samples=70]
+\addplot[UYMBlue,very thick]{2.109667065/x^2};
+\addplot[UYMRed,only marks,mark=*] coordinates {(.4,13.1854)(.6,5.8602)};
+\end{axis}
+\end{tikzpicture}
+\caption{12 mm dolu çelik ideal kolon için Euler kritik yükünün açıklığa bağlı değişimi; gerçek vidalı mil kapasitesi değildir.}
+\label{fig:ch04-scaling}
+\end{figure}

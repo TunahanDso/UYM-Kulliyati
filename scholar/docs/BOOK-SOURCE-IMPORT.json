@@ -19,8 +19,8 @@
     },
     {
       "book_id": "UYM-005",
-      "tree": "6d890b1d917cb0fd0fde170c1489b628d5722688",
-      "commit": "25cf0e65e42673d4b613f046210464286ef37a1d"
+      "tree": "5c2871015cf61e0d8b38415c8794bf2692374211",
+      "commit": "9cf67658958995c1a51b5481bea80f4d382252a2"
     },
     {
       "book_id": "UYM-006",
@@ -34,8 +34,8 @@
     },
     {
       "book_id": "UYM-008",
-      "tree": "9672b651045cef3c44bc8dc5fa5185181e9941e0",
-      "commit": "430df291bce443029ef73caf5ba98f54c6a6497f"
+      "tree": "3238c49828991a5d340032b4380cf46fbeaa5f9c",
+      "commit": "37ad70b73d6293fbc9637cce6cb212f73efaa9c3"
     },
     {
       "book_id": "UYM-009",
@@ -49,8 +49,8 @@
     },
     {
       "book_id": "UYM-012",
-      "tree": "7469675df722fa7a2353f2abc07459a959fd67e6",
-      "commit": "2a4c3ee6d8cf1c84dcd3e18e7d82ea648ec70e68"
+      "tree": "77598d4eb80c015ba6e56a16d42ff9a972db80af",
+      "commit": "38d66c0d131606715014c2111a586a2e41c41fcf"
     }
   ]
 }

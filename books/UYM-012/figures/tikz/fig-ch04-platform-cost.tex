@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.88\textwidth,height=6cm,xlabel={Toplam yaşam döngüsü hacmi (adet)},ylabel={Platform net avantajı (bin PB)},xmin=0,xmax=5000,grid=major,scaled x ticks=false]
+\addplot[UYMBlue,very thick,domain=0:5000,samples=50]{105-.035*x};
+\addplot[gray,dashed] coordinates {(0,0)(5000,0)};
+\addplot[UYMRed,only marks,mark=*] coordinates {(3000,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{105\,000 PB sabit gider avantajı ve 35 PB/adet ortaklaştırma ek maliyeti için başabaş hacmi.}
+\label{fig:ch04-cost}
+\end{figure}

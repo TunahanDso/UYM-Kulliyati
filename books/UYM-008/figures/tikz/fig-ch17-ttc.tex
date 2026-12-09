@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xmin=0,xmax=3.2,ymin=0,ymax=4.3,xlabel={Zaman (s)},ylabel={Merkez uzaklığı (m)},grid=major,legend pos=north east]
+\addplot[UYMBlue,thick,domain=0:3.2,samples=100]{abs(4-1.5*x)};\addlegendentry{Göreli hareket}
+\addplot[UYMRed,dashed] coordinates {(0,.8)(3.2,.8)};\addlegendentry{Temas sınırı}
+\addplot[gray,dotted] coordinates {(2.133333,0)(2.133333,.8)};
+\addplot[only marks,mark=*,UYMRed] coordinates {(2.133333,.8)};
+\node[anchor=west,font=\scriptsize] at (axis cs:2.14,1.15) {TTC};
+\end{axis}
+\end{tikzpicture}
