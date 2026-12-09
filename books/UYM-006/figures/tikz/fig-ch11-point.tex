@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,scale=1.2]
+\coordinate(O)at(0,0);\coordinate(P)at(3,0);
+\draw[UYMBlue,line width=4pt](O)--(P) node[midway,below]{$r$};
+\fill(O)circle(.07)node[below]{$O$};\fill(P)circle(.07)node[below]{$P$};
+\draw[UYMGreen,->,very thick](P)--++(0,2)node[above]{$v_P$};
+\draw[UYMAmber,->,thick](P)--++(-1.8,0)node[above,midway]{$a_c$};
+\draw[UYMRed,->,thick](P)--++(0,1.1)node[right]{$a_t$};
+\draw[->,UYMGray](.45,0)arc(0:280:.45)node[left]{$\omega$};
+\end{tikzpicture}
