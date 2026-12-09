@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.13.0; 29/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.14.0; 31/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)
@@ -32,6 +32,8 @@
 - [Bölüm 27](chapters/27-nokta-bulutlari-ve-yuzey.tex)
 - [Bölüm 28](chapters/28-icp-ndt-ve-kayit.tex)
 - [Bölüm 29](chapters/29-nesne-tespiti-segmentasyon-derinlik.tex)
+- [Bölüm 30](chapters/30-ogrenmeli-kalibrasyon-ve-ood.tex)
+- [Bölüm 31](chapters/31-erken-gec-ve-hibrit-fuzyon.tex)
 - [Kısım I doğrulama kaydı](validation/part-01.md)
 - [Doğrulama kaydı](validation/foundations.md)
 
@@ -61,3 +63,5 @@ Görüntü işleme ve öznitelik laboratuvarı: `python3 books/UYM-007/simulatio
 Optik akış ve nokta bulutu laboratuvarı: `python3 books/UYM-007/simulations/flow_cloud_lab.py` (NumPy, SciPy, OpenCV). [Doğrulama kaydı](validation/part-04-05-flow-cloud.md).
 
 Kayıt ve algılama ölçütleri laboratuvarı: `python3 books/UYM-007/simulations/registration_metrics_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-05-registration-metrics.md).
+
+Güven kalibrasyonu ve korelasyonlu füzyon laboratuvarı: `python3 books/UYM-007/simulations/calibration_fusion_lab.py` (NumPy, SciPy). [Doğrulama kaydı](validation/part-05-06-calibration-fusion.md).

@@ -1,0 +1,114 @@
+\chapter{Öğrenmeli algılamada kalibrasyon, OOD ve değerlendirme}
+\label{ch:007-ood}
+\begin{chaptergoalbox}
+Okuyucu sınıflandırma doğruluğu ile güven kalibrasyonunu ayırt edebilmeli; proper scoring rule, güvenilirlik diyagramı ve sıcaklık ölçekleme yöntemlerini kurabilmeli; aleatorik ve epistemik belirsizlik ayrımını açıklayabilmeli; dağılım değişiminde seçici tahmin ve görev kabulü için bağımsız deney protokolü tasarlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Güven skoru neden fiziksel güven değildir?}
+Bölüm \ref{ch:007-learned-perception}'de öğrenilmiş ağın fiziksel sensör ölçümünü bir görev çıktısına dönüştürdüğü gösterildi. Ağın 0,99 skorla bir nesne bildirmesi, belirli bir çalışma ortamında o nesnenin yüzde 99 olasılıkla var olduğunu otomatik olarak göstermez. Bir karar skoru sıralama, eşikleme veya öğrenilmiş sınıf ayrımı için yeterli olabilir; olasılık olarak kullanılabilmesi için kalibrasyon ve geçerlilik kapsamı gerekir. Ayrıca bir görüntü sınıflandırıcısının doğruluk güveni, kutu IoU'su, iz kimliği, derinlik hatası veya çarpışma olasılığı hakkında aynı anlamı taşımaz.
+
+İkili sınıflandırmada tahmin $p(X)\in[0,1]$, gerçek etiket $Y\in\{0,1\}$ olsun. İdeal olasılık kalibrasyonu
+\[
+E[Y\mid p(X)=s]=s
+\]
+şeklindedir (koşullu beklenti anlamında hemen her $s$ için). Çok sınıflı sistemde sınıf bazlı kalibrasyon $E[\mathbf1_{Y=c}\mid p_c=s]=s$ ile incelenebilir. Top-label kalibrasyonu ise $\widehat c=\arg\max p_c$, $s=\max p_c$ için $E[\mathbf1_{Y=\widehat c}\mid s]=s$ koşulunu hedefler. İkinci koşul, her sınıf veya alt grup için ayrı kalibrasyon garantisi değildir. Örneğin az rastlanan kusur sınıfında aşırı güven, çoğunluk sınıfındaki düşük güvenle ortalama olarak gizlenebilir.
+
+\section{Güvenilirlik diyagramı ve ECE}
+Bağımsız test kümesindeki skorlar $B_1,\ldots,B_M$ kutularına ayrılsın. $n_m=|B_m|$ ve $N=\sum n_m$ için
+\[
+a_m=\frac1{n_m}\sum_{i\in B_m}\mathbf1_{\widehat c_i=y_i},
+\qquad c_m=\frac1{n_m}\sum_{i\in B_m}s_i,
+\qquad
+\mathrm{ECE}=\sum_{m:n_m>0}\frac{n_m}{N}|a_m-c_m|.
+\]
+İdeal güvenilirlik diyagramında $a_m=c_m$ diyagonali beklenir. Diyagramın yanında kutu örnek sayıları gösterilmelidir. Sabit genişlik, eşit örnek sayılı kutu ve uyarlamalı kutulama farklı kestirim biası ve varyansı taşır. ECE bir olasılık dağılımının tek başına tam tanımı veya proper scoring rule değildir; kutu içinde birbirini götüren sapmalar görünmeyebilir. Güven aralıkları ve bağımsız gruplarla bootstrap analizi önemlidir. Video kareleri bağımlı olduğunda tek tek kareyi bağımsız bootstrap birimi saymak belirsizliği küçültebilir; kayıt oturumu veya sahne grubu kullanılmalıdır.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.78\linewidth,height=6cm,xmin=0,xmax=1,ymin=0,ymax=1,axis equal image,xlabel={Ortalama tahmin güveni},ylabel={Deneysel doğruluk},legend pos=north west]
+\addplot[gray,dashed,domain=0:1]{x};\addlegendentry{İdeal}
+\addplot[UYMRed,mark=*] coordinates {(.55,.51)(.65,.57)(.75,.62)(.85,.69)(.95,.78)};
+\addlegendentry{Aşırı güven örneği}
+\addplot[UYMGreen,mark=square*] coordinates {(.55,.55)(.65,.64)(.75,.76)(.85,.84)(.95,.94)};
+\addlegendentry{Kalibre örnek}
+\end{axis}
+\end{tikzpicture}
+\caption{Güvenilirlik diyagramının temsili noktaları; gerçek laboratuvar kutu sonuçları değildir.}
+\end{figure}
+
+\section{Proper scoring rule: NLL ve Brier}
+İkili Bernoulli tahmini için negatif log olabilirlik (NLL) ve Brier skoru
+\[
+L_{\rm NLL}=-\frac1N\sum_i[y_i\ln p_i+(1-y_i)\ln(1-p_i)],
+\qquad
+L_{\rm Brier}=\frac1N\sum_i(p_i-y_i)^2
+\]
+olarak tanımlanır. Gerçek koşullu olasılık $q$ iken $E[(p-Y)^2]=(p-q)^2+q(1-q)$ olduğundan beklenen Brier skoru $p=q$ ile minimize edilir. Beklenen NLL ise Bernoulli entropisi ve $D_{\rm KL}(\operatorname{Bern}(q)\|\operatorname{Bern}(p))$ toplamıdır; ikinci terim negatif değildir. Böylece her iki ölçüt doğru olasılığı teşvik eder. Çok sınıflı Brier için sınıf bileşenleri üzerinden kareler toplamı kullanılır; normalizasyon konvansiyonu raporlanmalıdır.
+
+\begin{workedexamplebox}{Doğru karar ve yanlış güven}
+Gerçek olay olasılığı 0,8 olsun. Her zaman 0,8 tahmin eden ve 0,99 tahmin eden iki sınıflandırıcı aynı 0,5 karar eşiğinde aynı etiketi üretir. Birinci beklenen Brier skoru 0,16, ikinci $0,16+(0,99-0,8)^2=0,1961$ olur. Beklenen NLL sırasıyla yaklaşık 0,5004 ve 0,9291'dir. Karar doğruluğu eşitken ikinci sistem yanlış kararlarına çok düşük olasılık verdiği için daha kötü olasılık tahmini yapar.
+\end{workedexamplebox}
+
+\section{Sıcaklık ölçekleme ve kalibrasyon verisi}
+Çok sınıflı logits $z_c$ için pozitif sıcaklık $T$ ile
+\[
+p_c(T)=\frac{\exp(z_c/T)}{\sum_j\exp(z_j/T)}
+\]
+tanımlanır. $T>1$ dağılımı yumuşatır, $T<1$ keskinleştirir; sonlu pozitif sıcaklık sınıf sıralamasını değiştirmez. Ayrı kalibrasyon kümesinde NLL minimize edilerek $T$ bulunabilir \cite{guo2017}. İkili logit $z$ ile $p=\sigma(z/T)$ kullanılır. Optimizasyonu $\log T$ üzerinde yürütmek pozitiflik sağlar. Test verisi kalibrasyon parametresini seçmek için kullanılmamalıdır. Sıcaklık ölçekleme sıralama veya temsil hatasını düzeltmez; başarısız bir algılayıcıyı iyi algılayıcı haline getirmez. Skor dağılımı sınıf veya koşula göre farklı sapıyorsa tek sıcaklık yetersiz olabilir.
+
+Platt scaling ikili logit için ölçek ve ofset, isotonic regression monoton parçalı kalibrasyon dönüşümü öğrenebilir. Daha esnek dönüşümler daha fazla kalibrasyon örneği gerektirir; küçük veriyle aşırı uyum mümkündür. Kalibrasyon fonksiyonu model sürümü, giriş işleme, veri kapsamı ve etiket tanımıyla birlikte sürümlenmelidir.
+
+\section{Regresyon belirsizliği ve uygun aralıklar}
+Ağ, konum veya derinlik için ortalama $\mu(X)$ ve pozitif varyans $\sigma^2(X)$ üretebilir. Skaler Gaussian NLL'nin sabit dahil biçimi
+\[
+L=\frac12\left[\log(2\pi)+\log\sigma^2+\frac{(y-\mu)^2}{\sigma^2}\right].
+\]
+Varyansı sonsuza büyütmek log terimiyle cezalandırılır; varyansı sıfıra yaklaştırmak sayısal sorun ve aşırı uyum doğurabilir. Log varyans veya softplus ve fiziksel taban kullanılabilir. Gauss varsayımı geçerliyse normalize artık $e=(y-\mu)/\sigma$ yaklaşık standart normal olmalı, nominal yüzde 95 aralık $\mu\pm1,96\sigma$ bağımsız veride uygun kapsama göstermelidir. Sadece ortalama kapsama yeterli değildir: mesafe, ışık ve sınıf bazında kapsama ile aralık genişliği birlikte ölçülmelidir. Sonsuz geniş aralık iyi kapsama ama kötü fiziksel fayda üretir.
+
+Çok değişkenli regresyonda tam kovaryans için pozitif tanımlılık sağlanmalı, Gaussian NLL'de $\log\det P$ ve Mahalanobis terimleri birlikte yer almalıdır. Eğitim etiketi de gürültülüyse ağın tahmin ettiği varyans sensör ve referans etiket belirsizliğinin karışımını içerebilir. Fiziksel kovaryans olarak kullanmadan önce bu semantik doğrulanır.
+
+\section{Aleatorik ve epistemik belirsizlik}
+Bir model ailesinde parametre belirsizliği $p(\theta\mid\mathcal D)$ ile temsil edilsin. Toplam varyans yasası
+\[
+\operatorname{Var}(Y\mid X,\mathcal D)=
+E_\theta[\operatorname{Var}(Y\mid X,\theta)]
++\operatorname{Var}_\theta[E(Y\mid X,\theta)]
+\]
+ayrımını verir. İlk terim koşullu gözlem belirsizliği (aleatorik), ikinci terim model parametresi belirsizliği (epistemik) ile ilişkilendirilir. Bu ayrım seçilen model ailesine ve veriye bağlıdır; bir ağın iki çıkışının otomatik olarak gerçek fiziksel bileşenler olduğu söylenemez. Ensemble için $M$ modelin ortalaması $\bar\mu$ ile karışım varyansı $\frac1M\sum_m[\sigma_m^2+(\mu_m-\bar\mu)^2]$ olur. Modeller aynı veri, mimari ve önselleri paylaşabilir; ensemble üyeleri bağımsız sensör değildir. Hepsinin aynı yanlış önyargıyı öğrenmesi mümkündür. MC dropout gibi örnekleme yaklaşımlarında da yaklaşık posterior varsayımları geçerlidir.
+
+\section{Dağılım dışı örnekler ve dağılım değişimi}
+Eğitim ortak dağılımı $p_{\rm train}(X,Y)$ ile operasyon dağılımı $p_{\rm op}(X,Y)$ aynı olmayabilir. Covariate shift giriş dağılımının değişmesini ve koşullu etiket modelinin sabit kalmasını, label shift sınıf önsellerinin değişmesini ve sınıf koşullu giriş modelinin sabit kalmasını ifade eder. Concept shift koşullu ilişki $p(Y\mid X)$ değiştiğinde ortaya çıkar. Gerçekte bu değişimler birlikte bulunabilir. Gece, sis, su damlası, yeni kamera, yeni fabrika ürünü, farklı nesne ölçeği ve yeni sınıf ayrı hata dilimleridir. OOD (out-of-distribution) bir girişin referans dağılıma göre alışılmadık olmasıdır; her OOD örneğinin yanlış sınıflandırılacağı veya her ID örneğinin doğru olacağı söylenemez \cite{ovadia2019}.
+
+Max-softmax güveni, entropi $-\sum_c p_c\ln p_c$, özellik uzayında Mahalanobis mesafesi, ensemble uyuşmazlığı ve enerji benzeri skorlar aday OOD göstergeleridir. Bu skorların dağılımı kalibrasyon verisine ve seçilen referansa bağlıdır. OOD pozitif sınıf olarak seçilirse AUROC, rastgele bir OOD örneğinin rastgele bir ID örneğinden daha yüksek OOD skoru alma olasılığıyla (eşitlikte yarım kredi) ilişkilidir. AUPR sınıf oranına duyarlıdır. Sabit TPR'deki FPR, operasyonel yanlış alarm maliyetini anlamaya yardımcı olur. Metriklerin yönü ve pozitif sınıf açıkça belirtilmelidir. Yüksek AUROC, düşük yanlış alarm bölgesinde güvenilir çalışma garantisi değildir.
+
+\section{Seçici tahmin, risk ve kapsama}
+Güvenilirliği yetersiz bir sistemin her girdide karar üretmesi şart değildir. Kabul fonksiyonu $a_\tau(x)\in\{0,1\}$ için kapsama $C=E[a_\tau(X)]$, seçici risk
+\[
+R=\frac{E[a_\tau(X)\ell(f(X),Y)]}{E[a_\tau(X)]}
+\]
+olur; payda pozitif olmalıdır. Risk--coverage eğrisi güven eşiği değiştikçe kabul edilen oran ve bu alt kümedeki hata ilişkisini gösterir. Hatalı ret maliyeti, yedek sensör ve görevin kesintiye toleransı eşik seçimini etkiler. Güven skoru doğru hata sıralaması yapmıyorsa ret, riski azaltmayabilir. Fiziksel güvenlik sınırı yalnız ağ skoru ile sağlanmamalı, bağımsız geometrik kontrol ve kontrollü bozulma politikası bulunmalıdır.
+
+Split conformal tahmin için sabit eğitimli model ve değiştirilebilir (exchangeable) kalibrasyon/test örnekleri varsayılsın. Kalibrasyon nonconformity skorlarının $n$ adet sıralı değerinden $\lceil(n+1)(1-\alpha)\rceil$ sırasındaki değer $q$ seçilir (indeks $n$'yi aşarsa sonsuz eşik). Regresyonda mutlak artık skoru ile $[\widehat y-q,\widehat y+q]$ aralığı en az $1-\alpha$ marjinal kapsama hedefler. Bu sonlu örnek garantisi bağımsız koşullu her grup için garanti değildir ve dağılım değişiminde varsayım bozulabilir. Video, rota ve zaman bağımlılığı için uygun yöntem ve test tasarımı gerekir.
+
+\section{Kabul matrisi ve başarısızlığın görünür kılınması}
+Model kabulünde önceden belirlenmiş görev sınırları, bağımsız eğitim/kalibrasyon/test ayrımı, nadir senaryolar, tekrar sayısı, hata aralığı ve donanım bütçesi birlikte raporlanır. Ortalama doğruluk yanında en kötü kritik dilim, yanlış güvenli kabul, zamanında çıktı oranı ve geçersiz girdi davranışı incelenir. Değerlendirme etiketlerinin güvenilirliği, referans ölçüm kovaryansı ve veri dışlama kuralları da kayıt altındadır. Üretim modelinin değişmesi yalnız ağırlık değişikliği değildir; ön işlem, çözünürlük, derleyici, quantization ve hızlandırıcı da kalibrasyonu değiştirebilir. Yeni model önce gölge çalışma ve replay ile karşılaştırılabilir; fiziksel kabulü geçmeden eski modelin yerine konmamalıdır.
+
+\section{Sayısal laboratuvar: kalibrasyon ve değişim}
+Eşlik eden calibration\_fusion\_lab.py sentetik Bernoulli olayları, gerçek olasılık $\sigma(l)$ ve ağın aşırı güvenli logiti $3l$ ile üretir. $l\sim\mathcal N(0,1,5^2)$; 20000 kalibrasyon ve ayrı 50000 test örneği kullanılır. Kestirilen sıcaklık 2,98710'dur. Test NLL 0,727264'ten 0,522950'ye, Brier 0,200406'dan 0,174977'ye, on eşit genişlikli kutuyla top-label ECE 0,145613'ten 0,003116'ya düşer. Doğruluk her iki durumda yüzde 73,774'tür. Etiketlerin tamamen tersine çevrildiği yapay concept shift karşı örneğinde kalibre model NLL 1,332059 ve ECE 0,472364 üretir. Bu kasıtlı uç değişim gerçek OOD dağılımı veya ağ eğitimi değildir; aynı kalibrasyonun yeni koşulda otomatik geçerli olmayacağını gösterir.
+
+\section{Kontrol listesi ve uygulama}
+\begin{itemize}
+\item Skorun olasılık semantiği, hedef olay ve sınıf dilimleri tanımlı mı?
+\item Kalibrasyon verisi eğitim ve testten bağımsız mı?
+\item NLL, Brier, ECE ve örnek sayıları birlikte raporlanıyor mu?
+\item OOD skorunun pozitif sınıfı, hata türü ve operasyon eşiği belli mi?
+\item Ret politikası, kapsama ve fiziksel yedek ölçüm tanımlı mı?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item İki sabit Bernoulli tahmini için beklenen Brier ve NLL'yi türetin.
+\item Sıcaklık ölçeklemenin argmax kararını neden değiştirmediğini gösterin.
+\item Kalibrasyon deneyinde kutu sayısını 5, 10 ve 50 seçin. ECE'nin değişimini ve örnek sayılarını karşılaştırın.
+\item Yeni koşulda gerçek logit eğimi veya ofsetini değiştirin. Sabit sıcaklık, yeniden kalibrasyon ve seçici ret sonuçlarını bağımsız testte karşılaştırın.
+\end{enumerate}
