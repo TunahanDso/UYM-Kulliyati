@@ -31,3 +31,5 @@ Enkoder/IMU laboratuvarı: `python3 books/UYM-007/simulations/sensor_lab.py`. [D
 Çevresel sensör/GNSS laboratuvarı: `python3 books/UYM-007/simulations/environment_gnss_lab.py` (NumPy). [Doğrulama kaydı](validation/part-02-environment-gnss.md).
 
 Aktif dalga sensörleri laboratuvarı: `python3 books/UYM-007/simulations/active_wave_lab.py` (NumPy). [Doğrulama kaydı](validation/part-02-active-wave.md).
+
+Olasılıksal kestirim laboratuvarı: `python3 books/UYM-007/simulations/estimation_lab.py` (NumPy). [Doğrulama kaydı](validation/part-03-estimation.md).
