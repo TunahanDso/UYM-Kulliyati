@@ -76,7 +76,7 @@ chapters:
   - number: 19
     title: "Görev Uzayı ve Eklem Uzayı Kontrolü"
     part: 4
-    status: planned
+    status: draft
   - number: 20
     title: "Hesaplanmış Tork ve Model Tabanlı Kontrol"
     part: 4
