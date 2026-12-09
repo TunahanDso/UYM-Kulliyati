@@ -31,6 +31,9 @@ jobs:
           echo "book=$book" >> "$GITHUB_OUTPUT"
   build:
     needs: plan
+    outputs:
+      pdf_sha: ${{ steps.receipt.outputs.pdf_sha }}
+      catalog_sha: ${{ steps.receipt.outputs.catalog_sha }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -85,6 +88,12 @@ jobs:
           /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json --pdf output/book.pdf
           pdftotext -f 1 -l 3 output/book.pdf output/frontmatter.txt
           pdftoppm -f 1 -l 1 -scale-to 1000 -png output/book.pdf output/cover
+      - name: Bind exact candidate bytes to trusted build job outputs
+        id: receipt
+        run: |
+          set -euo pipefail
+          echo "pdf_sha=$(sha256sum output/book.pdf | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "catalog_sha=$(sha256sum output/catalog.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: preview-${{ needs.plan.outputs.book }}
@@ -109,6 +118,15 @@ jobs:
         with:
           name: preview-${{ needs.plan.outputs.book }}
           path: candidate
+      - name: Verify downloaded artifact against build outputs
+        env:
+          PDF_SHA: ${{ needs.build.outputs.pdf_sha }}
+          CATALOG_SHA: ${{ needs.build.outputs.catalog_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PDF_SHA" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$CATALOG_SHA" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  candidate/book.pdf\n%s  candidate/catalog.json\n' "$PDF_SHA" "$CATALOG_SHA" | sha256sum -c -
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
