@@ -30,9 +30,19 @@ try{
  await page.getByRole("button",{name:"Metni düzenle"}).click();
  await input.fill("Düzenlenen metin");await input.press("Control+Enter");
  assert.equal((await read())[0].text,"Düzenlenen metin");
+ const beforeResize=(await read())[0].box;
+ await drag([beforeResize.x+beforeResize.w,beforeResize.y+beforeResize.h],[beforeResize.x+beforeResize.w+.05,beforeResize.y+beforeResize.h+.05]);
+ assert.ok((await read())[0].box.w>beforeResize.w+.03);
+ // Escape in text editor must discard the edit.
+ p=await pos(.36,.36);await page.mouse.click(p.x,p.y,{button:"right"});
+ await page.getByRole("button",{name:"Metni düzenle"}).click();await input.fill("İptal edilecek");await input.press("Escape");
+ assert.equal((await read())[0].text,"Düzenlenen metin");
  p=await pos(.36,.36);await page.mouse.click(p.x,p.y,{button:"right"});
  await page.getByRole("button",{name:"Seçileni sil"}).click();
  assert.equal((await read()).length,1);assert.equal((await read())[0].kind,"ink");
+ await page.getByRole("button",{name:"Sayfada metin kutusu çiz",exact:true}).click();
+ p=await pos(.85,.85);await page.mouse.click(p.x,p.y);await input.waitFor();await input.fill("Tek tık");await input.press("Control+Enter");
+ assert.equal((await read()).length,2);assert.equal((await read())[1].text,"Tek tık");
  assert.deepEqual(errors,[]);
  console.log("Browser annotation interactions passed");
 }finally{await browser.close()}
