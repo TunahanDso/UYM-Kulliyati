@@ -162,13 +162,5 @@
 | [UYM-182](books/UYM-182/) | Malzeme Karakterizasyonu ve Mikroyapı Analizi | Planlandı |
 | [UYM-183](books/UYM-183/) | Korozyon ve Yüzey Koruma Teknolojileri | Planlandı |
 | [UYM-184](books/UYM-184/) | İleri Malzemeler, Nanoyapılar ve Malzeme Seçimi | Planlandı |
-| [UYM-185](books/UYM-185/) | Hücre ve Moleküler Biyomühendislik | Planlandı |
-| [UYM-186](books/UYM-186/) | Biyokimya ve Biyomoleküler Sistemler | Planlandı |
-| [UYM-187](books/UYM-187/) | Biyoreaktör Tasarımı ve Biyoproses Kinetiği | Planlandı |
-| [UYM-188](books/UYM-188/) | Genetik Mühendisliği ve Sentetik Biyoloji | Planlandı |
-| [UYM-189](books/UYM-189/) | Biyoproses Ayırma ve Saflaştırma Teknolojileri | Planlandı |
-| [UYM-190](books/UYM-190/) | Doku Mühendisliği ve Rejeneratif Teknolojiler | Planlandı |
-| [UYM-191](books/UYM-191/) | Biyoinformatik ve Hesaplamalı Biyoloji | Planlandı |
-| [UYM-192](books/UYM-192/) | Biyoteknolojik Üretim ve Biyogüvenlik | Planlandı |
 
-UYM-051–200 aralığında 118 aktif genişleme cildi vardır. 32 kapsam dışı kod yeniden kullanılmaz; ayrıntılar engineering-plan.json dosyasındadır. Bölüm eşleştirmeleri: [engineering-plan.json](engineering-plan.json). Plan kayıtları yayın veya yazım kabulü değildir.
+UYM-051–200 aralığında 110 aktif genişleme cildi vardır. 40 kapsam dışı kod yeniden kullanılmaz; ayrıntılar engineering-plan.json dosyasındadır. Bölüm eşleştirmeleri: [engineering-plan.json](engineering-plan.json). Plan kayıtları yayın veya yazım kabulü değildir.
