@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=3.7cm,minimum height=1.8cm,align=center] (field) at (0,0) {Tersinir manyetik alan\\$W_m(\lambda,x)$};
+\node[draw=UYMBlue,rounded corners,align=center] (elec) at (-5,0) {Elektrik portu\\$v,i$};
+\node[draw=UYMBlue,rounded corners,align=center] (mech) at (5,0) {Mekanik port\\$F_e,\dot x$};
+\draw[UYMBlue,very thick,->] (elec)--node[above] {$i\dot\lambda$}(field);
+\draw[UYMGreen,very thick,->] (field)--node[above] {$F_e\dot x$}(mech);
+\draw[UYMRed,->] (elec.south)--++(0,-1) node[below] {$Ri^2$};
+\node[below=5mm of field] {$i\dot\lambda=\dot W_m+F_e\dot x$};
+\end{tikzpicture}
