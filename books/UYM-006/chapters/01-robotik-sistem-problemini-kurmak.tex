@@ -1,0 +1,220 @@
+\chapter{Robotik Sistem Problemini Kurmak}
+\label{chap:robot-problemi}
+\begin{chaptergoalbox}
+Bu bölüm sonunda okuyucu görevi ölçülebilir sözleşmeye dönüştürebilecek; konfigürasyon, görev ve durum uzayını ayırabilecek; iki eklemli bir mekanizmanın konum ve hız eşitliklerini türetebilecek; tekillikleri tanıyabilecek; sanal işten eklem torkunu hesaplayabilecek ve geometrik erişim ile fiziksel yapılabilirlik farkını gösterebilecektir.
+\end{chaptergoalbox}
+\section{Robot, hareket eden bir sistemdir}
+Bir parçayı taşımak ilk bakışta konum değiştirme problemidir. Oysa parçanın kavranması, kaymadan taşınması, engellere çarpmaması, hedefe belirli sürede yerleşmesi, hata durumunda güvenli biçimde durabilmesi ve bu davranışı binlerce kez tekrarlaması ayrı fakat birbirine bağlı problemlerdir. Konum denklemine çözüm bulunması bu davranışların hiçbirini tek başına garanti etmez. İlk tasarım kararı, hangi sorunun hangi model katmanına ait olduğudur.
+
+\begin{definitionbox}{Görev, mekanizma ve hareket}
+Görev (task), dış dünyada istenen sonuçtur. Mekanizma, cisimleri ve bağlantılarını fiziksel olarak düzenler. Hareket, bu düzenin zamanla değişimidir. Aktüasyon, enerji girdisini kuvvet ve torka dönüştürür. Algılama, ölçümden durum bilgisi sağlar. Kontrol ise ölçüm ve model yardımıyla hareketi görevle uyumlu hale getirir.
+\end{definitionbox}
+Bir endüstriyel robotun parçayı 250 mm yukarı taşıma komutu, referans çerçevesi olmadan anlamlı değildir: tabana göre yukarı ile takımın kendi eksenine göre yukarı aynı olmayabilir. Üstelik hedefe erişebilmek, yükün kaldırılabileceği anlamına gelmez. Taban ve takım çerçevesi, yük, çevre, hız, doğruluk, zaman ve güvenlik birlikte tanımlanmalıdır. Geometrik robotik için \cite{lynch2017}; modelleme ve kontrol bağlantısı için \cite{siciliano2009,spong2006} başvuru kaynaklarıdır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=5mm and 5mm,every node/.style={font=\small},b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,minimum height=10mm,text width=22mm}]
+\node[b] (task) {Görev ve\\kısıtlar};
+\node[b,right=of task] (plan) {Yol ve\\yörünge};
+\node[b,right=of plan] (ctrl) {Kontrol ve\\sınırlar};
+\node[b,right=of ctrl] (act) {Sürücü ve\\tahrik};
+\node[b,below=12mm of act] (plant) {Fiziksel\\mekanizma};
+\node[b,left=of plant] (sense) {Ölçüm ve\\kestirim};
+\node[b,left=of sense] (monitor) {Bağımsız\\gözetim};
+\draw[->] (task)--(plan); \draw[->] (plan)--(ctrl); \draw[->] (ctrl)--(act);
+\draw[->] (act)--(plant); \draw[->] (plant)--(sense); \draw[->] (sense)--(ctrl);
+\draw[->] (sense)--(monitor); \draw[->,dashed,UYMRed] (monitor)--(task);
+\end{tikzpicture}
+\caption{Görevden fiziksel harekete: geri besleme ve gözetim kavramsal olarak ayrıdır. Bu çizim sertifikalı güvenlik mimarisi değildir.}
+\end{figure}
+
+\section{Görev sözleşmesi ve kabul ölçütleri}
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{p{32mm}XX}
+\toprule Alan & Örnek & Neden gerekli?\\ \midrule
+Referans & Taban çerçevesi & Yanlış eksende hareketi önlemek\\
+Görev & Uç nokta konumu [m] & Başarı ölçütünü tanımlamak\\
+Zaman & Başlangıç, süre, zaman damgası & Gecikme ve eşzamanlılık\\
+Kısıt & Eklem konumu, hız, yük, temas & Erişim ile yapılabilirliği ayırmak\\
+Kabul & Hata, yerleşme, test koşulları & Ölçülebilir sonuç\\
+Hata politikası & Geçersiz hedefi reddetmek & Sessiz yanlış hareketi önlemek\\ \bottomrule
+\end{tabularx}
+\caption{Bir robot görevinin başlangıç sözleşmesi.}
+\end{table}
+Konum hatası ve tekrarlanabilirlik farklıdır. Robot her seferinde aynı yanlış noktaya gidebilir: tekrarlanabilirliği iyi, mutlak doğruluğu kötü olabilir. Ölçülen hata, ölçüm sisteminin belirsizliğinden ayrı raporlanır. Bir hedefe varışın başarısı, hedefteki hataya ek olarak hareket boyunca kısıt ihlalleri ve geçici davranış üzerinden değerlendirilir. Örneğin yalnız son pozisyonu kaydeden test, hedefe yaklaşırken meydana gelen hız aşımını yakalayamaz.
+
+\section{Konfigürasyon, görev ve durum uzayı}
+Bağımsız yerel eklem koordinatları \(q=(q_1,\ldots,q_n)^\trans\) olsun. Döner eklemlerde bileşen radyan, prizmatik eklemlerde metre cinsindendir. Bağımsız koordinat sayısı serbestlik derecesini verir. Kapalı zincirlerde her eklemi bağımsız saymak hatalıdır. Döner eklemin periyodikliği nedeniyle konfigürasyon uzayı her zaman \(\R^n\) değildir.
+Konfigürasyon uzayı \(\mathcal C\), mekanizmanın izin verilen düzenlerini; \(\mathcal C_{\rm free}\), tanımlanmış engel ve kendi kendine çarpışma koşullarından arındırılmış düzenlerini temsil etsin. Uç nokta konumu \(p=f(q)\) ile çalışma uzayı \(\mathcal W=f(\mathcal C)\) olarak tanımlanabilir. Engel koşulları altında bu görüntü küçülebilir. Bir hedefe birden çok konfigürasyonla ulaşılabilir. Ters kinematik genel olarak tek değerli bir fonksiyon değildir. Dinamik durum \(z=(q^\trans,\dot q^\trans)^\trans\) gibi hız bilgisi de içerebilir; motor akımı ve esneklik durumları modele eklenebilir.
+\begin{warningbox}{Eklem sayısı ile görev boyutunu eşitlemek}
+Altı eklemli bir kolun her konfigürasyonda altı bağımsız uç hareketi üreteceği sonucu çıkmaz. Yerel hız haritasının rankı tekillikte düşebilir. Eklem limitleri ve temas da uygulanabilir hareketleri azaltır.
+\end{warningbox}
+
+\section{Ortak mekanizma: düzlemsel iki döner eklem}
+Taban koordinat sistemi sağ ellidir. \(+x\) sağa, \(+y\) yukarı, \(+z\) sayfa düzleminden okuyucuya seçilir. Pozitif açı saat yönünün tersidir. \(q_1\) tabanın \(+x\) ekseninden, \(q_2\) birinci bağlantıya göre ölçülür. \(L_1=0.40\ \mathrm m\), \(L_2=0.30\ \mathrm m\) dönme merkezleri arasındaki eğitim uzunluklarıdır.
+\begin{assumptionbox}
+Bağlantılar rijit, eklemler idealdir. Boşluk, elastikiyet, kablo ve gövde çarpışmaları başlangıç modeline dahil değildir. Yalnız uç nokta konumu komutlanır; bağımsız yönelim istenmez. Kütle, yerçekimi ve tahrik henüz hesaba katılmaz. Çizimdeki \(+y\) yönü kendiliğinden fiziksel yerçekimi yönünü belirlemez; yatay ve dikey montaj ileride ayrı incelenecektir.
+\end{assumptionbox}
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch01-two-link}
+\caption{2R mekanizma: eklem açıları, bağlantılar ve uç nokta konumu.}
+\end{figure}
+\begin{derivationbox}{İleri kinematik}
+Birinci bağlantının tabandaki vektörü, uzunluğu \(L_1\) olan vektörün \(q_1\) açısıyla döndürülmesidir:
+\[
+p_1=\begin{bmatrix}L_1\cos q_1\\L_1\sin q_1\end{bmatrix}.
+\]
+İkinci bağlantının mutlak açısı \(q_1+q_2\) olduğundan
+\[
+p_2=\begin{bmatrix}L_2\cos(q_1+q_2)\\L_2\sin(q_1+q_2)\end{bmatrix}.
+\]
+Aynı çerçevedeki iki vektörü toplarsak
+\begin{align}
+x &= L_1\cos q_1+L_2\cos(q_1+q_2),\\
+y &= L_1\sin q_1+L_2\sin(q_1+q_2).
+\end{align}
+Takım bağlantıyla sabit hizalı ise düzlemsel yönelim \(\phi=q_1+q_2\)'dir. Üç bağımsız görev bileşeni \((x,y,\phi)\) için yalnız iki bağımsız eklem bulunur; genel bir konum-yönelim talebi karşılanamaz.
+\end{derivationbox}
+\begin{workedexamplebox}{Altın referans pozları}
+\(q=(0,0)\) için \(p=(0.70,0)\ \mathrm m\). \(q=(0,\pi/2)\) için \(p=(0.40,0.30)\ \mathrm m\). \(q=(0,\pi)\) için \(p=(0.10,0)\ \mathrm m\). Bunlar rastgele testlerden önce kontrol edilecek bağımsız referans değerlerdir.
+\end{workedexamplebox}
+
+\section{Ters kinematik ve geometrik erişim}
+Uç noktanın tabana uzaklığı \(r=\sqrt{x^2+y^2}\) olsun. İleri kinematikte kareleri toplayıp trigonometrik özdeşlikleri kullanırsak
+\[
+r^2=L_1^2+L_2^2+2L_1L_2\cos q_2.
+\]
+Kosinüsün aralığından \(|L_1-L_2|\le r\le L_1+L_2\) doğar. Eklemler tam dönüşü kapsıyor ve başka kısıt yoksa bu koşul aynı zamanda yeterlidir. İdeal çalışma uzayı 0.10 ve 0.70 m yarıçaplı halkadır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=4.7,>=Latex]
+\fill[UYMLightBlue,even odd rule] (0,0) circle (.7) (0,0) circle (.1);
+\draw[UYMBlue,thick] (0,0) circle (.7) (0,0) circle (.1);
+\draw[->] (-.78,0)--(.83,0) node[right] {$x$ [m]};
+\draw[->] (0,-.78)--(0,.83) node[above] {$y$ [m]};
+\fill[UYMGreen] (.45,.25) circle (.012) node[above,font=\scriptsize] {hedef};
+\fill[UYMRed] (.75,.15) circle (.012) node[right,font=\scriptsize] {erişilemez};
+\end{tikzpicture}
+\caption{İdeal çalışma uzayı: geometrik erişim güvenli bölge anlamına gelmez.}
+\end{figure}
+\(c_2=(r^2-L_1^2-L_2^2)/(2L_1L_2)\) olsun. \(|c_2|>1\) ise erişim yoktur; yalnız küçük sayısal yuvarlama toleransı kullanılabilir. Aksi halde iki aday
+\[
+q_2=\operatorname{atan2}(\pm\sqrt{1-c_2^2},c_2),\quad
+q_1=\operatorname{atan2}(y,x)-
+\operatorname{atan2}(L_2\sin q_2,L_1+L_2\cos q_2)
+\]
+olarak bulunur. İkinci eşitlik, hedefin polar açısı ile bileşkenin birinci bağlantıya göre açısı arasındaki farktır. Eşdeğer \(2\pi\) dalları eklem sınırı ve mevcut poz ile birlikte incelenir.
+\begin{workedexamplebox}{İki kinematik dal}
+\(p_d=(0.45,0.25)\ \mathrm m\) için \(r^2=0.265\ \mathrm{m^2}\), \(c_2=0.0625\). Buradan \(q_2\approx\pm1.5083\ \mathrm{rad}\). İlk eklem eşitliği iki yaklaşık aday \((-0.114,1.508)\) ve \((1.128,-1.508)\ \mathrm{rad}\) üretir. Her dal ileri kinematiğe geri konularak doğrulanır. Yuvarlatılmış değerler küçük artık hata üretir. Engel, eklem sınırı ve süreklilik dal seçimini etkiler.
+\end{workedexamplebox}
+
+\section{Diferansiyel kinematik ve tekillik}
+Konumun zamana göre türevinden zincir kuralı ile
+\[
+\dot p=J(q)\dot q,\qquad J_{ij}=\frac{\partial p_i}{\partial q_j}
+\]
+elde edilir. Örneğin \(\partial x/\partial q_1=-L_1\sin q_1-L_2\sin(q_1+q_2)\). Diğer türevleri alırsak
+\[
+J(q)=\begin{bmatrix}
+-L_1\sin q_1-L_2\sin(q_1+q_2)&-L_2\sin(q_1+q_2)\\
+L_1\cos q_1+L_2\cos(q_1+q_2)&L_2\cos(q_1+q_2)
+\end{bmatrix}.
+\]
+Sütunlar, diğer eklem hareketsizken ilgili eklemde birim açısal hızın ürettiği doğrusal hızı temsil eder. Birim \(\mathrm{m/rad}\), çarpımdan elde edilen hız \(\mathrm{m/s}\)'dir. Determinantı açınca \(L_2^2\) terimleri birbirini götürür:
+\[
+\det J=L_1L_2[\sin(q_1+q_2)\cos q_1-\sin q_1\cos(q_1+q_2)]
+=L_1L_2\sin q_2.
+\]
+\(q_2=0,\pi\) tekildir. Bu bir yazılım hatası değil, mekanizmanın anlık hareket yapısıdır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={$q_2$ [derece]},ylabel={$\det J$ [$\mathrm{m^2/rad^2}$]},xmin=-180,xmax=180,grid=major,domain=-180:180,samples=181]
+\addplot[UYMBlue,thick] {.12*sin(x)};
+\addplot[only marks,mark=*,UYMRed] coordinates {(-180,0) (0,0) (180,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Determinantın eklem açısıyla değişimi. Sıfır noktaları tekilliktir; determinant genel çok boyutlu sistemlerde tek başına koşulluluk ölçüsü değildir.}
+\end{figure}
+\begin{workedexamplebox}{Hız talebi}
+\(q=(0,\pi/2)\) pozunda
+\[
+J=\begin{bmatrix}-.30&-.30\\.40&0\end{bmatrix}.
+\]
+\(\dot p=(0.03,0.04)\ \mathrm{m/s}\) istenirse ikinci satırdan \(\dot q_1=0.10\), ilk satırdan \(\dot q_2=-0.20\ \mathrm{rad/s}\). Eğitim sınırı olan 1 rad/s açısından talep uygundur; ivme ve tork doğrulanmış değildir. Tam uzanmış \(q=(0,0)\) pozunda ilk satır sıfırdır. O anda \(x\) doğrultusunda birinci mertebeden hız üretilemez; matrisin tersini zorlamak yerine hareket planı değiştirilmelidir.
+\end{workedexamplebox}
+
+\section{Sanal iş ve kuvvet--tork ikiliği}
+Uç noktaya dışarıdan uygulanan \(F=(F_x,F_y)^\trans\) kuvveti olsun. Sanal yer değiştirme \(\delta p=J\delta q\) ve
+\[
+\delta W=F^\trans\delta p=F^\trans J\delta q
+=(J^\trans F)^\trans\delta q
+\]
+olur. Dolayısıyla genelleştirilmiş dış yük \(\tau_{\rm ext}=J^\trans F\)'dir. Denge durumunda yalnız bu yükü karşılayan motor torku \(-\tau_{\rm ext}\)'tir; yerçekimi ve sürtünme ayrıca eklenmelidir. Kuvvet robotun çevreye uyguladığı kuvvet olarak tanımlanırsa etki-tepki işareti değişir. Eklem torkunun motor miline taşınmasında redüksiyon ve kayıplar hesaba katılır.
+\begin{workedexamplebox}{Güç eşitliği}
+Önceki pozda \(F=(10,5)\ \mathrm N\) için
+\[
+\tau_{\rm ext}=J^\trans F=(-1,-3)^\trans\ \mathrm{N\,m}.
+\]
+\(\dot q=(0.10,-0.20)\) için eklem gücü \(-0.10+0.60=0.50\ \mathrm W\); uç nokta gücü \(10(0.03)+5(0.04)=0.50\ \mathrm W\). Eşitlik koordinat ve işaret sözleşmelerini sınamak için güçlü bir regresyondur.
+\end{workedexamplebox}
+
+\section{Modelden gerçek harekete}
+Rijit cisim dinamiği ileride
+\[
+M(q)\ddot q+C(q,\dot q)\dot q+g(q)+\tau_f
+=\tau_m+J^\trans F_{\rm ext}
+\]
+biçiminde kurulacaktır. \(M\) atalet matrisi, \(C\dot q\) hız bağımlı atalet etkisi, \(g\) yerçekimi, \(\tau_f\) karşı koyan sürtünme, \(\tau_m\) eklemdeki motor torkudur. Kütle dağılımı ve motor akım sınırı bilinmeden ivme doğrulanamaz. Kinematiğin üzerine yeni fiziksel bilgi eklemek gerekir.
+
+Yol \(q(s)\) geometrik konfigürasyonlar dizisi; yörünge \(q(s(t))\) zaman bilgisi içerir. Zincir kuralı
+\[
+\dot q=q'(s)\dot s,\qquad
+\ddot q=q''(s)\dot s^2+q'(s)\ddot s
+\]
+verir. Aynı yolun daha hızlı izlenmesi hız, ivme ve tork gereksinimlerini değiştirir. Yörünge üreticisi ile dinamik kontrolcü farklı sorumluluklara sahiptir.
+\begin{fieldbox}{Gerçek zamanlı sözleşme}
+Hedefin üretim zamanı, geçerlilik aralığı, çerçeve kimliği ve birimi mesajla taşınır. Eklem konumu ile hızı farklı anlarda ölçülmüşse aynı durum gibi kullanmak hatalıdır. Gecikme, akım ve doygunluk UYM-003--005 ile birlikte değerlendirilir. Bağımsız fiziksel güvenlik önlemleri yazılımsal sınır kontrolüyle karıştırılmamalıdır.
+\end{fieldbox}
+
+\section{Hata bütçesi ve yanlış model}
+Küçük ölçüm hatalarında \(\delta p\simeq J\delta q\). \(q=(0,\pi/2)\), \(\delta q=(0.001,0.001)^\trans\ \mathrm{rad}\) için \(\delta p=(-0.0006,0.0004)^\trans\ \mathrm m\); norm yaklaşık 0.721 mm'dir. Bu, 2 mm toplam hedefin altında olsa da diğer hata kaynakları sıfır değildir. Uzunluk hataları eklenirse
+\[
+\delta p\simeq J\delta q+
+\begin{bmatrix}\cos q_1&\cos(q_1+q_2)\\
+\sin q_1&\sin(q_1+q_2)\end{bmatrix}
+\begin{bmatrix}\delta L_1\\\delta L_2\end{bmatrix}.
+\]
+Küçük hata varsayımı büyük sapmalarda yeniden incelenir. Sıcaklık, sıfır ofseti, esneklik, ölçüm ve kontrol kaynaklı hatalar ayrı bütçelenir.
+\begin{wrongmodelbox}{İkinci eklemi mutlak açı sanmak}
+Yanlış model \(x=L_1\cos q_1+L_2\cos q_2\), \(y=L_1\sin q_1+L_2\sin q_2\)'dir. Sıfır pozunda doğru sonuç verdiğinden tek testle hata saklanır. \(q=(\pi/2,0)\) için doğru sonuç \((0,0.70)\), yanlış sonuç \((0.30,0.40)\ \mathrm m\); fark normu yaklaşık 0.424 m'dir. PID kazancı değiştirilmeden önce çerçeve sözleşmesi düzeltilmelidir.
+\end{wrongmodelbox}
+
+\section{Sayısal doğrulama}
+Eşlik eden Python deneyi ileri/ters kinematik geri dönüşünü, erişilemez hedefleri, tekillikleri, sanal güç eşitliğini ve analitik Jacobianı sınar. Merkezi sonlu farkın \(i\). sütunu
+\[
+J^{\rm FD}_{:i}=\frac{f(q+h e_i)-f(q-h e_i)}{2h}
+\]
+ile hesaplanır; \(h=10^{-6}\ \mathrm{rad}\) ve \(e_i\) birim koordinat vektörüdür. Küçük adım yuvarlama, büyük adım kesme hatasını artırır. Deney eşikleri fiziksel sistem toleransı değildir. CSV çıktısı determinant eğrisini ve türev artıklarını yeniden incelemeye olanak verir.
+\begin{principlebox}{Kanıt merdiveni}
+Analitik özdeşlik, kod testi, simülasyon, hedef işlemci testi ve fiziksel mekanizma ölçümü birbirinin yerine geçmez. Birim testi gerçek robotun güvenli olduğu iddiasını desteklemez.
+\end{principlebox}
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Görev, referans çerçevesi, eklem koordinatı ve fiziksel durum ayrı tanımlanır.
+\item İleri kinematik geometrik konumu; ters kinematik olası konfigürasyonları verir.
+\item Jacobian hız haritasıdır; transpozu sanal iş üzerinden genelleştirilmiş dış yükü verir.
+\item Erişim hız, tork, temas, kalibrasyon ve güvenlik bakımından yeterli değildir.
+\item Birimler, işaretler, referans pozları, tekillikler ve geri dönüş testleri yazılım arayüzünün kabulüne dahil edilir.
+\end{itemize}
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item \(L_1=L_2\) olursa iç yarıçap nasıl değişir? Tam katlanmış konfigürasyonda orijin neden tekil çözüm ailesi üretir?
+\item Hedef \((0.69,0.05)\) m erişilebilir mi? İki dalı ve determinantları hesaplayın. Mevcut poza göre süreklilik kriteri önerin.
+\item \(q=(\pi/2,0)\) noktasında erişilebilir anlık hız doğrultusunu hesaplayın.
+\item İki eklemde aynı işaretli ve büyüklükte hata varsayımıyla 0.8 mm hata bütçesinin izin verdiği açı hatasını bulun. Bağımsız hatalar için sonucu tartışın.
+\item İki konfigürasyon arasında eklem uzayında doğrusal yol oluşturun. Uç nokta yolunu CSV olarak kaydedip çizdirin. Neden genel olarak düz değildir?
+\item Eklem sınırı ve dairesel engel ekleyin. Uç nokta engelden uzak olsa bile bağlantıların yol boyunca güvenli olduğunu neden söyleyemeyiz?
+\end{enumerate}
+\chapterbibliography
