@@ -29,7 +29,7 @@ def main():
     assert binary_entropy(.5)==1
     assert math.isclose(binary_entropy(.01),.08079313589591118)
     assert math.isclose(capacity(1e6,20),6658211.482751795)
-    assert math.isclose(packet_error(1e-6,800),.000799680884993,rel_tol=1e-7)
+    assert math.isclose(packet_error(1e-6,800),.0007996804849966637,rel_tol=1e-7)
     assert packet_error(0,800)==0 and packet_error(1,800)==1
     assert all(abs(math.cos(2*math.pi*900*k/1000)-math.cos(2*math.pi*100*k/1000))<1e-10 for k in range(100))
     q=10/4096
