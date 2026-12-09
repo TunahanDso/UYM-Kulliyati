@@ -1,0 +1,108 @@
+\chapter{En küçük kareler, ağırlıklandırma ve robust kayıplar}
+\label{ch:007-ls}
+\begin{chaptergoalbox}
+Okuyucu ölçüm artıklarından optimizasyon problemi kurabilmeli; doğrusal en küçük kareler ve ağırlıklı çözümü türetebilmeli; QR, SVD ve koşulluluk farkını açıklayabilmeli; Gauss--Newton, sönümleme ve robust yeniden ağırlıklandırmayı uygulayabilmeli; çözümün belirsizlik ve tanımlanabilirlik sınırlarını değerlendirebilmelidir.
+\end{chaptergoalbox}
+\section{Artıkların fiziksel anlamı}
+Bir algılama modelinin parametreleri, modelin ürettiği gözlemler ile gerçek verilerin uyuşmasına göre belirlenebilir. $z\in\mathbb R^m$, $\theta\in\mathbb R^n$, model $h(\theta)$ ve artık $r=z-h(\theta)$ olsun. Lidar düzlem artığı metre, kamera reprojection artığı piksel, IMU hız artığı rad/s cinsinden olabilir. Bu artıkların ham karelerini toplamak, birimleri ve sensör kalitesini karıştırır. Kovaryans ile beyazlatma ortak boyutsuz maliyet oluşturur.
+
+\section{Doğrusal en küçük kareler ve geometrik yorum}
+$z=A\theta+e$ ve $E[e]=0$ kabul edilsin. $J=\tfrac12\|z-A\theta\|^2$ için
+\[
+\nabla J=-A^\trans(z-A\theta),\quad
+\nabla^2J=A^\trans A.
+\]
+Normal denklem $A^\trans A\widehat\theta=A^\trans z$ elde edilir. Tam sütun rütbesinde çözüm tektir. Artık $A^\trans r=0$ şartını sağlar; ölçüm uzayında $A\widehat\theta$ vektörü $z$'nin sütun uzayına dik izdüşümüdür. Rütbe eksikliğinde birden çok minimizer olabilir. Moore--Penrose pseudoinverse minimum Öklid normlu çözüm seçer; bu normun anlamı parametre ölçeklerine bağlıdır.
+
+\section{Ağırlıklı en küçük kareler ve beyazlatma}
+$R=\operatorname{Cov}(e)$ pozitif tanımlı ve $R=LL^\trans$ Cholesky ayrışımı olsun. $L^{-1}z$, $L^{-1}A$ beyazlatılmış gözlem ve tasarım matrisidir. Maliyet
+\[
+J=\frac12r^\trans R^{-1}r=\frac12\|L^{-1}r\|^2
+\]
+olur. Gauss gürültüsünde ve sabit $R$ altında maksimum olabilirlik çözümü budur. Normal denklemler $A^\trans R^{-1}A\widehat\theta=A^\trans R^{-1}z$ verir. $L^{-1}$ açıkça hesaplanmak zorunda değildir; üçgensel sistem çözülür. Korelasyonlu gözlemlerde yalnız köşegen varyansları kullanmak doğru beyazlatma değildir.
+
+\begin{workedexamplebox}{İki farklı sensör}
+$z_1=2,0$ m, $z_2=2,3$ m, standart sapmaları 0,1 ve 0,2 m olsun. Bağımsızlık altında $A=[1,1]^\trans$, $W=\operatorname{diag}(100,25)$ olur. Ağırlıklı kestirim $(100\cdot2+25\cdot2,3)/125=2,06$ m, varyans $1/125=0,008$ metre karedir. Ağırlıksız ortalama 2,15 m'dir ve aynı model altında varyansı 0,0125 metre karedir. Ağırlıklar üretici güven puanı değil, fiziksel ölçüm hata modelinden türetilmiştir.
+\end{workedexamplebox}
+
+\section{QR, SVD ve sayısal koşulluluk}
+Tam sütun rütbeli beyazlatılmış $A_w=QR$ ayrışımında $Q^\trans Q=I$, üst üçgensel $R$ ile $R\widehat\theta=Q^\trans z_w$ çözülür. Buradaki $R$ üçgensel faktördür, ölçüm kovaryansı ile karıştırılmamalıdır. SVD $A_w=U\Sigma V^\trans$ biçimindedir. Pozitif tekil değerlerin oranı koşul sayısını verir. Normal denklemlerin iki normlu koşul sayısı $\kappa_2(A_w^\trans A_w)=\kappa_2(A_w)^2$ olduğundan kötü koşullu sistemlerde yuvarlama hatası ağırlaşabilir. SVD rütbe eksikliği ve zayıf doğrultuları incelemeye yardım eder.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=6cm,xmode=log,ymode=log,xlabel={Tasarım matrisi koşul sayısı},ylabel={Sistem koşul sayısı},domain=1:100000,samples=80,legend pos=north west]
+\addplot[UYMBlue,thick] {x};
+\addlegendentry{QR/SVD için tasarım}
+\addplot[UYMRed,dashed,thick] {x^2};
+\addlegendentry{Normal denklemler}
+\end{axis}
+\end{tikzpicture}
+\caption{Normal denklemlerde koşul sayısının karesel büyümesi.}
+\end{figure}
+Parametrelerden biri metre, diğeri mikrosaniye cinsindeyse tekil değerler birim seçimine duyarlıdır. Karakteristik parametre ölçekleriyle boyutsuzlaştırma yapılmadan koşul sayısı fiziksel tanımlanabilirlik ölçüsü olarak yorumlanmamalıdır.
+
+\section{Doğrusal olmayan artık ve Gauss--Newton}
+$J(\theta)=\tfrac12r(\theta)^\trans Wr(\theta)$ ve $D=\partial r/\partial\theta$ olsun. Taylor yaklaşımı $r(\theta+\delta)\simeq r+D\delta$ ile
+\[
+(D^\trans WD)\delta=-D^\trans Wr
+\]
+elde edilir. Tam Hessian, sabit $W$ altında Gauss--Newton terimine ek olarak artıkların ikinci türevlerini içerir. Artık küçükse veya model yerel doğrusal ise Gauss--Newton yaklaşımı iyi çalışabilir. Büyük adım, zayıf başlangıç veya çok kipli maliyet durumunda yakınsama garanti değildir. Ölçüm fonksiyonu Jacobianı kullanıldığında $D=-\partial h/\partial\theta$ olduğundan sağ taraf işareti değişir.
+
+\section{Sönümleme ve düzenlileştirme}
+Levenberg--Marquardt benzeri adım $(D^\trans WD+\lambda M)\delta=-D^\trans Wr$ ile yazılır; $M$ pozitif tanımlı ölçek ve $\lambda\ge0$ sönüm katsayısıdır. Aday adım gerçek maliyeti azaltmıyorsa reddedilir; sönüm veya güven bölgesi değiştirilir. Sönüm sayısal adımı düzenler, fiziksel gözlenebilirlik sağlamaz. Buna karşılık Gauss önseli $\theta\sim\mathcal N(\mu,P)$ varsa maliyete $(\theta-\mu)^\trans P^{-1}(\theta-\mu)/2$ eklenmesi olasılıksal bir model kararıdır. Düzenlileştirme ile algoritmik sönüm aynı amaç değildir.
+
+\section{Robust kayıplar ve etki fonksiyonu}
+Normalize skaler artık $s=r/\sigma$ için Huber kaybı
+\[
+\rho_k(s)=\begin{cases}s^2/2,&|s|\le k,\\k(|s|-k/2),&|s|>k.\end{cases}
+\]
+Türevi $\psi_k(s)=s$ veya $k\operatorname{sign}(s)$ olur. Böylece büyük artıkların gradyana katkısı sınırlanır \cite{huber1964}. $k$ boyutsuzdur ve hata modeline göre seçilmelidir. Cauchy kaybı $\rho(s)=c^2\ln(1+(s/c)^2)/2$ daha uzak artıklara azalan etki verir, ancak genel optimizasyon konveks olmayabilir. Çok boyutlu artıklar için bileşen bazlı robustlaştırma ile Mahalanobis normu üzerinden blok robustlaştırma farklı modellerdir; ikinci yaklaşım gözlem grubunu birlikte ağırlıklandırabilir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.87\linewidth,height=6cm,xlabel={Normalize artık},ylabel={Kayıp},domain=-5:5,samples=121,legend pos=north west]
+\addplot[UYMBlue,thick] {x^2/2};
+\addlegendentry{Karesel}
+\addplot[UYMGreen,thick] {abs(x)<=1.5 ? x^2/2 : 1.5*(abs(x)-.75)};
+\addlegendentry{Huber}
+\addplot[UYMRed,dashed,thick] {1.125*ln(1+(x/1.5)^2)};
+\addlegendentry{Cauchy}
+\end{axis}
+\end{tikzpicture}
+\caption{Boyutsuz robust kayıpların büyük artıklar karşısındaki davranışı.}
+\end{figure}
+
+\section{IRLS ve aykırı ölçüm örneği}
+Iteratively reweighted least squares (IRLS), mevcut normalize artık $s_i$ için $w_i=\psi(s_i)/s_i$ ağırlığını kullanır. Sıfır artıkta limit alınır. Huber için $w_i=1$ veya $k/|s_i|$ olur. Her iterasyonda ağırlıklar yeniden hesaplanır ve ağırlıklı alt problem çözülür. Yakınsama kriteri, maliyet, adım ve maksimum iterasyon kaydedilmelidir.
+
+\begin{workedexamplebox}{Tek aykırı menzil gözlemi}
+Beş ölçüm $[1,9;2,0;2,1;2,0;8,0]$ m olsun. Bağımsız standart sapma 0,1 m kabulüyle sıradan ortalama 3,2 m'dir. Huber eşiği $k=1,5$ seçilirse fiziksel geçiş noktası 0,15 m olur. Kestirim 2,0375 m olduğunda ilk dört artığın tümü karesel bölgede kalır; toplamları $-0,15$ m, aykırının doygun etkisi $+0,15$ m'dir. Türev sıfırdır. Bu örnekte robust kestirim temiz ölçüm grubuna yakındır. Ancak 8 m ölçüm gerçek bir yeni hedefse robust yöntem onu bastırabilir. Aykırılık ile model değişimi ayrılmalıdır.
+\end{workedexamplebox}
+
+\section{RANSAC, veri eşleme ve model seçimi}
+RANSAC rastgele minimal örneklerden hipotez üretir, uygun artık eşiğine göre destek kümesini sayar. Bağımsız örnekleme ve iç nokta oranı $w$ varsayımıyla $s$ elemanlı minimal kümenin tümünün iç nokta olma olasılığı $w^s$ olur. En az bir tamamen iç nokta örneği için hedef başarı olasılığı $p$ ise
+\[
+N\ge\frac{\ln(1-p)}{\ln(1-w^s)}
+\]
+iterasyon gerekir; $0<w,p<1$. Minimal kümenin geometrik olarak dejenerasyonsuz olması da gerekir. Eşik fiziksel hata kovaryansına göre kurulmalıdır. RANSAC yanlış model seçimini kesin olarak önlemez ve çoklu yapıların bulunduğu sahnelerde tek model dayatabilir.
+
+\section{Belirsizlik ve doğrulama}
+Doğrusal Gauss modelinde bilinen $R$ ve tam rütbe ile parametre kovaryansı $(A^\trans R^{-1}A)^{-1}$ olur. Doğrusal olmayan modelde yerel yaklaşık kovaryans, lineerleştirme çevresinde hesaplanır. Robust ağırlıklar veriye bağlı olduğundan ağırlıklı Hessianın tersi otomatik olarak tam örnekleme kovaryansı değildir. Sandwich kestiricileri veya bağımsız bootstrap deneyleri model varsayımlarıyla birlikte ele alınabilir. Aynı veriyi hem model ayarında hem performans kabulünde kullanmak iyimserliğe neden olur.
+
+\section{Kontrol listesi ve uygulama}
+\begin{itemize}
+\item Artık yönü, birimleri ve kovaryansı açık mı?
+\item Beyazlatma korelasyonları içeriyor mu?
+\item Rütbe ve ölçeklendirilmiş koşulluluk denetleniyor mu?
+\item Robust eşik ölçüm modeli ve görevle uyumlu mu?
+\item Yakınsama, reddedilen adım ve düşük ağırlıklı gözlemler kaydediliyor mu?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item Korelasyonlu iki menzil gözlemi için beyazlatma matrisini kurun.
+\item Tekil değerleri 1 ve $10^{-6}$ olan tasarımın ve normal denklemin koşul sayılarını hesaplayın.
+\item Aykırı ölçüm örneğinde Huber eşiği 0,1 m ve 0,3 m olursa kestirimleri karşılaştırın.
+\item Doğrusal olmayan menzil konumlandırması için analitik Jacobian ve merkezî fark testi hazırlayın; zayıf geometri ve aykırı gözlem koşullarını karşılaştırın.
+\end{enumerate}
