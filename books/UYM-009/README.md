@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.5.0; 5/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.6.0; 6/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -27,3 +27,8 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Rust CRC/gövde örneği](code/rust/ch05_crc.rs)
 - [C# CRC/gövde örneği](code/csharp/Ch05Crc.cs)
 - [Bölüm 5 doğrulama kaydı](validation/ch05.md)
+
+- [Bölüm 6 — Gecikme, jitter, kayıp ve veri tazeliği](chapters/06-gecikme-jitter-kayip.tex)
+- [Bölüm 6 laboratuvarı](simulations/python/ch06-timing.py): `python3 books/UYM-009/simulations/python/ch06-timing.py`
+- [Bölüm 6 doğrulama kaydı](validation/ch06.md)
+- [Kısım I bütünleştirme kontrolü](validation/part-01.md)
