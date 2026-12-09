@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.88\linewidth,height=6.1cm,axis equal image,xlabel={$x$ [m]},ylabel={$y$ [m]},grid=major,legend pos=north west]
+\addplot[UYMBlue,thick] table[x=true_x,y=true_y,col sep=comma]{simulations/data/ch24_odom.csv};
+\addplot[UYMGray,dashed] table[x=encoder_x,y=encoder_y,col sep=comma]{simulations/data/ch24_odom.csv};
+\addplot[UYMAmber,thick] table[x=mismatch_x,y=mismatch_y,col sep=comma]{simulations/data/ch24_odom.csv};
+\legend{Nominal bitki,Enkoder odometrisi,Kayma ve yarıçap hatası}
+\end{axis}
+\end{tikzpicture}
