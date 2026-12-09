@@ -1,5 +1,5 @@
 import {createRemoteJWKSet,jwtVerify} from "npm:jose@5.10.0";
-const REPO="TunahanDso/UYM-Kulliyati",PINS=new Set(["7aff108467fa18485443db23d2a93658755c02ee","a074e033fddba2dce8f44bf54c9d8987154ecd9f"]),ISSUER="https://token.actions.githubusercontent.com",AUD="urn:uym-scholar:preview-ci:v2";
+const REPO="TunahanDso/UYM-Kulliyati",PINS=new Set(["7aff108467fa18485443db23d2a93658755c02ee","a074e033fddba2dce8f44bf54c9d8987154ecd9f","f5294641b9a36d65a53a66281baa48e53fbc69bf"]),ISSUER="https://token.actions.githubusercontent.com",AUD="urn:uym-scholar:preview-ci:v2";
 const remote=createRemoteJWKSet(new URL(ISSUER+"/.well-known/jwks"),{timeoutDuration:5000,cooldownDuration:30000});
 const reply=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});
 const BOOK=/^UYM-(?!000)[0-9]{3}$/,SHA=/^[a-f0-9]{40}$/,HASH=/^[a-f0-9]{64}$/,RUN=/^[1-9][0-9]{0,19}$/;
@@ -12,7 +12,7 @@ async function authorize(token:string){
  const paths=["scholar-universal-build.yml","scholar-universal-build-batch.yml"];
  const pin=typeof c.job_workflow_sha==="string"&&PINS.has(c.job_workflow_sha)?c.job_workflow_sha:null;
  const job=pin?paths.find(p=>c.job_workflow_ref===REPO+"/.github/workflows/"+p+"@"+pin):undefined;
- const checks={repository:c.repository===REPO&&c.repository_id==="1320501179",main:c.ref==="refs/heads/main"&&c.ref_type==="branch",caller:c.workflow_ref===REPO+"/.github/workflows/scholar-auto-publish.yml@refs/heads/main",source:typeof c.sha==="string"&&SHA.test(c.sha)&&c.workflow_sha===c.sha,event:["schedule","push","workflow_dispatch"].includes(String(c.event_name)),runner:c.runner_environment==="github-hosted",pin:!!job&&!!pin,run:typeof c.run_id==="string"&&RUN.test(c.run_id),lifetime:typeof c.iat==="number"&&typeof c.exp==="number"&&c.exp>c.iat&&c.exp-c.iat<=600};
+ const checks={repository:c.repository===REPO&&c.repository_id==="1320501179",main:c.ref==="refs/heads/main"&&c.ref_type==="branch",caller:c.workflow_ref===REPO+"/.github/workflows/scholar-auto-publish.yml@refs/heads/main",source:typeof c.sha==="string"&&SHA.test(c.sha)&&c.workflow_sha===c.sha,event:["schedule","push","workflow_dispatch","workflow_run"].includes(String(c.event_name)),runner:c.runner_environment==="github-hosted",pin:!!job&&!!pin,run:typeof c.run_id==="string"&&RUN.test(c.run_id),lifetime:typeof c.iat==="number"&&typeof c.exp==="number"&&c.exp>c.iat&&c.exp-c.iat<=600};
  if(Object.values(checks).some(v=>!v)){console.warn("Claim checks failed",Object.keys(checks).filter(k=>!checks[k as keyof typeof checks]).join(","));throw Error("claims")}
  return {job,run:String(c.run_id)};
 }
