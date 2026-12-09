@@ -10,6 +10,7 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
     strategy:
@@ -73,8 +74,62 @@ jobs:
           pdftoppm -f 1 -l 1 -scale-to 1000 -png output/book.pdf output/cover
       - uses: actions/upload-artifact@v4
         with:
-          name: preview-${{ matrix.book }}
+          name: preview-${{ matrix.book }}-${{ github.run_attempt }}
           path: output/
           if-no-files-found: error
           retention-days: 14
 
+  verify:
+    needs: build
+    if: ${{ always() && !cancelled() }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(inputs.books) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.publisher_sha }}
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.sha }}
+          path: source
+      - name: Install trusted verification dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
+          python -m pip install PyYAML==6.0.2 -r publisher/scholar/publishing/requirements.txt
+      - name: Resolve exact artifact and verify independently
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ matrix.book }}
+          SOURCE: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > artifacts.json
+          python - <<'PY'
+          import json,os,re
+          rows=[a for p in json.load(open("artifacts.json")) for a in p["artifacts"]]
+          name="preview-"+os.environ["BOOK"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]
+          matches=[a for a in rows if a["name"]==name and not a["expired"]]
+          if len(matches)!=1:raise SystemExit("Expected exactly one current-attempt artifact")
+          a=matches[0]
+          if not re.fullmatch(r"sha256:[a-f0-9]{64}",a.get("digest","")) or not 0<a["size_in_bytes"]<=41943040:raise SystemExit("Invalid artifact metadata")
+          open("artifact-id","w").write(str(int(a["id"])))
+          open("artifact-digest","w").write(a["digest"])
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$(cat artifact-id)/zip" > candidate.zip
+          python publisher/scholar/publishing/verify_candidate_archive.py --archive candidate.zip --digest "$(cat artifact-digest)" --book "$BOOK" --source "$SOURCE" --version 0.1.1 --source-folder "source/books/$BOOK" > verification.json
+          cat verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-${{ matrix.book }}-${{ github.run_attempt }}
+          path: verification.json
+          if-no-files-found: error
+          retention-days: 14
