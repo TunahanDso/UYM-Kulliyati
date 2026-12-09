@@ -1,0 +1,38 @@
+\section{Gömülü sayısal filtreler}
+Bir sensörün gürültülü olması, her durumda kuvvetli bir alçak geçiren filtrenin kullanılacağı anlamına gelmez. Filtre gecikmesi, frekans cevabı, başlangıç davranışı, doyum ve ölçüm tazeliği kontrol döngüsüyle birlikte değerlendirilir.
+
+\(N\) elemanlı hareketli ortalama
+\[
+ y_k=\frac1N\sum_{j=0}^{N-1}x_{k-j}
+\]
+için her adımda yeniden toplam almak yerine \(s_k=s_{k-1}+x_k-x_{k-N}\) kullanılır. Halka tampon \(N\) örnek ve bir toplam saklar; \(O(1)\) aritmetik ile çalışır. Giriş \(|x|\le X\) ise son toplamın mutlak sınırı \(NX\)'tir. Güncelleme sırası geçici ara değeri \( (N+1)X\)'e çıkarabilir; genişlik hesabı gerçek yürütme sırasına göre yapılır. Başlangıçta sıfır doldurma ve ilk \(n\) gerçek örneğe bölme farklı geçici davranış üretir.
+
+Birinci dereceden IIR filtresi
+\[
+ y_k=y_{k-1}+\alpha(x_k-y_{k-1}),\quad 0<\alpha\le1
+\]
+şeklinde yazılabilir. Sürekli zaman birinci derece modelin ZOH eşdeğeri için \(\alpha=1-e^{-T/\tau}\); \(T=1~\mathrm{ms},\tau=10~\mathrm{ms}\) ile yaklaşık 0.09516 elde edilir. Tamsayı aritmetiğinde \(\alpha\) nicemlenir; \(\alpha\) sıfıra yuvarlanırsa filtre hiç güncellenmez. Çıkış her adımda kaba bir ızgaraya yuvarlanırsa küçük farklar sıfıra düşüp limit cycle veya kalıcı hata oluşturabilir. Daha yüksek çözünürlüklü iç durum saklamak bunu azaltabilir.
+
+Bu bölümün Q15 deneyinde \(\alpha=8192/32768=0.25\), giriş ve durum signed 16 bit kodudur. Uygulama \(d=x-y\) farkını signed 32 bit, \(d\alpha\) çarpımını signed 64 bit ile hesaplar. En yakın tamsayıya, eşitlikte sıfırdan uzağa yuvarlar. Çıkış \(y+\Delta y\) giriş ile önceki durum arasında kalır. Örneğin \(y=0,x=1\) ise artım sıfıra yuvarlanır; bu örnek gerçek sayılı filtreden ayrılan kalıcı hatayı gösterir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=5.7cm,xlabel={Örnek},ylabel={Normalize değer},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=k,y=ideal,col sep=comma]{data/ch19_filter.csv};
+\addlegendentry{Gerçek sayılı model}
+\addplot[UYMAmber,dashed,thick] table[x=k,y=fixed,col sep=comma]{data/ch19_filter.csv};
+\addlegendentry{Q15 model}
+\end{axis}
+\end{tikzpicture}
+\caption{0.75 basamak girişi, \(\alpha=0.25\), başlangıç sıfır. Bu ölçekte küçük nicemleme farkları üst üste görünür.}\label{fig:ch19-filter}
+\end{figure}
+
+\subsection{Biquad, matris ve kaynak hesabı}
+Yüksek dereceli IIR filtre doğrudan tek bir polinom olarak değil, ikinci dereceden kesitler halinde gerçekleştirilebilir. Bir biquad için normalize \(a_0=1\) ile
+\[
+ y_k=b_0x_k+b_1x_{k-1}+b_2x_{k-2}
+ -a_1y_{k-1}-a_2y_{k-2}.
+\]
+Katsayı nicemlemesi kutupları hareket ettirir. Doygunluk ve iç durum aralığı her kesit için denetlenir; yalnız son çıkışın küçük olması ara durumların küçük olduğunu kanıtlamaz. Örneğin \(b\) ve \(a\) katsayıları ayrı ölçekler gerektirebilir. CMSIS-DSP gibi kitaplıklar hedefe göre optimize edilmiş matematik çekirdekleri sunar \cite{cmsisdsp19}; ancak seçilen fonksiyonun veri formatı, hizalama, ara ölçekleme ve doygunluk davranışı kendi sürüm dokümanından doğrulanır.
+
+Sabit boyutlu \(2\times2\) matris çarpımı sekiz çarpım ve dört toplama gerektirir; derleyici FMA kullanırsa talimat sayısı farklı olabilir. Genel \(n\times n\) çarpım \(O(n^3)\), kovaryans belleği \(O(n^2)\)'dir. Simetrik kovaryans yalnız üçgensel saklanabilir fakat özel erişim ve bakım karmaşıklığı getirir. Küçük sistemlerde statik boyutlar, yığın bütçesi ve okunabilir açık çekirdek tercih edilebilir. Hedef süre ölçümü yapılmadan 1 kHz döngünün kesin olarak karşılandığı ileri sürülmez.

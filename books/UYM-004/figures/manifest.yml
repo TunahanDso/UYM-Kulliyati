@@ -176,3 +176,15 @@ figures:
     chapter: 18
     source: chapters/ch18/04-laboratuvar.tex
     status: draft
+  - id: fig:ch19-filter
+    chapter: 19
+    source: chapters/ch19/02-filtre.tex
+    status: draft
+  - id: fig:ch19-kf
+    chapter: 19
+    source: chapters/ch19/03-kestirim.tex
+    status: draft
+  - id: fig:ch19-velocity
+    chapter: 19
+    source: chapters/ch19/04-laboratuvar.tex
+    status: draft

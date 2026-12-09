@@ -1,0 +1,34 @@
+\begin{chaptergoalbox}
+Sayısal gösterimin fiziksel hata ve yürütme bütçesine etkisini açıklamak; sabit noktalı hesap için taşma ve yuvarlama sözleşmesi kurmak; filtre ve kestirim algoritmalarını zaman damgalı, sınırlı bellekli gömülü uygulamaya dönüştürmek; ölçüm kaybı ile aykırı ölçüm davranışını ayırmak.
+\end{chaptergoalbox}
+
+\section{Matematiksel modelden sonlu aritmetiğe}
+UYM-002'nin diferansiyel denklemleri ve UYM-003'ün kontrol ve kestirim yöntemleri matematiksel gerçek sayılar üzerinde tanımlanabilir. MCU ise sonlu sayıda bit, sınırlı bellek ve sınırlı yürütme zamanı kullanır. Bir algoritmanın gerçek sayılar üzerinde kararlı olması, nicemlenmiş katsayılarla veya taşan ara işlemlerle aynı davranacağı anlamına gelmez.
+
+Fiziksel birim, sayısal gösterim ve işlem birimi açıkça ayrılır. Bölüm 17'de akım mA, Bölüm 18'de signed duty binde bir biriminde tutulmuştu. Bu tasarımda tamsayı kullanılması tek başına sabit nokta değildir; ölçeğin, sıfırın, izinli aralığın ve yuvarlamanın tanımlanması gerekir.
+
+\subsection{Q formatı ve ara genişlik}
+Bir işaretli \(N\) bit tamsayı \(q\), \(F\) kesir biti ile \(x=q2^{-F}\) değerini temsil etsin. Bu kitapta Q formatı adlandırma farklılıklarından kaçınmak için toplam bit ve kesir bitini birlikte belirtiyoruz. 16 bit, 15 kesir bitli gösterimde
+\[
+ \Delta=2^{-15},\qquad -1\le x\le1-2^{-15}.
+\]
+En yakın değere yuvarlama ve doygunluk yokken mutlak nicemleme hatası en çok \(\Delta/2\)'dir. İki çarpanın kesir bitleri \(F_1,F_2\) ise çarpımın kesir biti \(F_1+F_2\)'dir. Çarpım daraltılmadan önce ara genişlik seçilir. Örneğin iki signed 16 bit değer için signed 32 bit çarpım yeterlidir; ancak çok sayıda çarpımı toplamak ek genişlik isteyebilir. İki \(-32768\) değeri çarpıldığında \(1073741824\) elde edilir; yeniden 15 kesir bitine ölçeklenince 32768 olur ve 16 bit pozitif sınıra sığmaz. Sonuç 32767'ye doygunlaştırılır veya açık hata verilir. Sessiz daraltma sonucu işareti değiştirebilir.
+
+İşaretli C taşması tanımsız davranış, negatif sayılarda sağa kaydırmanın sonucu C11'de uygulamaya bağlıdır \cite{c11draft11}. Bu nedenle öğretim kodu genişletilmiş signed çarpım, pozitif bölenle tamsayı bölme ve açık doygunluk kullanır. Rust'ta da debug taşma kontrolüne güvenmek yerine aralık kanıtı, \texttt{checked} veya \texttt{saturating} işlemler tercih edilir. Modüler sayaç davranışı için \texttt{wrapping} açıkça seçilir; fiziksel akım veya konum taşması için bu seçim uygun değildir.
+
+\begin{workedexamplebox}{Sabit noktalı çarpım}
+\(0.75\) ve \(-0.5\) için kodlar 24576 ve -16384'tür. Geniş çarpım -402653184, yeniden ölçekleme sonucu -12288 ve gerçek değer -0.375'tir. Bu örnek tam temsil edilebilir. İki \(-1\) çarpımında matematiksel sonuç +1 olsa da temsil aralığı nedeniyle 32767 elde edilir.
+\end{workedexamplebox}
+
+\subsection{Kayan nokta, FPU ve istisnai değerler}
+IEEE 754 binary32 gösteriminde 24 bit anlamlı hassasiyet (gizli bit dahil) ve sınırlı üs aralığı vardır \cite{ieee75419}. Birim çevresindeki ardışık temsil edilebilir değer farkı \(2^{-23}\)'tür. Büyük iki yakın değeri çıkarmak küçük mutlak hatayı büyük bağıl hataya çevirebilir. 300 mm konumu metre olarak tutmak ile mikrometreyi tamsayı olarak tutmak farklı hassasiyet, aralık ve işlem maliyeti verir.
+
+NaN, sonsuz, subnormal, sıfıra bölme ve rounding mode davranışı test edilir. Karşılaştırmada NaN bütün olağan sıralama testlerini başarısız kılabileceğinden yalnız \(x>x_{\max}\) kontrolü yeterli değildir. Önce sonluluk, sonra fiziksel aralık denetlenir. Derleyicinin fast-math varsayımları bu sözleşmeyi bozabilir; hedef bayrakları kayıt altına alınır. FPU varlığı her kayan nokta işleminin sabit gecikmeli veya ucuz olduğu anlamına gelmez; bölüm 16'daki WCET ve FPU bağlam maliyeti ayrıca incelenir.
+
+\subsection{Hata yayılımı ve ölçekleme}
+Bir matris işleminin hata duyarlılığı, yalnız tek elemanın yuvarlama hatası değildir. Örneğin \(Ax=b\) çözümünde matrisin koşul sayısı büyükse girişteki küçük hata sonuçta büyüyebilir. Fiziksel durumların ölçekleri çok farklıysa, \(x=D\tilde x\) dönüşümü ile normalize edilebilir:
+\[
+ \tilde F=D^{-1}FD,\quad \tilde H=HD,\quad
+ \tilde P=D^{-1}PD^{-\top}.
+\]
+Durum, ölçüm, süreç gürültüsü ve kovaryans aynı dönüşümle taşınır. Yalnız durum vektörünü ölçekleyip kovaryansı eski birimde bırakmak hatalıdır. Birim denetimi bu nedenle sayısal testin parçasıdır.

@@ -76,7 +76,7 @@ chapters:
   - number: 19
     title: "Gömülü Sayısal Hesap ve Durum Kestirimi"
     part: 4
-    status: planned
+    status: draft
   - number: 20
     title: "Haberleşme, Mesajlar ve Veri Sözleşmeleri"
     part: 4

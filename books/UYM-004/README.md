@@ -1,6 +1,6 @@
 # UYM-004 — Modern Gömülü Sistem Mimarisi
 
-**Durum:** Aktif geliştirme; 18/30 bölüm taslağı; Kısım I, II ve III içerik taslağı tamamlandı.
+**Durum:** Aktif geliştirme; 19/30 bölüm taslağı; Kısım I, II ve III içerik taslağı tamamlandı.
 
 UYM-001'in sistem mimarisi, UYM-002'nin fiziksel modelleri ve UYM-003'ün kontrol/kestirim zinciri bu kitapta gerçek yürütme sözleşmelerine dönüşür. Final vaka 300 mm servo için MCU + Linux hibrit kontrol platformudur. C ve Rust kaynakları aşamalı eklenir.
 
@@ -37,3 +37,5 @@ WCET, zaman izi ve kontrol gecikmesi: [Bölüm 16 deneyleri](validation/ch16.md)
 Sensör kalibrasyonu ve zaman damgası: [Bölüm 17 deneyleri](validation/ch17.md).
 
 Aktüatör PI ve anti-windup: [Bölüm 18 deneyleri](validation/ch18.md).
+
+Q15, IIR ve Kalman: [Bölüm 19 deneyleri](validation/ch19.md).
