@@ -1,0 +1,191 @@
+\chapter{Kapalı Zincir ve Paralel Robot Kinematiği}
+\label{chap:parallel-kinematics}
+\begin{chaptergoalbox}
+Okuyucu çevrim kapanmasını bağımsız ve bağımlı koordinatlarla kuracak; kısıt Jacobianından yerel hız ve ivme modellerini çıkaracak; dört çubuk ve beş çubuk mekanizmalarının montaj dallarını hesaplayacak; ideal Delta ve Stewart platformlarının ters kinematiğini türetecek; paralel mekanizmalarda giriş ve çıkış tekilliklerini ayıracak; sayısal kapanma, dal sürekliliği ve kuvvet aktarımını doğrulayacaktır.
+\end{chaptergoalbox}
+
+\section{Tek yoldan çoklu kinematik yola}
+Seri robotta taban ile bir bağlantı arasında tek kinematik yol vardır. Kapalı zincirde aynı fiziksel bağlantıya farklı yollardan ulaşılır. Bu yolların hesapladığı pozlar birbirine eşit olmalıdır. Paralel robotta hareketli platform birden çok kinematik kol üzerinden tabana bağlanır; bazı eklemler aktüatörlü, bazıları pasiftir. Yük paylaşımı, düşük hareketli kütle ve yüksek rijitlik olası tasarım avantajlarıdır, fakat her mimari için otomatik sonuç değildir. Kısıt kuvvetleri, montaj toleransları, hareketli platformun kütlesi ve tekillikler birlikte incelenmelidir. Temel robotik ve kapalı zincir yaklaşımı için \cite{lynch2017,siciliano2009,spong2006} kullanılır.
+
+\section{Çevrim kapanması ve yerel koordinatlar}
+Kapalı bir çevrimi dolaşan bağıl dönüşümlerin çarpımı
+\[
+T_{01}T_{12}\cdots T_{k0}=I
+\]
+olmalıdır. Bu matris eşitliğinin tüm 16 elemanı bağımsız skaler kısıt değildir. SE(3) üzerinde yerel bir artık \(\log(T_{01}\cdots T_{k0})^\vee\) altı bileşen taşır; düzlemsel SE(2) çevriminde en fazla üç bağımsız bileşen vardır. Fiziksel kısıt rankı daha düşük olabilir. Genel olarak \(F(q)=0\), \(F:\R^n\rightarrow\R^m\) biçiminde tanımlanır. Düzenli ve sabit ranklı bir bölgede yerel hareketlilik \(n-\operatorname{rank}D F\)'dir. Tek noktadaki rank düşüşü yeni sonlu hareketin mümkün olduğunu tek başına kanıtlamaz (Bölüm 2).
+
+\(q=(u,v)\), \(u\) bağımsız girişler, \(v\) bağımlı koordinatlar olsun. 
+\[
+F(u,v)=0,\quad F_u\dot u+F_v\dot v=0.
+\]
+\(F_v\) kare ve terslenebilir olduğunda örtük fonksiyon teoremi, yerel olarak \(v=v(u)\) ve
+\[
+\dot v=-F_v^{-1}F_u\dot u
+\]
+verir. Açık ters oluşturmak yerine doğrusal sistem çözülür. Bu koşul global tek çözüm sağlamaz; aynı girişte başka montaj dalları bulunabilir. \(F_v\) tekilleşince seçilmiş bağımsız koordinat haritası geçerliliğini kaybedebilir.
+
+İvme düzeyinde
+\[
+F_v\ddot v=-F_u\ddot u-\dot F_u\dot u-\dot F_v\dot v.
+\]
+Genel \(F\) için son iki terimin \(i\). bileşeni \(\dot q^\trans\nabla^2 F_i\dot q\)'dur. Kısıtı yalnız hız seviyesinde uygulamak, sayısal integrasyon sırasında poz kapanma hatasının birikmesine neden olabilir. Poz projeksiyonu ve kısıt tutarlı integrasyon ayrı tasarım konularıdır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch10-loop}
+\caption{İki kinematik yolun aynı fiziksel platform noktasına ulaşması zorunludur.}
+\end{figure}
+
+\section{Dört çubuk mekanizması}
+Sabit mafsallar \(A=(0,0)\), \(D=(d,0)\). Giriş kolu \(a\), kuplör \(b\), çıkış kolu \(c\) ve açıları \(\alpha,\beta,\gamma\) olsun. \(e(t)=(\cos t,\sin t)^\trans\), \(e_\perp(t)=(-\sin t,\cos t)^\trans\) ile
+\[
+a e(\alpha)+b e(\beta)-d e_x-c e(\gamma)=0.
+\]
+B noktası \(a e(\alpha)\); C noktası, merkezleri B ve D olan \(b,c\) yarıçaplı iki çemberin kesişimidir. \(s=\|D-B\|\), \(n=(D-B)/s\) için
+\[
+k=\frac{b^2-c^2+s^2}{2s},\quad h=\sqrt{b^2-k^2},\quad
+C=B+kn\pm h n_\perp .
+\]
+\(|b-c|\le s\le b+c\) gerekir. Eşitlikte iki montaj dalı birleşir. \(s=0\) ve \(b=c\) ise çemberler çakışır; sürekli çözüm ailesi oluşur. \(s=0,b\ne c\) iken çözüm yoktur. Çember kesişimi yalnız geometrik uzunluk koşulunu kontrol eder; gerçek bağlantı kalınlıkları ve mekanik durdurucular hariçtir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch10-fourbar}
+\caption{Dört çubuğun iki montaj dalı: aynı giriş açısında iki ayrı C noktası.}
+\end{figure}
+\begin{derivationbox}{Dört çubuğun bağımlı hızları}
+Kapanmanın türevi
+\[
+\underbrace{[b e_\perp(\beta)\quad -c e_\perp(\gamma)]}_{A_v}
+\begin{bmatrix}\dot\beta\\\dot\gamma\end{bmatrix}
+=-a e_\perp(\alpha)\dot\alpha.
+\]
+\(\det A_v=bc\sin(\beta-\gamma)\). Kuplör ve çıkış kolu hizalanınca bağımlı hız çözümü tekilleşir. İkinci türevde
+\[
+A_v\begin{bmatrix}\ddot\beta\\\ddot\gamma\end{bmatrix}
+=-a e_\perp(\alpha)\ddot\alpha+a e(\alpha)\dot\alpha^2
++b e(\beta)\dot\beta^2-c e(\gamma)\dot\gamma^2 .
+\]
+Bu merkezcil terimler atlanırsa poz modeli doğru olsa bile ivme hatalıdır.
+\end{derivationbox}
+Grashof koşulu, dört pozitif bağlantı uzunluğunu en kısa \(s_g\), en uzun \(l_g\), kalan \(p_g,q_g\) olarak sıraladığımızda \(s_g+l_g\le p_g+q_g\)'dir. Bu uzunluk kriteri en az bir bağlantının diğerine göre tam dönme olanağıyla ilişkilidir; hangi bağlantının krank olduğu sabitlenen bağlantıya bağlıdır. Eşitlik değişim noktası özel durumudur. Çarpışma, durdurucular ve yükler nedeniyle gerçek mekanizmanın sürekli dönüşü ayrıca doğrulanmalıdır.
+
+\section{Düzlemsel beş çubuk paralel robotu}
+İki sabit mafsal \(A_1,A_2\), iki aktüatör açısı \(u_1,u_2\) ve iki dirsek \(B_i=A_i+a_i e(u_i)\). Pasif kol uzunluğu \(b_i\), ortak uç \(p\). Kısıtlar
+\[
+F_i=\tfrac12(\|p-B_i\|^2-b_i^2)=0,\quad i=1,2.
+\]
+İleri kinematik iki çemberin kesişimi, ters kinematik ise her kol için bağımsız 2R çözümüdür. Uç konumu için iki montaj dalı olabilir; ters çözümde iki kolun dirsek seçimleri ayrı kombinasyonlar üretir. Bunlar aynı kavram değildir: çalışma modu aktüatörle ilişkili ters çözüm dalı, montaj modu aynı girişteki platform çözüm dalıdır.
+
+\(l_i=p-B_i\) ile
+\[
+A\dot p=B\dot u,\quad
+A=\begin{bmatrix}l_1^\trans\\l_2^\trans\end{bmatrix},\quad
+B=\operatorname{diag}(l_i^\trans a_i e_\perp(u_i)).
+\]
+\(A\) tekilse, aktüatör hızları sıfır iken kısıt lineerleştirmesinin izin verdiği sıfır olmayan platform hızı olabilir. \(B\) tekilse bir giriş hareketinin görev hızına birinci mertebe etkisi kaybolabilir. \(A,B\) aynı anda tekilleşebilir. Bu sınıflandırma seçilen kısıt ve koordinat sözleşmesine bağlıdır; farklı literatürde matris isimleri ters kullanılabilir. Aktüatör kilitliyken gerçek sonlu serbest hareketin varlığı ayrıca yüksek mertebe kısıtlarla incelenir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch10-fivebar}
+\caption{Beş çubuk robotun iki kolu ortak uç noktada kapanır.}
+\end{figure}
+
+\section{Delta robotu: üç doğrusal görev serbestliği}
+Klasik Delta robotunda taban üzerindeki üç dönel aktüatör, üst kolları hareket ettirir; alt paralelkenar bağlantıları platform yönelimini ideal olarak sabit tutar. Tam paralelkenar geometrisi yerine burada yönelimi sabit kabul edilen üç eşdeğer uzunluk kısıtı kullanılır. Model, eklem boşluğu, paralelkenar çarpışması ve yönelim sapmasını içermez.
+
+\(\varphi_i=2\pi(i-1)/3\), \(e_i=(\cos\varphi_i,\sin\varphi_i,0)^\trans\), \(e_z=(0,0,1)^\trans\); taban mafsalı \(A_i=R_b e_i\), platform bağlantısı \(C_i=p+R_p e_i\). Üst kol \(a\), alt kol \(b\), aşağı doğru pozitif dönme \(u_i\) ile
+\[
+B_i=A_i+a(\cos u_i\,e_i-\sin u_i\,e_z),\quad
+\|C_i-B_i\|^2=b^2.
+\]
+Ters kinematikte \(d_i=p+(R_p-R_b)e_i\),
+\[
+d_i^\trans e_i\cos u_i-d_i^\trans e_z\sin u_i
+=\frac{\|d_i\|^2+a^2-b^2}{2a}.
+\]
+Sol taraf \(M_i\cos(u_i-\delta_i)\), \(M_i=\sqrt{(d_i^\trans e_i)^2+(d_i^\trans e_z)^2}\), \(\delta_i=\operatorname{atan2}(-d_i^\trans e_z,d_i^\trans e_i)\). Sağ taraf \(K_i\) ise \(u_i=\delta_i\pm\arccos(K_i/M_i)\); \(|K_i|\le M_i\) ve \(M_i>0\) gerekir. \(M_i=0\) durumunda \(K_i=0\) ise bu tek kısıt açı seçmez, aksi halde çözüm yoktur. Limit ve çarpışma denetimi bütün adaylar için ayrıdır.
+
+İleri kinematik, merkezleri \(B_i-R_p e_i\) ve yarıçapları \(b\) olan üç kürenin kesişimidir. Eşit yarıçaplarda birinci küre denklemi diğerlerinden çıkarılırsa iki düzlem elde edilir. Merkezler doğrusal değilse bu düzlemlerin kesişimi bir doğrudur; doğru ile küre kesişimi sıfır, bir veya iki aday üretir. Merkezler doğrusal olduğunda bu algoritmanın rank koşulu bozulur ve özel çözüm gerekir. Üretim Delta robotunda genellikle platformun taban altında bulunduğu montaj dalı mekanik tasarımla seçilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch10-delta}
+\caption{Üç kollu ideal Delta modeli ve sabit yönelimli platform. Şemada paralelkenarların eşdeğer alt kolu gösterilir.}
+\end{figure}
+\(l_i=C_i-B_i\) ve \(B'_i=a(-\sin u_i e_i-\cos u_i e_z)\) ile
+\[
+A\dot p=B\dot u,\quad A_{i,:}=l_i^\trans,\quad
+B_{ii}=l_i^\trans B'_i.
+\]
+\(A\) satırları doğrusal bağımlıysa platform hız çözümü kötü koşullu veya tekildir. \(B_{ii}=0\) olduğunda ilgili aktüatörün anlık platform etkisi kısıt denklemi üzerinden kaybolur. Satırların normları metre, \(B_{ii}\) m$^2$/rad; denklem iki tarafta m$^2$/s birimindedir.
+
+\begin{workedexamplebox}{Simetrik Delta referansı}
+\(R_b=0.25,\ R_p=0.08,\ a=0.20,\ b=0.45\) m ve \(u_i=0\) için üç küre merkezi yatay düzlemde 0.37 m yarıçaplı çemberdedir. Simetrik platform \(p=(0,0,z)\) ile \(z=\pm\sqrt{0.45^2-0.37^2}\simeq\pm0.256125\) m. Aşağı dal fiziksel eğitim referansıdır. Üst dal matematiksel adaydır; gerçek montajda erişilebilirliği varsayılmaz.
+\end{workedexamplebox}
+
+\section{Stewart platformu: altı değişken uzunluklu bacak}
+Altı SPS (küresel--prizmatik--küresel) bacakla temsil edilen ideal platformda \(a_i\) sabit taban bağlantısı, \(b_i\) hareketli platform bazındaki bağlantı, \(T=(R,p)\) platform pozu olsun.
+\[
+r_i=Rb_i,\quad s_i=p+r_i-a_i,\quad L_i=\|s_i\|,\quad n_i=s_i/L_i.
+\]
+Ters kinematik her bacağın uzunluğunu doğrudan verir. \(L_i>0\) gerekir; gerçek mekanizma aktüatör stroke, pasif mafsal açı sınırı, bacak çarpışması ve platform çarpışması taşır. Altı poz değişkenine karşı altı uzunluk bulunması tek bir ileri çözüm olduğunu garanti etmez. Verilen uzunluklardan platform pozunu bulmak doğrusal olmayan çevrim kapanma problemidir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch10-stewart}
+\caption{Stewart platformunda taban ve hareketli platform bağlantı noktaları arasındaki altı bacak.}
+\end{figure}
+Dünya açısal hızı \(\omega\), platform orijin hızı \(\dot p\) ile
+\[
+\dot L_i=n_i^\trans(\dot p+\omega\times r_i)
+=(r_i\times n_i)^\trans\omega+n_i^\trans\dot p.
+\]
+Dolayısıyla \(\dot L=K g,\ g=(\omega,\dot p)\),
+\[
+K_{i,:}=[(r_i\times n_i)^\trans\quad n_i^\trans].
+\]
+Bu ters hız Jacobianıdır: seri robotun \(g=J\dot q\) formunun aksine platform hızından aktüatör hızına gider. \(K\) düzenli ise \(g=K^{-1}\dot L\). Açısal ve doğrusal sütunlar farklı birimler taşır; SVD için Bölüm 9 ölçekleri uygulanır. \(K\) rank kaybında bazı platform hareketleri bacak uzunluklarını birinci mertebede değiştirmez. Mekanik rijitlik ve statik yük yeteneği bundan etkilenebilir, ancak tam elastik model olmadan nicel rijitlik garantisi verilemez.
+
+\subsection{İleri kinematik için yerel Newton çözümü}
+Ölçülen uzunluk \(L^d\) için artık \(e=L^d-L(R,p)\). Dünya çerçevesinde küçük dönme \(\delta\theta\) ve platform ötelemesi \(\delta p\) ile \(K(\delta\theta,\delta p)^\trans\simeq e\). Adım kabul edilince
+\[
+R^+=\exp(\widehat{\delta\theta})R,\qquad p^+=p+\delta p.
+\]
+Bu güncelleme \(SO(3)\) kısıtını korur; SE(3) uzay twist artışıyla aynı şey değildir çünkü \(\delta p\) doğrudan platform orijin ötelemesidir. İleri çözümün bir başlangıç pozuna yakınsaması başka montaj dallarının bulunmadığı anlamına gelmez. Kötü koşullu bölgede sönümleme, adım sınırı ve artık azalması kontrolü kullanılmalıdır. Ölçülen bacak uzunlukları hatalı veya tutarsızsa çözüm bulunmayabilir. Son pozda bütün uzunluklar bağımsız tekrar hesaplanır.
+
+\subsection{Kuvvet dönüşümü ve rijitlik sınırı}
+İdeal bacak eksenel kuvvetleri \(f_L\), platform merkezindeki wrench \(F_g=(m,f)\) için sanal güç
+\[
+f_L^\trans\dot L=f_L^\trans K g=F_g^\trans g,\qquad F_g=K^\trans f_L.
+\]
+Bu eşitlik uygulanan kuvvet işaretiyle tutarlı kullanılır. Bir bacak yalnız çekme veya yalnız basma taşıyabiliyorsa kuvvet kümesi ayrıca eşitsizlikle kısıtlanır. Küçük yer değiştirme için ideal bağımsız eksenel yaylar \(D=\operatorname{diag}(k_i)\) varsayımı altında malzeme katkısı \(K^\trans D K\)'dir. Ön yükün geometrik rijitlik katkısı, pasif eklem ve platform esnekliği bu ifadeye dahil değildir. Tekil \(K\) altında bu malzeme katkısı pozitif yarı tanımlı ve rank eksik olabilir.
+
+\section{Kısıt kuvvetleri, sanal iş ve koordinat indirgeme}
+Genel kapalı zincirde \(J_c=D F(q)\), izinli sanal hız \(J_c\delta q=0\). İdeal kısıt kuvveti \(Q_c=J_c^\trans\lambda\) ise \(Q_c^\trans\delta q=0\). Bu, kısıt kuvvetinin sıfır olduğunu değil, izinli sanal hareket üzerinde iş yapmadığını söyler. Çevrimlerde iç kuvvetler, dış görev wrench'i değişmeden farklı dağılımlar alabilir. Bağımsız koordinat dönüşümü \(N\) ile \(\dot q=N\dot u,\ J_cN=0\) olduğunda etkin genelleştirilmiş kuvvet \(N^\trans Q\)'dur. \(N\) uygun rank ve boyutta olmalıdır. Dinamik Lagrange çarpanları Bölüm 16'da genişletilecektir.
+
+\section{Dal sürekliliği, ölçüm ve yazılım}
+Kapalı zincir FK, önceki geçerli platform pozunu başlangıç olarak kullanabilir. Dal kimliği, kısıt artığı, aktüatör limitleri ve fiziksel montaj koşulları ayrı saklanmalıdır. Bir çözümün en küçük eklem farkına sahip olması tek başına güvenli olduğunu göstermez; dal değiştirmek tekillik veya fiziksel sökme gerektirebilir. Tekillik yakınında sayısal hata büyür, ölçüm gürültüsü çözümün dalını belirsizleştirebilir. DLS, küçük artık ve düzenli rank farklı ölçütlerdir. Poz kapanma toleransı metre, açı artığı radyan; karesel uzunluk artığı m$^2$ olarak raporlanmalıdır.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{p{32mm}XX}
+\toprule Mekanizma & Ters model & İleri model\\\midrule
+Dört çubuk & Seçilen çıkışa bağlı & İki çember, montaj dalları\\
+Beş çubuk & İki bağımsız 2R dalı & İki çember\\
+Delta & Üç skaler trigonometrik denklem & Üç küre\\
+Stewart & Altı bacak normu & Yerel doğrusal olmayan çözüm\\\bottomrule
+\end{tabularx}
+\caption{İdeal kapalı zincir eğitim modellerinin çözüm yapıları.}
+\end{table}
+
+\section{Sayısal deney ve kapsam}
+Deney dört çubuk ve beş çubuk montaj adaylarının uzunluk kapanmasını, hız eşlemesini ve dört çubuk ivmesini sınar. Delta ters çözümü küre kesişimiyle karşılaştırılır, hız kısıtı merkezi farkla doğrulanır. Stewart platformunda bacak Jacobianı poz pertürbasyonuyla karşılaştırılır; yerel Newton ileri çözücüsü, bilinen bir poz çevresinden başlayan deneylerde değerlendirilir. Güç eşitliği iki paralel modelde sınanır. Geometrik erişilemezlik ve teğet çemberler özel durumlardır. Test edilen her model ideal eğitim geometrisidir, gerçek robot üretim ve güvenlik kabulü değildir.
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item Dört çubuk çember kesişimini türetin; çakışık merkez, teğet ve ayrık çember koşullarını ayırın.
+\item Dört çubuk hız ve ivme denklemlerinin birimlerini doğrulayın.
+\item Beş çubukta giriş ve çıkış tekilliklerini geometrik çizimle karşılaştırın.
+\item Delta üst kol açısı için iki ters dalı türetin; platformun alt dalını seçme ölçütlerini tartışın.
+\item Üç kürenin ileri çözümünü doğrusal düzlemler ve bir kuadratik denklem üzerinden çıkarın.
+\item Stewart bacak Jacobianının moment kolu işaretini sanal güçle kontrol edin.
+\item Aynı bacak uzunluklarına farklı başlangıç pozları verin; yerel çözücü sonuçlarının global tekillik kanıtı olmadığını açıklayın.
+\item Bir platform için stroke, pasif mafsal ve çarpışma kısıtları içeren bağımsız bir kabul planı hazırlayın.
+\end{enumerate}
+\chapterbibliography
