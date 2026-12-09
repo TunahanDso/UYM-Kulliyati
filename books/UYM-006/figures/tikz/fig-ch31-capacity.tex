@@ -1,7 +1,7 @@
 \begin{tikzpicture}
-\begin{axis}[width=.88\linewidth,height=6cm,ybar,bar width=6pt,xtick={1,...,6},xlabel={Eksen},ylabel={Tork / aday kapasite},ymin=0,grid=major,legend pos=north east]
-\addplot[fill=UYMBlue!70,draw=UYMBlue] coordinates {(1,.599576)(2,.370689)(3,.148819)(4,.081530)(5,.064934)(6,.000445)};
-\addplot[fill=UYMAmber!65,draw=UYMAmber] coordinates {(1,.776088)(2,1.767746)(3,.908586)(4,.191058)(5,.157034)(6,.283154)};
+\begin{axis}[width=.88\linewidth,height=6cm,bar width=6pt,xtick={1,...,6},xlabel={Eksen},ylabel={Tork / aday kapasite},ymin=0,grid=major,legend pos=north east]
+\addplot[ybar,bar shift=-3pt,fill=UYMBlue!70,draw=UYMBlue] coordinates {(1,.599576)(2,.370689)(3,.148819)(4,.081530)(5,.064934)(6,.000445)};
+\addplot[ybar,bar shift=3pt,fill=UYMAmber!65,draw=UYMAmber] coordinates {(1,.776088)(2,1.767746)(3,.908586)(4,.191058)(5,.157034)(6,.283154)};
 \addplot[UYMRed,dashed,sharp plot,domain=.5:6.5]{1};
 \addplot[UYMGray,dashed,sharp plot,domain=.5:6.5]{.8};
 \legend{Tepe örnek,Üst sınır,Kapasite,Rezerv}
