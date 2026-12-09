@@ -1,0 +1,174 @@
+\chapter{Zaman, eşzamanlılık, veri tazeliği ve hesaplama bütçesi}
+\label{ch:008-timing}
+\begin{chaptergoalbox}
+Okuyucu ölçüm zamanı, salım zamanı, tepki süresi, son tarih ve veri yaşını ayırabilmeli; sabit öncelikli tek işlemcili görev kümesinde tepki süresi yinelemesini türetebilmeli; uçtan uca gecikme ve saat belirsizliği için muhafazakâr bütçe oluşturabilmeli; kuyruk taşması, öncelik terslenmesi ve süre aşımına karşı mimari önlemleri seçebilmeli; zamanlama sonuçlarını fiziksel duruş zarfına bağlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Doğru kararın yanlış zamanda uygulanması}
+Bir mobil robot engel algıladığında doğru fren komutunu hesaplamış olabilir. Komutun fiziksel eyleyiciye ulaşması 20 milisaniye yerine 400 milisaniye sürerse hesaplanan karar artık farklı bir fiziksel duruma uygulanır. Otonomi doğruluğu yalnız algoritmanın çıktısına değil, çıktının hangi zamanda ve hangi bilgiyle üretildiğine bağlıdır.
+
+Gerçek zamanlı (real-time) sistem hızlı bilgisayar ile eş anlamlı değildir. Bir gerçek zamanlı sistemde hesaplama sonucunun doğruluğu kadar zamanında üretilebilmesi de gereksinimdir. Sert son tarihin (hard deadline) aşılması kabul edilemez bir sistem davranışıdır; kesin son tarihli (firm) görevde geç kalan sonuç değerini kaybeder, yumuşak (soft) son tarihte ise performans kademeli azalabilir. Aynı robotun motor kontrolü, görev planlaması ve kullanıcı arayüzü farklı zaman kritikliğine sahip olabilir. Bu sınıflandırma tehlike analizi ve fiziksel modelle temellendirilmelidir; yalnız görevin çalıştığı yazılım katmanına bakılarak yapılmaz.
+
+\section{Zaman kavramlarının ayrılması}
+Görev (task) tekrarlanabilen hesaplama birimi, iş (job) ise onun tek çalıştırılmasıdır. Periyodik görev $i$ için $T_i$ salım periyodu, $C_i$ en kötü işlemci yürütme süresi (WCET), $D_i$ göreli son tarih olsun. Hepsi saniye veya tutarlı biçimde milisaniye cinsindendir. İşin salım zamanı $r_{i,k}$, ilk işlemciye eriştiği an $s_{i,k}$, tamamlanma zamanı $f_{i,k}$, mutlak son tarihi $d_{i,k}=r_{i,k}+D_i$ olsun. Tepki süresi
+\begin{equation}
+R_{i,k}=f_{i,k}-r_{i,k}
+\end{equation}
+olarak tanımlanır. Bu süre işlemci yürütmesini, kesilmeleri ve hazır kuyruğundaki beklemeyi kapsar. Başlangıç gecikmesi $s_{i,k}-r_{i,k}$ tek başına tepki süresi değildir. Son tarih aşımı $f_{i,k}>d_{i,k}$ ile gerçekleşir.
+
+İdeal salım zamanları $r^0_{i,k}=\phi_i+kT_i$ olsun. Burada $\phi_i$ faz ofsetidir. Gerçek salım ile ideal salım arasındaki fark $r_{i,k}-r^0_{i,k}$ salım sapmasıdır. Gecikmeli salımlar için $0\leq r_{i,k}-r^0_{i,k}\leq J_i$ gibi bir üst sınır kullanılabilir. Çıktıların tamamlanma aralığındaki değişim başka bir jitter ölçütüdür. Bunların aynı büyüklük olmadığı deney planında açıkça belirtilmelidir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch04-job.tex}}
+\caption{Bir işin salımı, beklemesi, kesilmesi, tamamlanması ve göreli son tarihi. Yatay eksen zamandır.}
+\label{fig:008-job}
+\end{figure}
+
+Bir ölçüm mesajı sensörün fiziksel örnekleme anını $t_m$, işlenmiş çıktının yayın anını $t_p$ ve tüketicinin kullanma anını $t_u$ taşıyabilir. Veri yaşı (age of information) kullanım anında $A=t_u-t_m$ olarak tanımlanır. Yayın ile kullanım arasındaki süre yalnız taşıma ve bekleme gecikmesidir. Yeni yayınlanmış bir mesaj, eski bir fiziksel ölçümü taşıyor olabilir. Yeniden yayınlama örnekleme zamanını sıfırlamamalıdır.
+
+\section{Saat modelleri, eşleme ve belirsizlik}
+İki farklı bilgisayarın saat değerleri doğrudan çıkarılamaz. Bir cihazın yerel saatini gerçek referans zamanına göre
+\begin{equation}
+c_i(t)=\alpha_i t+\beta_i+\eta_i(t)
+\end{equation}
+biçiminde modelleyelim. $\alpha_i$ boyutsuz hız oranı, $\beta_i$ saniye cinsinden ofset, $\eta_i(t)$ ise modellenmemiş saat hatasıdır. Sabit katsayı modeli sınırlı süre ve çalışma koşullarında bir yaklaşımdır. Sıcaklığa bağlı osilatör kayması veya saat düzeltmesi bu yaklaşımı bozabilir.
+
+Ortak zaman alanına dönüştürülmüş ölçüm ve kullanım damgaları $\hat t_m,\hat t_u$ olsun. Gerçek zaman hatalarının üst sınırları sırasıyla $\epsilon_m,\epsilon_u$ ise üçgen eşitsizliği ile
+\begin{align}
+\hat A&=\hat t_u-\hat t_m,\\
+|A-\hat A|&\leq\epsilon_m+\epsilon_u,\\
+A&\leq A_{\rm upper}=\hat A+\epsilon_m+\epsilon_u
+\label{eq:008-age-upper}
+\end{align}
+elde edilir. Bir veri geçerlilik koşulu, örneğin $A_{\rm upper}\leq A_{\max}$ olmalıdır. Saat eşleme garantisi kaybedilmişse veya bütün olası yaşlar negatifse veri UNKNOWN olarak değerlendirilir. Belirsizlik nedeniyle alt sınır negatif ancak üst sınır pozitifse fiziksel yaş aralığı sıfırdan başlayacak şekilde yorumlanabilir; bu durum zaman sözleşmesine göre ayrıca teşhis edilmelidir.
+
+Örnek olarak göreli hız kaymasının üst sınırı 40 ppm (milyonda 40) ve son eşlemeden geçen süre 10 s ise kayma katkısı en fazla $40\times10^{-6}\times10=0.0004$ s, yani 0.4 ms'dir. İlk eşleme hatası 0.2 ms ise bu basit sınır toplam 0.6 ms olur. Bu hesap ağ asimetrisi ve değişken sürüklenmenin ayrıca kapsandığını varsaymaz; bunlar ölçüm bütçesine açıkça eklenmelidir. Yerel süre ölçümlerinde monotonik saat tercih edilir; takvim saati insan tarafından okunabilir olay kayıtları için ayrı tutulur.
+
+\section{Çok frekanslı otonomi ve veri sözleşmeleri}
+Bir robotun hızlı kontrol döngüsü 100 Hz, algılama görevi 50 Hz, yerel planlayıcı 20 Hz ve görev yöneticisi 10 Hz çalışabilir. Bu frekanslar yalnız örnek tasarım değerleridir. Kontrolcünün 100 Hz çalışması, algılama verisinin 10 ms'den yeni olduğu anlamına gelmez. Aradaki örnekleme fazları, iş tamamlanma süreleri ve tüketicinin hangi mesajı seçtiği birlikte belirleyicidir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch04-pipeline.tex}}
+\caption{Çok frekanslı algılama, planlama ve kontrol zincirinde en yeni geçerli örneğin aktarılması. Görev yöneticisi hedef üretir; hızlı güvenlik yolu planlayıcıya bağımlı olmak zorunda değildir.}
+\label{fig:008-pipeline}
+\end{figure}
+
+Bir arayüzde örnek kimliği, üretici kimliği, zaman alanı, örnekleme ve yayın damgaları, geçerlilik sonu, birim, çerçeve ve kalite bilgisi bulunmalıdır. Tüketici, birbiriyle tutarlı bir anlık görüntü (snapshot) kullanmalıdır. Bir konum vektörünün yarısını eski, yarısını yeni mesajdan almak fiziksel olarak var olmayan bir durum oluşturabilir. Atomik yayın, sahiplik devri veya sınırlı süreli kilitleme alternatifleri işlemci modeli ve bellek düzeniyle birlikte seçilir.
+
+Hızlı kontrol döngüsünde plan referansının bir süre tutulması olağandır; ancak referansın geçerlilik süresi sonlu olmalıdır. Son değer tutma (zero-order hold), sonsuz süre uygulama yetkisi vermez. Planlayıcı zaman aşımında kontrolcü hangi yerel komutu seçebileceğini, hız ve konum sınırlarının hangi koşullarda korunabileceğini bilmelidir.
+
+\section{İşlemci kullanım oranı ve zamanlanabilirlik}
+Tek işlemcide periyodik görevler için
+\begin{equation}
+U=\sum_{i=1}^n\frac{C_i}{T_i}
+\end{equation}
+boyutsuz işlemci kullanım oranıdır. İdeal modelde $U>1$ ise uzun vadede istenen tüm yürütme sürelerini sağlamak mümkün değildir. Ancak $U\leq1$ bütün son tarihlerin sağlanacağını garanti etmez. Örneğin periyodu 20 ms, yürütme süresi 5 ms ve son tarihi 3 ms olan görev yalnız yüzde 25 kullanım üretir fakat kendi son tarihini tek başına bile karşılayamaz.
+
+Kesilebilir (preemptive) tek işlemci, bağımsız periyodik görevler, $D_i=T_i$, ihmal edilebilir zamanlayıcı gideri ve bloklama yokluğu altında Rate Monotonic (RM) zamanlayıcısı kısa periyotlu göreve daha yüksek sabit öncelik atar. Liu ve Layland'ın yeterli kullanım sınırı
+\begin{equation}
+U\leq n(2^{1/n}-1)
+\label{eq:008-rm-bound}
+\end{equation}
+biçimindedir \cite{liu1973}. Sınır yeterlidir, gerekli değildir; aşılması otomatik başarısızlık demek değildir. $n\to\infty$ iken $\ln 2$ değerine yaklaşır. Aynı ideal model ve örtük son tarihler için dinamik öncelikli en erken son tarih (EDF) zamanlayıcısında $U\leq1$ zamanlanabilirlik için yeterli ve gereklidir. Farklı son tarihler, bloklama veya çok çekirdekli yürütme bu basit sonuçların doğrudan kullanımını engeller.
+
+\section{Sabit öncelikli tepki süresi analizi}
+$hp(i)$ görev $i$'den daha yüksek öncelikli görevler kümesi olsun. Bağımsız, periyodik veya minimum salım aralığı bilinen sporadik, kesilebilir tek işlemcili görevler; $D_i\leq T_i$, sıfır salım jitter'ı ve kendi kendini askıya almama varsayımlarıyla klasik tepki süresi hesabı yapılabilir. $B_i$ uygun bir kaynak paylaşım protokolü altında analiz edilmiş toplam bloklama üst sınırı olsun. İlgili modelin geçerli olduğu durumda, kritik eşzamanlı salım penceresinde uzunluğu $w$ olan süreye yüksek öncelikli görev $j$ en fazla $\lceil w/T_j\rceil$ iş yükü ekler. Kendi yürütme süresi ve bloklama ile
+\begin{equation}
+w_{q+1}=C_i+B_i+\sum_{j\in hp(i)}
+\left\lceil\frac{w_q}{T_j}\right\rceil C_j,\qquad
+w_0=C_i+B_i
+\label{eq:008-rta}
+\end{equation}
+yinelemesi elde edilir \cite{joseph1986,buttazzo2011}. $\lceil\cdot\rceil$ yukarı yuvarlama, $q$ yineleme indeksidir. Bütün süreler aynı birimdedir. Yineleme monoton artan veya sabit bir dizi üretir; sabit noktaya ulaşılırsa $R_i=w_q$ alınır. $w_q>D_i$ olduğunda bu analizle son tarih garantisi sağlanamamıştır. Bloklama üst sınırı muhafazakâr ise sonuç da muhafazakâr olabilir.
+
+Sabit noktaya ulaşılmadan yalnız ilk iş yükü hesabını kullanmak hatalıdır: yüksek öncelikli işlerin araya girmesi, pencereyi uzatıp yeni salımların da pencereye dahil olmasına neden olabilir. Ayrıca WCET, ortalama veya en büyük gözlenen yürütme süresi ile özdeş değildir. Ölçüm kapsamı, donanım durumu, önbellek, kesmeler ve veri bağımlı yürütme ayrıca ele alınır.
+
+\section{Çözümlü örnek: dört görevli robot}
+Aşağıdaki görevler tek çekirdekte kesilebilir, bağımsız, jitter ve bloklama olmayan ideal modelde çalışsın. Periyotlar ve son tarihler eşittir. Yürütme süreleri eğitim amaçlı varsayılan üst sınırlardır.
+
+\begin{table}[htbp]
+\centering
+\caption{Dört görevli örnek işlemci bütçesi; bütün süreler ms.}
+\begin{tabular}{lrrrr}
+\toprule
+Görev & $T_i$ & $C_i$ & $D_i$ & $R_i$\\
+\midrule
+Kontrol & 10 & 1 & 10 & 1\\
+Algılama & 20 & 2 & 20 & 3\\
+Yerel planlama & 50 & 5 & 50 & 8\\
+Görev yönetimi & 100 & 12 & 100 & 24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kullanım $U=1/10+2/20+5/50+12/100=0.42$ olur. Dört görev için RM yeterli sınırı yaklaşık 0.7568'dir. Tepki sürelerini ayrı hesaplayalım. En yüksek öncelikli kontrol görevi kesilmez; $R_1=1$ ms'dir. Algılama için $w_0=2$, $w_1=2+\lceil2/10\rceil=3$, $w_2=3$ olur. Yerel planlama için $w_0=5$, $w_1=5+1+2=8$, $w_2=8$ olur. Görev yöneticisi için
+\begin{align}
+w_0&=12,\\
+w_1&=12+2(1)+1(2)+1(5)=21,\\
+w_2&=12+3(1)+2(2)+1(5)=24,\\
+w_3&=24.
+\end{align}
+Tüm tepki süreleri ilgili son tarihlerin altındadır. Ancak bu sonuç yalnız tanımlı işlemci modeline aittir; veri yaşını, ağ gecikmesini veya motor tepkisini tek başına garanti etmez.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch04-schedule.tex}}
+\caption{Sıfır fazlı RM yürütmesinin ilk 30 ms'si. Görev yöneticisinin ilk işi 24 ms'de tamamlanır.}
+\label{fig:008-schedule}
+\end{figure}
+
+Karşı örnek olarak kontrolün göreli son tarihi 0.8 ms'ye düşürülürse işlemci kullanım oranı değişmez ancak 1 ms yürütme süresi son tarihi aşar. Başka bir örnekte yerel planlayıcı kendi alt önceliğindeki bir işin tuttuğu kilidi beklerse kontrolün veya algılamanın araya girmesi bloklama süresini uzatabilir. Öncelik kalıtımı veya uygun öncelik tavanı protokolü bu mekanizmayı sınırlandırmak için kullanılır; her protokolün ayrı analiz varsayımları vardır.
+
+\section{Uçtan uca gecikmenin fiziksel bütçeye bağlanması}
+Bir engel fiziksel olarak belirdiği anda sensörün bir sonraki örneği henüz alınmamış olabilir. Bir olayın sensör örneklemesinden hemen sonra gerçekleşmesi durumunda, algılama salımı için en çok $T_s$ beklenir. Algılama tamamlandıktan sonra planlayıcının bir sonraki salımı için en çok $T_p$, plan tamamlandıktan sonra kontrol salımı için en çok $T_c$ beklenebilir. Her katmanın bir sonraki işinde en yeni geçerli veriyi alıp bu örneğe dayalı çıktıyı ürettiği varsayılır.
+
+Tepki süreleri $R_s,R_p,R_c$, fiziksel eyleyici gecikme üst sınırı $\tau_a$ olsun. Ayrı taşıma veya saat bütçesi varsa $\tau_{\rm extra}$ ile eklenir. Muhafazakâr seri zincir sınırı
+\begin{equation}
+\tau_{\rm chain}\leq T_s+R_s+T_p+R_p+T_c+R_c+\tau_a+\tau_{\rm extra}
+\label{eq:008-chain-latency}
+\end{equation}
+olarak yazılır. Bu, bağımlılık sözleşmelerinin sağlanmasına koşullu bir üst sınırdır. Birden fazla sıra öğesi, gecikmeli yeniden deneme, örnek kaçırma, daha eski bir tampon kullanımı veya ek görev varsa sınır büyütülmelidir. Bir güvenlik olayı için bütün zincirin gerekli olup olmadığı mimari karardır.
+
+Örneğimizde $\tau_a=15$ ms, ayrı ek gecikme yok ve sensör salımında örnekleme yapılıyor olsun. Toplam $20+3+50+8+10+1+15=107$ ms bulunur. Planlayıcıdan bağımsız, aynı algılama ve kontrol işlerinin içinde bütçelenmiş bir güvenlik yolu için üst sınır $20+3+10+1+15=49$ ms olur. Ek güvenlik hesabının yürütme maliyetinin bu görevlerin $C_i$ değerlerine dahil edildiği varsayılmıştır. Gerçek sistemde bağımsızlığın, görevlerin kaynak paylaşımının ve arızaların ayrıca incelenmesi gerekir.
+
+Bölüm \ref{ch:008-autonomy}'deki statik engel modelinde $v=2$ m/s, $a=1.5$ m/s$^2$, $m=0.3$ m alındığında
+\begin{align}
+d_{\rm chain}&=2(0.107)+4/3+0.3=1.84733\ {\rm m},\\
+d_{\rm fast}&=2(0.049)+4/3+0.3=1.73133\ {\rm m}
+\end{align}
+olur. Fark 0.116 m'dir. Bu örnek algoritma katmanı tasarımının fiziksel güvenlik rezervini nasıl etkilediğini gösterir. Hesap, frenleme öncesi hız artışı olmadığını ve yavaşlama sınırının geçerli olduğunu varsayar.
+
+\section{Kuyruklar, geri basınç ve kayıp semantiği}
+50 Hz yayın yapan sensör ile saniyede 20 mesaj işleyebilen tüketicinin kayıpsız FIFO kuyruğu, sabit hızlar ve başlangıçta boş kuyruk varsayımı altında saniyede yaklaşık 30 öğe büyür. Sürekli aşırı yükte sınırsız FIFO hem bellek kullanımını hem veri yaşını büyütür. Akışlar için ortalama hızın uygun olması bile ani yüklerin sınırlandığı anlamına gelmez.
+
+Bir periyodik durum örneği için en yeni örneği koruyan sınırlı tampon uygun olabilir. Ancak aradaki mesajların kaybı bütün uygulamalarda kabul edilebilir değildir. Örneğin IMU artımları bütünleştiriliyorsa atlanan örneklerin etkisi süreç modelinde veya birleştirilmiş artımda ele alınmalıdır. Acil duruş olayı, yetki değişimi ve görev iptali sıradan telemetri gibi üzerine yazılmamalıdır. Bu olaylar için sıra kimliği, açık teslim semantiği, mümkünse bağımsız kanal ve zaman aşımı politikası gerekir. Kuyruk dolduğunda ne olacağı çalışma zamanından önce tanımlanmalıdır.
+
+\section{Zaman aşımı, gözlem ve doğrulama}
+Watchdog bir görevin yalnız canlılık belirtisi gönderdiğini değil, mümkün olduğu ölçüde anlamlı ilerleme yaptığını denetlemelidir. Ayrı bir heartbeat iş parçacığının çalışması ana karar zincirinin sağlıklı olduğunu göstermez. Tamamlanan iş sayısı, son geçerli sensör zamanı, son komutun geçerlilik süresi ve fiziksel geri besleme farklı sağlık göstergeleridir.
+
+Zamanlama deneyi her iş için salım, başlama, kesilme, devam, tamamlanma, mesaj üretimi ve tüketim olaylarını monotonik zaman alanında kaydetmelidir. En kötü gözlenen süre, yüzdelik değerler ve kaçırılan son tarihler ayrı raporlanır. Yük testi; telemetri patlaması, büyük veri girdisi, ağ kopması, bellek baskısı ve eşzamanlı görev salımı gibi koşulları içermelidir. Ölçüm araçlarının kendi maliyeti de bütçelenir. Genel amaçlı işletim sisteminde gözlemlenen düşük jitter sert gerçek zaman garantisi değildir.
+
+Python laboratuvarı, sabit öncelikli tepki süresi hesabını 1 ms çözünürlüklü kesilebilir tek işlemci simülasyonuyla karşılaştırır. Simülasyon 200 ms, yani örnek periyotların iki ortak çevrimi boyunca yürütülür. Sayısal sonuçların eşleşmesi örnek model için bir tutarlılık kontrolüdür; gerçek işletim sistemi veya tüm olası fazlar için kanıt değildir.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+Zaman bilgisi otonominin fiziksel sözleşmesidir. İşlemci kullanım oranı tek başına yeterli değildir; görev tepki süresi, zincir gecikmesi, veri yaşı ve saat belirsizliği ayrı ayrı yönetilmelidir. Güvenlik tepkisi için gerekli olmayan yavaş görevleri zorunlu yolun dışında tutmak gecikme bütçesini iyileştirebilir.
+
+\begin{itemize}
+\item Her görev için periyot, WCET, son tarih, öncelik, bloklama ve jitter varsayımlarını kaydet.
+\item Mesajın fiziksel örnekleme anını yayın anından ayır.
+\item Zaman alanları ve eşleme belirsizliği için üst sınır tanımla.
+\item İşlemci analizini uçtan uca fiziksel tepki gereksinimine bağla.
+\item Kuyruk kapasitesi, kayıp semantiği ve geri çekilme davranışını tanımla.
+\item Analitik sonucu iz kayıtlarıyla karşılaştır; ölçüm ile garanti arasındaki farkı koru.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Dört görevli örnekte planlayıcının WCET değeri 15 ms olursa tepki sürelerini yeniden hesaplayınız. Yalnız kullanım oranına bakmakla elde edilen kararı karşılaştırınız.
+\item İki cihazın zaman eşleme hataları 0.6 ve 0.4 ms, gözlenen veri yaşı 19.5 ms ise 20 ms yaş sınırı doğrulanabilir mi?
+\item Kontrol görevi için 2 ms bloklama bütçesi ekleyiniz. Klasik yineleme varsayımlarının hangi koşullarda geçerli kaldığını açıklayınız.
+\item Algılama ve kontrol arasına 8 ms taşıma üst sınırı ekleyerek hızlı güvenlik yolunun fren mesafesini yeniden hesaplayınız.
+\item Laboratuvara farklı salım fazları ve sınırlı tampon modeli ekleyiniz. Simülasyonla gözlenen sonuçların hangi koşullarda matematiksel üst sınır olmadığını tartışınız.
+\end{enumerate}

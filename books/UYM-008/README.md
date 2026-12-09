@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.3.0; 3/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.4.0; 4/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -17,3 +17,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 3 — Durum, inanç, karar ve eylem](chapters/03-mdp-pomdp.tex)
 - [Bölüm 3 laboratuvarı](simulations/python/ch03-decision.py): `python3 books/UYM-008/simulations/python/ch03-decision.py`
 - [Bölüm 3 doğrulama kaydı](validation/ch03.md)
+
+- [Bölüm 4 — Zaman, eşzamanlılık ve hesaplama bütçesi](chapters/04-zaman-ve-eszamanlilik.tex)
+- [Bölüm 4 laboratuvarı](simulations/python/ch04-timing.py): `python3 books/UYM-008/simulations/python/ch04-timing.py`
+- [Bölüm 4 doğrulama kaydı](validation/ch04.md)

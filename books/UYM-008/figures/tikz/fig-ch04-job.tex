@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=.8cm,y=1cm,every node/.style={font=\small}]
+\draw[->] (0,0)--(13,0) node[right] {$t$};
+\foreach \x/\s in {1/r,3/s,10/f,12/d}{\draw[dashed] (\x,-.15)--(\x,1.3);\node[below] at (\x,0) {$\s$};}
+\fill[UYMBlue!25] (3,.25) rectangle (5,.7);
+\fill[UYMBlue!25] (8,.25) rectangle (10,.7);
+\fill[orange!30] (5,.25) rectangle (8,.7);
+\node at (4,.48) {İş};
+\node at (6.5,.48) {Kesilme};
+\node at (9,.48) {İş};
+\draw[<->] (1,1.05)--node[above] {$R=f-r$}(10,1.05);
+\draw[<->] (1,-.65)--node[below] {$D=d-r$}(12,-.65);
+\end{tikzpicture}
