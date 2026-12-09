@@ -1,0 +1,15 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=26cm,>=Latex]
+\draw[->] (.10,0)--(.50,0) node[right]{mm};
+\draw[fill=UYMLightBlue] (.15,.25) rectangle (.45,.65);
+\draw[fill=green!25] (.160786,.85) rectangle (.439214,1.25);
+\node at (.30,.45){Spesifikasyon};
+\node at (.30,1.05){Muhafazakâr kabul};
+\draw (.15,.08)--(.15,-.08) node[below]{0,15};
+\draw (.45,.08)--(.45,-.08) node[below]{0,45};
+\draw[UYMRed,thick] (.144214,1.55)--(.165786,1.55);
+\fill[UYMRed] (.155,1.55) circle (1.5pt);
+\node[above] at (.205,1.6){Ölçüm: 0,155 mm};
+\end{tikzpicture}
+\caption{Örnek belirsizlik koruma bandı ve nominal sınır içinde olmasına rağmen kabul kanıtı vermeyen ölçüm.}
+\end{figure}
