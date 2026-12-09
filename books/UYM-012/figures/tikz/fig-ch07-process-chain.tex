@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=5mm,b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=68mm,minimum height=8mm,font=\small}]
+\node[b](a){Malzeme ve kondisyon kabulü};
+\node[b,below=of a](b){Kaba işleme};
+\node[b,below=of b](c){Gerekli ara işlem ve son işleme};
+\node[b,below=of c](d){Çapak alma, temizleme, yüzey işlemi};
+\node[b,below=of d](e){Son geometri ve işlev kontrolü};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\end{tikzpicture}
+\caption{Örnek proses sıralaması; gerçek alaşım ve tedarikçi prosesiyle doğrulanmalıdır.}
+\end{figure}
