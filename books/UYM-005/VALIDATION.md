@@ -219,3 +219,23 @@ Bobin kenarı fazörü ve analitik sargı faktörü karşılaştırması 1e-12 t
 | 1,2 | 2024,6374159314312 | -141,62821267426625 | 4,50816602567594 |
 
 En büyük mutlak güç artığı 2,7284841053187847e-12 W. PASS: Thevenin equivalence, signed power, torque power, breakdown extrema. CSV: ch14-induction-map.csv, 8004 veri satırı, betik tarafından yeniden üretilebilir. Dinamik akı modeli yalnız analitik giriş olarak yazıldı, bu deneyde entegre edilmedi. Doyum, rotor deri etkisi, mekanik kayıp, sıcaklık, gerçek V/f kontrol çevrimi ve fiziksel test yok. Tam PDF derlemesi ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 15 — senkron makine, V eğrileri ve klasik rotor açı kararlılığı
+
+2026-12-09. ch15-synchronous.py yerel Python 3 ortamında çalıştırıldı; aynı kaynak çalışma dalına eklendi. 722 güç-açı noktası, 354 V eğrisi noktası, 3 birim PF analitik minimum kontrolü. İki eksen güç denklemi ile karmaşık fazör güç eşitliği 1e-12 pu toleransında geçti. Çıkık kutuplu örnek V=1, E=1,2, Xd=1,1, Xq=0,7 pu, delta=30 derece: P=0,7703962087751788 pu, Q=-0,09420605301437857 pu, I=0,7761347169916554 pu.
+
+Ayrı klasik tek makine-sonsuz bara örneğinde H=3 s, f=50 Hz, Pm=0,8 pu, Pmax=1,5 pu; sönüm sıfır, arıza aktarımı sıfır, arıza sonrası aynı sinüs eğrisi. Arıza süresinde tam çözüm, temizleme sonrası 4 s RK4, 1 ve 0,5 ms zaman adımları. Toplam 24000 RK4 adımı ve 802 salınım örneği. Dört CSV toplam 1878 veri satırı.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Başlangıç açı (derece) | 32,23095263550211 |
+| İleri kararsız denge (derece) | 147,76904736449788 |
+| Kritik açı (derece) | 76,72811026677961 |
+| Kritik süre (s) | 0,19256418330710218 |
+| Erken temizleme (s) | 0,15405134664568176 |
+| Erken koşul tepe açı (rad) | 1,6751200483953745 |
+| Geç temizleme (s) | 0,2310770199685226 |
+| En büyük enerji fonksiyonu artığı | 6,302673965508099e-7 |
+| En büyük açı inceltme farkı (rad) | 7,266663715199684e-8 |
+
+İki çözünürlükte erken koşul ileri bariyeri aşmadı, geç koşul aştı. PASS: dq/phasor power, unity-PF minimum, equal-area classification, energy and refinement. Enerji fonksiyonu normalize güç-açı ölçeğinde, joule değil. Sönümsüz erken koşul asimptotik yerleşme göstermiyor. Geç koşulun büyük açı/hız sapmasında klasik yaklaşımın fiziksel geçerliliği kaybolur. Gerçek şebeke arızası, koruma açma ayarı, AVR dinamiği, alt geçici akım, fiziksel donanım, tam PDF derlemesi ve bağımsız akademik inceleme bu testin kapsamında değil.
