@@ -36,7 +36,7 @@ chapters:
   - number: 09
     title: "Tekillikler, Manipüle Edilebilirlik ve Çalışma Uzayı"
     part: 2
-    status: planned
+    status: draft
   - number: 10
     title: "Kapalı Zincir ve Paralel Robot Kinematiği"
     part: 2
