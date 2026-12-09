@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=.35cm,y=.85cm,>=Latex]
+\foreach \y/\lab in {2/Kontrol,1/Fizik,0/Komut}{
+\node[left,font=\small]at(0,\y){\lab};\draw[gray!50](0,\y)--(20,\y);}
+\foreach \t in {0,10,20}{\draw[UYMBlue,very thick](\t,1.8)--(\t,2.2);}
+\foreach \t in {0,1,...,20}{\draw[UYMGreen,thick](\t,.83)--(\t,1.17);}
+\draw[UYMAmber,thick](0,.2)--(10,.2)--(10,.55)--(20,.55);
+\node[above,font=\small]at(5,.2){$u_0$};\node[above,font=\small]at(15,.55){$u_1$};
+\foreach \t in {0,5,10,15,20}{\node[below,font=\small]at(\t,-.15){\t};}
+\node[below]at(10,-.75){Zaman [ms]};
+\end{tikzpicture}
