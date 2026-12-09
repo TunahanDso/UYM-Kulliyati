@@ -48,7 +48,7 @@ chapters:
   - number: 12
     title: "Rijit Cisimlerin Ataleti ve Enerjisi"
     part: 3
-    status: planned
+    status: draft
   - number: 13
     title: "Lagrange Yöntemi ile Robot Dinamiği"
     part: 3
