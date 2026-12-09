@@ -24,7 +24,7 @@ chapters:
   - number: 06
     title: "Denavit–Hartenberg ve Üstel Çarpım Yöntemleri"
     part: 2
-    status: planned
+    status: draft
   - number: 07
     title: "Ters Kinematik: Analitik ve Sayısal Çözümler"
     part: 2
