@@ -1,0 +1,27 @@
+// UYM-006 ch21: ideal contact control and structural identities.
+function experiment(p){
+const {abs,max,min,sin,cos,hypot,sqrt,PI}=Math,assert=(b,m)=>{if(!b)throw Error(m)},dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),mv=(A,v)=>A.map(r=>dot(r,v)),tr=A=>A[0].map((_,i)=>A.map(r=>r[i])),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),sc=(a,k)=>a.map(v=>v*k);
+const [l1,l2]=p.links,a=l1.length_m,b=l2.length_m,c=l1.com_m[0],d=l2.com_m[0],m=l1.mass_kg,n=l2.mass_kg,A=l1.inertia_com_kg_m2[2][2]+l2.inertia_com_kg_m2[2][2]+m*c*c+n*(a*a+d*d),B=n*a*d,D=l2.inertia_com_kg_m2[2][2]+n*d*d;
+const M=q=>[[A+2*B*cos(q[1]),D+B*cos(q[1])],[D+B*cos(q[1]),D]],J=q=>[[-a*sin(q[0])-b*sin(q[0]+q[1]),-b*sin(q[0]+q[1])],[a*cos(q[0])+b*cos(q[0]+q[1]),b*cos(q[0]+q[1])]];
+function solve(K,r){const det=K[0][0]*K[1][1]-K[0][1]*K[1][0];assert(det>1e-12,"SPD");return [(K[1][1]*r[0]-K[0][1]*r[1])/det,(K[0][0]*r[1]-K[1][0]*r[0])/det]}
+let seed=6021;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296},vec=(n,k)=>Array.from({length:n},()=>k*(2*rnd()-1));const metrics={powerDual:0,projection:0,hybridPower:0,shaping:0,storagePower:0,contactPotential:0};const rec=(k,v)=>metrics[k]=max(metrics[k],v);
+let shaped=0;for(let i=0;i<1500;i++){const q=vec(2,PI),v=vec(2,1),j=J(q),vel=mv(j,v),f=vec(2,5),angle=2*PI*rnd(),normal=[cos(angle),sin(angle)],tangent=[-normal[1],normal[0]],pn=mv([normal,tangent],f),pv=mv([normal,tangent],vel);rec("powerDual",abs(dot(f,vel)-dot(mv(tr(j),f),v)));rec("projection",abs(dot(normal,tangent)));rec("hybridPower",abs(dot(pn,pv)-dot(f,vel)));
+const e=vec(2,.1),md=[.8,1.2],kd=[30,40],ks=[200,300],target=vel.map((w,k)=>(f[k]-kd[k]*w-ks[k]*e[k])/md[k]);rec("storagePower",abs(dot(vel,target.map((x,k)=>md[k]*x))+dot(vel,e.map((x,k)=>ks[k]*x))-dot(vel,sub(f,vel.map((x,k)=>kd[k]*x)))));
+if(abs(sin(q[1]))>.15){const K=M(q),z=tr(j.map(row=>solve(K,row))),W=j.map(row=>tr(z).map(col=>dot(row,col))),u=sub(solve(W,target),f),acc=mv(j,solve(K,mv(tr(j),add(u,f))));rec("shaping",hypot(...sub(acc,target)));shaped++}
+const x=(rnd()-.5)*.1,h=1e-7,k=1500,U=x=>.5*k*max(0,x)**2;rec("contactPotential",abs((U(x+h)-U(x-h))/(2*h)-k*max(0,x)))}
+for(const [k,v] of Object.entries(metrics))assert(v<1e-7,k+" "+v);
+const settings={mass:.8,impedanceK:300,impedanceD:35,reference:.03,targetForce:6,forceKp:.6,forceD:35,admittanceM:.8,admittanceD:50,control:.005,step:.0005,end:3};
+const S=settings,modes=["impedance","force","admittance"];
+function sim(mode,ke,delay,h=S.step){let x=-.01,v=0,cmd=0,sat=0,contactTime=null,peak=0,minX=x,maxX=x,maxV=0,ss=0,tail=0,tailN=0,history=[],rows=[],energy0=.5*S.mass*v*v+.5*S.impedanceK*(x-S.reference)**2+.5*ke*max(0,x)**2,maxEnergyIncrease=0,prevE=energy0;const stride=Math.round(S.control/h),lag=Math.round(delay/S.control),N=Math.round(S.end/h);const F=x=>ke*max(0,x);
+function acceleration(x,v){return mode==="admittance"?cmd:(cmd-F(x))/S.mass}
+for(let k=0;k<=N;k++){const t=k*h,f=F(x);if(k<N&&k%stride===0){history.push(f);const delayed=history[max(0,history.length-1-lag)];if(mode==="impedance"){cmd=S.impedanceK*(S.reference-x)-S.impedanceD*v;}else if(mode==="force"){cmd=S.targetForce+S.forceKp*(S.targetForce-delayed)-S.forceD*v;}else{cmd=(S.targetForce-delayed-S.admittanceD*v)/S.admittanceM;} // No saturation; compare ideal algorithms, record bounds.
+if(abs(cmd)>30)sat++}
+if(f>0&&contactTime===null)contactTime=t;peak=max(peak,f);minX=min(minX,x);maxX=max(maxX,x);maxV=max(maxV,abs(v));if(t>=2.5){tail+=f;tailN++}
+if(k%Math.round(.01/h)===0)rows.push([t,x,v,f,cmd]);
+if(k<N){ss+=(f-S.targetForce)**2*h;const a1=acceleration(x,v),v2=v+h*a1/2,a2=acceleration(x+h*v/2,v2),v3=v+h*a2/2,a3=acceleration(x+h*v2/2,v3),v4=v+h*a3,a4=acceleration(x+h*v3,v4);x+=h*(v+2*v2+2*v3+v4)/6;v+=h*(a1+2*a2+2*a3+a4)/6;assert(Number.isFinite(x)&&Number.isFinite(v)&&abs(x)<100&&abs(v)<10000,"divergence numeric");if(mode==="impedance"){const E=.5*S.mass*v*v+.5*S.impedanceK*(x-S.reference)**2+.5*ke*max(0,x)**2;maxEnergyIncrease=max(maxEnergyIncrease,E-prevE);prevE=E;}}}
+return {metrics:{peakForce:peak,finalForce:F(x),tailMean:tail/tailN,rmsForce:sqrt(ss/S.end),contactTime,maxV,minX,maxX,commandAbove30:sat,maxEnergyIncrease:mode==="impedance"?maxEnergyIncrease:null},rows,state:[x,v]}}
+const scenarios=[{id:"soft",k:300,delay:0},{id:"medium",k:1500,delay:0},{id:"stiff",k:6000,delay:0},{id:"delayed",k:1500,delay:.04}];
+const reports={},csv={};for(const s of scenarios){const runs=modes.map(m=>sim(m,s.k,s.delay));reports[s.id]=Object.fromEntries(modes.map((m,i)=>[m,runs[i].metrics]));let rows=["t,imp_force,force_force,adm_force,imp_x,force_x,adm_x"];for(let i=0;i<runs[0].rows.length;i++){const r=runs.map(x=>x.rows[i]);rows.push([r[0][0],...r.map(x=>x[3]),...r.map(x=>x[1])].join(","))}csv[s.id]=rows.join("\n")+"\n"}
+const refine=modes.map(m=>hypot(...sub(sim(m,1500,0).state,sim(m,1500,0,.00025).state)));assert(refine.every(x=>x<1e-6),"refine");assert(reports.soft.impedance.peakForce>0&&reports.medium.force.contactTime!==null,"contact");
+return {report:{status:"PASS",sets:1500,shaped,metrics,settings,scenarios,reports,refine,rows:1204},csv}}
+const fs=require('node:fs'),path=require('node:path');const p=JSON.parse(fs.readFileSync(path.join(__dirname,'../../case-study/dynamic-model.json'),'utf8'));const r=experiment(p);console.log(JSON.stringify(r.report,null,2));const dest=path.join(__dirname,'../data');fs.mkdirSync(dest,{recursive:true});for(const [k,v] of Object.entries(r.csv))fs.writeFileSync(path.join(dest,'ch21_'+k+'.csv'),v);
