@@ -1,0 +1,9 @@
+# Scholar 0.3.2 — source-first reading
+
+No manual LaTeX composer in the book dock. Native PDF text coordinates identify numbered equation rows and figure/graph captions conservatively; selected regions are re-rendered from the PDF. Graphical areas are estimated only for clear preceding text gaps. This is a legacy PDF interaction layer, not a semantic LaTeX parser, plot engine, or full reflow reader. It can miss or crop complex equations and figures. Manual selection remains the fallback. The book's PDF stays unchanged.
+
+The experiment index is a pinned snapshot of canonical main at 63dc6fe766353391a6e1585af1fc6fc86e87ce88. UYM-001 and UYM-002 entries come from actual application-work headings and excerpts in their monolithic LaTeX files. Other books list selected real source files with chapter hints where detectable. The 264 records are source records, not 264 runnable experiments. Lab classification is an editorial first-pass mapping, not authoritative. Source snapshot and installed PDF release are not yet matched; no claims about exact page locations. The book dock lists its own records, opens a detail workspace in place, and never executes unknown code. Main lab directory remains; selecting a book filters actual source records. Independent engines are not implemented.
+
+ReaderAudioTransport uses real HTML audio controls for authorized release-bound assets and shared speed settings. It is not shown until a matching asset is supplied; no audio assets or backend are introduced. Assistant suggestions and clear button removed; no AI requests are sent. No payment or account changes.
+
+Next: publisher-generated semantic elements and experiment manifests tied to immutable release hashes, native source-based reading mode, approved external execution engines, and versioned audio manifests with timing and source alignment.

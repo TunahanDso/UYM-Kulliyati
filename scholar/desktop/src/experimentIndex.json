@@ -1,0 +1,2452 @@
+{
+  "schema": 1,
+  "source_commit": "63dc6fe766353391a6e1585af1fc6fc86e87ce88",
+  "entries": [
+    {
+      "id": "UYM-001-work-2009",
+      "book_id": "UYM-001",
+      "title": "Mekatronik Bir Parçalar Toplamı Değildir — Uygulama Çalışması",
+      "chapter": 1,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 2009,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nKendi seçtiğin bir mekatronik sistemi ele al:\n\n\\begin{itemize}\n    \\item mobil robot,\n    \\item drone,\n    \\item CNC makinesi,\n    \\item akıllı sera sistemi,\n    \\item robot kol,\n    \\item otonom deniz aracı,\n    \\item tekstil üretim makinesi\n\\end{itemize}\n\nolabilir.\n\nAşağıdaki çalışmaları yap:\n\n\\begin{enumerate}\n    \\item Sistemin temel amacını tek cümleyle yaz.\n    \\item Sistem sınırını belirle.\n    \\item En az beş haricî aktör veya bağımlılık tanımla.\n    \\item Mekanik, elektriksel ve veri arayüzlerinden en az ikişer tane\n          çıkar.\n    \\item Her kritik arayüz için bir hata senaryosu yaz.\n    \\item Aktüatörler için komut önceliği oluştur.\n    \\item Sistemin tek gerçeklik kaynağı olması gereken üç durumunu\n          belirle.\n\\end{enumerate}\n\n\\begin{uymbox}\nBir sistemi çizmeye başlamadan önce sınırını çiz.\n\nSınırını çizemediğin sistemin mimarisini de kuramazsın.\n\\end{uymbox}\n\n% =========================================================\n% BÖLÜM 2\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-3214",
+      "book_id": "UYM-001",
+      "title": "Gereksinimden Mimariye: Makineye Ne İstediğini Söylemek — Uygulama Çalışması",
+      "chapter": 2,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 3214,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir mekatronik ürün seç.\n\nÖrnek olarak:\n\n\\begin{itemize}\n    \\item robot kol,\n    \\item otonom araç,\n    \\item akıllı üretim makinesi,\n    \\item drone,\n    \\item tarım robotu,\n    \\item rehabilitasyon cihazı,\n    \\item otomatik laboratuvar sistemi\n\\end{itemize}\n\nkullanabilirsin.\n\nAşağıdaki çalışmaları yap:\n\n\\begin{enumerate}\n    \\item Ürünün temel kullanıcı isteğini yaz.\n    \\item Bu isteğin arkasındaki gerçek ihtiyacı tanımla.\n    \\item En az beş farklı paydaş belirle.\n    \\item On adet işlevsel gereksinim yaz.\n    \\item Beş adet performans gereksinimi yaz.\n    \\item Beş adet güvenlik gereksinimi yaz.\n    \\item Üç adet bakım gereksinimi yaz.\n    \\item Her gereksinime benzersiz kimlik ver.\n    \\item Her gereksinim için doğrulama yöntemi belirle.\n    \\item Bir güç, kütle veya gecikme bütçesi oluştur.\n    \\item Gereksinimlerden en az beş mimari sorumluluk çıkar.\n\\end{enumerate}\n\n\\begin{uymbox}\nİyi mimari, çizim programında başlamaz.\n\nDoğru yazılmış gereksinimlerde filizlenir.\n\\end{uymbox}\n\n% =========================================================\n% BÖLÜM 3\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-4276",
+      "book_id": "UYM-001",
+      "title": "Sistemi Parçalamak: Alt Sistemler, Katmanlar ve Sorumluluklar — Uygulama Çalışması",
+      "chapter": 3,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 4276,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nÖnceki bölümde seçtiğin mekatronik sistemi kullanarak aşağıdaki\nçalışmayı gerçekleştir:\n\n\\begin{enumerate}\n    \\item Sistemin en az on temel işlevini çıkar.\n    \\item Bu işlevleri mantıksal alt sistemlere grupla.\n    \\item Fiziksel alt sistemleri ayrı bir listede göster.\n    \\item İşlevsel ve fiziksel yapı arasındaki eşleşmeleri yaz.\n    \\item Bir katmanlı mimari diyagramı oluştur.\n    \\item Her kritik veri için veri sahibini belirle.\n    \\item Komut, hedef ve gerçek durum örnekleri çıkar.\n    \\item Güvenlik kritik işlevleri işaretle.\n    \\item Gerçek zamanlı görevleri ve son teslim sürelerini yaz.\n    \\item Merkezi veya dağıtık mimari tercihini gerekçelendir.\n    \\item En az üç mimari karar kaydı hazırla.\n\\end{enumerate}\n\n\\begin{uymbox}\nMimari, parçaların nerede durduğunu gösteren bir harita değildir.\n\nSistemin nasıl düşündüğünü, nasıl hareket ettiğini ve sorumluluğu\nnasıl taşıdığını gösteren bir akıl düzenidir.\n\\end{uymbox}\n\n\n% =========================================================\n% BÖLÜM 4\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-5648",
+      "book_id": "UYM-001",
+      "title": "Mekanik Mimari: Makinenin Bedeni, Yük Yolları ve Hareketin Geometrisi — Uygulama Çalışması",
+      "chapter": 4,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 5648,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nSeçtiğin mekatronik sistemin kritik bir mekanik alt sistemini ele al.\n\nAşağıdaki çalışmaları gerçekleştir:\n\n\\begin{enumerate}\n    \\item Alt sistemin temel görevini yaz.\n    \\item Kritik yük durumlarını belirle.\n    \\item Yük yollarını şematik olarak çiz.\n    \\item Serbestlik derecelerini ve kısıtları tanımla.\n    \\item Kütle merkezi ve atalet açısından kritik parçaları belirle.\n    \\item Aktüatör için tork ve hız bütçesi çıkar.\n    \\item Aktarma organı seçimini gerekçelendir.\n    \\item Boşluk, sürtünme ve esnekliği listele.\n    \\item En az bir tolerans zinciri oluştur.\n    \\item Tahmini doğal frekansı hesapla.\n    \\item Sensör yerleşimlerini mekanik açıdan değerlendir.\n    \\item Üretim ve montaj yöntemini tanımla.\n    \\item Bakım sırasında değiştirilecek parçaları belirle.\n    \\item En az üç mekanik güvenlik riski çıkar.\n\\end{enumerate}\n\n\\begin{uymbox}\nMekanik tasarım, parçaya şekil vermek değildir.\n\nKuvvete yol, harekete sınır ve sisteme fiziksel karakter vermektir.\n\\end{uymbox}\n\n% =========================================================\n% BÖLÜM 5\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-7278",
+      "book_id": "UYM-001",
+      "title": "Elektronik Mimari: Enerjinin, Sinyalin ve Güvenilirliğin Omurgası — Uygulama Çalışması",
+      "chapter": 5,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 7278,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nSeçtiğin mekatronik sistem için temel elektronik mimariyi oluştur.\n\nAşağıdaki çalışmaları gerçekleştir:\n\n\\begin{enumerate}\n    \\item Ana enerji kaynağını ve gerilim aralığını tanımla.\n    \\item Bütün güç alanlarını çıkar.\n    \\item Sürekli ve tepe güç bütçesi oluştur.\n    \\item Ana güç dağıtım topolojisini çiz.\n    \\item Her güç kolu için koruma yöntemi belirle.\n    \\item Kritik gerilim düşümlerini hesapla.\n    \\item Açılış ve kapanış sırasını yaz.\n    \\item Sensör arayüzlerini sınıflandır.\n    \\item ADC kullanan bir ölçüm zincirinin çözünürlüğünü hesapla.\n    \\item Aktüatör sürücülerinin gerilim, akım ve ısıl gereksinimlerini\n          çıkar.\n    \\item Haberleşme protokolünü seç ve gerekçelendir.\n    \\item EMC açısından kritik üç gürültü kaynağı belirle.\n    \\item PCB katman yapısı için öneri oluştur.\n    \\item Konnektör ve kablo gereksinimlerini yaz.\n    \\item Gerekli izolasyon bölgelerini belirle.\n    \\item Sağlık izleme için ölçülecek elektronik büyüklükleri seç.\n    \\item Güvenli yeniden başlatma davranışını tanımla.\n    \\item Acil durdurma zincirini şematik olarak çiz.\n\\end{enumerate}\n\n\\begin{uymbox}\nElektronik tasarım, bileşenleri birbirine bağlamak değildir.\n\nEnerjiyi sınırlandırmak, sinyali korumak ve arızayı sistemin tamamına\nyayılmadan durdurmaktır.\n\\end{uymbox}\n\n% =========================================================\n% BÖLÜM 6\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-8871",
+      "book_id": "UYM-001",
+      "title": "Gömülü Yazılım Mimarisi: Makinenin Refleksleri, Zamanı ve Hafızası — Uygulama Çalışması",
+      "chapter": 6,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 8871,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nSeçtiğin mekatronik sistem için gömülü yazılım mimarisi oluştur.\n\nAşağıdaki çalışmaları gerçekleştir:\n\n\\begin{enumerate}\n    \\item Yazılım katmanlarını tanımla.\n    \\item Donanım sürücülerini listele.\n    \\item En az sekiz gerçek zamanlı veya olay tabanlı görev belirle.\n    \\item Her görevin periyot, öncelik ve son teslim süresini yaz.\n    \\item Yaklaşık işlemci yükü hesabı yap.\n    \\item Kesme kaynaklarını ve kesme davranışını belirle.\n    \\item Sistem durum makinesini çiz.\n    \\item Kritik olayları tanımla.\n    \\item Paylaşılan veriler için sahiplik tablosu oluştur.\n    \\item Yarış durumu oluşturabilecek üç senaryo yaz.\n    \\item Watchdog sağlık mantığını oluştur.\n    \\item Hata seviyelerini ve her seviyenin tepkisini belirle.\n    \\item Kalıcı yapılandırma veri formatını tasarla.\n    \\item Reset sonrası güvenli başlatma sırasını yaz.\n    \\item Veri zaman damgası ve geçerlilik politikasını oluştur.\n    \\item Yazılım güncelleme ve geri dönüş yöntemini tanımla.\n    \\item En az beş hata enjeksiyonu testi hazırla.\n\\end{enumerate}\n\n\\begin{uymbox}\nGömülü yazılım yazmak, işlemciye komut vermek değildir.\n\nMakinenin zamanını, hafızasını, reflekslerini ve hata karşısındaki\nkarakterini tasarlamaktır.\n\\end{uymbox}\n\n```latex\n% =========================================================\n% BÖLÜM 7\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-10706",
+      "book_id": "UYM-001",
+      "title": "Kontrol ve Durum Kestirimi: Makinenin Denge Kuran Aklı — Uygulama Çalışması",
+      "chapter": 7,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 10706,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nSeçtiğin mekatronik sistemin kritik bir kontrol çevrimini belirle.\n\nAşağıdaki çalışmaları gerçekleştir:\n\n\\begin{enumerate}\n    \\item Kontrol edilen çıkışı ve kontrol girdisini tanımla.\n    \\item Bozucu etkileri listele.\n    \\item Açık çevrim fiziksel davranışı açıkla.\n    \\item Basitleştirilmiş matematiksel model oluştur.\n    \\item Sistem parametrelerini tanımla.\n    \\item Kontrol performans hedeflerini yaz.\n    \\item Örnekleme süresini belirle ve gerekçelendir.\n    \\item PID veya alternatif kontrol yapısını seç.\n    \\item Aktüatör doyumlarını belirle.\n    \\item Anti-windup yöntemi oluştur.\n    \\item Referans şekillendirme sınırlarını tanımla.\n    \\item Uygulanabilecek ileri besleme terimlerini çıkar.\n    \\item Ölçüm filtresini tasarla.\n    \\item Toplam kontrol gecikmesini hesapla.\n    \\item En az beş bozucu test senaryosu oluştur.\n    \\item Doğrudan ölçülemeyen durumları belirle.\n    \\item Sensör füzyonu yöntemini seç.\n    \\item Koordinat dönüşümlerini tanımla.\n    \\item Kalibrasyon prosedürü oluştur.\n    \\item Kontrol ve kestirim modülleri arasındaki veri sözleşmesini\n          yaz.\n\\end{enumerate}\n\n\\begin{uymbox}\nKontrolcü, makinenin üzerine yazılmış bir denklem değildir.\n\nMakinenin fiziğiyle yaptığı sürekli bir anlaşmadır.\n\\end{uymbox}\n\n```latex\n% =========================================================\n% BÖLÜM 8\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-12392",
+      "book_id": "UYM-001",
+      "title": "Kontrol ve Durum Kestirimi: Makinenin Denge Kuran Aklı — Uygulama Çalışması",
+      "chapter": 7,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 12392,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nSeçtiğin mekatronik sistem için dağıtık haberleşme mimarisi oluştur.\n\nAşağıdaki çalışmaları gerçekleştir:\n\n\\begin{enumerate}\n    \\item Sistemdeki bütün hesaplama düğümlerini listele.\n    \\item Her düğüm için temel sorumluluk yaz.\n    \\item Veri sahipliği tablosu oluştur.\n    \\item En az on mesaj türü tanımla.\n    \\item Mesajları komut, durum ve olay olarak sınıflandır.\n    \\item Her mesaj için kaynak ve tüketici düğümleri belirle.\n    \\item Mesaj periyotlarını ve önceliklerini tanımla.\n    \\item Toplam ağ bant genişliğini hesapla.\n    \\item Uçtan uca iki kritik gecikme zinciri oluştur.\n    \\item Paket kaybı politikalarını yaz.\n    \\item İdempotent olmayan komutları belirle.\n    \\item ACK ve NACK gerektiren işlemleri seç.\n    \\item Zaman aşımı ve yeniden deneme kuralları oluştur.\n    \\item Zaman senkronizasyonu gereksinimini hesapla.\n    \\item Mesaj bütünlük ve kimlik doğrulama yöntemini seç.\n    \\item Anti-replay mekanizması tanımla.\n    \\item Mesaj yetki matrisi hazırla.\n    \\item Sürüm uyumluluk politikasını oluştur.\n    \\item Düğüm heartbeat mesajını tasarla.\n    \\item Haberleşme kaybında her düğümün davranışını yaz.\n    \\item CAN, Ethernet veya hibrit ağ seçimini gerekçelendir.\n    \\item En az beş haberleşme hata enjeksiyonu testi oluştur.\n\\end{enumerate}\n\n\\begin{uymbox}\nMekatronik sistemde haberleşme, makinelerin birbirine veri\ngöndermesi değildir.\n\nFarklı bedenlere dağılmış tek bir sistem aklının ortak bir gerçeklik\nkurmasıdır.\n\\end{uymbox}\n\n```latex\n% =========================================================\n% BÖLÜM 9\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-14258",
+      "book_id": "UYM-001",
+      "title": "Kontrol ve Durum Kestirimi: Makinenin Denge Kuran Aklı — Uygulama Çalışması",
+      "chapter": 7,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 14258,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nSeçtiğin mekatronik sistem için güvenlik mimarisi oluştur.\n\nAşağıdaki çalışmaları gerçekleştir:\n\n\\begin{enumerate}\n    \\item En az on temel tehlike belirle.\n    \\item Her tehlike için olasılık ve şiddet sınıfı oluştur.\n    \\item Risk matrisi hazırla.\n    \\item Risk azaltma önlemlerini güvenlik hiyerarşisine göre sırala.\n    \\item En az on FMEA satırı oluştur.\n    \\item Bir kritik üst olay için hata ağacı çiz.\n    \\item Tek hata noktalarını belirle.\n    \\item Yedeklilik gereken işlevleri seç.\n    \\item Ortak nedenli arıza senaryoları yaz.\n    \\item Hata algılama ve izolasyon yöntemlerini tanımla.\n    \\item FDIR toparlanma tablosu oluştur.\n    \\item Normal, sınırlı, güvenli duruş ve kilitli arıza modlarını\n          tanımla.\n    \\item Güvenlik sınırlandırıcısının giriş ve çıkışlarını belirle.\n    \\item Acil durdurma zincirini çiz.\n    \\item Gerçek durma süresi ve mesafesi için hesap yap.\n    \\item Interlock koşullarını oluştur.\n    \\item Aktüatör enerji verme mantığını yaz.\n    \\item Güvenli açılış ve kapanış sırasını hazırla.\n    \\item Bakım modu güvenlik koşullarını belirle.\n    \\item Arıza sıfırlama ve yeniden başlatma politikasını yaz.\n    \\item Siber güvenlik kaynaklı beş fiziksel tehlike çıkar.\n    \\item En az on hata enjeksiyonu testi tasarla.\n\\end{enumerate}\n\n\\begin{uymbox}\nGüvenlik, sisteme sonradan eklenen bir fren değildir.\n\nSistemin daha ilk gereksiniminden son fiziksel hareketine kadar\ntaşıdığı bir mühendislik ahlakıdır.\n\\end{uymbox}\n\n```latex\n% =========================================================\n% BÖLÜM 10\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-16109",
+      "book_id": "UYM-001",
+      "title": "Kontrol ve Durum Kestirimi: Makinenin Denge Kuran Aklı — Uygulama Çalışması",
+      "chapter": 7,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 16109,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nSeçtiğin mekatronik sistem için kapsamlı bir doğrulama planı hazırla.\n\nAşağıdaki çalışmaları gerçekleştir:\n\n\\begin{enumerate}\n    \\item En az yirmi gereksinimi doğrulama yöntemleriyle eşleştir.\n    \\item Bileşen, alt sistem, entegrasyon ve sistem testlerini ayır.\n    \\item MIL, SIL, PIL ve HIL aşamalarını tanımla.\n    \\item Bir test düzeneği mimarisi çiz.\n    \\item Kritik ölçümler için belirsizlik bütçesi oluştur.\n    \\item On ayrıntılı test vakası yaz.\n    \\item Her test için ön koşul ve kabul ölçütü tanımla.\n    \\item Nominal, sınır ve sınır dışı testleri belirle.\n    \\item Bir Monte Carlo simülasyonu için değişkenleri seç.\n    \\item Bir deney tasarımı tablosu oluştur.\n    \\item Regresyon test paketini tanımla.\n    \\item Smoke test adımlarını yaz.\n    \\item Uzun süreli dayanım testini planla.\n    \\item Çevresel ve EMC testlerini listele.\n    \\item Kontrol performans testlerini tanımla.\n    \\item Haberleşme yoğunluk ve kayıp testleri oluştur.\n    \\item Güvenlik işlevleri için fiziksel sonuç testleri yaz.\n    \\item En az on hata enjeksiyonu senaryosu oluştur.\n    \\item Gereksinim izlenebilirlik matrisi hazırla.\n    \\item Başarısız test için kök neden ve düzeltici faaliyet akışı\n          tasarla.\n    \\item Test raporu şablonu oluştur.\n    \\item Pilot saha uygulaması başarı ölçütlerini belirle.\n    \\item Nihai ürün kabul kriterlerini yaz.\n\\end{enumerate}\n\n\\begin{uymbox}\nTest, makineyi suçüstü yakalamak değildir.\n\nOnun gerçek davranışını, sınırlarını ve güvenilirliğini dürüstçe\nortaya çıkaran mühendislik aynasıdır.\n\\end{uymbox}\n\n```latex\n% =========================================================\n% BÖLÜM 11\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-18533",
+      "book_id": "UYM-001",
+      "title": "Kontrol ve Durum Kestirimi: Makinenin Denge Kuran Aklı — Uygulama Çalışması",
+      "chapter": 7,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 18533,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nSeçtiğin mekatronik ürün için fikirden saha desteğine kadar bütün\nyaşam döngüsü planını oluştur.\n\nAşağıdaki çalışmaları gerçekleştir:\n\n\\begin{enumerate}\n    \\item Kullanıcı problemini ve ölçülebilir değer önerisini yaz.\n    \\item En az üç farklı sistem kavramı oluştur.\n    \\item Ağırlıklı kavram seçim matrisi hazırla.\n    \\item Teknik ve ekonomik fizibilite özeti yaz.\n    \\item Teknoloji hazırlık seviyesini belirle.\n    \\item En büyük beş teknik riski listele.\n    \\item Her risk için ayrı prototip planı oluştur.\n    \\item Ürünleştirme sırasında kapatılacak teknik borçları yaz.\n    \\item Tasarım gözden geçirme aşamalarını belirle.\n    \\item Aşama kapısı kriterleri oluştur.\n    \\item Örnek ürün konfigürasyonu tanımla.\n    \\item Değişiklik talebi şablonu hazırla.\n    \\item Etki analizi örneği oluştur.\n    \\item Ürün ağacı ve BOM yapısı tasarla.\n    \\item Parça numaralandırma sistemi oluştur.\n    \\item Kritik tedarik parçalarını belirle.\n    \\item Alternatif parça doğrulama planı yaz.\n    \\item Üretim ve montaj için tasarım önerileri çıkar.\n    \\item Üretim akışını oluştur.\n    \\item Hat sonu test prosedürü yaz.\n    \\item Pilot üretim başarı metriklerini belirle.\n    \\item Seri numarası ve izlenebilirlik veri modelini oluştur.\n    \\item Kurulum ve devreye alma prosedürü yaz.\n    \\item Kullanıcı ve servis eğitimi planı oluştur.\n    \\item Bakım stratejisi ve aralıklarını belirle.\n    \\item MTBF, MTTR ve kullanılabilirlik hedefleri koy.\n    \\item Yedek parça sınıflandırması oluştur.\n    \\item Saha veri toplama planı hazırla.\n    \\item Düzeltici faaliyet süreci oluştur.\n    \\item Donanım--yazılım uyumluluk matrisi hazırla.\n    \\item Güvenli uzaktan güncelleme akışı tasarla.\n    \\item Ürün varyant ve platform mimarisini tanımla.\n    \\item Toplam sahip olma maliyeti hesabı yap.\n    \\item Geri çağırma ve saha düzeltme planı oluştur.\n    \\item Kullanımdan kaldırma ve geri dönüşüm planı yaz.\n\\end{enumerate}\n\n\\begin{uymbox}\nBir mühendislik fikrinin gerçek değeri, laboratuvarda ne kadar\netkileyici göründüğüyle değil; yıllar boyunca kaç insana güvenilir,\nsürdürülebilir ve ölçülebilir fayda sağladığıyla anlaşılır.\n\\end{uymbox}\n\n```latex\n% =========================================================\n% BÖLÜM 12\n% ========================================================="
+    },
+    {
+      "id": "UYM-001-work-21038",
+      "book_id": "UYM-001",
+      "title": "Kontrol ve Durum Kestirimi: Makinenin Denge Kuran Aklı — Son Uygulama Çalışması",
+      "chapter": 7,
+      "lab": "code",
+      "kind": "work",
+      "path": "books/UYM-001/main.tex",
+      "line": 21038,
+      "excerpt": "Bu kitap boyunca seçtiğin mekatronik sistemi kullanarak tam bir\nsistem dosyası oluştur.\n\nAşağıdaki çıktıları hazırla:\n\n\\begin{enumerate}\n    \\item Kullanıcı problemi ve değer önerisi\n    \\item Paydaş tablosu\n    \\item Operasyonel senaryolar\n    \\item En az otuz sistem gereksinimi\n    \\item Sistem sınır diyagramı\n    \\item İşlevsel mimari\n    \\item Fiziksel mimari\n    \\item Alt sistem sorumluluk tablosu\n    \\item Kütle bütçesi\n    \\item Güç ve enerji bütçesi\n    \\item Gecikme bütçesi\n    \\item Mekanik yük yolları\n    \\item Aktüatör seçimi\n    \\item Sensör yerleşim planı\n    \\item Elektronik güç mimarisi\n    \\item Gömülü yazılım görev tablosu\n    \\item Sistem durum makinesi\n    \\item Kontrol zinciri\n    \\item Durum kestirim veri modeli\n    \\item Haberleşme mesaj sözleşmeleri\n    \\item Mesaj yetki matrisi\n    \\item Güvenlik risk matrisi\n    \\item FMEA tablosu\n    \\item Hata ağacı\n    \\item Azaltılmış performans modları\n    \\item Güvenli açılış ve kapanış sırası\n    \\item MIL, SIL, PIL ve HIL doğrulama planı\n    \\item Hata enjeksiyonu matrisi\n    \\item Pilot uygulama başarı ölçütleri\n    \\item Üretim ve bakım planı\n    \\item En az on mimari karar kaydı\n\\end{enumerate}\n\nBu dosya tamamlandığında elinde yalnızca bir fikir veya parça listesi\ndeğil, gerçek bir sistem mimarisi bulunacaktır."
+    },
+    {
+      "id": "UYM-002-work-1782",
+      "book_id": "UYM-002",
+      "title": "Fiziksel Bir Sistemi Modellemenin Anlamı — Uygulama Çalışması",
+      "chapter": 1,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 1782,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir masaüstü üç boyutlu yazıcının tek bir doğrusal eksenini ele alın.\n\n\\begin{enumerate}\n    \\item Modelleme amacını bir cümleyle tanımlayın.\n    \\item Sistem sınırını çizin.\n    \\item Giriş, çıkış, durum, parametre ve bozucuları listeleyin.\n    \\item En az beş modelleme varsayımı yazın.\n    \\item Her varsayımın hangi koşulda geçersiz olacağını belirtin.\n    \\item Kuvvetleri gösteren bir serbest cisim diyagramı hazırlayın.\n    \\item İlk hareket denklemini türetin.\n    \\item Denklemin boyutsal kontrolünü yapın.\n    \\item Modelin geçerlilik bölgesini tanımlayın.\n    \\item Modeli doğrulamak için kullanılabilecek bir deney önerin.\n\\end{enumerate}\n\n\\begin{uymbox}\nİlk modelinizin eksik olması başarısızlık değildir.\n\nEksik olduğunu bilmediğiniz bir model tehlikelidir.\n\nEksiklerini, varsayımlarını ve sınırlarını açıklayabildiğiniz model ise\nmühendislik bilgisidir.\n\\end{uymbox}\n\n\\nocite{nasa_modeling_handbook_2025}\n\\chapterbibliography\n\n\n% BÖLÜM 2\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-3232",
+      "book_id": "UYM-002",
+      "title": "Fiziksel Büyüklükler, Birimler ve Boyut Analizi — Uygulama Çalışması",
+      "chapter": 2,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 3232,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir elektrikli mobil robotun düz hat hareketini ele alın.\n\n\\begin{enumerate}\n    \\item Kütle, hız, ivme, motor torku, tekerlek yarıçapı, sürtünme ve güç\n    değişkenlerinin boyutlarını yazın.\n    \\item Tekerlek torkunu doğrusal çekiş kuvvetine dönüştüren denklemi\n    türetin ve boyutsal kontrolünü yapın.\n    \\item Robotun bütün doğrusal boyutları $\\lambda$ katsayısıyla\n    ölçeklendiğinde kütle ve tekerlek ataletinin nasıl değişeceğini bulun.\n    \\item Karakteristik hız, uzunluk ve zaman seçerek hareket denklemini\n    boyutsuzlaştırın.\n    \\item Sistemin davranışını etkileyen en az iki boyutsuz grup oluşturun.\n    \\item Hız komutu arayüzü için birim, koordinat, işaret ve geçerlilik\n    sözleşmesi hazırlayın.\n    \\item Metre--milimetre veya derece--radyan karışıklığının oluşturacağı\n    iki hata senaryosu yazın.\n    \\item Ölçekli bir prototipin tam ölçekli robotu temsil edebilmesi için\n    korunması gereken benzerlik koşullarını tartışın.\n\\end{enumerate}\n\n\\nocite{barenblatt1996}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 3\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-5315",
+      "book_id": "UYM-002",
+      "title": "Vektörler, Matrisler ve Koordinat Sistemleri — Uygulama Çalışması",
+      "chapter": 3,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 5315,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir mobil robot üzerinde:\n\n\\begin{itemize}\n    \\item gövde,\n    \\item IMU,\n    \\item ön kamera,\n    \\item LiDAR\n\\end{itemize}\n\nçerçeveleri bulunduğunu kabul edin.\n\nAşağıdaki çalışmaları yapın:\n\n\\begin{enumerate}\n    \\item Her çerçevenin orijinini ve eksenlerini çizin.\n    \\item Gövde--IMU dönüşümünü homojen matrisle ifade edin.\n    \\item Gövde--kamera dönüşümünü homojen matrisle ifade edin.\n    \\item Kamera çerçevesindeki örnek bir noktanın gövde çerçevesindeki koordinatını hesaplayın.\n    \\item Gövde çerçevesinden dünya çerçevesine dönüşüm zinciri kurun.\n    \\item Dönüşüm matrislerinin ortogonallik ve determinant kontrollerini yapın.\n    \\item Milimetre--metre karışıklığının oluşturacağı sayısal hatayı gösterin.\n    \\item Bir eksenin ters tanımlanması durumunda sistem davranışını açıklayın.\n\\end{enumerate}\n\n\\chapterbibliography\n\n% =========================================================\n% BÖLÜM 4\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-6444",
+      "book_id": "UYM-002",
+      "title": "Diferansiyel Hesap ve Sürekli Sistemlerin Matematiği — Uygulama Çalışması",
+      "chapter": 4,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 6444,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir servo motorun encoder konum verisini inceleyen hız kestirim sistemi tasarlayın.\n\n\\begin{enumerate}\n    \\item Encoder çözünürlüğünü ve örnekleme süresini tanımlayın.\n    \\item Tek sayımlık konum ve hız basamağını hesaplayın.\n    \\item İleri, geri ve merkez fark yöntemlerini karşılaştırın.\n    \\item Ölçüme yapay gürültü ekleyin.\n    \\item Gürültünün hız ve ivme kestirimine etkisini gösterin.\n    \\item Üstel filtre ve hareketli ortalama uygulayın.\n    \\item Filtrelerin gürültü ve gecikme etkisini karşılaştırın.\n    \\item Açı sarmalanması bulunan örnek veri üzerinde düzeltme uygulayın.\n    \\item Son yöntemin geçerlilik bölgesini yazın.\n\\end{enumerate}\n\n\\nocite{cellier2006}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 5\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-7979",
+      "book_id": "UYM-002",
+      "title": "Diferansiyel Denklemler ve Dinamik Sistemler — Uygulama Çalışması",
+      "chapter": 5,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 7979,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir DC motor ve bağlı mekanik yük için aşağıdaki çalışmaları yapın:\n\n\\begin{enumerate}\n    \\item Elektriksel ve mekanik diferansiyel denklemleri türetin.\n    \\item Her terimin fiziksel anlamını ve birimini yazın.\n    \\item Bağımsız durum değişkenlerini seçin.\n    \\item Durum uzayı modelini kurun.\n    \\item Elektriksel ve mekanik zaman sabitlerini hesaplayın.\n    \\item Sabit gerilim girişi için başlangıç cevabını sayısal olarak çözün.\n    \\item Euler yöntemiyle en az üç farklı adım büyüklüğünü karşılaştırın.\n    \\item Büyük adımın oluşturduğu sayısal hatayı gösterin.\n    \\item Endüktansı ihmal eden indirgenmiş modeli kurun.\n    \\item Tam ve indirgenmiş modelleri hız ve akım açısından karşılaştırın.\n    \\item İndirgenmiş modelin geçerli olduğu çalışma bölgesini yazın.\n\\end{enumerate}\n\n\\nocite{karnopp2012,cellier2006}\n\\chapterbibliography\n\n\\part{Mekanik Sistemlerin Dinamiği}\n\\label{part:mekanik-sistemler}\n\n% =========================================================\n% BÖLÜM 6\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-9771",
+      "book_id": "UYM-002",
+      "title": "Doğrusal Hareket ve Newtoncu Modelleme — Uygulama Çalışması",
+      "chapter": 6,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 9771,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir bilyalı vida ile hareket ettirilen doğrusal servo eksen için aşağıdaki çalışmaları yapın:\n\n\\begin{enumerate}\n    \\item Hareketli bütün kütleleri listeleyin.\n    \\item Motor, kaplin, vida, tabla ve yükü gösteren sistem sınırı çizin.\n    \\item Tabla için serbest cisim diyagramı hazırlayın.\n    \\item Vida adımından eşdeğer yarıçapı hesaplayın.\n    \\item Motor torkunu doğrusal kuvvete dönüştürün.\n    \\item Viskoz ve Coulomb sürtünmeli hareket denklemini türetin.\n    \\item Motor ve vida ataletini doğrusal eksene yansıtın.\n    \\item Toplam eşdeğer kütleyi hesaplayın.\n    \\item Durum uzayı modelini kurun.\n    \\item Sabit tork altında hız cevabını simüle edin.\n    \\item Düşük hız ve yön değiştirme deneyleriyle sürtünme parametrelerini kestirin.\n    \\item Rijit model ile esnek kaplin içeren iki kütleli modeli karşılaştırın.\n    \\item Modelin geçerlilik bölgesini hız, yük ve frekans bakımından yazın.\n\\end{enumerate}\n\n\\nocite{karnopp2012,inman2014}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 7\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-11948",
+      "book_id": "UYM-002",
+      "title": "Dönel Hareket ve Rijit Cisim Dinamiği — Uygulama Çalışması",
+      "chapter": 7,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 11948,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir servo motor, redüktör, esnek kaplin ve dönel yük sistemini modelleyin.\n\n\\begin{enumerate}\n    \\item Motor, redüktör, kaplin ve yük için fiziksel sistem sınırını çizin.\n    \\item Her parçanın atalet momentini hesaplayın veya CAD verisinden alın.\n    \\item Bütün ataletleri motor tarafına yansıtın.\n    \\item Motor ve yük için ayrı moment denklemleri kurun.\n    \\item Kaplini dönel yay ve sönümleyici olarak modelleyin.\n    \\item Dişli boşluğu için parçalı bir tork modeli ekleyin.\n    \\item Sistemi matris ve durum uzayı biçiminde yazın.\n    \\item Tork basamağı altında motor ve yük hızlarını simüle edin.\n    \\item Rijit tek ataletli model ile esnek iki ataletli modeli karşılaştırın.\n    \\item Rezonans frekansını belirleyin.\n    \\item Farklı redüksiyon oranlarında yansıtılmış atalet ve motor torku gereksinimini karşılaştırın.\n    \\item Frenleme sırasında geri dönen mekanik enerjiyi hesaplayın.\n    \\item Modelin geçerlilik sınırlarını hız, tork, boşluk ve frekans bakımından yazın.\n\\end{enumerate}\n\n\\nocite{karnopp2012,inman2014}\n\\chapterbibliography\n\n% =========================================================\n% BÖLÜM 8\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-13861",
+      "book_id": "UYM-002",
+      "title": "İş, Enerji, Güç ve Lagrange Mekaniği — Uygulama Çalışması",
+      "chapter": 8,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 13861,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nEsnek kaplinli, redüktörlü bir servo eksen için enerji tabanlı model oluşturun.\n\n\\begin{enumerate}\n    \\item Motor, redüktör, kaplin ve yük için genelleştirilmiş koordinatları seçin.\n    \\item Bütün ataletleri doğru koordinatlara göre ifade edin.\n    \\item Toplam kinetik enerjiyi yazın.\n    \\item Kaplin ve yük elastikliği için potansiyel enerji kurun.\n    \\item Viskoz kayıplar için Rayleigh fonksiyonunu oluşturun.\n    \\item Motor ve yük torku için genelleştirilmiş kuvvetleri yazın.\n    \\item Lagrange denklemlerini türetin.\n    \\item Kütle, sönüm ve rijitlik matrislerini çıkarın.\n    \\item Newton yöntemiyle bağımsız kontrol denklemleri kurun.\n    \\item İki yöntemin sonuçlarını karşılaştırın.\n    \\item Enerji korunumu ve kayıp gücü testleri yapın.\n    \\item Rijit kaplin sınırında modelin tek ataletli modele yaklaştığını gösterin.\n    \\item Farklı kaplin rijitliklerinde rezonans davranışını simüle edin.\n    \\item Modelin geçerlilik sınırlarını boşluk, sürtünme ve yüksek frekans bakımından yazın.\n\\end{enumerate}\n\n\\nocite{karnopp2012,inman2014,cellier2006}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 9\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-15952",
+      "book_id": "UYM-002",
+      "title": "Titreşim ve Çok Serbestlik Dereceli Sistemler — Uygulama Çalışması",
+      "chapter": 9,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 15952,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nEsnek kaplinli motor--yük sistemi için titreşim modeli oluşturun.\n\n\\begin{enumerate}\n    \\item Motor ve yük ataletlerini belirleyin.\n    \\item Kaplin rijitliği ve sönümünü tahmin edin.\n    \\item Kütle, sönüm ve rijitlik matrislerini kurun.\n    \\item Sönümsüz doğal frekansları ve mod şekillerini hesaplayın.\n    \\item Modları kütle normalize edin.\n    \\item Motor torkundan motor ve yük açısına frekans cevaplarını çıkarın.\n    \\item Rezonans ve anti-rezonans frekanslarını belirleyin.\n    \\item Farklı kaplin rijitliklerinin modal frekanslara etkisini inceleyin.\n    \\item Motor ve yük tarafındaki sensör yerleşimlerini karşılaştırın.\n    \\item Deneysel frekans taraması için örnekleme ve uyarım planı hazırlayın.\n    \\item Ölçülen ve modellenen FRF'leri karşılaştırın.\n    \\item Kontrol bant genişliği için güvenli bir üst sınır önerin.\n    \\item Rijit tek ataletli modelin geçerli olduğu frekans bölgesini yazın.\n\\end{enumerate}\n\n\\nocite{inman2014,karnopp2012}\n\\chapterbibliography\n\\part{Elektriksel ve Çok Alanlı Sistemler}\n\\label{part:elektriksel-cok-alanli}\n\n% =========================================================\n% BÖLÜM 10\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-18204",
+      "book_id": "UYM-002",
+      "title": "Elektrik Devrelerinin Dinamik Modellemesi — Uygulama Çalışması",
+      "chapter": 10,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 18204,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nPWM ile sürülen DC motor armatür devresinin elektriksel modelini oluşturun.\n\n\\begin{enumerate}\n    \\item Motor sargı direnci ve endüktansını belirleyin.\n    \\item Kaynak iç direncini ve sürücü gerilim düşümünü modele ekleyin.\n    \\item Anahtar açık ve kapalı durum denklemlerini ayrı yazın.\n    \\item Flyback akım yolunu gösterin.\n    \\item Kapalı anahtarlamalı modeli kurun.\n    \\item Ortalama görev oranı modelini türetin.\n    \\item Elektriksel zaman sabitini hesaplayın.\n    \\item Farklı PWM frekanslarında akım dalgalanmasını karşılaştırın.\n    \\item Geri elektromotor kuvvetini hız bağımlı kaynak olarak ekleyin.\n    \\item Durum uzayı modelini kurun.\n    \\item Bakır kaybı, manyetik enerji değişimi ve elektromekanik gücü hesaplayın.\n    \\item Ortalama model ile anahtarlamalı modeli karşılaştırın.\n    \\item Akım sensörü filtresinin gecikmesini inceleyin.\n    \\item Modelin sıcaklık ve doyum bakımından geçerlilik sınırlarını yazın.\n\\end{enumerate}\n\n\\nocite{cellier2006,ogata2010}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 11\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-20388",
+      "book_id": "UYM-002",
+      "title": "Elektromekanik Enerji Dönüşümü — Uygulama Çalışması",
+      "chapter": 11,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 20388,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nYay geri dönüşlü bir solenoid aktüatör için bütünleşik model oluşturun.\n\n\\begin{enumerate}\n    \\item Manyetik çekirdek, hava aralığı, bobin ve hareketli parçayı gösteren sistem şeması çizin.\n    \\item Manyetik relüktans ağını kurun.\n    \\item Konuma bağlı endüktans \\(L(x)\\) ifadesini türetin.\n    \\item Bobin gerilim denklemini hareket kaynaklı gerilimle birlikte yazın.\n    \\item Manyetik eş enerjiden kuvvet denklemini çıkarın.\n    \\item Kütle, yay, sönüm ve yük kuvvetini içeren mekanik denklemi kurun.\n    \\item Doğrusal olmayan durum uzayı modelini yazın.\n    \\item Bir çalışma noktası belirleyin.\n    \\item Çalışma noktası çevresinde lineer model elde edin.\n    \\item Akım basamağı altında konum ve kuvvet cevabını simüle edin.\n    \\item Hava aralığı küçüldükçe kuvvetin nasıl değiştiğini inceleyin.\n    \\item Doyumlu ve doygunluksuz modelleri karşılaştırın.\n    \\item Bobin ısınmasının direnç ve çekme süresine etkisini ekleyin.\n    \\item Elektriksel giriş enerjisi, manyetik enerji, mekanik enerji ve kayıplar için güç dengesi kurun.\n    \\item Modelin geçerlilik sınırlarını akım, konum, sıcaklık ve frekans bakımından yazın.\n\\end{enumerate}\n\n\\nocite{karnopp2012,cellier2006}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 12\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-22550",
+      "book_id": "UYM-002",
+      "title": "Termal Sistemlerin Dinamik Modellemesi — Uygulama Çalışması",
+      "chapter": 12,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 22550,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir servo motor için iki düğümlü elektrotermal model oluşturun.\n\n\\begin{enumerate}\n    \\item Sargı, gövde ve ortam termal düğümlerini tanımlayın.\n    \\item Sargı ve gövde termal kapasitelerini hesaplayın.\n    \\item Sargı--gövde ve gövde--ortam termal dirençlerini belirleyin.\n    \\item Bakır, demir ve mekanik kayıp modellerini kurun.\n    \\item İki düğümlü diferansiyel denklemleri türetin.\n    \\item Durum uzayı modelini yazın.\n    \\item Sabit akım altında sargı ve gövde sıcaklıklarını simüle edin.\n    \\item Farklı fan devirlerinde termal cevabı karşılaştırın.\n    \\item Görev çevrimli tork profili için RMS akım ve sıcaklık hesabı yapın.\n    \\item Sargı direncini sıcaklığa bağlı hâle getirin.\n    \\item Sıcaklığın akım ve tork performansına geri etkisini ekleyin.\n    \\item Gövde sensöründen sargı sıcaklığı kestiren basit bir gözleyici tasarlayın.\n    \\item Tek düğümlü ve iki düğümlü modelleri deney verisiyle karşılaştırın.\n    \\item Modelin geçerlilik sınırlarını güç, fan devri, ortam sıcaklığı ve görev süresi bakımından yazın.\n\\end{enumerate}\n\n\\nocite{cellier2006,karnopp2012}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 13\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-25427",
+      "book_id": "UYM-002",
+      "title": "Akışkan, Hidrolik ve Pnömatik Sistemlerin Modellemesi — Uygulama Çalışması",
+      "chapter": 13,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 25427,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nServo valfli çift etkili bir hidrolik silindir için bütünleşik model oluşturun.\n\n\\begin{enumerate}\n    \\item Besleme, tank, valf, iki silindir odası ve yükü gösteren sistem şeması çizin.\n    \\item Her valf açıklığı için orifis denklemlerini yazın.\n    \\item Oda hacimlerini piston konumuna bağlı ifade edin.\n    \\item Her oda için basınç dinamiğini türetin.\n    \\item İç ve dış kaçak modellerini ekleyin.\n    \\item Pistonun mekanik hareket denklemini kurun.\n    \\item Valf sürgü dinamiğini ekleyin.\n    \\item Doğrusal olmayan durum uzayı modelini yazın.\n    \\item Bir çalışma noktası seçerek valf debisini doğrusallaştırın.\n    \\item Lineer durum uzayı modelini elde edin.\n    \\item Hidrolik rijitlik ve doğal frekansı hesaplayın.\n    \\item Farklı etkin hacimsel modül ve ölü hacim değerlerini karşılaştırın.\n    \\item Kaçak ve sürtünmenin statik hata ile sönüme etkisini inceleyin.\n    \\item Valf kısma kaybı ve mekanik çıkış gücü için enerji dengesi kurun.\n    \\item Modeli basınç, konum ve hız ölçümleriyle doğrulamak için deney planı hazırlayın.\n\\end{enumerate}\n\n\\nocite{karnopp2012,cellier2006}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 14\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-28026",
+      "book_id": "UYM-002",
+      "title": "Çok Alanlı Sistem Modellemesi — Uygulama Çalışması",
+      "chapter": 14,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 28026,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nTermal kısıtlı, redüktörlü bir servo eksen için çok alanlı model oluşturun.\n\n\\begin{enumerate}\n    \\item Elektriksel, elektromekanik, dönel mekanik, doğrusal mekanik ve termal alt sistemleri ayırın.\n    \\item Her alt sistemin enerji depolama, kayıp ve kaynak elemanlarını listeleyin.\n    \\item Alt sistemler arasındaki fiziksel portları tanımlayın.\n    \\item Her port için güç eşlenikli değişkenleri ve pozitif yönleri yazın.\n    \\item Motor elektriksel denklemini sıcaklığa bağlı dirençle kurun.\n    \\item Elektromanyetik moment ve geri EMK ilişkilerini ekleyin.\n    \\item Redüktör ve vida dönüşümlerini güç korunumu üzerinden kurun.\n    \\item Mekanik yük ve sürtünme denklemlerini yazın.\n    \\item Sargı ve gövde için iki düğümlü termal ağ kurun.\n    \\item Bakır ve mekanik kayıpları termal modele bağlayın.\n    \\item Sıcaklığın direnç ve tork sabitine geri etkisini ekleyin.\n    \\item Bütünleşik durum vektörünü ve durum denklemlerini yazın.\n    \\item Elektriksel, mekanik ve termal zaman ölçeklerini karşılaştırın.\n    \\item Gerçek zamanlı kullanım için indirgenmiş bir model önerin.\n    \\item Simülasyon boyunca enerji artığını hesaplayarak modeli doğrulayın.\n\\end{enumerate}\n\n\\nocite{cellier2006,karnopp2012}\n\\chapterbibliography\n\n\\part{Matematiksel Sistem Temsilleri}\n\\label{part:matematiksel-temsiller}\n\n% =========================================================\n% BÖLÜM 15\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-30965",
+      "book_id": "UYM-002",
+      "title": "Çalışma Noktası ve Doğrusallaştırma — Uygulama Çalışması",
+      "chapter": 15,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 30965,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nTermal etkili bir DC servo motorun çalışma noktası ve küçük-sinyal modelini oluşturun.\n\n\\begin{enumerate}\n    \\item Elektriksel, mekanik ve termal doğrusal olmayan denklemleri yazın.\n    \\item Sıcaklığa bağlı direnç ve tork sabiti modellerini tanımlayın.\n    \\item İstenen hız, yük momenti ve ortam sıcaklığını seçin.\n    \\item Denge akımı, gerilimi ve sargı sıcaklığını hesaplayın.\n    \\item Çalışma noktasının gerilim, akım ve sıcaklık sınırlarını kontrol edin.\n    \\item Durum ve giriş sapma değişkenlerini tanımlayın.\n    \\item Analitik Jacobianları çıkarın.\n    \\item \\(\\matr{A}\\), \\(\\matr{B}\\), \\(\\matr{C}\\), \\(\\matr{D}\\) matrislerini oluşturun.\n    \\item Jacobianları merkezî fark yöntemiyle bağımsız olarak doğrulayın.\n    \\item Lineer ve doğrusal olmayan modelleri küçük gerilim basamağında karşılaştırın.\n    \\item Basamak genliğini artırarak geçerlilik bölgesini belirleyin.\n    \\item Farklı hız ve ortam sıcaklıklarında yeni çalışma noktaları oluşturun.\n    \\item Yerel özdeğerlerin çalışma noktasıyla değişimini inceleyin.\n    \\item Kazanç zamanlama için uygun zamanlama değişkenlerini önerin.\n    \\item Lineer modelin kullanım sınırlarını açıkça belgeleyin.\n\\end{enumerate}\n\n\\nocite{ogata2010,cellier2006,karnopp2012}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 16\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-33861",
+      "book_id": "UYM-002",
+      "title": "Transfer Fonksiyonları ve Frekans Alanı — Uygulama Çalışması",
+      "chapter": 16,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 33861,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nEsnek kaplinli bir servo eksen için frekans alanı modeli oluşturun.\n\n\\begin{enumerate}\n    \\item Motor, kaplin ve yük için diferansiyel denklemleri yazın.\n    \\item Motor momentinden motor açısına transfer fonksiyonunu türetin.\n    \\item Motor momentinden yük açısına transfer fonksiyonunu türetin.\n    \\item Her transfer fonksiyonunun kutup ve sıfırlarını bulun.\n    \\item Rijit cisim modu, rezonans ve anti-rezonans frekanslarını belirleyin.\n    \\item Motor ve yük tarafı Bode diyagramlarını karşılaştırın.\n    \\item Kaplin rijitliği ve sönümünün frekans cevabına etkisini inceleyin.\n    \\item Yük ataleti değiştiğinde kutup ve sıfırların hareketini hesaplayın.\n    \\item Motor enkoderi ve yük enkoderi geri beslemelerini karşılaştırın.\n    \\item Kontrol bant genişliği için ilk esnek moda göre güvenli aralık önerin.\n    \\item Deneysel chirp testi için frekans, genlik ve örnekleme planı hazırlayın.\n    \\item Ölçülen FRF'den model parametrelerini kestirin.\n    \\item Koherens ve pencereleme etkilerini değerlendirin.\n    \\item Zaman alanı basamak cevabıyla frekans alanı modelini doğrulayın.\n    \\item Modelin geçerlilik sınırlarını genlik, frekans ve çalışma noktası bakımından belgeleyin.\n\\end{enumerate}\n\n\\nocite{ogata2010,franklin2015,cellier2006}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 17\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-35576",
+      "book_id": "UYM-002",
+      "title": "Durum Uzayı Modellemesi — Uygulama Çalışması",
+      "chapter": 17,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 35576,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nEsnek kaplinli, iki enkoderli bir servo eksen için durum uzayı modeli oluşturun.\n\n\\begin{enumerate}\n    \\item Motor elektriksel ve mekanik denklemlerini yazın.\n    \\item Kaplin rijitlik ve sönüm ilişkilerini ekleyin.\n    \\item Yük atalet ve sürtünme denklemini kurun.\n    \\item Fiziksel durum vektörünü seçin.\n    \\item Gerilim ve yük momentini giriş olarak tanımlayın.\n    \\item Motor ve yük açılarını çıkış olarak seçin.\n    \\item \\(\\matr{A}\\), \\(\\matr{B}\\), \\(\\matr{C}\\), \\(\\matr{D}\\) matrislerini elde edin.\n    \\item Matris boyut ve birim denetimini yapın.\n    \\item Özdeğerleri ve mod şekillerini hesaplayın.\n    \\item Elektriksel, rijit cisim ve esnek modları tanımlayın.\n    \\item Kontrol edilebilirlik matrisini ve rankını hesaplayın.\n    \\item Yalnız motor enkoderi ve iki enkoder kullanımı için gözlenebilirliği karşılaştırın.\n    \\item Gerilimden motor ve yük açısına transfer fonksiyonlarını çıkarın.\n    \\item Rezonans ve anti-rezonansları durum uzayı modlarıyla eşleştirin.\n    \\item Başlangıç kaplin burulması altında sıfır giriş cevabını simüle edin.\n    \\item Modeli rijit tek ataletli indirgenmiş modelle karşılaştırın.\n    \\item Gerçek zamanlı gözleyici için kestirilmesi gereken durumları önerin.\n\\end{enumerate}\n\n\\nocite{ogata2010,franklin2015,cellier2006}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 18\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-38115",
+      "book_id": "UYM-002",
+      "title": "Ayrık Zamanlı Modeller — Uygulama Çalışması",
+      "chapter": 18,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 38115,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nEsnek kaplinli bir servo eksenin dijital modelini oluşturun.\n\n\\begin{enumerate}\n    \\item Sürekli zamanlı elektriksel ve mekanik durum modelini yazın.\n    \\item En hızlı elektriksel kutbu ve ilk esnek modu hesaplayın.\n    \\item Üç farklı örnekleme periyodu önerin ve gerekçelendirin.\n    \\item Her periyot için tam ZOH \\(\\matr{A}_d\\) ve \\(\\matr{B}_d\\) matrislerini hesaplayın.\n    \\item Aynı modelleri ileri Euler ve Tustin yöntemleriyle oluşturun.\n    \\item Ayrık kutupları sürekli kutupların \\(z=e^{sT_s}\\) eşlemesiyle karşılaştırın.\n    \\item Basamak ve chirp girişlerinde sürekli ve ayrık cevapları karşılaştırın.\n    \\item Bir örnek hesaplama gecikmesini modele ekleyin.\n    \\item Encoder kuantalamasını ve ölçüm gürültüsünü ekleyin.\n    \\item İlk esnek mod yakınında aliasing riskini değerlendirin.\n    \\item Akım, hız ve konum çevrimleri için çok oranlı örnekleme yapısı önerin.\n    \\item Sabit noktalı uygulama için katsayı ölçeklemesi hazırlayın.\n    \\item Fark denklemi ile gerçek zamanlı güncelleme sırasını sözde kod olarak yazın.\n    \\item Enerji ve kararlılık bakımından Euler ile tam ZOH modellerini karşılaştırın.\n    \\item Seçilen dijital modelin geçerlilik sınırlarını belgeleyin.\n\\end{enumerate}\n\n\\nocite{ogata2010,franklin2015,cellier2006}\n\\chapterbibliography\n\n\n\n% =========================================================\n% BÖLÜM 19\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-40372",
+      "book_id": "UYM-002",
+      "title": "Sayısal Simülasyon — Uygulama Çalışması",
+      "chapter": 19,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 40372,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nElektrotermal bir servo motor için güvenilir simülasyon altyapısı oluşturun.\n\n\\begin{enumerate}\n    \\item Elektriksel, mekanik ve termal durum denklemlerini yazın.\n    \\item Durumların büyüklük ölçeklerini belirleyin.\n    \\item Elektriksel, mekanik ve termal zaman sabitlerini hesaplayın.\n    \\item Sistemin katı olup olmadığını değerlendirin.\n    \\item İleri Euler, RK4 ve bir örtük çözücüyle aynı senaryoyu çözün.\n    \\item Farklı adımlarda yakınsama testi yapın.\n    \\item Mutlak ve bağıl toleransların sonuçlara etkisini inceleyin.\n    \\item Akım doygunluğu ve termal koruma olaylarını ekleyin.\n    \\item Ayrık PI hız kontrolcüsünü belirli örnekleme süresiyle modele bağlayın.\n    \\item Hesaplama gecikmesi ve sıfırıncı mertebe tutucuyu ekleyin.\n    \\item Elektriksel giriş, mekanik çıkış, depolanan enerji ve kayıplar için enerji artığını hesaplayın.\n    \\item Tek oranlı ve çok oranlı simülasyonu karşılaştırın.\n    \\item Gerçek zamanlı HIL için indirgenmiş sabit adımlı model üretin.\n    \\item MIL ve SIL sonuçlarını karşılaştıracak test planı hazırlayın.\n    \\item Model, çözücü, adım, tolerans ve başlangıç koşullarını içeren tekrar üretilebilir bir simülasyon raporu oluşturun.\n\\end{enumerate}\n\n\\nocite{cellier2006,ogata2010,franklin2015}\n\\chapterbibliography\n\n\\part{Gerçek Sistemden Model Çıkarmak}\n\\label{part:gercek-sistemden-model}\n\n% =========================================================\n% BÖLÜM 20\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-43245",
+      "book_id": "UYM-002",
+      "title": "Parametre Kestirimi ve Sistem Tanılama — Uygulama Çalışması",
+      "chapter": 20,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 43245,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nBir DC servo motorun elektriksel, mekanik ve termal parametrelerini deneysel olarak kestirecek bir çalışma tasarlayın.\n\n\\begin{enumerate}\n    \\item Kullanılacak fiziksel modeli ve bilinmeyen parametreleri yazın.\n    \\item Parametreleri elektriksel, mekanik ve termal gruplara ayırın.\n    \\item Her grup için güvenli ve bilgilendirici deney tasarlayın.\n    \\item Gerekli sensörleri, örnekleme hızlarını ve ölçüm aralıklarını belirleyin.\n    \\item Rotor kilitli deneyden \\(R\\) ve \\(L\\) kestirimini kurun.\n    \\item Geri EMK deneyinden \\(k_e\\) kestirimini kurun.\n    \\item İvmelenme deneyinden \\(J\\) ve \\(b\\) kestirimini kurun.\n    \\item Sabit güç termal deneyinden \\(R_{\\mathrm{th}}\\) ve \\(C_{\\mathrm{th}}\\) kestirimini kurun.\n    \\item Her regresyon matrisinin rank ve koşul sayısını inceleyin.\n    \\item Parametre kovaryans ve korelasyon matrisini hesaplayın.\n    \\item Fiziksel sınırlar ve düzenlileştirme gereksinimini değerlendirin.\n    \\item Kestirim ve doğrulama veri kümelerini ayırın.\n    \\item Zaman ve frekans alanında bağımsız doğrulama yapın.\n    \\item Artık otokorelasyonu ve giriş--artık çapraz korelasyonunu inceleyin.\n    \\item Parametreleri güven aralıkları ve geçerlilik koşullarıyla raporlayın.\n\\end{enumerate}\n\n\\nocite{ljung1999,ogata2010,cellier2006}\n\\chapterbibliography\n\n\n% =========================================================\n% BÖLÜM 21\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-46165",
+      "book_id": "UYM-002",
+      "title": "Ölçüm, Gürültü ve Belirsizlik — Uygulama Çalışması",
+      "chapter": 21,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 46165,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nEsnek kaplinli bir servo eksen için bütünleşik ölçüm ve belirsizlik modeli hazırlayın.\n\n\\begin{enumerate}\n    \\item Ölçülecek büyüklükleri ve kontrol amaçlarını belirleyin.\n    \\item Motor ve yük enkoderi için çözünürlük, ofset ve jitter modeli kurun.\n    \\item Konumdan hız kestirimi için fark ve filtre modellerini oluşturun.\n    \\item Akım ölçüm zincirinde şönt, yükselteç, ADC ve referans etkilerini modelleyin.\n    \\item Akımdan tork tahmini için \\(k_t\\) ve akım belirsizliğini yayın.\n    \\item Gövde sıcaklık sensörü ve sargı sıcaklığı gözleyicisi arasındaki farkı modelleyin.\n    \\item Her sensör için bant genişliği ve örnekleme hızı seçin.\n    \\item Analog anti-aliasing filtrelerini tasarlayın.\n    \\item Ölçüm gürültüsü kovaryans matrisi \\(\\matr{R}\\)'yi oluşturun.\n    \\item Ortak saat ve sıcaklık nedeniyle oluşan çapraz kovaryansları ekleyin.\n    \\item Konum, hız, akım ve tork için belirsizlik bütçesi hazırlayın.\n    \\item Jacobian ve Monte Carlo sonuçlarını karşılaştırın.\n    \\item Motor enkoderi tek başına ve çift enkoder durumlarında gözlenebilirliği inceleyin.\n    \\item Doygunluk, kablo kopması ve ofset arızaları için tanı testleri hazırlayın.\n    \\item Ölçüm zincirini kalibrasyon, izlenebilirlik ve doğrulama deneyleriyle belgeleyin.\n\\end{enumerate}\n\\nocite{ljung1999,ogata2010,cellier2006}\n\\chapterbibliography\n\n\n\n% =========================================================\n% BÖLÜM 22\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-48569",
+      "book_id": "UYM-002",
+      "title": "Model Doğrulama ve Geçerleme — Uygulama Çalışması",
+      "chapter": 22,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 48569,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nEsnek kaplinli elektrotermal bir servo eksen modelinin doğrulama ve geçerleme planını hazırlayın.\n\n\\begin{enumerate}\n    \\item Modelin kullanım amacını ve kontrol tasarımına sağlayacağı çıktıları tanımlayın.\n    \\item Konum, akım, rezonans ve sıcaklık için sayısal kabul ölçütleri yazın.\n    \\item Sistem sınırı, varsayımlar ve geçerlilik bölgesini belirleyin.\n    \\item Elektriksel, mekanik ve termal denklemlerin boyut ve enerji denetimini yapın.\n    \\item Her fiziksel eleman için birim test tanımlayın.\n    \\item Analitik çözülebilen alt sistemleri referans test olarak kullanın.\n    \\item Üç zaman adımıyla sayısal yakınsama analizi yapın.\n    \\item Olay, doygunluk ve yön değişimi testlerini oluşturun.\n    \\item Elektriksel, mekanik, modal ve termal kalibrasyon deneylerini ayırın.\n    \\item Kalibrasyonda kullanılmayacak bağımsız geçerleme görevleri tasarlayın.\n    \\item Sensör kalibrasyonu, örnekleme ve zaman gecikmesini belgeleyin.\n    \\item Zaman alanı hata metriklerini hesaplayın.\n    \\item Frekans cevabı, koherans ve modal frekans hatalarını karşılaştırın.\n    \\item Artıkların ortalama, otokorelasyon ve giriş korelasyonunu inceleyin.\n    \\item Parametre, ölçüm ve sayısal belirsizlikleri tahmin bandına yayın.\n    \\item Modelin geçerli olduğu hız, yük, sıcaklık ve frekans haritasını çıkarın.\n    \\item Son kabul kararını, sınırlamaları ve gerekli model revizyonlarını raporlayın.\n    \\item Kontrol tasarımına teslim edilecek sürümlenmiş model paketini hazırlayın.\n\\end{enumerate}\n\n\\nocite{ljung1999,cellier2006,ogata2010,franklin2015,karnopp2012}\n\\chapterbibliography\n\n\n\n\n% =========================================================\n% BÖLÜM 23\n% ========================================================="
+    },
+    {
+      "id": "UYM-002-work-52009",
+      "book_id": "UYM-002",
+      "title": "Bütünleşik Vaka: Hassas Elektromekanik Servo Ekseni — Uygulama Çalışması",
+      "chapter": 23,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-002/main.tex",
+      "line": 52009,
+      "excerpt": "\\addcontentsline{toc}{section}{Uygulama Çalışması}\n\nKendi hassas servo ekseninizi tasarlayın ve model paketini oluşturun.\n\n\\begin{enumerate}\n    \\item Hareket mesafesi, hız, ivme, yük ve doğruluk gereksinimlerini tanımlayın.\n    \\item Trapez ve S-eğrisi hareket profillerini karşılaştırın.\n    \\item Doğrusal kuvvet, vida torku, motor torku ve tepe gücü hesaplayın.\n    \\item Vida ilerlemesi ve aktarım oranı için en az üç alternatif karşılaştırın.\n    \\item Motor, vida ve doğrusal yük ataletlerini motor miline yansıtın.\n    \\item Rijit tek ataletli modeli kurun.\n    \\item Kaplin ve yapı rijitliğini ekleyerek iki ataletli modeli kurun.\n    \\item İlk rezonans ve anti-rezonans frekanslarını hesaplayın.\n    \\item Coulomb, viskoz ve Stribeck sürtünme modellerini karşılaştırın.\n    \\item Boşluk ve vida adım hatasını modele ekleyin.\n    \\item Motor elektrik, gerilim ve akım sınırı modelini kurun.\n    \\item İki düğümlü termal modeli görev çevrimine bağlayın.\n    \\item Motor ve yük enkoderleri için ölçüm modelleri oluşturun.\n    \\item Tam doğrusal olmayan durum modelini yazın.\n    \\item Nominal çalışma noktasında lineer durum uzayı modelini elde edin.\n    \\item Gerilimden yük konumuna transfer fonksiyonunu çıkarın.\n    \\item Seçilen örnekleme süresiyle ayrık modeli hesaplayın.\n    \\item Sayısal yakınsama ve enerji artığı testlerini yapın.\n    \\item Parametre belirleme deney planını hazırlayın.\n    \\item Monte Carlo ile konum, akım ve sıcaklık belirsizliğini değerlendirin.\n    \\item Bağımsız doğrulama ve geçerleme senaryolarını oluşturun.\n    \\item Yüksek sadakatli, kontrol ve HIL modellerini ayrı sürümleyin.\n    \\item UYM-003 kontrol tasarımına teslim edilecek model veri sayfasını hazırlayın.\n\\end{enumerate}\n\n\\nocite{karnopp2012,cellier2006,ogata2010,franklin2015,inman2014,ljung1999}\n\\chapterbibliography\n\n\n\n% =========================================================\n% ARKA KISIM\n% =========================================================\n\\backmatter\n\n\\printbibliography[\n    heading=bibintoc,\n    title={Toplu Kaynakça}\n]\n\n\\end{document}"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch01_disturbance_response.py",
+      "book_id": "UYM-003",
+      "title": "ch01_disturbance_response.py",
+      "chapter": 1,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch01_disturbance_response.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch05_pid_comparison.py",
+      "book_id": "UYM-003",
+      "title": "ch05_pid_comparison.py",
+      "chapter": 5,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch05_pid_comparison.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch06_design_response.py",
+      "book_id": "UYM-003",
+      "title": "ch06_design_response.py",
+      "chapter": 6,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch06_design_response.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch06_root_locus.py",
+      "book_id": "UYM-003",
+      "title": "ch06_root_locus.py",
+      "chapter": 6,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch06_root_locus.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch08_generate_frequency_data.py",
+      "book_id": "UYM-003",
+      "title": "ch08_generate_frequency_data.py",
+      "chapter": 8,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch08_generate_frequency_data.py"
+    },
+    {
+      "id": "books/UYM-003/chapters/ch09/07-uygulama-ve-dogrulama.tex",
+      "book_id": "UYM-003",
+      "title": "07-uygulama-ve-dogrulama.tex",
+      "chapter": 9,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch09/07-uygulama-ve-dogrulama.tex"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch09_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch09_generate_data.py",
+      "chapter": 9,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch09_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch10_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch10_generate_data.py",
+      "chapter": 10,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch10_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch11_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch11_generate_data.py",
+      "chapter": 11,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch11_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch13_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch13_generate_data.py",
+      "chapter": 13,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch13_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch14_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch14_generate_data.py",
+      "chapter": 14,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch14_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch15_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch15_generate_data.py",
+      "chapter": 15,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch15_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch16_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch16_generate_data.py",
+      "chapter": 16,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch16_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch17_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch17_generate_data.py",
+      "chapter": 17,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch17_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/chapters/ch18/03-servo-deneyi-ve-indirgenmis-gozleyici.tex",
+      "book_id": "UYM-003",
+      "title": "03-servo-deneyi-ve-indirgenmis-gozleyici.tex",
+      "chapter": 18,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch18/03-servo-deneyi-ve-indirgenmis-gozleyici.tex"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch18_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch18_generate_data.py",
+      "chapter": 18,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch18_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch19_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch19_generate_data.py",
+      "chapter": 19,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch19_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch20_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch20_generate_data.py",
+      "chapter": 20,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch20_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/chapters/ch21/04-deney-ve-kabul.tex",
+      "book_id": "UYM-003",
+      "title": "04-deney-ve-kabul.tex",
+      "chapter": 21,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch21/04-deney-ve-kabul.tex"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch21_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch21_generate_data.py",
+      "chapter": 21,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch21_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch22_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch22_generate_data.py",
+      "chapter": 22,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch22_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/chapters/ch23/04-uygulama-ve-kabul.tex",
+      "book_id": "UYM-003",
+      "title": "04-uygulama-ve-kabul.tex",
+      "chapter": 23,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/ch23/04-uygulama-ve-kabul.tex"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch23_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch23_generate_data.py",
+      "chapter": 23,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch23_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch24_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch24_generate_data.py",
+      "chapter": 24,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch24_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch25_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch25_generate_data.py",
+      "chapter": 25,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch25_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch26_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch26_generate_data.py",
+      "chapter": 26,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch26_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/chapters/27-gomulu-uygulama-sil-hil-ve-sistem-kabulu.tex",
+      "book_id": "UYM-003",
+      "title": "27-gomulu-uygulama-sil-hil-ve-sistem-kabulu.tex",
+      "chapter": 27,
+      "lab": "math",
+      "kind": "work",
+      "path": "books/UYM-003/chapters/27-gomulu-uygulama-sil-hil-ve-sistem-kabulu.tex"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch27_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch27_generate_data.py",
+      "chapter": 27,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch27_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch28_generate_data.py",
+      "book_id": "UYM-003",
+      "title": "ch28_generate_data.py",
+      "chapter": 28,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch28_generate_data.py"
+    },
+    {
+      "id": "books/UYM-003/simulations/python/ch28_scaled_servo.py",
+      "book_id": "UYM-003",
+      "title": "ch28_scaled_servo.py",
+      "chapter": 28,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-003/simulations/python/ch28_scaled_servo.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch01/04-kod-deney-ve-kabul.tex",
+      "book_id": "UYM-004",
+      "title": "04-kod-deney-ve-kabul.tex",
+      "chapter": 1,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch01/04-kod-deney-ve-kabul.tex"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch01_contract.c",
+      "book_id": "UYM-004",
+      "title": "ch01_contract.c",
+      "chapter": 1,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch01_contract.c"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch02_budget.py",
+      "book_id": "UYM-004",
+      "title": "ch02_budget.py",
+      "chapter": 2,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch02_budget.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch03/04-deney-ve-kabul.tex",
+      "book_id": "UYM-004",
+      "title": "04-deney-ve-kabul.tex",
+      "chapter": 3,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch03/04-deney-ve-kabul.tex"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch03_selection.py",
+      "book_id": "UYM-004",
+      "title": "ch03_selection.py",
+      "chapter": 3,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch03_selection.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch04_session.c",
+      "book_id": "UYM-004",
+      "title": "ch04_session.c",
+      "chapter": 4,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch04_session.c"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch05/04-deney-ve-kabul.tex",
+      "book_id": "UYM-004",
+      "title": "04-deney-ve-kabul.tex",
+      "chapter": 5,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch05/04-deney-ve-kabul.tex"
+    },
+    {
+      "id": "books/UYM-004/code/arm/ch05_startup.S",
+      "book_id": "UYM-004",
+      "title": "ch05_startup.S",
+      "chapter": 5,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/arm/ch05_startup.S"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch05_boot_policy.py",
+      "book_id": "UYM-004",
+      "title": "ch05_boot_policy.py",
+      "chapter": 5,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch05_boot_policy.py"
+    },
+    {
+      "id": "books/UYM-004/code/arm/ch06_app.c",
+      "book_id": "UYM-004",
+      "title": "ch06_app.c",
+      "chapter": 6,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/arm/ch06_app.c"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch07/04-deney-ve-kabul.tex",
+      "book_id": "UYM-004",
+      "title": "04-deney-ve-kabul.tex",
+      "chapter": 7,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch07/04-deney-ve-kabul.tex"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch07_registers.c",
+      "book_id": "UYM-004",
+      "title": "ch07_registers.c",
+      "chapter": 7,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch07_registers.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch07_registers.rs",
+      "book_id": "UYM-004",
+      "title": "ch07_registers.rs",
+      "chapter": 7,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch07_registers.rs"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch08/04-deney-ve-kabul.tex",
+      "book_id": "UYM-004",
+      "title": "04-deney-ve-kabul.tex",
+      "chapter": 8,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch08/04-deney-ve-kabul.tex"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch08_timer.c",
+      "book_id": "UYM-004",
+      "title": "ch08_timer.c",
+      "chapter": 8,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch08_timer.c"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch08_phase.py",
+      "book_id": "UYM-004",
+      "title": "ch08_phase.py",
+      "chapter": 8,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch08_phase.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch09/04-deney-ve-kabul.tex",
+      "book_id": "UYM-004",
+      "title": "04-deney-ve-kabul.tex",
+      "chapter": 9,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch09/04-deney-ve-kabul.tex"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch09_interfaces.py",
+      "book_id": "UYM-004",
+      "title": "ch09_interfaces.py",
+      "chapter": 9,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch09_interfaces.py"
+    },
+    {
+      "id": "books/UYM-004/chapters/ch10/04-deney-ve-kabul.tex",
+      "book_id": "UYM-004",
+      "title": "04-deney-ve-kabul.tex",
+      "chapter": 10,
+      "lab": "embedded",
+      "kind": "work",
+      "path": "books/UYM-004/chapters/ch10/04-deney-ve-kabul.tex"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch10_dma.py",
+      "book_id": "UYM-004",
+      "title": "ch10_dma.py",
+      "chapter": 10,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch10_dma.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch11_frame.c",
+      "book_id": "UYM-004",
+      "title": "ch11_frame.c",
+      "chapter": 11,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch11_frame.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch12_frame/src/lib.rs",
+      "book_id": "UYM-004",
+      "title": "lib.rs",
+      "chapter": 12,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch12_frame/src/lib.rs"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch13_dispatch.c",
+      "book_id": "UYM-004",
+      "title": "ch13_dispatch.c",
+      "chapter": 13,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch13_dispatch.c"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch14_rtos.py",
+      "book_id": "UYM-004",
+      "title": "ch14_rtos.py",
+      "chapter": 14,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch14_rtos.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch15_spsc.c",
+      "book_id": "UYM-004",
+      "title": "ch15_spsc.c",
+      "chapter": 15,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch15_spsc.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch15_spsc.rs",
+      "book_id": "UYM-004",
+      "title": "ch15_spsc.rs",
+      "chapter": 15,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch15_spsc.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch15_inversion.py",
+      "book_id": "UYM-004",
+      "title": "ch15_inversion.py",
+      "chapter": 15,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch15_inversion.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch16_trace.c",
+      "book_id": "UYM-004",
+      "title": "ch16_trace.c",
+      "chapter": 16,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch16_trace.c"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch16_timing.py",
+      "book_id": "UYM-004",
+      "title": "ch16_timing.py",
+      "chapter": 16,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch16_timing.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch17_sensor.c",
+      "book_id": "UYM-004",
+      "title": "ch17_sensor.c",
+      "chapter": 17,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch17_sensor.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch17_sensor.rs",
+      "book_id": "UYM-004",
+      "title": "ch17_sensor.rs",
+      "chapter": 17,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch17_sensor.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch17_calibration.py",
+      "book_id": "UYM-004",
+      "title": "ch17_calibration.py",
+      "chapter": 17,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch17_calibration.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch18_pi.c",
+      "book_id": "UYM-004",
+      "title": "ch18_pi.c",
+      "chapter": 18,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch18_pi.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch18_pi.rs",
+      "book_id": "UYM-004",
+      "title": "ch18_pi.rs",
+      "chapter": 18,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch18_pi.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch18_antiwindup.py",
+      "book_id": "UYM-004",
+      "title": "ch18_antiwindup.py",
+      "chapter": 18,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch18_antiwindup.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch19_q15.c",
+      "book_id": "UYM-004",
+      "title": "ch19_q15.c",
+      "chapter": 19,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch19_q15.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch19_q15.rs",
+      "book_id": "UYM-004",
+      "title": "ch19_q15.rs",
+      "chapter": 19,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch19_q15.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch19_estimation.py",
+      "book_id": "UYM-004",
+      "title": "ch19_estimation.py",
+      "chapter": 19,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch19_estimation.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch20_wire.c",
+      "book_id": "UYM-004",
+      "title": "ch20_wire.c",
+      "chapter": 20,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch20_wire.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch20_wire.rs",
+      "book_id": "UYM-004",
+      "title": "ch20_wire.rs",
+      "chapter": 20,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch20_wire.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch20_protocol.py",
+      "book_id": "UYM-004",
+      "title": "ch20_protocol.py",
+      "chapter": 20,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch20_protocol.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch21_session.c",
+      "book_id": "UYM-004",
+      "title": "ch21_session.c",
+      "chapter": 21,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch21_session.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch21_session.rs",
+      "book_id": "UYM-004",
+      "title": "ch21_session.rs",
+      "chapter": 21,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch21_session.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch21_watchdog.py",
+      "book_id": "UYM-004",
+      "title": "ch21_watchdog.py",
+      "chapter": 21,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch21_watchdog.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch22_guard.c",
+      "book_id": "UYM-004",
+      "title": "ch22_guard.c",
+      "chapter": 22,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch22_guard.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch22_guard.rs",
+      "book_id": "UYM-004",
+      "title": "ch22_guard.rs",
+      "chapter": 22,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch22_guard.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch22_stopping.py",
+      "book_id": "UYM-004",
+      "title": "ch22_stopping.py",
+      "chapter": 22,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch22_stopping.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch23_power.c",
+      "book_id": "UYM-004",
+      "title": "ch23_power.c",
+      "chapter": 23,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch23_power.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch23_power.rs",
+      "book_id": "UYM-004",
+      "title": "ch23_power.rs",
+      "chapter": 23,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch23_power.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch23_holdup.py",
+      "book_id": "UYM-004",
+      "title": "ch23_holdup.py",
+      "chapter": 23,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch23_holdup.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch24_update.c",
+      "book_id": "UYM-004",
+      "title": "ch24_update.c",
+      "chapter": 24,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch24_update.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch24_update.rs",
+      "book_id": "UYM-004",
+      "title": "ch24_update.rs",
+      "chapter": 24,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch24_update.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch24_powercut.py",
+      "book_id": "UYM-004",
+      "title": "ch24_powercut.py",
+      "chapter": 24,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch24_powercut.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch25_policy.c",
+      "book_id": "UYM-004",
+      "title": "ch25_policy.c",
+      "chapter": 25,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch25_policy.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch25_policy.rs",
+      "book_id": "UYM-004",
+      "title": "ch25_policy.rs",
+      "chapter": 25,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch25_policy.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch25_auth.py",
+      "book_id": "UYM-004",
+      "title": "ch25_auth.py",
+      "chapter": 25,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch25_auth.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch26_config.c",
+      "book_id": "UYM-004",
+      "title": "ch26_config.c",
+      "chapter": 26,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch26_config.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch26_config.rs",
+      "book_id": "UYM-004",
+      "title": "ch26_config.rs",
+      "chapter": 26,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch26_config.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch26_config.py",
+      "book_id": "UYM-004",
+      "title": "ch26_config.py",
+      "chapter": 26,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch26_config.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch27_measure.c",
+      "book_id": "UYM-004",
+      "title": "ch27_measure.c",
+      "chapter": 27,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch27_measure.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch27_measure.rs",
+      "book_id": "UYM-004",
+      "title": "ch27_measure.rs",
+      "chapter": 27,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch27_measure.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch27_measure.py",
+      "book_id": "UYM-004",
+      "title": "ch27_measure.py",
+      "chapter": 27,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch27_measure.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch28_loop.c",
+      "book_id": "UYM-004",
+      "title": "ch28_loop.c",
+      "chapter": 28,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch28_loop.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch28_loop.rs",
+      "book_id": "UYM-004",
+      "title": "ch28_loop.rs",
+      "chapter": 28,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch28_loop.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch28_loop.py",
+      "book_id": "UYM-004",
+      "title": "ch28_loop.py",
+      "chapter": 28,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch28_loop.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch29_accept.c",
+      "book_id": "UYM-004",
+      "title": "ch29_accept.c",
+      "chapter": 29,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch29_accept.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch29_accept.rs",
+      "book_id": "UYM-004",
+      "title": "ch29_accept.rs",
+      "chapter": 29,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch29_accept.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch29_accept.py",
+      "book_id": "UYM-004",
+      "title": "ch29_accept.py",
+      "chapter": 29,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch29_accept.py"
+    },
+    {
+      "id": "books/UYM-004/code/c/ch30_authority.c",
+      "book_id": "UYM-004",
+      "title": "ch30_authority.c",
+      "chapter": 30,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/c/ch30_authority.c"
+    },
+    {
+      "id": "books/UYM-004/code/rust/ch30_authority.rs",
+      "book_id": "UYM-004",
+      "title": "ch30_authority.rs",
+      "chapter": 30,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/code/rust/ch30_authority.rs"
+    },
+    {
+      "id": "books/UYM-004/simulations/python/ch30_authority.py",
+      "book_id": "UYM-004",
+      "title": "ch30_authority.py",
+      "chapter": 30,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-004/simulations/python/ch30_authority.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch01-energy.py",
+      "book_id": "UYM-005",
+      "title": "ch01-energy.py",
+      "chapter": 1,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch01-energy.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch02-ac-power.py",
+      "book_id": "UYM-005",
+      "title": "ch02-ac-power.py",
+      "chapter": 2,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch02-ac-power.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch03-magnetics.py",
+      "book_id": "UYM-005",
+      "title": "ch03-magnetics.py",
+      "chapter": 3,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch03-magnetics.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch04-actuator.py",
+      "book_id": "UYM-005",
+      "title": "ch04-actuator.py",
+      "chapter": 4,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch04-actuator.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch05-devices.py",
+      "book_id": "UYM-005",
+      "title": "ch05-devices.py",
+      "chapter": 5,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch05-devices.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch06-switching.py",
+      "book_id": "UYM-005",
+      "title": "ch06-switching.py",
+      "chapter": 6,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch06-switching.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch07-converters.py",
+      "book_id": "UYM-005",
+      "title": "ch07-converters.py",
+      "chapter": 7,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch07-converters.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch08-isolated.py",
+      "book_id": "UYM-005",
+      "title": "ch08-isolated.py",
+      "chapter": 8,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch08-isolated.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch09-rectifiers.py",
+      "book_id": "UYM-005",
+      "title": "ch09-rectifiers.py",
+      "chapter": 9,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch09-rectifiers.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch10-inverters.py",
+      "book_id": "UYM-005",
+      "title": "ch10-inverters.py",
+      "chapter": 10,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch10-inverters.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch11-control.py",
+      "book_id": "UYM-005",
+      "title": "ch11-control.py",
+      "chapter": 11,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch11-control.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch12-dc-machines.py",
+      "book_id": "UYM-005",
+      "title": "ch12-dc-machines.py",
+      "chapter": 12,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch12-dc-machines.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch13-windings.py",
+      "book_id": "UYM-005",
+      "title": "ch13-windings.py",
+      "chapter": 13,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch13-windings.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch14-induction.py",
+      "book_id": "UYM-005",
+      "title": "ch14-induction.py",
+      "chapter": 14,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch14-induction.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch15-synchronous.py",
+      "book_id": "UYM-005",
+      "title": "ch15-synchronous.py",
+      "chapter": 15,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch15-synchronous.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch16-pm.py",
+      "book_id": "UYM-005",
+      "title": "ch16-pm.py",
+      "chapter": 16,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch16-pm.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch17-reluctance-step-linear.py",
+      "book_id": "UYM-005",
+      "title": "ch17-reluctance-step-linear.py",
+      "chapter": 17,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch17-reluctance-step-linear.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch18-thermal.py",
+      "book_id": "UYM-005",
+      "title": "ch18-thermal.py",
+      "chapter": 18,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch18-thermal.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch19-transforms.py",
+      "book_id": "UYM-005",
+      "title": "ch19-transforms.py",
+      "chapter": 19,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch19-transforms.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch20-foc.py",
+      "book_id": "UYM-005",
+      "title": "ch20-foc.py",
+      "chapter": 20,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch20-foc.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch21-servo.py",
+      "book_id": "UYM-005",
+      "title": "ch21-servo.py",
+      "chapter": 21,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch21-servo.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch22-envelope.py",
+      "book_id": "UYM-005",
+      "title": "ch22-envelope.py",
+      "chapter": 22,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch22-envelope.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch23-rotor.py",
+      "book_id": "UYM-005",
+      "title": "ch23-rotor.py",
+      "chapter": 23,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch23-rotor.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch24-braking.py",
+      "book_id": "UYM-005",
+      "title": "ch24-braking.py",
+      "chapter": 24,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch24-braking.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch25-sizing.py",
+      "book_id": "UYM-005",
+      "title": "ch25-sizing.py",
+      "chapter": 25,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch25-sizing.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch26-measurement.py",
+      "book_id": "UYM-005",
+      "title": "ch26-measurement.py",
+      "chapter": 26,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch26-measurement.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch27-emc.py",
+      "book_id": "UYM-005",
+      "title": "ch27-emc.py",
+      "chapter": 27,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch27-emc.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch28-protection.py",
+      "book_id": "UYM-005",
+      "title": "ch28-protection.py",
+      "chapter": 28,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch28-protection.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch29-identification.py",
+      "book_id": "UYM-005",
+      "title": "ch29-identification.py",
+      "chapter": 29,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch29-identification.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch30-servo.py",
+      "book_id": "UYM-005",
+      "title": "ch30-servo.py",
+      "chapter": 30,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch30-servo.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch31-mission.py",
+      "book_id": "UYM-005",
+      "title": "ch31-mission.py",
+      "chapter": 31,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch31-mission.py"
+    },
+    {
+      "id": "books/UYM-005/simulations/python/ch32-design-audit.py",
+      "book_id": "UYM-005",
+      "title": "ch32-design-audit.py",
+      "chapter": 32,
+      "lab": "circuit",
+      "kind": "asset",
+      "path": "books/UYM-005/simulations/python/ch32-design-audit.py"
+    },
+    {
+      "id": "books/UYM-006/simulations/python/ch01_planar.py",
+      "book_id": "UYM-006",
+      "title": "ch01_planar.py",
+      "chapter": 1,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-006/simulations/python/ch01_planar.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch01-stopping.py",
+      "book_id": "UYM-008",
+      "title": "ch01-stopping.py",
+      "chapter": 1,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch01-stopping.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch02-odd.py",
+      "book_id": "UYM-008",
+      "title": "ch02-odd.py",
+      "chapter": 2,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch02-odd.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch03-decision.py",
+      "book_id": "UYM-008",
+      "title": "ch03-decision.py",
+      "chapter": 3,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch03-decision.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch04-timing.py",
+      "book_id": "UYM-008",
+      "title": "ch04-timing.py",
+      "chapter": 4,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch04-timing.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch05-architecture.py",
+      "book_id": "UYM-008",
+      "title": "ch05-architecture.py",
+      "chapter": 5,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch05-architecture.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch06-mission.py",
+      "book_id": "UYM-008",
+      "title": "ch06-mission.py",
+      "chapter": 6,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch06-mission.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch07-fsm.py",
+      "book_id": "UYM-008",
+      "title": "ch07-fsm.py",
+      "chapter": 7,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch07-fsm.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch08-behavior-tree.py",
+      "book_id": "UYM-008",
+      "title": "ch08-behavior-tree.py",
+      "chapter": 8,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch08-behavior-tree.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch09-planning.py",
+      "book_id": "UYM-008",
+      "title": "ch09-planning.py",
+      "chapter": 9,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch09-planning.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch10-risk.py",
+      "book_id": "UYM-008",
+      "title": "ch10-risk.py",
+      "chapter": 10,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch10-risk.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch11-recovery.py",
+      "book_id": "UYM-008",
+      "title": "ch11-recovery.py",
+      "chapter": 11,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch11-recovery.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch12-occupancy.py",
+      "book_id": "UYM-008",
+      "title": "ch12-occupancy.py",
+      "chapter": 12,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch12-occupancy.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch13-localization.py",
+      "book_id": "UYM-008",
+      "title": "ch13-localization.py",
+      "chapter": 13,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch13-localization.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch14-graph-search.py",
+      "book_id": "UYM-008",
+      "title": "ch14-graph-search.py",
+      "chapter": 14,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch14-graph-search.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch15-sampling.py",
+      "book_id": "UYM-008",
+      "title": "ch15-sampling.py",
+      "chapter": 15,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch15-sampling.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch16-trajectory.py",
+      "book_id": "UYM-008",
+      "title": "ch16-trajectory.py",
+      "chapter": 16,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch16-trajectory.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch17-local-planning.py",
+      "book_id": "UYM-008",
+      "title": "ch17-local-planning.py",
+      "chapter": 17,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch17-local-planning.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch18-mpc.py",
+      "book_id": "UYM-008",
+      "title": "ch18-mpc.py",
+      "chapter": 18,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch18-mpc.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch19-allocation.py",
+      "book_id": "UYM-008",
+      "title": "ch19-allocation.py",
+      "chapter": 19,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch19-allocation.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch20-safety.py",
+      "book_id": "UYM-008",
+      "title": "ch20-safety.py",
+      "chapter": 20,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch20-safety.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch21-rta.py",
+      "book_id": "UYM-008",
+      "title": "ch21-rta.py",
+      "chapter": 21,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch21-rta.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch22-fdi.py",
+      "book_id": "UYM-008",
+      "title": "ch22-fdi.py",
+      "chapter": 22,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch22-fdi.py"
+    },
+    {
+      "id": "books/UYM-008/simulations/python/ch23-handover.py",
+      "book_id": "UYM-008",
+      "title": "ch23-handover.py",
+      "chapter": 23,
+      "lab": "robotics",
+      "kind": "asset",
+      "path": "books/UYM-008/simulations/python/ch23-handover.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch01-networked-control.py",
+      "book_id": "UYM-009",
+      "title": "ch01-networked-control.py",
+      "chapter": 1,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch01-networked-control.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch02-information.py",
+      "book_id": "UYM-009",
+      "title": "ch02-information.py",
+      "chapter": 2,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch02-information.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch03-transmission-lines.py",
+      "book_id": "UYM-009",
+      "title": "ch03-transmission-lines.py",
+      "chapter": 3,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch03-transmission-lines.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch04-emc.py",
+      "book_id": "UYM-009",
+      "title": "ch04-emc.py",
+      "chapter": 4,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch04-emc.py"
+    },
+    {
+      "id": "books/UYM-009/code/csharp/Ch05Crc.cs",
+      "book_id": "UYM-009",
+      "title": "Ch05Crc.cs",
+      "chapter": 5,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/code/csharp/Ch05Crc.cs"
+    },
+    {
+      "id": "books/UYM-009/code/rust/ch05_crc.rs",
+      "book_id": "UYM-009",
+      "title": "ch05_crc.rs",
+      "chapter": 5,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/code/rust/ch05_crc.rs"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch05-framing.py",
+      "book_id": "UYM-009",
+      "title": "ch05-framing.py",
+      "chapter": 5,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch05-framing.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch06-timing.py",
+      "book_id": "UYM-009",
+      "title": "ch06-timing.py",
+      "chapter": 6,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch06-timing.py"
+    },
+    {
+      "id": "books/UYM-009/code/csharp/Ch07SerialChunks.cs",
+      "book_id": "UYM-009",
+      "title": "Ch07SerialChunks.cs",
+      "chapter": 7,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/code/csharp/Ch07SerialChunks.cs"
+    },
+    {
+      "id": "books/UYM-009/code/rust/ch07_brg.rs",
+      "book_id": "UYM-009",
+      "title": "ch07_brg.rs",
+      "chapter": 7,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/code/rust/ch07_brg.rs"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch07-serial.py",
+      "book_id": "UYM-009",
+      "title": "ch07-serial.py",
+      "chapter": 7,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch07-serial.py"
+    },
+    {
+      "id": "books/UYM-009/code/csharp/Ch08I2cCombined.cs",
+      "book_id": "UYM-009",
+      "title": "Ch08I2cCombined.cs",
+      "chapter": 8,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/code/csharp/Ch08I2cCombined.cs"
+    },
+    {
+      "id": "books/UYM-009/code/rust/ch08_spi_timing.rs",
+      "book_id": "UYM-009",
+      "title": "ch08_spi_timing.rs",
+      "chapter": 8,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/code/rust/ch08_spi_timing.rs"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch08-spi-i2c.py",
+      "book_id": "UYM-009",
+      "title": "ch08-spi-i2c.py",
+      "chapter": 8,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch08-spi-i2c.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch09-can.py",
+      "book_id": "UYM-009",
+      "title": "ch09-can.py",
+      "chapter": 9,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch09-can.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch10-can-profiles.py",
+      "book_id": "UYM-009",
+      "title": "ch10-can-profiles.py",
+      "chapter": 10,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch10-can-profiles.py"
+    },
+    {
+      "id": "books/UYM-009/code/csharp/Ch11Mbap.cs",
+      "book_id": "UYM-009",
+      "title": "Ch11Mbap.cs",
+      "chapter": 11,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/code/csharp/Ch11Mbap.cs"
+    },
+    {
+      "id": "books/UYM-009/code/rust/ch11_modbus.rs",
+      "book_id": "UYM-009",
+      "title": "ch11_modbus.rs",
+      "chapter": 11,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/code/rust/ch11_modbus.rs"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch11-modbus.py",
+      "book_id": "UYM-009",
+      "title": "ch11-modbus.py",
+      "chapter": 11,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch11-modbus.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch12-fieldbus.py",
+      "book_id": "UYM-009",
+      "title": "ch12-fieldbus.py",
+      "chapter": 12,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch12-fieldbus.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch13-ethernet.py",
+      "book_id": "UYM-009",
+      "title": "ch13-ethernet.py",
+      "chapter": 13,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch13-ethernet.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch14-ip-transport.py",
+      "book_id": "UYM-009",
+      "title": "ch14-ip-transport.py",
+      "chapter": 14,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch14-ip-transport.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch15-qos.py",
+      "book_id": "UYM-009",
+      "title": "ch15-qos.py",
+      "chapter": 15,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch15-qos.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch16-ethercat.py",
+      "book_id": "UYM-009",
+      "title": "ch16-ethercat.py",
+      "chapter": 16,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch16-ethercat.py"
+    },
+    {
+      "id": "books/UYM-009/simulations/python/ch17-profinet.py",
+      "book_id": "UYM-009",
+      "title": "ch17-profinet.py",
+      "chapter": 17,
+      "lab": "embedded",
+      "kind": "asset",
+      "path": "books/UYM-009/simulations/python/ch17-profinet.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch01-safety.py",
+      "book_id": "UYM-010",
+      "title": "ch01-safety.py",
+      "chapter": 1,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch01-safety.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch02-context.py",
+      "book_id": "UYM-010",
+      "title": "ch02-context.py",
+      "chapter": 2,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch02-context.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch03-risk.py",
+      "book_id": "UYM-010",
+      "title": "ch03-risk.py",
+      "chapter": 3,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch03-risk.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch04-faults.py",
+      "book_id": "UYM-010",
+      "title": "ch04-faults.py",
+      "chapter": 4,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch04-faults.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch05-lifecycle.py",
+      "book_id": "UYM-010",
+      "title": "ch05-lifecycle.py",
+      "chapter": 5,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch05-lifecycle.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch06-survival.py",
+      "book_id": "UYM-010",
+      "title": "ch06-survival.py",
+      "chapter": 6,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch06-survival.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch07-distributions.py",
+      "book_id": "UYM-010",
+      "title": "ch07-distributions.py",
+      "chapter": 7,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch07-distributions.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch08-censoring.py",
+      "book_id": "UYM-010",
+      "title": "ch08-censoring.py",
+      "chapter": 8,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch08-censoring.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch09-systems.py",
+      "book_id": "UYM-010",
+      "title": "ch09-systems.py",
+      "chapter": 9,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch09-systems.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch10-markov.py",
+      "book_id": "UYM-010",
+      "title": "ch10-markov.py",
+      "chapter": 10,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch10-markov.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch11-maintenance.py",
+      "book_id": "UYM-010",
+      "title": "ch11-maintenance.py",
+      "chapter": 11,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch11-maintenance.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch12-dependence.py",
+      "book_id": "UYM-010",
+      "title": "ch12-dependence.py",
+      "chapter": 12,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch12-dependence.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch13-hazop.py",
+      "book_id": "UYM-010",
+      "title": "ch13-hazop.py",
+      "chapter": 13,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch13-hazop.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch14-fmea.py",
+      "book_id": "UYM-010",
+      "title": "ch14-fmea.py",
+      "chapter": 14,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch14-fmea.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch15-fta.py",
+      "book_id": "UYM-010",
+      "title": "ch15-fta.py",
+      "chapter": 15,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch15-fta.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch16-eta.py",
+      "book_id": "UYM-010",
+      "title": "ch16-eta.py",
+      "chapter": 16,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch16-eta.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch17-stpa.py",
+      "book_id": "UYM-010",
+      "title": "ch17-stpa.py",
+      "chapter": 17,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch17-stpa.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch18-human-factors.py",
+      "book_id": "UYM-010",
+      "title": "ch18-human-factors.py",
+      "chapter": 18,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch18-human-factors.py"
+    },
+    {
+      "id": "books/UYM-010/simulations/python/ch19-envelope.py",
+      "book_id": "UYM-010",
+      "title": "ch19-envelope.py",
+      "chapter": 19,
+      "lab": "physics",
+      "kind": "asset",
+      "path": "books/UYM-010/simulations/python/ch19-envelope.py"
+    },
+    {
+      "id": "books/UYM-011/code/chapter03/semantic_validator.py",
+      "book_id": "UYM-011",
+      "title": "semantic_validator.py",
+      "chapter": 3,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/code/chapter03/semantic_validator.py"
+    },
+    {
+      "id": "books/UYM-011/code/chapter04/digital_thread.py",
+      "book_id": "UYM-011",
+      "title": "digital_thread.py",
+      "chapter": 4,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/code/chapter04/digital_thread.py"
+    },
+    {
+      "id": "books/UYM-011/code/chapter05/functional_architecture.py",
+      "book_id": "UYM-011",
+      "title": "functional_architecture.py",
+      "chapter": 5,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/code/chapter05/functional_architecture.py"
+    },
+    {
+      "id": "books/UYM-011/code/chapter06/interface_lab.py",
+      "book_id": "UYM-011",
+      "title": "interface_lab.py",
+      "chapter": 6,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/code/chapter06/interface_lab.py"
+    },
+    {
+      "id": "books/UYM-011/code/chapter07/verify_speed.py",
+      "book_id": "UYM-011",
+      "title": "verify_speed.py",
+      "chapter": 7,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/code/chapter07/verify_speed.py"
+    },
+    {
+      "id": "books/UYM-011/code/chapter08/trade_study.py",
+      "book_id": "UYM-011",
+      "title": "trade_study.py",
+      "chapter": 8,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/code/chapter08/trade_study.py"
+    },
+    {
+      "id": "books/UYM-011/code/chapter11/long_thermal_experiment.py",
+      "book_id": "UYM-011",
+      "title": "long_thermal_experiment.py",
+      "chapter": 11,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/code/chapter11/long_thermal_experiment.py"
+    },
+    {
+      "id": "books/UYM-011/code/chapter11/reference.py",
+      "book_id": "UYM-011",
+      "title": "reference.py",
+      "chapter": 11,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/code/chapter11/reference.py"
+    },
+    {
+      "id": "books/UYM-011/simulations/python/energy_balance_lab.py",
+      "book_id": "UYM-011",
+      "title": "energy_balance_lab.py",
+      "chapter": null,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/simulations/python/energy_balance_lab.py"
+    },
+    {
+      "id": "books/UYM-011/simulations/python/hybrid_dae_lab.py",
+      "book_id": "UYM-011",
+      "title": "hybrid_dae_lab.py",
+      "chapter": null,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/simulations/python/hybrid_dae_lab.py"
+    },
+    {
+      "id": "books/UYM-011/simulations/python/motor_abstraction.py",
+      "book_id": "UYM-011",
+      "title": "motor_abstraction.py",
+      "chapter": null,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/simulations/python/motor_abstraction.py"
+    },
+    {
+      "id": "books/UYM-011/simulations/python/requirements_tradeoff.py",
+      "book_id": "UYM-011",
+      "title": "requirements_tradeoff.py",
+      "chapter": null,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/simulations/python/requirements_tradeoff.py"
+    },
+    {
+      "id": "books/UYM-011/simulations/python/servo_response.py",
+      "book_id": "UYM-011",
+      "title": "servo_response.py",
+      "chapter": null,
+      "lab": "code",
+      "kind": "asset",
+      "path": "books/UYM-011/simulations/python/servo_response.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch01-industrialization.py",
+      "book_id": "UYM-012",
+      "title": "ch01-industrialization.py",
+      "chapter": 1,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch01-industrialization.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch02-requirements.py",
+      "book_id": "UYM-012",
+      "title": "ch02-requirements.py",
+      "chapter": 2,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch02-requirements.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch03-maturity-gates.py",
+      "book_id": "UYM-012",
+      "title": "ch03-maturity-gates.py",
+      "chapter": 3,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch03-maturity-gates.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch04-platform.py",
+      "book_id": "UYM-012",
+      "title": "ch04-platform.py",
+      "chapter": 4,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch04-platform.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch05-dfma.py",
+      "book_id": "UYM-012",
+      "title": "ch05-dfma.py",
+      "chapter": 5,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch05-dfma.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch06-tolerances.py",
+      "book_id": "UYM-012",
+      "title": "ch06-tolerances.py",
+      "chapter": 6,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch06-tolerances.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch07-materials.py",
+      "book_id": "UYM-012",
+      "title": "ch07-materials.py",
+      "chapter": 7,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch07-materials.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch08-pcba.py",
+      "book_id": "UYM-012",
+      "title": "ch08-pcba.py",
+      "chapter": 8,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch08-pcba.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch09-enclosure.py",
+      "book_id": "UYM-012",
+      "title": "ch09-enclosure.py",
+      "chapter": 9,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch09-enclosure.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch10-firmware.py",
+      "book_id": "UYM-012",
+      "title": "ch10-firmware.py",
+      "chapter": 10,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch10-firmware.py"
+    },
+    {
+      "id": "books/UYM-012/simulations/python/ch11-bom.py",
+      "book_id": "UYM-012",
+      "title": "ch11-bom.py",
+      "chapter": 11,
+      "lab": "automation",
+      "kind": "asset",
+      "path": "books/UYM-012/simulations/python/ch11-bom.py"
+    },
+    {
+      "id": "books/UYM-014/simulations/python/ch01-measurement.py",
+      "book_id": "UYM-014",
+      "title": "ch01-measurement.py",
+      "chapter": 1,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-014/simulations/python/ch01-measurement.py"
+    },
+    {
+      "id": "books/UYM-014/simulations/python/ch02-impulse.py",
+      "book_id": "UYM-014",
+      "title": "ch02-impulse.py",
+      "chapter": 2,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-014/simulations/python/ch02-impulse.py"
+    },
+    {
+      "id": "books/UYM-014/simulations/python/ch03-time.py",
+      "book_id": "UYM-014",
+      "title": "ch03-time.py",
+      "chapter": 3,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-014/simulations/python/ch03-time.py"
+    },
+    {
+      "id": "books/UYM-014/simulations/python/ch04-spaces.py",
+      "book_id": "UYM-014",
+      "title": "ch04-spaces.py",
+      "chapter": 4,
+      "lab": "math",
+      "kind": "asset",
+      "path": "books/UYM-014/simulations/python/ch04-spaces.py"
+    }
+  ]
+}

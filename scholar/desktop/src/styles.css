@@ -208,3 +208,10 @@ button,textarea,input,select{font:inherit}textarea:focus-visible,select:focus-vi
 @keyframes region-expand{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes reader-dock-in{from{opacity:.4;transform:translateX(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.reader-region-dialog,.experience-dock{animation:none!important}.reader-region-hotspot,.reader-region-hotspot span{transition:none!important}}
+
+/* 0.3.2 source-first reader */
+.reader-secondary-tools{min-width:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.reader-audio-transport{display:flex;align-items:center;gap:10px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--surface);min-width:0;flex-wrap:wrap}
+.reader-audio-transport>div{display:grid;gap:3px;min-width:90px;flex:1}.reader-audio-transport strong{font-size:12px;overflow-wrap:anywhere}.reader-audio-transport small{font-size:10px;color:var(--muted)}.reader-audio-transport audio{height:34px;flex:1 1 270px;max-width:100%;min-width:0}.reader-audio-transport select{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:6px;font-size:12px}
+.experience-source-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65;background:var(--bg);border:1px solid var(--line);padding:13px;border-radius:8px}.experience-path{overflow-wrap:anywhere;font-size:11px!important}.experience-subheading{font-size:14px;font-weight:650}.material-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.material-tabs button{padding:7px 2px;font-size:11px}
+.assistant-composer{display:grid;border:1px solid var(--line);border-radius:9px;background:var(--bg);overflow:hidden}.assistant-composer textarea{min-height:105px;resize:vertical;background:transparent;color:var(--text);font:inherit;font-size:13px;line-height:1.55;padding:12px;border:0;outline:none}.assistant-composer:focus-within{outline:1px solid var(--accent)}.assistant-composer-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}

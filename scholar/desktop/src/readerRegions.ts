@@ -1,4 +1,5 @@
-export type BoxRegion={x:number;y:number;w:number;h:number};
+import type {PDFPageProxy} from "pdfjs-dist";
+export type BoxRegion={x:number;y:number;w:number;h:number;kind?:"box"|"formula"|"graph"|"figure";label?:string};
 export type PixelPage={width:number;height:number;data:Uint8ClampedArray};
 /** Conservative detection of full-width coloured editorial header + tinted body. Normalized coordinates. */
 export function detectEditorialBoxes({width:w,height:h,data}:PixelPage):BoxRegion[]{
@@ -47,4 +48,41 @@ export function animatePageTurn(frame:HTMLElement,old:HTMLCanvasElement,directio
  const animation=old.animate([{transform:"perspective(1400px) rotateY(0deg)",opacity:1,filter:"brightness(1)"},{transform:"perspective(1400px) rotateY("+(-direction*52)+"deg)",opacity:1,filter:"brightness(.9)",offset:.58},{transform:"perspective(1400px) rotateY("+(-direction*96)+"deg)",opacity:0,filter:"brightness(.75)"}],{duration:320,easing:"cubic-bezier(.22,.65,.3,1)",fill:"forwards"});
  old.style.transformOrigin=direction>0?"left center":"right center";
  let cleaned=false;const clean=()=>{if(cleaned)return;cleaned=true;old.remove();animation.cancel()};animation.onfinish=clean;animation.oncancel=clean;return clean;
+}
+
+/** Read native PDF text coordinates. Equation number and caption detection is conservative.
+ * It does not reconstruct LaTeX or infer missing plot data. */
+export async function scanNativeMaterials(page:PDFPageProxy):Promise<BoxRegion[]>{
+ const viewport=page.getViewport({scale:1}),content=await page.getTextContent();
+ const tokens:{x:number;y:number;w:number;h:number;text:string}[]=[];
+ for(const item of content.items){
+  if(!("str" in item)||!item.str.trim())continue;
+  const [x,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);
+  const h=Math.max(3,item.height||Math.hypot(item.transform[2],item.transform[3]));
+  if(![x,y,h,item.width].every(Number.isFinite)||item.width<=0)continue;
+  tokens.push({x,y:y-h,w:item.width,h,text:item.str});
+ }
+ tokens.sort((a,b)=>a.y-b.y||a.x-b.x);
+ const rows:typeof tokens[]=[];
+ for(const t of tokens){const row=rows[rows.length-1];if(row&&Math.abs(t.y-row[0].y)<Math.max(3,Math.min(t.h,row[0].h)*.45))row.push(t);else rows.push([t])}
+ const lines=rows.map(row=>{row.sort((a,b)=>a.x-b.x);const x=Math.min(...row.map(t=>t.x)),y=Math.min(...row.map(t=>t.y)),right=Math.max(...row.map(t=>t.x+t.w)),bottom=Math.max(...row.map(t=>t.y+t.h));return {x,y,right,bottom,text:row.map(t=>t.text).join(" ").trim(),row}});
+ const out:BoxRegion[]=[];
+ const push=(kind:BoxRegion["kind"],label:string,x:number,y:number,right:number,bottom:number)=>{const l=Math.max(0,x-5),t=Math.max(0,y-5),rr=Math.min(viewport.width,right+5),bb=Math.min(viewport.height,bottom+5);if(rr>l&&bb>t)out.push({kind,label,x:l/viewport.width,y:t/viewport.height,w:(rr-l)/viewport.width,h:(bb-t)/viewport.height})};
+ for(let i=0;i<lines.length;i++){
+  const l=lines[i],eq=l.text.match(/\(\s*\d+(?:\s*\.\s*\d+){1,3}\s*\)\s*$/);
+  // Require a right-aligned equation number and a distinct expression on the same row.
+  if(eq&&l.right>viewport.width*.72&&l.row.length>=2&&l.text.slice(0,eq.index).trim().length>=2&&l.x>viewport.width*.16){
+   push("formula","Denklem "+eq[0].replace(/\s/g,""),l.x,l.y,l.right,l.bottom);
+   continue;
+  }
+  const cap=l.text.match(/^(Şekil|Grafik|Figure)\s+\d+(?:[.\-]\d+)*\s*[:.\-]?/i);
+  if(!cap)continue;
+  const label=l.text.slice(0,150),prev=lines[i-1],gap=prev?l.y-prev.bottom:0;
+  // Only include a preceding graphical area when an actual vertical text gap is present.
+  // Otherwise expose the caption alone; manual area selection remains available.
+  const top=gap>viewport.height*.065&&gap<viewport.height*.62?prev.bottom+5:l.y;
+  push(/^grafik/i.test(cap[1])?"graph":"figure",label+(top===l.y?" (başlık)":""),top===l.y?l.x:viewport.width*.1,top,top===l.y?l.right:viewport.width*.9,l.bottom);
+  if(out.length>=45)break;
+ }
+ return out;
 }
