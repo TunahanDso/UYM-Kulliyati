@@ -10,7 +10,8 @@
 - Bölüm 6: geometrik toleranslar, geçmeler, kovaryans, Monte Carlo, tolerans tahsisi ve ölçüm belirsizliği. Beş şekil ve iki CSV kaydı eklendi.
 - Bölüm 7: malzeme indisleri, braket taraması, yorulma, yüzey ve yaşam döngüsü maliyeti. Dört şekil ve iki CSV kaydı eklendi.
 - Bölüm 8: PCB/PCBA, güç ve sinyal bütünlüğü, termal model, SMT/THT, test kapsaması, üretim verimi ve elektromekanik tolerans. Altı şekil ve iki CSV kaydı eklendi.
-- Kitap planı: 28 bölüm; mevcut kaynak: 8 bölüm. Önizleme hazır olarak işaretlenmemiştir.
+- Bölüm 9: kablo gerilim düşümü, EMC, IP koruması, conta toleransları, basınç ve yoğuşma, termal direnç ağı. Beş şekil ve iki CSV kaydı eklendi.
+- Kitap planı: 28 bölüm; mevcut kaynak: 9 bölüm. Önizleme hazır olarak işaretlenmemiştir.
 
 ## Bölüm 2 — bağımsız sayısal kontrol (2026-12-09)
 
@@ -35,3 +36,7 @@ Yerel Python ile üç adayın rijitlik ve dayanım boyutları hesaplandı; S/A/T
 ## Bölüm 8 — sayısal doğrulama (2026-12-09)
 
 Yerel Python betiği tüm assertion kontrollerinden geçti. Git blob eşleşmesi: doğrulandı (7459c311c52ea3d592afa9011c62e64737d63120). Bakır yol 24,57143 mOhm, 49,14286 mV, 98,28571 mW; via 1,167985 mOhm; PDN 62,36364 mV; termal 60 s 78,72539 C; 800 fırsatta 50 ppm/10 ppm için verim 0,9607884783/0,9920318752; kabul sonrası kusur olasılığı 0,001029654; iyi kart maliyeti 449,74619 PB; 99,5% hedef için 6,26566 ppm; muhafaza minimum boşluğu 0,45 mm. Sentetik modeldir. IPC kamuya açık kapsam bilgileri kullanıldı; normatif tam metin, fiziksel doğrulama ve LaTeX derleme bekliyor.
+
+## Bölüm 9 — sayısal doğrulama (2026-12-09)
+
+Yerel Python çalıştırması tüm assertion kontrollerinden geçti. Git blob eşleşmesi: doğrulandı (bb3af3f336063228b9cbd0bede5aa9bdf4ec42b9). Kablo 0,75 mm² için 0,660085 V ve 2,640340 W; minimum kesit 0,952046 mm² (yalnız gerilim bütçesi); nominal/minimum/maksimum sıkışma %21,6667/%16,0959/%26,9481; nominal/en kötü/öneri en kötü doluluk %79,1555/%89,4967/%82,7845; minimum kanal genişliği 3,895739 mm; ideal gaz basınç farkı 13825,6865 Pa, kapak kuvveti 414,7706 N; çiy noktası 23,92722 C; gövde/jonksiyon 54,28571/72,28571 C; ideal debi 3,58209 m³/saat. Girdiler sentetiktir. IEC ve NASA kamuya açık kapsam bilgileri ile Parker el kitabı tanıtımı kullanılmıştır; normatif tam metin kontrolü, fiziksel testler ve LaTeX derlemesi bekliyor.
