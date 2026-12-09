@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={Giriş açısı $\alpha$ [derece]},ylabel={$\det A_v$ [m$^2$]},grid=major,legend pos=south east]
+\addplot[UYMBlue,thick] table[x=alpha_deg,y=det_plus,col sep=comma]{simulations/data/ch10_fourbar.csv};
+\addplot[UYMAmber,thick,dashed] table[x=alpha_deg,y=det_minus,col sep=comma]{simulations/data/ch10_fourbar.csv};
+\legend{Pozitif montaj dalı,Negatif montaj dalı}
+\end{axis}
+\end{tikzpicture}
