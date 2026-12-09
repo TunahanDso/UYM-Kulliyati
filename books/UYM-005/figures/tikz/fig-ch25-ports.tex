@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.7cm,minimum height=1.2cm}]
+\node[blk] (m) at (0,0) {Motor\\$J_m,T_e,\omega_m$};
+\node[blk] (g) at (4,0) {Redüktör\\$n,\eta_f,\eta_r$};
+\node[blk] (l) at (8,0) {Yük\\$J_\ell,T_\ell,\omega_\ell$};
+\draw[<->,thick] (m)--node[above]{$P_g$}(g);
+\draw[<->,thick] (g)--node[above]{$P_\ell$}(l);
+\node[align=center] (c) at (0,-2) {Akım, gerilim\\termal sınır};
+\node[align=center] (d) at (4,-2) {Kayıp, ömür\\boşluk, sertlik};
+\node[align=center] (e) at (8,-2) {Yörünge, dış yük\\görev çevrimi};
+\draw[->,UYMGreen] (c)--(m);
+\draw[->,UYMGreen] (d)--(g);
+\draw[->,UYMGreen] (e)--(l);
+\end{tikzpicture}
