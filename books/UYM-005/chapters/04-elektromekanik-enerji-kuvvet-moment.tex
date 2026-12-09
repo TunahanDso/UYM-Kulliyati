@@ -245,6 +245,12 @@ Toplam elektrik girişi (nominal) & 0,08805509 J \\
 \end{tabularx}
 \end{table}
 
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch04-transient}
+\caption{Yerel Python deneyinin nominal adım çıktısından seyreltilmiş konum ve akım örnekleri. Kırmızı çizgi 40 ms gerilim değişimini gösterir. Konumun negatif değerlere geçmesi iki yönlü ideal yay modelinin sonucudur; fiziksel durdurucu yoktur.}
+\end{figure}
+
 Enerji artığı 100 ms sonunda $r_E=E_{\rm in}-E_{\rm Cu}-E_{\rm damp}-E_s$ ile hesaplanır; başlangıç enerjisi sıfırdır. Adım yarıya indiğinde maksimum artığın yaklaşık 16 kat azalması beklenen dördüncü mertebe davranışıyla uyumludur, ancak yalnız iki çözünürlükten genel yakınsama mertebesi garantisi çıkarılmaz. Üç ayrı konum ve üç ayrı akımda (negatif, sıfır, pozitif) enerji, eşenerji ve alan basıncı üzerinden hesaplanan kuvvetler de analitik kuvvetle karşılaştırılır.
 
 \section{Saha mühendisliği: model seçimi ve deney}
