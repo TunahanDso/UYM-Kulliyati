@@ -513,3 +513,22 @@ PASS: tracking, hold, current/voltage, energy closure, step refinement. Kabul: n
 | Kara eğim | 2,00 | 1000 | 16,69995271656506 | 1,983479633915153 | 171 |
 
 Kara minimumları ızgara üst sınırında. Akıntısız analitik terminal optimum 0,7261328549977167 m/s; ızgara kimyasal minimum 0,73 m/s (fark <0,04 m/s). Pervane terminal katsayısı a=32,64838855621592 W/(m/s)^3. 793 görev CSV veri satırı; her bacak terminal güç artığı <1e-10 W, her görev enerji artığı <1e-7 J. Pervane itki denge ve mil güç pasifliği kontrolü. 1271 kuvvet-moment kombinasyonu (F -80..80 N, 4 N; M -30..30 Nm, 2 Nm), simetrik ±30 N kanal sınırı, 0,6 m açıklık; ortak ölçek tutarlılığı <1e-10. F=50 N, M=12 Nm için kanallar 30 ve 3,333333333333333 N, ölçek 2/3. PASS. Kodda left pozitif yaw katkılı fiziksel sağ kanaldır; right fiziksel sol, metinde eşleme açık. Sabit hız ve akıntı, ideal güç denge modeli, sentetik pervane katsayıları, sabit batarya parametreleri ve sonlu ızgara. Gerçek araç, motor/ESC haritası, BMS, sıcaklık, dinamik rota, tek aktüatör kaybı, hızlanma/dönüş, dalga ve gerçek deniz/zemin deneyleri kapsam dışı. PDF derlemesi, görsel kontrol, bağımsız akademik ve fiziksel kabul bekliyor.
+
+## Bölüm 32 — dayanıklı görev seçimi ve kabul kanıtı denetimi
+
+2026-12-09. ch32-design-audit.py yerel Python 3 ortamında çalıştırıldı; aynı hesap kaynağı çalışma dalına eklendi. 1000 m/bacak; bağımsız gidiş/dönüş su hızları 0,50–2,00 m/s. Kaba 0,05 ve ince 0,02 m/s ızgaraları. 32 sentetik senaryo: akıntı 0,4/0,8 m/s; direnç çarpanı 1/1,2; yardımcı güç 25/35 W; Voc 42/48 V; Rb 0,12/0,18 ohm. Kısıtlar: süre <=3000 s, kimyasal enerji <=85 Wh, akım <=6 A, gerilim >=40 V. Kaba 961 ve ince 5776 ham aday; nominal kabulden geçen 688 ve 4352; ince ızgarada 492 dayanıklı aday. 4352 CSV veri satırı.
+
+| Ölçüt | Nominal optimum | Dayanıklı optimum |
+|---|---:|---:|
+| Gidiş/dönüş su hızı (m/s) | 0,58 / 0,98 | 0,50 / 1,40 |
+| Nominal süre (s) | 2744.546094299789 | 2111.1111111111113 |
+| Nominal enerji (Wh) | 35.674093671371025 | 41.01130469464742 |
+| En uzun süre (s) | 6280.1932367149775 | 2435.897435897436 |
+| En büyük enerji (Wh) | 126.02678283212612 | 80.52372672915288 |
+| En büyük akım (A) | 1.8091107694197552 | 3.695810151216635 |
+| En düşük gerilim (V) | 41.674360061504444 | 41.334754172781004 |
+| 32 senaryo kabulü | Hayır | Evet |
+
+Kaba ve ince dayanıklı optimum aynı çift. Her geçerli bacak güç artığı <1e-9 W; görev enerji artığı <1e-9 Wh. Üç kayıtlı soyut kanıt kapısında yalnız model kanıtı tüm kapıyı geçirmedi; tamamen yapay pozitif fikstür kabul edildi, 18 eksik/FAIL/PENDING/STALE/eski sürüm/çift kayıt mutasyonu reddedildi. PASS: corner feasibility, energy balance, grid comparison and evidence rejection. Bu kapı gerçek test kaydını doğrulamaz ve yayın/ürün güvenliği sertifikası değildir. Sonlu köşe taraması ve hız ızgarası, gerçek ortam veya sürekli belirsizlik garantisi değildir. Fiziksel araç, dinamik kontrol, SOC ve manevra, termal ve güvenlik kabulü kapsam dışı.
+
+32/32 yazım taslağı oluşturuldu. Tam kitap derleme, yeniden üretim regresyonu, kaynakça ve şekil kontrolü, bağımsız akademik inceleme ve yayın onayı bekliyor.

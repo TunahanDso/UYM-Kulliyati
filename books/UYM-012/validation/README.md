@@ -12,7 +12,8 @@
 - Bölüm 8: PCB/PCBA, güç ve sinyal bütünlüğü, termal model, SMT/THT, test kapsaması, üretim verimi ve elektromekanik tolerans. Altı şekil ve iki CSV kaydı eklendi.
 - Bölüm 9: kablo gerilim düşümü, EMC, IP koruması, conta toleransları, basınç ve yoğuşma, termal direnç ağı. Beş şekil ve iki CSV kaydı eklendi.
 - Bölüm 10: gömülü yazılım mimarisi, gerçek zamanlı yanıt süresi, flash/RAM bütçesi, güvenli güncelleme ve soyut kurtarma modeli. Beş şekil ve iki CSV kaydı eklendi.
-- Kitap planı: 28 bölüm; mevcut kaynak: 10 bölüm. Önizleme hazır olarak işaretlenmemiştir.
+- Bölüm 11: BOM grafiği, MRP, maliyet ve as-built sorguları. Beş şekil, üç CSV ve bir Python uygulaması eklendi.
+- Kitap planı: 28 bölüm; mevcut kaynak: 11 bölüm. Önizleme hazır olarak işaretlenmemiştir.
 
 ## Bölüm 2 — bağımsız sayısal kontrol (2026-12-09)
 
@@ -45,3 +46,7 @@ Yerel Python çalıştırması tüm assertion kontrollerinden geçti. Git blob e
 ## Bölüm 10 — sayısal ve soyut durum doğrulaması (2026-12-09)
 
 Yerel Python betiği çalıştırıldı; assertion kontrolleri geçti. Git blob eşleşmesi: doğrulandı (806e7ce3339231aa9e494a6f5cd24ea3ce40a63d). CPU kullanım 0,58; yanıt süreleri 0,26/0,56/1,43/2,71 ms; flash marj 72 KiB ve RAM marj 56 KiB; ideal flash ömrü 1777,7778 gün; güncelleme 67,7056 s; bağımsız filo riski 0,6323046. Soyut güncelleme modelinde 22 sayılan kontrol başarılı. Model gerçek imza doğrulaması, flash atomikliği, güvenlik epoch'u veya donanım güvenliği kanıtı değildir. HIL, gerçek güç kesintisi testi ve LaTeX derlemesi bekliyor.
+
+## Bölüm 11 — yerel Python doğrulaması (2026-12-09)
+
+Yerel betik bütün assertion kontrollerinden geçti. GitHub betiği ile yerel Git blob eşleşmesi: doğrulandı. Ortak F 11 adet/eksen; 100 eksen ve 20 yedek F için 1120; çevrim, bilinmeyen öğe, sıfır miktar, yanlış birim reddedildi. Binom hizmet olasılığı 105 başlangıçta 0,7558616021; yüzde 95 hedefi için en az 108 başlangıç, olasılık 0,9704657126. MRP net ihtiyaç 20/50/390/210, teslim 100/100/400/300, stok 130/100/60/140. Malzeme 2229 PB, operasyon dahil 2539 PB. Lot L-17 sorgusu SN001/SN003. Veriler sentetik; gerçek ERP entegrasyonu, nihai LaTeX derlemesi ve fiziksel doğrulama bekliyor.

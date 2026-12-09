@@ -1,0 +1,8 @@
+requirement,test_id,evidence_kind,baseline,status,source,limitations,reviewer
+M-02,CH32-MISSION,model,v1,MODEL_PASS,simulations/python/ch32-design-audit.py,steady synthetic scenario grid,pending
+E-01,CH32-MISSION,model,v1,MODEL_PASS,simulations/python/ch32-design-audit.py,steady synthetic scenario grid,pending
+E-02,CH32-MISSION,model,v1,MODEL_PASS,simulations/python/ch32-design-audit.py,steady synthetic scenario grid,pending
+E-03,CH32-MISSION,model,v1,MODEL_PASS,simulations/python/ch32-design-audit.py,steady synthetic scenario grid,pending
+C-01,TBD,HIL,TBD,PENDING,,,pending
+C-01,TBD,physical,TBD,PENDING,,,pending
+S-01,TBD,physical,TBD,PENDING,,,pending

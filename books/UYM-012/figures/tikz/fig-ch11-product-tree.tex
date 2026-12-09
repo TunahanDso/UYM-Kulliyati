@@ -1,0 +1,17 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,text width=31mm,minimum height=9mm}]
+\node[b](a) at (0,3){AX300};
+\node[b](m) at (-4,1.5){M: Mekanik};
+\node[b](c) at (0,1.5){C: Kontrol};
+\node[b](h) at (4,1.5){H: Demet};
+\node[b](m1) at (-4,-.3){2 ray, 1 mil,\\1 motor};
+\node[b](c1) at (0,-.3){1 PCBA,\\1 muhafaza};
+\node[b](h1) at (4,-.3){2 konnektör,\\3 m kablo};
+\node[b,fill=green!12](f) at (-2,-2){F: Ortak vida};
+\foreach \p in {m,c,h}{\draw[->](a)--(\p);}
+\draw[->](m)--(m1);\draw[->](c)--(c1);\draw[->](h)--(h1);
+\draw[->,UYMGreen](m.east) to[bend left=25] node[left,font=\scriptsize,pos=.75]{8}(f.north west);
+\draw[->,UYMGreen](c.west) to[bend right=15] node[right,font=\scriptsize,pos=.75]{3}(f.north east);
+\end{tikzpicture}
+\caption{Ortak parça iki kullanım yolundan toplam 11 adet talep oluşturur.}
+\end{figure}

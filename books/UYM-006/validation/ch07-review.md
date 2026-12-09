@@ -70,3 +70,7 @@ Deney fonksiyonu V8 ortamında çalıştırıldı; aynı kaynak Node.js dosyası
 ```
 
 Fiziksel test değil; PDF/biber, görsel ve bağımsız teknik kabul bekliyor.
+
+## 2026-12-09 yayın öncesi düzeltme
+
+Eksen yakınlığı dalında önce 2R erişim kontrolü yapılıyor. .4 m aile, .8 m dış erişilemez, .05 m iç erişilemez negatif kontrolleri geçti. 1500 analitik set ve 400 sayısal çift tüm mevcut assert'lerle V8'de tekrar geçti; kayıtlı CSV içerik karşılaştırması eşleşti (uç boşluklar hariç). Eklem-limitli sürekli aile üretimi ve gerçek Node dosya katmanı hâlâ açık.
