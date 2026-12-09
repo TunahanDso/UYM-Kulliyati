@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=2.7cm,minimum height=1.2cm}]
+\node[blk] (a) at (0,0) {Fiziksel model\\ve gereksinim};
+\node[blk] (b) at (4,0) {Uyarım ve\\ölçüm planı};
+\node[blk] (c) at (8,0) {Tanılama\\verisi};
+\node[blk] (d) at (8,-2.2) {QR / SVD\\parametre kestirimi};
+\node[blk] (e) at (4,-2.2) {Dondurulmuş\\model ve parametre};
+\node[blk] (f) at (0,-2.2) {Bağımsız\\holdout deneyi};
+\node[blk,draw=UYMGreen] (g) at (0,-4.4) {Hata ölçütleri\\ve karar};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);
+\draw[->] (d)--(e);\draw[->] (e)--(f);\draw[->] (f)--(g);
+\node[align=center,font=\scriptsize] at (4,-4.4) {Kabul verisiyle\\yeniden ayar yapılmaz};
+\end{tikzpicture}
