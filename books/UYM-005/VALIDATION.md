@@ -416,3 +416,17 @@ Maksimum mutlak enerji artığı 6,571099220309407e-11 J (eşik 1e-8 J). Maksimu
 | İnce tarama maksimum çevrim enerji artığı (J) | 2,170486013142181e-14 |
 
 PASS: gearbox passivity, periodic thermal closure, mechanical/electrical energy balance and refinement. Termal çevrim kapanış eşiği 1e-8 K; enerji artığı eşiği 1e-8 J; inceltme eşiği 0,02 J. Salt atalet optimumu sqrt(80), net enerji optimumu değildir. Örnek 7:1 optimumu gerçek ürün tavsiyesi değildir; sonlu ızgara, sabit verim, ideal elektrik portu, tek termal düğüm ve id=0 varsayımı. Gerçek katalog oranları, akım geçicileri, PWM, dinamik takip, redüktör ömrü/ısısı, rezonans, enerji alıcısı, belirsizlik ve donanım kabulü kapsam dışı. Tam PDF derlemesi ve bağımsız akademik inceleme bekliyor.
+
+## Bölüm 26 — ölçüm kalibrasyonu, PWM penceresi ve gerçek zamanlı görevler
+
+2026-12-09. ch26-measurement.py yerel Python 3 ortamında çalıştırıldı; aynı kaynak çalışma dalına eklendi. 10 A faz tepe, 400 Hz elektriksel frekans; 3,3 V ideal 12 bit ADC, 5 mOhm şönt, kazanç 20; 12 mV ofset ve yüzde 1,5 kazanç hatası. İki şönt, B kanalı 0/2/5 mikro saniye kaymalı; kalibrasyonda gerçek parametreler biliniyor. 6 x 2000 açı örneği.
+
+| Kanal kayması (us) | RMS kalibrasyonsuz (A) | RMS kalibre (A) | Maksimum kalibre (A) |
+|---:|---:|---:|---:|
+| 0 | 0,28301306873398524 | 0,0037908356123660574 | 0,00787915199431591 |
+| 2 | 0,29364645945647994 | 0,04117230210750966 | 0,06412446895835093 |
+| 5 | 0,3191802500517029 | 0,10271355869677583 | 0,15062233011858356 |
+
+Tek şönt: 50 us periyot, simetrik yedi parçalı SVPWM, aktif yarım bekleme penceresi >=2 us. 601 açı x 5 modülasyon: m=0,1/0,3/0,6/0,9/1 için uygun örnek sayıları 0/291/447/499/509. Toplam 3005 geometri noktası. İki deney 7 CSV, 15005 satır.
+
+Sabit öncelikli tek işlemci, bloklama/jitter yok; FOC (C,T,D)=(12,50,25), hız=(35,500,500), telemetri=(120,1000,1000) us. Analitik cevap süreleri 12/47/215 us; 10 ms, 1 us adımlı simülasyonda aynı maksimumlar, 0 kaçırılan son tarih. FOC C=27 us stres koşulunda kullanım 0,73, cevap süreleri 27/89/344 us, 200 son tarih ihlali. PASS: ADC calibration, skew, dwell eligibility, deadline analysis. PWM pencere deneyi geometrik uygunluk, gerçek rekonstrüksiyon testi değildir. Zamanlama modeli sentetik görev süreleri; MCU WCET, gerçek ADC/DMA gecikmesi, cache, ISR yükü, analog gürültü ve sabit nokta kabulü yok. Tam PDF derlemesi ve bağımsız akademik inceleme bekliyor.
