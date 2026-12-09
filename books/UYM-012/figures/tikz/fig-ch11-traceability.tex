@@ -1,0 +1,13 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=27mm,minimum height=9mm,font=\small}]
+\node[b](l1) at (-2.5,2){Lot L-17};
+\node[b](l2) at (2.5,2){Lot L-18};
+\node[b](s1) at (-4,0){SN001};
+\node[b](s2) at (0,0){SN002};
+\node[b](s3) at (4,0){SN003};
+\draw[->,UYMRed,thick](l1)--(s1);
+\draw[->,UYMRed,thick](l1)--(s3);
+\draw[->](l2)--(s2);
+\end{tikzpicture}
+\caption{As-built lot sorgusu yalnız L-17 kullanılan iki örneği işaretler.}
+\end{figure}
