@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.8cm,ybar,bar width=8pt,symbolic x coords={Gözetim,Kontrol,Kestirim,Plan},xtick=data,ylabel={Süre [ms]},ymin=0,legend pos=north west,grid=major]
+\addplot[fill=UYMBlue!65,draw=UYMBlue] coordinates {(Gözetim,.3)(Kontrol,1.5)(Kestirim,3.8)(Plan,19.8)};
+\addplot[fill=UYMAmber!45,draw=UYMAmber] coordinates {(Gözetim,2)(Kontrol,5)(Kestirim,10)(Plan,50)};
+\legend{Response time,Deadline}
+\end{axis}
+\end{tikzpicture}
