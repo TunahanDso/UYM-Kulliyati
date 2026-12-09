@@ -42,8 +42,10 @@ def select(items,catalog,releases):
                 reason="unchanged_preview"
         elif old and old["source_commit"]==source and old["preview_version"] is None:
             chapters=old.get("chapters")
-            if isinstance(chapters,list) and chapters and all(isinstance(z,dict) and z.get("included") is False for z in chapters):
-                reason="unchanged_plan"
+            if isinstance(chapters,list) and chapters and all(isinstance(z,dict) and isinstance(z.get("included"),bool) for z in chapters):
+                included=sum(z["included"] for z in chapters)
+                if included==0:reason="unchanged_plan"
+                elif included*5<len(chapters):reason="below_preview_threshold"
         if reason:skipped.append({"book":book,"reason":reason})
         else:pending.append(x)
     return {"include":pending,"skipped":skipped}
