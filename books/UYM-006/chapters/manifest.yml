@@ -92,7 +92,7 @@ chapters:
   - number: 23
     title: "Çarpışma Önleme ve Güvenli Hareketin Temelleri"
     part: 4
-    status: planned
+    status: draft
   - number: 24
     title: "Tekerlekli Robotlar ve Nonholonomik Kinematik"
     part: 5
