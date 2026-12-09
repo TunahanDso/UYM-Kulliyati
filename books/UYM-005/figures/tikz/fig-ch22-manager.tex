@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,text width=3cm,minimum height=1.15cm}]
+\node[blk] (t) at (0,0) {Dış çevrim\\$T^*$};
+\node[blk] (m) at (4,0) {Kapasite ve akı\\yönetimi};
+\node[blk] (f) at (8,0) {FOC\\$i_d^*,i_q^*$};
+\node[blk] (s) at (4,-2.2) {Hız, bara,\\sıcaklık, akı};
+\node[blk] (p) at (8,-2.2) {Bağımsız\\donanım koruması};
+\draw[->] (t)--(m);\draw[->] (m)--(f);
+\draw[->,UYMGreen] (s)--(m);
+\draw[->,UYMRed] (p)--(f);
+\draw[->,UYMAmber] (f.north)--++(0,.5)-|node[pos=.25,above,font=\scriptsize]{Gerilim marjı}(m.north);
+\end{tikzpicture}
