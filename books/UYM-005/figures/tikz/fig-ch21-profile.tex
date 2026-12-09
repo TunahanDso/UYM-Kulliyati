@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 3,vertical sep=1cm},width=.85\linewidth,height=3.8cm,xmin=0,xmax=.6,domain=0:.6,samples=151,grid=major]
+\nextgroupplot[ylabel={Konum (rad)},xticklabels={}]
+\addplot[UYMBlue,thick]{6*(10*(x/.6)^3-15*(x/.6)^4+6*(x/.6)^5)};
+\nextgroupplot[ylabel={Hız (rad/s)},xticklabels={}]
+\addplot[UYMGreen,thick]{10*(30*(x/.6)^2-60*(x/.6)^3+30*(x/.6)^4)};
+\nextgroupplot[ylabel={İvme (rad/s$^2$)},xlabel={Zaman (s)}]
+\addplot[UYMRed,thick]{6/.36*(60*(x/.6)-180*(x/.6)^2+120*(x/.6)^3)};
+\end{groupplot}
+\end{tikzpicture}
