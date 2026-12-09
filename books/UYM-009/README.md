@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.6.0; 6/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.7.0; 7/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -32,3 +32,9 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Bölüm 6 laboratuvarı](simulations/python/ch06-timing.py): `python3 books/UYM-009/simulations/python/ch06-timing.py`
 - [Bölüm 6 doğrulama kaydı](validation/ch06.md)
 - [Kısım I bütünleştirme kontrolü](validation/part-01.md)
+
+- [Bölüm 7 — UART, RS-232, RS-422 ve RS-485](chapters/07-uart-rs232-rs422-rs485.tex)
+- [Bölüm 7 Python laboratuvarı](simulations/python/ch07-serial.py): `python3 books/UYM-009/simulations/python/ch07-serial.py`
+- [Rust BRG örneği](code/rust/ch07_brg.rs)
+- [C# parçalı akış okuma örneği](code/csharp/Ch07SerialChunks.cs)
+- [Bölüm 7 doğrulama kaydı](validation/ch07.md)
