@@ -1,0 +1,53 @@
+\section{Birleşik zaman ve kaynak bütçesi}
+20 kHz akım periyodu 50 mikrosaniyedir. Bölüm 9 ve 16 nominal faz sözleşmesi trigger 0, sample 13, DMA ready 17, en geç start 42, finish 48 ve fiziksel update 50 mikrosaniye olarak tanımlandı. Kontrol hesabı için 6 mikrosaniye, PWM hazırlığı için 2 mikrosaniye ayrılmıştı. Sample--update nominal 37 mikrosaniyedir. Bu değerler ölçülmüş gecikme değildir.
+
+Bölüm 14'ün ayrı scheduler bütçesinde akım işi \(C=9\) mikrosaniye (6 hesap ve 3 seçim/uyanma payı), engelleme 3 ve yüksek öncelikli olay 4 mikrosaniye varsayılır. DMA ready'den finish deadline'ına 31 mikrosaniye vardır. Sabit öncelikli tek çekirdek yanıt hesabı
+\[
+ R_i=C_i+B_i+\sum_{j\in hp(i)}\left\lceil R_i/T_j\right\rceil C_j
+\]
+ile örnek akım işi 16 mikrosaniye, dış kontrol 99, haberleşme 440 ve log 841 mikrosaniye bulunmuştu. Yüksek öncelikli olayın kendi yanıtı 4 mikrosaniyedir. 16 mikrosaniye, 6 mikrosaniyelik saf hesap süresiyle aynı büyüklük değildir; ready sonrası tamamlanma üst hesabıdır. Nominal 17+16=33 mikrosaniye sonucu 48 finish sınırına 15 mikrosaniye pay bırakır. Jitter, cache/bus, DMA ve hedef RTOS portu dahil gerçek ölçüm ayrı gerekir. HMAC maliyeti haberleşme bütçesine dahil edilmeden 440 mikrosaniye hedef sonucu yeniden kullanılamaz.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.22cm,y=.8cm,>=Stealth]
+\draw[->](0,0)--(53,0) node[right]{\(\mu s\)};
+\foreach \x in {0,13,17,33,42,48,50}{\draw(\x,0)--(\x,-.15);}
+\foreach \x in {0,13,17,33,42,50}{\node[below,font=\scriptsize] at (\x,-.15){\x};}
+\node[below,font=\scriptsize] at (48,-.55){48};
+\draw[fill=UYMLightBlue,draw=UYMBlue](17,.55) rectangle(33,1.2);
+\node[font=\scriptsize] at (25,.88){R=16};
+\draw[fill=UYMGreen!20,draw=UYMGreen](42,1.6) rectangle(48,2.25);
+\node[font=\scriptsize] at (45,1.93){C=6};
+\draw[fill=UYMAmber!30,draw=UYMAmber](48,1.6) rectangle(50,2.25);
+\node[above,font=\scriptsize] at (49,2.25){2};
+\node[anchor=west,font=\scriptsize] at (0,.88){Yanıt zarfı};
+\node[anchor=west,font=\scriptsize] at (0,1.93){En geç hesap};
+\end{tikzpicture}
+\caption{Yanıt süresi analizi ve en geç faz bütçesi iki ayrı tasarım görünümüdür.}\label{fig:ch30-time}
+\end{figure}
+
+\subsection{Komut ömrü ve güvenli tepki}
+ADR-002'nin 20 ms ömür ve ilk 1 ms clock payı, Bölüm 20/21'de 100 mikrosaniye eşleme hata payı ve 19900 mikrosaniye nominal kabul sınırıyla rafine edildi. 100 Hz gönderim, örnek 2 ms jitter ve 3 ms gecikme için önceki muhafazakâr 16 ms zarf (1 ms eski clock bütçesi dahil) bir nominal tasarım varsayımıdır; hat üzerinde doğrulanmalıdır. Heartbeat 30000 mikrosaniye alım yaşı sınırına sahiptir ve komut yaşını yenilemez.
+
+Komut yaşı kabulü ile fiziksel çıkışın ne kadar süre tutulabileceği ayrılır. Bölüm 21'in 1 ms tick faz taramasında ilk nominal ihlal 19901--20900 mikrosaniye bulunmuştu; 100 mikrosaniye eşleme, 50 mikrosaniye tick jitter ve 150 mikrosaniye inhibit varsayımıyla 21200 mikrosaniye üst hesap elde edilir. Eğer fiziksel çıkış için gerçek 20 ms kesin sınırı isteniyorsa bu yapı tek başına yeterli değildir. Örneğin aynı toplamsal üst bütçede, nominal eşik \(H\) için \(H+1000+100+50+150\le20000\) gerektiğinden \(H\le18700\) mikrosaniye seçilebilir. Bu daha dar eşik ancak gerçek iletişim yaşı ve jitter bütçesiyle birlikte doğrulanır. Kitabın 19900 değeri kabul sözleşmesi olarak korunmuştur; fiziksel 20 ms iddiası yapılmaz.
+
+Bölüm 22'nin yatay sabit hız gecikmesi ve 5 m/s kare garantili fren varsayımında 21.2 ms tepki için ideal duruş mesafesi 48.72 mm, süre 141.2 ms'dir. Gerçek motor ve yük için bu fren kapasitesi henüz gösterilmemiştir. Strok uçlarında konum bağımlı hız zarfı ve bağımsız koruma gereklidir.
+
+\subsection{Flash, RAM ve iletişim bütçesi}
+512 KiB flash haritası 32 boot, 192 A, 192 B, 16 boot metadata, 16 konfigürasyon ve 64 rezerv KiB olarak kapanır. Slot içi örnek 256 bayt header ve 1024 bayt trailer ile payload 195328 bayttır. 128 KiB RAM'de Bölüm 6'nın 16 KiB stack rezervi korunursa diğer statik alanlar ve varsa heap için 112 KiB kalır. Örnek 256 iz yuvası 16 bayt ile 4096 bayt fiziksel RAM ister; bir yuva boş bırakıldığında kullanılabilir payload 4080 bayttır. Bu tampon 112 KiB alanın içindedir, ek RAM değildir. Nihai map, DMA erişilebilirlik, hizalama, stack high-water ve iki slot link kontrolü açık.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.022cm,y=1cm,font=\scriptsize]
+\foreach \a/\b/\t/\c in {0/32/B/UYMGray,32/224/A/UYMBlue,224/416/B/UYMGreen,416/432/M/UYMAmber,432/448/C/UYMBlue,448/512/R/UYMGray}{
+\draw[fill=\c!20,draw=\c](\a,0) rectangle(\b,.8);\node at ({(\a+\b)/2},.4){\t};}
+\node[below] at (0,0){0};
+\node[below] at (32,0){32};
+\node[below] at (224,0){224};
+\node[below] at (416,0){416};
+\node[below] at (432,-.32){432};
+\node[below] at (448,0){448};
+\node[below] at (512,0){512 KiB};
+\end{tikzpicture}
+\caption{Nihai öğretim flash bütçesi: boot, Slot A/B, metadata (M), konfigürasyon (C) ve rezerv (R).}\label{fig:ch30-flash}
+\end{figure}
+
+Bölüm 25'in 58 bayt COBS ve HMAC profili için 100 Hz'de 58000 bit/s, 921600 baud 8N1'de yüzde 6.2934 tek yön ideal yük oluşur. Aynı boy 100 Hz ters trafik varsayımında yarı çift yön toplam yüzde 12.5868'dir; heartbeat, çerçeve ek yükü, turnaround ve hata yeniden iletimi ayrıca bütçelenir. 115200 baud çift yön aynı varsayımda kapasiteyi aşar. Tam iz 1.92 MB/s olduğundan komut kanalıyla aynı kapasitede taşınamaz; Bölüm 27'nin sınırlı ve kayıp işaretli trace politikası gerekir.

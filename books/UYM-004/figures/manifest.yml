@@ -328,3 +328,23 @@ figures:
     chapter: 29
     source: chapters/ch29/04-lab.tex
     status: draft
+  - id: fig:ch30-system
+    chapter: 30
+    source: chapters/ch30/01-system.tex
+    status: draft
+  - id: fig:ch30-time
+    chapter: 30
+    source: chapters/ch30/02-budgets.tex
+    status: draft
+  - id: fig:ch30-flash
+    chapter: 30
+    source: chapters/ch30/02-budgets.tex
+    status: draft
+  - id: fig:ch30-runtime
+    chapter: 30
+    source: chapters/ch30/03-runtime.tex
+    status: draft
+  - id: fig:ch30-state
+    chapter: 30
+    source: chapters/ch30/03-runtime.tex
+    status: draft

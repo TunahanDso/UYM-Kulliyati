@@ -1,0 +1,24 @@
+\section{Güçten güncellemeye yaşam döngüsü}
+48 V baradan mantık beslemesine ve MCU hattına güç ağacı Bölüm 23'te kavramsal olarak kuruldu. Power-good, BOR ve reset gerçek bileşen toleranslarına bağlıdır. Örnek 470 mikrofarad enerji tutma hesabı 2.35 ms ideal sabit akım, 1.8424 ms örnek derating/ESR sonucu vermişti. Bu süre gerçek flash erase veya imge yazım garantisi değildir. Güç kaybında yeni hareket ve doğrulanmamış kalıcı yazım engellenmelidir.
+
+Watchdog Bölüm 22'de 5 ms epoch, 100 iç/5 dış/1 sağlık ilerlemesi ve örnek 2500--7000 mikrosaniye servis aralığına bağlandı. Bu pencere seçilmiş bir MCU'nun register değeri değildir. Donanım watchdog'u, görev ilerlemesi, komut timeout'u ve bağımsız inhibit farklı arıza alanlarını kapsar. Tek bir zamanlayıcının koşulsuz watchdog beslemesi bu mimariye aykırıdır.
+
+\subsection{A/B imge, güvenlik tabanı ve konfigürasyon işlemi}
+Firmware pasif slota yazılır; imge imzası, hedef kimliği ve yükleme sınırları doğrulanır. Deneme hakkı aday boot öncesinde kalıcı tüketilir. Bölüm 24'ün iki kopyalı 16 bayt boot metadata modeli ile Bölüm 26'nın 32 bayt konfigürasyon kaydı farklı erase alanlarına aittir. CRC ve marker rastlantısal bozulma ve modellenen prefix kesintisi için kanıt sağlar; güvenilir imza, monoton güvenlik tabanı ve gerçek flash geometrisi başka gereksinimlerdir.
+
+Aday firmware deneme aşamasında eski confirmed imgenin kullanacağı konfigürasyonu değiştirmez. Onaylanmış firmware, kalibrasyon snapshot'ı ve güvenlik tabanı bir işlem olarak bağlanmalıdır. Önerilen hedef sözleşme; doğrulanmış imge/config kimliklerini taşıyan korunan pending kayıt, açık deneme sonucu, atomik veya kurtarılabilir commit ve yeniden başlatmada işlemi tamamlayan boot politikasıdır. Mevcut 16 ve 32 bayt kayıtlar bu üçlü işlemi tek başına uygulamaz. Pending kaydın formatı, korunan depolama ve kesinti protokolü açık ürün tasarım borcudur. Bu nedenle kitap, firmware/config rollback veya anti-rollback kesinti aralığının tamamen çözüldüğünü iddia etmez.
+
+\subsection{Mimari kararların birleşimi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Karar & Temel ilke & Yeniden inceleme nedeni\\\midrule
+ADR-001 & MCU/Linux tahsisi & Hedef kaynak ve IPC\\
+ADR-002/003 & Tazelik ve hareket yetkisi & Fiziksel tepki zarfı\\
+ADR-004 & Watchdog sahipliği & Gerçek clock/reset\\
+ADR-005 & Güç/reset yetkisi & Supervisor ve gate\\
+ADR-006 & A/B ve trial boot & Flash geometrisi\\
+ADR-007 & Güven zinciri & Korunan sayaç ve anahtar\\
+ADR-008 & Kalıcı konfigürasyon & Migration ve transaction\\\bottomrule
+\end{tabularx}
+\end{center}
+Bu kararların hiçbiri diğer kararın fiziksel kabulünü ikame etmez. Özellikle komut doğrulaması yerel kontrolü, boot imzası kalibrasyonu, CRC güvenilir anahtar saklamayı, watchdog ise mekanik frenlemeyi kanıtlamaz.

@@ -64,3 +64,5 @@ Ch27: EMB-004/006 için [ölçüm planı](measurement-plan.md), 2772 iz/dil ve b
 Ch28: [gereksinim-doğrulama matrisi](verification-matrix.md), 576 tek adım/dil, 486 host kapalı çevrim satırı/dil ve bağımsız Python oracle [deneyi](../validation/ch28.md). Hedef PIL, HIL ve fiziksel kabul açık.
 
 Ch29: [kademeli entegrasyon ve kabul planı](acceptance-plan.md), 1269 belirsizlikli karar/dil, 1568 aşama kanıtı/dil ve metroloji [host deneyleri](../validation/ch29.md). Tüm fiziksel kabul açık.
+
+Ch30: [bütünleşik tasarım kaydı](final-design.md), 13 senaryo ve 94 olay [host deneyi](../validation/ch30.md). Tüm EMB-001–008 hedef kabulü açık; 30/30 içerik taslağı.

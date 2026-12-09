@@ -1,0 +1,47 @@
+\begin{chaptergoalbox}
+Önceki yirmi dokuz bölümün fiziksel model, donanım, zaman, bellek, veri, yetki, yaşam döngüsü ve doğrulama sözleşmelerini tek bir izlenebilir referans mimaride birleştirmek; uygulanmış kanıtı açık tasarım borcundan ayırmak.
+\end{chaptergoalbox}
+
+\section{Sistem sınırı ve tasarım başlangıcı}
+Bu son vaka, 300 mm strok ve 35 kg hareketli kütleye sahip yatay bir servo ekseninin öğretim referansıdır. UYM-001 sistem mimarisi, UYM-002 fiziksel modelleme ve UYM-003 kontrol/kestirim yaklaşımları burada gömülü yürütme sözleşmelerine dönüşür. Hedef hız 0.6 m/s, ivme 5 m/s kare, yerleşme hedefi 120 ms ve tekrarlanabilirlik hedefi artı/eksi 5 mikrometredir. Son iki hedefin kesin bandı, gözlem penceresi, istatistiksel tanımı, yük ve çevre koşulları Bölüm 29 uyarınca kabul öncesinde onaylanmalıdır. Bunlar gerçekleşmiş ürün performansı değildir.
+
+48 V bara, 168 MHz Cortex-M sınıfı MCU, 128 KiB RAM ve 512 KiB flash tasarım varsayımlarıdır. Linux modülünün modeli, gerçek motor, inverter, encoder, güç kaynağı ve güvenlik elemanları seçilmemiştir. 20 kHz akım ve 1 kHz dış kontrol MCU'da, 100 Hz üst komut Linux'tadır. Tasarım, belirli bir MCU'nun tüm çevrebirim ve flash geometrisini doğruladığı anlamına gelmez.
+
+\subsection{Mekanikten elektriksel gereksinime}
+İdeal yatay eksen için \(F=ma=175\) N, en büyük doğrusal mekanik güç \(Fv=105\) W ve kinetik enerji \(mv^2/2=6.3\) J'dür. 5 mm vida adımı varsayılırsa 0.6 m/s hız 120 devir/s, yani 7200 dev/dak gerektirir. Yüzde 90 ideal vida veriminde yalnız doğrusal 175 N kuvvet için tork
+\[
+ T=\frac{Fp}{2\pi\eta}=\frac{175\cdot0.005}{2\pi\cdot0.9}\simeq0.155~\mathrm{Nm}
+\]
+olur. Dönen ataleti, sürtünme, hızla değişen verim, backlash, kritik vida devri ve motor tork-hız sınırı dahil değildir. Bu yüzden bu sayı motor veya vida seçim sonucu değildir. Akım sınırı 6000 mA öğretim sözleşmesidir; motor tork sabiti belirlenmeden 175 N kuvveti sağladığı varsayılamaz. İdeal 300 mm trapezoid hareket 620 ms sürer; 120 ms yerleşme hedefi ayrı ölçülür.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum height=10mm}]
+\node[st](l) at (0,0){Linux\\görev / 100 Hz};
+\node[st](m) at (4,0){MCU\\1 kHz / 20 kHz};
+\node[st](p) at (8,0){Güç katı\\48 V örnek};
+\node[st](x) at (8,-2){Mekanik eksen\\300 mm / 35 kg};
+\node[st](s) at (4,-2){Sensör\\ADC / encoder};
+\node[st,draw=UYMAmber](g) at (4,-4){Bağımsız koruma\\inhibit / reset};
+\draw[->](l)--node[above]{IPC}(m);\draw[->](m)--node[above]{PWM}(p);
+\draw[->](p)--(x);\draw[->](x)--(s);\draw[->](s)--(m);
+\draw[->,UYMAmber](g) to[bend right=22](p);
+\draw[->,UYMAmber](g)--(m);
+\end{tikzpicture}
+\caption{Hibrit servo referans mimarisi. Fiziksel koruma ve kontrol görevleri ayrı yetki alanlarıdır.}\label{fig:ch30-system}
+\end{figure}
+
+\subsection{Gereksinim ve bileşen sahipliği}
+Linux planlama, arayüz, telemetri ve güncelleme koordinasyonunu üstlenir. MCU zaman kritik sensör alma, kestirim, dış/iç kontrol, PWM ve yerel sınırları yürütür. Bağımsız koruma yolu arıza halinde fiziksel güç çıkışını risk politikasına uygun sınırlar. Hiçbir ağ mesajı doğrudan register yazma yetkisi değildir. Hareket yetkisi MCU'nun yerel kararına ve bağımsız donanım koşullarına tabidir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+ID & Tasarım tahsisi & Kanıt türü\\\midrule
+EMB-001/003 & Boot, açık yetki, hata kilidi & Mantık + fiziksel gate\\
+EMB-002 & Oturum, sıra, yaş, HMAC & Protokol + hedef IPC\\
+EMB-004/006 & Timer, DMA, kontrol, PWM & Analiz + fiziksel zaman\\
+EMB-005 & Linker, stack, tampon, slot & ELF + hedef bellek\\
+EMB-007 & Boot, güç, metadata, güven & Kesinti modeli + hedef test\\
+EMB-008 & Fiziksel sınırlar ve koruma & Model + gerçek yük\\\bottomrule
+\end{tabularx}
+\end{center}
+Bu matriste her satırın host veya analitik kanıtı bulunması, fiziksel kabulün kapandığı anlamına gelmez. Bölüm 28 ve 29'un kanıt ve kabul planları tasarımın ayrılmaz parçasıdır.
