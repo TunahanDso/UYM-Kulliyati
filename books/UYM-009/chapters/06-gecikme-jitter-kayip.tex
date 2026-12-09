@@ -1,0 +1,234 @@
+\chapter{Gecikme, jitter, kayıp ve veri tazeliği}
+\label{ch:uym009-timing}
+\begin{chaptergoalbox}
+Okuyucu uçtan uca gecikme ve değişkenliğini açık ölçüm noktalarıyla tanımlayabilecek, FIFO kuyruk ve M/M/1 modelini türetebilecek, deterministik trafik zarfından gecikme ve bellek sınırı hesaplayabilecek, bağımsız ve korelasyonlu kayıp modellerini ayırabilecek, veri yaşını zaman integraliyle değerlendirebilecek ve bir kontrol çevriminin deadline ve tazelik kabul şartlarını oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{Zaman ekseni, ölçüm noktaları ve deadline}
+Bir ölçümün fiziksel edinim anı $g_k$, ağ giriş anı $s_k$, ağ çıkış anı $r_k$ ve eylemin fiziksel uygulama anı $a_k$ olsun. Aynı ideal zaman ekseninde ağ gecikmesi $D_k=r_k-s_k$, uçtan uca tepki süresi $E_k=a_k-g_k$ ve uygulama anındaki ölçüm yaşı $a_k-g_k$ olarak hesaplanabilir. Son iki büyüklük, eylem gerçekten ilgili ölçüme dayanıyorsa aynıdır. Tüm zamanlar saniye cinsindendir. Yazılımın bir fonksiyondan dönmesi eylemin fiziksel olarak tamamlandığını göstermeyebilir.
+
+Deadline $d_k$ bir mutlak son teslim anıdır; göreli bütçe $d_k-g_k$ olabilir. Başarı koşulu $a_k\leq d_k$ ile tanımlanır. Bir kontrolcü 1 ms periyotta çalışıyor diye her mesaj için deadline kendiliğinden 1 ms olmaz; sensör örneklemesi, sürücü güncelleme evresi ve kontrol gereksinimi arasındaki faz ilişkisi ayrıca belirlenir. Sert gerçek zamanlı (hard real-time) görevde deadline ihlali kabul edilemez; firm görevde geciken sonuç değersiz, soft görevde yararlılık azalabilir. Bunlar ürünün risk ve işlev sınıflandırmasına bağlıdır.
+
+RFC 7679 tek yönlü IP gecikmesinde ilk bitin gönderilmesi ve son bitin alınması gibi belirli ölçüm noktaları kullanır \cite{rfc7679}. Uygulama zaman damgası, sürücü kuyruk girişi ve donanım zaman damgası farklı olaylardır. Raporda katman ve zaman damgası noktası kaydedilmelidir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[-{Latex}] (0,0)--(11,0) node[right] {$t$};
+\foreach \x/\name/\lab in {0.5/{Edinim}/g_k,2/{Ağ girişi}/s_k,6/{Ağ çıkışı}/r_k,9/{Uygulama}/a_k,10.5/{Deadline}/d_k}{
+\draw[thick] (\x,-.15)--(\x,.15);
+\node[above,font=\small] at (\x,.15) {\name};
+\node[below] at (\x,-.15) {$\lab$};}
+\draw[<->,UYMBlue,thick] (2,-.8)--(6,-.8) node[midway,below] {$D_k$};
+\draw[<->,UYMGreen,thick] (.5,-1.6)--(9,-1.6) node[midway,below] {$E_k$};
+\draw[<->,UYMRed,thick] (9,-.8)--(10.5,-.8) node[midway,below] {Marj};
+\end{tikzpicture}
+\caption{Zaman bütçesi farklı fiziksel ve yazılımsal olaylar arasındaki sürelerden oluşur.}
+\end{figure}
+
+\section{Gecikme bileşenleri ve iletim mimarisi}
+Tek bir bağlantıda paket uzunluğu $L$ bit, hat hızı $R$ bit/s, uzunluk $\ell$ m ve yayılım hızı $v$ m/s ise serileştirme $L/R$, yayılım $\ell/v$ saniyedir. Kuyruk ve işleme süreleri eklendiğinde tek bağlantı için $D=L/R+\ell/v+d_q+d_p$ elde edilir. Store-and-forward anahtarlarda tüm çerçeve alınmadan sonraki iletim başlayamaz. Cut-through mimaride belirli başlık alındıktan sonra işlem başlayabilir; hata ve port hızları farklı davranışa yol açar. Bu nedenle birden çok atlamanın gecikmesi her mimaride aynı toplamla hesaplanamaz.
+
+\begin{workedexamplebox}{Üç bağlantılı yol}
+800 bitlik soyut çerçeve, üç adet 100 Mbit/s bağlantı, bağlantı başına 20 m kablo ve $v=2\cdot10^8$ m/s kabul edilsin. Store-and-forward ve her bağlantıda tam serileştirme için $3\cdot8=24\,\mu$s, yayılım $3\cdot0.1=0.3\,\mu$s'dir. İki ara anahtarın her biri 3 $\mu$s işleme ve 5 $\mu$s kuyruk gecikmesine sahipse toplam $40.3\,\mu$s olur. Bu değer belirtilen tek trafik senaryosudur; en kötü durum garantisi değildir.
+\end{workedexamplebox}
+
+\section{Saat belirsizliği ve tek yönlü ölçüm}
+İki saat $C_s(t)=t+e_s(t)$ ve $C_r(t)=t+e_r(t)$ olsun. Ölçülen gecikme
+\[
+\widehat D=C_r(r_k)-C_s(s_k)=D+e_r(r_k)-e_s(s_k).
+\]
+Saat hata sınırları $\varepsilon_s,\varepsilon_r$ ise $|D-\widehat D|\leq\varepsilon_s+\varepsilon_r$. Zaman damgası çözünürlüğü ve ölçüm noktasının belirsizliği de eklenmelidir. Örneğin 150 $\mu$s ölçülen gecikmede iki saatin ayrı ayrı 10 $\mu$s hata sınırı ve ihmal edilebilir diğer hataları varsa üst sınır 170 $\mu$s olur. 160 $\mu$s kesin deadline sağlandığı ileri sürülemez.
+
+Gidiş-dönüş süresi (RTT) tek saatle ölçülebilir; iki yönün aynı olduğu varsayılmadıkça RTT/2 tek yön gecikme değildir. Saat sıçramaları süre ölçümünü bozabilir. Yerel interval için monoton saat, cihazlar arası zaman damgası için doğrulanmış eşzamanlılık ve oturum/epoch bilgisi kullanılır. Senkronizasyonun kaybedilmesi veri tazeliği değerlendirmesinde ayrı bir durumdur.
+
+\section{Jitter, yüzdelikler ve ölçüm sözleşmesi}
+Jitter terimi uygulamaya göre farklı kullanılır. Paket gecikme değişimi için ardışık örnek farkı $J_k=D_k-D_{k-1}$, gecikme aralığı için $J_{\rm pp}=\max D-\min D$, standart sapma için $\sigma_D$ tanımlanabilir. RFC 3393 seçilen paket çiftlerinin tek yönlü gecikme farkını IPDV olarak tanımlar \cite{rfc3393}. Bu büyüklükleri aynı isim altında karıştırmamak gerekir.
+
+Başlangıç örnekleme zamanları $g_k=kT$ ve varışlar $r_k=kT+D_k$ ise ardışık varış aralığı
+\[
+r_k-r_{k-1}=T+D_k-D_{k-1}.
+\]
+Sabit üretim periyodunda gecikme değişimi alıcıya zamanlama değişimi olarak görünür. Sıralama değişirse varış aralığı hesaplamasında paket sıra numarası ile geliş sırası ayrılmalıdır. Gecikme dizisi 100, 130, 90 ve 110 $\mu$s ise farklar 30, -40, 20 $\mu$s, tepe-tepe aralığı 40 $\mu$s, ortalama 107.5 $\mu$s'dir.
+
+Yüzdelik $q_p$ için ampirik yakın sıra (nearest-rank) tanımı sıralanmış $N$ örnekte $\lceil pN\rceil$ indeksini kullanır ($0<p\leq1$). P99'un deadline altında olması, kalan yüzde birin de uyduğunu göstermez. Kayıp paketleri gecikme istatistiğinden çıkarırken kayıp oranı ayrıca verilmelidir. Aksi halde yalnız hızlı ulaşan paketler raporlanarak yanıltıcı iyileşme elde edilebilir.
+
+\section{FIFO kuyruğu ve Lindley bağıntısı}
+Tek iş sunucusu, FIFO hizmet, öncelik yok ve paketlerin sıralı gelişleri varsayılsın. $a_k$ geliş zamanı, $S_k$ hizmet süresi, $b_k$ hizmet başlangıcı ve $c_k$ bitiş olsun:
+\[
+b_k=\max(a_k,c_{k-1}),\quad c_k=b_k+S_k,\quad W_k=b_k-a_k.
+\]
+Buradan bekleme süresi için Lindley bağıntısı
+\[
+W_{k+1}=\max(0,W_k+S_k-(a_{k+1}-a_k))
+\]
+elde edilir. Tüm terimler saniyedir. Bu, dağılım varsayımı gerektirmeyen örnek yol denklemidir; hizmet disiplini değişirse başka model gerekir.
+
+Örnek olarak geliş aralıkları 100 $\mu$s ve hizmet süreleri 60, 150, 60, 60 $\mu$s olsun. İlk bekleme sıfır; sonraki beklemeler 0, 50, 10 $\mu$s olur. Hizmet süreleri ortalamada geliş aralığının altında olsa bile bir uzun hizmet sonraki paketleri geciktirebilir. Bu mekanizma girişteki kısa burst'lerin neden kuyruk oluşturduğunu açıklar.
+
+\section{Little yasası ve kararlı trafik}
+Uzun dönem ortalama sistemdeki paket sayısı $L_q$ (bu bölümde kuyrukla birlikte hizmetteki paket), etkin kabul edilen geliş hızı $\lambda$ (paket/s), ortalama sistemde kalma süresi $W$ (s) olsun. Uygun durağanlık ve sonlu ortalama varsayımlarıyla
+\[
+L_q=\lambda W.
+\]
+Zaman-paket alanı üzerinden sezgisel türetim yapılabilir: bir zaman aralığındaki paket sayısı integrali, paketlerin sistemde geçirdiği sürelerin toplamıdır; sınırdaki tamamlanmamış paketlerin etkisi uzun dönem limitinde ihmal edilebilir olmalıdır. Kuyrukta bekleyenler ayrı sayıldığında $L_{\rm wait}=\lambda W_q$ kullanılır. Kayıplı sistemde kabul edilen akış ve yalnız bekleyen/servis alan paketler tanımına dikkat edilir.
+
+\section{M/M/1 kuyruk modelinin türetilmesi}
+Poisson geliş hızı $\lambda$, bağımsız üstel hizmet hızı $\mu$ (paket/s), tek sunucu, sonsuz kuyruk, FIFO ve durağan koşullar varsayılsın. Kullanım oranı $\rho=\lambda/\mu$ boyutsuzdur. Denge denklemleri $p_n\lambda=p_{n+1}\mu$ ve normalizasyon ile
+\[
+p_n=(1-\rho)\rho^n,\qquad \rho<1.
+\]
+Geometrik serinin türevi kullanılarak
+\[
+L_q=\sum_{n=0}^\infty n p_n=\frac{\rho}{1-\rho}
+\]
+bulunur. Little yasası sonucunda
+\[
+W=\frac{1}{\mu-\lambda},\quad
+W_q=\frac{\rho}{\mu-\lambda},\quad
+W=W_q+\frac1\mu.
+\]
+$\rho\geq1$ halinde bu sonsuz kuyruk modelinde durağan sonlu ortalama yoktur. FCFS M/M/1 sistemde kalma süresi üstel dağılıma sahiptir; $P(W_{\rm sample}>d)=e^{-(\mu-\lambda)d}$ ve $q_p=-\ln(1-p)/(\mu-\lambda)$ olur. Ortalama ile kuyruk kuyruğu farklı ölçütlerdir.
+
+\begin{workedexamplebox}{Kullanım oranı yükselirken deadline}
+$\mu=10000$ paket/s ve $\lambda=8000$ paket/s için $\rho=0.8$, $W=500\,\mu$s ve $W_q=400\,\mu$s olur. 1 ms sistemde kalma sınırının aşılma olasılığı $e^{-2}\simeq0.1353$ ve P99 yaklaşık 2.303 ms'dir. Geliş 9500 paket/s olursa ortalama 2 ms, P99 yaklaşık 9.21 ms olur. Bu sonuç ideal M/M/1 içindir; periyodik endüstriyel ağlar çoğu zaman Poisson geliş ve üstel hizmet varsayımlarına uymaz.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=6cm,xlabel={Kullanım oranı $\rho$},ylabel={Ortalama gecikme (ms)},xmin=0,xmax=.98,ymin=0,ymax=5,grid=major]
+\addplot[UYMBlue,thick,domain=0:.98,samples=150] {.1/(1-x)};
+\addplot[UYMRed,dashed,domain=0:.98] {1};
+\end{axis}
+\end{tikzpicture}
+\caption{$\mu=10000$ paket/s M/M/1 modelinde doyuma yaklaşırken ortalama sistem süresi. Kesikli çizgi örnek 1 ms bütçesidir.}
+\end{figure}
+
+\section{Deterministik kuyruklama ve öncelik}
+M/M/1 ortalama ve olasılık bilgisi sağlar; sert deadline için bunun yerine uygun deterministik model gerekir. D/D/1 sistemde sabit aralık $T$ ve hizmet $S$ için $S\leq T$ ve boş başlangıç altında bekleme sıfırdır. Aynı ortalama hızla gelen kümelenmiş paketler farklı bekleme üretebilir. Bu nedenle yalnız ortalama kullanım oranı üzerinden deterministik gecikme çıkarılamaz.
+
+Kesintisiz (non-preemptive) öncelikli bir portta yüksek öncelikli mesaj, başlamış düşük öncelikli çerçevenin tamamlanmasını bekleyebilir. 100 Mbit/s portta 12000 bitlik alt öncelik çerçevesi en çok 120 $\mu$s serileştirme engeli oluşturabilir; protokol ek işgalleri ayrıca dahil edilmelidir. Yüksek önceliğin düşük önceliği aç bırakmaması için trafik şekillendirme, oran sınırlama veya zaman dilimi kullanılabilir. Öncelik atamak tek başına deadline garantisi değildir.
+
+\section{Network Calculus: trafik ve hizmet zarfları}
+Kümülatif giriş $A(t)$ ve çıkış $B(t)$ bit cinsinden azalmayan fonksiyonlar olsun. Token-bucket geliş zarfı $\alpha(u)=b+ru$ ($u>0$), $b$ bit ve $r$ bit/s ile her aralık için
+\[
+A(t)-A(s)\leq\alpha(t-s),\quad t>s
+\]
+şartını verir. Sıfır sürede $\alpha(0)=0$ alınabilir; $b$ ani burst üst sınırını ifade eder. Bir düğüm için rate-latency hizmet eğrisi $\beta(u)=R[u-T]^+$, $R$ bit/s ve $T$ s olsun. Hizmet sözleşmesi
+\[
+B(t)\geq(A\otimes\beta)(t)
+=\inf_{0\leq s\leq t}\{A(s)+\beta(t-s)\}
+\]
+şeklindedir \cite{networkcalculus2001}. Varsayımlar sağlandığında backlog düşey, sanal gecikme yatay sapma ile sınırlanır.
+
+\begin{derivationbox}{Kapalı biçim sınırları}
+$r\leq R$ için en büyük düşey fark $u=T$ civarında elde edilir:
+\[
+Q_{\max}\leq b+rT.
+\]
+Yatay fark için $\beta(u+d)\geq \alpha(u)$ koşulu
+$R(u+d-T)\geq b+ru$ verir. Dolayısıyla
+\[
+d\geq T+b/R+(r/R-1)u.
+\]
+En büyük gerekli fark $u\to0^+$ sınırında olduğundan
+\[
+D_{\max}\leq T+b/R.
+\]
+Bu sanal gecikme sınırının tekil paketler için yorumlanması FIFO veya eşdeğer sıra sözleşmesi gerektirir. Paketleşme, engelleme ve işlem süreleri hizmet eğrisine dahil edilmelidir. $r>R$ için bu iki zarf sonlu genel sınır sağlamaz.
+\end{derivationbox}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={Süre (ms)},ylabel={Bit (kbit)},xmin=0,xmax=4,ymin=0,ymax=32,grid=major,legend pos=north west]
+\addplot[UYMBlue,thick,domain=0:4] {8+2*x};
+\addlegendentry{$\alpha=8+2u$}
+\addplot[UYMGreen,thick,domain=0:4] {10*max(0,x-.4)};
+\addlegendentry{$\beta=10[u-.4]^+$}
+\draw[<->,UYMRed,thick] (axis cs:0,8)--(axis cs:1.2,8);
+\draw[<->,UYMRed,thick] (axis cs:.4,0)--(axis cs:.4,8.8);
+\end{axis}
+\end{tikzpicture}
+\caption{8 kbit burst, 2 Mbit/s geliş, 10 Mbit/s hizmet, 0.4 ms latency örneği. Yatay sınır 1.2 ms, düşey sınır 8.8 kbit.}
+\end{figure}
+Birden fazla rate-latency düğümünün min-plus evrişimi için uygun hizmet sözleşmeleri altında $R_*=\min R_i$, $T_*=\sum T_i$ hizmet eğrisi elde edilir. Burst'ün her atlamada yeniden aynı şekilde eklenmesi gerekmeyebilir. Çapraz trafiğin ve regülatörlerin etkisi uygun artık hizmet eğrileriyle ele alınmalıdır. Bu bölüm genel yönteme giriş yapar; TSN ve ayrıntılı zamanlama ileriki bölümlerde incelenir.
+
+\section{Paket kaybı: bağımsız ve korelasyonlu modeller}
+Paket başarısızlığını $X_k=1$ kayıp, $0$ başarı ile gösterelim. Bağımsız Bernoulli kayıp modelinde $P(X_k=1)=p$ ve belirli $m$ ardışık kayıp olasılığı $p^m$ olur. Sonsuz akışta herhangi bir yerde $m$ kayıp görülme olasılığı bu sayı değildir. Bir kayıp burst'ü, tek tek hatalardan daha ağır tazelik etkisi yaratabilir.
+
+Gilbert--Elliott türü iki durumlu modelde G iyi, B kötü durum, geçişler $a=P(G\to B)$ ve $b=P(B\to G)$ olsun. Geçiş matrisi
+\[
+P=\begin{bmatrix}1-a&a\\b&1-b\end{bmatrix},
+\qquad
+\pi_B=\frac{a}{a+b},\quad\pi_G=\frac{b}{a+b}
+\]
+($a,b>0$) olur. Duruma koşullu kayıp olasılıkları $p_G,p_B$ ise ortalama kayıp $\bar p=\pi_Gp_G+\pi_Bp_B$'dir. B durumunda ortalama kalış $1/b$ pakettir. Emisyon mevcut durumda gerçekleşip sonra geçiş yapıyorsa, durağan durumda $m$ ardışık kayıp olasılığı
+\[
+P_m=\pi D(PD)^{m-1}\mathbf 1,\quad D=\operatorname{diag}(p_G,p_B)
+\]
+olur. Bu ifade her belirli $m$ paketlik pencere içindir.
+\begin{workedexamplebox}{Aynı ortalama, farklı burst}
+$a=0.01$, $b=0.09$, $p_G=0$, $p_B=1$ için $\pi_B=0.1$ ve ortalama kayıp yüzde 10'dur. Belirli üç ardışık kayıp olasılığı $0.1(0.91)^2=0.08281$ olur. Bağımsız yüzde 10 kayıpta aynı olasılık $0.001$'dir. Eşit ortalama kayıp oranına rağmen uzun kesintiler açısından iki ağ aynı değildir.
+\end{workedexamplebox}
+
+\section{Age of Information: verinin yaşını ölçmek}
+Son kabul edilen en yeni örneğin üretim anı $u(t)$ ise $\Delta(t)=t-u(t)$ bilgi yaşıdır \cite{yates2021}. Yeni örnek kabul edilene kadar eğim 1, kabul anında düşüş vardır. Eski veya sıra dışı bir örneğin kabul edilmesi $u(t)$ değerini geriye götürmemelidir. Tek bir paketin gecikmesi, örnekler arasındaki boşluğu ölçmez.
+
+Sabit $T$ periyotla üretilen, sabit $d<T$ gecikmeli ve kayıpsız örneklerde yaş her varışta $d$ değerine iner, sonraki varıştan önce $d+T$ değerine yaklaşır. Zaman ortalaması
+\[
+\overline\Delta=\frac1T\int_0^T(d+s)\,\dd s=d+T/2.
+\]
+Örneğin 1 ms periyot, 0.2 ms gecikme için ortalama 0.7 ms ve tepe 1.2 ms'dir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=5.8cm,xlabel={Zaman (ms)},ylabel={Bilgi yaşı (ms)},xmin=.2,xmax=5.2,ymin=0,ymax=3.4,grid=major]
+\addplot[UYMBlue,thick] coordinates {(.2,.2)(1.2,1.2)(1.2,.2)(2.2,1.2)(3.2,2.2)(4.2,3.2)(4.2,.2)(5.2,1.2)};
+\addplot[UYMRed,dashed,domain=.2:5.2] {2};
+\end{axis}
+\end{tikzpicture}
+\caption{İki ardışık örneğin kaybı (2 ve 3 ms üretimleri) halinde yaş artışı. Kesikli çizgi örnek 2 ms tazelik eşiğidir.}
+\end{figure}
+
+Bağımsız başarı olasılığı $q=1-p>0$, sabit üretim periyodu $T$ ve sabit gecikme $d$ için ardışık başarılı varışlar arasındaki süre $Y=NT$, $N$ geometrik rastgele değişken olsun. $\mathbb E[N]=1/q$ ve $\mathbb E[N^2]=(2-q)/q^2$. Yenilenme ödülü yaklaşımıyla
+\[
+\overline\Delta=\frac{\mathbb E[dY+Y^2/2]}{\mathbb E[Y]}
+=d+\frac{T(1+p)}{2(1-p)}.
+\]
+Bu sonuç sabit gecikmeli bağımsız kayıp modeline aittir. Korelasyonlu kayıp veya kuyruk gecikmesi için aynı formül kullanılamaz. $p=0.1$, $T=1$ ms ve $d=0.2$ ms için yaklaşık 0.8111 ms bulunur. Ortalama değer, tazelik eşiğinin aşılmayacağı anlamına gelmez.
+
+\section{Zaman aşımı, eski komut ve güvenli geçiş}
+Son örnek yaşı üst sınırı $\widehat\Delta+\varepsilon$ ile belirlenebiliyorsa uygulama $\widehat\Delta+\varepsilon\leq A_{\max}$ koşulunu kontrol eder. Negatif yaş, zaman damgası veya saat sözleşmesi hatası olarak incelenmelidir. Timeout yerel monoton zamanla hesaplanabilir; ancak son alınan paketin gerçekten yeni üretilmiş olduğunu tek başına göstermez. Oturum ve sıra numarası, kaynak zaman damgası, geçerlilik süresi ve alıcı watchdog'u birlikte kullanılır.
+
+FIFO kuyruk bütün kayıtları koruyabilir fakat canlı kontrol için eski ölçümlerin işlenmesine neden olabilir. En güncel geçerli değeri tutan tek elemanlı mailbox, bazı periyodik durum mesajları için daha uygun olabilir. Olay kayıtları, güvenlik mesajları ve işlem komutları aynı biçimde atılamaz. Mesaj türüne göre teslim ve tazelik sözleşmesi ayrılmalıdır.
+
+Yerel watchdog tetiklendiğinde son komutu tutma, yumuşak durma, güvenli tork kapatma veya başka bir geçiş arasından risk analiziyle seçim yapılır. Ağ kopukken uzaktan durdurma mesajına tek başına güvenilemez. Bu kitap örnek timeout algoritması verir, fonksiyonel güvenlik sertifikası veya belirli makine için güvenli durum ilan etmez.
+
+\section{Dört eksenli servo hücresinde zaman bütçesi}
+İlk bölümdeki 1 ms çevrimin iki ağ yönü için ayrı ayrı 150 $\mu$s üst bütçe tahsis edilmişti. Örnek FIFO ağ sınıfı için $b=4000$ bit, $r=6.4$ Mbit/s, $R=50$ Mbit/s ve $T=40\,\mu$s kabul edelim. $r<R$ olduğundan deterministik gecikme sınırı $40+80=120\,\mu$s ve backlog sınırı $4000+256=4256$ bit olur. Bu yaklaşık 532 baytlık model backlog'udur; tampon tahsisinde paketleşme ve bellek yönetimi eklenir.
+
+Her yönde aynı sözleşmenin gerçekten sağlandığı varsayımıyla diğer aşamalar 80, 100 ve 120 $\mu$s ise uçtan uca üst bütçe $80+120+100+120+120=540\,\mu$s olur. 20 $\mu$s ölçüm/saat belirsizliğiyle gözlemsel sınama eşiği ayrıca tasarlanır; bu belirsizlik doğrudan gerçek fiziksel gecikme değildir. 600 $\mu$s hedefinden fiziksel bütçe için 60 $\mu$s marj kalır. Hızlı ve yavaş trafik sınıfları için ayrı hizmet ve geliş zarfları gereklidir.
+
+\section{Monte Carlo ve deterministik deney laboratuvarı}
+Eşlik eden Python betiği sabit tohumla M/M/1 FIFO modelinde 200000 ölçülen paketi, bağımsız ve iki durumlu kayıp dizilerini ve bilgi yaşını üretir. Isınma örnekleri atılır; analitik ortalamalarla makul tolerans içinde kıyaslanır. Aynı betik Lindley bağıntısını, iki durumlu kayıp olasılığını ve deterministik sınırları doğrudan hesaplar. Monte Carlo sonucu matematiksel en kötü durum kanıtı değildir. Modelin dışında kalan kesintiler, servis değişimi, öncelik ve saat hataları gerçek HIL deneyinde ayrıca uygulanmalıdır.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item Ölçüm noktaları, saat belirsizliği, deadline ve veri tazeliği ayrı tanımlandı mı?
+\item Ortalama, P99, maksimum gözlem, analitik üst sınır ve kayıp oranı ayrı raporlandı mı?
+\item Trafik zarfı ve hizmet eğrisi gerçek mimaride doğrulanabilir mi?
+\item Kayıp patlamaları ve sıralama değişimi hata modeline dahil mi?
+\item Eski mesajların yeniden oynatılması ve yeniden başlatma ayrı sınandı mı?
+\item Yerel güvenli davranış ağın ulaşılabilirliğinden bağımsız mı?
+\end{itemize}
+\begin{enumerate}
+\item 1500 baytlık bir paketin 100 Mbit/s ve 1 Gbit/s hatlarda serileştirme süresini hesaplayın.
+\item $\lambda=7000$ ve $\mu=10000$ paket/s için M/M/1 ortalama süre, P99 ve 1 ms deadline aşılma olasılığını bulun.
+\item 6000 bit burst, 4 Mbit/s geliş, 20 Mbit/s hizmet ve 50 $\mu$s latency için backlog ve gecikme üst sınırını hesaplayın.
+\item İki durumlu modelde $a=0.02,b=0.18,p_G=0,p_B=1$ için dört ardışık kayıp olasılığını bulun ve bağımsız modelle karşılaştırın.
+\item 2 ms periyot, 0.3 ms gecikme ve yüzde 20 bağımsız kayıpta ortalama bilgi yaşını türetin.
+\item 4 ms tazelik eşiği olan bir kontrolcüye 2.8 ms ölçülen yaş ve 1.5 ms saat belirsizliği gelirse kabul kararını verin.
+\item Bir FIFO kuyruğu ve en güncel değer mailbox'u için aynı burst trafiğini simüle edin; teslim oranı ve yaşı birlikte raporlayın.
+\item Servo hücresinde 150 $\mu$s ağ bütçesini doğrulamak için ölçüm, analitik zarf ve arıza enjeksiyonu planı hazırlayın.
+\end{enumerate}
+\chapterbibliography
