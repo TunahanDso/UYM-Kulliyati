@@ -100,7 +100,7 @@ chapters:
   - number: 25
     title: "Bacaklı Robotların Kinematik ve Dinamik Temelleri"
     part: 5
-    status: planned
+    status: draft
   - number: 26
     title: "Uçan ve Yüzen Robotlarda Altı Serbestlik Dereceli Hareket"
     part: 5
