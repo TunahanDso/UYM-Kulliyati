@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=Latex,scale=1.1]
+\draw[->] (-2,0)--(3,0) node[right] {$x$};
+\draw[->] (0,-1.8)--(0,3) node[above] {$y$};
+\begin{scope}[rotate=35]
+\draw[fill=UYMLightBlue,draw=UYMBlue,thick] (-.75,-.48) rectangle (.75,.48);
+\fill[UYMGray] (-.48,-.65) rectangle (.48,-.48);
+\fill[UYMGray] (-.48,.48) rectangle (.48,.65);
+\draw[UYMGreen,very thick,->] (0,0)--(2,0) node[right] {$v$};
+\draw[UYMRed,thick,dashed,->] (0,0)--(0,1.6) node[above] {yasak};
+\draw[UYMAmber,->] (-1,0) arc (180:110:1) node[above left] {$\omega$};
+\end{scope}
+\draw[UYMAmber,->] (1.2,0) arc (0:35:1.2) node[midway,right] {$\theta$};
+\end{tikzpicture}
