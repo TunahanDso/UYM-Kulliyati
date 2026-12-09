@@ -1,0 +1,5 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=5.5cm,xlabel={Zaman [s]},ylabel={Enerji artığı [J]},grid=major,scaled y ticks=true]
+\addplot[UYMGreen,thick] table[x=t,y=energy_balance,col sep=comma]{simulations/data/ch15_motion.csv};
+\end{axis}
+\end{tikzpicture}
