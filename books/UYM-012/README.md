@@ -1,7 +1,7 @@
 # UYM-012 — Mekatronik Ürünün Endüstrileştirilmesi
 
-**Durum:** Planlandı
+**Durum:** Yazım devam ediyor
 
-Bu dizin, kitabın LaTeX kaynakları, bölüm dosyaları, şekilleri, simülasyonları, kod ekleri ve doğrulama kayıtları için ayrılmıştır.
+28 bölümlük çalışma planı: [book-plan.md](book-plan.md).
 
-Aktif geliştirmeye alındığında yapı `templates/book-template/` standardına göre genişletilir.
+İlk bölüm, iki TikZ/PGFPlots şekli, Python doğrulama betiği, kaynakça ve çalışma baskısının LaTeX giriş dosyası hazırlanmıştır. Derleme ve bağımsız teknik inceleme henüz tamamlanmamıştır.
