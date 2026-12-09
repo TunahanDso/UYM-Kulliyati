@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=35mm,minimum height=11mm}]
+\node[n](r)at(0,0){Referans};
+\node[n](c)at(3.7,0){Kontrol\\$\hat M,\hat b,\hat G$};
+\node[n](p)at(3.7,-1.6){Sürücü ve bitki\\$M_p,b_p,G_p$};
+\node[n](s)at(0,-1.6){Sensör modeli};
+\node[draw=UYMAmber,rounded corners,align=center,font=\small](o)at(3.7,-3.1){Bağımsız oracle\\ve kabul metrikleri};
+\draw[->,thick](r)--(c);\draw[->,thick](c)--(p);\draw[->,thick](p)--(s);\draw[->,thick](s.north)--++(0,.45)-|(c.south west);
+\draw[->,UYMAmber](p)--(o);
+\draw[->,UYMAmber](r.west)--++(-.4,0)|-(o.west);
+\end{tikzpicture}
