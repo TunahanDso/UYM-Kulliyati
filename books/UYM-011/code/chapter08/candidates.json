@@ -1,0 +1,55 @@
+{
+  "scope": "synthetic design trade study; not actual hardware measurements",
+  "deadline_s": 0.5,
+  "target_rad_s": 2,
+  "local_limit_ms": 5,
+  "tolerance_fraction": 0.1,
+  "model_error_rad_s": 0.05,
+  "candidates": [
+    {
+      "id": "A",
+      "J": 0.02,
+      "b": 0.04,
+      "tau": 0.14,
+      "local_ms": 4,
+      "cost": 100,
+      "power": 62
+    },
+    {
+      "id": "B",
+      "J": 0.018,
+      "b": 0.04,
+      "tau": 0.14,
+      "local_ms": 4.2,
+      "cost": 115,
+      "power": 60
+    },
+    {
+      "id": "C",
+      "J": 0.02,
+      "b": 0.04,
+      "tau": 0.16,
+      "local_ms": 3.6,
+      "cost": 130,
+      "power": 72
+    },
+    {
+      "id": "D",
+      "J": 0.025,
+      "b": 0.04,
+      "tau": 0.14,
+      "local_ms": 5.4,
+      "cost": 85,
+      "power": 58
+    },
+    {
+      "id": "E",
+      "J": 0.02,
+      "b": 0.04,
+      "tau": 0.14,
+      "local_ms": 4.5,
+      "cost": 125,
+      "power": 67
+    }
+  ]
+}

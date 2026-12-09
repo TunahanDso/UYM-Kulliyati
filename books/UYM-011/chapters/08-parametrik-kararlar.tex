@@ -1,0 +1,240 @@
+\chapter{Parametrik Modeller, Tahsis ve Mimari Kararlar}
+\label{ch:architecture-decisions}
+\begin{chaptergoalbox}
+Parametrik model ile tasarım uzayını tanımlamak; zorunlu kısıtlar ve tercihleri ayırmak; belirsizlik altında performans marjı hesaplamak; çok amaçlı optimizasyon ve Pareto baskınlığı kullanmak; karar hassasiyetini incelemek; mimari seçimi gerekçe, kanıt ve yeniden değerlendirme koşullarıyla kaydetmek.
+\end{chaptergoalbox}
+
+\section{Mimari kararın mühendislik anlamı}
+Bir mimari karar, yalnızca en güçlü işlemciyi veya en büyük motoru seçmek değildir. Sistem düzeyindeki hedefler kaynak, fizik, zaman, maliyet, risk ve yaşam döngüsü koşulları altında birlikte değerlendirilir. NASA sistem mühendisliği el kitabındaki karar analizi ve tasarım çözümü süreçleri, alternatiflerin tanımlı ölçütler altında değerlendirilmesini ve gerekçelerin kaydedilmesini ele alır \cite{nasa2016,nasaLogical}. Bu bölüm bu yaklaşımı küçük, yeniden üretilebilir bir servo örneğinde matematiksel hale getirir.
+
+\begin{definitionbox}{Tasarım değişkeni, parametre ve kısıt}
+Tasarım değişkeni mühendislik kararıyla seçilebilen büyüklüktür. Parametre, belirli bir model değerlendirmesinde sabit kabul edilen büyüklüktür; başka bir değerlendirmede değişebilir. Kısıt, bir çözümün kabul edilebilirliğini belirleyen koşuldur. Bir parametrenin seçilebilir veya belirsiz olması proje bağlamına bağlıdır.
+\end{definitionbox}
+
+\section{Parametrik bağımlılık ve çözüm uzayı}
+Tasarım değişkenleri $\vect x$, belirsiz büyüklükler $\vect z$, hesaplanan büyüklükler $\vect y$ olsun:
+\[
+h(\vect x,\vect z,\vect y)=0,\qquad
+g(\vect x,\vect z,\vect y)\leq0.
+\]
+Bir parametrik model bağıntıları ve değişkenler arasındaki bağları ifade eder. Her bağıntı nedensel bir hesap sırası tanımlamayabilir. Örneğin $P=vi$ denkleminde güç, gerilim veya akımdan hangisinin bilinmeyen olduğu çözüm bağlamına göre belirlenir. Bağıntılar çelişkili, eksik veya birden fazla çözümlü olabilir.
+
+Tasarım uzayı sürekli, ayrık veya karma olabilir. Motor tipi ayrık; çalışma torku sürekli; işlemci tahsisi kategorik bir değişkendir. Ayrık seçenekleri sayısal olarak kodlamak, kodların aritmetik ortalamasının fiziksel anlam taşıdığı anlamına gelmez.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=34mm,align=center,minimum height=12mm,font=\small}]
+\node[b] (x) {Tasarım\\$J,b,\tau$};
+\node[b,right=of x] (model) {Parametrik\\dinamik model};
+\node[b,right=of model] (out) {Hız ve\\performans marjı};
+\node[b,below=of model] (z) {Belirsizlik\\ve tolerans};
+\draw[->] (x)--(model);
+\draw[->] (z)--(model);
+\draw[->] (model)--(out);
+\end{tikzpicture}
+\caption{Parametrik modelin girdi, belirsizlik ve çıktı ilişkileri.}
+\end{figure}
+
+\section{Tahsis ve sistem bütçeleri}
+Bölüm 5'te işlevsel tahsis Boole matrisleriyle, Bölüm 6'da güç ve zaman bütçeleriyle ele alındı. Şimdi bu iki yaklaşımı tasarım kararıyla birleştirelim. $a_{ij}\in\{0,1\}$ işlev $i$ için gerçekleştirme öğesi $j$'nin seçildiğini göstersin. Tek birincil sorumlu varsayımı altında
+\[
+\sum_j a_{ij}=1.
+\]
+Kaynak tüketimi $r_{ij}$ ve öğe kapasitesi $R_j$ ise
+\[
+\sum_i r_{ij}a_{ij}\leq R_j
+\]
+gibi kısıtlar yazılabilir. Bu doğrusal bütçe, kaynak tüketiminin toplamsal ve ilgili çalışma koşullarında ölçülebilir olduğunu varsayar. Paylaşılan bellek, kuyruk, önbellek ve ısı etkileşimleri doğrusal olmayan davranış yaratabilir. Güvenlik açısından ayrılması gereken iki işlev için $a_{ij}+a_{kj}\leq1$ gibi bir tahsis kısıtı getirilebilir; bu tek başına fiziksel bağımsızlık kanıtı değildir.
+
+Zaman bütçesinde yalnızca toplam süre değil, kritik yol, çalışma öncelikleri ve kaynak paylaşımı incelenir. Bölüm 5'teki 5 ms yerel süre sınırı bu bölümde adaylar için verilen sentetik üst sınırlarla temsil edilecektir. Gerçek uygulamada ölçüm ve çizelgelenebilirlik analizi gereklidir.
+
+\section{Zorunlu koşullar ve tercihler}
+Uygun çözüm kümesini
+\[
+\mathcal X_F=\{\vect x\in\mathcal X:g_j(\vect x)\leq0,\ \forall j\}
+\]
+olarak tanımlayalım. Maliyet veya güç tüketimi gibi tercih edilen ölçütler, zorunlu koşullar sağlandıktan sonra karşılaştırılır. Bir zorunlu gereksinimin ihlalini düşük maliyetle telafi etmek, gereksinimin kendisi yetkili süreçle değiştirilmedikçe kabul edilebilir değildir.
+
+Kısıtların sağlanması ölçüm ve model belirsizliğine bağlı olabilir. Sağlam (robust) uygunluk, tanımlı belirsizlik kümesindeki tüm durumlarda kısıtın sağlanmasıdır:
+\[
+\sup_{\vect z\in\mathcal Z}g_j(\vect x,\vect z)\leq0.
+\]
+Bu ifade ancak $\mathcal Z$ geçerli bir belirsizlik kümesiyse anlamlıdır. Olasılıksal kısıtlar ise dağılım ve risk seviyesi gerektirir; sağlam aralık analizi ile aynı değildir.
+
+\section{Servo ekseni için sağlam parametrik model}
+Bölüm 2'nin R-01 gereksinimi 0.1 Nm sabit net torkla tanımlanmıştı. Bu bölümde ayrı bir aday tasarım görevi kullanıyoruz: tasarımcı net torku seçebilir, hedef sıfır başlangıç hızından 0.5 s içinde en az 2 rad/s ve yerel kontrolün tamamlanma sınırı 5 ms'dir. R-01 değiştirilmemiştir.
+
+\[
+\omega(T;J,b,\tau)=\frac{\tau}{b}
+(1-e^{-bT/J}).
+\]
+$J,b,\tau,T>0$ olduğunda hız $J$ ve $b$ arttıkça azalır. Atalet türevi
+\[
+\frac{\partial\omega}{\partial J}
+=-\frac{\tau T}{J^2}e^{-bT/J}
+\]
+negatiftir. Sürtünme için
+\[
+\frac{\partial\omega}{\partial b}
+=\frac{\tau}{b^2}[(1+s)e^{-s}-1],
+\quad s=bT/J>0.
+\]
+$e^s>1+s$ olduğu için ikinci türev de negatiftir. Bu monotonluk, bağımsız dikdörtgen tolerans kümesinin en kötü köşesini bulmaya olanak verir.
+
+Nominal $J_0,b_0$ için her iki büyüklükte yüzde 10 tolerans varsayılırsa
+\[
+J\in[0.9J_0,1.1J_0],\quad
+b\in[0.9b_0,1.1b_0].
+\]
+En kötü hız, $J=1.1J_0$ ve $b=1.1b_0$ için hesaplanır:
+\[
+\omega_{\rm worst}
+=\frac{\tau}{1.1b_0}(1-e^{-b_0T/J_0}).
+\]
+Torkun belirtilen net değeri sağlayabildiği varsayılmıştır. Akım, gerilim, termal sınır ve bozucu yükün etkisi bu modelde ayrıca değerlendirilmemiştir.
+
+\section{Beş aday mimari}
+Adaylar sentetik olarak oluşturulmuştur. Maliyet birimi göreli puandır; gerçek fiyat veya tedarik teklifi değildir. Güç değerleri örnek sistem düzeyi bütçeleri olup tork denkleminden türetilmemiştir. Yerel zamanlar varsayılan üst sınırlardır; ölçülmüş WCET değildir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Aday & $J_0$ & $b_0$ & $\tau$ & ms & Maliyet & W\\
+\midrule
+A & .020 & .040 & .14 & 4.0 & 100 & 62\\
+B & .018 & .040 & .14 & 4.2 & 115 & 60\\
+C & .020 & .040 & .16 & 3.6 & 130 & 72\\
+D & .025 & .040 & .14 & 5.4 & 85 & 58\\
+E & .020 & .040 & .14 & 4.5 & 125 & 67\\
+\bottomrule
+\end{tabular}
+\caption{Aday tasarımlar; $J$ kg\,m$^2$, $b$ Nm\,s/rad ve $\tau$ Nm cinsindendir.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrl}
+\toprule
+Aday & Nominal hız & En kötü hız & Hız marjı & Zaman marjı & Uygunluk\\
+\midrule
+A & 2.21242 & 2.01129 & .01129 & 1.0 & Evet\\
+B & 2.34782 & 2.13439 & .13439 & .8 & Evet\\
+C & 2.52848 & 2.29862 & .29862 & 1.4 & Evet\\
+D & 1.92735 & 1.75214 & -.24786 & -.4 & Hayır\\
+E & 2.21242 & 2.01129 & .01129 & .5 & Evet\\
+\bottomrule
+\end{tabular}
+\caption{Analitik hızlar ve marjlar. Hız rad/s, zaman marjı ms cinsindendir.}
+\end{table}
+
+A adayı sağlam koşulu ancak 0.01129 rad/s marjla karşılar. Bu marj, hesaba alınmamış model hatası karşısında yeterli olmayabilir. D adayı düşük maliyetine rağmen her iki zorunlu koşulu ihlal eder. E adayı uygun olmakla birlikte A ile aynı hız performansına, daha yüksek maliyet ve güce sahiptir.
+
+\section{Pareto baskınlığı ve çok amaçlı karar}
+Minimizasyon biçiminde amaç vektörü
+\[
+\vect f(\vect x)=(C(\vect x),P(\vect x),-\omega_{\rm worst}(\vect x)).
+\]
+Uygun $a$ adayı uygun $b$ adayına göre bütün amaçlarda daha kötü değilse ve en az birinde kesin olarak daha iyiyse $a$ adayı $b$'ye baskındır:
+\[
+a\prec b\Longleftrightarrow
+(\forall i:f_i(a)\leq f_i(b))\land
+(\exists j:f_j(a)<f_j(b)).
+\]
+Baskın olmayan uygun adayların kümesi Pareto kümesidir. Verilen sonlu adaylar için A, B, C Pareto kümesini oluşturur. E, A tarafından baskılanır. D uygun olmadığı için karşılaştırmaya dahil edilmez. Bu sonuç tüm olası fiziksel tasarım uzayının küresel Pareto cephesi değildir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6.5cm,xlabel={Göreli maliyet},ylabel={En kötü hız (rad/s)},xmin=80,xmax=140,ymin=1.65,ymax=2.4,grid=major,legend pos=north west]
+\addplot[only marks,mark=*,UYMBlue,mark size=3pt] coordinates {(100,2.01129) (115,2.13439) (130,2.29862)};
+\addlegendentry{Pareto adayları}
+\addplot[only marks,mark=square*,gray] coordinates {(125,2.01129)};
+\addlegendentry{Baskılanan E}
+\addplot[only marks,mark=x,UYMRed,mark size=4pt] coordinates {(85,1.75214)};
+\addlegendentry{Uygun olmayan D}
+\addplot[dashed,UYMGreen,domain=80:140]{2};
+\addlegendentry{Hız sınırı}
+\node[font=\scriptsize,above] at (axis cs:100,2.01129) {A};
+\node[font=\scriptsize,above] at (axis cs:115,2.13439) {B};
+\node[font=\scriptsize,right] at (axis cs:130,2.29862) {C};
+\end{axis}
+\end{tikzpicture}
+\caption{Üç amaçlı karşılaştırmanın maliyet--hız izdüşümü. Güç boyutu grafikte gösterilmemiştir.}
+\end{figure}
+
+\section{Ağırlıklı değerlendirme ve hassasiyet}
+Farklı birimlerdeki amaçları doğrudan toplamak fiziksel anlam taşımaz. Normalizasyon için açık referans aralıkları gerekir. Uygun A, B, C, E adaylarının en küçük ve en büyük değerlerini sabitleyerek
+\[
+q_C=\frac{C_{\max}-C}{C_{\max}-C_{\min}},\quad
+q_P=\frac{P_{\max}-P}{P_{\max}-P_{\min}},\quad
+q_\omega=\frac{\omega-\omega_{\min}}{\omega_{\max}-\omega_{\min}}
+\]
+tanımlayalım. Payda sıfırsa ölçüt bu adaylar arasında ayırt edici değildir; sabit puan politikası açıklanmalıdır. Ağırlıklı fayda
+\[
+U=w_Cq_C+w_Pq_P+w_\omega q_\omega,\quad
+w_i\geq0,\quad \sum_iw_i=1
+\]
+olarak hesaplanabilir. Bu yöntem tercihleri temsil eder, güvenlik veya kabul koşullarının yerine geçmez. Normalizasyon kümesinin değişmesi sonuçları değiştirebilir; bu nedenle karar kaydında referanslar dondurulmalıdır.
+
+\begin{workedexamplebox}{Maliyet ve performans önceliği}
+Maliyet, güç ve hız için sırasıyla $(0.5,0.2,0.3)$ ağırlıkları kullanıldığında A yaklaşık 0.66667, B 0.57853, C 0.30000 fayda puanı alır. A birinci gelir. Hız önceliği $(0.2,0.2,0.6)$ olursa C 0.60000, B yaklaşık 0.55706 ve A 0.36667 olur. Tercih değişikliği mimari kararı değiştirebilir; fiziksel uygunluk koşulları ise aynı kalır.
+\end{workedexamplebox}
+
+A ve C için eşit fayda sınırı
+\[
+w_C+\frac56w_P=w_\omega
+\]
+olarak elde edilir. Bu iki aday arasındaki sınır B'nin her zaman daha düşük puanlı olduğu anlamına gelmez. Ağırlıkların anlamı, ölçekler ve tercih modeli paydaşlarla birlikte değerlendirilmelidir.
+
+\section{Model hatası, marj ve karar güveni}
+İdeal model için $\omega_{\rm worst}$ hesaplandı. Ek olarak hız tahmin hatası için temkinli $e_{\rm model}=0.05$ rad/s sınırı varsayılırsa
+\[
+m_{\rm assured}=\omega_{\rm worst}-2-e_{\rm model}
+\]
+olur. A için $-0.03871$, B için $0.08439$, C için $0.24862$ rad/s elde edilir. Böylece A ve E yeni hata bütçesi altında uygun değildir. Bu hata sınırı öğretici varsayımdır; gerçek model hatasına ilişkin deneysel kanıt değildir. Karar değişimini göstermek için kullanılmıştır.
+
+Marjın büyük olması her zaman yüksek güven anlamına gelmez. Model geçerliliği, tolerans sınırları, tahmin belirsizliği ve parametrelerin fiziksel gerçekliği ayrı değerlendirilmelidir. Modelin geçerlilik alanı dışında büyük bir hesaplanmış marj anlamsız olabilir.
+
+\section{Mimari karar kaydı}
+Bir mimari karar kaydı (ADR), kararın bağlamını, değerlendirilen alternatifleri, zorunlu kısıtları, tercih ölçütlerini, kullanılan modeli, kanıtı ve yeniden değerlendirme koşullarını içermelidir. Örnekte B, güç ve hız marjı arasında bir aday olarak değerlendirilebilir; gerçek paydaş ağırlıkları belirlenmediğinden kesin ürün kararı verilmemiştir.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{p{34mm}X}
+\toprule
+Kayıt alanı & Öğretici örnek\\
+\midrule
+Kimlik ve durum & ADR-008, öneri; onaylanmadı\\
+Bağlam & Servo hız ve yerel zaman hedefi\\
+Alternatifler & A, B, C, D, E\\
+Zorunlu koşullar & En kötü hız en az 2 rad/s, yerel süre en çok 5 ms\\
+Tercihler & Maliyet, güç, hız marjı\\
+Model ve kanıt & Analitik cevap ve aday parametre dosyası\\
+Açık risk & Tork erişilebilirliği, model hatası, WCET\\
+Yeniden inceleme & Tolerans, yük, güç bütçesi veya hedef değişirse\\
+\bottomrule
+\end{tabularx}
+\caption{Bir kararın gerekçesinin ve sınırlarının saklanması.}
+\end{table}
+
+Karar kayıtlarının dijital izde gereksinim, model sürümü ve doğrulama kanıtına bağlanması gerekir. Bir kararın daha sonra yanlış olduğu anlaşılırsa önceki kaydın silinmesi yerine yeni kayıtla geçersiz kılınması, mühendislik tarihinin korunmasını sağlar.
+
+\section{Uygulama ve yeniden üretilebilirlik}
+Ek Python laboratuvarı adayları JSON dosyasından okur; nominal ve sağlam hızları hesaplar; uygunluk denetimi, Pareto elemesi ve normalizasyonlu fayda hesabı yapar. Seçilmiş senaryolar için CSV çıktı üretir. Aday veri dosyasının özeti sonuçlarla birlikte kaydedilir. Bu küçük sonlu tarama bir genel optimizasyon çözücüsü, SysML ayrıştırıcısı veya gerçek sistem doğrulaması değildir.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Net torku tasarım değişkeni ile sabit gereksinim koşulu olarak kullanmanın farkını açıklayın.
+\item A adayı için tolerans yüzde 15'e çıkarılırsa en kötü hızını hesaplayın.
+\item D adayının yalnızca düşük maliyetle kabul edilemeyeceğini kısıtlar üzerinden gösterin.
+\item E adayının A tarafından baskılanmasını üç amaç üzerinden ispatlayın.
+\item Hız model hatası 0.15 rad/s varsayılırsa hangi adayların uygun kalacağını bulun.
+\item Bir mimari karar kaydına yeni bir termal sınır eklenince hangi analizlerin yeniden yürütülmesi gerektiğini açıklayın.
+\end{enumerate}
+\subsection*{Seçili çözümler}
+İkinci soruda nominal hız $2.21242/1.15\simeq1.92385$ rad/s olur; A uygun değildir. D, 2 rad/s ve 5 ms koşullarının ikisini de ihlal eder. E aynı en kötü hıza rağmen daha yüksek maliyet ve güç tüketimine sahiptir. Beşinci soruda yalnız C hız ve zaman koşullarını birlikte karşılar.
+
+\section{Kısım II değerlendirmesi}
+Beşinci bölümde işlev ve mantıksal sorumluluk, altıncı bölümde fiziksel arayüzler, yedinci bölümde SysML gösterimleri ve sekizinci bölümde nicel mimari kararlar işlendi. Bu dört bölüm gereksinimden fiziksel gerçekleştirmeye ve karar gerekçesine uzanan bir yöntem sağlar. Kısım III, fiziksel modelleri daha derin matematiksel temeller üzerinde kuracaktır: durum uzayı, diferansiyel-cebirsel denklemler, hibrit dinamikler, enerji tabanlı modelleme ve çok fizikli sistemler.
+\chapterbibliography

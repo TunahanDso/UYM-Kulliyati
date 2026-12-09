@@ -1,5 +1,5 @@
 book: UYM-011
-version: '0.7'
+version: '0.8'
 chapters:
   - number: '01'
     title: "Sistem düşüncesi ve model merkezli mühendislik"
@@ -39,7 +39,8 @@ chapters:
   - number: '08'
     title: "Parametrik modeller, tahsis ve mimari kararlar"
     part: 2
-    status: planned
+    status: draft
+    file: chapters/08-parametrik-kararlar.tex
   - number: '09'
     title: "Durum uzayı, DAE ve hibrit dinamikler"
     part: 3
