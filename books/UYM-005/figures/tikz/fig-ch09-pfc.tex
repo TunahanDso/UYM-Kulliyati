@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small,blk/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,minimum width=2.3cm,minimum height=10mm}]
+\node[blk] (ac) at (0,0) {AC\\kaynak};
+\node[blk] (br) at (3,0) {Diyot\\köprü};
+\node[blk] (boost) at (6,0) {Boost\\güç katı};
+\node[blk] (bus) at (9,0) {DC bara\\ve yük};
+\draw[->,thick] (ac)--(br);\draw[->,thick] (br)--(boost);\draw[->,thick] (boost)--(bus);
+\node[blk] (outer) at (9,-2) {Dış gerilim\\çevrimi};
+\node[blk] (inner) at (6,-2) {İç akım\\çevrimi};
+\node[blk] (mult) at (3,-2) {$i_L^*=Gv_r$\\referans};
+\draw[->,UYMGreen] (bus)--(outer);
+\draw[->,UYMGreen] (outer.south)--(9,-3)--(3,-3)--(mult.south);
+\draw[->,UYMGreen] (br)--(mult);
+\draw[->,UYMGreen] (mult)--(inner);
+\draw[->,UYMRed] (inner)--(boost);
+\end{tikzpicture}
