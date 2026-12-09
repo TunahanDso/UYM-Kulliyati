@@ -1,0 +1,211 @@
+\chapter{Sensörlü ve Sensörsüz Rotor Kestirimi}
+\label{chap:rotor-estimation}
+\begin{chaptergoalbox}
+Okuyucu mekanik konum, elektriksel açı ve akı yönü arasındaki farkı açıklayabilecek; enkoder, Hall ve resolver ölçümlerinin hata bütçesini kurabilecek; geri EMK tabanlı genişletilmiş durum gözlemcisini, kayan kipli gözlemciyi ve PLL'yi türetebilecek; EKF'nin model ve ölçüm Jacobianlarını oluşturabilecek; duruşta gözlenebilirlik kaybını ve yüksek frekanslı belirgin kutupluluk kestirimindeki kutup belirsizliğini açıklayabilecek; kestirim geçerliliği ile güvenli tahrik arasında bağımsız kabul sınırı tanımlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Ölçülmesi gereken fiziksel büyüklük}
+Bölüm 19'da Park dönüşümünün referans açısı tanımlandı. PMSM'de rotor mıknatıs akısına yönlendirme için $\theta_e=p\theta_m+\theta_0$ gerekir; asenkron makinede rotor akısı açısı mekanik rotor elektriksel açısına kayma açısının eklenmesiyle bulunur. Bir servo ekseninin mekanik çok turlu konumu, elektriksel modulo $2\pi$ açısı ve yük tarafı konumu aynı bilgi değildir. Örneğin sekiz kutuplu makinede bir mekanik turda dört elektriksel tur bulunur; yalnız elektriksel açıdan mutlak mekanik tur veya kutup çifti sektörü benzersiz çıkarılamaz. Konum kestirimi akım çevriminin doğru eksene yönlenmesi için, hız kestirimi de ileri besleme, hız denetimi ve gözetim için gereklidir.
+
+Kestirici arayüzü bir açı sayısından ibaret olmamalıdır: zaman damgası, referans yönü, elektriksel/mekanik birim, hız, geçerlilik, güven ölçütü ve arıza nedeni taşınmalıdır. Geçersiz açı sıfır açı değildir. Ölçümün eskimesi ile gerçek rotorun durması ayrı durumlardır.
+
+\section{Artımlı ve mutlak enkoderler}
+Artımlı enkoderde A ve B kanalları faz farkıyla hareket yönünü gösterir. Üretici bir turda $N$ tam A kanal periyodu belirtiyorsa dört kenarlı quadrature sayımıyla $N_c=4N$ sayım/tur elde edilebilir. Katalog zaten count/revolution veriyorsa yeniden dörtle çarpılmaz. Sayım $n$, yön işareti $\sigma\in\{-1,1\}$, başlangıç sayımı $n_0$:
+\[
+\theta_m=2\pi\sigma(n-n_0)/N_c,\qquad
+\Delta\theta_e=2\pi p/N_c.
+\]
+Z indeksinin bir turda bir kez bulunması mutlak elektriksel sıfırın kendiliğinden kalibre edildiği anlamına gelmez. Başlangıçta indeks görülmeden mekanik referans belirsiz olabilir. Sayaç taşması, eksik kenar, gürültü ve kablo arızaları ayrı tanılanır. Mutlak enkoder tek tur açısını doğrudan kodlayabilir; çok turlu türler ek tur bilgisi sunar. Seri haberleşme gecikmesi, bütünlük kontrolü ve örnek yaşı kaydedilmelidir.
+
+\begin{workedexamplebox}{Enkoder çözünürlüğü ve hız nicemlemesi}
+1024 periyot/tur ve dört kenarlı sayım, 4096 count/tur verir. Mekanik adım 0,087890625 derece, $p=4$ için elektriksel adım 0,3515625 derece. 1 ms sayım farkı hız kestiriminde bir count artışı $2\pi/(4096\cdot0{,}001)=1{,}534$ rad/s mekanik hıza karşılık gelir. Bu değer düşük hızdaki nicemleme adımıdır, ölçüm doğruluğu veya azami hız değildir.
+\end{workedexamplebox}
+
+Sabit pencere farkı $\hat\omega_m=2\pi\sigma\Delta n/(N_c T)$ yüksek hızda kullanışlı olabilir, düşük hızda sıfır ve ayrık darbeler üretir. Kenar zaman aralığıyla $\hat\omega_m=2\pi\sigma/(N_c\Delta t)$ kestirimi düşük hız çözünürlüğünü iyileştirebilir; duruşta yeni kenar oluşmaz, zaman aşımı ve işaret yönetimi gerekir. Açı farkı modüler alınacaksa gerçek ardışık hareketin yarım turdan küçük olduğu veya çok turlu bilginin mevcut olduğu varsayılır. Hız filtresi gürültüyü azaltırken faz gecikmesi getirir; PLL, $\alpha$--$\beta$ kestirici ve model tabanlı filtre bu dengeyi farklı biçimde kurar.
+
+\section{Resolver, Hall ve analog açı sensörleri}
+Resolver AC uyartımlı elektromanyetik bir açı dönüştürücüsüdür. İdeal senkron demodülasyon sonrası iki kanal $s=A\sin\theta$, $c=A\cos\theta$ verir; $\theta=\operatorname{atan2}(s,c)$. Gerçek resolver dönüş oranı, elektriksel kutup sayısı, uyartım fazı, kanal kazanç/ofset uyumsuzluğu ve demodülasyon gecikmesi dikkate alınır. Birden çok resolver elektriksel periyodu varsa mekanik açı aralığı ayrıca eşlenir. Optik veya manyetik sin/cos sensörlerde de aynı geometrik atan2 işlemi kullanılabilir; elektromanyetik taşıyıcı fiziksel olarak farklıdır. Sinyal çemberi elipse dönüşürse ofset ve iki boyutlu kazanç/çapraz bağlaşım kalibrasyonu gerekir. $s^2+c^2$ normu sinyal kaybı göstergesi olabilir; doğru norm tek başına doğru açı garantisi değildir.
+
+Hall sensörlerinde Bölüm 16'daki altı sektör bilgisi kullanılır. İdeal sektör merkezi kestirimi en çok 30 elektriksel derece nicemleme hatası taşır. Kenarlar arası süre ile hız kestirilip sektör içinde açı ilerletilebilir; ivme veya yön değişiminde doğrusal enterpolasyon yanılır. Sensör durumları ve bit dizisi motor bağlantısına özgüdür. Mutlak konum için mekanik referans ayrıca gerekir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch23-sensors}
+\caption{Enkoder sayımı, resolver sin/cos ve Hall sektör bilgisinden elektriksel açı üretilmesi. Kalibrasyon, zaman ve geçerlilik her kanalda ortaktır.}
+\end{figure}
+
+\section{Kalibrasyon ve zaman eşleştirmesi}
+Elektriksel sıfır $\theta_0$, faz sırası ve mekanik yön bir bütün halinde doğrulanır. Yüksüz açık devre EMK fazı ile güvenilir referans sensörü karşılaştırılabilir; düşük hızda kontrollü hizalama ancak mekanik yükün hareketine ve termal/akım sınırlarına izin veren güvenli test düzeneğinde yapılabilir. Hizalama komutu gerçek kutup konumuna oturma garantisi değildir: sürtünme, yük, dişli boşluğu ve manyetik relüktans etkisi vardır. Üreticiye özgü yöntem ve bağımsız koruma kullanılmalıdır. Kalibrasyon kaydında donanım kimliği, faz sırası, kutup çifti, ofset, yön, ölçüm sıcaklığı ve zamanlama tutulur.
+
+Uygulama anı $t_u$ ile örnek anı $t_s$ farklı ise sabit hızlı yaklaşım $\hat\theta_e(t_u)=\hat\theta_e(t_s)+\hat\omega_e(t_s)(t_u-t_s)$. Hız ve ivme hatalarının açısal etkisi $\Delta\theta\simeq\Delta\omega\,\Delta t+\tfrac12\dot\omega\,\Delta t^2$ büyüklük ölçeğindedir. 200 rad/s elektriksel hız ve 100 mikro saniye gecikme 0,02 rad (1,146 derece) açı ilerlemesidir. Kalibrasyon ofseti ile zaman gecikmesini tek sabit açıya indirgemek değişken hızda yanlış sonuç verir.
+
+\section{Sensörsüz kestirimin gerilim modeli}
+İzotropik, sinüzoidal SPMSM, sabit $L,R_s,\psi_f$ ve genlik değişmez duran çerçevede
+\[
+\vect v=R_s\vect i+L\dot{\vect i}+\vect e,\qquad
+\vect e=\psi_f\omega_e[-\sin\theta_e,\cos\theta_e]^\trans .
+\]
+$\omega_e>0$ ve $\|\vect e\|>0$ için $\theta_e=\operatorname{atan2}(-e_\alpha,e_\beta)$. Negatif hızda EMK işareti ters döner; aynı atan2 işlemi $\pi$ ofseti getirir. Hız yönü veya akı yönüyle tutarlı faz dönüşümü gerekir. Duruşta EMK sıfırdır. Bu bağıntı $L_d=L_q$ varsayımına dayanır; IPMSM'de açıya bağlı endüktans matrisi ve türevi ek terimler getirir. Genişletilmiş EMK modelleri bu etkileri farklı tanımlarla ayrıştırabilir; bir SPMSM gözlemcisinin IPMSM'ye doğrudan aktarılması garanti değildir \cite{smo23,hybrid23}.
+
+Basit gerilim modeli $\hat{\vect e}=\hat{\vect v}-\hat R_s\vect i-\hat L\dot{\vect i}$ akım türevindeki gürültüye duyarlıdır. Duran akı integratörü $\hat{\vect\lambda}_f=\int(\vect v-R_s\vect i)\dd t-L\vect i$ başlangıç akısı ve DC ofset hatası taşır. Gerçek gerilim PWM görev oranlarından hesaplanıyorsa DC bara, ölü zaman, yarıiletken düşümü ve örnekleme etkileri hesaba katılır. Ham komut gerilimi, doyumlu inverterin gerçek ortalama gerilimi değildir.
+
+\section{Genişletilmiş durum Luenberger gözlemcisi}
+Tek duran eksen için kısa zaman ölçeğinde $\dot e\simeq0$ kabul edip $x=[i,e]^\trans$, $y=i$ seçelim:
+\[
+\dot x=
+\begin{bmatrix}-R_s/L&-1/L\\0&0\end{bmatrix}x+
+\begin{bmatrix}1/L\\0\end{bmatrix}v,\quad C=[1,0].
+\]
+Bu genişletilmiş doğrusal modelin gözlenebilirlik matrisi $[C;CA]$ determinantı $-1/L$; $L>0$ için rütbe ikidir. Bu sonuç EMK durumunun gözlenebilirliğine aittir, sıfır EMK'dan rotor açısının gözlenebilirliğine değil.
+
+\begin{derivationbox}{Gözlemci kazancının yerleştirilmesi}
+$\dot{\hat x}=A\hat x+Bv+G(y-C\hat x)$; $G=[g_i,g_e]^\trans$. Hata matrisi
+\[
+A-GC=\begin{bmatrix}-R_s/L-g_i&-1/L\\-g_e&0\end{bmatrix}.
+\]
+Karakteristik polinom $s^2+(R_s/L+g_i)s-g_e/L$. Çift kutup $-\omega_o$ için
+\[
+g_i=2\omega_o-R_s/L,\qquad g_e=-L\omega_o^2 .
+\]
+Dolayısıyla $\dot{\hat e}=-L\omega_o^2(i-\hat i)$. Doğru parametre, sıfır başlangıç hatası ve gürültüsüz sürekli zaman için gerçek EMK'dan tahmine aktarım
+\[
+H_e(s)=\frac{\omega_o^2}{(s+\omega_o)^2}.
+\]
+Sabit hız sinüzoidinde faz gecikmesi $2\arctan(\omega_e/\omega_o)$, genlik oranı $1/[1+(\omega_e/\omega_o)^2]$. $\omega_o$ artırılması gecikmeyi azaltabilir; akım ölçüm gürültüsünün enjeksiyonunu ve ayrık zaman gereksinimini artırır.
+\end{derivationbox}
+
+Bileşenler aynı iki durumlu gözlemciyle ayrı izlenebilir. Model hataları EMK kestiriminin içine karışır. Euler güncellemesinde nominal çift kutup $1-T_s\omega_o$ olur; $0<T_s\omega_o<2$ kararlılık için gerekli ve bu sabit doğrusal hata modeli için yeterlidir. Gerçek kestirici PLL, gürültü, parametre uyarlaması ve zaman gecikmesiyle birlikte incelenmelidir.
+
+\section{Kayan kipli gözlemci (SMO)}
+$\dot{\hat i}=(v-R_s\hat i-z)/L$ ve $\tilde i=\hat i-i$ seçelim. Hata $\dot{\tilde i}=(-R_s\tilde i+e-z)/L$. $z=k\operatorname{sgn}(\tilde i)$ ve $k>|e|$ (ideal skaler, bilinen bozucu sınırı) için $\tilde i\dot{\tilde i}<0$ sıfır dışında sağlanır. İdeal kayma yüzeyinde $\tilde i=0$ ve eşdeğer enjeksiyon $z_{\rm eq}=e$ olur. Gerçek örneklemeli sistemde ideal sonsuz anahtarlama yoktur; chattering, PWM ve ADC gürültüsü oluşabilir. İşaret fonksiyonu yerine $\operatorname{sat}(\tilde i/\epsilon)$ gibi sınır katmanı kullanılabilir; bunun bedeli sonlu izleme artığıdır. Alçak geçiren filtre ve faz telafisi ile EMK kestirimi çıkarılır. Filtre fazı hıza bağlıdır; düşük hızda küçük EMK, yüksek hızda gecikme ve kazanç gereksinimleri sorun oluşturabilir \cite{smo23}. Bu bölümde SMO analitik olarak incelenmiştir, deneyde Luenberger tipi gözlemci kullanılmıştır.
+
+\section{PLL: açı ve hızın ortak izlenmesi}
+EMK fazından elde edilmiş giriş açısı $\theta_z$, kestirilen açı $\hat\theta$; sarılmış hata $\epsilon=\operatorname{wrap}_{[-\pi,\pi)}(\theta_z-\hat\theta)$:
+\[
+\dot{\hat\theta}=\hat\omega_I+K_p\epsilon,\qquad
+\dot{\hat\omega}_I=K_i\epsilon.
+\]
+Küçük hata ve geçerli faz ölçümünde aktarım $\hat\Theta/\Theta_z=(K_ps+K_i)/(s^2+K_ps+K_i)$; $K_p=2\zeta\omega_n$, $K_i=\omega_n^2$. Sabit hız rampasını ideal lineer PLL sıfır kararlı faz hatasıyla izler; sabit ivmede kalıcı hata yaklaşık $\dot\omega/K_i$. Giriş fazının gözlemci gecikmesi PLL tarafından otomatik kaldırılmaz. Normalize kuadratür faz dedektörü $\sin(\theta_z-\hat\theta)$ ile atan2 farkı küçük hatada benzer, büyük hatada farklıdır. Genlik normalizasyonu sıfıra yakın EMK'da gürültüyü büyütebilir. Kilit tespiti, giriş genliği ve yenilik artığı ayrı ölçütlerdir. Geçersiz girişte integratörün dondurulması veya yeniden başlatılması sistem politikasına bağlıdır; dondurulan açı gerçek rotor konumu değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch23-observer}
+\caption{Duran çerçeve gerilim/akım gözlemcisi, EMK fazı, geçerlilik kapısı ve PLL. Kestirilen açı kontrol çevrimine ancak geçerlilik bilgisiyle verilir.}
+\end{figure}
+
+\section{EKF: doğrusal olmayan durum ve ölçüm modeli}
+İzotropik PMSM için eğitim modeli $x=[i_\alpha,i_\beta,\theta_e,\omega_e]^\trans$ olsun. $c=\cos\theta_e$, $s=\sin\theta_e$:
+\[
+f(x,u)=\begin{bmatrix}
+(v_\alpha-R_si_\alpha+\psi_f\omega_e s)/L\\
+(v_\beta-R_si_\beta-\psi_f\omega_e c)/L\\
+\omega_e\\0
+\end{bmatrix},\quad y=[i_\alpha,i_\beta]^\trans+\vect n .
+\]
+Son satır yerel sabit hız/rastgele yürüyüş modelidir; gerçek mekanik yük dinamiği değildir. Sürekli Jacobian
+\[
+F_c=\begin{bmatrix}
+-R_s/L&0&\psi_f\omega_ec/L&\psi_fs/L\\
+0&-R_s/L&\psi_f\omega_es/L&-\psi_fc/L\\
+0&0&0&1\\0&0&0&0
+\end{bmatrix}.
+\]
+Euler durum tahmini $x^-_{k+1}=\hat x_k+T_sf(\hat x_k,u_k)$ ve $F_k=I+T_sF_c$. Ölçüm matrisi $H=[I_2\quad0_{2\times2}]$. Ayrık süreç kovaryansı $Q_d$ ve ölçüm kovaryansı $R_m$ ile
+\[
+P^-=FPF^\trans+Q_d,\quad S=HP^-H^\trans+R_m,\quad K_f=P^-H^\trans S^{-1},
+\]
+\[
+\hat x=x^-+K_f(y-Hx^-),\qquad
+P=(I-K_fH)P^-(I-K_fH)^\trans+K_fR_mK_f^\trans .
+\]
+Son eşitlik Joseph biçimidir; sonlu aritmetikte simetri ve pozitif yarı tanımlılığı korumaya yardımcı olur. Matris tersi pratikte uygun doğrusal çözüm ile uygulanır. Açı güncellemesi modüler tutarlı olmalı, kovaryansın açı hatası yerel koordinatta yorumlanmalıdır. $Q_d$ fiziksel süreç gürültüsünün örnek modeline dönüşümüdür; sürekli gürültü yoğunluğunu birim denetimi olmadan doğrudan eklemek doğru değildir. $R_m$ burada ölçüm gürültüsü kovaryansı, stator direnci değildir. Yenilik istatistiği $\nu^\trans S^{-1}\nu$ model ve gürültü varsayımlarının uygun olduğu koşullarda geçerlilik denetimine yardımcı olur. EKF doğrusal olmayan sistemlerde global yakınsama garantisi vermez; başlangıç açısı belirsizliği, zayıf gözlenebilirlik ve parametre hatası önemlidir. Bu bölümde EKF matematiksel taslağı verilmiştir; sayısal deney kapsamı değildir.
+
+\section{Duruşta gözlenebilirlik ve belirgin kutupluluk}
+İdeal izotropik SPMSM duruyorsa $\omega_e=0$ ve $\vect e=0$; $\dot{\vect i}=(\vect v-R_s\vect i)/L$ rotor açısından bağımsızdır. Aynı giriş ve başlangıç akımında farklı sabit rotor açıları aynı akım çıkışını üretir. Bu koşulda gerilim/akım gözlemcisinin algoritmasını iyileştirmek eksik fiziksel bilgiyi yaratmaz. EKF Jacobianındaki açı sütununun duruşta sıfırlanması bu özel modele ilişkin aynı sorunu gösterir. Gerçek hareket, doyum ve anizotropi ek bilgi oluşturabilir; bu argüman bütün PMSM türlerinin bütün uyarımlar altında gözlenemez olduğunu söylemez.
+
+IPMSM veya diferansiyel endüktans anizotropisi olan makinede kısa süreli yüksek frekanslı uyarım için rotor hareketsiz ve direnç düşümü ihmal edilebilir kabul edilirse
+\[
+\Delta\vect i\simeq \matr G(\theta_e)\vect v_h\Delta t,\quad
+\matr G=Q(\theta_e)
+\begin{bmatrix}1/L_d&0\\0&1/L_q\end{bmatrix}Q^\trans(\theta_e).
+\]
+$Q$ aktif düzlem dönme matrisi $P^\trans$'dir. $g_d=1/L_d$, $g_q=1/L_q$ ve $g_d>g_q$ ise
+\[
+G_{\alpha\alpha}-G_{\beta\beta}=(g_d-g_q)\cos2\theta_e,\quad
+2G_{\alpha\beta}=(g_d-g_q)\sin2\theta_e .
+\]
+İki bağımsız küçük uyarım yönünden ideal $\matr G$ bulunabilirse
+\[
+\hat\theta_{\rm axis}=\tfrac12\operatorname{atan2}(2G_{\alpha\beta},G_{\alpha\alpha}-G_{\beta\beta})
+\pmod\pi .
+\]
+$g_d<g_q$ halinde eksen seçimi için işaret düzeltmesi gerekir; $g_d=g_q$ halinde bilgi yoktur. Bu kestirim rotorun d ekseni doğrultusunu verir, N/S kutup yönünü vermez. $\theta$ ve $\theta+\pi$ aynı endüktans matrisine sahiptir. Kutup tanıma ek fiziksel bilgi (örneğin uygun doyum asimetrisi, güvenilir başlangıç sensörü veya izin verilen hareket) gerektirir. İdeal matris hesabı gerçek sinyal enjeksiyonu kontrol döngüsü değildir \cite{hybrid23,hfi23}.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch23-saliency}
+\caption{İdeal diferansiyel endüktans matrisinin çift açılı bilgisi. Aynı eksen ölçümü iki zıt mıknatıs yönüyle uyumludur.}
+\end{figure}
+
+Enjeksiyon frekansı elektriksel temel frekans, PWM ve akım örneklemesine göre seçilir; demodülasyon filtreleri, inverter doğrusal olmaması, akustik gürültü, ilave kayıp ve akım dalgalanması sınırları değerlendirilir. Doyum ve çapraz doyum nedeniyle yüksek frekans diferansiyel endüktansı statik dq endüktansı ile aynı olmayabilir. Pulsating ve rotating injection mimarileri farklı demodülasyon üretir. Gerçek enjeksiyon genliği ve test koşulları motor ve sürücü kabulünden bağımsız seçilmemelidir.
+
+\section{Hibrit kestirim, arıza yönetimi ve kabul}
+Düşük hız saliency kestirimi, orta/yüksek hız EMK gözlemcisi ve mevcut konum sensörü arasında geçiş yapılabilir. Mod geçişinde histerezis, faz ofseti, hız işareti, güven ve zaman damgası uyumluluğu denetlenir. Açılar aritmetik ortalamayla doğrudan karıştırılmaz; örneğin 359 ve 1 derece ortalaması 180 derece değil, dairesel ortalamada 0 derecedir. Birleşim $\arg[(1-\gamma)e^{j\theta_1}+\gamma e^{j\theta_2}]$ ile yapılabilir, ancak zıt açılar vektör normunu sıfıra yaklaştırır ve sonuç geçersiz olmalıdır. İki kestiricinin aynı model ve sensörlerden türemesi bağımsız güvenlik kanalı değildir.
+
+\begin{table}[H]
+\centering
+\caption{Rotor açı yöntemlerinin nitel geçerlilik sınırları.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Yöntem & Güçlü olduğu koşul & Temel sınırlama\\
+\midrule
+Enkoder & Duruş dahil konum ölçümü & Kalibrasyon, kablo, çözünürlük\\
+Resolver & Zorlu ortamda açı ölçümü & Demodülasyon, ofset, gecikme\\
+Hall & Düşük maliyetli sektör bilgisi & Sınırlı açı çözünürlüğü\\
+EMK gözlemcisi + PLL & Yeterli EMK, uygun model & Duruş, direnç hatası, faz gecikmesi\\
+SMO & Sınırlı bozucularla gözlem & Chattering, filtreleme, örnekleme\\
+EKF & Durum/ölçüm füzyonu & Model, kovaryans, gözlenebilirlik\\
+HF enjeksiyon & Ölçülebilir anizotropi & Kutup belirsizliği, ilave kayıp\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Geçersiz rotor açısıyla moment üretimi sistemde beklenmedik d ve q akımlarına neden olabilir. Kabul planında açı kaybı, yanlış faz sırası, veri eskimesi, ani hız yönü değişimi, sıfır hız, bara düşmesi, doyum, sensör kopması ve yeniden etkinleştirme senaryoları ayrılır. Uygulanabilir güvenli durum yük ve mekanik sisteme bağlıdır; sürücüyü kapatmak düşey yükü tutmayabilir veya mıknatıslı makinenin bara enerji akışını önlemeyebilir. Bağımsız arıza koruması Bölüm 28'de genişletilir.
+
+\section{Yeniden üretilebilir laboratuvar}
+\texttt{simulations/python/ch23-rotor.py} sentetik SPMSM gerilim ve akım işaretleri üretir. $R_s=0{,}3$ ohm, $L=1{,}5$ mH, $\psi_f=0{,}045$ Wb-sarım; $\theta_e=0{,}4+\omega_e t$, duran akım $[-3\sin\theta_e,3\cos\theta_e]^\trans$ A. Gerilim analitik türevle oluşturulur; eksen başına 0,08 V standart sapmalı bağımsız Gaussian gerilim gürültüsü ve 0,005 A akım gürültüsü, sabit tohum 23. Gözlemciye gerçek açı ve hız verilmez; gerçek hız yalnız işaret üretiminde ve hata hesabında kullanılır. Pozitif yön önceden varsayılmıştır. Bu bir kapalı çevrim motor simülasyonu değil, bilinen sentetik işaretlerle kestirici sınamasıdır.
+
+$T_s=50$ mikro saniye, $\omega_o=2500$ rad/s; iki eksende Euler gözlemci, PLL doğal frekansı 100 rad/s ve $\zeta=0{,}9$. Geri EMK normu 0,5 V üstündeyse açı güncellenir; bu yalnız eğitim amaçlı genlik kapısıdır, gerçek PLL kilit detektörü veya güvenlik eşiği değildir. 0,8 s deneyin son 0,4 s kısmında yalnız kapının açık olduğu örneklerde sarılmış elektriksel açı RMS hatası hesaplanır. Gerçek açı örnek sonuna ilerletilerek karşılaştırılır. Geçerli örneği olmayan durumda hata tanımsızdır, sıfır değildir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch23-results}
+\caption{Sentetik EMK genliği, seçilen geçerlilik eşiği ve geçerli örneklerde RMS elektriksel açı hatası. İlk iki hızda hata raporlanamaz.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Yerel Python 3 kestirim sonuçları. Hız elektriksel rad/s birimindedir.}
+\begin{tabular}{rrrr}
+\toprule
+$\omega_e$ & İdeal EMK (V) & Geçerli oran & RMS açı (derece)\\
+\midrule
+0 & 0 & 0 & --\\
+5 & 0,225 & 0 & --\\
+50 & 2,25 & 1 & 2,144970\\
+200 & 9 & 1 & 8,581475\\
+\bottomrule
+\end{tabular}
+\end{table}
+Sürekli gözlemci teorik faz gecikmeleri 50 ve 200 rad/s'de yaklaşık 2,292 ve 9,148 derecedir. Ayrık güncelleme, PLL ve gürültü nedeniyle birebir eşitlik beklenmez. Yüksek hız deneyindeki daha büyük RMS hata, bu gözlemcinin telafisiz faz gecikmesiyle uyumludur; daha büyük EMK her zaman daha küçük açı hatası demek değildir. Düşük hız reddi genlik kapısının seçimine bağlıdır; 5 rad/s fiziksel bir evrensel gözlenebilirlik eşiği değildir. Dört koşulda 64000 gözlemci örneği. İkinci deney $L_d=1{,}2$ mH, $L_q=2$ mH, 0--360 derece arasında 361 açı için ideal ters endüktans matrisinden modulo $\pi$ açı kestirir; maksimum sarılmış eksen hatası $8{,}882\cdot10^{-16}$ rad. Bu cebirsel doğrulamadır, gürültülü HFI performansı değildir. Beş CSV toplam 1001 veri satırı. Negatif hız, hızlanma, parametre hatası, gerçek PWM, bağımsız kilit detektörü, SMO, EKF ve aktif HFI zaman alanı deneyi bu betikte yoktur.
+
+\section{Alıştırmalar ve mühendislik çalışması}
+\begin{enumerate}
+\item 2048 periyot/tur, dört kenarlı sayım ve altı kutup çifti için elektriksel açı artımı? \emph{Cevap:} $360\cdot6/8192=0{,}263672$ derece.
+\item $\psi_f=0{,}045$ Wb ve 100 rad/s elektriksel hızda EMK tepe genliği? \emph{Cevap:} 4,5 V.
+\item 2500 rad/s çift kutuplu gözlemcinin 250 rad/s'deki ideal faz gecikmesi? \emph{Cevap:} $2\arctan(0{,}1)\simeq11{,}421$ derece.
+\item PLL $\omega_n=100$ rad/s, $\zeta=0{,}9$: kazançlar? \emph{Cevap:} 180 1/s ve 10000 1/s$^2$.
+\item 180 elektriksel derece ters rotor yönü ile endüktans matrisi değişir mi? \emph{Cevap:} ideal çift açılı modelde hayır.
+\item Sıfır geçerli örnek bulunan kestirim deneyinde RMS açı hatası nedir? \emph{Cevap:} tanımsız; sıfır diye raporlanamaz.
+\end{enumerate}
+Betiğe sıcaklığa bağlı direnç hatası, gerilim ofseti ve ivmelenme senaryoları ekleyin. Gözlemci bant genişliğini değiştirip faz hatası ile gürültü arasındaki ödünleşimi ölçün; hız yönü değişiminde EMK faz işaretini ve geçerlilik durumunu ayrı yönetin. EKF veya SMO'yu aynı işaretler ve hata ölçütleriyle uygulayın. İdeal anizotropi deneyine ölçüm gürültüsü ekleyip $L_d/L_q\to1$ sınırındaki kötü koşullanmayı gözlemleyin. Donanım kabulünden önce güvenilir rotor referansı, bağımsız koruma ve motorun izin verilen test koşulları gerekir.
+\chapterbibliography
