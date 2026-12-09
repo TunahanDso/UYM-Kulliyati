@@ -1,0 +1,169 @@
+name: Scholar automatic book publication
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scholar-book-auto-publication
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main' && vars.SCHOLAR_BOOK_AUTO_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_changes: ${{ steps.plan.outputs.has_changes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 82644725fc2afe239bad6aa5e1b5348f5b7374b7
+          path: publisher
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r publisher/scholar/publishing/requirements.txt
+      - name: Compare approved source branch heads with active catalog
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,re,subprocess
+          refs={
+            'UYM-004':'work/uym-004-embedded-architecture',
+            'UYM-005':'work/uym005-power-motion',
+            'UYM-006':'work/uym-006-modern-robotics',
+            'UYM-007':'work/uym007-perception-foundations'
+          }
+          jobs=[]
+          for book,branch in refs.items():
+              sha=subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/git/ref/heads/'+branch,'--jq','.object.sha'],text=True).strip()
+              assert re.fullmatch('[0-9a-f]{40}',sha)
+              changed=subprocess.check_output(['python','publisher/scholar/publishing/auto_preview.py','check','--book',book,'--source',sha],text=True).strip()
+              assert changed in ('true','false')
+              if changed=='true':jobs.append({'book':book,'source':branch,'sha':sha})
+              print(book,sha,changed)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('matrix='+json.dumps({'include':jobs},separators=(',',':'))+'\n')
+              f.write('has_changes='+str(bool(jobs)).lower()+'\n')
+          PY
+  build:
+    needs: plan
+    if: needs.plan.outputs.has_changes == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 82644725fc2afe239bad6aa5e1b5348f5b7374b7
+          persist-credentials: false
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          path: source
+      - name: Install isolated build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures qpdf python3-yaml poppler-utils
+      - name: Validate editorial plan and included chapters
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          mkdir -p output
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json
+      - name: Reproduce embedded-system figure data
+        if: matrix.book == 'UYM-004'
+        run: |
+          set -euo pipefail
+          cd source/books/UYM-004
+          for script in ch02_budget ch03_selection ch05_boot_policy ch08_phase ch09_interfaces ch10_dma; do
+            python3 "simulations/python/$script.py"
+          done
+      - name: Build preview without publishing credentials
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          cd "source/books/$BOOK"
+          latexmk -r ../../latexmkrc -pdf -pdflatex='pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error %O %S' main.tex
+          test -s main.pdf
+          if grep -E 'There were undefined references|There were undefined citations|Citation .* undefined|Reference .* undefined' main.log; then
+            echo 'Unresolved references: publication blocked'
+            exit 1
+          fi
+      - name: Verify PDF and produce preview receipt
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          cp "source/books/$BOOK/main.pdf" output/book.pdf
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json --pdf output/book.pdf
+          pdftotext -f 1 -l 3 output/book.pdf output/frontmatter.txt
+          pdftoppm -f 1 -l 1 -scale-to 1000 -png output/book.pdf output/cover
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.book }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: [plan,build]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.has_changes == 'true' && github.ref == 'refs/heads/main' && vars.SCHOLAR_BOOK_AUTO_PUBLISH == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 82644725fc2afe239bad6aa5e1b5348f5b7374b7
+          path: publisher
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-${{ matrix.book }}
+          path: candidate
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
+          python -m pip install -r publisher/scholar/publishing/requirements.txt
+      - name: Refuse stale branch heads before granting publisher credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_BRANCH: ${{ matrix.source }}
+          SOURCE_SHA: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_BRANCH" --jq '.object.sha')
+          test "$actual" = "$SOURCE_SHA"
+      - name: Publish verified preview
+        env:
+          SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
+          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
+          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
+          BOOK: ${{ matrix.book }}
+          SOURCE_SHA: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          python publisher/scholar/publishing/auto_preview.py publish --book "$BOOK" --source "$SOURCE_SHA" --version "0.1.$GITHUB_RUN_ID" --folder candidate
