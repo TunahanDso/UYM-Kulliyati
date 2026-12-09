@@ -1,0 +1,7 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=25mm,minimum height=12mm,align=center,font=\small}]
+\foreach \i/\x in {0/0,1/3,2/6}{\node[n](v\i)at(\x,1){$V_{\i},a_{\i}$};\node[n](f\i)at(\x,-1){$f_{\i}$};\draw[->,UYMGray](v\i)--(f\i);}
+\draw[->,thick,UYMBlue](v0)--(v1);\draw[->,thick,UYMBlue](v1)--(v2);
+\draw[->,thick,UYMAmber](f2)--(f1);\draw[->,thick,UYMAmber](f1)--(f0);
+\node[above]at(3,1.8){İleri geçiş};\node[below]at(3,-1.8){Geri geçiş};
+\node at(4.5,0){$\tau_i=S_i^\trans f_i$};
+\end{tikzpicture}
