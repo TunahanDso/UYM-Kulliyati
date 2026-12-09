@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.82\linewidth,height=6cm,xlabel={Zaman [s]},ylabel={Ortogonallik artığı (Frobenius)},grid=major,legend pos=south east]
+\addplot[UYMRed,thick] table[x=time,y=euler_plot,col sep=comma]{simulations/data/ch04_integration.csv};
+\addlegendentry{Euler}
+\addplot[UYMBlue,thick] table[x=time,y=exp_plot,col sep=comma]{simulations/data/ch04_integration.csv};
+\addlegendentry{Üstel}
+\end{semilogyaxis}
+\end{tikzpicture}
