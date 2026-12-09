@@ -1,7 +1,15 @@
 # UYM-005 — Güç Elektroniği, Elektrik Makineleri ve Hareket Sistemleri
 
-**Durum:** Planlandı
+**Durum:** Geliştirme taslağı; 32 planlanan bölümden 1 yazılmış taslak (3,125%). Henüz yayın veya editoryal kabul yok.
 
-Bu dizin, kitabın LaTeX kaynakları, bölüm dosyaları, şekilleri, simülasyonları, kod ekleri ve doğrulama kayıtları için ayrılmıştır.
+## Derleme ve deney
 
-Aktif geliştirmeye alındığında yapı `templates/book-template/` standardına göre genişletilir.
+```sh
+cd books/UYM-005
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+python simulations/python/ch01-energy.py
+```
+
+Ortak UYM LaTeX altyapısı, kaynakça, vektörel kapak, teknik şekiller ve Python simülasyonu kullanılır. PLAN.md kapsamı; VALIDATION.md ilk sayısal denetimi içerir. CSV çıktıları betikle üretilir. Gerçek cihaz ölçümü değildir.
+
+Bu dal kitap 4 ve Scholar yayın hattına dokunmaz. PDF derlemesi, görsel inceleme ve kaynak doğrulaması tamamlanmadan yayınlanmamalıdır.
