@@ -52,4 +52,4 @@ Modelica 3.6 resmî dil belirtimi ve OpenModelica 1.26 Scripting API incelendi. 
   }
 ]
 
-Modelica derleyicisi ve Python dosyası doğrudan çalıştırılmadı; LaTeX derlenmedi. Fiziksel ölçüm yok. Araçlar arası kabul ölçütleri öneri, sonuç değil. Bölüm taslak.
+Python referans betiğinin yerel kopyası Python 3 ile çalıştırıldı; tüm assert kontrolleri geçti ve her senaryo için 2001 veri satırlı CSV oluşturuldu. Yerel kopya SHA-256: 4d1164cf710103f374510627c786901200fafdca2aa6d227ce302e2dcb2f0dfb. Çıktılar yukarıdaki JavaScript hesabıyla örtüştü. OpenModelica bu ortamda kurulu olmadığından Modelica derlemesi ve yürütmesi yapılmadı; LaTeX derlenmedi. Fiziksel ölçüm yok. Araçlar arası kabul ölçütleri öneri, sonuç değil. Bölüm taslak.
