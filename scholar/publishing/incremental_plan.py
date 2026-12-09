@@ -11,6 +11,7 @@ import re
 from urllib.parse import urlencode
 from auto_preview import request
 import oidc_preview
+from auto_preview import ancestor
 
 BOOK=re.compile(r"UYM-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})")
 SHA=re.compile(r"[a-f0-9]{40}")
@@ -81,6 +82,19 @@ def main():
     if a.snapshot:
         d=json.loads(a.snapshot.read_text());c,r=d["catalog"],d["releases"]
     else:c,r=read_state(items)
+    if not a.snapshot and oidc_preview.enabled():
+        # Build the latest synchronized source, not a moving branch head.
+        # If authoring advances while compiling, verified ancestor snapshots remain publishable.
+        by_id={row["book_id"]:row for row in c}
+        selected=[]
+        for x in items:
+            row=by_id.get(x["book"])
+            if not row or not ancestor(row["source_commit"],x["sha"]):continue
+            selected.append({**x,"sha":row["source_commit"]})
+        items=selected
+        allowed={x["book"] for x in items}
+        c=[row for row in c if row["book_id"] in allowed]
+        r=[row for row in r if row["book_id"] in allowed]
     plan=select(items,c,r)
     a.output.write_text(json.dumps(plan,separators=(",",":"))+"\n")
     print("Pending:",len(plan["include"]),"Skipped:",len(plan["skipped"]))

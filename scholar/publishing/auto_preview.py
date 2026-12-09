@@ -13,6 +13,7 @@ import boto3
 from botocore.config import Config
 from manifest import build_manifest
 import oidc_preview
+from discover_books import api as github_api,discover,canonical_books
 from publish import BUCKET, ENDPOINT, SUPABASE, upload_verified, verify_pdf
 
 BOOK_ID=re.compile(r"UYM-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})")
@@ -66,6 +67,30 @@ def validate_candidate(book,source,version,folder,verified_pages=None):
     if d["artifact"]!={"sha256":a["sha256"],"bytes":a["bytes"],"pages":pages} or pages<len(included):raise ValueError("PDF receipt mismatch")
     return d,manifest,pages
 
+def ancestor(older,newer):
+    if not all(re.fullmatch(r"[a-f0-9]{40}",x or "") for x in (older,newer)):raise ValueError("invalid ancestry identity")
+    if older==newer:return True
+    result=github_api("compare/"+older+"..."+newer)
+    return result.get("status") in ("ahead","identical") and result.get("merge_base_commit",{}).get("sha")==older
+
+def live_head(book):
+    refs=[x for page in github_api("branches?per_page=100","--paginate","--slurp") for x in page]
+    main=next(x["commit"]["sha"] for x in refs if x["name"]=="main")
+    return next((x["sha"] for x in discover(refs,canonical_books(main)) if x["book"]==book),None)
+
+def activate_snapshot(book,source,payload):
+    for attempt in range(3):
+        c,active=snapshot(book)
+        if active and not active["version"].startswith("0."):return {"state":"final_preserved"}
+        if not c or not ancestor(source,c["source_commit"]):return {"state":"source_advanced"}
+        head=live_head(book)
+        if not head or not ancestor(c["source_commit"],head):return {"state":"source_advanced"}
+        if active and not ancestor(active["source_commit"],source):return {"state":"active_changed"}
+        if active and tuple(map(int,active["version"].split(".")))>=tuple(map(int,payload["p_version"].split("."))):return {"state":"active_changed"}
+        result=oidc_preview.call({"action":"activate","preview":{**payload,"p_expected_source":c["source_commit"],"p_expected_version":active["version"] if active else None}})
+        if result.get("state") not in ("source_advanced","active_changed"):return result
+    return result
+
 def publish(book,source,version,folder,verified_pages=None):
     if os.environ.get("SCHOLAR_R2_BUCKET")!=BUCKET or os.environ.get("SCHOLAR_R2_ENDPOINT")!=ENDPOINT: raise RuntimeError("Unexpected R2 destination")
     d,manifest,pages=validate_candidate(book,source,version,folder,verified_pages)
@@ -81,8 +106,8 @@ def publish(book,source,version,folder,verified_pages=None):
     s3=boto3.client("s3",endpoint_url=ENDPOINT,region_name="auto",config=Config(s3={"addressing_style":"path"},request_checksum_calculation="when_required",response_checksum_validation="when_required"))
     upload_verified(s3,BUCKET,pdf,manifest)
     payload={"p_book":book,"p_title":title,"p_source":source,"p_version":version,"p_sha":a["sha256"],"p_bytes":a["bytes"],"p_pages":pages,"p_chapters":chapters}
-    result=oidc_preview.call({"action":"activate","preview":payload}) if oidc_preview.enabled() else request("rpc/scholar_ci_preview",payload)
-    if result.get("state") in ("final_preserved","unchanged"):
+    result=activate_snapshot(book,source,payload) if oidc_preview.enabled() else request("rpc/scholar_ci_preview",payload)
+    if result.get("state") in ("final_preserved","unchanged","source_advanced","active_changed"):
         print(json.dumps({"book":book,"state":result["state"]}));return
     if result.get("state")!="active_preview" or result.get("object_key")!=a["key"]:raise RuntimeError("Activation response mismatch")
     c,active=snapshot(book)
