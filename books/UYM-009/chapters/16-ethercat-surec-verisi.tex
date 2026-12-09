@@ -1,0 +1,236 @@
+\chapter{EtherCAT ve çevrimsel süreç verisi}
+\label{ch:uym009-ethercat}
+\begin{chaptergoalbox}
+Okuyucu EtherCAT MainDevice/SubDevice mimarisini açıklayabilecek, datagram ve mantıksal süreç görüntüsünü oluşturabilecek, FMMU ve SyncManager işlevlerini ayırabilecek, Working Counter beklentisini hesaplayabilecek, ESM ile sürücü durumunu bağımsız denetleyebilecek, Distributed Clocks zaman modelini kurabilecek ve çok eksenli bir hücre için ölçümden uygulamaya faz bütçesi hazırlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Ethernet üzerinden dağıtık bellek yaklaşımı}
+EtherCAT, yaygın 100 Mbit/s EtherCAT fiziksel ağında merkezi MainDevice'in gönderdiği çerçevelerin SubDevice'ler tarafından geçiş sırasında işlenmesine dayanır. Her cihaz kendi alanını okur, gerekiyorsa kendi verisini çerçeveye yazar. Ayrı bir Ethernet çerçevesiyle her cihazın cevap üretmesi gerekmez. Bu yaklaşım, Bölüm~\ref{ch:uym009-ethernet} store-and-forward anahtar mimarisinden farklıdır. EtherCAT SubDevice Controller (ESC) çerçeve işleme ve yerel süreç belleği arasındaki arayüzü sağlar \cite{etg_technology}.
+MainDevice genel amaçlı Ethernet MAC ile gerçekleştirilebilir, ancak sürücü, NIC ve işletim sistemi zamanlama davranışı uygun olmalıdır. SubDevice için özel ESC donanımı veya uyumlu donanım/firmware mimarisi gerekir. Normal Ethernet switch, ESC yerine geçmez. Bu bölüm klasik 100 Mbit/s EtherCAT'ı ele alır; EtherCAT G veya diğer genişletilmiş hız mimarileri ayrı tasarım gerektirir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,rounded corners,minimum width=25mm,minimum height=11mm,align=center,font=\small}]
+\node[b,fill=UYMLightBlue] (m) {MainDevice};
+\node[b,right=of m] (a) {ESC 1};
+\node[b,right=of a] (b) {ESC 2};
+\node[b,right=of b] (c) {ESC 3};
+\draw[->,UYMBlue,thick] (m.east)--(a.west);
+\draw[->,UYMBlue,thick] (a.east)--(b.west);
+\draw[->,UYMBlue,thick] (b.east)--(c.west);
+\draw[->,UYMGreen,thick] (c.south)--++(0,-.8)-|(m.south);
+\node[below,font=\small] at (b.south) {Mantıksal dönüş yolu};
+\end{tikzpicture}
+\caption{Hat topolojisinde geçiş sırasında veri işleme ve geri dönüşün kavramsal gösterimi. Fiziksel çiftler ve port dönüş mantığı sadeleştirilmiştir.}
+\end{figure}
+Hat, ağaç ve uygun junction cihazlarıyla dallanmış topolojiler kurulabilir. Fiziksel son portun kapanması ile çerçeve dönüşü ESC tarafından yönetilir. Bir kablo kopması erişilen cihaz kümesini değiştirebilir. Yedek bağlantı ve hot-connect özellikleri cihaz ve MainDevice desteğine bağlıdır.
+
+\section{EtherType, EtherCAT başlığı ve datagram zinciri}
+Doğrudan Ethernet taşımasında EtherType 88A4h kullanılır. Ethernet veri alanı iki bayt EtherCAT header ve bir veya daha fazla datagram içerir. Başlığın düşük 11 biti datagramların toplam uzunluğu, bit 11 ayrılmış, üst dört biti tip alanıdır (EtherCAT komutları için 1). EtherCAT çok baytlı protokol alanları little-endian kodlanır; dış Ethernet EtherType ağ sırasındadır. Her datagram 10 bayt header, değişken veri ve 2 bayt WKC içerir \cite{wireshark_ecat,soem_ecattype}.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.85cm,y=.9cm]
+\foreach \x/\w/\t in {0/2/ECAT HDR,2/1/CMD,3/1/IDX,4/3/ADDR,7/2/LEN,9/1/IRQ,10/3/DATA,13/1.5/WKC}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] (\x,0) rectangle ({\x+\w},1);
+\node[font=\scriptsize] at ({\x+\w/2},.5) {\t};}
+\draw[<->,UYMGreen] (2,-.4)--(14.5,-.4) node[midway,below] {Bir datagram};
+\end{tikzpicture}
+\caption{EtherCAT header ve datagram alanları. ADDR dört, LEN/flags iki, IRQ iki bayttır; şekil ölçekli değildir.}
+\end{figure}
+Datagram header: CMD (1), IDX (1), ADDR (4), length/flags (2), IRQ (2). Son alan olay isteklerinin taşınmasında rol oynar. Length düşük 11 bittir; M biti (bit 15) sonraki datagramın bulunduğunu bildirir. C biti (bit 14) dolaşmış çerçeve bilgisiyle ilişkilidir. Eğitim parser'ı yalnız C=0, IRQ=0 ve üç mantıksal komutu destekler; bu kısıt tam protokolde bu alanların her zaman sıfır olması gerektiği anlamına gelmez. IDX 8 bit olduğundan işlem eşlemesinde dönüş süresi, bekleyen işler ve oturum da denetlenir.
+
+Etiketsiz 1500 bayt Ethernet veri alanında $k$ datagram ve veri uzunlukları $n_i$ için
+\[
+L_{\rm ECAT}=2+\sum_{i=1}^{k}(12+n_i)\le1500.
+\]
+Tek datagramın azami veri alanı 1486 bayttır. Padding Ethernet minimum çerçevesini sağlayabilir, ancak EtherCAT header'da belirtilen datagram uzunluğuna eklenmez. Tampon boyu, tip, datagram uzunluğu, M zinciri ve beklenen komut/adres/IDX doğrulanmadan süreç verisi kullanılmaz. Ethernet FCS ayrı denetimdir. ESC'nin dönüş verisinde değiştirdiği alanlarla uyumlu FCS üretimi donanımın görevidir.
+
+\section{Adresleme ve EtherCAT komutları}
+Başlangıçta topolojik konuma göre auto-increment adresleme ile cihazlar keşfedilebilir; daha sonra configured station address ile belirli cihaza erişilebilir. Mantıksal adresleme, cihazların süreç verisini ortak 32 bit adres uzayına eşler. Broadcast komutları aynı erişimi birden fazla cihaza uygulayabilir. Fiziksel adresleme için adres alanının alt bileşenleri cihaz ve register ofseti olarak yorumlanırken mantıksal komutta dört bayt ortak adres olarak kullanılır.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+Komut & Kod (hex) & İşlev\\
+\midrule
+APRD/APWR/APRW & 01/02/03 & Topolojik konuma göre fiziksel erişim\\
+FPRD/FPWR/FPRW & 04/05/06 & Yapılandırılmış istasyon adresiyle erişim\\
+BRD/BWR/BRW & 07/08/09 & Broadcast erişim\\
+LRD/LWR/LRW & 0A/0B/0C & Mantıksal süreç belleği erişimi\\
+ARMW/FRMW & 0D/0E & Özel fiziksel read-multiple-write işlemleri\\
+\bottomrule
+\end{tabularx}
+\caption{Seçili EtherCAT datagram komutları. Her cihazın desteklediği komutlar ve erişim semantiği ayrıca doğrulanır.}
+\end{table}
+LRD giriş verisini okur, LWR çıkış verisini yazar, LRW aynı datagramda okuma ve yazma sağlayabilir. Ancak LRW desteği ve mantıksal eşleme cihaz özelliklerine bağlıdır. Bazı cihazlar için ayrı LRD/LWR gereklidir. Hız hesabı yapılırken master'ın gerçekten oluşturduğu datagram düzeni esas alınır.
+
+\section{FMMU: mantıksal adresin fiziksel belleğe dönüşümü}
+Fieldbus Memory Management Unit (FMMU), sürekli mantıksal bit/bayt aralığını ESC yerel belleğindeki sürekli aralığa eşler \cite{beckhoff_fmmu}. Basit bayt hizalı bir eşleme için başlangıç mantıksal adresi $L_i$, fiziksel başlangıç $P_i$, uzunluk $n_i$ ise
+\[
+P(L)=P_i+(L-L_i),\quad L_i\le L<L_i+n_i .
+\]
+Bit düzeyinde başlangıç ve bitiş bitleri de yapılandırılır. Okuma ve yazma izinleri, eşleme aralığı ve fiziksel RAM sınırları kontrol edilmelidir. Çakışan çıkış eşlemeleri bazı özel tasarımlarda kasıtlı olabilir; çakışan okuma/yazma semantiği donanım ve master sözleşmesiyle doğrulanmadan kullanılmaz.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.85cm,y=.8cm]
+\foreach \i in {0,1,2,3}{
+\draw[fill=UYMLightBlue,draw=UYMBlue] ({\i*3},2) rectangle ({\i*3+3},3);
+\node[font=\small] at ({\i*3+1.5},2.5) {Eksen \i};
+\draw[->] ({\i*3+1.5},2)--({\i*3+1.5},.9);
+\draw[fill=UYMGreen!15,draw=UYMGreen] ({\i*3+.2},0) rectangle ({\i*3+2.8},.9);
+\node[font=\scriptsize] at ({\i*3+1.5},.45) {Yerel DPRAM};}
+\node[above] at (6,3) {Ortak mantıksal süreç görüntüsü};
+\end{tikzpicture}
+\caption{Dört cihaz için mantıksal aralığın yerel ESC belleğine eşlenmesi.}
+\end{figure}
+Örnek dört eksende her cihaz 32 bayt çıkış ve 32 bayt giriş taşısın. Çıkışların mantıksal alanı 0x10000--0x1007F, girişlerin alanı 0x10080--0x100FF olsun. Eksen $i$ ($i=0,1,2,3$) için çıkış başlangıcı $0x10000+32i$, giriş başlangıcı $0x10080+32i$ olur. Her birinin yerel RAM başlangıcı farklı olabilir. Bu düzen çakışmasız 256 bayt mantıksal alanı tek LRW'de taşıyabilir; ilgili ESC ve master bu düzeni desteklemelidir.
+
+\section{SyncManager ve tutarlı süreç görüntüsü}
+ESC belleğine hem ağ tarafı hem cihaz uygulaması erişir. SyncManager (SM) bu iki taraf arasında veri yönü ve tampon erişim düzenini yönetir. Yaygın yapılandırmada SM0/SM1 mailbox, SM2/SM3 çıkış/giriş süreç verisi için kullanılır; cihazın ESI ve konfigürasyonu esas alınır. Üç tamponlu süreç veri modelinde üretici yeni kayıt yazar, tüketici önceki tutarlı kaydı okur, bir tampon en son tamamlanmış kaydı saklar. Üretici tüketiciden hızlıysa eski kayıtlar atlanabilir. Mailbox türünde tek tamponlu el sıkışma, önceki mesaj tüketilmeden üzerine yazmayı önlemeyi hedefler \cite{beckhoff_fmmu}.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[b/.style={draw=UYMBlue,rounded corners,minimum width=26mm,minimum height=11mm,font=\small}]
+\node[b] (p) at (-4,0) {Üretici};
+\node[b,fill=UYMLightBlue] (w) at (0,1.5) {Yazılan};
+\node[b,fill=UYMGreen!15] (v) at (0,0) {Son tutarlı};
+\node[b,fill=UYMLightBlue] (r) at (0,-1.5) {Okunan};
+\node[b] (c) at (4,0) {Tüketici};
+\draw[->] (p)--(w);\draw[->,UYMGreen] (w)--(v);\draw[->,UYMGreen] (v)--(r);\draw[->] (r)--(c);
+\end{tikzpicture}
+\caption{Üç tamponlu erişimin soyut sahiplik modeli. Gerçek SM durum makinesi donanıma aittir.}
+\end{figure}
+Bir SM aralığının tutarlı okunması, tüm makinenin aynı fiziksel anda ölçüldüğünü göstermez. Cihazın sensör dönüşüm zamanı, örnekleme tetikleyicisi ve uygulama çevrimi ayrı değerlendirilir. Mailbox erişimi acyclic trafik bütçesinde tutulur; yoğun SDO teşhisi çevrimsel trafiği belirsiz geciktirmemelidir.
+
+\section{Working Counter: işlem tamamlanmasının sınırı}
+Her datagramın sonunda 16 bit WKC vardır. MainDevice başlangıç değerini ve beklenen dönüş değerini planlar. Basit başarılı erişim için tek yönlü read veya write komutları cihaz başına bir artışla modellenir. LRW gibi birleşik read/write komutlarında başarılı okuma +1, yazma +2, ikisi +3 katkı yapar \cite{beckhoff_wkc}. Başlangıç sıfır olan bir LRW'de
+\[
+W_{\rm expected}=\sum_{i=1}^{N}(r_i+2w_i),\qquad r_i,w_i\in\{0,1\}.
+\]
+Bu model tek datagramda her cihaz için bir okuma ve/veya yazma katkısı varsayar; gerçek komut türü ve eşlemeler için MainDevice'in beklenen WKC hesabı esas alınır. Toplam 16 bit modüler uzaydadır.
+\begin{workedexamplebox}{Dört çift yönlü eksen}
+Her eksen okuma ve yazmayı başarıyla gerçekleştiriyorsa beklenen WKC 12'dir. Dördüncü eksenin yalnız okuması başarılıysa sonuç 10 olur. Ayrı LRD ve LWR datagramları için her birinin beklenen WKC'si 4'tür; LRW'nin +2 yazma katkısını LWR'ye uygulamak yanlıştır. WKC 10 tek başına hangi eksenin veya hangi erişimin başarısız olduğunu kesin belirlemez.
+\end{workedexamplebox}
+WKC eşleşmesi, beklenen ESC işlemlerinin sayısal denetimidir; tüm sensörlerin güncel olması, hedef konumun uygulanması veya mekanik hareketin gerçekleşmesi anlamına gelmez. Yanlış eşlemeler bazı durumlarda aynı toplamı verebilir. WKC uyuşmazlığında ilgili süreç veri grubu geçersiz işaretlenir, son geçerli değerin yaşı korunur ve cihaz durumu, AL status, link ve hata sayaçları incelenir. Yazma işlemlerinin bir kısmı uyuşmazlık görülmeden uygulanmış olabilir. WKC hatası atomik geri alma değildir. Bağımsız süreç grupları oluşturmak tanı kapsamını daraltabilir ancak datagram masrafını artırır.
+
+\section{ESM: cihaz devreye alma ve güvenli çıkış}
+EtherCAT State Machine (ESM) INIT, PRE-OP, SAFE-OP ve OP çalışma durumlarına sahiptir; BOOT destekleniyorsa firmware hizmetlerine yönelik ayrı durumdur \cite{beckhoff_esm}. INIT sırasında normal mailbox ve süreç veri iletişimi kapalıdır. PRE-OP ile mailbox yapılandırması mümkün olabilir; çevrimsel süreç veri eşlemesi hazırlanır. SAFE-OP'ta giriş süreç verisi kullanılabilir, çıkışlar cihazın güvenli davranışında kalır. OP'ta uygun yapılandırma ve geçerli çıkış verisi ile normal giriş/çıkış işlevi etkinleşir. Durum geçişleri AL control/status ve hata kodlarıyla izlenir; cihazın hata ve watchdog davranışı ayrıca doğrulanır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,b/.style={draw=UYMBlue,rounded corners,minimum width=26mm,minimum height=10mm,font=\small}]
+\node[b] (i) {INIT};
+\node[b,right=of i] (p) {PRE-OP};
+\node[b,right=of p] (s) {SAFE-OP};
+\node[b,right=of s,fill=UYMGreen!15] (o) {OP};
+\draw[<->] (i)--(p);\draw[<->] (p)--(s);\draw[<->] (s)--(o);
+\node[b,below=of i] (b) {BOOT};
+\draw[<->,dashed] (i)--(b);
+\end{tikzpicture}
+\caption{ESM normal başlatma yolu; tüm geçişler ve hata dalları gösterilmemiştir.}
+\end{figure}
+ESM OP, CiA 402 Operation Enabled ile eş anlamlı değildir. Bölüm~\ref{ch:uym009-can-profiles} güç sürücüsü durum makinesi, yerel interlock, STO ve güvenlik izninden ayrı değerlendirilir. Yeniden bağlantı, otomatik olarak eski hareket hedeflerinin yeniden yürütülmesine izin vermemelidir. Süreç veri görüntüsü ve oturum yenilenir, yapılandırma ve tazelik kontrol edilir. SAFE-OP adı bir SIL/PL sertifikası veya tüm mekanik sistem için güvenli durum garantisi değildir.
+
+\section{ESI, SII, mailbox ve cihaz profilleri}
+EtherCAT Slave Information (ESI) XML açıklaması cihaz kimliği, süreç veri seçenekleri, mailbox özellikleri ve desteklenen senkronizasyon seçenekleri gibi mühendislik bilgilerini sağlar. Slave Information Interface (SII) ise cihaz üzerindeki ilgili kalıcı tanımlama ve konfigürasyon alanlarına erişim sağlar; ESI dosyasıyla aynı veri kaynağı değildir. Vendor ID, product code, revision ve cihazın gerçekten desteklediği eşleme denetlenir. Aynı ürün ailesinin farklı firmware sürümleri aynı PDO düzenini garanti etmez.
+
+Mailbox üzerinden CoE (CAN application protocol over EtherCAT) nesne sözlüğü ve SDO hizmetlerini taşıyabilir. PDO süreç veri eşlemesi ise çevrimsel datagramlarla yapılır. SoE, FoE ve EoE gibi diğer mailbox protokolleri farklı görevleri hedefler; cihaz desteği ve trafik bütçesi gerektirir. CoE kullanmak, fiziksel ortamda CAN arbitrajı veya sekiz bayt klasik CAN sınırı bulunduğu anlamına gelmez.
+
+\section{CiA 402 PDO eşleme örneği}
+Örnek eğitim haritası aşağıdadır; gerçek sürücünün ESI ve nesne sözlüğüyle doğrulanmalıdır.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{llrlX}
+\toprule
+Yön & Nesne & Bit & Tip & İşlev\\
+\midrule
+RxPDO & 6040h:00 &16&uint16&Controlword\\
+RxPDO & 607Ah:00 &32&int32&Hedef konum\\
+RxPDO & 6060h:00 &8&int8&Mod isteği\\
+TxPDO & 6041h:00 &16&uint16&Statusword\\
+TxPDO & 6064h:00 &32&int32&Gerçek konum\\
+TxPDO & 6061h:00 &8&int8&Gözlenen mod\\
+\bottomrule
+\end{tabularx}
+\caption{Yedişer baytlık örnek CiA 402 süreç alanları.}
+\end{table}
+RxPDO ve TxPDO yönü sürücüye göredir. Her iki alan 56 bit, yedi bayttır; hizalama ve üreticinin ek nesneleriyle boy değişebilir. CoE eşleme nesneleri (yaygın 1600h/1A00h aileleri) ve SM PDO assignment (1C12h/1C13h gibi) cihazın desteklediği konfigürasyona göre kullanılır. Birleşik PDO'daki işaretli tamsayılar, bayt sırası ve ölçek (encoder count/mm gibi) cihaz sözleşmesine göre çözülür. 32 baytlık ortak hücre örneğinde kalan alanlar özgün uygulama varsayımıdır, yukarıdaki tablo kendiliğinden 32 bayt tanımlamaz.
+
+\section{Hat işgali ve fiziksel tur gecikmesi}
+Önceki Ethernet modelinde etiketsiz çerçeve için
+\[
+C_{\rm port}=\frac{8[38+\max(46,L_{\rm ECAT})]}{R}
+\]
+olur; 38 bayt eşdeğeri MAC header/FCS, preamble/SFD ve IFG toplamıdır. Çerçevenin fiziksel son bitine kadar serileştirme için IFG çıkarılır. Geçiş sırasında işleme, aynı çerçevenin her cihazda yeniden tam serileştirilmesini gerektirmez. Buna rağmen her PHY, ESC, bağlantı ve dönüş yolu gecikme yaratır.
+Hat topolojisinde basit ilk bit tur modeli
+\[
+D_{\rm loop}=\sum_{e\in E_{\rm traverse}} d_e+\sum_{j\in J_{\rm traverse}}\delta_j
+\]
+olsun. $E_{\rm traverse}$ gidiş/dönüş dahil geçilen kablo yönlerini, $J_{\rm traverse}$ cihaz/port işleme olaylarını temsil eder. MainDevice'in fiziksel gönderim başlangıcından dönen son bitin alınmasına yaklaşık $S+D_{\rm loop}$ gerekir; $S$ fiziksel çerçeve serileştirme süresidir. NIC ve master yazılım zamanları ayrıca eklenir. Birden fazla çerçevede port servisi, geri dönüş ve bekleyen işlem penceresi birlikte modellenir.
+\begin{workedexamplebox}{Dört eksen, 256 bayt süreç alanı}
+Tek LRW için EtherCAT veri alanı 270 bayt, Ethernet MAC çerçevesi 288 bayt ve port işgali 308 bayt eşdeğeri olur. 100 Mbit/s'de işgal 24.64 mikro saniye, IFG hariç serileştirme 23.68 mikro saniyedir. Ayrı 128 bayt LRD ve LWR aynı çerçevede taşınırsa işgal 25.60 mikro saniyedir. Dört adet 10 m kablo, $v_p=2\cdot10^8$ m/s ve çift yönlü geçiş için 0.4 mikro saniye kablo gecikmesi; cihaz/port işlemleri toplamı varsayımsal 4 mikro saniye olsun. Tek LRW'nin fiziksel son bit turu 28.08 mikro saniye olur. Bu değer ölçülmüş ESC gecikmesi veya ürün garantisi değildir.
+\end{workedexamplebox}
+Önceki bölümdeki standart IP/UDP ve VLAN örneği farklı çerçeveleme, topoloji ve hizmet varsayımları taşır. Burada tek LRW kapasitesinin küçük olması tek başına tüm kapalı çevrimin aynı oranda hızlanacağını göstermez.
+
+\section{Distributed Clocks: offset, drift ve yayılım}
+Yerel saat $c_i(t)=a_it+b_i+\eta_i(t)$ olsun. $a_i$ frekans oranı, $b_i$ offset, $\eta_i$ zaman değişkeni hata terimidir. Bir referans saatin seçilmesi diğer saatleri fiziksel olarak aynı anda okumaz. Referans zamanının cihazlara ulaşması gecikir; port olaylarının zaman damgalarıyla yayılım gecikmesi ölçülür, offset ve drift düzenli olarak düzeltilir \cite{beckhoff_dc,etg_technology}.
+Basit iki yönlü, simetrik gecikmeli öğretim modelinde ölçülen tur süresi $D_{\rm rt}=d_f+d_r$ ve $d_f=d_r$ ise tek yön gecikme tahmini $\widehat d=D_{\rm rt}/2$ olur. Asimetri varsa ileri yol tahmin hatası $(d_f-d_r)/2$ olur. Örneğin 400 ns ileri, 600 ns dönüşte tahmin 500 ns, ileri yola göre 100 ns fazla olur. Gerçek EtherCAT DC port-latch algoritması topolojiyi ve ESC geçişlerini dikkate alır; bu denklem tam DC register algoritması değildir.
+Bağıl frekans sapması 20 ppm olan bir saat düzeltmesiz 100 ms boyunca en çok 2 mikro saniye doğrusal sürüklenme oluşturabilir. Düzeltme aralığı, ölçüm hatası ve yerel osilatör kalitesi bu bütçeyi belirler. DC clock'un nanosecond çözünürlüklü sayacı fiziksel örneklemenin nanosecond doğrulukta olduğu anlamına gelmez. İki cihazın referansa göre mutlak hata sınırı ayrı ayrı $\varepsilon$ ise aralarındaki fark için muhafazakâr $2\varepsilon$ sınırı vardır.
+
+\section{SYNC0/SYNC1 ve uygulama fazı}
+Cihaz çevrimi free-run, SM olayına senkron veya DC SYNC0/SYNC1 olayına bağlı olabilir \cite{beckhoff_sync_modes}. Desteklenen mod ve faz kaydırması cihazın donanım/firmware özelliklerine bağlıdır. DC ile yerel ölçüm ve çıkış tetikleyicisi ortak zamana bağlanabilir. Ancak yeni çıkış verisi yerel uygulama anından önce hazır değilse cihaz önceki veriyi kullanabilir veya hata bildirebilir. Bu nedenle master'ın yayın fazı ve jitter bütçesi önemlidir.
+Ölçümün $kT+\phi_s$ anında alındığını, bir sonraki uygulamanın $(k+1)T+\phi_a$ anında olduğunu düşünelim. Master gönderimi $kT+\phi_{\rm tx}$, çıkış verisinin cihazda hazır olması için gereken üst ağ/işleme süresi $D_o$, cihaz setup süresi $S_o$ ve saat/ölçüm belirsizliği $E$ ise
+\[
+M=T+\phi_a-\phi_{\rm tx}-D_o-S_o-E
+\]
+çıkış faz marjıdır. $M\ge0$ gerekli bir koşuldur. Ölçümden master hesap tamamlanana kadar olan giriş yolu ayrıca sınanmalıdır. Bu formül bir faz planıdır, EtherCAT standardının evrensel cycle time formülü değildir.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.038cm,y=.85cm]
+\draw[->] (0,0)--(260,0) node[right] {$t$};
+\foreach \x/\t in {0/0,80/80,140/140,180/180,250/250}{\draw (\x,0)--(\x,-.12) node[below,font=\scriptsize]{\t};}
+\draw[fill=UYMBlue!20,draw=UYMBlue] (0,.5) rectangle (80,1.25);
+\node[font=\small] at (40,.875) {Giriş};
+\draw[fill=UYMGreen!20,draw=UYMGreen] (80,.5) rectangle (140,1.25);
+\node[font=\small] at (110,.875) {Hesap};
+\draw[fill=UYMBlue!20,draw=UYMBlue] (140,.5) rectangle (180,1.25);
+\node[font=\scriptsize] at (160,.875) {Çıkış};
+\draw[fill=UYMRed!15,draw=UYMRed] (228,.5) rectangle (250,1.25);
+\draw[dashed] (250,0)--(250,1.5);
+\node[above,font=\small] at (250,1.5) {SYNC};
+\draw[<->,UYMGreen] (180,1.55)--(228,1.55) node[midway,above,font=\small]{48 us};
+\end{tikzpicture}
+\caption{250 mikro saniye örnek periyotta giriş, hesap, çıkış ve setup/belirsizlik bütçesi.}
+\end{figure}
+Örnekte $T=250$ mikro saniye, $\phi_a=0$, $\phi_{\rm tx}=140$, $D_o=40$, $S_o=20$, $E=2$ mikro saniye ise marj 48 mikro saniyedir. Gönderim 200 mikro saniyeye kayarsa marj -12 mikro saniye olur. Saatler kusursuz senkron olsa dahi geç kalan veri sonraki uygulama anına yetişmez. Aynı çevrim içinde alınan ölçümden hesaplanan komut için tek LRW'nin daha önce gönderilmiş çıkış alanını sonradan değiştirmek mümkün değildir. Bu yüzden iki fazlı giriş/çıkış aktarımı ya da bir çevrim gecikmeli pipeline tasarımı açıkça seçilir.
+
+\section{MainDevice gerçek zaman mimarisi}
+Örnek mimaride periyodik görev giriş görüntüsünü WKC ve durum ile kabul eder, fiziksel birime çevirir, kontrolü hesaplar, limitleri uygular ve çıkış görüntüsünü yayınlar. Mailbox, log, UI ve dosya işlemleri ayrı düşük öncelikli görevlerde tutulur. RT görevde dinamik bellek, engelleyici I/O ve kontrolsüz kilit beklemesi minimize edilir. CPU affinity, IRQ, NIC sürücüsü ve gerçek zaman işletim sistemi seçenekleri hedef platformda ölçülür. Raw Ethernet erişimi olması deterministik görev zamanlaması sağlamaz.
+
+Hydrocard benzeri bir tasarımda EtherCAT MainDevice Linux/RT sınıfında, yerel sürücü ve watchdog mikrodenetleyicide yürütülebilir. SubDevice geliştirilirse uyumlu ESC, PDI, yerel RAM, EEPROM/SII, PHY ve cihaz yazılımı gereklidir. Bu özgün mimari önerisidir, mevcut proje donanımının EtherCAT uyumlu olduğu iddiası değildir.
+
+\section{Arıza, watchdog ve fonksiyonel güvenlik}
+Link kesintisi, WKC uyuşmazlığı, AL hata durumu, SM watchdog, DC faz ihlali ve fiziksel sürücü fault ayrı teşhis olaylarıdır. Bir çıkış alanının yazılmış olması uygulama kontrolünün güncel hedefi kullandığını kanıtlamaz. Yerel watchdog, oturum, sıra ve uygulama geçerlilik süresini denetler. İlgili cihazın yapılandırılmış güvenli davranışı risk analiziyle belirlenmelidir.
+Safety over EtherCAT (FSoE) güvenlikle ilgili iletişim için ayrı protokol ve sertifikalı cihaz gereksinimleri taşır. Sıradan EtherCAT WKC, FCS, ESM veya DC işlevi fonksiyonel güvenlik sertifikası değildir. Güvenli durdurma ve yeniden başlatma bütün zincir üzerinden doğrulanır. Kontrollü arıza deneyleri aktüatör enerjisi ve mekanik erişim güvenceye alınarak yapılır.
+
+\section{Kabul ve sayısal laboratuvar}
+Eşlik eden Python laboratuvarı doğrudan ağ erişimi olmadan mantıksal LRD/LWR/LRW datagram kodlama/çözme, zincir kontrolü, kesik tampon reddi, WKC ve port/çevrim fazı bütçelerini sınar. C=0 ve IRQ=0 kısıtlı bir öğretim alt kümesidir. FMMU register programlama, DC ölçüm algoritması, gerçek zaman MainDevice, ESM uygulaması veya sertifikasyon aracı değildir.
+Kabul planı: cihaz kimlikleri ve topolojik sıra, ESI/PDO/SM/FMMU eşlemesi, her datagramın beklenen WKC'si, ESM ve sürücü durumları, DC offset ve uygulama fazı, NIC zaman damgası ve jitter, mailbox yükü, kablo ve cihaz arızaları, güvenli yeniden katılım. Ölçülen maksimum, istatistiksel yüzdelik ve analitik üst sınır ayrı raporlanır. Paket yakalamada FCS ve timestamp davranışı belgelenir.
+
+\section{Mühendislik kontrol listesi ve uygulamalar}
+\begin{itemize}
+\item Datagram zinciri ve süreç görüntüsü 1500 bayt sınırına uyuyor mu?
+\item FMMU/SM eşlemeleri, PDO yönleri ve cihaz revizyonları doğrulandı mı?
+\item WKC her datagram için doğru komut semantiğiyle hesaplandı mı?
+\item ESM OP, sürücü etkinliği ve fiziksel güvenlik ayrı mı?
+\item DC saat hatası ve gerçek örnekleme/uygulama fazı ölçüldü mü?
+\item Giriş, hesap, çıkış ve watchdog zamanları nedensel olarak bütçelendi mi?
+\end{itemize}
+\begin{enumerate}
+\item Sekiz eksende 24 bayt giriş ve 24 bayt çıkış için tek LRW port işgalini bulun.
+\item İki LRD ve bir LWR datagramında 64, 128 ve 32 bayt veri için EtherCAT alanını hesaplayın.
+\item Dört cihazın iki tanesi yalnız okuma, biri yalnız yazma ve biri çift yönlü erişim yaparsa LRW WKC'yi hesaplayın.
+\item WKC toplamı doğru olsa bile yanlış eşleme nedeniyle oluşabilecek iki uygulama hatasını tartışın.
+\item 50 ppm bağıl sapma için 10 ve 100 ms düzeltmesiz sürüklenmeyi hesaplayın.
+\item 250 mikro saniye çevrimde çıkış yayın jitter'ı 30 mikro saniye ise örnek faz marjını yeniden hesaplayın.
+\item CoE ile CiA 402 hedef konumu için RxPDO/TxPDO eşlemesi hazırlayın; fiziksel ölçek ve oturum kuralını belirtin.
+\item Bir eksenin kablosu koptuğunda WKC, ESM, yerel watchdog ve güvenli yeniden katılım deneyini tasarlayın.
+\end{enumerate}
+\chapterbibliography
