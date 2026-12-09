@@ -70,10 +70,10 @@ Klasik CAN kontrolcüsü, FD çerçevesini tanımadığında hata üretebilir. A
 \section{CRC-17, CRC-21 ve doldurma sayacı}
 Daha uzun veri alanı için ISO CAN FD iki üreteç kullanır:
 \begin{align*}
-g_{17}(x)&=x^{17}+x^{16}+x^{14}+x^{13}+x^{11}+x^6+x^4+x+1,\\
+g_{17}(x)&=x^{17}+x^{16}+x^{14}+x^{13}+x^{11}+x^6+x^4+x^3+x+1,\\
 g_{21}(x)&=x^{21}+x^{20}+x^{13}+x^{11}+x^7+x^4+x^3+1.
 \end{align*}
-En yüksek terim dışarıda bırakılırsa gösterimler sırasıyla 0x1685B ve 0x102899 olur. 0--16 bayt için CRC-17, 20--64 bayt için CRC-21 kullanılır. Dinamik doldurma ile sabit konumlu CRC bölgesi doldurması farklıdır. ISO FD, dinamik doldurma sayısının modulo sekiz değerini üç bit Gray kod ve parity ile taşır \cite{cia_can_crc}. Gray dönüşümü $g(k)=k\oplus(k\gg1)$ biçimindedir; ardışık değerler tek bit farklılaşır. Ancak Gray kod tek başına hata tespiti değildir; parity ve diğer CRC kurallarıyla birlikte değerlendirilir.
+En yüksek terim dışarıda bırakılırsa gösterimler sırasıyla 0x1685B ve 0x102899 olur \cite{crc_catalogue}. 0--16 bayt için CRC-17, 20--64 bayt için CRC-21 kullanılır. Dinamik doldurma ile sabit konumlu CRC bölgesi doldurması farklıdır. ISO FD, dinamik doldurma sayısının modulo sekiz değerini üç bit Gray kod ve parity ile taşır \cite{cia_can_crc}. Gray dönüşümü $g(k)=k\oplus(k\gg1)$ biçimindedir; ardışık değerler tek bit farklılaşır. Ancak Gray kod tek başına hata tespiti değildir; parity ve diğer CRC kurallarıyla birlikte değerlendirilir.
 
 Klasik CAN CRC-15 kodunun genişliğini artırmak ISO FD CRC uygulaması elde etmek için yeterli değildir. CRC'nin beslenen bit dizisi, başlangıç koşulu, dinamik ve sabit doldurma kuralları, parity ve CRC alanının yapısı ilgili biçimle uyumlu olmalıdır. Bu bölüm laboratuvarı DLC ve zaman bütçesini test eder; bit düzeyinde ISO FD CRC encoder/decoder sağlamaz. Donanım kontrolcüsü ve uygunluk testleri bu görev için kullanılmalıdır.
 
@@ -188,7 +188,7 @@ Fault & 004F & 0008\\
 \end{table}
 Örneğin statusword 0x0237 için 0x0237 AND 0x006F=0x0027 olduğundan Operation enabled kodu görülür. Bu bilgi tek başına bağımsız güvenlik izninin mevcut olduğunu göstermez. Tipik normal geçiş isteği örneği 0x0006 (Shutdown), 0x0007 (Switch on) ve 0x000F (Enable operation) olup her adımda ilgili statusword gözlenir. Bu bir gerçek makineyi doğrudan çalıştırma talimatı değildir. Enerji, interlock, güvenlik rölesi/STO, mekanik sınırlar, hedef komut ve bağımsız risk önlemleri doğrulanmadan etkinleştirme uygulanmaz. Fault reset otomatik olarak tork etkinleştirme veya yeniden hareket yetkisi vermemelidir.
 
-Çalışma modu seçimi 6060h, gözlenen mod 6061h üzerinden ele alınır; hedef konum, hız, tork ve gerçek değer nesnelerinin birimleri, ölçekleri ve desteklenen çevrimsel modları cihazla doğrulanır. Bir mod değişikliğinde eski modun hedefi yeni modda geçerli sayılmamalıdır.
+Çalışma modu seçimi 6060h, gözlenen mod 6061h üzerinden ele alınır. Yaygın mod kodları 1 profil konumu, 3 profil hızı, 4 profil torku, 6 homing, 8 CSP, 9 CSV ve 10 CST'dir; bütün sürücüler bu modların tamamını desteklemez \cite{movingcap402}. CSP, CSV ve CST sırasıyla çevrimsel eşzamanlı konum, hız ve tork hedefleri taşır; yerel döngünün periyodu ve hedef interpolasyonu ayrıca doğrulanır.  Hedef konum, hız, tork ve gerçek değer nesnelerinin birimleri, ölçekleri ve desteklenen çevrimsel modları cihazla doğrulanır. Bir mod değişikliğinde eski modun hedefi yeni modda geçerli sayılmamalıdır.
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[node distance=6mm,b/.style={draw=UYMBlue,rounded corners,minimum height=10mm,minimum width=4cm,font=\small}]
