@@ -1,0 +1,127 @@
+name: Scholar trusted book event
+on:
+  workflow_call:
+    secrets:
+      R2_ID:
+        required: true
+      R2_SECRET:
+        required: true
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      book: ${{ steps.map.outputs.book }}
+    steps:
+      - name: Map exact author branch to one book
+        id: map
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = TunahanDso/UYM-Kulliyati
+          test "$GITHUB_EVENT_NAME" = push
+          case "$GITHUB_REF" in
+            refs/heads/work/uym-004-embedded-architecture) book=UYM-004 ;;
+            refs/heads/work/uym005-power-motion) book=UYM-005 ;;
+            refs/heads/work/uym-006-modern-robotics) book=UYM-006 ;;
+            refs/heads/work/uym007-perception-foundations) book=UYM-007 ;;
+            *) exit 1 ;;
+          esac
+          echo "book=$book" >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7500b13101b45de5303103a144958cb9da4c0c4c
+          persist-credentials: false
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: source
+      - name: Install isolated build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures qpdf python3-yaml poppler-utils
+      - name: Validate editorial plan and included chapters
+        env:
+          BOOK: ${{ needs.plan.outputs.book }}
+        run: |
+          mkdir -p output
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json
+      - name: Reproduce embedded-system figure data
+        if: matrix.book == 'UYM-004'
+        run: |
+          set -euo pipefail
+          cd source/books/UYM-004
+          for script in ch02_budget ch03_selection ch05_boot_policy ch08_phase ch09_interfaces ch10_dma; do
+            python3 "simulations/python/$script.py"
+          done
+      - name: Build preview without publishing credentials
+        env:
+          BOOK: ${{ needs.plan.outputs.book }}
+        run: |
+          set -euo pipefail
+          cd "source/books/$BOOK"
+          latexmk -r ../../latexmkrc -pdf -pdflatex='pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error %O %S' main.tex
+          test -s main.pdf
+          if grep -E 'There were undefined references|There were undefined citations|Citation .* undefined|Reference .* undefined' main.log; then
+            echo 'Unresolved references: publication blocked'
+            exit 1
+          fi
+      - name: Verify PDF and produce preview receipt
+        env:
+          BOOK: ${{ needs.plan.outputs.book }}
+        run: |
+          set -euo pipefail
+          cp "source/books/$BOOK/main.pdf" output/book.pdf
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json --pdf output/book.pdf
+          pdftotext -f 1 -l 3 output/book.pdf output/frontmatter.txt
+          pdftoppm -f 1 -l 1 -scale-to 1000 -png output/book.pdf output/cover
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ needs.plan.outputs.book }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: [plan,build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7500b13101b45de5303103a144958cb9da4c0c4c
+          path: trusted
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-${{ needs.plan.outputs.book }}
+          path: candidate
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
+          python -m pip install -r trusted/scholar/publishing/requirements.txt
+      - name: Verify and publish with short-lived identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ needs.plan.outputs.book }}
+          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
+          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET }}
+        run: python trusted/scholar/publishing/event_stage.py
