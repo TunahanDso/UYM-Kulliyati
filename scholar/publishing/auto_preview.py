@@ -43,9 +43,10 @@ def decision(book,source):
     c,a=snapshot(book)
     if a and not a["version"].startswith("0."): return False
     return not (a and c and a["source_commit"]==source and c["source_commit"]==source and c["preview_source_commit"]==source and c["preview_version"]==a["version"])
-def publish(book,source,version,folder):
-    if os.environ.get("SCHOLAR_R2_BUCKET")!=BUCKET or os.environ.get("SCHOLAR_R2_ENDPOINT")!=ENDPOINT: raise RuntimeError("Unexpected R2 destination")
+def validate_candidate(book,source,version,folder):
+    if not BOOK_ID.fullmatch(book) or not re.fullmatch("[a-f0-9]{40}",source):raise ValueError("Invalid candidate identity")
     meta_path=folder/"catalog.json";pdf=folder/"book.pdf"
+    if meta_path.is_symlink() or pdf.is_symlink() or not meta_path.is_file() or not pdf.is_file():raise ValueError("Invalid candidate files")
     if meta_path.stat().st_size>65536 or pdf.stat().st_size>MAX_PDF:raise ValueError("Candidate too large")
     d=json.loads(meta_path.read_text(encoding="utf-8"))
     if d.get("schema_version")!=1 or d.get("book_id")!=book or d.get("source_commit")!=source or d.get("edition")!="preview":raise ValueError("Candidate identity mismatch")
@@ -59,8 +60,15 @@ def publish(book,source,version,folder):
     manifest=build_manifest(book,version,title,pdf,source)
     a=manifest["artifact"];pages=verify_pdf(pdf)
     if d["artifact"]!={"sha256":a["sha256"],"bytes":a["bytes"],"pages":pages} or pages<len(included):raise ValueError("PDF receipt mismatch")
+    return d,manifest,pages
+
+def publish(book,source,version,folder):
+    if os.environ.get("SCHOLAR_R2_BUCKET")!=BUCKET or os.environ.get("SCHOLAR_R2_ENDPOINT")!=ENDPOINT: raise RuntimeError("Unexpected R2 destination")
+    d,manifest,pages=validate_candidate(book,source,version,folder)
+    title=d["title"];chapters=d["chapters"];a=manifest["artifact"];pdf=folder/"book.pdf"
     c,active=snapshot(book)
-    if active and not active["version"].startswith("0."):raise RuntimeError("Final editions cannot be replaced automatically")
+    if active and not active["version"].startswith("0."):
+        print(json.dumps({"book":book,"state":"final_preserved"}));return
     if active and c and active["source_commit"]==source and c["preview_source_commit"]==source and c["preview_version"]==active["version"]:
         print(book+": already active");return
     if active and tuple(map(int,active["version"].split(".")))>=tuple(map(int,version.split("."))):raise RuntimeError("Newer or equal active version")
@@ -75,7 +83,7 @@ def publish(book,source,version,folder):
     print(json.dumps({"book":book,"version":version,"source":source,"pages":pages,"sha256":a["sha256"],"state":"active_preview_verified"},ensure_ascii=False))
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("mode",choices=["check","publish"])
+    p.add_argument("mode",choices=["check","validate","publish"])
     p.add_argument("--book",required=True,type=book_id)
     p.add_argument("--source",required=True)
     p.add_argument("--version")
@@ -86,5 +94,8 @@ def main():
         print("true" if decision(a.book,a.source) else "false")
     else:
         if not a.folder or not a.version or not re.fullmatch(r"0\.1\.[1-9][0-9]{0,19}",a.version):raise ValueError("Invalid release version")
-        publish(a.book,a.source,a.version,a.folder)
+        if a.mode=="validate":
+            _,manifest,pages=validate_candidate(a.book,a.source,a.version,a.folder)
+            print(json.dumps({**manifest,"pages":pages,"state":"verified_candidate"},ensure_ascii=False))
+        else:publish(a.book,a.source,a.version,a.folder)
 if __name__=="__main__":main()
