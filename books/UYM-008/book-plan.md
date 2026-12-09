@@ -1,6 +1,6 @@
 # UYM-008 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.13.0. Bu plan tamamlanmış içerik değildir. UYM-003, 006 ve 007 temel bilgi sağlar; UYM-036–039 uzmanlaşma ciltlerine ayrıntılı algoritma ve kanıtlar bırakılır. Bu cilt sistem bütünleştirme ve karar-eylem zincirine odaklanır.
+Geliştirme baskısı 0.14.0. Bu plan tamamlanmış içerik değildir. UYM-003, 006 ve 007 temel bilgi sağlar; UYM-036–039 uzmanlaşma ciltlerine ayrıntılı algoritma ve kanıtlar bırakılır. Bu cilt sistem bütünleştirme ve karar-eylem zincirine odaklanır.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -17,7 +17,7 @@ Geliştirme baskısı 0.13.0. Bu plan tamamlanmış içerik değildir. UYM-003, 
 | II. Görev ve karar | 11 | Çevrimiçi yeniden planlama ve başarısızlık yönetimi | İlk taslak |
 | III. Dünya modeli ve hareket | 12 | Dünya modeli, işgal haritaları ve semantik temsiller | İlk taslak |
 | III. Dünya modeli ve hareket | 13 | Konumlama, haritalama ve bütünlük arayüzleri | İlk taslak |
-| III. Dünya modeli ve hareket | 14 | Graf arama: Dijkstra, A* ve artımlı arama | Planlandı |
+| III. Dünya modeli ve hareket | 14 | Graf arama: Dijkstra, A* ve artımlı arama | İlk taslak |
 | III. Dünya modeli ve hareket | 15 | Örnekleme tabanlı planlama ve çarpışma denetimi | Planlandı |
 | III. Dünya modeli ve hareket | 16 | Kinematik/dinamik kısıtlar, yörünge üretimi | Planlandı |
 | III. Dünya modeli ve hareket | 17 | Yerel planlama, hareketli engeller ve etkileşim | Planlandı |

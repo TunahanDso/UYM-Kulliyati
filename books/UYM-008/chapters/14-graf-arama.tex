@@ -1,0 +1,164 @@
+\chapter{Graf arama: Dijkstra, A* ve artımlı arama}
+\label{ch:008-graph-search}
+\begin{chaptergoalbox}
+Okuyucu fiziksel hareket alanını ağırlıklı grafla temsil edebilmeli; yol maliyeti ve optimalite koşullarını tanımlayabilmeli; Dijkstra'nın kesinleşme ilkesini ve A* algoritmasının alt sınır mantığını türetebilmeli; komşuluklara uygun sezgisel fonksiyonları seçebilmeli; Weighted A* alt optimalite sınırını açıklayabilmeli; LPA* ve D* Lite artımlı güncelleme semantiğini ayırabilmeli; değişen graf üzerinde arama sonuçlarını bağımsız referansla sınayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Dünya modelinden hareket grafına}
+Bölüm \ref{ch:008-world}'de dünya modeli, Bölüm \ref{ch:008-localization}'da poz ve bütünlük bilgisi oluşturuldu. Şimdi hareket seçeneklerini ayrık arama problemine dönüştürüyoruz. Düğüm yalnız geometrik konum olmak zorunda değildir: robotun yönelimi, hareket kipi, zaman aralığı veya kalan kaynak bilgisi de düğümde tutulabilir. Kenar ise fiziksel olarak gerçekleştirilebilir olduğu varsayılan bir durum geçişidir.
+
+$G=(V,E)$ sonlu yönlü graf, $s$ başlangıç, $t$ hedef ve $c:E\to[0,\infty)$ kenar maliyeti olsun. Bir yol $\pi=(v_0,\ldots,v_m)$ için $v_0=s$, $v_m=t$ ve $(v_i,v_{i+1})\in E$ gerekir. Toplamsal maliyet
+\[
+J(\pi)=\sum_{i=0}^{m-1}c(v_i,v_{i+1})
+\]
+olur. Maliyet metre, saniye, Wh veya açık tanımlı boyutsuz birim olabilir. Bir maliyetin sıfır olması fiziksel hareketin sıfır süre gerektirdiği anlamına gelmez. Ulaşılamayan hedefin optimal maliyeti $+\infty$ olarak gösterilir. Graf optimalitesi yalnız grafın kendi modeline göredir; gerçek dünyadaki fiziksel optimalite ve geçiş güvenliği ayrı konulardır.
+
+\section{Izgara komşulukları ve kenar geçerliliği}
+Kare hücre boyutu $\Delta$ metre olan ızgarada dört komşuluk eksenler boyunca hareket, sekiz komşuluk ek olarak köşegen hareket sağlar. Geometrik uzunluk maliyetinde eksen kenarı $\Delta$, köşegen kenarı $\sqrt2\Delta$ metredir. Dört komşuluk ızgara yönüne bağlı uzunluk hatası üretir. Sekiz komşulukta köşe kesme problemi oluşur: iki bitişik engel arasından fiziksel olarak geçerli olmayan köşegen seçilebilir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch14-corner.tex}}
+\caption{Dört ve sekiz komşulukta hareket seçenekleri ve köşe kesme problemi.}
+\label{fig:008-graph-corner}
+\end{figure}
+
+Dairesel gövdeyle önceden genişletilmiş engel haritasında robot merkezi grafı oluşturulabilir. Ancak yalnız kenarın başlangıç ve bitiş hücrelerini denetlemek, sürekli geometrisinin serbest olduğunu kanıtlamaz. Uzun kenarlarda ve köşegenlerde süpürülen gövde hacmi denetlenmelidir. Yanal hareket edemeyen araçlarda konum düğümlerine yönelim ve hareket ilkelleri eklemek gerekebilir. Bölüm 16 bu konuyu genişletecektir.
+
+\section{En kısa yol bağıntısı}
+Başlangıçtan $v$ düğümüne optimal maliyet $d^*(v)$ olsun. $d^*(s)=0$ ve $v\neq s$ için
+\[
+d^*(v)=\min_{u:(u,v)\in E}\{d^*(u)+c(u,v)\}
+\]
+optimalite bağıntısıdır; boş minimum sonsuzdur. Bir optimal yolun öneklerinin optimal olması gerekir. Daha ucuz bir önek mevcut olsaydı aynı kalan kenarlarla birleştirilerek toplam maliyet düşürülebilirdi. Bu argüman, düğümün gelecekteki geçişleri belirleyen bütün bilgiyi taşımasına dayanır. Örneğin enerji bütçesi geçmiş yola bağlıysa yalnız konum düğümü yeterli olmayabilir.
+
+Gevşetme işlemi geçici maliyet $g(v)$ için
+\[
+g(v)\gets\min\{g(v),g(u)+c(u,v)\}
+\]
+biçimindedir. Değer düşerse yolun yeniden kurulması için öncül kaydı güncellenir. Arama yöntemlerinin farkı hangi düğümün ne zaman genişletildiği ve önceki aramadan hangi bilginin saklandığıdır.
+
+\section{Dijkstra ve kesinleşme ilkesi}
+Dijkstra algoritması negatif olmayan kenar maliyetlerinde en kısa yolları bulur \cite{dijkstra1959}. Başlangıç maliyeti sıfır, diğerleri sonsuzdur. Öncelik kuyruğu en küçük geçici $g$ değerini çıkarır; ardıllar gevşetilir ve iyileşen kayıtlar kuyruğa eklenir. Eski kayıtlar çıkarıldıklarında güncel $g$ ile karşılaştırılıp atılabilir.
+
+\begin{derivationbox}{Kesinleşme kanıtı}
+Kuyruktan çıkarılan $u$ için $g(u)>d^*(u)$ olduğunu varsayalım. Daha ucuz optimal yol üzerinde henüz kesinleşmemiş ilk düğüm $v$, onun önceki düğümü $p$ olsun. $p$ kesinleşirken $(p,v)$ gevşetildiğinden $g(v)\leq d^*(v)$ olur. Negatif olmayan kenarlar nedeniyle $d^*(v)\leq d^*(u)<g(u)$ sağlanır. Bu, $u$'nun en küçük geçici maliyetle seçilmesine aykırıdır. Böylece çıkarılan düğümün maliyeti optimaldir. Kanıt başlangıçtan indüksiyonla ilerler. Negatif kenarda son eşitsizlik geçerli olmayabilir.
+\end{derivationbox}
+
+Tek hedefte algoritma, hedef kuyruğa eklendiğinde değil, güncel en küçük maliyetli kayıt olarak çıkarıldığında durur. Doğrudan hedef kenarı 10 birim, iki kenarlı alternatif 2 ve 2 birim ise ilk keşif 10, optimum 4'tür. Erken keşif ile kesinleşmenin karıştırılması optimaliteyi bozar.
+
+İkili yığın ve her iyileştirmede yeni kayıt ekleyen uygulamada sonlu basit graf için zaman maliyeti $O((|V|+|E|)\log(|V|+|E|))$ ölçeğindedir. Yinelenen kuyruk kayıtları $O(|E|)$ ek bellek kullanabilir. Azaltma anahtarlı yığın ve yoğun graf uygulamaları farklı maliyetler verir.
+
+\section{A*: hedefe kalan maliyetin alt sınırı}
+A* önceliği $f(v)=g(v)+h(v)$ olarak tanımlanır. $0\leq h(v)\leq d^*(v,t)$ ve $h(t)=0$ ise sezgisel kabul edilebilirdir. Tutarlılık için her kenarda
+\[
+h(u)\leq c(u,v)+h(v)
+\]
+aranır \cite{hart1968}. Tutarlı sezgiselle azaltılmış kenar maliyeti $c'(u,v)=c(u,v)+h(v)-h(u)\geq0$ olur. Yol boyunca sezgisel farklar teleskopik olarak sadeleşir:
+\[
+g'(v)=g(v)+h(v)-h(s).
+\]
+Dolayısıyla tutarlı A*, dönüştürülmüş graf üzerindeki Dijkstra sıralamasıyla ilişkilendirilebilir.
+
+Kabul edilebilir fakat tutarsız sezgiselde bir düğüm ilk kez genişletildiğinde optimal maliyetine ulaşmamış olabilir. Daha iyi yol bulunduğunda yeniden açılması gerekir. Laboratuvarda kapatılmış düğümleri kesin yasaklamak yerine daha küçük $g$ kayıtlarına izin verilir. Hedef minimum güncel öncelikle çıkarıldığında kabul edilebilir sezgisel ve yeniden açma altında optimum bulunur. Optimal yolun henüz genişletilmemiş bir ön sınır düğümünde $f\leq C^*$ olması bu sonucun temelidir. $h=0$ seçimi Dijkstra davranışını verir.
+
+\section{Fiziksel maliyete uygun sezgiseller}
+Dört komşuluk ve eşit $\Delta$ metre maliyetinde Manhattan uzaklığı
+\[
+h_M=\Delta(|i-i_t|+|j-j_t|)
+\]
+engelsiz grafın gerçek maliyetidir. Sekiz komşulukta $a=|i-i_t|$, $b=|j-j_t|$ ile octile uzaklık
+\[
+h_O=\Delta[\max(a,b)+(\sqrt2-1)\min(a,b)]
+\]
+kullanılabilir. Öklid uzaklığı $\Delta\sqrt{a^2+b^2}$ iki modelde de geometrik alt sınırdır. Manhattan uzaklığı sekiz komşulukta köşegen maliyetini aşabilir.
+
+Zaman maliyeti için mesafe $d$ ve doğrulanmış azami hız $v_{\max}>0$ ile $d/v_{\max}$ saniye alt sınırı kurulabilir. Enerji maliyetinde metre başına en düşük tüketim kanıtlanmadan geometrik uzaklık doğrudan Wh sezgiseli olarak kullanılamaz. Akıntı, eğim, rejenerasyon ve yön kısıtları maliyet modelini değiştirebilir.
+
+\begin{workedexamplebox}{Sezgisel birim kontrolü}
+0.25 m çözünürlüklü ızgarada $(1,2)$ ve $(5,5)$ arasındaki fark $(4,3)$ hücredir. Manhattan 1.75 m, Öklid 1.25 m, octile $0.25(4+3(\sqrt2-1))\approx1.31066$ m verir. Azami hız 0.5 m/s ise Öklid zaman alt sınırı 2.5 s'dir. Dönüş ve hızlanma gereksinimi gerçek süreyi artırabilir. Manhattan değerini köşegenli graf için alt sınır kabul etmek yanlış olur.
+\end{workedexamplebox}
+
+\section{Weighted A* ve hesaplama bütçesi}
+Weighted A* için $f_w=g+wh$, $w\geq1$ seçilebilir. Daha büyük ağırlık hedef yönündeki tahmini öne çıkarır. Kabul edilebilir $h$, negatif olmayan maliyet, iyileşen düğümlerin yeniden açılması ve hedefin minimum güncel $f_w$ ile çıkarılması varsayımlarında bulunan çözüm için $C\leq wC^*$ olur. Optimal yolun ön sınırında $g=d^*$ olan bir $n$ bulunur. Bu düğümde
+\[
+g(n)+wh(n)\leq g(n)+w(C^*-g(n))\leq wC^*
+\]
+sağlanır. Hedefte $h=0$ olması sonucu verir. Bu ispat uygun ön sınır invariantına dayanır; keyfi erken durdurmaya uygulanamaz. Büyük ağırlığın her durumda daha az düğüm genişletmesi de garanti değildir.
+
+\section{Çözümlü örnek: değişen engeller}
+Beş sütun ve üç satırlı dört komşulu ızgarada başlangıç $(0,1)$, hedef $(4,1)$ ve kenar maliyeti 1 m olsun. Başlangıçta $(2,1)$ engeldir. Doğrudan 4 m yol kapalı, üst veya alt satırdan optimum yol 6 m'dir. Üst satırdaki $(2,2)$ sonradan kapanırsa alt satır üzerinden 6 m yol korunur. Alt satırdaki $(2,0)$ da kapanırsa tam engel duvarı nedeniyle hedefe ulaşılamaz. Merkez hücre yeniden açıldığında 4 m doğrudan yol geri gelir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch14-routes.tex}}
+\caption{Aynı haritada engel değişiklikleri ve optimal yol maliyetleri.}
+\label{fig:008-graph-routes}
+\end{figure}
+
+Her haritada arama baştan yapılabilir. Fakat dünya değişikliği küçükse önceki maliyetlerin büyük kısmı korunabilir. Artımlı yöntemler bu bilgiyi yeniden kullanmayı amaçlar. Harita değişikliğinin fiziksel komut yetkisine etkisi ayrı ele alınmalıdır; yeni plan hesaplanana kadar eski planın geçerli olduğu varsayılmaz.
+
+\section{Lifelong Planning A*: yerel tutarlılık}
+LPA*, sabit başlangıç ve hedef altında değişen kenar maliyetleri için önceki arama bilgisini korur \cite{koenig2004}. Her düğümde hesaplanmış maliyet $g(v)$ ve bir adımlık öngörü
+\[
+rhs(v)=
+\begin{cases}
+0,&v=s,\\
+\min_{u\in Pred(v)}(g(u)+c(u,v)),&v\ne s
+\end{cases}
+\]
+saklanır. Her ikisi sonsuz olabilir. $g=rhs$ yerel tutarlılık, $g>rhs$ daha iyi aday yol ve $g<rhs$ eski maliyetin artık yeterli olmaması anlamına gelir. Tutarsız düğümlerin sözlüksel anahtarı
+\[
+k(v)=(\min(g,rhs)+h(v),\min(g,rhs))
+\]
+olarak tanımlanır. Sezgiselin bütün güncel kenar maliyetleri altında tutarlı kalması gerekir.
+
+İlk başlatmada bütün $g$ değerleri sonsuz, $rhs(s)=0$, diğer $rhs$ değerleri sonsuzdur. En küçük anahtarlı tutarsız düğüm $u$ seçilir. $g(u)>rhs(u)$ ise $g(u)\gets rhs(u)$ yapılır ve ardıllarının $rhs$ değerleri yeniden hesaplanır. Aksi halde $g(u)\gets+\infty$ yapılır; hem kendisi hem ardılları yeniden değerlendirilir. İkinci kol maliyet artışlarının yayılması için gereklidir. Yalnız maliyet azaltan gevşetme yapan algoritma kapanmış kenarın eski ucuz maliyetini saklayabilir.
+
+Arama, tutarsız kümenin en küçük anahtarı hedef anahtarından küçük değilken ve hedef yerel olarak tutarlıyken sona erer. Ulaşılamayan hedefin $g=rhs=+\infty$ olması geçerli sonuçtur. Kenar değiştiğinde hedef düğümün $rhs$ değeri yeniden hesaplanır; yönsüz graf iki yönlü kenarla temsil ediliyorsa iki değişiklik de işlenir. Laboratuvar küçük graf için kuyruk yerine doğrusal minimum taraması kullanır. Bu, öncelik semantiğini korur ancak ölçeklenebilirlik avantajını tam olarak gerçekleştirmez.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch14-incremental.tex}}
+\caption{Kenar değişikliğinin yerel tutarsızlık üzerinden yayılması.}
+\label{fig:008-graph-incremental}
+\end{figure}
+
+\section{D* Lite ve hareket eden başlangıç}
+D* Lite, hareket eden robot başlangıcı için düzenlenmiş artımlı yöntemdir \cite{koenig2002}. Arama yönü hedeften robotun güncel başlangıcına doğrudur. $rhs(t)=0$, diğer düğümlerde
+\[
+rhs(u)=\min_{v\in Succ(u)}(c(u,v)+g(v))
+\]
+kullanılır. Anahtarın birinci bileşeni $\min(g(u),rhs(u))+h(s_{\rm current},u)+k_m$, ikincisi $\min(g,rhs)$ olur. $k_m$ başlangıç yer değiştirdiğinde son başlangıçla yeni başlangıç arasındaki sezgisel uzaklığın eklenmesiyle güncellenen düzeltmedir. Bütün kuyruk anahtarlarını baştan hesaplama ihtiyacını azaltır. Eski anahtar yeni anahtardan küçük olduğunda kuyruk kaydı yeniden yerleştirilir.
+
+Robot yeni geçiş seçerken $c(s,v)+g(v)$ değerini değerlendirebilir. Ancak keşfedilmiş haritadaki optimum gerçek dünyanın global optimumu olmayabilir. Sensör görüşü ve bilinmeyen alan politikası açık tutulmalıdır. Bu bölümün çalışan laboratuvarı sabit uçlu LPA* semantiğini kapsar; hareketli başlangıçlı tam D* Lite kodu verilmemektedir.
+
+\section{Sistem sözleşmesi ve başarısızlıklar}
+Arama isteği başlangıç, hedef, harita sürümü, hareket modeli, maliyet birimi, yasak kenarlar, hesaplama son tarihi ve görev kimliği taşımalıdır. Çıktı yol, maliyet, harita sürümü, sonuç durumu ve varsa doğrulanmış alt optimalite sınırını içermelidir. Geçerli yol bulunamadı, arama bütçesi doldu ve girdi geçersiz durumları ayrıdır.
+
+Bölüm \ref{ch:008-recovery}'deki yetki dönemi ve kaynak devri bu sonuçlara uygulanır. Artımlı planlayıcı yeni harita sürümünde değişen tüm kenarları almamışsa önceki arama bilgisinin doğruluğu varsayılamaz. Sürüm boşluğunda yeniden eşitleme veya tam arama gerekir. Arama boyunca tutarlı bir harita görünümü sağlanmalıdır. Hedefe ulaşan yolun her kenarı bağımsız olarak doğrulanmalıdır.
+
+\section{Laboratuvar: statik ve artımlı arama}
+\texttt{simulations/python/ch14-graph-search.py} dört komşulu 4 x 3 ızgara, başlangıç $(0,0)$ ve hedef $(3,2)$ kullanır. Diğer on hücrenin bütün engel durumları, yani $2^{10}=1024$ harita için Dijkstra, A* ve LPA* hedef maliyetleri bağımsız genişlik öncelikli arama ile karşılaştırılır. Haritalar Gray kod sırasıyla ziyaret edilir; ardışık haritalarda bir hücre değişir. Artımlı arama eski $g$ ve $rhs$ değerlerini korur; değişen hücre ve komşuları günceller. Hem engel ekleme hem kaldırma sınanır. Weighted A* için $w=2$ sınırı ayrıca kontrol edilir.
+
+Statik yolların uçları, komşuluğu, engellerden uzaklığı ve toplam birim maliyeti doğrulanır. LPA* için hedef maliyeti karşılaştırılır; artımlı yol çıkarma kodun kapsamı dışındadır. Genişleme sayısı hesaplanabilir; ancak doğrusal tarama ile yığınlı aramanın çalışma süresini yalnız genişleme sayısıyla karşılaştırmak doğru değildir. Bu sonlu deney üretim ölçeği, değişken maliyet, fiziksel çarpışma veya gerçek zaman garantisi değildir.
+
+\section{Özet ve mühendislik kontrol listesi}
+Dijkstra negatif olmayan maliyetlerde temel yöntem, A* uygun sezgiselle hedef odaklı optimal arama, LPA* ve D* Lite ise değişen graf için yeniden kullanım yöntemleridir. Garantiler graf, maliyet ve algoritmanın koşullarına bağlıdır.
+\begin{itemize}
+\item Düğümde gelecekteki uygulanabilirliği etkileyen durumu koru.
+\item Kenar geçerliliğini fiziksel gövde ve hareket modeliyle denetle.
+\item Sezgiselin maliyet birimini ve alt sınır varsayımını belge.
+\item Hedef keşfiyle minimum öncelikten çıkarılmasını karıştırma.
+\item Maliyet artışlarını ve azalışlarını ayrı test et.
+\item Arama sonucunu harita sürümü ve bağımsız komut yetkisine bağla.
+\end{itemize}
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Negatif kenarlı küçük bir graf kurup Dijkstra'nın kesinleşme kanıtının nerede bozulduğunu gösteriniz.
+\item Kabul edilebilir fakat tutarsız sezgisel örneği oluşturunuz. Yeniden açmanın etkisini tartışınız.
+\item Weighted A* için $w=1.5$ ve optimal maliyet 12 m ise koşullu üst sınırı bulunuz.
+\item Merkezi engel kapandığında hangi $rhs$ değerlerinin yeniden değerlendirilmesi gerektiğini açıklayınız.
+\item Hareketli başlangıç durumunda LPA* ile D* Lite'ın arama yönünü karşılaştırınız.
+\item Laboratuvarı yönlü, farklı enerji maliyetli kenarlar ve artımlı yol çıkarma ile genişletiniz; bağımsız Dijkstra referansıyla denetleyiniz.
+\end{enumerate}

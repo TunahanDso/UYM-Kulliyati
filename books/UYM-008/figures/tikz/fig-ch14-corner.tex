@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=.8cm,y=.8cm,every node/.style={font=\small}]
+\draw[step=1,gray!60] (0,0) grid (3,3);
+\fill[UYMBlue] (1.5,1.5) circle (3pt);
+\foreach \x/\y in {0/1,2/1,1/0,1/2}{\draw[-{Latex},UYMBlue,thick] (1.5,1.5)--(\x+.5,\y+.5);}
+\node[below] at (1.5,-.2) {Dört komşu};
+\begin{scope}[xshift=4.2cm]
+\draw[step=1,gray!60] (0,0) grid (3,3);
+\foreach \x/\y in {0/0,0/1,0/2,1/0,1/2,2/0,2/1,2/2}{\draw[-{Latex},UYMBlue] (1.5,1.5)--(\x+.5,\y+.5);}
+\node[below] at (1.5,-.2) {Sekiz komşu};
+\end{scope}
+\begin{scope}[xshift=8.4cm]
+\fill[UYMRed!55] (1,2) rectangle (2,3);
+\fill[UYMRed!55] (2,1) rectangle (3,2);
+\draw[step=1,gray!60] (0,0) grid (3,3);
+\draw[-{Latex},UYMRed,very thick] (1.5,1.5)--(2.5,2.5);
+\node[below] at (1.5,-.2) {Köşe kesme};
+\end{scope}
+\end{tikzpicture}

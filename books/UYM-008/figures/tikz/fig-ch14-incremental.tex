@@ -1,0 +1,10 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=31mm,minimum height=13mm,align=center}]
+\node[b] (a) at (0,0) {Kenar maliyeti\\değişti};
+\node[b] (b) at (4.4,0) {$rhs$ yeniden\\hesaplanır};
+\node[b,fill=orange!15] (c) at (8.8,0) {$g\ne rhs$\\öncelik kümesi};
+\node[b] (d) at (8.8,-2) {$g>rhs$: azalt\\$g<rhs$: geçersiz kıl};
+\node[b] (e) at (4.4,-2) {Ardılları\\yeniden değerlendir};
+\node[b,fill=green!10] (f) at (0,-2) {Hedef tutarlı\\ve anahtar yeterli};
+\draw[-{Latex}] (a)--(b);\draw[-{Latex}] (b)--(c);\draw[-{Latex}] (c)--(d);\draw[-{Latex}] (d)--(e);\draw[-{Latex}] (e)--(f);
+\draw[-{Latex},dashed] (e.north)--(b.south);
+\end{tikzpicture}
