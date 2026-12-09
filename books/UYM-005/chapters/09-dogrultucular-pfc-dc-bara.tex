@@ -1,0 +1,213 @@
+\chapter{Doğrultucular, Aktif PFC ve DC Bara}
+\label{chap:rectifiers-dclink}
+\begin{chaptergoalbox}
+Okuyucu tek ve üç fazlı doğrultucuların iletim durumlarını, ortalama gerilim ve RMS akımları türetebilecek; kondansatör girişli köprünün darbeli şebeke akımını ve gerçek güç faktörünü analiz edebilecek; tristörlü doğrultmanın kontrol açısını, komütasyon örtüşmesini ve sınırlarını açıklayabilecek; boost PFC'nin akım referansını, iki kat şebeke frekansındaki enerji salınımını ve DC bara boyutlandırmasını kurabilecek; rejenerasyon, ön şarj ve arıza enerji bütçelerini birlikte değerlendirebilecektir.
+\end{chaptergoalbox}
+
+\section{AC kaynaktan DC enerji portuna}
+Doğrultucu, alternatif işaretli elektrik enerjisini bir DC porta yönlendirir. DC port geriliminin işaretinin sabit olması, dalgalanmanın sıfır olduğu anlamına gelmez. Diyotlu köprü, filtreli köprü, faz kontrollü tristör köprüsü ve aktif PWM doğrultucu farklı akım yolları ve kontrol yetenekleri sunar. Bölüm 2'nin RMS, harmonik ve gerçek güç faktörü tanımları ile Bölüm 7'nin boost dinamiği bu bölümün temelidir \cite{erickson2020,mitrect09,mitpfc09}.
+
+Şebeke faz gerilimi $v_s=V_m\sin\theta$, $\theta=\omega t$, $\omega=2\pi f_g$, $V_m=\sqrt2 V_{\rm rms}$. $f_g$ şebeke frekansı (Hz). İlk türetimlerde kaynak empedansı sıfır, anahtarlar ideal ve periyodik rejim kabul edilir. Daha sonra sonlu kaynak direnci ve kondansatör yükü ayrı modellenir. Sayısal örnekler düşük gerilimli ideal eğitim portlarıdır; şebekeye bağlanma veya enerjili deney talimatı değildir.
+
+\section{Tek fazlı diyotlu doğrultma}
+\subsection{Yarım dalga}
+Dirençli yükte tek ideal diyot pozitif yarı periyotta iletir:
+\[
+v_o(\theta)=\begin{cases}V_m\sin\theta &0\leq\theta<\pi\\0&\pi\leq\theta<2\pi.\end{cases}
+\]
+Ortalama $V_{\rm dc}=V_m/\pi$, RMS $V_{o,\rm rms}=V_m/2$. Direnç yükünde ortalama akım $V_{\rm dc}/R$, gerçek güç ise $V_{o,\rm rms}^2/R$ olur. Ortalama gerilimin karesini dirençle bölmek toplam gücü vermez. Kaynak akımı DC bileşen içerir; transformatör ve şebeke uygulamalarında bu durum sakıncalıdır.
+
+\subsection{Tam dalga köprü}
+Dört diyotlu köprüde pozitif yarı dalgada bir çapraz çift, negatif yarı dalgada diğer çift iletir. $v_o=|V_m\sin\theta|$:
+\[
+V_{\rm dc}=\frac1{\pi}\int_0^\pi V_m\sin\theta\,\dd\theta
+=\frac{2V_m}{\pi},\qquad V_{o,\rm rms}=\frac{V_m}{\sqrt2}.
+\]
+Dalgalanma frekansı $2f_g$'dir. İdeal dirençli DC yükte kaynak akımı $v_s/R$ olduğundan kaynak güç faktörü birdir. Bu sonuç kondansatör girişli köprü için geçerli değildir. DC tarafta çok büyük endüktansla sabit $I_d$ sağlanırsa kaynak akımı $\pm I_d$ kare dalgadır; temel akım RMS'i $2\sqrt2 I_d/\pi$, toplam RMS $I_d$. Temel gerilimle akım aynı fazda olsa da gerçek güç faktörü $2\sqrt2/\pi\simeq0{,}9003$, THD $\sqrt{\pi^2/8-1}\simeq48{,}34\%$ olur. İki yük modelinin sonuçları karıştırılmamalıdır.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch09-bridge}
+\caption{Tek fazlı tam dalga diyot köprüsü. İki çapraz diyot çifti alternatif yarı periyotlarda yükün aynı polaritede beslenmesini sağlar.}
+\end{figure}
+
+\section{Kondansatör girişli köprü: doğrusal olmayan akım}
+Çıkış kondansatörü $C$ tepeye yakın şarj olur, kaynak gerilimi düştüğünde diyotlar kesime geçer ve yükü kondansatör besler. Sonlu kaynak direnci $R_s>0$, ideal diyotlar ve DC direnç $R$ ile
+\[
+i_r=\max(0,(|v_s|-v_c)/R_s),\qquad
+C\dot v_c=i_r-v_c/R,\qquad
+i_s=\operatorname{sgn}(v_s)i_r.
+\]
+$R_s$ burada bütün seri yolun toplu modelidir; gerçek şebeke ve trafo empedansı frekansa bağlı endüktif bileşenler de içerir. Diyot ileri düşümü ve ters toparlanma ihmal edilmiştir. $R_s=0$ ile bu modelde bölme yapılamaz; ideal kaynak ve ideal kondansatörün doğrudan bağlanması darbeli akım tekilliği yaratabilir.
+
+Yük yaklaşık sabit $I_o$ çekiyor ve iletim aralığı çok kısa ise iki tepe arasındaki boşalma yükü $I_o/(2f_g)$ olur:
+\[
+\Delta v_{c,pp}\simeq\frac{I_o}{2f_g C}.
+\]
+Bu kaba kapasite hesabı iletim açısını veya tepe şebeke akımını hesaplamaz. Daha büyük kapasite gerilim dalgalanmasını azaltırken şarj darbelerini ve başlatma akımını değiştirebilir. ESR, kondansatör RMS akımı ve kaynak empedansı ayrıca değerlendirilmelidir.
+
+\begin{derivationbox}{Enerji dengesi ve güç faktörü}
+Kondansatör enerji türevi $Cv_c\dot v_c=v_ci_r-v_c^2/R$. Diyot iletiminde $|v_s|=v_c+R_si_r$ ve kesimde $i_r=0$. Dolayısıyla
+\[
+v_si_s=\frac{\dd}{\dd t}(\tfrac12Cv_c^2)+\frac{v_c^2}{R}+R_si_s^2.
+\]
+Periyodik kararlı durumda kaynak aktif gücü yük gücü ile seri direnç kaybının toplamıdır. Sinüzoidal kaynak için $PF=P/(V_{\rm rms}I_{\rm rms})$. Akımın DC bileşeni yoksa $PF=\cos\varphi_1/\sqrt{1+THD_I^2}$, $\varphi_1$ temel akım faz gecikmesidir. Distorsiyon ve faz kayması ayrı nedenlerdir; yalnız $\cos\varphi_1$ ölçmek gerçek güç faktörünü vermez.
+\end{derivationbox}
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch09-cap-current}
+\caption{48 V RMS, 50 Hz, 1 ohm kaynak direnci, 30 ohm yük ve 2200 mikro F kapasite için sayısal modelin son periyot örnekleri. Akım yalnız doğrultulmuş kaynak gerilimi kondansatör gerilimini aştığında akar.}
+\end{figure}
+
+\section{Üç fazlı altı darbeli doğrultucu}
+Dengeli üç faz için $v_a=V_m\sin\theta$, $v_b=V_m\sin(\theta-2\pi/3)$, $v_c=V_m\sin(\theta+2\pi/3)$. İdeal komütasyon ve sürekli DC akımda üst diyot en yüksek faza, alt diyot en düşük faza bağlanır:
+\[
+v_d=\max(v_a,v_b,v_c)-\min(v_a,v_b,v_c).
+\]
+Altı eşit 60 derecelik bölgede çıkış, ilgili hatlar arası sinüsün tepe çevresindeki kesitidir. Hatlar arası RMS $V_{LL}$ ve tepe $\sqrt2 V_{LL}$ kullanılırsa
+\[
+V_{d0}=\frac{6}{2\pi}\int_{-\pi/6}^{\pi/6}\sqrt2 V_{LL}\cos\theta\,\dd\theta
+=\frac{3\sqrt2}{\pi}V_{LL}.
+\]
+Dengeli sistemde $V_{LL}=\sqrt3 V_{\rm ph,rms}$, dalgalanma frekansı $6f_g$'dir. Bu sonuç ideal sürekli DC akım veya filtresiz direnç yükü için çıkış gerilimi ortalamasıdır; büyük kondansatörlü girişte gerilim tepeye yakın olabilir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch09-sixpulse}
+\caption{Dengeli üç fazın hatlar arası maksimum farkından elde edilen altı darbeli ideal DC gerilim.}
+\end{figure}
+
+Sürekli sabit $I_d$ durumunda faz akımı 120 derece $+I_d$, 60 derece sıfır, 120 derece $-I_d$, 60 derece sıfırdır. $I_{\rm ph,rms}=I_d\sqrt{2/3}$. Temel RMS $I_{1,\rm rms}=\sqrt6 I_d/\pi$; ideal diyot köprüsünde temel yer değiştirme faktörü 1, gerçek güç faktörü $3/\pi\simeq0{,}95493$, THD $\sqrt{\pi^2/9-1}\simeq31{,}08\%$. Dengeli üç telli ideal altı darbeli akımda karakteristik harmonikler $h=6k\pm1$; gerçek dengesizlik, örtüşme ve filtreler spektrumu değiştirir.
+
+\section{Tristörlü kontrollü doğrultma}
+SCR tristör tetiklenince uygun ileri kutuplamada iletir ve akım tutma sınırının altına düşmeden normal kapı komutuyla kesilemez. Şebeke komütasyonlu tam kontrollü köprüde ateşleme açısı $\alpha$, doğal komütasyon noktasına göre gecikme açısıdır. Sürekli DC akım, ideal kaynak ve örtüşmesiz geçiş koşullarında tek fazlı köprü:
+\[
+V_d=\frac{1}{\pi}\int_\alpha^{\pi+\alpha}V_m\sin\theta\,\dd\theta
+=\frac{2V_m}{\pi}\cos\alpha.
+\]
+Üç fazlı tam kontrollü köprü için $V_d=V_{d0}\cos\alpha$. Temel akım gerilime göre yaklaşık $\alpha$ kadar gecikir; ideal sürekli akım varsayımında gerçek PF tek fazda $(2\sqrt2/\pi)\cos\alpha$, üç fazda $(3/\pi)\cos\alpha$ (işaretli güç oranı). Dirençli kesintili akım, yarı kontrollü köprü ve serbest dolaşım diyotlu devre bu formülleri paylaşmaz.
+
+$\alpha>\pi/2$ ideal sürekli akım modelinde negatif ortalama DC gerilim verebilir. Bu tek başına her yükte rejenerasyon sağlamaz; DC tarafta akımı sürdürebilen enerji kaynağı ve yeterli komütasyon marjı gereklidir. Kaynak endüktansı nedeniyle akım bir fazdan diğerine anında geçmez. Üç fazlı tam köprüde faz başına eşit kaynak endüktansı $L_s$, sabit $I_d$, yalnız ikili komütasyon örtüşmesi ve dengeli sinüs koşullarında yaygın ortalama yaklaşım:
+\[
+V_d\simeq V_{d0}\cos\alpha-\frac{3\omega L_s I_d}{\pi}.
+\]
+Örtüşme, akım şekillerini ve gerilimi değiştirir; yüksek örtüşme ve komütasyon başarısızlığı bu sade modelin sınırıdır.
+
+\section{Aktif güç faktörü düzeltme (PFC)}
+Amaç yalnız çıkış DC gerilimini düzenlemek değil, kaynak akımını istenen dalga biçiminde çekmektir. Tek fazlı ideal birim PF için $i_s=Gv_s$, $G=P/V_{\rm rms}^2$ (S). $P$ ortalama giriş gücüdür. Diyot köprüsü arkasındaki CCM boost aşamasında doğrultulmuş giriş $v_r=|v_s|$, endüktör akımı $i_L\geq0$, bara $V_b$:
+\[
+L\dot i_L=v_r-(1-d)V_b,\qquad C\dot V_b=(1-d)i_L-i_o.
+\]
+$d$ anlık ortalama görev oranı, $i_o$ DC yük akımı. İdeal yavaş değişen denge $d\simeq1-v_r/V_b$; bara geriliminin giriş tepesinden büyük olduğu boost çalışma aralığında geçerlidir. Şebeke sıfır geçişi, minimum darbe, DCM, giriş filtresi ve ölçüm hataları bu yaklaşımın sınırlarını belirler.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch09-pfc}
+\caption{Tek fazlı boost PFC'nin kademeli denetimi. Dış bara gerilim çevrimi ile iç akım çevriminin görevleri ayrıdır.}
+\end{figure}
+
+Dış çevrim bara enerjisini düzenleyerek gerekli $G$ veya güç referansını üretir. İç akım çevrimi $i_L^*=Gv_r$ hedefini izler. Dış gerilim çevriminin iki kat şebeke frekansındaki doğal dalgalanmayı doğrudan takip etmesi akım referansını bozabilir. Bu nedenle frekans ayrımı ve dalgalanma reddi kontrol tasarımında incelenir. Sayısal denetim, akım sınırı, giriş gerilim ileri beslemesi, yumuşak başlatma ve anti-windup birlikte değerlendirilir; evrensel PI katsayısı yoktur \cite{mitpfc09,tipfc09}.
+
+Interleaved PFC paralel fazlarla giriş akım dalgalanmasını azaltabilir. Bridgeless ve totem-pole topolojileri iletim yollarını değiştirir; ters toparlanma, ortak mod davranışı, sıfır geçişi ve sürücü karmaşıklığı önemlidir. Bu adlar aynı kontrol veya güvenlik davranışını garanti etmez. Tek yönlü diyotlu boost, DC baradan şebekeye aktif güç geri vermek için uygun değildir.
+
+\section{Tek fazlı PFC'de kaçınılmaz enerji salınımı}
+İdeal birim PF ve sabit ortalama $P$ için
+\[
+p_s(t)=G V_m^2\sin^2\omega t=P(1-\cos2\omega t).
+\]
+Sabit güç yükü $P$ ve kayıpsız dönüştürücüyle $\dot E_b=-P\cos2\omega t$:
+\[
+E_b(t)=E_0-\frac{P}{2\omega}\sin2\omega t,\quad
+V_b(t)=\sqrt{V_0^2-\frac{P}{\omega C_b}\sin2\omega t}.
+\]
+$V_0=\sqrt{2E_0/C_b}$ enerji merkezine karşılık gelen gerilimdir, tam zaman ortalaması olmak zorunda değildir. $E_0>P/(2\omega)$ koşulu gerekir. Küçük salınımda
+\[
+\Delta V_{b,pp}\simeq\frac{P}{\omega C_b V_0}.
+\]
+İki kat frekanslı kondansatör akımı yaklaşık $-(P/V_0)\cos2\omega t$; RMS $P/(\sqrt2 V_0)$. Anahtarlama bileşeni ayrıca değerlendirilir \cite{ticap09}.
+
+\begin{workedexamplebox}{120 W tek fazlı ideal PFC}
+48 V RMS giriş, 50 Hz, 80 V enerji merkezi, 2200 mikro F bara ve sabit 120 W yük. İdeal $G=0{,}0520833$ S, giriş RMS akımı 2,5 A, tepe 3,5355 A. Enerji salınım genliği 0,190986 J; tam karekök hesabıyla $V_{\min}=78{,}9074$ V, $V_{\max}=81{,}0779$ V, tepe-tepe 2,17049 V. Küçük salınım hesabı 2,17029 V. Bu doğal 100 Hz bileşeni, ideal PF sağlansa dahi vardır.
+\end{workedexamplebox}
+
+\section{Üç fazlı aktif ön uç ve rejenerasyon}
+Dengeli, sinüzoidal ve birim PF üç fazda faz güçlerinin iki kat frekans bileşenleri birbirini götürür. Toplam anlık güç idealleştirilmiş durumda sabittir: $p=3V_{\rm ph,rms}I_{\rm ph,rms}$. Bu, anahtarlama dalgalanmasının, dengesizliğin veya geçici enerji farkının yokluğu anlamına gelmez. PWM aktif ön uç (AFE) uygun köprü ve denetimle iki yönlü aktif güç aktarabilir. Şebeke gerilimine senkron dq referansı, akım çevrimleri ve DC bara çevrimi kullanılır. Güç ve akım işaretlerinin açık tanımlanması gerekir; Bölüm 19'da dönüşüm ölçekleri türetilecektir.
+
+Şebekeye güç geri besleme ancak uygun arayüz, koruma, izin ve uygulama standardıyla mümkündür. Bir DC baranın rejeneratif enerjiyi kabul edebilmesi, bağlı şebekenin veya bataryanın bunu emebileceğini kanıtlamaz.
+
+\section{DC bara enerji bütçesi}
+\[
+E_b=\tfrac12C_b V_b^2,\qquad
+C_b V_b\dot V_b=P_{\rm source}-P_{\rm load}-P_{\rm sink}-P_{\rm loss}.
+\]
+Bütün terimler W, $P_{\rm load}$ pozitif tüketim; motor rejenerasyonunda negatif olabilir. Sabit kapasitans ve net ek enerji $\Delta E$ için
+\[
+V_f=\sqrt{V_i^2+2\Delta E/C_b}.
+\]
+Bir bara gerilim üst sınırı $V_{\max}$ ile enerji emme kapasitesi $\Delta E_{\max}=C_b(V_{\max}^2-V_i^2)/2$. Enerji doğrusal gerilimle değil gerilimin karesiyle değişir.
+
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch09-dclink}
+\caption{DC bara kaynak, yük ve rejeneratif enerji yönetimi portları. Koruma ve anahtarlama yolları kavramsal gösterilmiştir.}
+\end{figure}
+
+\begin{workedexamplebox}{Rejeneratif enerji ve gerilim payı}
+80 V başlangıç, 2200 mikro F kondansatör ve başka bir emici olmayan ideal baraya 2 J enerji geri dönsün. Son gerilim 90,6542 V olur. 90 V varsayımsal üst sınır için emilebilen enerji yalnız 1,87 J'dür. Bu nedenle kondansatörün tek başına yeterli olacağı varsayımı yanlıştır. Aktif geri besleme, batarya kabul kapasitesi veya uygun frenleme enerji yolu sistem gereksinimine göre değerlendirilir.
+\end{workedexamplebox}
+
+\subsection{Ön şarj, enerji boşaltma ve frenleme}
+İdeal sabit kaynak $V_s$, ön şarj direnci $R_p$ ve boş kapasiteyle $V_b(t)=V_s(1-e^{-t/(R_p C_b)})$, başlangıç akımı $V_s/R_p$, başlangıç güç $V_s^2/R_p$. Hedef oran $\beta$ için $t=-R_pC_b\ln(1-\beta)$. İdeal tam dolumda direnç enerjisi $\tfrac12C_bV_s^2$, kaynak enerjisi $C_bV_s^2$ olur. Gerçek röle, kontaktör, direnç darbe dayanımı, kaynak sınırı, artık gerilim ve zaman aşımı ayrıca denetlenir.
+
+Boşaltma direncinde ideal yalıtılmış kapasite için $V(t)=V_0e^{-t/(R_bC_b)}$. Gerilimin düşmesi, uygun ölçümle doğrulanmadan güvenli dokunma veya bakım sonucu çıkarılmaz. Fren kıyıcı ile dirençte anlık güç $V_b^2/R_{\rm brake}$, ortalama güç görev oranına ve gerilime bağlıdır. Direncin termal ve darbe enerji sınırı, kıyıcı gerilim/akım sınırı ve arıza davranışı ayrı gereksinimlerdir. Bu eşitlikler yüksek gerilimli donanım inşa veya bakım prosedürü değildir.
+
+\section{Kondansatör ve bara yerleşimi}
+Kapasite seçimi yalnız nominal mikrofarad hesabı değildir. RMS dalgalanma akımı, ESR, ESL, sıcaklık, ömür, tolerans ve DC bias incelenir. Kondansatör ısısının basit modeli $P_{\rm ESR}=\sum_h I_{h,\rm rms}^2 ESR(f_h,T)$. Paralel bankta akım eşit paylaşılmayabilir; empedans ve bağlantı geometrisi önemlidir. Düşük frekanslı enerji deposu ile anahtarlama yakınındaki düşük endüktanslı bypass farklı görevler taşır. Bara dağıtımında ortak empedans, ölçüm referansı ve koruma koordinasyonu sistem düzeyinde değerlendirilir.
+
+\section{Sayısal deney ve sonuçlar}
+\texttt{simulations/python/ch09-rectifiers.py} Python standart kütüphanesiyle tek ve üç fazlı ideal ortalama gerilimleri 12000 açısal örnekte karşılaştırır. Sonlu kaynak dirençli kondansatör girişli köprü, 80 şebeke periyodu boyunca orta nokta yöntemiyle 2000 ve 4000 adım/periyot çözünürlükte çalıştırılır (480000 dinamik adım). Son periyotta gerilim, RMS akım, gerçek PF, temel Fourier bileşeni, THD, giriş/çıkış gücü ve seri direnç kaybı hesaplanır. 4000 satırlı CSV üretilir. Bu gerçek şebeke ölçümü değildir.
+
+\begin{table}[H]
+\centering
+\caption{48 V RMS eğitim modelinde sayısal sonuçlar. Üç fazlı sonuçta 48 V faz RMS'idir.}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Büyüklük & Sonuç\\
+\midrule
+Tek faz ideal ortalama & 43,215184 V\\
+Üç faz ideal ortalama & 112,276341 V\\
+Kondansatörlü köprü ortalama bara & 58,533005 V\\
+Bara tepe-tepe salınım & 6,071394 V\\
+Kaynak RMS akımı & 3,703313 A\\
+Gerçek PF & 0,72029445\\
+Akım THD & 95,05752\%\\
+Giriş / yük / seri kayıp & 128,038827 / 114,324302 / 13,714525 W\\
+En büyük çözünürlük farkı & 0,000725784\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+İki modelin yük ve gerilim koşulları farklı olduğundan kondansatörlü köprü ile PFC örneği doğrudan cihaz verim karşılaştırması değildir. İdeal sinüs PFC modeli PF=1 öngörür; gerçek kontrol çevrimi, EMI filtresi, komütasyon ve ölçüm hataları deneyde modellenmemiştir.
+
+\section{Özet ve mühendislik çalışmaları}
+Doğrultma topolojisi ile DC tarafın filtre ve yük karakteristiği birlikte şebeke akımını belirler. PFC, akımın biçimini ve fazını düzenler; tek fazlı sistemde iki kat frekanstaki enerji salınımı devam eder. Bara tasarımında ortalama güçten önce geçici enerji kapasitesi, gerilim sınırı ve enerji çıkış yolları tanımlanır.
+
+\begin{itemize}
+\item Kaynak gerilimleri faz RMS, hat RMS ve tepe olarak ayrıldı mı?
+\item Yük tipi ve iletim sürekliliği belirtilmiş mi?
+\item Gerçek PF ile temel faz faktörü ayrı ölçülüyor mu?
+\item PFC'nin akım çevrimi ve bara enerji çevrimi ayrılmış mı?
+\item Rejenerasyon, ön şarj, boşaltma ve kaynak kesintisi birlikte analiz edildi mi?
+\item Harmonik, EMC ve ürün güvenliği gereksinimleri ilgili uygulama ve güncel standart üzerinden doğrulandı mı?
+\end{itemize}
+\subsection{Hesap alıştırmaları ve kısa cevaplar}
+\begin{enumerate}
+\item 24 V RMS tek faz tam dalga filtresiz ideal köprü ortalaması? \emph{Cevap:} 21,6076 V.
+\item 48 V hatlar arası RMS üç faz ideal altı darbeli köprü ortalaması? \emph{Cevap:} 64,8228 V.
+\item Önceki üç faz örneğinde 60 derece ateşleme açısı? \emph{Cevap:} 32,4114 V, sürekli akım ve sıfır örtüşme varsayımıyla.
+\item 80 V, 2200 mikro F bara enerjisi? \emph{Cevap:} 7,04 J.
+\item İdeal 48 V RMS kaynakta 96 W birim PF yükün RMS akımı? \emph{Cevap:} 2 A.
+\end{enumerate}
+\subsection{Uygulama çalışması}
+Python betiğinde kaynak direncini ve kapasiteyi ayrı ayrı değiştirin. Dalgalanma, PF, THD, akım tepe değeri ve seri kaybı raporlayın. Ardından sabit ortalama güç için ideal PFC enerji eğrisini hesaplayın. Bir motorun tahmini rejeneratif enerjisi için bara üst sınırından hareketle gereken enerji emme bütçesini belirleyin. Gerçek cihaz veya şebeke bağlantısını bu eğitim hesabıyla kabul etmeyin.
+\chapterbibliography
