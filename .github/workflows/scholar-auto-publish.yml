@@ -25,11 +25,11 @@ jobs:
       - name: Check trusted candidate unit test identity
         env:
           GH_TOKEN: ${{ github.token }}
-          PIN: 7aff108467fa18485443db23d2a93658755c02ee
-          TESTED_PIN: bc841ad4389bed828da005d883c4299fca3fc9a6
+          PIN: a074e033fddba2dce8f44bf54c9d8987154ecd9f
+          TESTED_PIN: f3dcbcea03c6c04261745ff1cadd64c7abbd1ae2
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48341058581" > ci.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48344345485" > ci.json
           gh api "repos/$GITHUB_REPOSITORY/compare/$TESTED_PIN...$PIN" > delta.json
           python - <<'PY'
           import os,json
@@ -37,13 +37,13 @@ jobs:
           assert d["head_sha"]==os.environ["TESTED_PIN"] and d["workflow_id"]==446884911 and d["event"]=="push" and d["head_branch"]=="work/scholar-universal-catalog"
           assert d["status"]=="completed" and d["conclusion"]=="success"
           delta=json.load(open("delta.json"))
-          assert delta["status"]=="ahead" and {f["filename"] for f in delta["files"]}=={".github/workflows/scholar-universal-build.yml","scholar/supabase/functions/scholar-preview-ci-v2/index.ts"}
+          assert delta["status"]=="ahead" and {f["filename"] for f in delta["files"]}=={".github/workflows/scholar-universal-build.yml"}
           PY
   release:
     needs: gate
-    uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-universal-build.yml@7aff108467fa18485443db23d2a93658755c02ee
+    uses: TunahanDso/UYM-Kulliyati/.github/workflows/scholar-universal-build.yml@a074e033fddba2dce8f44bf54c9d8987154ecd9f
     with:
-      publisher_ref: 7aff108467fa18485443db23d2a93658755c02ee
+      publisher_ref: a074e033fddba2dce8f44bf54c9d8987154ecd9f
       target_book: ''
       incremental: true
       publish: true
