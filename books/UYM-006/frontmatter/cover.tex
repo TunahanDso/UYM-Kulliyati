@@ -1,0 +1,39 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\definecolor{CoverNavy}{HTML}{07131F}
+\definecolor{CoverGold}{HTML}{C8A65D}
+\definecolor{CoverSteel}{HTML}{91B5C9}
+\begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,every node/.style={font=\sffamily},line join=round]
+\begin{scope}[shift={(current page.south west)}]
+\fill[CoverNavy] (0,0) rectangle (21,29.7);
+\foreach \x in {0,0.7,...,21}{\draw[CoverSteel,opacity=.06] (\x,0)--(\x,29.7);}
+\foreach \y in {0,0.7,...,29.4}{\draw[CoverSteel,opacity=.06] (0,\y)--(21,\y);}
+\draw[CoverGold,line width=.7pt] (1.05,1.05) rectangle (19.95,28.65);
+\node[text=CoverGold,font=\bfseries\fontsize{21}{24}\selectfont] at (10.5,27.7) {UYM SERİSİ};
+\node[text=white,font=\fontsize{15}{18}\selectfont] at (10.5,26.8) {Ultra Yüksek Mekatronikçi};
+\node[text=white,font=\bfseries\fontsize{36}{40}\selectfont] at (10.5,24.8) {MODERN ROBOTİK};
+\node[text=CoverGold,font=\bfseries\fontsize{25}{30}\selectfont] at (10.5,23.1) {KİNEMATİK, DİNAMİK};
+\node[text=CoverGold,font=\bfseries\fontsize{25}{30}\selectfont] at (10.5,21.9) {VE HAREKET};
+\draw[CoverGold] (2,20.9)--(19,20.9);
+\node[text=white,align=center,font=\fontsize{15}{19}\selectfont] at (10.5,19.7) {Geometriden Fiziksel Davranışa,\\Modelden Güvenilir Harekete};
+\foreach \r in {2,3,4,5,6}{\draw[CoverSteel,opacity=.22] (7,9) circle (\r);}
+\draw[CoverSteel,dashed] (2,9)--(19,9) (7,5)--(7,17);
+\fill[CoverSteel!25!CoverNavy,draw=CoverSteel] (4,6.8) rectangle (10,7.8);
+\draw[CoverSteel,line width=20pt,line cap=round] (7,8.5)--(9.6,13.8)--(15.3,12.1);
+\draw[CoverGold,line width=1pt] (7,8.5)--(9.6,13.8)--(15.3,12.1);
+\foreach \x/\y in {7/8.5,9.6/13.8,15.3/12.1}{\fill[CoverNavy,draw=CoverGold,line width=1pt] (\x,\y) circle (.55);}
+\draw[CoverSteel,line width=2pt] (15.6,12.1)--(16.6,12.1)--(17.1,12.8) (16.6,12.1)--(17.1,11.4);
+\draw[CoverGold,-{Latex}] (7,8.5)--(10,8.5) node[right,text=CoverGold] {$x_0$};
+\draw[CoverGold,-{Latex}] (7,8.5)--(7,11.2) node[above,text=CoverGold] {$y_0$};
+\node[text=CoverSteel,anchor=west] at (2,16.8) {$T_{0e}(q)$};
+\node[text=CoverSteel,anchor=east] at (19,16.8) {$\dot{x}=J(q)\dot{q}$};
+\node[text=CoverSteel,align=center] at (10.5,5.5) {$M(q)\ddot q+C(q,\dot q)\dot q+g(q)=\tau$};
+\draw[CoverGold] (2,4.7)--(19,4.7);
+\node[text=white,font=\bfseries\fontsize{22}{25}\selectfont] at (10.5,3.8) {Tunahan Delisalihoğlu};
+\node[text=CoverGold,font=\bfseries\large] at (10.5,2.9) {Yıldız Teknik Üniversitesi};
+\node[text=white,font=\large] at (10.5,2.3) {Mekatronik Mühendisliği};
+\node[text=CoverGold,font=\bfseries\large] at (10.5,1.6) {2026 \quad | \quad UYM-006};
+\end{scope}
+\end{tikzpicture}
+\null
+\end{titlepage}
