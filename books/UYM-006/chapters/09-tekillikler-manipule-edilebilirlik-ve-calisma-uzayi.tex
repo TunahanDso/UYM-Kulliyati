@@ -127,7 +127,7 @@ Konum çalışma uzayı \(\mathcal W_p=\{p(q):q\in\mathcal C_{\rm izinli}\}\). T
 Tekil konfigürasyonların görev görüntüsü çalışma uzayının sınırında olabilir; ancak bütün tekillikler sınırda değildir. 6R bilek tekilliği, konum çalışma uzayının içindeki bir noktada oluşabilir. Benzer şekilde eklem limitinden kaynaklanan çalışma uzayı sınırı, mekanizma Jacobianının rank kaybını gerektirmez. Kapalı engel nedeniyle oluşan erişim sınırı ile diferansiyel tekilliği karıştırmayın. Örnekleme yoğunluğu bir erişim kanıtı değildir; küçük veya ince çözüm bölgeleri gözden kaçabilir.
 
 \section{Tekillik yakınında hareket üretimi}
-İstenen \(y_d\) için pseudoinverse adımı \(u=J^+y_d\), SVD yönlerinde \(u_i=(u_i^{\,L\trans}y_d)/\sigma_i\). Küçük \(\sigma_i\) hız talebini büyütür. Sönümlü çözüm
+İstenen \(y_d\) için pseudoinverse adımı \(u=J^+y_d\), SVD yönlerinde sağ tekil vektör \(v_i\) boyunca katsayı \(u_i^\trans y_d/\sigma_i\)'dir. Küçük \(\sigma_i\) hız talebini büyütür. Sönümlü çözüm
 \[
 \dot q_\lambda=J^\trans(JJ^\trans+\lambda^2I)^{-1}y_d
 \]
@@ -143,6 +143,20 @@ Artık robotta \(J^+\) ile \(N=I-J^+J\) null uzayı projektörü kullanılıp \(
 
 \section{Sayısal deney ve kabul planı}
 Deney, 2R tekil değerlerini analitik kapalı form ile tek taraflı Jacobi SVD üzerinden karşılaştırır; Yoshikawa ve koşul ölçütlerinin farklı optimumlarını, elipsoid ve kutu hız bütçesini, yönsel kuvvet dualitesini sınar. 6R fiziksel zincir Jacobianı Bölüm 8'in eksen formülünden üretilir ve determinant faktörlerine karşı kontrol edilir. Omuz, dirsek, bilek ve birleşik tekillikler ayrı konfigürasyonlarda SVD ile ölçülür. Çalışma uzayı örneklemesi analitik 2R halka sınırına karşı sınanır. Tekillik taramasında en zayıf görev yönündeki 0.02 m/s hedef için ters çözüm, DLS ve hız ölçekleme karşılaştırılır. Bu yalnız ideal bir anlık hız deneyidir; zaman integrasyonu, çarpışma veya dinamik güvenlik doğrulaması değildir.
+
+\subsection{Ölçülen sayısal sonuçlar}
+2000 tohumlu deney setinde 2R kapalı form ile Jacobi SVD arasındaki en büyük tekil değer farkı \(7.22\times10^{-16}\), 6R determinant faktörlemesinin en büyük artığı \(6.94\times10^{-17}\) olmuştur. Sayısal SVD'nin yeniden oluşturma ve ortogonallik artıkları sırasıyla \(2.00\times10^{-15}\) ve \(1.01\times10^{-14}\) altında kalmıştır. Buradaki sayısal büyüklükler ideal model içindir. 6R rank analizinde açısal ve doğrusal satırlar sırasıyla 1 rad/s ve 1 m/s referans hızı, eklem sütunları 1 rad/s referans hızıyla normalize edilmiş olarak yorumlanmış, rank eşiği \(10^{-9}\) seçilmiştir.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule Konfigürasyon & Rank & En küçük tekil değer\\\midrule
+Düzenli &6&0.104704\\
+Omuz tekilliği &5&\(4.51\times10^{-17}\)\\
+Dirsek tekilliği &5&\(1.91\times10^{-17}\)\\
+Bilek tekilliği &5&\(5.28\times10^{-17}\)\\
+Birleşik örnek &3&\(1.43\times10^{-33}\)\\\bottomrule
+\end{tabular}
+\end{center}
+Birleşik örnekte \(q=(0,\pi/2,0,0,0,0)\) rad'dır. Bu rank, bütün birleşik tekilliklere genellenmez. 2R'de \(w\) maksimumu 90 derece, minimum koşul sayısı 134.9009 derecede ve \(\kappa_{\min}\simeq1.0868\)'dir. \(q_1=0,q_2=0.1^\circ\) iken en zayıf görev yönünde 0.02 m/s talep için sönümsüz çözümün eklem hız normu 72.7253 rad/s, \(\lambda=0.03\) DLS için 0.00611 rad/s, eklem başına 1 rad/s limitli ortak ölçekleme için 1.08797 rad/s olmuştur. DLS görev hızı artığı 0.0199983 m/s, ortak ölçekleme artığı 0.0197008 m/s'dir. Düşük eklem hızı tek başına iyi görev takibi anlamına gelmez. Tarama 0.1 ile 90.1 derece arasında yarım derece adımlıdır; ayrıca 0--180 derece aralığında bir derece adımlı ölçüt taraması yapılmıştır. Ham veriler iki CSV dosyasında korunmuştur.
 
 \section{Düşünme soruları ve uygulama}
 \begin{enumerate}
