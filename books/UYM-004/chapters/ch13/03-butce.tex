@@ -1,0 +1,21 @@
+\section{Başlatma penceresini saat ekseninde kurmak}
+Zamanı çevrim başlangıcından ölçelim. Fiziksel örnek \(t_s=13\), PWM aktarımı \(t_u=50\) mikrosaniyededir. Hesap ve preload yazımına \(C=6\), timer kurulumuna \(G=2\) mikrosaniye ayrılır. En geç başlatma fazı
+\[
+ t_{\rm son}=t_u-G-C=42~\mu\mathrm{s},
+ \qquad A_{\max}=t_{\rm son}-t_s=29~\mu\mathrm{s}
+\]
+olur. Bunlar aynı kararın iki gösterimidir. Faz 42 iken doğru çerçeve hazırsa istek verilebilir. O anda çerçeve hazır değilse model bir sonraki yoklamaya döner. Faz 43'te çerçeve ile zaman aşımı birlikte gözlenirse zaman aşımı kazanır. Bu sınır, tam mikrosaniye çözünürlüklü öğretim saatinde tanımlıdır. Gerçek kartta zaman okuma, nicemleme ve çağrı gecikmesi için pay ayrılır.
+
+\subsection{Ortalama döngü süresi neden yanıltır?}
+Dokuzuncu bölümdeki örneği ve DMA için dört mikrosaniyelik varsayımı kullanalım. Hazır bildirimi 17. mikrosaniyede görünür hale gelir. Ana döngü bildirimi almadan hemen önce düşük öncelikli bir işe başlamış olabilir. O işin kalan bölünemez süresi \(B\), bu aralığa giren daha yüksek öncelikli kesmelerin toplam etkisi \(I\), yoklama ve seçimin ek maliyeti \(D\) olsun. İsteğin zamanında başlayabilmesi için bu modelde
+\[
+ 17+B+I+D\leq42
+\]
+gerekir. \(B=18\), \(I=3\), \(D=2\) mikrosaniyede başlangıç 40, kalan pay 2 mikrosaniyedir. Kayıt sürücüsü tek çağrıda 30 mikrosaniye tutarsa başlangıç 52'ye kayar. Böyle bir çağrının saniyede bir çalışması ortalama yükte önemsiz görünebilir; denk geldiği tek akım çevriminde etkisi belirleyicidir.
+
+\paragraph{Çözümlü tasarım sorusu.} Aynı kesme ve seçim bütçesiyle kayıt sürücüsüne ne kadar bölünemez süre ayrılabilir? \(B\leq42-17-3-2=20\) mikrosaniye. Eşitlik sıfır tasarım payı bırakır. Örneğin 4 mikrosaniye ek pay istenirse bir dilim en çok 16 mikrosaniye sürebilir. Bir turda arka arkaya iki dilim yürütüp hazır işlere ancak ikinciden sonra bakılırsa sınır tek dilime uygulanamaz. Önemli büyüklük, hızlı yolu yoklayan iki nokta arasındaki toplam engellemedir.
+
+\subsection{Fazı korumak ve çevrim kaçırmak}
+Başarılı işlem erken bittiğinde bir sonraki başlangıç önceki başlangıca 50 eklenerek hesaplanır. Bunun yerine işi bitirdiğimiz saate 50 ekleseydik başlangıç fazı her çevrimde işleme gecikmesi kadar kayardı. Bu modelde hızlı yol bir çevrimi kaçırınca eski hesapları art arda çalıştırmaz. Geçmiş bir PWM güncellemesini fiziksel olarak geri alamayız. Kaçan çevrim kaydedilir ve hata kilitlenir.
+
+İşaretsiz 32 bit sayaçta şimdi ile beklenen başlangıç arasındaki fark modüler hesaplanır. Başarıdan hemen sonra bir sonraki başlangıç gelecekte olduğundan fark büyük bir sayıya dönüşür. Yarım aralık veya daha büyük fark bu modelde henüz başlamamış çevrim olarak ele alınır. Varsayım, iki anlamlı gözlem arasındaki aralığın yarım sayaç turundan kısa olmasıdır. Tam yarım tur yön bakımından belirsizdir. Uzun uyku veya yeniden başlatmada geçerli oturum, zaman ve sıra yeniden kurulmalıdır.

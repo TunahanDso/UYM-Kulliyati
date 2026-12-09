@@ -1,0 +1,32 @@
+\section{Geçiş tablosundan C işlevine}
+Bir adımın girdisi mevcut durum, monoton saat ve o anda görünür olaylardır. Çıktısı yeni durum ile en fazla bir eylemdir. Bu düzen sayesinde aynı olay dizisini gerçek saat beklemeden yeniden oynatabiliriz. Her adım bir sonuca kadar yürür ve döner. Olayı işlerken bir sonraki olayı beklemek, bu sözleşmeyi bozar. Olay işleme ve durum makinesi semantiği için QP/C başvuru kılavuzundaki örneklerle karşılaştırılabilir \cite{qpsm13}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Durum & Gözlenen koşul & Sonuç\\\midrule
+Her durum & Girişte hata etkin & Kilidi kur, çıkışı engelle. İlk hata nedenini sakla.\\
+Kapalı & Yeni yetkilendirme olayı & İlk sıra ve çevrim başlangıcını al. Bu adımda çıkış engelli.\\
+Ölçüm bekliyor & Zaman penceresi geçti & Hazır veri olsa da kaçan çevrimi kaydet ve kilitle.\\
+Ölçüm bekliyor & Geçerli sıra, zaman ve pencere & Tek preload isteği üret, beklenen sıra ve fazı ilerlet.\\
+Ölçüm bekliyor & Henüz veri yok, süre var & Eylem üretmeden ana döngüye dön.\\
+Kilitli & Hata temiz, açık sıfırlama, yetkilendirme yok & Kapalı duruma dön. Yeni yetki için ayrı olay bekle.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\texttt{enable} bir defalık yetkilendirme olayıdır. Sürekli yüksek tutulan seviye bu arayüze doğrudan bağlanmamalıdır. Yetkilendirmede sürücünün ilk sıra numarası ve gerçek timer başlangıcı birlikte bilinir; önceki oturumun bekleyen çerçeveleri temizlenir. Masaüstü modelinde yetkilendirme zamanı ile ilk çevrim başlangıcı aynıdır. Gerçek timer bağımsız fazda çalışıyorsa başlangıç, döngünün yazılım saati yerine timer yakalamasından alınmalıdır.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum height=9mm}]
+\node[st] (off) at (0,0) {Kapalı};
+\node[st] (wait) at (5,0) {Ölçüm bekliyor};
+\node[st] (lock) at (2.5,-2) {Kilitli};
+\draw[->] (off)--node[above]{yetkilendir}(wait);
+\draw[->] (wait) edge[loop right] node[right]{sonraki çevrim} (wait);
+\draw[->] (wait)--node[right]{ihlal}(lock);
+\draw[->] (lock)--node[left]{sıfırla}(off);
+\draw[->] (off) to[bend right=45] node[left]{hata} (lock);
+\end{tikzpicture}
+\caption{Başarılı işlem yeni çevrimi beklemeye geçer. Hata kilidinden çıkış kapalı duruma götürür.}\label{fig:ch13-dispatch}
+\end{figure}
+
+\paragraph{Eylemin anlamı.} \texttt{REQUEST\_PRELOAD}, denetleyici ve çıkış sürücüsüne bu çevrim için verilen tek istektir. Timer'ın komutu etkinleştirdiğini bildirmez. \texttt{NONE} yeni işlem başlatmaz. \texttt{INHIBIT} çıkış engelleme talebidir. Gerçek sürücü bu talebi yerine getirmeli; bağımsız durdurmanın başarı ölçütü ayrıca doğrulanmalıdır. Sadece sıfır sayısal komut göndermek, mekanik eksenin durduğunu göstermez.

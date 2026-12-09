@@ -1,0 +1,15 @@
+\begin{chaptergoalbox}
+Bir ADC çerçevesinin kullanılabilir olduğu an ile o çerçeveden komut üretmeye hâlâ zaman olduğu anı ayırmak. Tek sahipli bir durum makinesini olay, saat ve hata girdileriyle adımlamak. Geç gelen işler için kararın tekrarlanabilirliğini ölçmek.
+\end{chaptergoalbox}
+
+\section{Hazır çerçeveden yürütme kararına}
+Önceki bölümde Rust sürücüsünden doğrulanmış bir ölçüm alabildik. Şimdi programın saat 42 mikrosaniyeyi gösterirken ölçümü gördüğünü düşünelim. Ağ tanılamasına mı devam etmeli, yeni komut mu hesaplamalı, yoksa bu çevrimi kaçmış mı saymalı? Yanıt, ölçümün türünde bulunmaz. Son sözü hangi saatin söylediği ve sıradaki işin yürütülmesine ne kadar süre kaldığı bilinmelidir.
+
+Bir bare-metal ana döngü her turda yürütülmeye hazır işleri yoklayabilir. Kooperatif yürütmede bir iş ana döngüye dönene kadar sıradaki iş başlayamaz. Kesme donanımı önceleyebilse de kesmeden ana döngüye bırakılan iş bu gecikmeyi taşır. Bu nedenle akım denetimini bekleyen bir sistemde kayıt yazıcısının bütün bir dosyayı boşaltması yerine sınırlı bir parçayı işlemesi gerekir. Bir çağrının hangi koşulda geri döneceği, periyodik hız kadar önemli bir tasarım girdisidir.
+
+\subsection{Ön plan ile kesme arasındaki el değiştirme}
+Örnek sistemde timer, fiziksel çerçeve başlangıcını belirler. ADC tetiklenir; DMA, tam çerçevenin hazır olduğunu bildirir. Kesme işleyicisi hata durumunu ve biten yarıyı tanımlar. Ana döngü çerçevenin kimliğini ve örnek zamanını tutarlı bir kayıt olarak alır. On birinci ve on ikinci bölümlerin biçim ve değer denetimleri veri yolunda korunur. Buradaki küçük yürütme modeli bunların geçmiş olduğu varsayılan bir hazır bildirimiyle çalışır. Fiziksel zaman damgası birinci kanalın örnekleme anıdır.
+
+Bir bit yalnızca en az bir olay olduğunu söyler. Ana döngü çalışmadan iki DMA tamamlanması gelirse bit hâlâ birdir. Bir sayaç kaç olay olduğunu, son kaydı taşıyan posta kutusu ise hangi örneğin elde olduğunu söyleyebilir. Hiçbiri tek başına hem olay geçmişini hem de geçmiş örneklerin içeriğini geri getirmez. Bu vakada kaçan akım çevrimi doğrudan hata olarak izlenir. Kayıt yolu ise kuyruğa sığmayan veriyi sayıp çalışmaya devam edebilir.
+
+\paragraph{Anlık görüntünün koşulu.} Ana döngü hazır bitini temizlerken kesme aynı biti kurarsa yeni olay kaybolabilir. Hazır bitini atomik okumak da ayrı alanlarda yazılan sıra ve zamanı kendiliğinden tutarlı yapmaz. Hedefe uygun kısa bir kritik bölgede tamamlanmış tanıtıcı alınabilir veya tek üreticili bir kuyrukta veri yazıldıktan sonra yayımlanabilir. Kritik bölgede bekleme, metin biçimleme ve çevrebirimi yoklama yapılmaz. Modelin \texttt{Inputs} değeri böyle alınmış tek bir anlık görüntüyü temsil eder. Sonradan gelen hata ayrı bir olaydır; fiziksel koruma gerekliyse doğrudan donanım yolu ayrıca tasarlanır.

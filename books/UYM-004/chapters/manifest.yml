@@ -52,7 +52,7 @@ chapters:
   - number: 13
     title: "Bare-Metal Döngüler ve Durum Makineleri"
     part: 3
-    status: planned
+    status: draft
   - number: 14
     title: "RTOS, Görevler ve Zamanlama"
     part: 3

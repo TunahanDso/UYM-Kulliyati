@@ -112,3 +112,7 @@ figures:
     chapter: 12
     source: chapters/ch12/01-sahiplik.tex
     status: draft
+  - id: fig:ch13-dispatch
+    chapter: 13
+    source: chapters/ch13/02-gecis.tex
+    status: draft
