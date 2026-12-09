@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xlabel={Restitüsyon $e$},ylabel={Enerji kaybı [J]},grid=major,axis y line*=left,axis x line*=bottom]
+\addplot[UYMBlue,thick] table[x=e,y=energy_loss,col sep=comma]{simulations/data/ch16_restitution.csv};
+\end{axis}
+\begin{axis}[width=.85\linewidth,height=5.5cm,xmin=0,xmax=1,axis y line*=right,axis x line=none,ylabel={Çıkış hızı [m/s]}]
+\addplot[UYMAmber,thick,dashed] table[x=e,y=post_normal_speed,col sep=comma]{simulations/data/ch16_restitution.csv};
+\end{axis}
+\end{tikzpicture}
