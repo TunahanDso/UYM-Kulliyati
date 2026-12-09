@@ -1,0 +1,11 @@
+\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,text width=26mm,minimum height=14mm,align=center}]
+\node[b] (a) at (0,0) {Ölçüm ve\\model};
+\node[b] (r) at (3.4,0) {Artık ve\\tespit};
+\node[b] (i) at (6.8,0) {Hipotez ve\\izolasyon};
+\node[b,fill=UYMAmber!15] (c) at (10.2,0) {Kalan\\kapasite};
+\node[b,fill=UYMGreen!15] (g) at (13.6,0) {Görev\\yetkisi};
+\draw[-{Latex}] (a)--(r);\draw[-{Latex}] (r)--(i);\draw[-{Latex}] (i)--(c);\draw[-{Latex}] (c)--(g);
+\node[b,fill=UYMRed!10] (u) at (6.8,-2) {Belirsiz veya\\model dışı};
+\draw[-{Latex},UYMRed] (i)--(u);
+\draw[-{Latex},UYMRed] (u)-| (g);
+\end{tikzpicture}

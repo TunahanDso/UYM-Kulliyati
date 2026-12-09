@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1.3cm,y=1.3cm,every node/.style={font=\small}]
+\draw[->] (-2.4,0)--(2.4,0) node[right] {$r_1$};
+\draw[->] (0,-2.4)--(0,2.4) node[above] {$r_2$};
+\draw[UYMBlue,thick] (-2,0)--(2,0);
+\draw[UYMAmber,thick] (-2,2)--(2,-2);
+\draw[UYMGreen,thick] (0,-2)--(0,2);
+\node[UYMBlue,above] at (1.55,0) {$f_1$};
+\node[UYMAmber,left] at (-1.5,1.5) {$f_2$};
+\node[UYMGreen,right] at (0,-1.7) {$f_3$};
+\fill[UYMRed] (0,0) circle (3pt);
+\node[UYMRed,align=center,font=\scriptsize] at (1.5,1.4) {Ortak bias\\sıfır artık};
+\draw[UYMRed,dashed,-{Latex}] (1.1,1.1)--(.08,.08);
+\end{tikzpicture}
