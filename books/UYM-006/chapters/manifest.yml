@@ -56,7 +56,7 @@ chapters:
   - number: 14
     title: "Newton–Euler ve Özyinelemeli Dinamik Algoritmalar"
     part: 3
-    status: planned
+    status: draft
   - number: 15
     title: "Sürtünme, Esneklik, Dişli Boşluğu ve Aktüatör Dinamiği"
     part: 3
