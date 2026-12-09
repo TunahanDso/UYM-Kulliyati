@@ -1,0 +1,7 @@
+id,characteristic,example_target,evidence,status
+ENC-01,power voltage drop,0.60 V maximum,representative current and temperature test,OPEN
+ENC-02,seal fill,85 percent cold geometric screening,dimension and compound validation,OPEN
+ENC-03,IP classification,to be allocated from intended use,applicable IEC 60529 tests,OPEN
+ENC-04,thermal target,85 C illustrative junction limit,representative thermal measurement,OPEN
+ENC-05,pressure and humidity,environment-specific,cycle and condensation assessment,OPEN
+ENC-06,harness mechanical integrity,application-specific,approved crimp and motion tests,OPEN
