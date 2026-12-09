@@ -38,7 +38,8 @@ def tree(sha,recursive=False):
     return d
 
 def canonical_books(main_sha):
-    root=tree(main_sha)
+    if not SHA.fullmatch(main_sha):raise ValueError("invalid main commit")
+    root=tree(api("git/commits/"+main_sha)["tree"]["sha"])
     if root.get("truncated"):raise ValueError("truncated root tree")
     books=next((x["sha"] for x in root["tree"] if x["path"]=="books" and x["type"]=="tree"),None)
     if books is None:return []
