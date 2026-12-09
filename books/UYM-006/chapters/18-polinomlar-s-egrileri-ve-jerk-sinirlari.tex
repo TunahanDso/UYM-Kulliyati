@@ -1,0 +1,317 @@
+\chapter{Polinomlar, S-Eğrileri ve Jerk Sınırları}
+\label{chap:jerk-limited-motion}
+\begin{chaptergoalbox}
+Okuyucu uç koşullarından kübik, beşinci ve yedinci derece polinomları türetecek; minimum jerk ve minimum snap problemlerinin kapsamını ayıracak; doğal kübik spline denklemlerini kuracak; yedi fazlı jerk sınırlı S-eğrisinin dört rejimini analitik olarak hesaplayacak; çok eksenli hareketi ortak süre ve yol parametresiyle senkronize edecek; mekanik titreşim, ayrık örnekleme ve dinamik tork sınırlarının etkilerini doğrulayacaktır.
+\end{chaptergoalbox}
+
+\section{Düzgünlük bir mühendislik gereksinimidir}
+Bölüm 17'de geometrik yol ile zaman yasası ayrılmış, ideal hız ve ivme sınırlarına göre trapez hız profili ve polinom zaman ölçeklemesi kurulmuştur. Ancak ivmenin sıçraması, ideal rijit modelde torkun sıçraması anlamına gelebilir. Bölüm 15'in elastik aktarım modeli böyle girişlere salınımlı cevap verebilir. Sonlu motor akımı değişim hızı, endüktans, esneklik, takım hassasiyeti ve temas kuvvetleri hareketin yalnız konum ve hız bakımından değil, daha yüksek türevler bakımından da tasarlanmasını gerektirir \cite{lynch2017,siciliano2009,spong2006}.
+
+\begin{assumptionbox}
+Analitik S-eğrisi örneği skaler, monoton, duruştan duruşa harekettir; başlangıç ve bitiş ivmeleri sıfır, hız/ivme/jerk sınırları pozitif ve simetriktir. 2R deneyinde Bölüm 12'nin ideal rijit modeli kullanılır; sürtünme, motor akımı, esnek aktarım ve temas dinamiği dahil değildir. Titreşim örneği tek sönümsüz doğrusal modun analitik frekans cevabıdır. Gerçek donanım veya genel çevrimiçi yörünge planlayıcısı kabulü değildir.
+\end{assumptionbox}
+
+\section{Konum, hız, ivme, jerk ve snap}
+Skaler koordinat \(x(t)\) için \(v=\dot x,\ a=\ddot x,\ j=\dddot x,\ k=x^{(4)}\) tanımlanır. Son iki büyüklük jerk ve snap olarak adlandırılır. Dönel eklemde birimler sırasıyla rad, rad/s, rad/s$^2$, rad/s$^3$, rad/s$^4$; doğrusal eklemde radyan yerine metre kullanılır. Bir \(C^r\) fonksiyonun \(r\). mertebeye kadar sürekli türevi vardır. Parçalı düzgün bir yörüngenin düğümdeki davranışı ayrıca incelenmelidir:
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule Sınıf & Sürekli büyüklük & Düğümde oluşabilecek sorun\\\midrule
+$C^0$ & Konum & Hız sıçraması\\
+$C^1$ & Konum, hız & İvme sıçraması\\
+$C^2$ & Konum, hız, ivme & Jerk sıçraması\\
+$C^3$ & Konum, hız, ivme, jerk & Snap sıçraması\\\bottomrule
+\end{tabularx}
+\end{center}
+İdeal trapez hız profili \(C^1\) konum üretir; ivme sıçramaları dağılımsal jerk darbeleri içerir. Parçalı sabit jerkli S-eğrisi \(C^2\) konum üretir; jerk sonlu ancak faz sınırlarında süreksiz olabilir. Jerk sınırlı olmak ile jerk sürekli olmak aynı koşul değildir. Ölçüm gürültüsünden üçüncü türevi doğrudan sonlu farkla çıkarmak çoğu zaman güvenilir değildir; analitik referans türevleri ve filtrelenmiş durum tahmini ayrı tutulmalıdır.
+
+\section{Uç koşullarından polinom üretimi}
+\(u=t/T\in[0,1]\), \(T>0\). Normalize polinom \(p(u)=\sum_{k=0}^n c_ku^k\) ile fiziksel koordinat \(x(t)=x_A+\Delta x\,p(u)\) tanımlanabilir. Genel uç koşullarında \(x\)'in doğrudan normalize polinomla temsil edilmesi daha uygundur. Fiziksel türev \(d^r x/dt^r=T^{-r}d^r x/du^r\). Bu nedenle hız sınır koşulu \(p'(0)=Tv_A\), ivme koşulu \(p''(0)=T^2a_A\) biçiminde, \(p\) fiziksel koordinatı temsil ediyorsa uygulanır. Birim genlikli \(p\) kullanılıyorsa ayrıca \(\Delta x\)'e bölünür.
+
+\subsection{Kübik Hermite polinomu}
+Genel \(x_A,x_B,v_A,v_B\) uç verileri için
+\[
+x(u)=h_{00}x_A+h_{10}Tv_A+h_{01}x_B+h_{11}Tv_B,
+\]
+\[
+h_{00}=2u^3-3u^2+1,\quad h_{10}=u^3-2u^2+u,
+\]
+\[
+h_{01}=-2u^3+3u^2,\quad h_{11}=u^3-u^2.
+\]
+Bu dört temel fonksiyon, konum ve birinci türev koşullarını bağımsız sağlar. Durgun uçlarda normalize \(p_3=3u^2-2u^3\). İvme uçlarda \(\pm6\Delta x/T^2\); önceki veya sonraki sabit referansa bağlanırken ivme süreksizdir. Genel uç hızları verildiğinde ara konumun sınırlar içinde kalması kendiliğinden sağlanmaz.
+
+\subsection{Beşinci derece polinom}
+\(x(u)=c_0+c_1u+\cdots+c_5u^5\) için
+\(c_0=x_A,\ c_1=Tv_A,\ c_2=T^2a_A/2\).
+\[
+\begin{bmatrix}1&1&1\\3&4&5\\6&12&20\end{bmatrix}
+\begin{bmatrix}c_3\\c_4\\c_5\end{bmatrix}=
+\begin{bmatrix}
+x_B-c_0-c_1-c_2\\
+Tv_B-c_1-2c_2\\
+T^2a_B-2c_2
+\end{bmatrix}.
+\]
+Normalize zaman matrisi sabittir; çok kısa veya uzun fiziksel sürelerde doğrudan \(t^5\) tabanlı kötü koşullanmayı azaltır. Duruştan duruşa sıfır ivmeli çözüm \(p_5=10u^3-15u^4+6u^5\). Bölüm 17'deki türev maksimumları \(15/8,\ 10/\sqrt3,\ 60\)'tır.
+
+\subsection{Yedinci derece polinom}
+Uç konum, hız, ivme ve jerk koşulları toplam sekiz bağımsız skaler koşul verir. İlk dört katsayı başlangıç türevlerinden \(c_r=T^r x^{(r)}_A/r!\) ile bulunur. Kalan dördü bitiş koşullarının oluşturduğu sabit normalize sistemle çözülür. Durgun, sıfır ivmeli ve sıfır jerkli uçlar için
+\[
+p_7(u)=35u^4-84u^5+70u^6-20u^7,
+\]
+\[
+p'_7=140u^3(1-u)^3,\qquad
+p''_7=420u^2(1-u)^2(1-2u).
+\]
+Bütün iç bölgede \(p'_7>0\). Maksimum normalize hız \(35/16=2.1875\); maksimum normalize ivme \(84/(5\sqrt5)\simeq7.5132\). İvme ekstremumları \(u=(5\pm\sqrt5)/10\) noktasındadır. \(p'''_7=840u(1-u)(1-5u+5u^2)\); maksimum mutlak jerk \(52.5\), orta noktada oluşur. Sabit konuma bağlandığında jerk de sürekli, snap genel olarak süreksizdir. Aynı süreli beşinci derece yörüngeye göre daha yüksek tepe hız ve ivme gerekebilir. Daha yüksek süreklilik otomatik olarak daha düşük bütün tepe büyüklükleri anlamına gelmez.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch18-poly-v}
+\caption{Kübik, beşinci ve yedinci derece normalize zaman yasalarının hızları.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch18-poly-j}
+\caption{Aynı zaman yasalarının segment içi jerk profilleri. Kübik polinomun uç ivme sıçramalarının oluşturduğu darbeler grafikte gösterilmez.}
+\end{figure}
+
+\section{Minimum jerk ve minimum snap: amaç ile sınırın farkı}
+Sabit \(T\), sabit uç konum/hız/ivme altında
+\[
+\mathcal J_3[x]=\frac12\int_0^T(x^{(3)})^2\,dt
+\]
+minimize edilsin. İzinli varyasyon ve ilk iki türevi uçlarda sıfırdır. Üç kez parçalı integral alınırsa
+\[
+\delta\mathcal J_3=-\int_0^T x^{(6)}\delta x\,dt.
+\]
+Euler--Poisson koşulu \(x^{(6)}=0\); dolayısıyla çözüm en fazla beşinci derece polinomdur. Sabit uç verilerinde ikinci varyasyon \(\int(\delta x^{(3)})^2dt\) sıfırdan büyük veya eşittir; sıfır olabilen polinom varyasyonu uç verileriyle yok olur. Böylece uygun fonksiyon uzayında tek minimum elde edilir. Benzer şekilde ilk üç türevin de uçta sabitlendiği \(\mathcal J_4=\frac12\int(x^{(4)})^2dt\) problemi \(x^{(8)}=0\), yedinci derece polinom üretir.
+
+Bu sonuçlar ek hız, ivme, jerk, konum veya tork eşitsizlikleri olmayan sabit süreli problemler içindir. Karesel jerk maliyetinin küçük olması tepe jerk sınırının sağlandığını kanıtlamaz. Serbest süre problemi ayrıca zaman maliyeti veya süre sınırı gerektirir: tek başına jerk integralini minimize etmek hareketi sınırsız yavaşlatabilir. Karma eklemler için amaç fonksiyonunda uygun birim ölçekleri ve pozitif ağırlık matrisi kullanılır.
+
+\section{Polinom süre hesabı ve sürekli sınır denetimi}
+Düz yol \(q=q_A+\Delta q\,p(u)\) için her türev
+\[
+\max|\dot q_i|=|\Delta q_i|P_1/T,\quad
+\max|\ddot q_i|=|\Delta q_i|P_2/T^2,\quad
+\max|\dddot q_i|=|\Delta q_i|P_3/T^3.
+\]
+\(P_r=\max_{[0,1]}|p^{(r)}|\). Yeterli ve bu ayrı bileşen sınırları için kesin süre alt sınırı
+\[
+T\ge\max_i\left\{
+\frac{|\Delta q_i|P_1}{V_i},
+\sqrt{\frac{|\Delta q_i|P_2}{A_i}},
+\sqrt[3]{\frac{|\Delta q_i|P_3}{J_i}}
+\right\}.
+\]
+Kübik için bu jerk hesabı yalnız segment içi değerdir; durgun sabit referansa ivme süreksiz bağlanıyorsa bütün zaman aralığı için sonlu jerk sınırı iddia edilemez. Eğrisel yol için Bölüm 17'nin zincir kuralı ile ek \(q_{ss},q_{sss}\) katkıları hesaba katılır. Her polinom segmentinde konum ekstremumları hız köklerinden, hız ekstremumları ivme köklerinden, ivme ekstremumları jerk köklerinden ve jerk ekstremumları snap köklerinden bulunur. Gerçek kökler segment aralığına filtrelenir, uçlar dahil edilir. Yüksek dereceli veya kötü koşullu polinomlarda güvenilir kök yalıtımı ya da Bernstein/interval sınırları tercih edilebilir. Seyrek örnekleme sürekli sınır sertifikası değildir.
+
+\section{Çok noktalı yollar ve kübik spline}
+\(t_0<t_1<\cdots<t_N\), \(x_i=x(t_i)\). Her segmentte \(h_i=t_{i+1}-t_i>0\), yerel zaman \(\xi=t-t_i\). Kübik spline \(x_i(\xi)=a_i+b_i\xi+c_i\xi^2+d_i\xi^3\), düğümde konum ve ilk iki türev sürekli olsun. Düğüm ikinci türevleri \(m_i=x''(t_i)\) ile
+\[
+a_i=x_i,\quad b_i=\frac{x_{i+1}-x_i}{h_i}-\frac{h_i}{6}(2m_i+m_{i+1}),
+\]
+\[
+c_i=m_i/2,\qquad d_i=(m_{i+1}-m_i)/(6h_i).
+\]
+Birinci türev sürekliliğini iki komşu segmentte eşitlemek, iç düğümlerde
+\[
+h_{i-1}m_{i-1}+2(h_{i-1}+h_i)m_i+h_i m_{i+1}
+=6\left(\frac{x_{i+1}-x_i}{h_i}-\frac{x_i-x_{i-1}}{h_{i-1}}\right)
+\]
+verir. Doğal spline uçta \(m_0=m_N=0\) seçer. Bu, başlangıç ve bitiş hızlarının sıfır olduğunu söylemez. Uç hızları belirlenmiş clamped spline için ilk ve son satır:
+\[
+2h_0m_0+h_0m_1=6\left(\frac{x_1-x_0}{h_0}-v_0\right),
+\]
+\[
+h_{N-1}m_{N-1}+2h_{N-1}m_N=6\left(v_N-\frac{x_N-x_{N-1}}{h_{N-1}}\right).
+\]
+Üç diyagonalli sistem Thomas algoritmasıyla doğrusal sayıda işlemle çözülebilir. Tekrarlanan zaman düğümleri, geçersiz sıralama ve sıfır süre açıkça reddedilmelidir.
+
+\begin{workedexamplebox}{Spline düğüm sınırlarının aşılması}
+Doğal spline için \(t=(0,1,2,3)\) s, \(x=(0,1,1,0)\) rad seçilsin. Simetri nedeniyle \(m_1=m_2=-1.2\) rad/s$^2$, \(m_0=m_3=0\). Orta segment \(x(1+\xi)=1+0.6\xi-0.6\xi^2\). \(\xi=0.5\)'te değer \(1.15\) rad olur. Bütün düğüm değerleri 1 rad veya altında olmasına rağmen ara değer 0.15 rad sınırı aşar. Düğüm doğrulaması yeterli değildir.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch18-spline}
+\caption{Doğal kübik spline negatif kontrolü: ara noktalar arasında 0.15 rad aşım.}
+\end{figure}
+
+Monoton Hermite/PCHIP türü eğriler skaler veri için şekil koruyabilir ancak genel olarak yalnız \(C^1\)'dir; ivme sürekliliği garanti edilmez. B-spline tabanında yerel destek, düğüm çokluğu ve kontrol noktası konveks zarfı tasarım açısından yararlıdır; kontrol noktaları her zaman yol üzerindeki enterpolasyon düğümleri değildir. Derecesi \(p\), iç düğüm çokluğu \(m\) olan B-spline'da genel süreklilik \(C^{p-m}\)'dir. Bézier kontrol noktaları konveks zarfı sınırlayabilir, fakat eklem uzayındaki zarfın çarpışmasız olması TCP veya bağlantı geometrisi için tek başına sonuç vermez. Bu bölümde doğal kübik spline uygulanır; B-spline optimizasyonu ve monoton sınırlı spline çözücüsü ayrı geliştirme konusudur.
+
+\section{Yedi fazlı S-eğrisinin fiziksel temeli}
+Skaler mesafe \(L>0\), hız sınırı \(V>0\), ivme sınırı \(A>0\), jerk sınırı \(J>0\). Başlangıç \((x,v,a)=(0,0,0)\), bitiş \((L,0,0)\). Pozitif hareket için simetrik jerk dizisi
+\[
+(j_1,\ldots,j_7)=(J,0,-J,0,-J,0,J)
+\]
+ve faz süreleri
+\[
+(t_j,t_a,t_j,t_v,t_j,t_a,t_j).
+\]
+Burada \(t_j\) ivme rampası, \(t_a\) sabit ivme platosu, \(t_v\) sabit hız platosudur. Süre sıfırsa ilgili faz atlanır. Her fazda sabit \(j\) için tam integrasyon:
+\[
+a^+=a+jh,\quad v^+=v+ah+\tfrac12jh^2,\quad
+x^+=x+vh+\tfrac12ah^2+\tfrac16jh^3.
+\]
+Bu formüller aynı faz başlangıç durumundan birlikte değerlendirilir. Yalnız önceki sayısal örneğe Euler ile ilerlemek gereksiz birikimli hata üretir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch18-jerk}
+\caption{Yedi fazlı referans S-eğrisinde jerk dizisi ve faz sınırları.}
+\end{figure}
+
+İlk üç fazın toplam süresi \(t_{\rm acc}=2t_j+t_a\); tepe ivme \(A_p=Jt_j\), tepe hız \(V_p=Jt_j(t_j+t_a)\). İvme profili kendi yarı süresi etrafında simetrik olduğundan hızın ilk yarı boyunca ortalaması \(V_p/2\). Hızlanma ve yavaşlamanın toplam mesafesi \(V_p t_{\rm acc}\), plato mesafesi \(V_p t_v\). Böylece
+\[
+L=V_p(2t_j+t_a+t_v),\qquad T=4t_j+2t_a+t_v.
+\]
+Bu iki eşitlik ve sınırlar dört olası rejimin temelini oluşturur.
+
+\section{Dört hareket rejiminin analitik çözümü}
+İlk olarak hız sınırına ulaşmak için gereken rampalar hesaplanır:
+\[
+t_j^{V}=\min(A/J,\sqrt{V/J}),\quad
+t_a^{V}=\max(0,V/(Jt_j^V)-t_j^V),
+\]
+\[
+L_V=V(2t_j^V+t_a^V).
+\]
+\(V<A^2/J\) ise hız sınırı, ivme sınırından önce gelir; \(t_a^V=0\). \(V>A^2/J\) ise \(t_j^V=A/J\) ve sabit ivme platosu gerekir.
+
+\subsection{Rejim 1 ve 2: hız sınırına ulaşan hareket}
+\(L\ge L_V\) ise \(t_j=t_j^V,\ t_a=t_a^V,\ t_v=(L-L_V)/V\).
+\(t_a=0\) ise yalnız hız ve jerk sınırına, \(t_a>0\) ise hız, ivme ve jerk sınırına ulaşılır. \(L=L_V\) sınırında hız platosu sıfırdır. \(V=A^2/J\) eşitliğinde ivme sınırına bir anda değilir fakat plato gerekmez; sınıflandırma plato varlığına göre yapılabilir.
+
+\subsection{Rejim 3: kısa mesafe, yalnız jerk sınırı}
+\(L<L_V\) ise \(t_v=0\). İvme platosu olmaksızın \(t_a=0\), \(V_p=Jt_j^2\), \(L=2Jt_j^3\):
+\[
+t_j=\sqrt[3]{L/(2J)}.
+\]
+Bu değer \(t_j\le A/J\) ve \(Jt_j^2\le V\) koşullarını sağlamalıdır. Önce \(L<L_V\) kontrolü yapıldığında, \(L\le L_A=2A^3/J^2\) koşulu ivme sınırını sağlar ve hız sınırı da aşılmaz. Kısa yol için doğrudan nominal yedi fazı kullanıp negatif plato süreleri üretmek hatalıdır.
+
+\subsection{Rejim 4: ivme sınırı var, hız platosu yok}
+\(L<L_V,\ L>L_A\) ise \(t_j=A/J,\ t_v=0\). Mesafe
+\[
+L=A(t_j+t_a)(2t_j+t_a)
+\]
+olduğundan pozitif kök
+\[
+t_a=\frac{-3t_j+\sqrt{t_j^2+4L/A}}{2}.
+\]
+\(L=L_A\)'da bu kök sıfıra iner. Hesaplama sınırında küçük negatif yuvarlama artıkları ölçeğe bağlı toleransla ele alınır; fiziksel olarak negatif faz süreleri kabul edilmez. Aşırı küçük \(L\) veya aşırı farklı parametre ölçeklerinde sayısal aritmetik ayrıca korunmalıdır.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch18-regimes}
+\caption{Duruştan duruşa S-eğrisinde dört analitik rejimin seçim mantığı.}
+\end{figure}
+Bu çözüm sabit simetrik sınırlar altında klasik maksimum jerk, maksimum izinli ivme ve hız kullanılan duruştan duruşa profildir. Süreyi azaltmak için tepe hız artırılır; belirli tepe hıza en hızlı erişim jerk ve ivme sınırlarının oluşturduğu rampayla elde edilir. Bununla birlikte ek tork sınırları, konuma bağlı hız sınırları, başlangıç ivmesi, hedef hız ve ters yönlü hareketler eklenince bu dört rejim genel minimum zamanlı durumdan duruma çözücüsü değildir. Bu bölüm bu daha geniş problem için optimalite iddiasında bulunmaz.
+
+\section{Ortak 2R referansı ve eksen senkronizasyonu}
+Bölüm 17 ile aynı uçlar, ancak bu kez düz eklem yolu:
+\[
+q(s)=(-1.2,.4)^\trans+(1,.6)^\trans s,\quad s\in[0,1].
+\]
+Her eksende \(V_i=1\) rad/s, \(A_i=2\) rad/s$^2$, \(J_i=10\) rad/s$^3$ varsayılır. Hız sınırı JSON'dan okunur; ivme, jerk ve tork sınırları eğitim amaçlı seçilmiştir. Ortak skaler sınırlar \(\min_i V_i/|\Delta q_i|\) ve benzeri ivme/jerk oranlarıyla \(V=1,A=2,J=10\) olur. \(L=1\) boyutsuz, \(t_j=.2\) s, \(t_a=.3\) s, \(L_V=.7\), \(t_v=.3\) s. Toplam süre \(T=1.7\) s.
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule Faz sonu & $t$ (s)&$s$&$\dot s$ (1/s)&$\ddot s$ (1/s$^2$)\\\midrule
+0&0&0&0&0\\
+1&.2&.013333&.2&2\\
+2&.5&.163333&.8&2\\
+3&.7&.35&1&0\\
+4&1.0&.65&1&0\\
+5&1.2&.836667&.8&-2\\
+6&1.5&.986667&.2&-2\\
+7&1.7&1&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch18-motion}
+\caption{Ortak 2R düz yolunun S-eğrisi hız ve ivme profilleri.}
+\end{figure}
+Her iki eksen aynı \(s(t)\) ile ilerlediğinden geometrik doğru korunur. Ayrı eksenlerde minimum süre profili üretip hepsini en uzun süreye ölçeklemek bir başka senkronizasyon yaklaşımıdır; yalnız uç zamanlarının eşit olması genel olarak aynı geometrik yolun korunması anlamına gelmez. Bir temel profilin süresi \(T\)'den \(\kappa T\)'ye uzatılırsa zaman yasası \(x_{\rm new}(t)=x(t/\kappa)\); hız, ivme, jerk sırasıyla \(\kappa^{-1},\kappa^{-2},\kappa^{-3}\) ile ölçeklenir. \(\kappa\ge1\) kinematik üst sınırları korur, fakat yerçekimi torkunu azaltmaz. Sıfır mesafeli eksen sabit tutulur; tüm eksenler sabitse özel bekleme komutu gerekir. Negatif mesafeli skaler hareket, pozitif büyüklük profiline işaret uygulayarak elde edilebilir. Deney kodu pozitif skaler çekirdeği sınamaktadır; sıfır mesafe ve negatif yön sarmalayıcısı ayrı uygulama gerektirir.
+
+\section{Dinamik tork ve jerk ilişkisi}
+İdeal robotun \(\tau=M\ddot q+b(q,\dot q)+G(q)\) denklemi, düzgün bir segmentte türetilirse
+\[
+\dot\tau=M\dddot q+\dot M\ddot q+
+\frac{\partial b}{\partial q}\dot q+
+\frac{\partial b}{\partial\dot q}\ddot q+
+\frac{\partial G}{\partial q}\dot q.
+\]
+Jerk sınırı ilk terimi sınırlar, fakat tek başına bütün tork değişim hızını belirlemez. \(M\), yerçekimi ve hız bağlaşımı da değişir. Akım kontrolü, tork limiti, motor gerilim limiti ve aktarım esnekliği Bölüm 15'in daha zengin durum modeliyle doğrulanmalıdır. Torkun türevi elektromanyetik akımın türevine ancak doğru dişli, motor tork sabiti ve aktarım varsayımlarıyla çevrilebilir.
+
+2R düz yolunda \(q_s=(1,.6)^\trans,\ q_{ss}=0\). \(\overline M,\overline G\) Bölüm 17'deki küresel eleman üst sınırlarıdır. \(\bar v=(1,.6),\bar a=(2,1.2)\), \(\bar j=(10,6)\) ile
+\[
+|\tau|\le\overline M\bar a+\overline G+
+.048(2\bar v_1\bar v_2+\bar v_2^2,\bar v_1^2)^\trans.
+\]
+Sonuç \((7.45608,1.398)\) Nm; örnek sınırlar \((8,2)\) Nm altında. Bu bütün süre aralığında ideal model için analitik yeterlilik kanıtıdır. 1001 zaman örneğinde gözlenen tepe torklar ise yaklaşık \((6.204257,1.208203)\) Nm'dir. Gözlenen maksimumlar analitik üst sınırlarla karıştırılmaz. Eklem açıları doğrusal yol boyunca mevcut limitlerde kalır. Çarpışma ve kapalı çevrim takip bu doğrulamaya dahil değildir.
+
+\section{Titreşim: jerk azaltmak neden bazen yardımcı olur?}
+Bölüm 15'teki iki ataletli modelden örnek doğal frekans \(f_n=18.37763\) Hz elde edilmişti. Basitleştirilmiş tek sönümsüz mod için taban hareketi \(r(t)\) ve bağıl sapma \(z(t)\):
+\[
+\ddot z+\omega_n^2z=-\ddot r,\quad z(0)=\dot z(0)=0.
+\]
+Hareket sonrasında \(\ddot r=0\). Duhamel integrali ile kalan serbest titreşimin genliği
+\[
+Z_{\rm res}=\frac1{\omega_n}\left|\int_0^T \ddot r(t)e^{-i\omega_n t}\,dt\right|.
+\]
+Bu ifade faza ve frekansa bağlıdır. Başlangıç ve bitiş ivmeleri sıfır, ivme sürekli ve parçalı türevlenebilir ise parçalı integral ile
+\[
+Z_{\rm res}=\frac1{\omega_n^2}\left|\int_0^T \dddot r(t)e^{-i\omega_n t}\,dt\right|.
+\]
+Sabit ivmeli trapez için ivme sıçramaları bulunduğundan ikinci formül, dağılımsal jerk hesaba katılmadan uygulanmaz. Her sabit \(k\) büyüklüklü fazın Fourier katkısı \(k(e^{-i\omega t_a}-e^{-i\omega t_b})/(i\omega)\) ile doğrudan hesaplanabilir. Frekans sıfıra yaklaşırken bu ifade limit veya kararlı sinc biçimiyle değerlendirilmelidir.
+
+Eşit mesafeli, eşit 1.7 s süreli trapez ve S-eğrisi, 0.2--40 Hz aralığında 200 frekansta karşılaştırılmıştır. Trapez Bölüm 17'deki 1.5 s profilinin zaman genişletmesidir; tepe hızı ve ivmesi buna göre düşer. S-eğrisi 177 frekansta daha küçük, 23 frekansta eşit veya daha büyük kalıntı üretmiştir. Örnek 18.37763 Hz'de trapez \(2.31613\times10^{-4}\) rad, S-eğrisi \(2.29352\times10^{-5}\) rad bağıl genlik verir (skaler girişin radyan yorumuyla). Yaklaşık on kat fark, bu tek ideal mod ve profil çifti için geçerlidir; tüm esnek robotlarda aynı sonuç beklenmez. Başka frekanslarda trapez faz iptali daha iyi olabilir.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch18-vibration}
+\caption{Eşit süreli profil çiftinin sönümsüz skaler modda kalan titreşim genliği; analitik Fourier hesabı.}
+\end{figure}
+Giriş şekillendirme, bilinen titreşim modlarının fazlarını iptal edecek gecikmeli ağırlıklı komutlar kullanabilir; model belirsizliği, çoklu modlar ve ek gecikme tasarımın parçasıdır. Jerk sınırlama ve input shaping aynı algoritma değildir. Donanım frekans cevabı ölçülmeden bir eğitim rezonans sayısını gerçek robotta filtre parametresi yapmak uygun değildir.
+
+\section{Gerçek zamanlı referans üretimi ve örnekleme}
+Bir faz listesi başlangıç zamanları, süreler, jerk değerleri ve analitik başlangıç durumlarıyla saklanabilir. Kontrol zaman damgasından geçerli faz bulunur, yerel zamanla tam integrasyon yapılır. Sıfır süreli fazlar atlanır. Bir kontrol adımı birden fazla faz sınırını geçebilir; sabit jerk varsayımını tüm adıma uygulamak yanlış olur. Referans örnekleyici mutlak zamana göre hesap yapmalı, küçük adım yuvarlamalarını biriktirmemelidir. Bir faz sınırında konum/hız/ivme iki taraftan aynı; jerk sağ veya sol limit sözleşmesiyle raporlanır. Bitişten sonra sabit konum, sıfır hız/ivme/jerk kullanılır; son analitik fazın uç artığı önceden denetlenir. Komutun sınırda doğrudan hedefe sıçratılması doğrulama yerine geçmez.
+
+Farklı örnekleme hızındaki planlayıcı, kontrolör ve sürücü arasında zaman senkronizasyonu gereklidir. Konum örneklerini sıfırıncı mertebe tutmak sürekli referansın türev özelliklerini otomatik korumaz. Sürücünün kendi enterpolatörü ile üst seviye planlayıcı aynı hız/ivme sözleşmesini kullanmalıdır. Bir hareket devam ederken yeni hedef gelirse başlangıç koşulları artık sıfır hız/ivme değildir. Mevcut referans veya güvenilir ölçülen durumdan yeniden planlama, frenlenebilirlik ve ulaşılabilirlik gerektirir. Bu bölümde uygulanan çekirdek yalnız duruştan duruşa simetrik profildir; genel çevrimiçi hedef değişimi çözücüsü olarak sunulmaz.
+
+\section{Sayısal doğrulama ve negatif kontroller}
+Ortak 2R JSON'u ile 6018 tohumlu 2000 rastgele skaler profil denenmiştir. Mesafe 0.001--10, hız 0.05--5, ivme 0.1--20, jerk 0.5--100 aralıklarında logaritmik örneklenmiştir; bunlar fiziksel robot limitleri değildir. Aynı sayıda doğal spline deneyinde beş düğüm ve rastgele konumlar kullanılmıştır. Profil faz sınırlarında analitik durumlar denetlenmiştir. Her fazdaki ivme doğrusal, hızın ekstremumları uçlarda veya ivme sıfırında oluşur. Bu simetrik profilin pozitif hızlanma, sabit hız ve negatif hızlanma yapısından hız ve ivme tepe değerleri analitik olarak bilinir. Dolayısıyla yalnız sınır örnekleri değil, faz yapısı da kinematik sınır denetimini gerekçelendirir.
+\begin{center}
+\begin{tabular}{lr}
+\toprule Rejim & Deney sayısı\\\midrule
+Yalnız jerk (kısa mesafe)&752\\
+İvme sınırı, hız platosu yok&548\\
+Hız sınırı, ivme platosu yok&380\\
+Hız ve ivme platosu&320\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metrik & Maksimum sayısal artık\\\midrule
+S-eğrisi son durum normu&\(5.330\times10^{-15}\)\\
+Hız sınırı ihlali&\(4.441\times10^{-16}\)\\
+İvme sınırı ihlali&\(4.441\times10^{-16}\)\\
+Monotonluk ve konum sınırı kontrolü&\(5.330\times10^{-15}\)\\
+Faz sınırı durum farkı&\(4.441\times10^{-16}\)\\
+Spline düğüm konumu&\(5.330\times10^{-15}\)\\
+Spline $C^2$ süreklilik artığı&\(7.328\times10^{-15}\)\\
+Doğal spline uç ivmesi&\(4.441\times10^{-16}\)\\
+Polinom uç koşulları&0\\\bottomrule
+\end{tabularx}
+\end{center}
+Dokuz regresyon metriği \(10^{-8}\) sayısal toleransından geçmiştir. Karma durum normları ve farklı türev mertebelerini kapsayan artıklar tek fiziksel birim taşımaz. Spline aşımı negatif kontrolü 0.15 rad olarak gözlenmiştir; bu başarısız bir spline çözücüsü değil, kısıtsız spline'ın limit güvenli olmadığının göstergesidir. Veriler 201 S-eğrisi, 201 polinom türevi, 301 spline ve 200 frekans örneğinden oluşur. Çalıştırılan deney V8 ortamındadır; Node.js dosya katmanı, LaTeX/PDF derlemesi ve fiziksel kabul ayrıca doğrulanmalıdır.
+
+\section{Uygulama soruları}
+\begin{enumerate}
+\item Kübik Hermite temel fonksiyonlarını dört uç koşulundan çıkarın; sıfır olmayan uç hızlarıyla bir profil oluşturun.
+\item Beşinci derece normalize polinomun altı uç koşulunu, yedinci derece polinomun sekiz uç koşulunu doğrudan sınayın.
+\item Minimum jerk ve minimum snap varyasyonlarını uç terimleriyle birlikte türetin. Süre serbest bırakılırsa problemi yeniden değerlendirin.
+\item Doğal spline üç diyagonalli sistemini eşit olmayan düğüm süreleri için kurun; clamped uç koşuluyla karşılaştırın.
+\item Spline aşım örneğinin ara segment ekstremumunu analitik hesaplayın; monotonic Hermite ile karşılaştırın.
+\item \(L,V,A,J=(0.01,1,2,10)\), \((0.4,1,2,10)\), \((1,0.2,2,10)\), \((1,1,2,10)\) için S-eğrisi rejimi, faz süreleri ve tepe değerlerini bulun.
+\item 2R referansının ikinci eklem jerk sınırını 3 rad/s$^3$ yapın; ortak skaler sınırı ve yeni süreyi çıkarın.
+\item Aynı 2R düz yolu için beşinci ve yedinci derece yasanın kinematik süre alt sınırlarını S-eğrisi ile karşılaştırın. Tork fizibilitesini ayrı inceleyin.
+\item Eşit süreli trapez ve S-eğrisi titreşim deneyinde 23 frekansın neden negatif kontrol niteliği taşıdığını tartışın.
+\item Kontrol döngüsü bir faz sınırını aştığında doğru referans örnekleme algoritması yazın; geç gelen hedef ve acil frenleme için hangi ek durumların gerektiğini açıklayın.
+\end{enumerate}
+\chapterbibliography
