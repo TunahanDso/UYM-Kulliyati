@@ -1,0 +1,164 @@
+\chapter{Kara ve deniz robotları için bütünleşik algılama, SIL/HIL ve saha kabulü}
+\label{ch:007-system-acceptance}
+\begin{chaptergoalbox}
+Okuyucu platformdan bağımsız algılama çekirdeği ile platforma özgü fiziksel modelleri ayırabilmeli; kara, suüstü ve sualtı robotları için ölçüm ve sağlık sözleşmelerini kurabilmeli; gecikme ve belirsizlikten görev kısıtı türetebilmeli; gereksinim izlenebilirliği, SIL, HIL ve fiziksel saha doğrulaması için aşamalı kabul planı hazırlayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Kitabın bütünleştirici problemi}
+Bir robotun algılama sistemi tek bir doğru konum veya nesne listesi üreten fonksiyon değildir. Ölçüm fiziği, örnekleme, zaman ve çerçeve dönüşümü, kalibrasyon, istatistiksel kestirim, geometrik algılama, hesaplama ve sağlık yönetimi aynı fiziksel görevin parçalarıdır. Önceki bölümlerde kurulan bağımsız modeller burada ortak mimari altında birleştirilir. Amaç her platformda aynı sensörü kullanmak değil; her sensörün bilgisini, geçerliliğini ve belirsizliğini ortak sözleşmeyle taşımaktır. Platform bağımsızlığı fizik yasalarından bağımsızlık anlamına gelmez. Örneğin tekerlek kayma modeli bir suüstü aracına, GNSS ölçümü su altında bulunan bir araca doğrudan taşınamaz.
+
+İşlevsel sınır, fiziksel ölçümün edinilmesinden durum ve çevre bilgisinin güvenilir biçimde yayımlanmasına kadardır. Hareket planlayıcı, kontrolcü ve bağımsız emniyet mekanizması bu bilgileri kullanır. Algılama modülünün bir aracı doğrudan sürmesi gerekmez; kabul edilen bilgi ve sınırlar ayrı arayüz üzerinden iletilir. Algılama geçersiz olduğunda fiziksel hareketin nasıl sınırlandırılacağı platforma ve göreve ait tehlike analiziyle belirlenir.
+
+\section{Ortak çekirdek, platforma özgü adaptörler}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm,block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=32mm,align=center,minimum height=13mm}]
+\node[block] (a) {Kara\\Enkoder/GNSS};
+\node[block,right=of a] (b) {Suüstü\\GNSS/radar};
+\node[block,right=of b] (c) {Sualtı\\DVL/sonar};
+\node[draw=UYMBlue,rounded corners,fill=UYMLightBlue,text width=100mm,align=center,minimum height=12mm,below=of b] (d) {Ölçüm adaptörleri: saat, birim, çerçeve, kalibrasyon};
+\node[draw=UYMGreen,rounded corners,fill=UYMGreen!10,text width=100mm,align=center,minimum height=12mm,below=of d] (e) {Ortak kestirim: süreç, faktör, veri eşleme, kovaryans};
+\node[draw=UYMGreen,rounded corners,fill=UYMGreen!10,text width=100mm,align=center,minimum height=12mm,below=of e] (f) {Çevre temsili, gözlenebilirlik, sağlık ve veri yaşı};
+\node[block,below=of f] (g) {Görev sınırı\\ve karar arayüzü};
+\node[block,left=of g] (h) {Kayıt ve\\replay};
+\node[block,right=of g] (i) {Bağımsız\\gözetim};
+\draw[-{Latex}] (a)--(d);\draw[-{Latex}] (b)--(d);\draw[-{Latex}] (c)--(d);
+\draw[-{Latex}] (d)--(e);\draw[-{Latex}] (e)--(f);\draw[-{Latex}] (f)--(g);
+\draw[-{Latex}] (f)--(h);\draw[-{Latex}] (f)--(i);
+\end{tikzpicture}
+\caption{Ortak algılama çekirdeğinin platform adaptörleri ile ayrılması. Bağımsız gözetim için gerekli donanım ve hata bağımsızlığı ayrıca tasarlanmalıdır.}
+\end{figure}
+
+Adaptör ölçümün fiziksel anlamını değiştirmeden taşımalıdır. Örneğin radar radyal hızı, DVL tabana göre hız, enkoder tekerlek dönüşü, GNSS dünya konumu ve sonar yankı menzili farklı gözlemlerdir. Hepsini ortak bir hız veya konum alanına dönüştürmek gerekli değildir. Ortak kestirici, tiplenmiş ölçüm modelini ve Jacobian veya faktörünü bilir. Sensörün ham veri kimliği, kullanılan önsel ve kalibrasyon sürümü korunur. Platform değiştirildiğinde süreç modeli, ölçüm fonksiyonu, arıza hipotezleri ve kabul sınırları değiştirilir; ortak zaman, kayıt ve sağlık altyapısı yeniden kullanılabilir.
+
+\begin{table}[htbp]
+\centering
+\caption{Platforma göre örnek bilgi kaynakları ve sınırlamalar}
+\begin{tabular}{p{2cm}p{4.7cm}p{5.5cm}}
+\toprule
+Platform & Bilgi kaynakları & Önemli fiziksel sınırlamalar\\
+\midrule
+Kara & IMU, tekerlek enkoderi, GNSS, LiDAR, kamera & Kayma, titreşim, zemin eğimi, örtülme, GNSS NLOS\\
+Suüstü & IMU, GNSS, radar, kamera, uygun hız sensörü & Akıntı, dalga, sprey, yalpa, yansıma, radyo ve görüş kaybı\\
+Sualtı & IMU, DVL, basınç, sonar, akustik konum, kamera & Ses hızı, taban kilidi kaybı, bulanıklık, basınç, akıntı; sürekli GNSS yokluğu\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Ortak durum ve platform süreç modeli}
+Üç boyutlu navigasyon çekirdeği, $x=(R_{WB},p_W,v_W,b_g,b_a)$ durumuyla başlayabilir. Kara robotunda doğrulanmış kaymasız çalışma aralığında gövde yanal hızının sıfıra yakınlığı bir yumuşak kısıt olarak eklenebilir. Bu kısıt kayma sırasında yanlış kesin bilgiye dönüşmemelidir. Suüstü veya sualtında yanal hız ve akıntı önemli olduğundan aynı nonholonomic kısıt otomatik kullanılamaz.
+
+Suya göre gövde hızı $v_{\rm rel,B}$, dünya çerçevesindeki akıntı $c_W$ için
+\[
+v_W=R_{WB}v_{\rm rel,B}+c_W.
+\]
+Suya göre hız ile yere göre hız ayrılmalıdır. DVL bottom-track, uygun taban dönüşleri altında tabana göre hız ölçebilir; water-track, örneklenen su kütlesine göre hız bilgisi taşıyabilir. DVL'nin ölçüm modu ve taban kilidi durumu veri sözleşmesinde bulunmalıdır. Akıntı ortak duruma artırılmış değişken olarak eklenebilir; yalnız suya göre hızla mutlak dünya konumu ve akıntı her durumda ayrı ayrı gözlenemez. Basınç derinliği deniz yüzeyi referansı, yoğunluk ve atmosferik basınç modeline bağlıdır. Akustik konum, değişken yayılım hızı ve gecikme taşır. Bu ölçümler ayrı fiziksel modellerle ortak navigasyon durumuna bağlanır.
+
+\begin{workedexamplebox}{Akıntı ve fiziksel durma}
+Suya göre ileri hız 0,5 m/s, aynı yönde akıntı 0,3 m/s ise dünya hızı 0,8 m/s'dir. İtki sıfırlandığında suya göre hız zamanla sıfıra yaklaşsa bile dünya hızı akıntıya yaklaşabilir. Dolayısıyla kara aracındaki motor durdurma ile suüstü aracındaki konum koruma eşdeğer değildir. Akıntı karşısında konum koruma yeterli itki, doğru durum kestirimi ve uygun kapalı çevrim kontrolü gerektirir.
+\end{workedexamplebox}
+
+\section{Deniz ortamında hareket ve duruş modeli}
+Basit doğrusal doğrultu modelinde ek kütle dahil etkin kütle $m_e$, suya göre hız $u$, doğrusal ve karesel sürükleme katsayıları $d_1,d_2\ge0$ ile
+\[
+m_e\dot u=F_{\rm thrust}-d_1u-d_2|u|u+F_{\rm disturbance}.
+\]
+Bu tek eksenli model altı serbestlik dereceli hidrodinamiğin yerine geçmez. Sıfır itki, sıfır dış bozucu ve $d_2=0$ koşulunda $u(t)=u_0\exp(-d_1t/m_e)$ elde edilir. Sabit akıntı $c$ aynı doğrultudaysa
+\[
+p(t)-p(0)=\frac{m_eu_0}{d_1}(1-e^{-d_1t/m_e})+ct
+\]
+olur. $c\ne0$ için sürüklenme terimi zamanla büyür. $d_1$ birimi kg/s, $m_e/d_1$ zaman sabitidir. İdeal hareketsiz su ve $u_0>0$ için toplam asimptotik ilerleme $m_eu_0/d_1$ olsa bile gerçek araçta ters itki, rüzgar, dalga, yönelme, aktüatör gecikmesi ve akıntı bu sonucu değiştirir. Suüstü ve sualtı araçlarının güvenli hareket sınırı doğrulanmış manevra zarfı ve görev durumuyla kurulmalıdır. Kara aracının sabit frenleme formülü deniz aracının güvenlik kanıtı olarak kullanılamaz.
+
+\section{Ölçüm, durum ve çevre sözleşmeleri}
+Aşağıdaki alanlar ortak bir şema tasarımı için asgari örnektir; belirli bir yazılım kütüphanesinin API'si değildir.
+\begin{table}[htbp]
+\centering
+\caption{Algılama çekirdeğinin örnek veri ürünleri}
+\begin{tabular}{p{2.8cm}p{9.2cm}}
+\toprule
+Ürün & İçerik\\
+\midrule
+Observation & Kaynak, epoch, sıra, fiziksel zaman, ölçüm modeli, birim, çerçeve, değer, kovaryans, geçerlilik, kalibrasyon\\
+StateEstimate & Durum zamanı, referans çerçeve, nominal durum, tangent hata modeli, kovaryans, bilgi kaynağı, güncellik\\
+Environment & Harita/nesne kimliği, zaman aralığı, gözlenen serbest/işgal/bilinmeyen alan, nesne izi, belirsizlik\\
+HealthReport & Kaynak ve görev sağlığı, geçerlilik nedeni, NIS/kalite, yaş, gözlenebilir altuzay, politika sürümü\\
+MotionConstraint & Uygulama alanı, geçerlilik süresi, hız/ivme veya manevra sınırı, güvenli geçiş nedeni\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bir veri ürününün geçmişte üretilmiş olması güncel geçerlilik anlamına gelmez. Fiziksel zaman, kullanım anı ve maksimum kabul yaşı ayrıca izlenir. Çevre haritasında görünmeyen bölge serbest ilan edilmemelidir. Hareketli nesneler için zamanla değişen konum tahmini ve belirsizlik gereklidir. Harita ve durum aynı poz kestiriminden türetiliyorsa korelasyonlu olabilir; iki ayrı bağımsız kanıt gibi kullanılmamalıdır. Güvenilir serbest mesafe yalnız en yakın LiDAR yankısı değildir; sensör görüş alanı, örtülme, nesne hareketi ve araç gövde hacmi hesaba katılır.
+
+\section{Örnek kara aracı kısıt politikası}
+Bu bölümde yalnız düz yol ve durağan engel için öğretici bir kısıt deneyi gerçekleştirilir. Ölçülen serbest mesafe $\widehat d$, standart belirsizlik $\sigma_d$, fiziksel marj $m$, toplam ölçüm yaşı $t_a$ ve ek tepki gecikmesi $t_r$ olsun. Öğretici konservatif mesafe $D=\widehat d-2\sigma_d-m$ seçilir. Bu iki sigma seçimi tek taraflı kesin güvenlik garantisi değildir; dağılım, bias ve ölçüm kaynağıyla doğrulanmalıdır. $D>0$, doğrulanmış sabit minimum frenleme büyüklüğü $a>0$ ve $\tau=t_a+t_r$ için
+\[
+v\tau+\frac{v^2}{2a}\le D.
+\]
+Pozitif kök, küçük $D$ için çıkarma kaynaklı hassasiyet kaybını azaltan eşdeğer biçimde
+\[
+v_{\rm cap}=\frac{2D}{\tau+\sqrt{\tau^2+2D/a}}
+\]
+olarak hesaplanabilir. Birim kontrolü: pay metre, payda saniye, sonuç metre/saniyedir. Bu sınır, araç o an daha hızlı gidiyorsa otomatik olarak fiziksel durabilme garantisi sağlamaz. Böyle durumda kısıt politikası geçersiz çalışma durumu bildirir ve bağımsız emniyet mekanizması doğrulanmış acil davranışını uygular.
+
+\begin{workedexamplebox}{Bir kabul politikası}
+Ölçüm yaşı 0,06 s, ek tepki 0,2 s, $\widehat d=5$ m, $\sigma_d=0,1$ m, $m=0,5$ m ve $a=1$ m/s$^2$ olsun. $D=4,3$ m, $\tau=0,26$ s olur. Hesaplanan hız sınırı yaklaşık 2,684 m/s'dir. Görev normal çalışma hızını ayrıca 2 m/s ile sınırlıyorsa nihai sınır 2 m/s olur. Yalnız doğrulanmış yedek kaynak kaldığında örnek bozulmuş görev sınırı 0,6 m/s seçilir. Bunlar gerçek araçtan ölçülmüş limitler değildir.
+\end{workedexamplebox}
+
+Politika NORMAL, DEGRADED veya HOLD çıktısı üretir. Saat ve sıra geçersizliği, 0,25 s üzeri ölçüm yaşı, bütün algılama kaynaklarının kaybı, pozitif olmayan konservatif mesafe, sonlu olmayan veri veya mevcut hızın izin verilen sınırı aşması HOLD üretir. HOLD, aktüatör komutu değil geçerli hareket yetkisinin olmadığını bildiren bir örnek mesajdır. Gerçek kontrol sisteminde watchdog, bağımsız donanım gözetimi, fiziksel durdurma süresi ve göreve özgü acil eylem tanımlanmalıdır. Yedek sensörün geçerli olması bu kodda dışarıdan gelen bir önkoşuldur; bağımsızlığı ve fiziksel kapsamı kod tarafından kanıtlanmaz.
+
+\section{Gereksinim, doğrulama ve geçerleme}
+Doğrulama, tanımlanan gereksinimin karşılandığına ilişkin kanıt; geçerleme, amaçlanan kullanım ve ortamda doğru sistemin geliştirildiğine ilişkin kanıt üretir. Bir yazılım birim testi doğrulama sağlayabilir ancak tek başına tüm sistemin fiziksel geçerlemesini sağlamaz. NASA sistem mühendisliği rehberi, bu ayrımı ürün geliştirme ve entegrasyon sürecinde ele alır \cite{nasa_se_fundamentals,nasa_se_verification}. Her gereksinimin benzersiz kimliği, kaynak gerekçesi, ölçütü, test yöntemi, referans verisi ve kanıt kimliği olmalıdır. Örneğin P-AGE-01 için fiziksel olay yaşının belirlenmiş üst sınırı aşması halinde geçerli hareket yetkisinin verilmemesi beklenebilir. P-COV-02 için nominal konum kapsamasının bağımsız Monte Carlo koşularında önceden belirlenmiş aralıkta bulunması istenebilir. Birimler, çevre, zaman ufku ve başarısızlık davranışı yazılmadıkça gereksinim test edilebilir değildir.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek gereksinim izlenebilirlik matrisi}
+\begin{tabular}{p{2cm}p{5.1cm}p{4.8cm}}
+\toprule
+Kimlik & Ölçülebilir gereksinim & Kanıt ve sınır\\
+\midrule
+P-AGE-01 & Yaş 0,25 s üzerindeyse HOLD & Politika birim/SIL; fiziksel saat doğruluğu ayrı\\
+P-DATA-02 & Geçersiz saat veya tekrar veride HOLD & Sentetik veri sözleşmesi testi\\
+P-CAP-03 & Kabul edilen hız ideal mesafe eşitsizliğini aşmaz & Sayısal invariant; fren modeli saha testi ayrı\\
+P-COV-04 & Nominal kovaryans kapsaması önceden belirlenen aralıkta & Bağımsız Monte Carlo; gerçek model kayması ayrı\\
+P-HIL-05 & Donanımda deadline, reset ve bağlantı hatası davranışı & Planlandı; fiziksel test düzeneği gerekir\\
+P-FIELD-06 & Görev zarfında doğrulanmış manevra ve algılama kapsamı & Planlandı; bağımsız saha referansı gerekir\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{MIL, SIL, PIL, HIL ve fiziksel test}
+Model-in-the-loop (MIL), kavramsal süreç ve algoritma modelini; software-in-the-loop (SIL), gerçek yazılımın benzetilmiş çevre ve ölçümlerle davranışını sınar. Processor-in-the-loop (PIL) hedef işlemci veya yürütme ortamındaki sayısal ve zamanlama özelliklerini araştırır. Hardware-in-the-loop (HIL) gerçek hedef donanımı, emüle edilmiş sensör/aktüatör arayüzleri ve mümkünse gerçek zamanlı fiziksel süreç modeliyle bağlar. Bu terimlerin kesin sınırı kurumun test sözleşmesinde yazılmalıdır. Aynı senaryonun aşamalar arasında yeniden kullanılabilmesi için fiziksel olaylar, parametreler, arıza başlangıçları ve kabul koşulları sürümlenmelidir.
+
+HIL düzeneğinde gerçek kontrolcü, test bilgisayarı, arayüz emülatörü, kayıt sistemi ve bağımsız güvenlik gözetimi ayrı bileşenler olarak düşünülür. Aktüatörlerin fiziksel olarak enerjilenmesi gerekiyorsa uygun test tezgahı, limit, muhafaza ve acil durdurma bulunmalıdır. Benzetimde emniyetli görünen durumun gerçek donanımda aynı olacağı varsayılmaz. Saat sapması, paket gecikmesi, arayüz elektriksel sınırları, reset, brownout, CPU yükü, bellek tükenmesi ve uzun süreli termal çalışma ayrı senaryolardır. Modelin gerçek ortamı hangi doğrulukla temsil ettiği de değerlendirilmelidir; hatalı simülasyon üzerinde başarılı test, gerçek fiziksel geçerleme değildir.
+
+\section{Kabul kampanyası ve bağımsız referans}
+Kara robotunda nominal rota, eğim, düşük sürtünme ve sensör görüş kaybı; suüstünde akıntı, dalga, rüzgar ve görüş değişimi; sualtında basınç, ses hızı, DVL kilidi, bulanıklık ve akustik gecikme ayrı senaryolardır. Sualtı aracında haberleşme kaybı her zaman acil yüzeye çıkma gerektirmez; görev ortamı, tavan engeli, derinlik, enerji ve kurtarma imkanı değerlendirilmelidir. Gerçek saha deneyleri küçük ve kontrollü çalışma alanında, önceden tanımlanmış sonlandırma koşullarıyla aşamalı yürütülür. Fiziksel referansın kendi belirsizliği ve zaman uyumu raporlanır.
+
+Sıfır gözlenen başarısızlık, sıfır başarısızlık olasılığı anlamına gelmez. Bağımsız ve eş dağılımlı $n$ Bernoulli koşusunda sıfır başarısızlık için tek taraflı yüzde 95 üst olasılık sınırı
+\[
+p_U=1-0,05^{1/n}\simeq 3/n
+\]
+olur. Örneğin 100 bağımsız testte sıfır başarısızlık yaklaşık yüzde 2,95 üst sınır taşır. Rastgele yazılım girdi testlerini gerçek görev başarısızlığı dağılımı olarak yorumlamak geçersizdir. Aynı test senaryosu, ortak hata modeli veya korelasyonlu zaman adımları bu bağımsızlık koşulunu sağlayamayabilir. Nadir kritik koşullar ayrı tehlike analizi ve kapsama ile ele alınmalıdır.
+
+\section{Çalıştırılmış politika laboratuvarı}
+system\_acceptance\_lab.py dokuz önceden tanımlı senaryo ve 50000 rastgele girdiyle öğretici kara aracı politika fonksiyonunu sınar. Nominal ve yalnız yedek kaynak durumlarında sırasıyla NORMAL ve DEGRADED, iki kaynak kaybı, eski veri, saat reseti, tekrar veri, yetersiz mesafe, yüksek mevcut hız ve sonlu olmayan değer durumlarında HOLD üretilir. Rastgele girdi koşularında 12537 NORMAL, 448 DEGRADED ve 37015 HOLD görülür. Hareket yetkisi verilen girdilerde hız eşitsizliğinin en büyük sayısal aşımı $8,882\cdot10^{-16}$ m'dir;  $10^{-12}$ m aritmetik toleransı karşılanmıştır. Bu sonuç yalnız kodlanmış kısıt formülünün invariant testidir. Gerçek hata veya görev başarı oranı değildir.
+
+Ayrı on adet temsili veri yaşı kaydının dokuzu 0,25 s sınırını karşılar. P95 yaş 0,2015 s olmasına rağmen bir kayıt deadline ihlali taşır. P95 tek başına bütün çıktının geçerli olduğu anlamına gelmez. Fiziksel veri yaşı ölçülmemiş, gerçek sensör veya işlemci kullanılmamıştır. Laboratuvar kapalı çevrim hareket simülasyonu, deniz dinamiği, aktüatör kontrolü veya HIL değildir.
+
+\section{Kayıt, tekrar üretim ve yayın kabulü}
+Bir deney raporu yazılım sürümü, donanım tanımı, kalibrasyon, fiziksel koşul, veri seti ve referans kimliği, rastgele tohum, eşik ve kabul matrisi, sonuç ve açık hataları içerir. Veri üreticisi, algoritma ve kabul hesaplayıcısı mümkün olduğunca bağımsız tutulur. Sonuç seçerek yalnız başarılı koşuları yayımlamak görev güvenilirliğini olduğundan iyi gösterir. Bir regresyon testinin PASS sonucu yalnız o testin belirtilen varsayımlar ve eşikler altında geçtiğini belirtir. Kitabın laboratuvarlarında da aynı ayrım korunur.
+
+Bu ciltteki deneyler fiziksel ölçüm, geometri, kestirim, görüntü işleme, algılama güveni, zaman yönetimi, sağlık, gömülü hesap ve bütünleşik kabul konularına öğretici kanıt sağlar. Tam bir ürünün endüstriyel veya denizcilik sertifikasyonu, saha kabulü veya emniyet onayı değildir. Her sistem, kendi kullanım alanında bağımsız fiziksel doğrulama gerektirir.
+
+\section{Bitirme projesi}
+\begin{enumerate}
+\item Kara veya deniz robotu seçin; amaçlanan operasyon alanı, sınırlar ve referans çerçevelerini tanımlayın.
+\item En az üç farklı fiziksel ölçüm tipi için ölçüm modeli, zaman ve kovaryans sözleşmesi hazırlayın.
+\item Bağımsız gerçek hareket üreticisi ve kestirimci ile nominal, kesinti, bias ve gecikme senaryoları kurun.
+\item Algılama sağlığını görev sınırlarına bağlayın; fiziksel platform modeline uygun hareket kısıtını türetin.
+\item SIL sonuçlarını önceden belirlenmiş kabul matrisiyle raporlayın. HIL ve saha deneylerini gerçekleştirilmemişse açıkça planlandı olarak işaretleyin.
+\item Bağımsız değerlendirmeci için kaynak kodu, veri manifest'i, test çıktısı, belirsizlik bütçesi ve açık sorunlar listesi hazırlayın.
+\end{enumerate}
+
+\section{Kapanış: algılama mühendisliğinin temel ilkesi}
+Fiziksel çevreden güvenilir bilgiye giden yol, sensörün çıktısını doğru kabul etmekle başlamaz. Ölçümün neyi, hangi zamanda, hangi çerçevede ve hangi belirsizlikle bildirdiğini açıklamakla başlar. Geometri hangi bilginin elde edilebilir olduğunu, istatistik hangi belirsizliğin taşınması gerektiğini, hesap mimarisi bu bilginin ne zaman kullanılabileceğini belirler. Sağlık ve doğrulama sistemi ise hangi koşulda bu bilginin artık görev için yeterli olmadığını bildirir. Bu ilkeler, tek bir kameradan bütünleşik robot algılamasına kadar aynı mühendislik disiplininin temelidir.

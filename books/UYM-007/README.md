@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.17.0; 37/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.18.0; 38/38 bölüm ilk taslak, yayın kabulü henüz yok.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)
@@ -40,6 +40,7 @@
 - [Bölüm 35](chapters/35-gomulu-algilama-ve-hesap.tex)
 - [Bölüm 36](chapters/36-mobil-robot-fuzyon-laboratuvari.tex)
 - [Bölüm 37](chapters/37-endustriyel-gorsel-metroloji.tex)
+- [Bölüm 38](chapters/38-butunlesik-kara-deniz-algilama.tex)
 - [Kısım I doğrulama kaydı](validation/part-01.md)
 - [Doğrulama kaydı](validation/foundations.md)
 
@@ -77,3 +78,5 @@ Atalet entegrasyonu ve replay laboratuvarı: `python3 books/UYM-007/simulations/
 Sağlık ve hesap bütçesi laboratuvarı: `python3 books/UYM-007/simulations/health_compute_lab.py` (NumPy). [Doğrulama kaydı](validation/part-06-health-compute.md).
 
 Robot ve metroloji laboratuvarı: `python3 books/UYM-007/simulations/integrated_robot_metrology_lab.py` (NumPy). [Doğrulama kaydı](validation/part-07-robot-metrology.md).
+
+Bütünleşik politika laboratuvarı: `python3 books/UYM-007/simulations/system_acceptance_lab.py` (NumPy). [Doğrulama kaydı](validation/part-07-system-acceptance.md).

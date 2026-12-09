@@ -1,6 +1,6 @@
 # UYM-007 — Akademik kapsam ve bölüm planı
 
-Geliştirme baskısı 0.17.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
+Geliştirme baskısı 0.18.0. Hedef: ölçüm fiziğini, kestirimi ve makine görüsünü bütünleştiren bağımsız mühendislik kitabı. Bölümler tamamlandıkça gerçek kaynakları, deneyleri ve doğrulama kayıtları eklenir. Aşağıdaki plan bir yayın vaadi veya tamamlanmış içerik listesi değildir.
 
 | Kısım | Bölüm | Kapsam | Durum |
 |---|---:|---|---|
@@ -41,6 +41,8 @@ Geliştirme baskısı 0.17.0. Hedef: ölçüm fiziğini, kestirimi ve makine gö
 | VI | 35 | Gömülü algılama, bant genişliği ve hesaplama bütçesi | İlk taslak |
 | VII. Bütünleşik laboratuvar | 36 | Mobil robot için çoklu sensör kestirim deneyleri | İlk taslak |
 | VII | 37 | Endüstriyel görsel kalite kontrolü ve metrolojik kabul | İlk taslak |
-| VII | 38 | Kara/deniz robotu algılama sistemi: veri, replay, SIL/HIL ve saha kabulü | Planlandı |
+| VII | 38 | Kara/deniz robotu algılama sistemi: veri, replay, SIL/HIL ve saha kabulü | İlk taslak |
 
 Her bölümde ölçülebilir öğrenme hedefi, varsayım, birim kontrolü, fiziksel yorum, türetim, çözümlü örnek, karşı örnek, saha kararı, yeniden üretilebilir doğrulama ve uygulama çalışması aranır.
+
+İlk yazım 38/38 bölüm tamamlandı; bütünsel kaynak, matematik, derleme ve görsel yayın kabulü ayrı aşamadır.
