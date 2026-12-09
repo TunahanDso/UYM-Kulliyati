@@ -123,6 +123,12 @@ Tankın temel harmonik gerilim aktarımı $H(j\omega)=Z_p/(Z_s+Z_p)$. Bu tank ka
 
 $L_r=20$ mikro H, $C_r=100$ nF, $L_m=100$ mikro H örneğinde $f_r=112{,}54$ kHz ve $f_m=45{,}94$ kHz bulunur. Yük ve frekans değiştikçe giriş empedans açısı, dolaşım akımı ve komütasyon koşulu değişir. Pozitif giriş empedans açısı endüktif davranışı gösterir; tek başına ZVS garantisi değildir. Hafif yük ve rezonans dışı çalışma FHA doğruluğunu sınırlayabilir \cite{ti_llc08,ti_llcpar08}.
 
+\begin{figure}[H]
+\centering
+\input{figures/tikz/fig-ch08-llc-gain}
+\caption{Üç eşdeğer yük için FHA tank kazancı; aynı seri rezonans noktasında birim kazanç, diğer frekanslarda yük bağımlı davranış.}
+\end{figure}
+
 \section{Dual Active Bridge: çift yönlü izole dönüşüm}
 DAB iki aktif tam köprü, transformatör ve seri aktarım endüktansı içerir. Birincil köprü gerilimi $\pm V_1$, ikincilin birincile yansıtılmış gerilimi $\pm V'_2=\pm V_2/n$, toplam birincile indirgenmiş seri endüktans $L_s$ olsun. Kayıpsız ve mıknatıslanma akımı ihmal edilen tek faz kaydırmalı (SPS) modelde
 \[
