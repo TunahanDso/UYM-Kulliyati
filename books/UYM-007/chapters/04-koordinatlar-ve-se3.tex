@@ -1,0 +1,142 @@
+\chapter{Koordinat çerçeveleri, rijit dönüşümler ve belirsizlik}
+\label{ch:007-frames}
+\begin{chaptergoalbox}
+Okuyucu çerçeve yönünü tanımlayabilmeli; SO(3) ve SE(3) üzerinde bileşim, ters ve üstel harita işlemlerini kurabilmeli; nokta ve poz kovaryansını doğru Jacobianla taşıyabilmeli; kalibrasyon ve zamanlama hatasının algılanan çevreye etkisini değerlendirebilmelidir.
+\end{chaptergoalbox}
+\section{Çerçeve, nokta ve serbest vektör}
+Fiziksel nokta ile koordinat üçlüsü aynı nesne değildir. W dünya, B gövde, S sensör çerçevesi olsun. $R_{AB}$ B çerçevesindeki serbest vektörü A koordinatlarına taşıyan matris, $t_{AB}$ B orijininin A koordinatlarındaki konumudur. Nokta dönüşümü
+\begin{equation}
+p_A=R_{AB}p_B+t_{AB}
+\label{eq:007-frame-point}
+\end{equation}
+şeklindedir. İki noktanın farkı gibi serbest vektörlerde öteleme eklenmez. Farklı fiziksel noktalardaki hızlar için rijit cisim kinematiği ayrıca uygulanır.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,scale=1.05]
+\draw[->,thick,UYMBlue] (0,0)--(3,0) node[right]{$x_W$};
+\draw[->,thick,UYMBlue] (0,0)--(0,2.7) node[above]{$y_W$};
+\begin{scope}[shift={(3,2)},rotate=30]
+\draw[->,thick,UYMGreen] (0,0)--(2,0) node[right]{$x_B$};
+\draw[->,thick,UYMGreen] (0,0)--(0,1.6) node[above]{$y_B$};
+\begin{scope}[shift={(1.2,.4)},rotate=-25]
+\draw[->,thick,UYMRed] (0,0)--(1.4,0) node[right]{$x_S$};
+\draw[->,thick,UYMRed] (0,0)--(0,1.1) node[above]{$y_S$};
+\draw[dashed,->] (0,0)--(1.8,.8) node[right]{$p$};
+\end{scope}
+\end{scope}
+\draw[->,dashed] (0,0)--(3,2) node[midway,below]{$t_{WB}$};
+\end{tikzpicture}
+\caption{Dünya, gövde ve sensör çerçevelerinin düzlemsel izdüşümü.}
+\end{figure}
+
+\section{SO(3) dönüş grubu}
+Sağ elli ortonormal çerçeveler arasındaki dönüşler
+\[
+SO(3)=\{R\in\mathbb R^{3\times3}:R^\trans R=I,\ \det R=1\}
+\]
+kümesini oluşturur. Sütunlar dönüşmüş eksenlerdir; ortonormallik uzunlukları ve açıları korur. Determinantı eksi bir olan ortogonal matris yansıma içerir. Dönüş sırası önemlidir: standart aktif sağ el dönüşleri için $R_x(\pi/2)R_y(\pi/2)e_z=e_x$, fakat $R_y(\pi/2)R_x(\pi/2)e_z=-e_y$. Burada $e_i$ birim eksenlerdir.
+
+Euler açıları seçilen eksen sırasına bağlıdır. ZYX gösteriminde pitch $\pm\pi/2$ yakınında parametreleme tekilliği oluşur; fiziksel dönüş kaybolmaz. Birim quaternion $q=[w,\vect v^\trans]^\trans$, $w^2+\|\vect v\|^2=1$ koşuluyla üç serbestlik derecesi taşır. $q$ ve $-q$ aynı dönüşü temsil eder. Hamilton çarpımında $(w_1,v_1)(w_2,v_2)=(w_1w_2-v_1^\trans v_2,w_1v_2+w_2v_1+v_1\times v_2)$ olur. Aktif dönüş $q(0,p)q^{-1}$ ile elde edilir. Birim quaternionun tersi eşleniğidir.
+
+İki birim quaternion arasında işaret seçilerek $q_0^\trans q_1\ge0$ sağlansın. $\gamma=\arccos(q_0^\trans q_1)$ ile
+\[
+q(s)=\frac{\sin((1-s)\gamma)}{\sin\gamma}q_0+
+\frac{\sin(s\gamma)}{\sin\gamma}q_1,\quad 0\le s\le1.
+\]
+SLERP en kısa büyük çember yayı boyunca enterpolasyon yapar. $\gamma\to0$ için normalize edilmiş doğrusal yaklaşım kullanılabilir. Sabit açısal hız varsayan bu enterpolasyon bilinmeyen açısal ivmeyi geri getirmez.
+
+\section{Lie cebiri ve Rodrigues formülü}
+$\vect\phi=[\phi_x,\phi_y,\phi_z]^\trans$ radyan cinsinden dönüş vektörü olsun. Şapka işlemi
+\[
+[\vect\phi]_\times=\begin{bmatrix}0&-\phi_z&\phi_y\\\phi_z&0&-\phi_x\\-\phi_y&\phi_x&0\end{bmatrix}
+\]
+ile tanımlanır; $[\vect\phi]_\times v=\vect\phi\times v$. $\theta=\|\vect\phi\|$ ve $A=[\vect\phi]_\times$ için vektörel üçlü çarpım $A^2=\vect\phi\vect\phi^\trans-\theta^2I$ verir. Dolayısıyla $A^3=-\theta^2A$. Üstel serinin tek ve çift terimleri gruplanınca
+\begin{equation}
+\exp A=I+\frac{\sin\theta}{\theta}A+\frac{1-\cos\theta}{\theta^2}A^2.
+\end{equation}
+$\theta\to0$ iken katsayı limitleri 1 ve $1/2$'dir; küçük açılarda Taylor serisi basamak kaybını önler. Ters haritada $\cos\theta=(\operatorname{tr}R-1)/2$ ve $0<\theta<\pi$ için $A=\theta(R-R^\trans)/(2\sin\theta)$ kullanılır. Sıfır ve $\pi$ yakınında özel kararlı yöntem gerekir. $\pi$'de eksen işareti tek değildir \cite{lynch2017}.
+
+\section{SE(3) ve homojen dönüşüm}
+\[
+T_{AB}=\begin{bmatrix}R_{AB}&t_{AB}\\0&1\end{bmatrix}
+\]
+ile nokta $[p^\trans,1]^\trans$ biçiminde taşınır. $T_{WS}=T_{WB}T_{BS}$ ve
+\[
+(R_1,t_1)(R_2,t_2)=(R_1R_2,R_1t_2+t_1),\quad
+(R,t)^{-1}=(R^\trans,-R^\trans t).
+\]
+Öteleme tersinde sadece işaret değiştirmek genellikle hatalıdır.
+\begin{workedexamplebox}{Lidar noktasının dünya koordinatı}
+Robot konumu $(4,2,0)$ m ve yaw $90^\circ$; sensör gövdede $[0{,}5;0;0]^\trans$ m ve eksenleri paralel olsun. Ölçülen $(2,1,0)$ m nokta gövdede $[2{,}5;1;0]^\trans$ m olur. Dönüşle $[-1;2{,}5;0]^\trans$ ve dünya ötelemesiyle $[3;4{,}5;0]^\trans$ m bulunur. Ters dönüşüm önce dünya ötelemesini çıkarır, sonra ters dönüşü uygular, en son sensör kolunu çıkarır. Başlangıç noktasına dönülmesi temel birim testidir.
+\end{workedexamplebox}
+
+\section{SE(3) üstel haritası ve Adjoint}
+Hata koordinatı sırası $\xi=[\rho^\trans,\phi^\trans]^\trans$ seçilsin; $\rho$ metre, $\phi$ radyan birimindedir. Başka kaynaklarda açısal bileşenler önce gelebilir.
+\[
+\xi^\wedge=\begin{bmatrix}[\phi]_\times&\rho\\0&0\end{bmatrix},\quad
+\exp(\xi^\wedge)=\begin{bmatrix}\exp([\phi]_\times)&V\rho\\0&1\end{bmatrix}.
+\]
+Kuvvet serisinde üst sağ blok $\sum_{n=1}^{\infty}A^{n-1}\rho/n!$ olur. $A^3=-\theta^2A$ kullanılarak
+\[
+V=I+\frac{1-\cos\theta}{\theta^2}A+\frac{\theta-\sin\theta}{\theta^3}A^2
+\]
+elde edilir; son katsayı sıfırda $1/6$ limitine gider. $\rho$ genel durumda dönüşümün doğrudan ötelemesi değildir.
+
+Sol hata $T=\exp(\delta\xi_l^\wedge)\bar T$, sağ hata $T=\bar T\exp(\delta\xi_r^\wedge)$ olarak tanımlansın. Eşlenik dönüşüm
+\[
+T\xi^\wedge T^{-1}=
+\begin{bmatrix}[R\phi]_\times&R\rho+[t]_\times R\phi\\0&0\end{bmatrix}
+\]
+olduğundan öteleme-önce sırasıyla
+\[
+\operatorname{Ad}_T=\begin{bmatrix}R&[t]_\times R\\0&R\end{bmatrix}.
+\]
+Böylece $\delta\xi_l=\operatorname{Ad}_{\bar T}\delta\xi_r$ ve $P_l=\operatorname{Ad}_{\bar T}P_r\operatorname{Ad}_{\bar T}^\trans$ olur. Kovaryansın bileşen sırası, hata tarafı ve çerçevesi belirtilmeden altı çarpı altı matris paylaşmak yeterli değildir.
+
+\section{Nokta kovaryansı ve çapraz korelasyon}
+$y=Rp+t$ için kesin $R,t$ altında $P_y=RP_pR^\trans$ tam eşitliktir. Sol küçük poz hatasında
+\[
+y'\simeq y+\delta\rho_l-[y]_\times\delta\phi_l;
+\]
+sağ küçük hatada
+\[
+y'\simeq y+R\delta\rho_r-R[p]_\times\delta\phi_r.
+\]
+Sağ hata Jacobianı $J=[R,-R[p]_\times]$ olur. Ölçüm ve poz bağımsızsa $P_y\simeq RP_pR^\trans+JP_TJ^\trans$. Aynı ölçüm poz kestiriminde de kullanılmışsa $C=\operatorname{Cov}(\delta p,\delta\xi_r)$ üzerinden $RCJ^\trans+JC^\trans R^\trans$ eklenmelidir.
+\begin{workedexamplebox}{Uzak noktada açısal hata}
+15 m önündeki nokta, yaw standart sapması $0,5^\circ=0,00872665$ rad ve bağımsız yanal ölçüm sapması 0,02 m için açısal bileşen 0,1309 m, birleşik standart sapma 0,1324 m'dir. Menzil 3 m olursa açısal bileşen 0,02618 m'ye düşer. Mesafe hassasiyeti tek başına üç boyutlu nokta hassasiyetini tanımlamaz.
+\end{workedexamplebox}
+
+\section{Rijit platformda lever arm}
+Gövde orijininden sensöre sabit gövde vektörü $r_B$ metre, dünya koordinatlarında gövde hızı $v_B^W$ m/s ve açısal hız $\omega^W$ rad/s olsun. Rijit bağlı sensörün hızı
+\[
+v_S^W=v_B^W+\omega^W\times(R_{WB}r_B)
+\]
+olur. Zamana göre türev alınırsa
+\[
+a_S^W=a_B^W+\alpha^W\times(R_{WB}r_B)
++\omega^W\times(\omega^W\times R_{WB}r_B).
+\]
+$\alpha^W$ rad/s kare açısal ivmedir. Sabit 2 rad/s dönme ve eksene dik 0,4 m kol 1,6 m/s kare merkezcil ivme üretir. IMU özgül kuvvet ölçer; yerçekimi çıkarımı ve çerçeve dönüşümleri ayrıca gerekir.
+
+\section{Çerçeve grafiği ve fiziksel zaman}
+Bir dönüşüm kenarı kaynak, hedef, fiziksel zaman, kalibrasyon kimliği ve geçerlilik aralığı taşır. Statik ekstrinsik ile dinamik robot pozu farklı güncelleme semantiğine sahiptir. Bir çevrimde dönüşüm çarpımı ideal durumda kimliktir; bağımsız kestirimler için logaritmik çevrim artığı tutarlılık denetiminde kullanılabilir. Gözlemin alınma zamanında değil fiziksel ölçüm zamanında dönüşüm sorgulanmalıdır. Eksik dönüşümü kimlikle değiştirmek hatalı ölçümü görünürde geçerli yapar.
+\begin{warningbox}{Euler açılarını doğrudan toplamak}
+Dönüş bileşimi değişmeli değildir. Yerel hata modeli için sağ veya sol tarafın, açı sırasının ve birimlerin belgelenmesi gerekir. Küçük açılarda bile birinci mertebenin dışında çapraz terimler oluşur.
+\end{warningbox}
+\section{Doğrulama ve kontrol listesi}
+\begin{itemize}
+\item Çerçeve indisleri, sağ el kuralı ve birimler açık mı?
+\item $R^\trans R=I$ ve $\det R=1$ sayısal toleransla sınandı mı?
+\item Nokta ve serbest vektör dönüşümleri ayrıldı mı?
+\item Ters dönüşüm, bileşim ve küçük hata Jacobianları test edildi mi?
+\item Poz, ölçüm ve ekstrinsik çapraz kovaryansları değerlendirildi mi?
+\item Lever arm ve zaman damgası tutarlı mı?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item $R_z(90^\circ)$ ve $(1,2,0)$ m ötelemesinin tersini hesaplayın.
+\item Sağ ve sol poz Jacobianlarını merkezî farkla karşılaştırın.
+\item 30 m menzilde 0,1 m yanal standart sapma hedefi için yalnız yaw hatasına ayrılan toleransı derece cinsinden bulun.
+\item Laboratuvar: dönüşüm bileşimi ve tersini rastgele noktalarla sınayın. Açısal belirsizliği 1, 5 ve 20 derece için Monte Carlo ile yayarak birinci mertebe yaklaşımın hangi koşullarda bozulduğunu inceleyin.
+\end{enumerate}
