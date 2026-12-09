@@ -1,0 +1,198 @@
+\chapter{Üretim ve Montaj İçin Tasarım (DFM/DFA)}
+\label{ch:dfma}
+\begin{chaptergoalbox}
+Okuyucu imalat ve montaj kısıtlarını tasarım kararlarına dönüştürebilecek; proses seçimini geometri, malzeme, hacim ve kalite açısından değerlendirebilecek; talaşlı imalatın temel zaman ve güç modellerini kurabilecek; teorik minimum parça sayısını gerekçelendirebilecek; montaj sürelerini ve DFA göstergesini hesaplayabilecek; alternatif tasarımları verim ve yatırım maliyetleriyle karşılaştırabilecek; değişikliklerin servis, güvenlik ve doğrulama üzerindeki etkisini yönetebilecektir.
+\end{chaptergoalbox}
+
+\section{Üretilebilirlik tasarımın bir özelliğidir}
+Bir servo ekseninin üç boyutlu CAD modeli çakışma içermeyebilir, sonlu elemanlar çözümü yeterli rijitlik gösterebilir ve kontrolcü simülasyonda hedefi izleyebilir. Ancak işleme takımı bir iç köşeye erişemiyorsa, montajcı bir vidayı sıkabilmek için motoru tekrar sökmek zorundaysa veya ölçüm cihazı kritik yüzeye ulaşamıyorsa tasarımın endüstrileştirilmesi henüz çözülmemiştir.
+
+İmalat için tasarım (Design for Manufacturing, DFM), parça geometrisinin, malzemenin ve toleransların hedeflenen proseslerle tekrar edilebilir ve ekonomik biçimde gerçekleştirilebilmesini amaçlar. Montaj için tasarım (Design for Assembly, DFA), parçaların güvenli, doğru ve ekonomik şekilde bir araya getirilmesine odaklanır. DFMA bu iki alanı bütünleşik değerlendirir \cite{boothroyd2011,dfma2026}.
+
+Bir parçanın imalatını kolaylaştıran karar montajı zorlaştırabilir. Örneğin iki ayrı işlenmiş parçayı tek gövdede birleştirmek montaj bağlantılarını ortadan kaldırırken daha büyük ham malzeme, çok eksenli tezgâh veya zor takım erişimi gerektirebilir. Birleştirilen parçanın arızalanması halinde tüm gövdenin değiştirilmesi gerekebilir. Bu nedenle yerel parça maliyeti ile sistemin yaşam döngüsü maliyeti aynı hedef değildir.
+
+\input{figures/tikz/fig-ch05-dfma-loop}
+
+\section{İmalat prosesinin seçilmesi}
+Proses seçimi, malzeme ve geometri kombinasyonunun hedef üretim hacmi, tolerans, yüzey kalitesi ve teslimat koşulları içinde gerçekleştirilebilirliğinin incelenmesidir. İlk yaklaşımda uygulanabilirlik filtresi kurulur; ekonomik karşılaştırma yalnız fiziksel olarak uygulanabilir seçenekler arasında yapılır.
+
+\begin{table}[htbp]\centering\small
+\caption{Örnek servo ekseni parçaları ve aday üretim yöntemleri}
+\begin{tabularx}{\textwidth}{p{.20\textwidth}XX}
+\toprule
+Parça & Aday proses & Kritik inceleme\\
+\midrule
+Eksen gövdesi & Ekstrüzyon ve son işleme; talaşlı imalat & Doğrusallık, datum, bağlantı ve kesit rijitliği\\
+Motor braketi & CNC freze; döküm ve son işleme & Yatak hizası, erişim, çekme ve işleme payı\\
+Elektronik kapak & Sac bükme; döküm; plastik kalıplama & Isı, koruma, ekranlama, servis erişimi\\
+Ara bağlantı & Tornalama, frezeleme & Eksenellik ve bağlantı yüzeyi\\
+Kablo demeti & Kontrollü kesme, krimp ve test & Çekme dayanımı, pin kimliği, güzergâh\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bu eşleştirmeler belirli proseslerin zorunlu olduğu anlamına gelmez. Örneğin bir döküm kapağın ince duvarlı ve karmaşık geometriyi oluşturabilmesi, seçilen alaşım ve prosesle istenen porozite, sızdırmazlık veya yüzey kalitesinin kendiliğinden sağlanacağını göstermez. Tedarikçinin proses sınırları, deney numunesi, takım ve ölçüm stratejisi doğrulanmalıdır.
+
+\subsection{Geometri ile proses arasındaki ilişki}
+Talaşlı imalatta malzeme takımın ulaşabildiği bölgeden kaldırılır. İç köşeler takım yarıçapından, derin cepler takımın serbest boyundan, dar kanallar takım rijitliğinden ve talaş tahliyesinden etkilenir. Döküm ve kalıplamada ise malzeme akışı, katılaşma veya soğuma, kalıptan çıkış ve büzülme önemli hale gelir. Sac bükmede büküm yarıçapı, malzeme yönü, deliklerin büküme mesafesi ve geri yaylanma dikkate alınır. Eklemeli imalatta yapı yönü, destekler, katmanlar arası özellikler ve son işlem gereksinimi öne çıkar.
+
+Her proses için sayısal tasarım kuralı malzemeye, makineye, takım sistemine ve kabul koşullarına göre belirlenmelidir. Örneğin bütün frezelenmiş cepler için tek bir derinlik/çap sınırı ilan etmek yerine mevcut takım kütüphanesi, takım tutucu, açıklık, kesme koşulu ve ölçüm imkanları birlikte değerlendirilir.
+
+\section{Talaşlı imalat: fiziksel zaman ve güç modeli}
+Frezeleme örneğinde kesme hızı $v_c$ (m/dak), takım çapı $D$ (mm), devir hızı $n$ (dev/dak), diş başına ilerleme $f_z$ (mm/diş) ve etkin diş sayısı $z$ olsun. Bir devirde çevresel yol $\pi D$ mm olduğundan:
+\begin{equation}
+n=\frac{1000v_c}{\pi D},\qquad v_f=nzf_z.
+\end{equation}
+$v_f$ tabla ilerlemesidir (mm/dak). Bu ilişki Sandvik Coromant'ın frezeleme bağıntılarıyla uyumludur \cite{sandvik-milling}. Basit sabit ilerlemeli hareket için toplam kesme yolu $l$ (mm) ise $t_c=l/v_f$ (dak). Bu zaman yalnız ideal kesme hareketidir. Takım değişimi, yaklaşma, geri çekilme, bağlama, prob, hızlanma ve duraklamalar ayrıca eklenir.
+
+Eksenel kesme derinliği $a_p$ (mm), radyal kesme genişliği $a_e$ (mm) sabit kabul edildiğinde malzeme kaldırma hızı:
+\[
+Q_v=\frac{a_pa_ev_f}{1000}\quad [\mathrm{cm^3/dak}].
+\]
+Özgül kesme kuvveti $k_c$ (N/mm$^2$) uygun bir yaklaşık değerle temsil edilirse net kesme gücü:
+\[
+P_c=\frac{a_pa_ev_fk_c}{60\cdot10^6}\quad [\mathrm{kW}].
+\]
+Çünkü $a_pa_ev_f$ mm$^3$/dak, $k_c$ N/mm$^2$ olduğunda çarpım N mm/dak; saniye, metre ve kilowatt dönüşümleri paydadaki katsayıyı verir. Bu model kesintili kesmenin tepe yüklerini, takım aşınmasını, özgül kuvvetin talaş kalınlığına bağımlılığını ve dinamik titreşimi ayrıntılı içermez.
+
+\begin{workedexamplebox}{Motor braketi için ideal frezeleme taraması}
+Eğitim örneğinde $D=10$ mm, $v_c=150$ m/dak, $z=4$, $f_z=0{,}04$ mm/diş, $a_p=2$ mm, $a_e=5$ mm ve $l=360$ mm alalım. Devir yaklaşık 4774,65 dev/dak; tabla ilerlemesi 763,94 mm/dak olur. Kesme süresi 0,4712 dak (28,27 s), kaldırma hızı 7,639 cm$^3$/dak'tır. Örnek $k_c=800$ N/mm$^2$ ile net kesme gücü yaklaşık 0,1019 kW'tır. Bunlar belirli bir malzeme veya gerçek makine için önerilmiş kesme parametreleri değildir. Üretimden önce takım üreticisi verisi, tezgâh kısıtları ve deney ile güvenli proses belirlenir.
+\end{workedexamplebox}
+
+\subsection{Takım rijitliği ve derin cep problemi}
+Bir freze takımını basit konsol kiriş olarak idealize edelim. Uçta yanal kuvvet $F$ (N), serbest uzunluk $L$ (m), elastisite modülü $E$ (Pa) ve kesit alan atalet momenti $I$ (m$^4$) için statik uç sehim modeli:
+\[
+\delta=\frac{FL^3}{3EI},\qquad I=\frac{\pi D^4}{64}.
+\]
+Bu ifade küçük şekil değiştirme, doğrusal elastisite ve ideal sabit mesnet varsayar. Burada $D$ metre cinsindedir. Sabit kuvvet ve kesit için takım açıklığı 30 mm'den 60 mm'ye çıkarsa sehim sekiz katına yükselir. $F=50$ N, $E=600$ GPa ve ideal dolu çap $D=10$ mm için 30 mm açıklıkta yaklaşık 1,53 mikrometre, 60 mm açıklıkta yaklaşık 12,22 mikrometre bulunur. Gerçek frezenin yivli kesiti, tutucu esnekliği ve kesme dinamiği farklıdır; hesap bir eğilim gösterir, gerçek işleme toleransı garantisi değildir.
+
+\input{figures/tikz/fig-ch05-tool-deflection}
+
+Bu fiziksel sonuç, derin dar cep tasarımının neden pahalı olabileceğini açıklar. Daha uzun takım, düşük ilerleme gereksinimi, titreşim riski, yüzey sapması ve ilave işleme pasosu oluşturabilir. Tasarımcı fonksiyon izin veriyorsa cepleri sığlaştırmayı, erişimi iyileştirmeyi veya modül sınırını değiştirmeyi değerlendirir. Rijitlik, koruma ve sızdırmazlık ihtiyaçları korunmalıdır.
+
+\section{Bağlama, datum ve takım erişimi}
+Bir parçanın bir yüzeyi referans alınarak işlenmesi ile parçanın farklı bir bağlamada yeniden tutulması aynı konum belirsizliğini üretmez. Motor bağlantı deliği ile mil yatak yüzeyi arasındaki hizanın kritik olduğu brakette bu yüzeylerin aynı referans sistemine göre işlenmesi veya ölçülmesi hata zincirini azaltabilir. Ancak aynı bağlamada işleme imkânı tezgâh eksenlerine, takım erişimine ve fikstüre bağlıdır.
+
+Rijit bir cismin altı serbestlik derecesini kısıtlamak için ideal 3-2-1 yerleştirme ilkesi, birincil düzlemde üç, ikincilde iki, üçüncüde bir bağımsız temas kullanır. Temaslar uygun konumda seçildiğinde parçanın üç ötelenme ve üç dönme serbestliğini belirler. Kelepçeleme kuvveti parçayı bu referanslara oturtur; fazla kısıtlama, kir, çapak veya elastik deformasyon referans hatasına neden olabilir. Gerçek ince cidarlı parçalarda ideal rijit cisim varsayımı yetersiz kalabilir.
+
+\begin{principlebox}{İşlevsel datum, proses datumu ve ölçüm}
+İşlevsel referans ile üretim ve ölçüm referansı arasındaki dönüşüm açık olmalıdır. Sadece teknik çizimde dar tolerans yazmak, doğru datum kurulmadığı takdirde üretim yeteneği oluşturmaz.
+\end{principlebox}
+
+\section{Montaj için tasarım ve teorik minimum parça sayısı}
+Boothroyd--Dewhurst yaklaşımı, ayrı bir parçanın gerekliliğini işlevsel hareket, zorunlu malzeme/yalıtım farkı ve diğer parçaların montajı veya sökülmesi açısından sorgular \cite{boothroyd2011,dfma2026}. Örneğin hareketli yatak ile sabit gövde arasındaki göreli hareket, ayrı bileşen gerekçesi olabilir. Elektriksel yalıtım sağlayan bir eleman farklı malzeme gerektirebilir. Servis sırasında erişilmesi gereken kartın kapağı ise sökülebilirliği nedeniyle bağımsız kalabilir.
+
+Bu kriterler teorik minimumu tahmin etmek içindir; bakım, güvenlik, tedarik, montaj kuvvetleri ve kalite gereksinimlerini göz ardı ederek parçaları birleştirmek için kullanılmaz. Bir vidanın ayrı olması gerekmiyor sonucuna varmak bağlantının ortadan kaldırılabileceği anlamına gelmez. Entegre bağlantı, geçme, standart vida veya başka yöntemlerin performansı ayrıca doğrulanır.
+
+\subsection{Montaj hareketlerinin analizi}
+Elle montajda bir parçanın seçilmesi, tutulması, yönlendirilmesi, yerleştirilmesi, sabitlenmesi ve kontrol edilmesi farklı zaman tüketir. Küçük, simetrik görünmesine karşın yanlış yönde takılabilen parçalar, dolaşabilen kablolar, esnek contalar ve birbirine geçen parçalar elleçleme zorluğu oluşturur. Yerleştirme sırasında kılavuzlama, pah, erişilebilirlik ve doğru yönde oturma önem kazanır.
+
+İş istasyonuna ait toplam doğrudan montaj süresi için basit ayrıştırma:
+\[
+T_{\mathrm{ass}}=\sum_{i=1}^{N}(t_{h,i}+t_{i,i}+t_{f,i})+T_{\mathrm{aux}}.
+\]
+$N$ incelenen parça/işlem sayısı, $t_{h,i}$ elleçleme, $t_{i,i}$ yerleştirme, $t_{f,i}$ sabitleme ve $T_{\mathrm{aux}}$ kapsam içindeki yardımcı operasyon süreleridir (tümü s). Tek operatör, ardışık işler ve çakışmayan zamanlar varsayılır. Otomatik veya paralel iş istasyonunda toplam iş içeriği ile takvim çevrim süresi ayrılır.
+
+Boothroyd--Dewhurst manuel montaj göstergesi:
+\[
+E_{\mathrm{DFA}}=\frac{N_{\min}t_{\mathrm{ref}}}{T_{\mathrm{ass}}},
+\qquad t_{\mathrm{ref}}=3\ \mathrm{s}.
+\]
+$N_{\min}$ teorik minimum parça sayısı, $t_{\mathrm{ref}}$ yöntemin ideal temel montaj süresi varsayımıdır. Gösterge boyutsuzdur. Bu katsayı bütün montaj ortamlarında fiziksel minimum süre değildir. Karşılaştırma aynı kapsam ve tutarlı zaman tahminiyle yapılmalıdır; gerçek otomatik montaj performansının mutlak ölçütü değildir.
+
+\section{Bütünleşik vaka: elektronik muhafazanın yeniden tasarımı}
+Servo ekseni kontrolcü muhafazasını inceleyelim. Kurgusal başlangıç tasarımında alt gövde, kapak, iki ayrı destek, dört kapak vidası, iki destek vidası ve iki pul olmak üzere 12 montaj parçası vardır. Elektronik kart ve bağlantı demeti bu yerel çalışmanın sınırı dışında tutulmuş, değişmeden kalacağı varsayılmıştır. Yeniden tasarımda destek geometrisi gövdeye entegre edilip kapak üç standart sökülebilir bağlantı elemanıyla tutulur: alt gövde, kapak ve üç bağlantı elemanı; toplam beş parça. Conta, elektriksel yalıtım veya ayrı bağlantı elemanı zorunlu hale gelirse bu model yeniden değerlendirilmelidir.
+
+\input{figures/tikz/fig-ch05-enclosure}
+
+\begin{table}[htbp]\centering\small
+\caption{Örnek yerel montaj süresi envanteri (saniye)}
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+İş grubu & Başlangıç & Yeni\\
+\midrule
+Gövde yerleştirme ve hazırlık & 10 & 10\\
+Destekler ve bağlantıları & 40 & 0\\
+Kapak hizalama ve yerleştirme & 14 & 11\\
+Kapak bağlantıları & 40 & 21\\
+Yardımcı son kontrol & 8 & 6\\
+\midrule
+Toplam & 112 & 48\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Süreler ölçülmüş üretim verisi değil, modelin öğretim girdileridir. Yerel kapsam için $N_{\min}=2$ (gövde ve servis için ayrılabilir kapak) varsayılsın. Bağlantı işlevi başka biçimde gerçekleştirilebilirse ayrı bağlantı parçaları teorik minimuma girmez; gerçek tasarımda bağlantının gerekli performansı ayrıca kanıtlanmalıdır. DFA göstergeleri $6/112=0{,}05357$ ve $6/48=0{,}125$ olur. Montaj süresi 64 s veya yüzde 57,14 azalır. Parça sayısı yüzde 58,33 azalır.
+
+Saatlik doğrudan işçilik maliyeti 360 PB/saat ise zaman kazancının birim karşılığı:
+\[
+\Delta c_{\mathrm{labor}}=\frac{360}{3600}(112-48)=6{,}40\ \mathrm{PB/adet}.
+\]
+Bu değer operatör zamanının gerçekten azaltılması veya üretim kapasitesine dönüştürülmesi halinde ekonomik faydaya dönüşür. Sabit kadro altında zaman tasarrufu doğrudan nakit gider düşüşü olmayabilir. Parça malzeme maliyeti, işleme süresi, fikstür, hurda ve servis etkisi ayrıca hesaplanır.
+
+\subsection{Montaj öncelik ilişkileri ve kritik yol}
+Görevlerin hepsi aynı anda başlayamaz. Örneğin taban yerleştirilmeden kontrol kartı, kart bağlanmadan kapak takılamaz. Her görev $i$ için süre $d_i$ (s) ve öncül kümesi $\mathcal{P}_i$ olsun. Kaynak kısıtı olmayan yönlü döngüsüz bir görev grafiğinde en erken bitiş:
+\[
+EF_i=d_i+\max_{j\in\mathcal{P}_i} EF_j,
+\]
+öncül yoksa maksimum sıfırdır. $\max_i EF_i$ ideal en kısa tamamlanma süresidir. Tek operatörde çakışmayan işler için süre toplamına dönülür.
+
+Altı görevli örnek: A gövde hazırlığı 10 s; B kart hazırlığı 18 s (bağımsız); C kart montajı 20 s (A ve B sonrası); D kablo demeti hazırlığı 15 s (bağımsız); E bağlantı 12 s (C ve D sonrası); F kapak 14 s (E sonrası). Toplam iş içeriği 89 s, sınırsız bağımsız kaynak varsayımında kritik yol B--C--E--F ile 64 s'dir. Görevlerin paralel yapılabilmesi için yeterli operatör, fikstür, alan ve güvenli iş bölümü gerekir. Bu değer doğrudan hat çevrim süresi değildir.
+
+\section{Hataları önleme, erişilebilirlik ve insan faktörü}
+Montaj kalitesi, operatörün her defasında kusursuz dikkat göstermesine bağımlı bırakılmamalıdır. Geometrik anahtarlama, asimetrik konnektör, doğru yönde yerleştirmeyi sağlayan kılavuz ve uygun sensör kontrolü hata olasılığını azaltabilir. Poka-yoke olarak adlandırılan yaklaşım, yanlış işin mümkün olduğunca oluşmasını engeller veya oluştuğunda tespit edilmesini sağlar. Her yöntem arıza ve yanlış kullanım açısından doğrulanır; bir sensör bulunması otomatik güvenlik fonksiyonu değildir.
+
+Montaj arayüzünde takım erişimi için yalnız nominal vida konumu değil, takım gövdesi, uzatma, operatör eli veya robot uç efektörü, yaklaşma yolu ve sökme hareketi değerlendirilir. Kablo ve hortumların minimum bükülme yarıçapı ilgili bileşen verisine göre korunur. Keskin kenar, sıkışma noktası, parça ağırlığı, erişim yüksekliği, görüş ve tekrarlı hareket riskleri iş istasyonunun tasarımına dahil edilir.
+
+Bir bağlantı elemanını azaltırken bağlantının taşıdığı statik ve çevrimsel yük, ön yük, titreşim, sıcaklık, korozyon ve servis sıklığı yeniden incelenmelidir. Yeni üç vidalı kapak için sızdırmazlık, mekanik tutma ve elektromanyetik ekranlama performansının korunacağı henüz gösterilmemiştir. Bu nedenle yeniden tasarım önerisi pilot doğrulama öncesi serbest bırakılmaz.
+
+\section{Üretim ekonomisi: sabit yatırım, değişken maliyet ve verim}
+Proses $j$ için sabit yatırım $F_j$ (PB), başlatılan parça başına değişken maliyet $c_j$ (PB/adet), nihai iyi ürün oranı $y_j$ ve hedef iyi ürün miktarı $G$ (adet) olsun. Sürekli beklenen değer yaklaşımında:
+\[
+C_j(G)=F_j+\frac{c_jG}{y_j},\quad 0<y_j\leq1.
+\]
+Model tekrar işleme giderinin $c_j$ içinde uygun biçimde temsil edildiğini varsayar. Gerçek siparişler tam adetli, verimler belirsiz, maliyetler hacme bağlı olabilir. İki proses için eşit maliyet hacmi:
+\[
+G^\star=\frac{F_B-F_A}{c_A/y_A-c_B/y_B}.
+\]
+Pozitif sonucun anlamı pay ve paydanın işaretine bağlıdır. Payda sıfırsa birim maliyetler eşit olup sabit yatırım farkı belirleyicidir.
+
+\begin{workedexamplebox}{CNC ve döküm sonrası işleme karşılaştırması}
+Alternatif A için $F_A=40\,000$ PB, $c_A=180$ PB/adet, $y_A=0{,}98$; B için $F_B=280\,000$ PB, $c_B=75$ PB/adet, $y_B=0{,}92$ olsun. Eşdeğer iyi ürün başına değişken maliyetler 183,67 ve 81,52 PB'dir. Başabaş yaklaşık 2349,42 iyi ürün olur. 1000 iyi üründe A yaklaşık 223\,673 PB, B 361\,522 PB; 5000 iyi üründe A yaklaşık 958\,367 PB, B 687\,609 PB'dir. Bu veriler teklif veya gerçek tedarikçi performansı değildir. Her iki prosesin geometri ve kalite açısından uygun olduğu, kalıp ömrü ve teslim süresinin ayrıca kabul edildiği varsayılır.
+\end{workedexamplebox}
+
+\input{figures/tikz/fig-ch05-process-cost}
+
+Sabit maliyet, yatırımın tamamının ilk partiye yüklendiği basit bir varsayımdır. Ürün ömrü, kalıp bakım gideri, finansman ve hurda geri kazanımı önem kazandığında nakit akışı ayrı modellenmelidir. Tek bir beklenen hacim ile karar vermek yerine düşük, nominal ve yüksek talep senaryoları karşılaştırılabilir. Tedarik süresi veya teknik risk maliyet üstünlüğünden daha belirleyici olabilir.
+
+\section{DFMA kararının doğrulanması}
+Servo ekseni muhafazası yeniden tasarımının amacı montaj süresini düşürmek ve ayrı parça sayısını azaltmaktır. Ancak önceki bölümlerde tanımlanan gereksinim ve karar kapıları korunmalıdır. Kontrol kartı sıcaklığı, bağlantı güvenilirliği, titreşim, kablo güzergâhı, sızdırmazlık, elektromanyetik davranış ve bakım erişimi için etkilenen kanıtlar yeniden değerlendirilir.
+
+Karşılaştırma deneyi aynı iş kapsamını, operatör eğitimini, fikstürü ve zaman ölçüm yöntemini kullanmalıdır. Öğrenme etkisi nedeniyle tüm eski tasarımların önce, yeni tasarımların sonra monte edilmesi yanlılık oluşturabilir; mümkün olduğunda sıra dengelenir. Her denemede doğrudan süre, yeniden işleme, yanlış takma, eksik parça, ölçüm sonucu ve operatör geri bildirimi ayrı kaydedilir. Üretim örneklem planı pilot temsil koşullarına bağlanır. Önceden belirlenen kabul sınırları karşılanmadan yalnız hesaplanan süre iyileşmesine dayanarak değişiklik onaylanmaz.
+
+\section{Yeniden üretilebilir uygulama}
+Python betiği frezeleme bağıntılarını, konsol sehim modelini, DFA göstergesini, görev grafiğini ve verime bağlı proses maliyetini hesaplar. CSV dosyaları montaj süre envanteri ve örnek DFMA inceleme kaydını içerir. Tüm girdiler sentetik öğretim değerleridir.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+DFM geometri ve malzemeyi gerçek proses koşullarına bağlar. DFA işlevsel minimumu ve montaj hareketlerini sorgular. İki alan birlikte değerlendirildiğinde parça azaltmanın imalat, kalite, servis ve ekonomik etkileri görünür hale gelir.
+\begin{itemize}
+\item Kritik işlevler ve korunacak gereksinimler açık mı?
+\item Prosesin erişim, takım, malzeme ve ölçüm sınırları tedarikçi ile doğrulanacak mı?
+\item Datum ve fikstür stratejisi belirli mi?
+\item Ayrı parçaların işlevsel gerekçesi incelendi mi?
+\item Montaj süresi ile iş içeriği ve çevrim süresi ayrıldı mı?
+\item Hata önleme ve ergonomi tasarıma dahil mi?
+\item Sabit yatırım, verim, yeniden işleme ve servis etkileri hesaplandı mı?
+\item Tasarım değişikliği için tekrar doğrulama planı var mı?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Freze örneğinde $f_z$ 0,05 mm/diş olursa ilerleme ve ideal kesme süresini hesaplayınız. Neden yalnız bu hesapla parametre değiştirilemez?
+\item Takım serbest boyu 30 mm'den 45 mm'ye çıkarsa sehim hangi oranda değişir?
+\item Yeni muhafazanın montaj süresi 60 s çıkarsa DFA göstergesini ve eski tasarıma göre zaman tasarrufunu hesaplayınız.
+\item Döküm prosesinin nihai verimi 0,80 olursa başabaş miktarını yeniden bulunuz.
+\item Görev grafiğinde D kablo demeti hazırlığı 60 s olursa ideal kritik yol ve süre nasıl değişir?
+\item Bir mekatronik alt sistem seçerek mevcut ve yeni tasarım için parça gerekliliği, montaj zamanı, proses maliyeti ve doğrulama planı oluşturunuz.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 1. yaklaşık 954,93 mm/dak ve 22,62 s; 2. 3,375 kat; 3. yüzde 10 DFA ve yüzde 46,43 zaman tasarrufu; 4. yaklaşık 2668,09 iyi ürün; 5. D--E--F, 86 s.
+\chapterbibliography

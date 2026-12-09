@@ -51,7 +51,7 @@ Durum: geliştirme taslağı; yayın değil. 32 bölümden oluşan editoryal pla
 | Bölüm | Başlık | Durum |
 |---|---|---|
 | 25 | Motor, redüktör ve yük eşleştirme; görev çevrimi | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
-| 26 | Akım/gerilim ölçümü, örnekleme ve gerçek zamanlı yazılım | Planlandı |
+| 26 | Akım/gerilim ölçümü, örnekleme ve gerçek zamanlı yazılım | Taslak (yerel Python deneyi geçti; derleme ve inceleme bekliyor) |
 | 27 | DC bara, kablolama, EMC ve topraklama | Planlandı |
 | 28 | Termal tasarım, koruma ve güvenli arıza davranışı | Planlandı |
 | 29 | Parametre tanılama, SIL/HIL ve deneysel kabul | Planlandı |
