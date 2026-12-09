@@ -12,7 +12,7 @@ Bağlantılar rijit, çerçeveler sağ elli, zaman ortak, koordinatlar SI birimi
 \end{assumptionbox}
 
 \section{Hareketli bir bazda türev: taşıma teoremi}
-\(R={}^WT_B\)'nin dönme bloğu, yani \({}^WR_B\), gövde bileşenini dünyaya taşır. Fiziksel vektör \(x\) için \(x_W=Rx_B\). \(\widehat{\omega}_W=\dot R R^\trans\) olmak üzere
+\(R={}^WR_B\), \({}^WT_B\)'nin dönme bloğu,, gövde bileşenini dünyaya taşır. Fiziksel vektör \(x\) için \(x_W=Rx_B\). \(\widehat{\omega}_W=\dot R R^\trans\) olmak üzere
 \[
 \dot x_W=R\dot x_B+\omega_W\times x_W.
 \]
@@ -229,6 +229,30 @@ Eklem & Tür, işaret, birim & Hız/ivme ölçeği ve sınırları\\
 
 \section{Deney planı ve mühendislik kabulü}
 Sayısal deneyde sabit ve bağıl hareketli noktaların hız/ivmesi bağımsız konum farklarıyla sınanır. Adjoint, wrench dualitesi, vida ekseni, wrench merkezi ekseni ve hareket/kuvvet çapraz operatörleri rastgele dönüşümlerle doğrulanır. R/P seri zincirde gövde twist ve türev özyinelemesi, bağımsız ileri kinematik zaman örnekleriyle karşılaştırılır. IMU örneği yalnız ideal özgül kuvvet modelidir. Bu bölümün deneyleri kinematik ve cebirsel doğrulamalardır; kütle, atalet, yük altında rijitlik veya fiziksel sensör kabulü değildir.
+
+\subsection{Ölçülen sonuçlar ve yeniden üretim}
+1200 tohumlu set, her sette dört eklemli R/P/R/R eğitim zincirinin dört ara bağlantısı olmak üzere 4800 bağlantı örneği ve 16 metrik sınanmıştır. Eksenler sırasıyla z, x, y ve x yönlerindedir; ikinci eklemin prizmatik olması karışık eklem birimlerini sınamayı sağlar. Sabit montaj dönüşümleri de sıfır olmayan yönelim ve öteleme taşır; tüm parametreler deney kodunda kaydedilmiştir. Merkezi zaman farkı \(10^{-4}\) s, türev toleransı \(2\times10^{-6}\), cebirsel tolerans \(10^{-10}\) olarak seçilmiştir. Birimlerin farklı olduğu metrikler tek bir fiziksel hata olarak birleştirilmemiştir.
+\begin{center}
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Test & Maksimum norm veya mutlak artık\\\midrule
+Sabit nokta hız (m/s)&\(3.41\times10^{-9}\)\\
+Sabit nokta ivme (m/s$^2$)&\(5.63\times10^{-8}\)\\
+Bağıl nokta hız (m/s)&\(7.62\times10^{-9}\)\\
+Bağıl nokta ivme (m/s$^2$)&\(5.48\times10^{-8}\)\\
+Nokta kaydırma gücü (W)&\(3.56\times10^{-15}\)\\
+Dual adjoint gücü (W)&\(1.25\times10^{-14}\)\\
+Gövde twist özyinelemesi (karma ölçek)&\(2.95\times10^{-9}\)\\
+Gövde türev özyinelemesi (karma ölçek)&\(1.09\times10^{-7}\)\\
+Fiziksel zincir ivmesi (m/s$^2$)&\(6.93\times10^{-8}\)\\\bottomrule
+\end{tabularx}
+\end{center}
+Karma ölçekli altı bileşenli artıklar, açısal ve doğrusal SI bileşenlerin sayısal değerleri üzerinde hesaplanan regresyon normudur; fiziksel tek bir ivme veya hız birimine sahip değildir. Bu testler donanım doğruluğu değildir.
+
+Dönen kızak örneğinde \(r_B(t)=(0.20+0.10t,0,0)\) m, \(\omega=3e_z\) rad/s, \(0\le t\le2\) s. Merkezcil ivme normu \(9(0.20+0.10t)\), Coriolis normu \(0.60\) m/s$^2$; bileşenler birbirine dik olduğundan toplam norm bunların kareleri toplamının kareköküdür. 101 örnek CSV'ye yazılmıştır.
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig-ch11-slider-sweep}
+\caption{Dönen kızakta merkezcil ve Coriolis ivmesi büyüklüklerinin zamanla değişimi.}
+\end{figure}
 
 \section{Düşünme soruları ve uygulama}
 \begin{enumerate}
