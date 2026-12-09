@@ -1,0 +1,5 @@
+\begin{tikzpicture}
+\begin{axis}[width=.86\linewidth,height=6cm,xlabel={Hız [rad/s]},ylabel={Kayıp torku [Nm]},grid=major]
+\addplot[UYMBlue,thick] table[x=v,y=tau,col sep=comma]{simulations/data/ch15_friction.csv};
+\end{axis}
+\end{tikzpicture}
