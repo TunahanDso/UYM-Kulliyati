@@ -2,7 +2,7 @@
   "schema_version": 1,
   "scope": "engineering-only",
   "original_books": 50,
-  "total_books": 200,
+  "total_books": 168,
   "source": "https://yildiz.edu.tr/egitim/akademik-birimler/fakulteler",
   "books": [
     {
@@ -664,174 +664,6 @@
       "status": "planned"
     },
     {
-      "book_id": "UYM-145",
-      "title": "Yapı Statiği ve Matris Yöntemleri",
-      "department": "civil-eng",
-      "category": "civil",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-146",
-      "title": "Betonarme Yapıların Analizi ve Tasarımı",
-      "department": "civil-eng",
-      "category": "civil",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-147",
-      "title": "Çelik Yapılar ve Birleşim Tasarımı",
-      "department": "civil-eng",
-      "category": "civil",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-148",
-      "title": "Geoteknik ve Zemin Mekaniği",
-      "department": "civil-eng",
-      "category": "civil",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-149",
-      "title": "Temel Mühendisliği ve Zemin-Yapı Etkileşimi",
-      "department": "civil-eng",
-      "category": "civil",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-150",
-      "title": "Deprem Mühendisliği ve Yapı Dinamiği",
-      "department": "civil-eng",
-      "category": "civil",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-151",
-      "title": "Ulaştırma Mühendisliği ve Yol Tasarımı",
-      "department": "civil-eng",
-      "category": "civil",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-152",
-      "title": "Hidrolik Yapılar ve Su Kaynakları Mühendisliği",
-      "department": "civil-eng",
-      "category": "civil",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-153",
-      "title": "Jeodezi ve Referans Sistemleri",
-      "department": "geomatics",
-      "category": "geomatics",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-154",
-      "title": "Ölçme Bilgisi ve Arazi Ölçmeleri",
-      "department": "geomatics",
-      "category": "geomatics",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-155",
-      "title": "Fotogrametri ve Üç Boyutlu Rekonstrüksiyon",
-      "department": "geomatics",
-      "category": "geomatics",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-156",
-      "title": "Uzaktan Algılama ve Uydu Görüntü Analizi",
-      "department": "geomatics",
-      "category": "geomatics",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-157",
-      "title": "Coğrafi Bilgi Sistemleri ve Mekânsal Veritabanları",
-      "department": "geomatics",
-      "category": "geomatics",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-158",
-      "title": "GNSS Ölçmeleri ve Konum Kestirimi",
-      "department": "geomatics",
-      "category": "geomatics",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-159",
-      "title": "Dengeleme Hesabı ve Jeodezik Belirsizlik",
-      "department": "geomatics",
-      "category": "geomatics",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-160",
-      "title": "Kartografya ve Mekânsal Veri Modelleme",
-      "department": "geomatics",
-      "category": "geomatics",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-161",
-      "title": "Çevre Kimyası ve Kirletici Taşınımı",
-      "department": "environment",
-      "category": "environment",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-162",
-      "title": "İçme Suyu Arıtma Mühendisliği",
-      "department": "environment",
-      "category": "environment",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-163",
-      "title": "Atıksu Arıtma ve Biyolojik Prosesler",
-      "department": "environment",
-      "category": "environment",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-164",
-      "title": "Hava Kirliliği Kontrol Teknolojileri",
-      "department": "environment",
-      "category": "environment",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-165",
-      "title": "Katı ve Tehlikeli Atık Yönetimi",
-      "department": "environment",
-      "category": "environment",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-166",
-      "title": "Çevresel Modelleme ve Etki Değerlendirmesi",
-      "department": "environment",
-      "category": "environment",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-167",
-      "title": "Yaşam Döngüsü Analizi ve Endüstriyel Ekoloji",
-      "department": "environment",
-      "category": "environment",
-      "status": "planned"
-    },
-    {
-      "book_id": "UYM-168",
-      "title": "İklim, Karbon Yönetimi ve Çevresel Altyapı",
-      "department": "environment",
-      "category": "environment",
-      "status": "planned"
-    },
-    {
       "book_id": "UYM-169",
       "title": "Kimya Mühendisliği Termodinamiği",
       "department": "chemical-eng",
@@ -998,62 +830,270 @@
       "department": "bioengineering",
       "category": "biology",
       "status": "planned"
+    }
+  ],
+  "excluded_departments": [
+    "civil-eng",
+    "geomatics",
+    "environment",
+    "food"
+  ],
+  "retired_books": [
+    {
+      "book_id": "UYM-145",
+      "title": "Yapı Statiği ve Matris Yöntemleri",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-146",
+      "title": "Betonarme Yapıların Analizi ve Tasarımı",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-147",
+      "title": "Çelik Yapılar ve Birleşim Tasarımı",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-148",
+      "title": "Geoteknik ve Zemin Mekaniği",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-149",
+      "title": "Temel Mühendisliği ve Zemin-Yapı Etkileşimi",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-150",
+      "title": "Deprem Mühendisliği ve Yapı Dinamiği",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-151",
+      "title": "Ulaştırma Mühendisliği ve Yol Tasarımı",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-152",
+      "title": "Hidrolik Yapılar ve Su Kaynakları Mühendisliği",
+      "department": "civil-eng",
+      "category": "civil",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-153",
+      "title": "Jeodezi ve Referans Sistemleri",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-154",
+      "title": "Ölçme Bilgisi ve Arazi Ölçmeleri",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-155",
+      "title": "Fotogrametri ve Üç Boyutlu Rekonstrüksiyon",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-156",
+      "title": "Uzaktan Algılama ve Uydu Görüntü Analizi",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-157",
+      "title": "Coğrafi Bilgi Sistemleri ve Mekânsal Veritabanları",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-158",
+      "title": "GNSS Ölçmeleri ve Konum Kestirimi",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-159",
+      "title": "Dengeleme Hesabı ve Jeodezik Belirsizlik",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-160",
+      "title": "Kartografya ve Mekânsal Veri Modelleme",
+      "department": "geomatics",
+      "category": "geomatics",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-161",
+      "title": "Çevre Kimyası ve Kirletici Taşınımı",
+      "department": "environment",
+      "category": "environment",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-162",
+      "title": "İçme Suyu Arıtma Mühendisliği",
+      "department": "environment",
+      "category": "environment",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-163",
+      "title": "Atıksu Arıtma ve Biyolojik Prosesler",
+      "department": "environment",
+      "category": "environment",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-164",
+      "title": "Hava Kirliliği Kontrol Teknolojileri",
+      "department": "environment",
+      "category": "environment",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-165",
+      "title": "Katı ve Tehlikeli Atık Yönetimi",
+      "department": "environment",
+      "category": "environment",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-166",
+      "title": "Çevresel Modelleme ve Etki Değerlendirmesi",
+      "department": "environment",
+      "category": "environment",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-167",
+      "title": "Yaşam Döngüsü Analizi ve Endüstriyel Ekoloji",
+      "department": "environment",
+      "category": "environment",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
+    },
+    {
+      "book_id": "UYM-168",
+      "title": "İklim, Karbon Yönetimi ve Çevresel Altyapı",
+      "department": "environment",
+      "category": "environment",
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
     },
     {
       "book_id": "UYM-193",
       "title": "Gıda Kimyası ve Moleküler Özellikler",
       "department": "food",
       "category": "food",
-      "status": "planned"
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
     },
     {
       "book_id": "UYM-194",
       "title": "Gıda Mikrobiyolojisi ve Güvenliği",
       "department": "food",
       "category": "food",
-      "status": "planned"
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
     },
     {
       "book_id": "UYM-195",
       "title": "Gıda Proseslerinde Isı ve Kütle Transferi",
       "department": "food",
       "category": "food",
-      "status": "planned"
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
     },
     {
       "book_id": "UYM-196",
       "title": "Gıda Koruma ve Muhafaza Teknolojileri",
       "department": "food",
       "category": "food",
-      "status": "planned"
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
     },
     {
       "book_id": "UYM-197",
       "title": "Gıda İşleme ve Üretim Hatları",
       "department": "food",
       "category": "food",
-      "status": "planned"
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
     },
     {
       "book_id": "UYM-198",
       "title": "Gıda Ambalajlama ve Raf Ömrü Mühendisliği",
       "department": "food",
       "category": "food",
-      "status": "planned"
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
     },
     {
       "book_id": "UYM-199",
       "title": "Gıda Kalite Analizi ve Proses İzleme",
       "department": "food",
       "category": "food",
-      "status": "planned"
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
     },
     {
       "book_id": "UYM-200",
       "title": "Gıda Tesis Tasarımı ve Sürdürülebilir Üretim",
       "department": "food",
       "category": "food",
-      "status": "planned"
+      "status": "retired",
+      "reason": "Kapsam daraltıldı; kimlik tekrar kullanılmaz."
     }
   ]
 }

@@ -146,30 +146,6 @@
 | [UYM-142](books/UYM-142/) | Denizcilikte Bakım, Arıza Tanılama ve İşletme | Planlandı |
 | [UYM-143](books/UYM-143/) | Gemi Emisyonları ve Yakıt Teknolojileri | Planlandı |
 | [UYM-144](books/UYM-144/) | Deniz İşletme Emniyeti ve Acil Durum Mühendisliği | Planlandı |
-| [UYM-145](books/UYM-145/) | Yapı Statiği ve Matris Yöntemleri | Planlandı |
-| [UYM-146](books/UYM-146/) | Betonarme Yapıların Analizi ve Tasarımı | Planlandı |
-| [UYM-147](books/UYM-147/) | Çelik Yapılar ve Birleşim Tasarımı | Planlandı |
-| [UYM-148](books/UYM-148/) | Geoteknik ve Zemin Mekaniği | Planlandı |
-| [UYM-149](books/UYM-149/) | Temel Mühendisliği ve Zemin-Yapı Etkileşimi | Planlandı |
-| [UYM-150](books/UYM-150/) | Deprem Mühendisliği ve Yapı Dinamiği | Planlandı |
-| [UYM-151](books/UYM-151/) | Ulaştırma Mühendisliği ve Yol Tasarımı | Planlandı |
-| [UYM-152](books/UYM-152/) | Hidrolik Yapılar ve Su Kaynakları Mühendisliği | Planlandı |
-| [UYM-153](books/UYM-153/) | Jeodezi ve Referans Sistemleri | Planlandı |
-| [UYM-154](books/UYM-154/) | Ölçme Bilgisi ve Arazi Ölçmeleri | Planlandı |
-| [UYM-155](books/UYM-155/) | Fotogrametri ve Üç Boyutlu Rekonstrüksiyon | Planlandı |
-| [UYM-156](books/UYM-156/) | Uzaktan Algılama ve Uydu Görüntü Analizi | Planlandı |
-| [UYM-157](books/UYM-157/) | Coğrafi Bilgi Sistemleri ve Mekânsal Veritabanları | Planlandı |
-| [UYM-158](books/UYM-158/) | GNSS Ölçmeleri ve Konum Kestirimi | Planlandı |
-| [UYM-159](books/UYM-159/) | Dengeleme Hesabı ve Jeodezik Belirsizlik | Planlandı |
-| [UYM-160](books/UYM-160/) | Kartografya ve Mekânsal Veri Modelleme | Planlandı |
-| [UYM-161](books/UYM-161/) | Çevre Kimyası ve Kirletici Taşınımı | Planlandı |
-| [UYM-162](books/UYM-162/) | İçme Suyu Arıtma Mühendisliği | Planlandı |
-| [UYM-163](books/UYM-163/) | Atıksu Arıtma ve Biyolojik Prosesler | Planlandı |
-| [UYM-164](books/UYM-164/) | Hava Kirliliği Kontrol Teknolojileri | Planlandı |
-| [UYM-165](books/UYM-165/) | Katı ve Tehlikeli Atık Yönetimi | Planlandı |
-| [UYM-166](books/UYM-166/) | Çevresel Modelleme ve Etki Değerlendirmesi | Planlandı |
-| [UYM-167](books/UYM-167/) | Yaşam Döngüsü Analizi ve Endüstriyel Ekoloji | Planlandı |
-| [UYM-168](books/UYM-168/) | İklim, Karbon Yönetimi ve Çevresel Altyapı | Planlandı |
 | [UYM-169](books/UYM-169/) | Kimya Mühendisliği Termodinamiği | Planlandı |
 | [UYM-170](books/UYM-170/) | Kütle ve Enerji Denklikleri | Planlandı |
 | [UYM-171](books/UYM-171/) | Taşınım Olayları ve Momentum Transferi | Planlandı |
@@ -194,13 +170,5 @@
 | [UYM-190](books/UYM-190/) | Doku Mühendisliği ve Rejeneratif Teknolojiler | Planlandı |
 | [UYM-191](books/UYM-191/) | Biyoinformatik ve Hesaplamalı Biyoloji | Planlandı |
 | [UYM-192](books/UYM-192/) | Biyoteknolojik Üretim ve Biyogüvenlik | Planlandı |
-| [UYM-193](books/UYM-193/) | Gıda Kimyası ve Moleküler Özellikler | Planlandı |
-| [UYM-194](books/UYM-194/) | Gıda Mikrobiyolojisi ve Güvenliği | Planlandı |
-| [UYM-195](books/UYM-195/) | Gıda Proseslerinde Isı ve Kütle Transferi | Planlandı |
-| [UYM-196](books/UYM-196/) | Gıda Koruma ve Muhafaza Teknolojileri | Planlandı |
-| [UYM-197](books/UYM-197/) | Gıda İşleme ve Üretim Hatları | Planlandı |
-| [UYM-198](books/UYM-198/) | Gıda Ambalajlama ve Raf Ömrü Mühendisliği | Planlandı |
-| [UYM-199](books/UYM-199/) | Gıda Kalite Analizi ve Proses İzleme | Planlandı |
-| [UYM-200](books/UYM-200/) | Gıda Tesis Tasarımı ve Sürdürülebilir Üretim | Planlandı |
 
-UYM-051–200 mühendislik genişleme planıdır. Bölüm eşleştirmeleri: [engineering-plan.json](engineering-plan.json). Plan kayıtları yayın veya yazım kabulü değildir.
+UYM-051–200 aralığında 118 aktif genişleme cildi vardır. 32 kapsam dışı kod yeniden kullanılmaz; ayrıntılar engineering-plan.json dosyasındadır. Bölüm eşleştirmeleri: [engineering-plan.json](engineering-plan.json). Plan kayıtları yayın veya yazım kabulü değildir.
