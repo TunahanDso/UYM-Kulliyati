@@ -1,0 +1,203 @@
+\chapter{Seri Robotlarda İleri Kinematik}
+\label{chap:serial-forward-kinematics}
+\begin{chaptergoalbox}
+Okuyucu seri mekanizmanın topolojisini ve eklem sözleşmelerini kuracak; bağıl dönüşümleri fiziksel montaj geometrisinden türetecek; tüm bağlantıların ve takımın pozunu özyinelemeli hesaplayacak; Kartezyen, 2R, 3R, SCARA ve altı eksenli örnekleri karşılaştıracak; motor ve eklem koordinatlarını ayıracak; takım ofseti, kalibrasyon, belirsizlik ve sayısal doğrulama gereksinimlerini bir modelde birleştirecektir.
+\end{chaptergoalbox}
+
+\section{İleri kinematik bir geometrik sözleşmedir}
+İleri kinematik (forward kinematics), verilmiş bağımsız eklem koordinatlarından mekanizmanın geometrik düzenini hesaplar. Bir endüstriyel robotta yalnız uç konumu yeterli değildir: her bağlantının pozu çarpışma kontrolüne, kütle merkezlerinin pozu dinamiğe, kamera ve takım pozları algılama ile üretim işlemine girdi olur. Bu nedenle model, yalnızca üç sayılık konum döndüren fonksiyon değil, fiziksel bağlantı zincirinin tüm çerçevelerini sağlayan bir sözleşme olmalıdır. İleri kinematik denge, motor akımı veya yük altında gerçek konumu tek başına belirlemez. Temel yöntemler için \cite{lynch2017,siciliano2009,spong2006} kullanılır.
+
+\begin{assumptionbox}
+Bu bölümde bağlantılar rijit, eklemler ideal, montaj parametreleri sabit ve taban pozunun ölçüm zamanında bilindiği kabul edilir. Elastikiyet, boşluk, sıcaklık, sensör hatası ve dinamik yük etkileri ayrı modellenir. Her eklem tek bağımsız skaler koordinatlıdır; mekanik bağlaşım varsa koordinatlar önce bağımsız değişkenlere indirgenir. Sütun vektörleri, sağ elli eksenler, metre ve radyan kullanılır.
+\end{assumptionbox}
+
+\section{Seri zincir, bağlantı ve eklem}
+Sabit taban \(L_0\), hareketli bağlantılar \(L_1,\ldots,L_n\) olsun. Her eklem bir ebeveyn bağlantıyı bir çocuk bağlantıya bağlar. Seri zincirde tabandan herhangi bir bağlantıya tek yol vardır. Ağaç topolojisinde her çocuk için tek ebeveyn bulunur, ancak dallanma olabilir. Kapalı zincirde tek yol varsayımı bozulur ve çevrim kapanması gerekir (Bölüm 10).
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch05-chain}
+\caption{Ebeveyn bağlantı, eklem çerçevesi, hareket ve çocuk bağlantı montajı ayrı dönüşümlerdir.}
+\end{figure}
+Her \(i\). eklem için sabit ebeveyn--eklem dönüşümü \(P_i\), hareket dönüşümü \(U_i(q_i)\), sabit eklem--çocuk montajı \(C_i\) tanımlansın. Bunlar uygun çerçeve etiketleriyle
+\[
+A_i(q_i)={}^{L_{i-1}}T_{L_i}=P_iU_i(q_i)C_i
+\]
+şeklinde bileşir. \(P_i\), hareket öncesi eklem ekseninin ebeveyn içindeki konum ve yönelimini; \(C_i\), hareket sonrası eklem çerçevesinden çocuk bağlantıya sabit montajı tanımlar. \(U_i\)'nin hangi eksende olduğu \(P_i\)'nin tanımladığı yerel bazla ilgilidir. Dönel ve prizmatik eklemler için birim yerel eksen \(a_i\) ile
+\[
+U_R(q)=\begin{bmatrix}\exp(\widehat a_i q)&0\\0&1\end{bmatrix},
+\quad U_P(q)=\begin{bmatrix}I&a_i q\\0&1\end{bmatrix}.
+\]
+Dönel \(q\) rad, prizmatik \(q\) metre birimindedir. Helisel eklemde \(U_H(q)=(\exp(\widehat a_iq),h_i a_iq)\), \(h_i\) m/rad. İşaret ve sıfır referansı montaj verisinde korunur. Dönme ekseni orijinden geçmiyorsa ekseni yerel orijine taşıyan \(P_i\) gereklidir; bunu atlamak farklı bir mekanizma üretir.
+
+\section{Özyinelemeli ileri kinematik}
+Dünya çerçevesi \(W\), taban dönüşümü \(B={}^WT_{L_0}\) ve sabit flanş--takım dönüşümü \(H={}^{L_n}T_E\) olsun. 
+\[
+G_0=B,\quad G_i=G_{i-1}A_i(q_i),\quad {}^WT_E=G_nH.
+\]
+Türetim, aynı fiziksel noktanın bir çerçeveden diğerine taşınmasıyla doğrudan Bölüm 3'ün zincirleme kuralından gelir. Bütün \(G_i\)'ler tek geçişte hesaplanır. Sabit boyutlu 4x4 matrisler veya \(R,p\) çiftleri kullanıldığında süre \(O(n)\); bütün pozları saklamak \(O(n)\), yalnız son pozu hesaplamak \(O(1)\) ek bellek gerektirir. Bu karmaşıklık aritmetik işlem sayısı içindir; gerçek zamanlı gecikme ölçümü değildir.
+
+\begin{principlebox}{Çerçeve sözleşmesi}
+Eklem ekseni, eklem türü, fiziksel birim, sıfır ofseti, ebeveyn ve çocuk kimlikleri, sabit montaj ve zaman damgası tek model sürümünde tutulur. Bir eklem açısını bir motor açısıyla doğrudan değiştirmek ya da flanş ile takım ucunu eşitlemek sözleşme ihlalidir.
+\end{principlebox}
+
+\section{2R ve 3R düzlemsel mekanizmalar}
+\(Z(\alpha)\) z dönmesi, \(X(l)\) x ötelemesi olsun. \(n\) düzlemsel dönel eklem için \(A_i=Z(q_i)X(l_i)\). Kümülatif açı \(\alpha_i=\sum_{j=1}^i q_j\). Özyinelemede \(R_i=R_z(\alpha_i)\), \(p_i=p_{i-1}+R_z(\alpha_i)(l_i,0,0)^\trans\). Tümevarımla
+\[
+p_n=\sum_{i=1}^n l_i(\cos\alpha_i,\sin\alpha_i,0)^\trans,
+\qquad R_n=R_z(\alpha_n).
+\]
+Her eklemin açısı önceki bağlantıya göre ölçülür. Doğrudan trigonometrik sonuç, homojen zincirin bağımsız bir referansıdır.
+
+\begin{workedexamplebox}{3R ile yönelimin de belirlenmesi}
+\(l_1=0.40,\ l_2=0.30,\ l_3=0.15\ \mathrm m\);
+\(q=(0,\pi/2,-\pi/2)^\trans\) olsun. Kümülatif açılar \(0,\pi/2,0\). Uç konum \((0.55,0.30,0)\ \mathrm m\), yönelim sıfırdır. İlk iki eklem 2R konum modelini oluşturur; üçüncü bağlantı uç konumu da değiştirir. Dolayısıyla üçüncü eklemi yalnız yönelim etkiliyor diye modellemek yanlıştır. İstenen \((x,y,\alpha)\) için bilek noktası \((x-l_3\cos\alpha,y-l_3\sin\alpha)\) ile bulunabilir; ters kinematik Bölüm 7'de işlenecektir.
+\end{workedexamplebox}
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch05-planar}
+\caption{3R düzlemsel zincirde bağıl eklem açıları ve mutlak bağlantı doğrultuları. Örnek poz \(0,\pi/2,-\pi/2\).}
+\end{figure}
+
+\section{Kartezyen ve SCARA mimarileri}
+İdeal Kartezyen PPP robotunun üç prizmatik ekseni birbirine dik, sabit dünya eksenleriyle hizalıysa \(p=p_0+(d_x,d_y,d_z)^\trans\), \(R=R_0\) olur (burada \(R_0\) sabit takım yönelimidir). Eksenlerin birbiriyle dikliği kalibrasyon varsayımıdır. Prizmatik eksenler eğik ise sütunları eksen yönleri olan bir \(A\) matrisiyle \(p=p_0+Ad\) elde edilir; eksenler bağımsız olmayabilir. Kartezyen robotun erişim kutusu, ideal dik eksen ve bağımsız limit varsayımına dayanır.
+
+SCARA (Selective Compliance Assembly Robot Arm) ailesinin eğitim modeli RRPR olsun. İlk iki z eksenli dönme yatay düzlemde konum üretir, üçüncü eklem dikey prizmatiktir, dördüncü eklem takımın z yönelimini ayarlar. Bu modelde \(d\) aşağı doğru pozitif, \(h_0\) sabit taban yüksekliği, \(l_1,l_2\) kol uzunluklarıdır. Flanş dönmesi \(\psi=q_1+q_2+q_4\). 
+\[
+T=Z_h(h_0)Z(q_1)X(l_1)Z(q_2)X(l_2)Z_h(-d)Z(q_4).
+\]
+Burada \(Z_h(z)\) yalnız z ötelemesidir; \(Z(q)\) dönmedir. Flanş için
+\[
+p=\begin{bmatrix}l_1\cos q_1+l_2\cos(q_1+q_2)\\
+l_1\sin q_1+l_2\sin(q_1+q_2)\\h_0-d\end{bmatrix},
+\quad R=R_z(\psi).
+\]
+Dikey montaj yönü ve gerçek takım eksenleri üreticiye göre farklı olabilir. Bu eğitim modelinin pozitif z yönü yukarıdır; gerçek SCARA flanşının aşağı yönlü takım çerçevesi varsa sabit \(H\) dönüşümüyle temsil edilir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch05-scara}
+\caption{İdeal RRPR SCARA: yatay dönmeler, aşağı pozitif kızak ve son eksen dönmesi.}
+\end{figure}
+\begin{workedexamplebox}{SCARA konum ve takım yaw hesabı}
+\(l_1=0.4,\ l_2=0.3,\ h_0=0.5,\ d=0.12\ \mathrm m\);
+\(q_1=0,\ q_2=\pi/2,\ q_4=-\pi/2\).
+Sonuç \(p=(0.4,0.3,0.38)\ \mathrm m\) ve \(R=I\). \(q_4\)'ün flanş orijini konumunu değiştirmemesi, takım ucunu değiştirmeyeceği anlamına gelmez: eksenden uzak sabit takım ofseti varsa TCP dönme ile hareket eder.
+\end{workedexamplebox}
+
+\section{Altı eksenli uzaysal manipülatör}
+Bir 6R eğitim geometrisi tanımlayalım. İlk eklem z etrafında taban yaw, ikinci ve üçüncü eklem yerel y etrafında omuz ve dirsek, son üç eklem ortak bir bilek merkezinde x--y--x etrafında dönsün. Sabit omuz yüksekliği \(h\), kol uzunlukları \(a,b\), flanş ekseni boyunca \(c\) ofseti olsun. Bunlar üretici modeli değil, analitik doğrulama için seçilen geometrik parametrelerdir.
+\[
+T=Z_h(h)Z(q_1)Y(q_2)X(a)Y(q_3)X(b)
+X_R(q_4)Y(q_5)X_R(q_6)X(c).
+\]
+\(Y\) y dönmesi, \(X_R\) x dönmesi, \(X\) x ötelemesidir. Bilek merkezi \(p_w\), ilk üç eklemden sonra
+\[
+r=a\cos q_2+b\cos(q_2+q_3),\quad
+z=h-a\sin q_2-b\sin(q_2+q_3),
+\quad p_w=(r\cos q_1,r\sin q_1,z)^\trans.
+\]
+Negatif sinüs, Bölüm 3'teki pozitif y dönmesinin x eksenini negatif z yönüne taşımasından gelir. Bilek yönelimi
+\[
+R=R_z(q_1)R_y(q_2+q_3)R_x(q_4)R_y(q_5)R_x(q_6),
+\quad p_E=p_w+R(c,0,0)^\trans.
+\]
+Bilek merkezi ve uç pozun ayrıştırılması, ortak merkezli bilek varsayımına dayanır. Gerçek eksenler kesişmiyorsa bu basitleştirme geçerli değildir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch05-sixaxis}
+\caption{6R eğitim mekanizmasının eksen sırası ve bilek merkezi. Çizim şematiktir; belirli üretici geometrisi değildir.}
+\end{figure}
+\begin{workedexamplebox}{Ev pozu ve uzaysal referans}
+\(h=0.25,\ a=0.40,\ b=0.30,\ c=0.10\ \mathrm m\). Bütün eklemler sıfırken \(p_E=(0.80,0,0.25)\ \mathrm m\), \(R=I\). Yalnız \(q_1=\pi/2\) iken \(p_E=(0,0.80,0.25)\), \(R=R_z(\pi/2)\). Yalnız \(q_2=\pi/2\) iken \(p_E=(0,0,-0.55)\), \(R=R_y(\pi/2)\). Son örnek geometrik referanstır; taban veya zemin çarpışması nedeniyle gerçek sistemde izinli olmayabilir.
+\end{workedexamplebox}
+
+\section{Flanş, takım ve iş parçası çerçeveleri}
+Takım merkez noktası (TCP) çoğu zaman flanş orijiniyle çakışmaz. \(H=(R_H,t_H)\) için
+\[
+p_E=p_F+R_Ft_H,\qquad R_E=R_FR_H.
+\]
+İş parçası \(O\) dünya pozuyla verilmişse istenen takım pozu \({}^WT_{E,d}={}^WT_O{}^OT_{E,d}\). Bu hedefin robot tabanındaki karşılığı \(B^{-1}{}^WT_{E,d}\)'dir. Bir flanş hedefi oluşturulacaksa TCP hedefi sağdan \(H^{-1}\) ile çarpılır. Bileşimin sırası değiştirilemez.
+
+\begin{workedexamplebox}{Takım ofseti hatası}
+Ortak 2R modelde \(q=(0,\pi/2)\); flanş \(p_F=(0.4,0.3,0)\ \mathrm m\), \(R_F=R_z(\pi/2)\). Flanş x ekseninde 50 mm uzunluklu takım \(t_H=(0.05,0,0)\) için TCP \((0.4,0.35,0)\)'dir. Ofseti taban bileşeniymiş gibi eklemek \((0.45,0.3,0)\) üretir. Hata normu \(\sqrt2(0.05)\simeq70.71\) mm, 2 mm eğitim hedefinin çok üzerindedir.
+\end{workedexamplebox}
+
+\section{Motor koordinatından fiziksel eklem koordinatına}
+Enkoderin motor milinde ölçtüğü açı \(\theta_m\), motor sıfırı \(\theta_{m0}\), pozitif redüksiyon oranı \(N\) (motor açısı/eklem açısı), işaret \(s\in\{-1,1\}\) ve eklem sıfır ofseti \(q_0\) ise ideal rijit dönel aktarımda
+\[
+q=q_0+\frac{s}{N}(\theta_m-\theta_{m0}).
+\]
+Örneğin \(N=50\), motor 5 tur döndüğünde \(q-q_0=s(2\pi/10)\) rad olur. Vida adımı \(P\) metre/tur olan prizmatik aktüatörde
+\[
+d=d_0+\frac{sP}{2\pi N}(\theta_m-\theta_{m0}).
+\]
+\(P\) burada vida adımı değil, bir turdaki doğrusal ilerlemedir (çok ağızlı vidada lead). Bu denklemler kaymasız, boşluksuz ideal aktarımı varsayar. Çıkış enkoderi varsa ölçüm modelinin yeri değişir. Motorun çok turlu açısını modülerleştirmek, çıkış ekleminde yanlış konum üretebilir.
+
+Birden çok motorun bağlaşımı varsa bağımsız eklem vektörü \(q=f(\theta_m)\) olabilir; doğrusal ideal durumda \(q=K\theta_m+q_0\). Motor sayısını eklem serbestlik derecesiyle eşitlemek hatalıdır. Kalibrasyon yönü, sıfır, oran ve birimler kontrol edilmeden doğrudan kinematik fonksiyonuna veri verilmez.
+
+\section{Geometrik parametre duyarlılığı}
+İleri model \(p=f(q,\eta)\); \(\eta\) bağlantı uzunlukları ve sabit montaj parametreleri olsun. Küçük sapmalarda
+\[
+\delta p\simeq J_q\delta q+J_\eta\delta\eta,\quad
+J_q=\frac{\partial f}{\partial q},\quad J_\eta=\frac{\partial f}{\partial\eta}.
+\]
+2R için \(J_\eta\)'nın uzunluk sütunları sırasıyla \(e(q_1)\) ve \(e(q_1+q_2)\)'dir. Tek bir ev pozu ölçümü iki uzunluk hatasını ayrı tanılamaz: \(q_1=q_2=0\) iken iki sütun aynıdır. \(q_2=\pi/2\) iken sütunlar bağımsızdır. Kalibrasyon için poz çeşitliliği gereklidir; yalnız çok sayıda aynı poz ölçümü gözlenebilirlik yaratmaz.
+
+\begin{workedexamplebox}{Sistematik uzunluk hatası}
+\(q=(0,\pi/2)\), \(\delta l_1=1\) mm, \(\delta l_2=-2\) mm ise \(\delta p=(1,-2)\) mm; norm \(2.236\) mm. Bu ideal uzunluk modeli doğrusal olduğu için sonuç bu iki parametre bakımından tamdır. Eklem hataları da değiştiğinde çapraz etkiler oluşur.
+\end{workedexamplebox}
+
+\section{Çalışma uzayı ile kinematik fonksiyonun ayrımı}
+İleri kinematik tüm izinli eklem konfigürasyonlarını pozlara eşler. Çalışma uzayı bu eşlemenin görüntüsüdür; çarpışma, eklem sınırı ve takım yönelimi kısıtlarıyla daralabilir. Bir çizgi, düzlem veya hacmin örnekleme ile dolu görünmesi her noktanın erişilebilir olduğunu kanıtlamaz. Bölüm 2'deki konfigürasyon uzayı engelleri, yalnız TCP noktası değil tüm \(G_i\) pozları ile değerlendirilir.
+
+2R örneğinde tam dönüşler altında teorik \(r_{\min}=|l_1-l_2|\), \(r_{\max}=l_1+l_2\). Sınırlı eklem aralığında bu yarıçapların tamamı oluşmayabilir. Deneyde \([-180,180]\) derece aralığında 10 derecelik iki eklem ızgarası taranır; uç konum ve yarıçap kaydedilir. Kenar tekrarları periyodik gösterimin sonucudur. Grafik yalnız örnekleri gösterir.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch05-workspace}
+\caption{2R ideal örnekleme bulutu. Sürekli çalışma uzayının analitik kanıtının veya fiziksel güvenlik bölgesinin yerine geçmez.}
+\end{figure}
+
+\section{Yazılım ve veri sözleşmeleri}
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{p{32mm}XX}
+\toprule Alan & Anlam & Kabul denetimi\\\midrule
+Eklem kimliği & Ebeveyn, çocuk, tür & Tekil kimlik, çevrimsiz zincir\\
+Eksen & Yerel birim vektör & Sonluluk ve norm\\
+Montaj & \(P_i,C_i\) dönüşümleri & Ortogonallik ve determinant\\
+Koordinat & Radyan veya metre & Eklem türü, sıra, limit\\
+Taban ve takım & \(B,H\) dönüşümleri & Çerçeve ve model sürümü\\
+Zaman & Ölçüm anı, saat alanı & Bayat veri politikası\\
+Çıktı & Tüm bağlantılar ve TCP & Bağımsız poz referansı\\\bottomrule
+\end{tabularx}
+\caption{Seri robot ileri kinematik modelinin temel arayüzü.}
+\end{table}
+Gerçek yazılımda model doğrulaması ilk yüklemede, ölçüm geçerliliği her çevrimde yapılır. Uygun eklem sınırı politikası, taşan ölçümü sessizce kırpmak yerine ölçümün geçersizliğini bildirir. Kinematik fonksiyonun bir hatayı gizlemek için konumu değiştirmesi, güvenlik katmanına yanlış bilgi verir. Dinamik parametreler aynı bağlantı çerçevelerini kullanmalı; CAD geometri birimleri ve ölçüm verisi metreye dönüşürken tek bir noktada dönüştürülmelidir.
+
+\begin{warningbox}{Sıfır pozda doğru sonuç, doğru model anlamına gelmez}
+Birçok yanlış dönüşüm sırası sıfır açıda aynı sonucu verir. Birim testleri tek eksen, karışık eksen, pozitif/negatif açı, araç ofseti, farklı taban pozu ve sınır konfigürasyonlarını kapsamalıdır. Yalnız aynı dönüşüm fonksiyonunu iki kez çağırarak elde edilen iki eşit sayı bağımsız kanıt değildir.
+\end{warningbox}
+
+\section{Sayısal deney ve bölüm özeti}
+Deneyde seri zincir hesapları bağımsız analitik 2R, 3R, SCARA ve 6R konum/yönelim denklemleriyle karşılaştırılır. Tüm ara bağlantı pozları, taban ve takım bileşimi, motor aktarım örneği ve uzunluk duyarlılığı ayrıca sınanır. Sabit tohumlu örnekler ideal çift duyarlıklı hesap içindir. CSV, çalışma uzayı örneklerini yeniden çizmek için kullanılır. Bu sonuçlar gerçek robot kalibrasyonu veya dinamik kabul değildir.
+\begin{itemize}
+\item Seri zincir ileri kinematiği ebeveyn--eklem, hareket ve çocuk montajı bileşimidir.
+\item Bütün bağlantı pozlarını tek geçişte hesaplamak çarpışma ve dinamik modelin temelidir.
+\item 2R/3R, SCARA ve 6R modelleri aynı geometrik işlemlerle fakat farklı eksen sıralarıyla kurulur.
+\item Motor, eklem, flanş, TCP ve iş parçası koordinatları ayrı sözleşmelerdir.
+\item Kalibrasyon duyarlılığı, poz seçiminin bilgi içeriğini değiştirir.
+\end{itemize}
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item 2R zincirinde \(P_i,U_i,C_i\) bileşenlerini yazın. İkinci eklem sıfır ofsetinin konuma etkisini türetin.
+\item 3R modelde uç yönelim sabit kalırken bilek noktasının konumu nasıl değişir?
+\item SCARA dikey ekseni yukarı pozitif olacak şekilde yeniden tanımlayın; bütün denklemlerde işaret değişimini izleyin.
+\item 6R modelde \(q_4,q_5,q_6\) değişimlerinin bilek merkezini neden değiştirmediğini gösterin. Flanş ofseti sıfır değilken TCP için aynı sonucu tartışın.
+\item 80 mm yanal takım ofseti ile son eklemin konuma duyarlılığını hesaplayın.
+\item 50:1 redüksiyon ve 4096 sayım/tur motor enkoderi için ideal eklem çözünürlüğünü hesaplayın; çözünürlük ile doğruluğu ayırın.
+\item Uzunluk parametresi kalibrasyonunda \(q_2=0\) ve \(q_2=\pi/2\) pozlarının bilgi içeriğini karşılaştırın.
+\item 2R örnekleme ızgarasını eklem sınırları ve Bölüm 2 engeliyle tekrar oluşturun; yalnız TCP değil bütün bağlantıları kontrol edin.
+\end{enumerate}
+\chapterbibliography
