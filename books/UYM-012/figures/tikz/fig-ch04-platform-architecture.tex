@@ -1,0 +1,12 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,every node/.style={font=\small},b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=34mm,minimum height=11mm}]
+\node[b,text width=90mm](core){Ortak platform: kontrol çekirdeği, veri sözleşmesi, test altyapısı};
+\node[b,below left=12mm and 0mm of core](mech){Mekanik modül\\150 / 300 / 450 mm};
+\node[b,below=12mm of core](drive){Motor ve sürücü\\S / H};
+\node[b,below right=12mm and 0mm of core](net){Haberleşme\\CAN / EtherCAT};
+\node[b,text width=90mm,below=14mm of drive](variant){Varyant: seçilen modüller + yön + fren + revizyon + kalibrasyon};
+\foreach \x in {mech,drive,net}{\draw[<->](core)--(\x);\draw[->](\x)--(variant);}
+\end{tikzpicture}
+\caption{Örnek ürün platformunun ortak ve değişken mimari unsurları.}
+\label{fig:ch04-platform}
+\end{figure}
