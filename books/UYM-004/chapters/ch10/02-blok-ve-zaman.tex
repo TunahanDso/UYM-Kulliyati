@@ -1,0 +1,24 @@
+\section{Blok uzunluğunu denetim süresinden türetmek}
+Bir çerçeve aynı tetiklemeye ait kanal grubudur. Kanal taramasında örnekleme anları farklıysa her kanala kendi fazı eklenir. Burada incelenen akım kanalının etkin örnekleme fazı her çevrimde aynıdır. Yarım tamponda \(N\) çerçeve biriktirip sonuncudan sonra tüketiciyi uyandıralım. İlk çerçeve \(N-1\) periyot bekler. Son örneklemeden bloğun yayımlanmasına kadar geçen süre \(L\), tüketim ve preload yazımı \(C\) ise ilk ve son çerçevenin yazım sonundaki yaşları
+\[
+ A_{\mathrm{ilk}}=(N-1)T_s+L+C,\qquad A_{\mathrm{son}}=L+C
+\]
+olur. Yaş örneğin fiziksel zamanından hesaplanır. ISR girişini başlangıç almak blokta beklenen süreyi görünmez kılar.
+
+\begin{table}[htbp]\centering
+\caption{20 kHz'de blok seçimi. \(L=4\) ve \(C=6\) mikrosaniye varsayılmıştır.}
+\begin{tabular}{rrrr}\toprule
+\(N\) & Bildirim/s & İlk örneğin yaşı (\(\mu\mathrm{s}\)) & Son örneğin yaşı (\(\mu\mathrm{s}\))\\\midrule
+1 & 20\,000 & 10 & 10\\
+2 & 10\,000 & 60 & 10\\
+8 & 2\,500 & 360 & 10\\
+32 & 625 & 1\,560 & 10\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Çözümlü tasarım sorusu.} Yeni PWM değerini her örneğin kendi 37 mikrosaniyelik penceresi kapanmadan yazmak istiyoruz. Zamanlayıcının kurulum payına ayrıca 2 mikrosaniye ayırırsak \((N-1)50+10+2\leq37\) gerekir. Pozitif tam sayılarda tek çözüm \(N=1\)'dir. Tek çerçevede yazım örnekten 10 mikrosaniye sonra biter, kurulum payı çıkarılınca 25 mikrosaniye kalır. DMA kesmesini her örnekte işleme yükü ayrıca ölçülür.
+
+\paragraph{Aynı örneği kaydetmek.} Sekiz çerçeveli blok kaydedicide kullanılabilir. Son çerçeveyi seçerek akım döngüsünü bu blok kesmesinden çalıştırırsak seçilen veri tazedir, ancak denetleyici 400 mikrosaniyede bir yürür. Son örneğin yaşı ile kontrolün yürütülme sıklığı iki farklı kabul ölçütüdür. Ortak vakada hızlı yol her PWM döneminde geçerli çerçeveyi alır. Kaydedici sıra numaralı bir kopyayı kendi kuyruğunda toplar. Kayıt kuyruğu dolduğunda kayıp sayılır ve hızlı yolun ilerlemesi korunur.
+
+\subsection{İki yarı arasında yetişme koşulu}
+A yarısı tamamlandığında DMA B'yi doldurmaya geçer. B bittiğinde A yeniden donanıma gerekir. İdeal çift tampon modelinde A'nın kullanım penceresi \(NT_s\)'dir. Bildirim gecikmesi \(J\), tüketicinin son okumasına kadar geçen süre \(S\) ve geri verme payı \(G\) için \(J+S+G<NT_s\) seçilir. Eşitlikte iki olayın sırasına güvenmek gerekir. Örneğin \(N=8\), \(J=35\), \(S=330\), \(G=15\) mikrosaniyede pay 20 mikrosaniyedir. Aynı işlem bir kez 30 mikrosaniye daha beklerse tampon yeniden kullanılabilir. Bir blok atlayabilen okuyucu için yalnız A/B biti yeterli değildir. Her tamamlanmaya artan bir nesil numarası ve kayıp sayacı eklenir. Nesil numarası tek başına eşzamanlı üzerine yazmayı engellemez.

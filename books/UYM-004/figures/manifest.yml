@@ -100,3 +100,7 @@ figures:
     chapter: 9
     source: chapters/ch09/01-akim-ornekleme.tex
     status: draft
+  - id: fig:ch10-path
+    chapter: 10
+    source: chapters/ch10/01-istekten-bellege.tex
+    status: draft

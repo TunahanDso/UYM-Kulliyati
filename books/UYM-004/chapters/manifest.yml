@@ -40,7 +40,7 @@ chapters:
   - number: 10
     title: "DMA, Veri Yolları ve Bellek Tutarlılığı"
     part: 2
-    status: planned
+    status: draft
   - number: 11
     title: "C ile Güvenilir Firmware Tasarımı"
     part: 3

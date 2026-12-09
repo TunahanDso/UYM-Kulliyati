@@ -24,3 +24,5 @@ Kısım II: EMB-001/007 için ch05 boot politika modeli; EMB-005 için ch06 Slot
 Ch07: register erişim ve yan etki sözleşmesi (C/Rust host). Ch08: 1 MHz örnek zaman tabanı, mutlak faz ve missed release modeli; EMB-004/006 gerçek clock ve fiziksel ölçüm bekliyor.
 
 Ch09: EMB-004/006 için ADC edinim ve etkin örnekleme zamanı, PWM preload/update, enkoder snapshot ve komut kimliği sözleşmesi. İdeal 20 kHz örneğinde 37 µs örnek–update süresi; 5 mm vida ve 4096 sayım/devir varsayımında 491520 sayım/s. Hedef kart, gerçek sinyal ve fiziksel kabul bekliyor.
+
+Ch10: EMB-004/005/006 için blok yaşları, yarım tampon geri verme payı, satır hizası ve tetik–PWM ölçüm planı. [Sayısal doğrulama](../validation/ch10.md).

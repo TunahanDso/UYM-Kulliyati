@@ -1,0 +1,28 @@
+\begin{chaptergoalbox}
+Bir ADC örneğinin PWM güncellemesine yetişip yetişmediğini hesaplamak, DMA tamponunun hangi anda kime ait olduğunu göstermek ve eski bir değerin hangi bellek kopyasından okunabileceğini teşhis etmek.
+\end{chaptergoalbox}
+
+\section{Bir ADC isteğinin izini sürmek}
+Dokuzuncu bölümde akımı periyodun 13. mikrosaniyesinde örnekledik. Timer, yeni PWM değerini 50. mikrosaniyede etkinleştiriyordu. Aradaki 37 mikrosaniyenin bir kısmı dönüşüme, bir kısmı taşımaya, kalanı denetleyiciye ve çıkış yazımına gider. DMA'yı açınca hangi süre kısalır? İşlemcinin her sonuç için bir yükleme ve bir yazma komutu yürütmesi gerekmez. Buna karşılık çevrebirimi ve SRAM erişimleri hâlâ birer kaynak ister.
+
+Kaynak adresini ADC veri yazmacına sabitleyelim. Hedef adresi her sonuçta bir yarım sözcük ilerlesin. Bu örnekte hem veri yazmacının izin verdiği erişim hem de hedef öğe 16 bittir. Sayaç 32 aktarım sonunda sıfırlanıyorsa hedefte 64 bayt dolar. Gerçek denetleyicide sayacın birimi, paketleme ve sonlu ya da dairesel çalışma seçimi başlatılmadan önce doğrulanır. Aynı 32 sayısını bayt sayısı olarak yorumlayan yazılım tampon için gereken alanın yarısını ayırır.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=12mm,box/.style={draw=UYMBlue,rounded corners,align=center,minimum height=9mm,fill=UYMLightBlue},>=Stealth]
+\node[box] (adc) {ADC\\veri yazmacı};
+\node[box,right=of adc] (dma) {DMA\\okuma ve yazma};
+\node[box,right=of dma] (ram) {SRAM\\örnek dizisi};
+\node[box,below=of ram] (cpu) {CPU\\denetleyici};
+\draw[->] (adc)--(dma); \draw[->] (dma)--(ram);
+\draw[->] (ram)--node[right]{veri}(cpu);
+\draw[->,dashed] (dma)|-node[near end,below]{bildirim}(cpu);
+\end{tikzpicture}
+\caption{Tamamlanma olayının taşıdığı bilgi ile işlemcinin okuduğu örnek farklı yollar izler.}\label{fig:ch10-path}
+\end{figure}
+
+\subsection{Ortalama yük ve tek isteğin bekleyişi}
+Dört kanaldan çevrim başına ikişer bayt, saniyede 20\,000 çevrimde 160\,000 bayt/s yararlı veri üretir. Bu sayı ham kayıt dosyasının büyüme hızını verir. Veri yolunda okuma, yazma, bekleme çevrimleri ve başka istemciler vardır. Kanal önceliğini yükseltmek aynı DMA içindeki seçimi değiştirebilir. Hedef SRAM portunu hangi aktörün ne kadar süre tutabileceği ayrı bir tahkim sorusudur.
+
+Bir öğretim modelinde SRAM portu 80 MHz olsun. Karar anında başka bir istemcinin bölünemeyen 16 vuruşluk işlemi başlamış ve her vuruş iki çevrim sürüyor olsun. Kalan iş en çok 32 çevrim, yani 0,40 mikrosaniyedir. Yeni isteğin kendi hizmeti dört çevrim ise tek engelleyici ve sıfır ek bekleme varsayımıyla toplam en çok 0,45 mikrosaniye çıkar. Sürekli daha yüksek öncelikli istek gelebiliyorsa bu üst sınırın dayanağı ortadan kalkar. Ölçüm planında işlemci yükü kadar aynı RAM bankasına erişen diğer istemciler de belirtilmelidir.
+
+\paragraph{İlk teşhis.} ADC taşma bayrağı bir sonucun çevrebiriminde kaybolduğuna işaret edebilir. Tamponu geç işleyen tüketici ise çevrebiriminde hiç taşma olmadan eski bir bloğu kaybedebilir. Bu iki kayıp yerini ayrı sayaçlarla izlemek teşhisi kolaylaştırır.

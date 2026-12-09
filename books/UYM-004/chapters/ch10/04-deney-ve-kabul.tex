@@ -1,0 +1,25 @@
+\section{Masaüstü deneyi ve hedef kart ölçümü}
+\texttt{simulations/python/ch10\_dma.py} blok içindeki örnekleme anlarını üretir. Son çerçevenin fiziksel zamanına yayım ve hesap sürelerini ekler, sonra her örneğin kendi yaşını çıkarır. Böylece ilk örneğin yaşını doğrudan veren denklem bir olay dizisiyle sınanır. Kitap dizininden \texttt{python3 simulations/python/ch10\_dma.py} komutu tabloyu yeniden üretir.
+
+\paragraph{Deney 1.} Tek çerçeve seçin. Fiziksel örnek 13, bloğun yayımı 17, preload yazımı 23 ve PWM aktarımı 50 mikrosaniyededir. Örneğin yazım anındaki yaşı 10, fiziksel uygulama anındaki yaşı 37 mikrosaniyedir. Bir kayıtta yalnız bu ikinci fark verilirse 27 mikrosaniyenin hesapta mı yoksa timer güncellemesini beklerken mi geçtiği bilinmez.
+
+\paragraph{Deney 2.} Blok büyüklüğünü ikiye çıkarın. Örnekler 13 ve 63 mikrosaniyede, yazım 73 mikrosaniyededir. İlk örneğin hedeflediği 50 mikrosaniyelik aktarım geçmiştir. Son örnek bir sonraki 100 mikrosaniyelik aktarıma yetişebilir. Her iki sonuç da dizide doğru sırada durur. Eksiksiz bir veri dosyasından her kontrol çevriminin çalıştığı sonucu çıkarılamaz.
+
+\paragraph{Deney 3.} Sekiz çerçeveli yarının geri dönüş bütçesinde tüketim süresini 330'dan 350 mikrosaniyeye çıkarın. Pay tam sıfırdır. Deney bu değeri reddeder. 360 mikrosaniyede pay eksi 10 olur. Sınırda olay sırasının belirsizliği ve sınırın açıkça aşılması ayrı ayrı sınanmalıdır.
+
+\subsection{Ölçüm düzeni ve kabul kaydı}
+Servo eksenini sürmeden önce bilinen bir test sinyali ve timer tetiklemesi kullanılır. Çerçeve sıra numarası, tetik zamanı, tamamlanma işleyicisine giriş, tüketimin sonu, hedeflenen PWM çevrimi ve etkinleşen PWM çevrimi aynı izde ilişkilendirilir. GPIO darbesi ISR girişini gösterir. DMA'nın son bellek yazımı daha erken gerçekleşmiş olabilir. Kayıt çözünürlüğü ve ölçüm ek yükü rapora girer.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.20\linewidth}XX@{}}\toprule
+Sınama & Değiştirilen koşul & Aranan kanıt\\\midrule
+EMB-004 & Aynı SRAM bankasına ikinci aktarım ekle & Her hızlı örneğin preload yazımı kendi kurulum sınırı içinde kalıyor mu?\\
+EMB-005 & İki yarıyı ve dolguyu linker haritasında işaretle & DMA erişimi, ayrılan baytlar ve bağımsız bakım satırları doğrulanıyor mu?\\
+EMB-006 & Tüketiciyi bir blok geciktir & Eski nesil kayıp olarak işaretleniyor mu? Fiziksel örnek zamanı korunuyor mu?\\
+Görünürlük & Bilinen artan örüntüyü al, komşu koruma sözcüğünü izle & Tüm çerçeveler ve komşu veri beklenen değerde mi?\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Bölüm özeti}
+Blok uzunluğu bildirim sıklığını, en eski örneğin yaşını ve bir yarının yeniden kullanıma kadar sunduğu süreyi birlikte belirler. Bu vakada hızlı akım yolu tek çevrimde sonuç isterken kayıt yolu bloklamadan yararlanabilir. Donanım seçildiğinde iki karar yeniden sınanır: seçilen bellek bölgesinin DMA'ya görünürlüğü ve yoğun trafik altında her örneğin kendi PWM aktarımına yetişmesi. Sonraki bölüm bu devir sözleşmesini C'de türler, boyutlar ve hata dönüşleriyle nasıl koruyacağımızı ele alır.
+\chapterbibliography
