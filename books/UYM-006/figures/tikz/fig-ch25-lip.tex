@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex]
+\draw[thick](-1,0)--(4,0);
+\coordinate(P)at(.6,0);\coordinate(C)at(2.25,2.3);
+\draw[UYMBlue,thick](P)--(C);\fill[UYMBlue](C)circle(.16)node[above]{$m,c$};
+\fill(P)circle(.07)node[below]{ZMP $p$};
+\draw[dashed](C)--(2.25,0)node[below]{$x$};
+\draw[<->](3.2,0)--(3.2,2.3)node[midway,right]{$h$};
+\draw[->,UYMRed,thick](C)--++(0,-.85)node[right]{$mg$};
+\draw[->,UYMAmber,thick](C)--++(.55,.7667)node[right]{$F$};
+\end{tikzpicture}
