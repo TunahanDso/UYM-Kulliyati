@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum width=36mm,minimum height=12mm}]
+\node[n](r)at(0,0){Görev ve\\gereksinimler};
+\node[n](g)at(0,-1.7){Geometri ve\\dinamik};
+\node[n](m)at(-2.2,-3.4){Mekanik ve\\aktüatör};
+\node[n](c)at(2.2,-3.4){Algılama ve\\kontrol};
+\node[n](a)at(0,-5.1){Kabul ve\\tasarım iterasyonu};
+\draw[->,thick](r)--(g);\draw[->,thick](g)--(m);\draw[->,thick](g)--(c);\draw[->,thick](m)--(a);\draw[->,thick](c)--(a);
+\draw[->,UYMAmber](a.west)--++(-2.9,0)|-(r.west);
+\end{tikzpicture}
