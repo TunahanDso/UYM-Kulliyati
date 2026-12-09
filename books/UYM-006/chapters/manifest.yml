@@ -28,7 +28,7 @@ chapters:
   - number: 07
     title: "Ters Kinematik: Analitik ve Sayısal Çözümler"
     part: 2
-    status: planned
+    status: draft
   - number: 08
     title: "Diferansiyel Kinematik ve Jacobian"
     part: 2
