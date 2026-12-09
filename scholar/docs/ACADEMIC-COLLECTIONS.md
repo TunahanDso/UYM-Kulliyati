@@ -1,21 +1,15 @@
-# UYM academic collections — expansion contract
+# UYM engineering collections — scope correction
 
-## Scope
-UYM is an independent, multidisciplinary academic collection. Academic directory labels are based on the YTU official faculties page, checked 2026-12-09. Faculty assignments can change; the directory is a versioned snapshot, not a claim of university approval or an official curriculum map.
+UYM is exclusively a multidisciplinary engineering collection. The 20 engineering departments across six faculties are taken from the official YTU faculties directory (https://yildiz.edu.tr/egitim/akademik-birimler/fakulteler), checked 2026-12-09. Non-engineering departments are excluded. Mathematics, physics, chemistry and biology remain engineering foundations, not separate non-engineering department packages. This is an independent editorial classification, not university endorsement or an official curriculum equivalence.
 
-- Faculty/unit is an organizational grouping; department/program is a directory identity.
-- Subject category is an independent academic classification; a book can have several.
-- Collection/package is an ordered editorial group or a category-based selection. Department collections are generated from the department's selected subjects.
-- A collection is not an entitlement. Existing full-library access, complimentary subscriptions, PDF integrity, and account isolation must not change as a result of browsing a package.
-- The initial 50-volume plan remains an identifiable collection, with original book IDs preserved. Empty fields indicate no matching books yet, not completed academic coverage.
-- Suggested cross-discipline matches require editorial review before being promoted to curriculum recommendations.
+- Preserve UYM-001–050, the original mechatronics series.
+- UYM-051–200: 150 additional planned engineering books, with explicit primary department assignments. The canonical registry is `engineering-plan.json` on main; all 150 directories contain README placeholders following the existing planned-book convention.
+- A planned book is not a draft, compiled PDF or published release. No authoring manifest or fake chapter files are created for unstarted books.
+- A book can have multiple topic tags and department assignments. Department collections use explicit assignments for expansion titles and editorial topic matches for original volumes. Additional cross-disciplinary assignments can be reviewed later.
+- Collection membership never grants PDF access; preserve full-library subscriptions and account isolation.
+- Desktop taxonomy: six engineering faculties, 20 departments, 32 topic categories, 25 collections (20 department collections and five editorial collections).
+- Current server and native commands still constrain live publication to UYM-001–050. The new 200-title static candidate catalog does not override that safety boundary. Before writing/publishing UYM-051+, extend constraints, RPCs, edge validation, content delivery, native reader/workspace, discovery and tests together.
+- The client data is a bundled snapshot. Move the registry and category metadata to a versioned authenticated server catalog as a separate change.
+- Quality gates: authoring plan, real sources, mathematics, reproducible labs where applicable, references, independent validation, and publication integrity. No volume is counted as authored merely because its directory exists.
 
-## Next stages
-1. Move the versioned taxonomy and per-book subject metadata to an authenticated read-only server catalog. Keep a validated offline cache. Admin-only writes with explicit grants, RLS and audit history. Add stable collection IDs, descriptions, ordering and optional explicit inclusion/exclusion rules. No credentials in desktop.
-2. Extend identifier validation end to end (database constraints, publishing RPC and edge functions, content delivery worker, desktop native commands, local annotations, catalog discovery, build verification). Current server/desktop native limit is UYM-050; the UI union is prepared for additional IDs, but that does NOT remove backend limits. Test UYM-051 and UYM-999 in a non-production environment before enabling them. Evaluate a larger ID schema separately before exhausting three digits.
-3. Define new books via reviewed publication manifests and taxonomy metadata. Preserve the canonical publication manifest schema until an explicit versioned upgrade; do not silently alter authoring contract. Start with gaps in mathematics, physics, computing, electrical engineering, mechanical engineering and materials; grow to the full academic directory.
-4. Provide a collections screen with counts of planned, in-writing and readable books, and distinguish those states. Optional saved interests and notification filters may be added.
-5. Commercial packages, if requested, require a separate entitlement design, server-side checks, overlapping rights, migration tests and explicit pricing decisions. Existing full-library members must retain their access.
-
-## Initial implementation
-The seed is in `scholar/desktop/src/academicTaxonomy.json`, the composable filter model is `academicTaxonomy.ts`, and the browser controls live in `CatalogView.tsx`. All 50 originally planned books have editorial topic tags. The 50 directory entries and 43 topic categories produce 50 department collections plus four curated collections. The UI is a candidate, not a released version. Taxonomy is currently bundled in the client, not remotely administered.
+The first expansion target is 200 volumes, chosen to give each of the other 19 engineering departments a dedicated 7–8-volume initial plan without renumbering the original series. Further expansion depends on academic gap review, not arbitrary quotas.
