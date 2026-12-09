@@ -180,6 +180,14 @@ h(q)=\min_{i=1,2}\operatorname{dist}(o,\text{bağlantı}_i(q))-R.
 \(q_1=\operatorname{atan2}(0.10,0.30)\), \(q_2=0\) seçelim. İlk çubuk engel merkezinin içinden geçer: merkezin tabana uzaklığı \(\sqrt{0.10}\simeq0.3162\ \mathrm m<L_1\). Uç noktanın merkeze uzaklığı \(0.70-0.3162\simeq0.3838\ \mathrm m>R\). Yalnız TCP testi bu çarpışmayı kaçırır. Tam bağlantı testi ise negatif açıklık \(-0.06\ \mathrm m\) verir.
 \end{workedexamplebox}
 
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch02-cspace-map}
+\caption{Sayısal 2R konfigürasyon uzayı: 5 derece aralıklı 73 çarpı 73 örnek. Renk yalnız örnek noktasındaki ideal model sınıfını gösterir; hücrelerin tamamı için güvenlik kanıtı değildir. Karşılıklı kenarlar yalnız periyodik modelde özdeş kabul edilir.}
+\end{figure}
+Deneyde 5329 konfigürasyon örneği, iki ayrı açı koordinatı üzerinden taranmıştır. İlk bağlantının engel ile kesiştiği konfigürasyonlarda ikinci eklem açısını değiştirmek çarpışmayı ortadan kaldırmaz. Bu nedenle engel kümesinde ikinci açı boyunca uzanan bir bölge gözlenebilir. İkinci bağlantıya ait çarpışmalar ise iki açının birlikte değişmesine bağlıdır. Harita, yol planlamasının başlangıç verisidir; gerçek güvenli bölge sertifikası değildir.
+
 \section{Yol doğrulama ve örnekleme sınırları}
 İki serbest konfigürasyon arasında interpolasyonun da serbest olması gerekmez. Açılar \(q(s)=q_a+s(q_b-q_a)\) ile doğrusal değiştirilebilir; ideal periyodik eklemler için kısa açı farkı, fiziksel limitli eklemler için doğrudan izinli koordinatlar kullanılır. Sonlu sayıda örnekte çarpışma görülmemesi, örnekler arasında çarpışma olmadığı anlamına gelmez.
 
