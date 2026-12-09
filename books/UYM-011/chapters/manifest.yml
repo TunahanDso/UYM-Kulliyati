@@ -1,5 +1,5 @@
 book: UYM-011
-version: '0.8'
+version: '0.9'
 chapters:
   - number: '01'
     title: "Sistem düşüncesi ve model merkezli mühendislik"
@@ -44,7 +44,8 @@ chapters:
   - number: '09'
     title: "Durum uzayı, DAE ve hibrit dinamikler"
     part: 3
-    status: planned
+    status: draft
+    file: chapters/09-durum-uzayi.tex
   - number: '10'
     title: "Enerji tabanlı modelleme ve bond graph"
     part: 3

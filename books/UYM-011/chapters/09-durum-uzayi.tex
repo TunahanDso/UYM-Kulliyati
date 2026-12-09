@@ -1,0 +1,268 @@
+\chapter{Durum Uzayı, DAE ve Hibrit Dinamikler}
+\label{ch:state-dae-hybrid}
+\begin{chaptergoalbox}
+Fiziksel denklemlerden durum uzayı kurmak; denge, doğrusallaştırma, kararlılık, kontrol edilebilirlik ve gözlenebilirliği değerlendirmek; diferansiyel-cebirsel sistemlerde tutarlı başlangıç ve kısıtları anlamak; hibrit modları, olayları ve sıfırlama haritalarını modellemek; sentetik deneylerle matematiksel modelin sınırlarını incelemek.
+\end{chaptergoalbox}
+
+\section{Fiziksel sistemin matematiksel temsili}
+Bir dinamik model, geçmiş girdilerin etkisini taşıyan durum değişkenleri aracılığıyla gelecekteki davranışı belirler. Bir durum seçiminin uygun olması, seçilen değişkenler ve girdilerle gelecekteki davranışın tanımlanabilmesine bağlıdır. Durumun tamamının ölçülebilir olması zorunlu değildir. Ölçülen çıktı ile iç durum bu nedenle ayrılır.
+\[
+\dot{\vect x}=f(t,\vect x,\vect u,\vect p),\qquad
+\vect y=h(t,\vect x,\vect u,\vect p).
+\]
+Burada $\vect x$ durum, $\vect u$ girdi, $\vect p$ parametre, $\vect y$ çıktı vektörüdür. Parametreler deney boyunca sabit kabul edilebilir; aşınma veya sıcaklığa bağlı değişimleri incelenecekse ek durum veya dış girdi olarak modellenebilir. Bir matematiksel modelin çözümünün varlığı ve tekliği uygun düzenlilik koşullarına bağlıdır. Örneğin $f$ yerel Lipschitz koşulunu durum değişkeninde sağlıyor ve zaman açısından yeterince düzenliyse uygun başlangıç koşulu etrafında yerel tek çözüm elde edilir.
+
+\begin{definitionbox}{Durum ve ölçüm}
+Durum, model kapsamında gelecekteki davranış için gerekli iç bilgiyi taşır. Ölçüm ise bu durumun sensör ve ölçüm modeli aracılığıyla elde edilen, gürültü ve belirsizlik içerebilen gözlemidir. Modelin bütün durumlarının doğrudan sensör karşılığı olması gerekmez.
+\end{definitionbox}
+
+\section{Elektromekanik servo modelinden durum uzayına}
+Bölüm 3'te gerilim girdili DC motorun elektriksel ve mekanik denklemleri türetilmişti. Konum durumunu da ekleyelim:
+\[
+L\dot i=v-Ri-k_e\omega,\qquad
+J\dot\omega=k_ti-b\omega-\tau_L,\qquad
+\dot\theta=\omega.
+\]
+Durum $\vect x=[i,\omega,\theta]^\trans$, girdi $\vect u=[v,\tau_L]^\trans$ olsun. Sabit pozitif $L,R,J,b$ ve sabit motor katsayıları altında
+\[
+\dot{\vect x}=A\vect x+B\vect u,\qquad
+A=\begin{bmatrix}
+-R/L&-k_e/L&0\\
+k_t/J&-b/J&0\\
+0&1&0
+\end{bmatrix},
+\quad
+B=\begin{bmatrix}1/L&0\\0&-1/J\\0&0\end{bmatrix}.
+\]
+Açısal hız ve açı ölçülebiliyorsa
+\[
+C=\begin{bmatrix}0&1&0\\0&0&1\end{bmatrix},\qquad D=0.
+\]
+Bu model gerilim girdilidir; Bölüm 1'deki ideal net tork girdili modelle girdi anlamı farklıdır. Doyum, sürücü dinamikleri, kuru sürtünme, termal etki ve mekanik esneklik ihmal edilmiştir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=8mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=31mm,minimum height=12mm,font=\small}]
+\node[b] (e) {Elektriksel\\$L\dot i$};
+\node[b,right=of e] (m) {Mekanik\\$J\dot\omega$};
+\node[b,right=of m] (a) {Kinematik\\$\dot\theta$};
+\draw[->] ([xshift=-12mm]e.west)--node[above]{$v$}(e.west);
+\draw[->] (e)--node[above]{$k_t i$}(m);
+\draw[->] (m)--node[above]{$\omega$}(a);
+\draw[->] (m.south)--++(0,-8mm)-|node[pos=.25,below]{$k_e\omega$}(e.south);
+\draw[->] ([yshift=10mm]m.north)--node[right]{$\tau_L$}(m.north);
+\end{tikzpicture}
+\caption{Elektromekanik bağlaşım ve kinematik durum. Geri EMK elektriksel denkleme karşı yönde etki eder.}
+\end{figure}
+
+\subsection{Denge ve kararlılık}
+Sabit girdide denge için $f(\vect x_e,\vect u_e)=0$ gerekir. Açı durumu dahil edildiğinde $\dot\theta=\omega$ nedeniyle sabit sıfırdan farklı hız, bütün durum için denge değildir; akım ve hız alt sisteminin kararlı çalışma noktasıdır. Sabit gerilim ve yük altında
+\[
+\omega_{\rm ss}=\frac{k_t v-R\tau_L}{Rb+k_tk_e},\qquad
+i_{\rm ss}=\frac{b v+k_e\tau_L}{Rb+k_tk_e}.
+\]
+Bölüm 3 parametreleri $L=.02$ H, $R=2$ ohm, $k_t=k_e=.08$ (uygun SI birimleriyle), $J=.02$ kg\,m$^2$, $b=.04$ Nm\,s/rad, $v=4$ V ve $\tau_L=0$ için $\omega_{\rm ss}\simeq3.70370$ rad/s, $i_{\rm ss}\simeq1.85185$ A bulunur. Akım-hız alt sisteminin kutupları $-99.83646$ ve $-2.16354$ s$^{-1}$, üçüncü kutup ise kinematik integratör nedeniyle sıfırdır. Dolayısıyla akım ve hız alt sistemi asimptotik kararlıdır; bütün konum durumu için sıfıra asimptotik kararlılık sonucu çıkarılamaz.
+
+\subsection{Doğrusallaştırma}
+Genel doğrusal olmayan sistem için denge çevresinde $\delta\vect x=\vect x-\vect x_e$ ve $\delta\vect u=\vect u-\vect u_e$ ile
+\[
+\delta\dot{\vect x}\approx A_e\delta\vect x+B_e\delta\vect u,\quad
+A_e=\left.\frac{\partial f}{\partial\vect x}\right|_e,\quad
+B_e=\left.\frac{\partial f}{\partial\vect u}\right|_e.
+\]
+Bu yaklaşım yereldir. Denge dışındaki bir referans yörünge etrafında zamanla değişen Jacobian matrisleri ortaya çıkabilir. Doyum veya sürtünme işareti gibi düzgün olmayan bölgelerde klasik türev her noktada tanımlı olmayabilir. Bu bölgeleri tek bir sabit matrisle temsil etmek geçiş davranışını gizleyebilir.
+
+\section{Kontrol edilebilirlik ve gözlenebilirlik}
+Doğrusal zamanla değişmeyen $n$ durumlu sistemde kontrol edilebilirlik matrisi
+\[
+\mathcal C=[B_v,\ AB_v,\ \ldots,\ A^{n-1}B_v]
+\]
+ve gözlenebilirlik matrisi
+\[
+\mathcal O=\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}
+\]
+ile tanımlanır. Burada $B_v$ kontrol girdisi gerilimin sütunudur; bozucu yük torku kontrol girdisi olarak sayılmaz. Tam rank, ilgili ideal doğrusal sistem için kontrol edilebilirlik veya gözlenebilirlik koşuludur. Sayısal rank değerlendirmesinde ölçek ve tolerans önemlidir.
+
+\begin{workedexamplebox}{Servo sisteminin yapısal analizi}
+Bölüm 3 parametreleriyle
+\[
+A=\begin{bmatrix}-100&-4&0\\4&-2&0\\0&1&0\end{bmatrix},
+\quad B_v=\begin{bmatrix}50\\0\\0\end{bmatrix}.
+\]
+\[
+\mathcal C=
+\begin{bmatrix}
+50&-5000&499200\\
+0&200&-20400\\
+0&0&200
+\end{bmatrix}.
+\]
+Determinant $2\,000\,000$ olup rank üçtür. Ancak gerilim veya akım sınırları altında her durumun istenen sürede erişilebilir olduğu sonucu çıkmaz. Sadece hız ölçülürse $C_\omega=[0,1,0]$ ve
+\[
+\mathcal O_\omega=
+\begin{bmatrix}0&1&0\\4&-2&0\\-408&-12&0\end{bmatrix}
+\]
+elde edilir; rank ikidir. Başlangıç açı farkı bu çıktıdan belirlenemez. Yalnız açı ölçümünde $C_\theta=[0,0,1]$ için
+\[
+\mathcal O_\theta=
+\begin{bmatrix}0&0&1\\0&1&0\\4&-2&0\end{bmatrix}
+\]
+rank üçtür. İdeal gözlenebilirlik, gürültülü açı ölçümünden akımın pratikte hassas kestirilebileceğini garanti etmez.
+\end{workedexamplebox}
+
+\section{Sürekli ve ayrık zamanlı model}
+Sabit örnekleme aralığı $h$ ve sıfırıncı derece tutucu ile doğrusal sistemin tam ayrık zaman modeli
+\[
+\vect x_{k+1}=A_d\vect x_k+B_d\vect u_k,\quad
+A_d=e^{Ah},\quad B_d=\int_0^h e^{As}B\,\dd s.
+\]
+$A$ terslenemiyorsa $A^{-1}(A_d-I)B$ formülü kullanılamaz. Yukarıdaki konum integratörlü servo matrisi bu duruma örnektir. İntegral ifadesi veya blok matris üstelinden yararlanılabilir:
+\[
+\exp\left(h\begin{bmatrix}A&B\\0&0\end{bmatrix}\right)
+=\begin{bmatrix}A_d&B_d\\0&I\end{bmatrix}.
+\]
+İdeal tork girdili tek durumlu hız modeli için
+\[
+\omega_{k+1}=e^{-bh/J}\omega_k+
+\frac{1-e^{-bh/J}}{b}\tau_k.
+\]
+$h=.005$ s, $J=.02$, $b=.04$ için $A_d=.99004983$, $B_d=.24875416$ (rad/s)/Nm bulunur. Bu katsayılar örnek aralığında sabit tork varsayımıyla tamdır. Euler yöntemindeki $1-bh/J$ katsayısı bunun birinci dereceden yaklaşımıdır. Tam ayrık model, gerçek kontrol yazılımının yürütme gecikmesini kendiliğinden temsil etmez.
+
+\section{Diferansiyel-cebirsel denklemler}
+Birçok fiziksel sistemde yalnızca türev denklemleri bulunmaz. Kirchhoff yasaları, rijit mekanik bağlantılar ve ideal bileşen ilişkileri cebirsel kısıtlar oluşturur. Genel DAE biçimi
+\[
+F(t,\vect y,\dot{\vect y},\vect u)=0
+\]
+olarak yazılır. SUNDIALS IDA bu tür artık denklemleri kullanır ve belirli indeks-bir sistem sınıflarında tutarlı başlangıç koşulları hesaplanmasını destekler \cite{sundialsIDA}. Burada geliştirilen örnekler analitik türetim ve basit indirgeme içindir; genel bir DAE çözücüsü geliştirilmemiştir.
+
+\subsection{Yarı açık indeks-bir sistem}
+Diferansiyel durum $\vect x$, cebirsel değişken $\vect z$ olsun:
+\[
+\dot{\vect x}=f(t,\vect x,\vect z,\vect u),\qquad
+0=g(t,\vect x,\vect z,\vect u).
+\]
+Eğer $g_{\vect z}$ yerel olarak terslenebilir ve gerekli düzenlilik koşulları sağlanırsa örtük fonksiyon teoremiyle $\vect z=\phi(t,\vect x,\vect u)$ elde edilebilir. Bu, düzenli yarı açık indeks-bir sistemin tipik yapısıdır. Cebirsel denklemden değişkenin kaldırılabilmesi her modelde küresel olarak tek çözüm olduğu anlamına gelmez.
+
+\begin{workedexamplebox}{İç dirençli kaynak ve motor}
+İdeal kaynak gerilimi $V_s$, kaynak iç direnci $R_s$ ve motor uç gerilimi $v_b$ olsun. DAE modeli
+\[
+L\dot i=v_b-Ri-k_e\omega,\quad
+J\dot\omega=k_t i-b\omega-\tau_L,\quad
+0=v_b+R_s i-V_s
+\]
+biçimindedir. Cebirsel artık $g=v_b+R_s i-V_s$ için $\partial g/\partial v_b=1$. $v_b=V_s-R_s i$ yazılarak
+\[
+L\dot i=V_s-(R+R_s)i-k_e\omega
+\]
+elde edilir. $V_s=4$ V, $R_s=.2$ ohm, $i(0)=0$, $\omega(0)=0$ ise tutarlı başlangıç $v_b(0)=4$ V, $\dot i(0)=200$ A/s, $\dot\omega(0)=0$ olur. Aynı durumda $v_b(0)=3$ V seçilirse cebirsel artık $-1$ V olur; başlangıç tutarsızdır.
+\end{workedexamplebox}
+
+Cebirsel artık fiziksel birim taşır. Farklı denklemlerde volt, newton ve metre cinsinden artıklar doğrudan tek bir normda karşılaştırılmamalıdır. Referans ölçekleri $s_i>0$ ile $\max_i|F_i|/s_i$ gibi boyutsuz artık denetimi kurulabilir. Küçük artık tek başına gerçek sisteme yakınlık veya küçük durum hatası garantisi değildir; Jacobian koşullanması önemlidir.
+
+\subsection{Rijit mekanik bağ ve Lagrange çarpanı}
+İki dönen atalet rijit bir mil üzerinden bağlansın. İşaret yönleri uyumlu, sürtünmesiz örnekte
+\[
+\begin{aligned}
+J_1\dot\omega_1&=\tau_1-\lambda,\\
+J_2\dot\omega_2&=\tau_2+\lambda,\\
+0&=\omega_1-\omega_2 .
+\end{aligned}
+\]
+$\lambda$ iç bağlantı torkudur. Hız kısıtı türetilerek ivmelerin eşitliği elde edilir:
+\[
+\lambda=\frac{J_2\tau_1-J_1\tau_2}{J_1+J_2},
+\quad \dot\omega=\frac{\tau_1+\tau_2}{J_1+J_2}.
+\]
+$J_1=.005$, $J_2=.015$ kg\,m$^2$, $\tau_1=.12$, $\tau_2=-.02$ Nm için $\lambda=.095$ Nm, ortak ivme $5$ rad/s$^2$ olur. Başlangıç hızları eşit olmalıdır. Konum düzeyinde $\theta_1-\theta_2=0$ kısıtı da eklenen klasik formda konum ve hız başlangıcı uyumu gerekir.
+
+\begin{principlebox}{İndeks ve gizli kısıtlar}
+Hız kısıtının bir kez türetilmesiyle bağlantı torkunun bulunabildiği bu düzenli örnek tipik diferansiyel indeks-iki yapısıdır. Konum düzeyindeki klasik birinci dereceden rijit mekanik DAE ise tipik olarak indeks-üç olabilir. İndeks tanımı kullanılan formülasyona bağlıdır. İndeks indirgeme sırasında özgün kısıtlar ve tutarlı başlangıçlar korunmalıdır.
+\end{principlebox}
+
+Kısıtın türevini entegre etmek özgün konum kısıtının sayısal olarak tam korunmasını garanti etmez; yuvarlama ve integrasyon hatası sürüklenmeye yol açabilir. Projeksiyon, stabilizasyon veya uygun kısıtlı integrasyon yöntemleri farklı enerji ve doğruluk sonuçları doğurabilir. DAE'nin daha düşük boyutlu ODE'ye indirgenmesi mümkündür; ancak değişen temas ve kısıt geometrisinde yeniden formülasyon gerekebilir.
+
+\section{Hibrit sistem: modlar ve olaylar}
+Sürekli fiziksel model ile ayrık işletim durumları bir hibrit sistemde birleşir. Öğretici bir hibrit otomata
+\[
+\mathcal H=(Q,X,F,\operatorname{Inv},E,G,R)
+\]
+ile ifade edilebilir. $Q$ ayrık modlar, $X$ sürekli durum uzayı, $F$ modlara ait dinamikler, $\operatorname{Inv}$ mod geçerlilik bölgeleri, $E$ geçişler, $G$ korullar, $R$ ise olay sıfırlama haritalarıdır. Modelica denklemleri ve olay mekanizmaları sürekli integrasyon ile ayrık güncellemelerin birlikte ifade edilmesine olanak verir \cite{modelica35eq}.
+
+Mod $q$ sabitken $\dot{\vect x}=f_q(\vect x,\vect u,t)$ uygulanır. Olayda geçiş $q^-\to q^+$ gerçekleşebilir ve
+\[
+\vect x^+=R_e(\vect x^-)
+\]
+ile durum güncellenir. Tüm olaylar durum sıçraması gerektirmez. Bir motor tork komutunun aniden kesilmesi ideal hız modelinde ivmeyi değiştirebilir fakat sonlu tork altında hız sürekli kalır. Darbe veya ideal rijit çarpışma gibi etkilerde hız sıçraması fiziksel bir reset haritası gerektirebilir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=12mm,b/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,align=center,text width=37mm,minimum height=13mm}]
+\node[b] (on) {SÜRÜŞ\\$\tau=.14$ Nm};
+\node[b,right=of on] (off) {SERBEST YAVAŞLAMA\\$\tau=0$};
+\draw[->] (on)--node[above,font=\scriptsize]{$\omega=2$}(off);
+\node[below=of off,font=\small,align=center] (n) {Olayda hız sürekli;\\otomatik yeniden sürüş yok.};
+\end{tikzpicture}
+\caption{Sentetik eşik kesme modeli. Gerçek duruş veya emniyet mekanizması olarak tasarlanmamıştır.}
+\end{figure}
+
+\section{Servo eşik olayı: analitik çözüm}
+Bölüm 8'deki aday tasarımdan ayrı bir eğitim deneyinde $J=.02$, $b=.04$, $\tau=.14$ Nm ve başlangıç hızı sıfır olsun. Eşik $\omega_h=2$ rad/s olduğunda ideal tork sıfıra düşürülsün. Yeniden etkinleştirme yoktur. İlk modda
+\[
+\omega(t)=3.5(1-e^{-2t}).
+\]
+Eşik erişilebilir olduğundan olay zamanı
+\[
+t_e=-\frac{J}{b}\ln\left(1-\frac{b\omega_h}{\tau}\right)
+\simeq0.42364893\ {\rm s}.
+\]
+İkinci modda
+\[
+\omega(t)=2e^{-2(t-t_e)},\quad t\ge t_e.
+\]
+Olaydan hemen önce ivme $(.14-.04\cdot2)/.02=3$ rad/s$^2$, hemen sonra $-.04\cdot2/.02=-4$ rad/s$^2$ olur. Hızda sıçrama yoktur. Hızın 1 rad/s'ye inmesi olaydan $\ln2/2\simeq.34657359$ s sonra gerçekleşir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Zaman (s)},ylabel={Hız (rad/s)},xmin=0,xmax=1.2,ymin=0,ymax=3,grid=major,legend pos=north east]
+\addplot[UYMBlue,thick,domain=0:.42364893,samples=60]{3.5*(1-exp(-2*x))};
+\addlegendentry{Sürüş}
+\addplot[UYMGreen,thick,domain=.42364893:1.2,samples=80]{2*exp(-2*(x-.42364893))};
+\addlegendentry{Serbest yavaşlama}
+\addplot[UYMGray,dashed] coordinates {(.42364893,0) (.42364893,2.7)};
+\addplot[UYMRed,dotted,domain=0:1.2]{2};
+\end{axis}
+\end{tikzpicture}
+\caption{Analitik hibrit hız cevabı; olayda hız sürekli, türev süreksizdir.}
+\end{figure}
+
+\subsection{Olay konumlandırma ve adım hatası}
+Sabit adımda yalnız adım sonunu kontrol eden yöntem eşik geçişini geç algılayabilir. $h=.01$ s için olay ilk kez $t=.43$ s ızgara noktasında gözlenir. Tam sürüş çözümünden $\omega(.43)=3.5(1-e^{-.86})\simeq2.01893$ rad/s elde edilir. Olay gecikmesi yaklaşık 6.351 ms'dir. Bu örnekte dinamikler tam çözülmesine rağmen olay konumlandırma hatası vardır.
+
+İşaret değiştiren korul için kök araması yapılabilir. $g(t)=\omega(t)-2$ fonksiyonu $[.42,.43]$ aralığında sürekli ve monoton olduğundan ikiye bölme ile olay zamanı bulunur. Aralık uzunluğu $h$ ve hedef zaman belirsizliği $\epsilon_t$ ise en az $\lceil\log_2(h/\epsilon_t)\rceil$ bölme sonunda aralık uzunluğu hedefin altına iner. Genel hibrit modelde teğet temas, aynı adımda birden fazla kök veya süreksiz korul bu basit yöntemin kapsamı dışındadır.
+
+\section{Histerezis, eşzamanlı olaylar ve Zeno davranışı}
+Bir kontrol modu tek bir eşik çevresinde anlık olarak tekrar etkinleşip devre dışı kalıyorsa çok sık geçişler meydana gelebilir. Ayrı açma ve kapama eşikleri, minimum mod kalış süresi veya kilitlemeli geçiş gibi yöntemler belirli uygulamalarda geçiş sıklığını sınırlar. Bunlar gereksinim ve fiziksel risk değerlendirmesiyle tasarlanmalıdır. Zeno davranışı, sonlu zamanda sonsuz olay birikmesidir; her sık anahtarlama Zeno değildir.
+
+Aynı zamanda birden fazla korul etkinleşebilir. Öncelik, olayların birlikte çözümü ve güncelleme sırası tanımlanmazsa iki simülatör farklı sonuçlar üretebilir. DAE mod değişiminde yeni cebirsel kısıtların sağlanması ve gerekiyorsa tutarlı durum güncellemesi gerekir. Matematiksel reset haritası enerji ve momentum gibi fiziksel koşullarla uyumlu olmalıdır.
+
+\section{Sayısal laboratuvar ve kabul sınırı}
+Ek Python laboratuvarı tam ayrık hız modelini, indeks-bir kaynak DAE artığını, rijit mil kısıtını ve hibrit eşik zamanını hesaplar. İkiye bölme ile olay konumlandırmasını analitik değerle karşılaştırır. CSV çıktısı olay zamanını ayrıca örnekler. Bu uygulama genel amaçlı DAE veya hibrit çözücü değildir; gerçek motor veya emniyet sistemi testi içermez. Bölüm 13'te sayısal yöntemlerin yakınsama, kararlılık ve olay yönetimi daha ayrıntılı ele alınacaktır.
+
+\section{Alıştırmalar}
+\begin{enumerate}
+\item Servo sisteminde yalnız akım ölçülürse gözlenebilirlik matrisinin rankını hesaplayın.
+\item Gerilim sıfır, yük torku sabit iken akım ve hız alt sisteminin kararlı çalışma değerlerini türetin. İşaretlerin fiziksel anlamını açıklayın.
+\item 10 ms örnekleme aralığında ideal tork girdili modelin tam ayrık katsayılarını bulun.
+\item Kaynak DAE'sinde $i(0)=1$ A ve $V_s=4$ V ise tutarlı bara gerilimini bulun.
+\item Rijit mil örneğinde $\tau_2=0$ olursa bağlantı torkunu ve ortak ivmeyi hesaplayın.
+\item Eşik 3.5 rad/s olursa ideal sürüş modeli sonlu zamanda olay oluşturur mu?
+\item Eşik kesme örneğinde olay öncesi ve sonrası kinetik enerjiyi karşılaştırın. Türev neden değişir?
+\item Konum ve hız kısıtları bulunan bir mekanizmanın başlangıç tutarlılığını test etmek için kabul planı oluşturun.
+\end{enumerate}
+\subsection*{Seçili çözümler}
+Birinci soruda akım gözlemi için açı sütunu sıfır kalır; verilen katsayılarla rank ikidir. Üçüncü soruda $A_d=e^{-.02}\simeq.98019867$, $B_d=(1-A_d)/.04\simeq.49503317$ bulunur. Dördüncü soruda $v_b=3.8$ V olur. Beşinci soruda $\lambda=.09$ Nm, ortak ivme 6 rad/s$^2$ olur. Altıncı soruda 3.5 rad/s kararlı hızdır; sıfır başlangıçtan sonlu zamanda erişilmez. Yedinci soruda hız sürekli olduğundan enerji olayın iki yanında $.5J\omega_h^2=.04$ J'dür; tork ve güç dengesi değiştiği için enerji türevi değişir.
+
+\section{Sonuç}
+Durum uzayı, dinamik davranışın sistematik temsilini; DAE, fiziksel ve cebirsel kısıtların birlikte çözümünü; hibrit modeller ise sürekli süreçlerle ayrık olayların birleşimini sağlar. Bir sonraki bölüm elektriksel, mekanik ve diğer fizik alanlarının ortak enerji değişkenleri ve bond graph modelleriyle bütünleştirilmesini inceleyecektir.
+\chapterbibliography
