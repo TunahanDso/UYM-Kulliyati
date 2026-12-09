@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "currency": "TRY",
+  "minor_unit": 2,
+  "student_only": true,
+  "products": [
+    {
+      "id": "department.monthly",
+      "kind": "subscription",
+      "scope": "department",
+      "period_months": 1,
+      "amount_minor": 14900
+    },
+    {
+      "id": "department.annual",
+      "kind": "subscription",
+      "scope": "department",
+      "period_months": 12,
+      "amount_minor": 149000
+    },
+    {
+      "id": "unlimited.monthly",
+      "kind": "subscription",
+      "scope": "library",
+      "period_months": 1,
+      "amount_minor": 24900
+    },
+    {
+      "id": "unlimited.annual",
+      "kind": "subscription",
+      "scope": "library",
+      "period_months": 12,
+      "amount_minor": 249000
+    },
+    {
+      "id": "publication.single",
+      "kind": "publication",
+      "amount_minor": 4999
+    }
+  ],
+  "community": {
+    "group_scopes": [
+      "university",
+      "department"
+    ],
+    "channels": [
+      {
+        "id": "general",
+        "label": "Genel"
+      },
+      {
+        "id": "courses",
+        "label": "Dersler ve sınavlar"
+      },
+      {
+        "id": "technical",
+        "label": "Teknik soru-cevap"
+      },
+      {
+        "id": "career",
+        "label": "Staj ve kariyer"
+      }
+    ],
+    "forum": {
+      "topics_per_week": 1,
+      "timezone": "Europe/Istanbul",
+      "week_start": "monday"
+    }
+  },
+  "reputation": {
+    "source": "publication_reader_vote",
+    "points_per_vote": 1,
+    "levels": [
+      {
+        "name": "Explorer",
+        "rank": "I",
+        "min": 0,
+        "icon": "sprout",
+        "color": "#8496A5"
+      },
+      {
+        "name": "Learner",
+        "rank": "II",
+        "min": 100,
+        "icon": "book-open",
+        "color": "#648DB8"
+      },
+      {
+        "name": "Contributor",
+        "rank": "III",
+        "min": 300,
+        "icon": "lightbulb",
+        "color": "#438878"
+      },
+      {
+        "name": "Researcher",
+        "rank": "IV",
+        "min": 750,
+        "icon": "flask-conical",
+        "color": "#926EB5"
+      },
+      {
+        "name": "Distinguished",
+        "rank": "V",
+        "min": 1500,
+        "icon": "award",
+        "color": "#B58C45"
+      },
+      {
+        "name": "Excellence",
+        "rank": "VI",
+        "min": 3000,
+        "icon": "trophy",
+        "color": "#D4A34D"
+      }
+    ]
+  }
+}
