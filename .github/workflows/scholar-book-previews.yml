@@ -1,0 +1,76 @@
+name: Scholar book preview build
+on:
+  push:
+    branches: ['work/scholar-publishing-engine']
+    paths:
+      - 'scholar/publishing/**'
+      - '.github/workflows/scholar-book-previews.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scholar-book-preview-build
+  cancel-in-progress: true
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - book: UYM-004
+            source: work/uym-004-embedded-architecture
+          - book: UYM-005
+            source: work/uym005-power-motion
+          - book: UYM-006
+            source: work/uym-006-modern-robotics
+          - book: UYM-007
+            source: work/uym007-perception-foundations
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.source }}
+          persist-credentials: false
+          path: source
+      - name: Install isolated build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures qpdf python3-yaml poppler-utils
+      - name: Validate editorial plan and included chapters
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          mkdir -p output
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json
+      - name: Build preview without publishing credentials
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          cd "source/books/$BOOK"
+          latexmk -r ../../latexmkrc -pdf -pdflatex='pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error %O %S' main.tex
+          test -s main.pdf
+          if grep -E 'There were undefined references|There were undefined citations|Citation .* undefined|Reference .* undefined' main.log; then
+            echo 'Unresolved references: publication blocked'
+            exit 1
+          fi
+      - name: Verify PDF and produce preview receipt
+        env:
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          cp "source/books/$BOOK/main.pdf" output/book.pdf
+          /usr/bin/python3 publisher/scholar/publishing/preview_catalog.py --book "$BOOK" --source source --output output/catalog.json --pdf output/book.pdf
+          pdftotext -f 1 -l 3 output/book.pdf output/frontmatter.txt
+          pdftoppm -f 1 -l 1 -scale-to 1000 -png output/book.pdf output/cover
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.book }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
