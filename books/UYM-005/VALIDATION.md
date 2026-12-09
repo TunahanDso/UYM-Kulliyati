@@ -72,3 +72,16 @@ Bu sonuçlar ideal, tersinir, tek değişken aralıklı modelin sayısal tutarl�
 | 100 | 5,177675585 | 102,132107 | 3,016935227 | 76,203223 |
 
 Kayıp kesişimi 25708,751104745053 Hz. G_A=0,0432; G_B=0,0567. Sabit nokta eşitliği, frekans ve ortam sıcaklığı artışında Tj artışı, daha iyi soğutmada Tj düşüşü ve G>=1 reddi doğrulandı. Bu sonuçlar sentetik sabit E_sw ve doğrusal R(T) modeliyle sınırlıdır; hiçbir ticari cihazın nitelendirilmesi değildir. PDF derlemesi, görsel inceleme ve bağımsız teknik kabul bekliyor.
+
+## Bölüm 06 — kapı sürücü ve anahtarlama kayıp bütçesi
+
+Yerel Python 3 ortamında ch06-switching.py kaynak metni çalıştırıldı. Aynı metin Git dalına eklendi. 20 dış kapı direnci × 29 ölü zaman noktası = 580 CSV veri satırı. Tüm assert kontrolleri geçti. Kısmi kayıp yalnız temsilî anahtarın gerilim rampası çakışma kaybı ve iki ölü zaman aralığı kaybından oluşur; tam yarım köprü kaybı değildir. Sentetik zamanlama koşulu negatif payda ihlal edilir; pozitif pay donanım güvenliği kanıtı değildir.
+
+| Dış Rg (ohm), td=100 ns | Ramp kaybı (W) | Ölü zaman (W) | Kısmi toplam (W) | Pay (ns) |
+|---:|---:|---:|---:|---:|
+| 1 | 0,216 | 0,108 | 0,324 | 51 |
+| 5 | 0,504 | 0,108 | 0,612 | 39 |
+| 10 | 0,864 | 0,108 | 0,972 | 24 |
+| 20 | 1,584 | 0,108 | 1,692 | -6 |
+
+Bootstrap düşümü: 0,22454545454545452 V; ideal LC rezonansı: 59313545,28476475 Hz; parazitik endüktans enerjisi: 1,35e-6 J. Yük bütçesi ve LC bağıntısı doğrulandı. Gerçek dalga şekilleri, cihaz verileri, yüksek gerilimli test ve PDF görsel kabulü kapsam dışındadır.
