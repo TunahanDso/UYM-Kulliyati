@@ -1,6 +1,6 @@
 # UYM-004 — Modern Gömülü Sistem Mimarisi
 
-**Durum:** Aktif geliştirme; 30/30 bölüm taslağı; Kısım I–VI içerik yazımı tamamlandı. Nihai teknik, yapısal ve görsel kabul açık.
+**Durum:** 1.0.0 birinci eğitim baskısı adayı; bütün bölümler yazılmıştır. Yayın durumu canlı kabul ve dağıtım kaydına bağlıdır.
 
 UYM-001'in sistem mimarisi, UYM-002'nin fiziksel modelleri ve UYM-003'ün kontrol/kestirim zinciri bu kitapta gerçek yürütme sözleşmelerine dönüşür. Final vaka 300 mm servo için MCU + Linux hibrit kontrol platformudur. C ve Rust kaynakları aşamalı eklenir.
 

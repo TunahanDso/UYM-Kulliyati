@@ -4,8 +4,8 @@ subtitle: "Fiziksel ölçümden güvenilir çevre bilgisine"
 series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
-status: in_progress
-edition: "0.19.0"
+status: release_candidate
+edition: "1.0.0"
 source_format: latex
 current_part: 7
 current_chapter: 38

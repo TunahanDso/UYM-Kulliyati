@@ -1,6 +1,6 @@
 # UYM-007 — Algılama, Sensör Füzyonu ve Makine Görüsü
 
-**Durum:** Geliştirme baskısı 0.19.0; 38/38 bölüm ilk taslak, yayın kabulü henüz yok.
+**Durum:** 1.0.0 birinci eğitim baskısı adayı; bütün bölümler yazılmıştır. Yayın durumu canlı kabul ve dağıtım kaydına bağlıdır.
 
 - [Kitap planı](book-plan.md)
 - [Bölüm 1](chapters/01-algilama-problemi.tex)

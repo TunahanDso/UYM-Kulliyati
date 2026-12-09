@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "book_id": "UYM-004",
+  "version": "1.0.0",
+  "scope": "educational_first_edition",
+  "required_chapters": 30,
+  "acceptance_workflow": ".github/workflows/build-uym-004.yml",
+  "prior_technical_run": 48347077035,
+  "approval": "Author requested first-edition publication after technical acceptance; no physical certification or independent peer-review claim."
+}
