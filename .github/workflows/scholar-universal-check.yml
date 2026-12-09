@@ -1,0 +1,36 @@
+name: Scholar universal catalog checks
+on:
+  push:
+    branches: ['work/scholar-universal-catalog']
+    paths: ['scholar/publishing/**', '.github/workflows/scholar-universal-check.yml']
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test universal manifest and discovery
+        run: |
+          python -m pip install PyYAML==6.0.2
+          python scholar/publishing/test_universal.py
+      - name: Inspect all discovered live source branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python scholar/publishing/discover_books.py > discovery.json
+          python - <<'PY'
+          import json, pathlib, subprocess
+          items=json.load(open("discovery.json"))["include"]
+          assert any(x["book"]=="UYM-008" for x in items)
+          for x in items:
+              print(x["book"],x["branch"],x["sha"])
+              target=pathlib.Path("source-"+x["book"])
+              subprocess.run(["git","fetch","--depth=1","origin",x["sha"]],check=True)
+              subprocess.run(["git","worktree","add","--detach",str(target),"FETCH_HEAD"],check=True)
+              subprocess.run(["python","scholar/publishing/preview_catalog.py","--book",x["book"],"--source",str(target),"--output",x["book"]+".json"],check=True)
+          PY
