@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\begin{axis}[width=.78\linewidth,height=.70\linewidth,axis equal image,xlabel={$x$ [m]},ylabel={$y$ [m]},xmin=-.75,xmax=.75,ymin=-.75,ymax=.75,grid=major]
+\addplot[only marks,mark=*,mark size=.45pt,UYMBlue] table[x=x_m,y=y_m,col sep=comma]{simulations/data/ch05_workspace.csv};
+\addplot[UYMAmber,thick,domain=0:360,samples=181] ({.7*cos(x)},{.7*sin(x)});
+\addplot[UYMAmber,thick,domain=0:360,samples=181] ({.1*cos(x)},{.1*sin(x)});
+\end{axis}
+\end{tikzpicture}
