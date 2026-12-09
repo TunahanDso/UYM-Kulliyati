@@ -16,7 +16,7 @@ BOOKS = {
  "UYM-007": ("Algılama, Sensör Füzyonu ve Makine Görüsü", "book-plan.md", 38),
 }
 def normalize_status(s):
-    s = str(s).strip().casefold()
+    s = str(s).strip().casefold().replace("\u0307","")
     if s == "planned" or s == "planlandı": return "planned"
     if s == "draft" or s.startswith(("taslak", "ilk taslak")): return "draft"
     raise ValueError("unknown editorial status: "+s)
@@ -53,8 +53,18 @@ def inspect(book, folder):
     if any(n>len(rows) for n in nums): raise ValueError("unknown chapter")
     for rel,n in includes:
         p=folder/(rel+".tex")
-        if not p.is_file() or p.is_symlink() or len(p.read_bytes())<300:
-            raise ValueError("missing or empty chapter source: "+rel)
+        if not p.is_file() or p.is_symlink(): raise ValueError("missing chapter source: "+rel)
+        raw=p.read_text(encoding="utf-8")
+        # Some books organize chapters as short wrappers around substantial section files.
+        if len(raw.encode("utf-8"))<300:
+            sub=re.findall(r"\\input\{(chapters/ch\d{2}/[A-Za-z0-9_-]+)\}",raw)
+            if not sub: raise ValueError("empty chapter source: "+rel)
+            total=0
+            for name in sub:
+                child=folder/(name+".tex")
+                if not child.is_file() or child.is_symlink(): raise ValueError("missing section: "+name)
+                total+=child.stat().st_size
+            if total<300: raise ValueError("empty chapter sections: "+rel)
         if rows[int(n)-1][2]!="draft": raise ValueError("included chapter is still planned: "+n)
     drafts=[n for n,_,s in rows if s=="draft"]
     # A written source file is not an editorial acceptance or a published chapter.
