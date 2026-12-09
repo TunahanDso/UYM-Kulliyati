@@ -111,17 +111,22 @@ pub fn notebook_delete(db:&Connection,a:&str,id:i64)->rusqlite::Result<()>{
 #[serde(deny_unknown_fields)]
 pub struct Point { pub x:f64,pub y:f64 }
 #[derive(Serialize,Deserialize,Debug,Clone,PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct TextRect { pub x:f64,pub y:f64,pub w:f64,pub h:f64 }
+#[derive(Serialize,Deserialize,Debug,Clone,PartialEq)]
 #[serde(tag="kind",rename_all="lowercase",deny_unknown_fields)]
 pub enum Mark {
     Ink { color:String,width:f64,points:Vec<Point>,highlight:bool },
-    Text { color:String,at:Point,text:String,size:f64 }
+    Text { color:String,at:Point,text:String,size:f64 },
+    Textbox { color:String,#[serde(rename="box")] area:TextRect,text:String,size:f64 }
 }
 fn good_point(p:&Point)->bool{(0.0..=1.0).contains(&p.x)&&(0.0..=1.0).contains(&p.y)}
 fn good_color(s:&str)->bool{matches!(s,"#172033"|"#2463eb"|"#c52b38"|"#16834b"|"#e6aa00")}
 pub fn valid_marks(m:&[Mark])->bool{
     m.len()<=300 && m.iter().all(|m|match m{
         Mark::Ink{color,width,points,highlight:_}=>good_color(color)&&(1.0..=24.0).contains(width)&&!points.is_empty()&&points.len()<=1000&&points.iter().all(good_point),
-        Mark::Text{color,at,text,size}=>good_color(color)&&good_point(at)&&!text.trim().is_empty()&&text.chars().count()<=240&&(10.0..=36.0).contains(size)
+        Mark::Text{color,at,text,size}=>good_color(color)&&good_point(at)&&!text.trim().is_empty()&&text.chars().count()<=240&&(10.0..=36.0).contains(size),
+        Mark::Textbox{color,area,text,size}=>good_color(color)&&(0.0..=1.0).contains(&area.x)&&(0.0..=1.0).contains(&area.y)&&(0.035..=1.0).contains(&area.w)&&(0.035..=1.0).contains(&area.h)&&area.x+area.w<=1.000000001&&area.y+area.h<=1.000000001&&!text.trim().is_empty()&&text.chars().count()<=1000&&(10.0..=36.0).contains(size)
     })
 }
 pub fn markup_load(db:&Connection,a:&str,b:&str,r:&str,p:u32)->rusqlite::Result<Vec<Mark>>{
@@ -148,6 +153,17 @@ mod tests{
         assert!(!valid_marks(&[Mark::Text{color:"#badbad".into(),at:Point{x:2.0,y:0.5},text:"x".into(),size:16.0}]));
         markup_save(&db,"a","UYM-003","v1",1,&[]).unwrap();
         assert!(markup_load(&db,"a","UYM-003","v1",1).unwrap().is_empty());
+    }
+    #[test]fn textbox_roundtrip_and_legacy_compatibility(){
+        let db=open(Path::new(":memory:")).unwrap();
+        let legacy=r##"{"kind":"text","color":"#2463eb","at":{"x":0.1,"y":0.2},"text":"Eski","size":16}"##;
+        let boxed=r##"{"kind":"textbox","color":"#2463eb","box":{"x":0.1,"y":0.2,"w":0.4,"h":0.3},"text":"Satır 1\nSatır 2","size":16}"##;
+        let marks:Vec<Mark>=vec![serde_json::from_str(legacy).unwrap(),serde_json::from_str(boxed).unwrap()];
+        assert!(valid_marks(&marks));
+        markup_save(&db,"a","UYM-004","v1",1,&marks).unwrap();
+        assert_eq!(markup_load(&db,"a","UYM-004","v1",1).unwrap(),marks);
+        let invalid=Mark::Textbox{color:"#2463eb".into(),area:TextRect{x:0.9,y:0.2,w:0.4,h:0.3},text:"bad".into(),size:16.0};
+        assert!(!valid_marks(&[invalid]));
     }
     #[test]fn notebook_scope(){
         let db=open(Path::new(":memory:")).unwrap();
