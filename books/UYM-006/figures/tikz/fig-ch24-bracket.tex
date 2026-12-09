@@ -1,0 +1,10 @@
+\begin{tikzpicture}[>=Latex]
+\coordinate(A)at(0,0);\coordinate(B)at(3,0);\coordinate(C)at(.3,-.85);
+\draw[->,UYMBlue,very thick](A)--(B)node[midway,above]{İleri};
+\draw[->,UYMAmber,thick](3.45,0)arc(0:18:.45);
+\draw[->,UYMGreen,very thick](B)--(C)node[midway,below]{Geri};
+\draw[->,UYMRed,dashed,thick](A)--(C)node[midway,left]{Net};
+\draw[->,gray](.65,-.72)arc(18:0:.35);
+\fill(A)circle(.06);\fill(C)circle(.06);
+\node[font=\small]at(1.6,-1.35){Küçük dönme ve öteleme bileşimi};
+\end{tikzpicture}
