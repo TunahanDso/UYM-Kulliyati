@@ -1,7 +1,7 @@
 name: Scholar notification center
 on:
   push:
-    branches: ['work/scholar-notification-center']
+    branches: ['work/scholar-notification-center', 'work/scholar-live-catalog']
     paths: ['scholar/desktop/**', '.github/workflows/scholar-notifications.yml']
   pull_request:
     branches: ['release/scholar']
@@ -32,6 +32,13 @@ jobs:
           npx tsc src/markupGeometry.ts --target ES2022 --module ES2022 --outDir annotation-test --skipLibCheck
           cp src/markupGeometry.test.mjs annotation-test/
           node annotation-test/markupGeometry.test.mjs
+      - name: Engineering catalogue regression
+        if: github.ref == 'refs/heads/work/scholar-live-catalog'
+        run: |
+          npx tsc src/academicTaxonomy.ts --target ES2022 --module commonjs --moduleResolution node --resolveJsonModule --esModuleInterop --skipLibCheck --outDir taxonomy-test
+          echo '{"type":"commonjs"}' > taxonomy-test/package.json
+          cp tests/academic-taxonomy.test.cjs taxonomy-test/
+          node taxonomy-test/academic-taxonomy.test.cjs
       - name: Install pinned browser test runner
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
