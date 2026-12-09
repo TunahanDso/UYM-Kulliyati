@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=Latex,n/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,align=center,font=\small,minimum height=10mm}]
+\node[n](a)at(0,0){Hesapla $L_V,L_A$};
+\node[n](b)at(0,-1.4){$L\ge L_V$?};
+\node[n](c)at(-2.4,-3){$t_a^V>0$?};
+\node[n](d)at(2.4,-3){$L\le L_A$?};
+\node[n](e)at(-3.7,-4.9){Hız ve\\ivme platosu};
+\node[n](f)at(-1.2,-4.9){Yalnız hız\\platosu};
+\node[n](g)at(1.2,-4.9){Yalnız jerk};
+\node[n](h)at(3.7,-4.9){İvme platosu};
+\draw[->](a)--(b);\draw[->](b)--node[above left]{Evet}(c);\draw[->](b)--node[above right]{Hayır}(d);
+\draw[->](c)--node[left]{Evet}(e);\draw[->](c)--node[right]{Hayır}(f);
+\draw[->](d)--node[left]{Evet}(g);\draw[->](d)--node[right]{Hayır}(h);
+\end{tikzpicture}
