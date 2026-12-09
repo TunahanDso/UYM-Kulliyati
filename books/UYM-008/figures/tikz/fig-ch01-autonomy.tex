@@ -1,0 +1,15 @@
+\begin{tikzpicture}[node distance=6mm, every node/.style={font=\small}, block/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum height=12mm,text width=23mm,align=center}]
+\node[block] (world) {Fiziksel\\dünya};
+\node[block,right=of world] (sense) {Algılama\\ve kestirim};
+\node[block,right=of sense] (plan) {Görev ve\\planlama};
+\node[block,right=of plan] (guard) {Güvenlik\\gözetimi};
+\node[block,below=of guard] (control) {Kontrol ve\\eyleyiciler};
+\draw[-{Latex},thick] (world)--(sense);
+\draw[-{Latex},thick] (sense)--(plan);
+\draw[-{Latex},thick] (plan)--(guard);
+\draw[-{Latex},thick] (guard)--(control);
+\draw[-{Latex},thick] (control)-|(world);
+\draw[-{Latex},dashed] (sense.south) |- (control.west);
+\node[above=of plan] (goal) {Hedef, yetki, iptal};
+\draw[-{Latex}] (goal)--(plan);
+\end{tikzpicture}

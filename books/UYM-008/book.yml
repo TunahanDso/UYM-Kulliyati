@@ -1,7 +1,13 @@
 id: UYM-008
 title: "Modern Otonom Sistemler"
+subtitle: "Algılamadan güvenli fiziksel eyleme"
 series: UYM
 author: "Tunahan Delisalihoğlu"
 language: tr
-status: planned
+status: in_progress
+edition: "0.1.0"
 source_format: latex
+current_part: 1
+current_chapter: 1
+planned_chapters: 40
+draft_chapters: 1
