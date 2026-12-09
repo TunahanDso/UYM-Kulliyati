@@ -1,1 +1,21 @@
-{"schema":1,"books":[]}
+{
+  "schema": 1,
+  "books": [
+    {
+      "book": "UYM-004",
+      "sha": "633b03b52b78a95563f49d7e3b049f2be43c3549"
+    },
+    {
+      "book": "UYM-005",
+      "sha": "b7396c0622f95c6fe7d68fae8e1f4df8020663b0"
+    },
+    {
+      "book": "UYM-006",
+      "sha": "a531a21c505f99baf7eeb2993e8b3f9a63c1960b"
+    },
+    {
+      "book": "UYM-007",
+      "sha": "25408f3b8afc3f79d97a979a8de11f42aca3c4e6"
+    }
+  ]
+}
