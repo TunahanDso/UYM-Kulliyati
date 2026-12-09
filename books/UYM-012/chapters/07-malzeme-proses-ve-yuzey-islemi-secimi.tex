@@ -1,0 +1,194 @@
+\chapter{Malzeme, İmalat Prosesi ve Yüzey İşlemi Seçimi}
+\label{ch:materials}
+\begin{chaptergoalbox}
+Okuyucu malzeme özelliklerini işlevsel gereksinimlerden türetebilecek, Ashby performans indislerini fiziksel modellerden çıkarabilecek, rijitlik ve dayanım kısıtlarını birlikte uygulayabilecek, yorulma ve termal uyumsuzluk risklerini değerlendirebilecek, imalat ve yüzey işlemi zincirini seçebilecek ve yaşam döngüsü maliyetleri ile doğrulama planını oluşturabilecektir.
+\end{chaptergoalbox}
+
+\section{Malzeme seçimi bir sistem tasarım kararıdır}
+Önceki bölümde bir montajın tolerans ve ölçüm modelini kurduk. Bu bölümde toleransları belirleyen fiziksel parçaların hangi malzeme ve proseslerle gerçekleştirileceğini inceliyoruz. Aynı geometrinin çelik, alüminyum veya polimer ile üretilmesi sadece kütleyi değiştirmez. Yük altında şekil değiştirme, sıcaklıkla boyut değişimi, titreşim davranışı, elektriksel ve termal özellikler, yorulma, korozyon, işleme ve birleştirme yöntemi de değişir.
+
+Malzeme, proses, geometri ve kullanım koşulları bağımsız seçimler değildir. Bir alaşımın yüksek akma dayanımı belirli bir ısıl işlem durumuna bağlı olabilir. Kaynak veya yüksek sıcaklıkta son işlem bu durumu değiştirebilir. Ekstrüzyon, döküm ve haddeleme aynı nominal kimyasal bileşime rağmen farklı mikroyapı, yön bağımlılığı, kusur popülasyonu ve yüzey kalitesi oluşturabilir. Dolayısıyla mühendislik malzeme tanımı yalnız aile adı veya alaşım numarası içermez: ürün biçimi, kondisyonu, yönü, boyut aralığı, proses geçmişi, kabul şartları ve izlenebilirlik de tanımlanmalıdır \cite{ashby2017,callister2018}.
+
+\input{figures/tikz/fig-ch07-selection-loop}
+
+\begin{definitionbox}{İşlev, kısıt, hedef ve serbest değişken}
+İşlev parçanın ne yaptığıdır. Kısıt ihlal edilemeyecek gereksinimdir. Hedef, uygulanabilir seçenekler arasında iyileştirilmek istenen niceliktir. Serbest değişken tasarımcının değiştirmesine izin verilen geometri, malzeme veya proses parametresidir.
+\end{definitionbox}
+Ashby yaklaşımında önce kısıtları sağlayamayan seçenekler elenir, sonra fiziksel hedefe uygun indis ile sıralama yapılır \cite{ashby2017}. Örneğin gıda temasına uygunluk, elektriksel yalıtım veya çalışma sıcaklığı zorunlu ise düşük kütle puanı bu şartların ihlalini telafi edemez.
+
+\section{Özelliklerin fiziksel anlamı ve veri kalitesi}
+Elastisite modülü $E$ (Pa), küçük elastik deformasyonda gerilme-gerinim eğiminin bir ölçüsüdür. Yoğunluk $\rho$ (kg/m$^3$), birim hacim kütlesidir. Akma dayanımı $\sigma_y$ (Pa), kullanılan tanım ve deney koşullarına göre kalıcı deformasyon başlangıcını temsil eder. Çekme dayanımı $\sigma_u$ (Pa), mühendislik gerilme eğrisindeki en yüksek değerdir. Bunlar birbirinin yerine kullanılamaz. Sertlik yerel batmaya karşı direnci; kırılma tokluğu çatlak ilerlemesine karşı direnci; yorulma davranışı çevrimsel yükler altındaki hasarı; sürünme ise zamana bağlı deformasyonu anlatır.
+
+\begin{table}[htbp]\centering\small
+\caption{Hesap örneklerinde kullanılacak temsili metal verileri; tedarik şartnamesi değildir}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+Aday & $E$ (GPa) & $\rho$ (kg/m$^3$) & $\sigma_y$ (MPa) & $\alpha$ ($10^{-6}$/K)\\
+\midrule
+Çelik S & 210 & 7850 & 350 & 12\\
+Alüminyum A & 69 & 2700 & 240 & 23\\
+Titanyum T & 114 & 4430 & 800 & 8,6\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Tablo belirli bir alaşım, ürün formu veya sıcaklık için garanti edilen özellikleri içermez. Eğitim modeli için seçilen yuvarlatılmış değerlerdir. Gerçek satın alma kararında üretici verisi, malzeme standardı, minimum garanti değerleri, parti sertifikası ve uygulamaya uygun testler gerekir. Özellikle kompozitlerde yönsel modüller ve dayanımlar, polimerlerde sıcaklık, nem, zaman ve deformasyon hızı önemlidir. Tek skaler $E$ her malzeme için yeterli model değildir.
+
+\section{Eksenel yük altında hafif tasarım}
+Uzunluğu $L$ (m), kesiti $A$ (m$^2$) olan düzgün çubuk eksenel çekme kuvveti $F$ (N) taşısın. Kütle $m=\rho AL$ (kg), doğrusal elastik uzama $\delta=FL/(EA)$ (m) olur. Uzama sınırı $\delta_{\max}$ verilirse:
+\[
+ A\geq \frac{FL}{E\delta_{\max}},\qquad
+ m_{\min}=\frac{FL^2}{\delta_{\max}}\frac{\rho}{E}.
+\]
+Aynı uzunluk, yük ve hedef uzama ile serbest kesit alanı varsayımında kütleyi azaltmak için $M_1=E/\rho$ maksimize edilir. Dayanım kısıtı etkinse, izin verilen gerilme $\sigma_{\mathrm{allow}}=\sigma_y/n_s$ ile ($n_s$ boyutsuz seçilmiş emniyet katsayısı):
+\[
+ A\geq\frac{Fn_s}{\sigma_y},\qquad
+ m_{\min}=\frac{Fn_sL\rho}{\sigma_y}.
+\]
+Bu kez $M_2=\sigma_y/\rho$ uygun indistir. Her iki kısıt varsa gerekli alan iki sınırın maksimumudur. Basınç yükünde burkulma, bağlantıda yerel gerilmeler, çevrimsel yük ve sıcaklık ayrıca incelenir. Emniyet katsayısı örnek hesabın bir parçasıdır; mevzuat veya risk analizi yerine geçmez.
+
+\section{Eğilme altında hafif ve rijit kiriş}
+Servo ekseninin bir taşıyıcı braketini uçtan yüklenen ideal konsol kiriş olarak ele alalım. Kare kesit kenarı $b$ (m), kesit alanı $b^2$, atalet momenti $I=b^4/12$ (m$^4$), uç kuvveti $F$ (N) ve serbest uzunluk $L$ (m) olsun. Euler--Bernoulli yaklaşımı altında:
+\[
+ \delta=\frac{FL^3}{3EI}=\frac{4FL^3}{Eb^4},\qquad
+ \sigma_{\max}=\frac{6FL}{b^3}.
+\]
+Bu model küçük sehim, ideal ankastre, homojen izotropik malzeme, statik yük ve kesme deformasyonunun ihmalini varsayar. Geometriyi kare kesit ailesi içinde ölçekleyebildiğimizde rijitlik ve dayanım için:
+\[
+ b_{\delta}=\left(\frac{4FL^3}{E\delta_{\max}}\right)^{1/4},\quad
+ b_{\sigma}=\left(\frac{6FLn_s}{\sigma_y}\right)^{1/3}.
+\]
+Gerekli kenar $b=\max(b_{\delta},b_{\sigma})$, kütle $m=\rho L b^2$ olur.
+
+\begin{derivationbox}{Ashby eğilme indisleri}
+Rijitlik etkin ise $m=\rho L(4FL^3/(E\delta_{\max}))^{1/2}$. Yalnız malzemeye bağlı faktör $\rho/\sqrt E$ olduğundan $M_3=\sqrt E/\rho$ maksimize edilir. Dayanım etkin ise $m=\rho L(6FLn_s/\sigma_y)^{2/3}$; $M_4=\sigma_y^{2/3}/\rho$ maksimize edilir. Bu indisler benzer kare kesitler ve serbest kesit boyutu içindir. Sabit genişlikli levha, sabit hacim veya farklı kesit şekli farklı indis oluşturabilir.
+\end{derivationbox}
+
+\input{figures/tikz/fig-ch07-ashby}
+
+\subsection{Bütünleşik braket örneği}
+$L=0{,}12$ m, $F=300$ N, $\delta_{\max}=0{,}10$ mm ve $n_s=2$ için üç metal adayını karşılaştıralım. Dış hacim zarfı nedeniyle $b\leq30$ mm şartı olsun. Bu örnek önceki 0,10 mm eksen konum hedefiyle aynı sayıyı kullanmakla birlikte farklı bir yerel braket gereksinimidir; konum hata bütçesine doğrudan eklenmesi uygun değildir.
+
+Çelik ve alüminyumun rijitlik, dayanım ve kütle değerleri Python uygulamasında hesaplanır. Rijitlik sınırlı durumda alüminyum daha büyük kesit gerektirir fakat düşük yoğunluğu nedeniyle daha hafif olabilir. Ancak kesit zarfı daraldığında bu avantaj kullanılamayabilir. Uygulanabilirlik filtresi bu nedenle sıralamadan önce uygulanır.
+
+\begin{wrongmodelbox}{En büyük özgül dayanım her zaman en iyi seçim değildir}
+Yorulma, rijitlik veya sabit bağlantı geometrisi belirleyiciyse akma dayanımının artması kesiti küçültmeye izin vermeyebilir. Örneğin ısıl işlemle akma dayanımı önemli ölçüde değişirken elastisite modülü çok daha az değişebilir. Dayanımı yükseltmek, rijitlik sınırlı brakette aynı oranda kütle kazancı sağlamaz.
+\end{wrongmodelbox}
+
+\section{Titreşim, kütle ve kontrol sistemi ilişkisi}
+Bir mekanik modun bir serbestlik dereceli yaklaşık modeli için eşdeğer rijitlik $k$ (N/m), modal kütle $m_e$ (kg) ve sönüm $c$ (N s/m):
+\[
+ m_e\ddot x+c\dot x+kx=F(t),\qquad
+ f_n=\frac{1}{2\pi}\sqrt{k/m_e}.
+\]
+Uçta kütle bulunan konsolun statik uç rijitliği $k=3EI/L^3$ olarak tahmin edilebilir. Kirişin dağıtılmış kütlesi ve bağlantı esnekliği önem kazanırsa tek serbestlik dereceli model güncellenir. Örneğin aynı rijitlikte modal kütlenin 2 kg'dan 1 kg'a düşmesi doğal frekansı $\sqrt2$ kat artırır. Aynı zamanda motorun ivmelendirmesi gereken toplam kütle değişir. Buna karşılık malzeme değişikliği nedeniyle rijitliğin düşmesi doğal frekansı azaltabilir. Kontrolcü bant genişliği, rezonans ve filtre ayarı yeniden doğrulanmalıdır.
+
+\section{Yorulma, kırılma ve hasar birikimi}
+Çevrimsel gerilme için $\sigma_{\max},\sigma_{\min}$ (MPa) ile genlik ve ortalama:
+\[
+ \sigma_a=(\sigma_{\max}-\sigma_{\min})/2,\qquad
+ \sigma_m=(\sigma_{\max}+\sigma_{\min})/2.
+\]
+S--N eğrisi, belirli deney koşullarında gerilme genliği ile çevrim ömrü ilişkisini verir. Yüzey, boyut, çentik, sıcaklık, çevre, üretim kusurları ve yük oranı sonuçları etkiler. Bazı malzemelerde belirgin bir yorulma sınırı bulunmayabilir; evrensel bir sonsuz ömür iddiası yapılmamalıdır.
+
+Çekme yönünde ortalama gerilme için basit doğrusal Goodman taraması:
+\[
+ \frac{\sigma_a}{S_e}+\frac{\sigma_m}{\sigma_u}\leq1/n_f.
+\]
+$S_e$ uygulamaya ve hedef ömre uygun düzeltilmiş yorulma dayanımı (MPa), $\sigma_u$ çekme dayanımı (MPa), $n_f$ örnek yorulma emniyet katsayısıdır \cite{shigley2020}. $S_e=160$ MPa, $\sigma_u=500$ MPa, $\sigma_a=80$ MPa ve $\sigma_m=50$ MPa için sol taraf 0,60; hesaplanan sınır katsayısı 1,667 olur. $n_f=2$ hedefi sağlanmaz. Yerel elastik gerilme yoğunlaşması, plastik gerinim ve çok eksenli yüklerde daha uygun modeller gerekir.
+
+Değişken genlikli yükler için Miner doğrusal hasar yaklaşımında $n_i$ gerçekleşen çevrim sayısı, $N_i$ aynı gerilme sınıfındaki tahmini kırılma ömrü:
+\[
+ D=\sum_i n_i/N_i.
+\]
+Örneğin $n=(200000,40000,10000)$ ve $N=(2000000,400000,50000)$ çevrim için $D=0{,}40$. $D=1$ varsayımsal hasar sınırıdır; yük sırası, aşırı yük, çevre etkisi ve saçılımı içermediğinden kesin arıza zamanı değildir.
+
+Çatlaklı parçada doğrusal elastik kırılma mekaniğinin basit modu için $K_I=Y\sigma\sqrt{\pi a}$ (MPa$\sqrt{\mathrm m}$); $Y$ boyutsuz geometri faktörü, $\sigma$ MPa, $a$ çatlak boyutu m. Örnek $Y=1{,}12$, $\sigma=150$ MPa, $a=1$ mm için $K_I\approx9{,}42$ MPa$\sqrt{\mathrm m}$. Karşılaştırılan tokluk değerinin geometri, kalınlık, sıcaklık ve deney koşulları açısından geçerli olması gerekir. Bu hesap yorulma çatlağı büyümesini veya plastik çökme sınırını kapsamaz.
+
+\input{figures/tikz/fig-ch07-goodman}
+
+\section{Isıl uyumsuzluk ve yüzey-arayüz mühendisliği}
+Çelik ray alüminyum tabana bağlandığında ısıl genleşme farkı nominal geometrinin korunmasını zorlaştırabilir. Serbest genleşme farkı:
+\[
+ \Delta L=(\alpha_A-\alpha_S)L\Delta T.
+\]
+300 mm uzunluk ve 30 K sıcaklık farkında tablodaki katsayılarla 0,099 mm göreli serbest genleşme elde edilir. Bağlantılar bu farkı engellerse gerçek sapma ve gerilme, iki parçanın rijitlikleri, bağlantı noktaları ve sıcaklık alanına bağlıdır. Tam kısıtlı tek çubuk için ideal termal gerilme büyüklüğü $E\alpha|\Delta T|$ olabilir; iki farklı malzemeli montaja bu formül doğrudan uygulanamaz.
+
+Yüzey işleminin geometrik etkisi de tolerans zincirine dahil edilir. Silindirik dış yüzeyde dışa doğru etkin kaplama kalınlığı $t$ (mm) ise çap artışı $2t$; delik iç yüzeyinde içe büyüme $t$ ise çap azalışı $2t$ olur. Örneğin delik ve milde etkin büyüme ayrı ayrı 8 mikrometre ise çapsal boşluk 32 mikrometre azalır. Önceki bölümdeki 7--41 mikrometre boşluk aralığı ideal olarak $[-25,9]$ mikrometreye dönüşür. Bu sonuç her kaplama türü için toplam tabaka kalınlığının tamamının dışa büyüdüğünü varsaymaz; anodik oksit gibi dönüşüm tabakalarında gerçek etkin boyut değişimi proses verisinden belirlenmelidir.
+
+\section{Korozyon, aşınma ve triboloji}
+Korozyon malzemenin çevreyle elektrokimyasal veya kimyasal etkileşimi sonucu bozulmasıdır. Galvanik korozyon için farklı elektrokimyasal davranıştaki iletken malzemeler arasında elektriksel bağlantı ve elektrolit yolu bulunmalıdır. Alan oranı, elektrolit, yüzey filmi ve ortam belirleyicidir. Küçük anodik alanın büyük katodik alanla birleşmesi yerel hasarı artırabilir. Paslanmaz çelik bağlantı elemanı ile alüminyum gövde, nemli ve tuzlu ortamda bu açıdan incelenmelidir \cite{asm-al-corrosion}.
+
+Uygun izolasyon, drenaj, çevreye uygun kaplama ve bağlantı tasarımı birlikte seçilir. Elektriksel izolasyonun EMC ekranlama veya koruyucu topraklama işlevini engellememesi için sistem arayüzleri kontrol edilir. Tuz püskürtme deneyi gibi hızlandırılmış deneylerin süresi, tek başına sahadaki takvim ömrüne çevrilemez.
+
+Basit Archard kaymalı aşınma modelinde aşınma hacmi:
+\[
+ V_w=K_w\frac{Fs}{H}.
+\]
+$V_w$ m$^3$, $K_w$ boyutsuz deneysel aşınma katsayısı, $F$ normal kuvvet N, $s$ kayma mesafesi m, $H$ sertlik Pa. $K_w=10^{-6}$, $F=50$ N, $s=10000$ m ve $H=2$ GPa varsayılırsa $V_w=2{,}5\times10^{-10}$ m$^3$ veya 0,25 mm$^3$ bulunur. Bu model belirli kaymalı temas koşullarına aittir. Rulman yuvarlanma yorulması, yağ filminin çökmesi ve abrazyon gibi diğer mekanizmalar için uygun model seçilmelidir.
+
+\section{İmalat ve yüzey işlemi zinciri}
+Bir malzemeyi seçmek proses zincirini de seçmektir. Örneğin servo ekseni gövdesinde ekstrüzyon, kaba işleme, gerekiyorsa gerilim giderme, son işleme, çapak alma, yüzey işlemi, temizleme ve son ölçüm farklı sıralarda değerlendirilebilir. Bu sıra malzemenin gerçek kondisyonuna ve tedarikçinin onaylanmış prosesine göre belirlenmelidir.
+
+\begin{table}[htbp]\centering\small
+\caption{Yüzey ve ısıl işlem seçenekleri için mühendislik değerlendirmesi}
+\begin{tabularx}{\textwidth}{p{.23\textwidth}XX}
+\toprule
+İşlem & Olası hedef & Kontrol edilmesi gereken etkiler\\
+\midrule
+Sertleştirme ve temperleme & Çelikte dayanım ve tokluk dengesi & Çarpılma, sertlik profili, çatlak ve boyut\\
+Nitrürleme & Yüzey sertliği ve aşınma direnci & Tabaka derinliği, malzeme uygunluğu, boyut\\
+Anodik oksidasyon & Alüminyum yüzey koruması & Etkin boyut artışı, elektriksel temas, yorulma\\
+Pasivasyon & Uygun paslanmaz yüzeyin temizliği ve pasifliği & Malzeme ve proses uyumu, yüzey kontaminasyonu\\
+Boya/toz kaplama & Çevresel bariyer ve görünüm & Film kalınlığı, yapışma, maskeleme ve temas yüzeyleri\\
+Taşlama ve honlama & Geometri ve yüzey bütünlüğü & Isıl hasar, ölçüm, kalıntı gerilme\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Yüzey pürüzlülüğü için profil aritmetik ortalama sapması $R_a$, aynı ölçüm yönü ve tanımlı filtreleme koşullarında karşılaştırılmalıdır. Aynı $R_a$ değerine sahip iki yüzeyin tepe-vadi geometrileri ve sürtünme davranışı farklı olabilir. Conta, yatak ve elektriksel temas yüzeylerinin ihtiyaçları aynı değildir. Ölçüm yöntemi ve yüzey parametresi işlevle ilişkilendirilir.
+
+\input{figures/tikz/fig-ch07-process-chain}
+
+\section{Çok kriterli karar ve yaşam döngüsü maliyeti}
+Uygulanabilir adaylar arasında yalnız ham malzemenin kilogram fiyatını karşılaştırmak yetersizdir. Başlatılan parça başına ham malzeme $m_r$ (kg), kilogram maliyeti $c_m$ (PB/kg), işlem maliyeti $c_p$, yüzey işlemi $c_s$, kontrol $c_q$, hurda geri kazanımından net kredi $c_r$ (hepsi PB/başlatılan parça) ve nihai verim $y$ olsun:
+\[
+ c_g=(m_rc_m+c_p+c_s+c_q-c_r)/y.
+\]
+Örneğin A için $m_r=0{,}60$, $c_m=160$, $c_p=90$, $c_s=35$, $c_q=12$, $c_r=8$, $y=0{,}95$; B için $m_r=1{,}20$, $c_m=70$, $c_p=80$, $c_s=25$, $c_q=12$, $c_r=5$, $y=0{,}98$ olsun. İyi ürün başına maliyetler $225/0{,}95=236{,}84$ ve $196/0{,}98=200$ PB olur. Bunlar tedarikçi teklifi değildir. Sabit takım yatırımı, enerji, taşıma, servis ve değiştirme maliyetleri ayrı eklenmelidir.
+
+Yaşam döngüsü maliyetini zaman değerine göre değerlendirmek için başlangıç maliyeti $C_0$ (PB), yıl $t$ için beklenen gider $C_t$ (PB), yıllık iskonto oranı $r$ (boyutsuz) ve ufuk $N$ (yıl):
+\[
+ C_{\mathrm{LC}}=C_0+\sum_{t=1}^{N}\frac{C_t}{(1+r)^t}.
+\]
+Örnek A için 236,84 PB başlangıç ve üç yıl boyunca 12 PB/yıl gider; B için 200 PB başlangıç ve 30 PB/yıl gider, $r=0{,}10$ kabul edilsin. A'nın bugünkü maliyeti yaklaşık 266,68 PB, B'nin 274,61 PB olur. Düşük başlangıç maliyeti her zaman düşük yaşam döngüsü maliyeti sağlamaz.
+
+Ölçülemeyen veya farklı birimlerdeki tercihlerin ağırlıklı puanlamasında önce zorunlu kısıtlar elenir. Kütle, yaşam döngüsü maliyeti ve tedarik riski gibi hedefler ortak yön ve ölçeğe normalize edilir. Pareto üstünlüğünde bir aday tüm hedeflerde en az diğer aday kadar iyi ve en az birinde daha iyi ise diğer adayı baskılar. Baskın olmayan adaylar arasındaki seçim ağırlıkların ve veri belirsizliğinin duyarlılığıyla raporlanır.
+
+\section{Doğrulama planı ve tedarik şartnamesi}
+Servo ekseni braketi için ilk seçim, fiziksel model ve temsilî malzeme verileriyle yalnız aday daraltmadır. Satın alma şartnamesi uygun malzeme standardı, alaşım, ürün formu, kondisyon, boyut, izlenebilirlik, mekanik özellikler, yüzey işlemi, maskeleme, kritik toleranslar ve kabul yöntemini içermelidir. Gereksiz dar kimyasal veya geometrik şartlar tedarik riskini yükseltebilir; gevşek tanımlar ise farklı davranan partilere izin verebilir.
+
+Numune deneyinde kütle ve geometri ölçülür, rijitlik ve yük altında konum sapması incelenir, görev çevriminde sıcaklık ve titreşim kaydedilir. Yüzey işlemi sonrasında kritik çaplar tekrar ölçülür; çevre ve bağlantı uyumluluğu doğrulanır. Yorulma ve korozyon deneyleri gerçek kullanım mekanizmasına göre planlanır. Proses veya tedarikçi değişiminde önceki kanıtların geçerliliği değerlendirilir. Bu bölüm fiziksel ürün kalifikasyonu gerçekleştirmemektedir.
+
+\section{Yeniden üretilebilir uygulama ve bölüm özeti}
+Python uygulaması eksenel ve eğilme indislerini, braket boyutlarını, Goodman ve Miner modellerini, çatlak taramasını, termal ve kaplama etkilerini, aşınma ile yaşam döngüsü maliyetini yeniden hesaplar. CSV dosyaları varsayımsal malzeme verileri ve doğrulama planını içerir. Model parametrelerinin gerçek malzeme garantileri olmadığı belirtilmiştir.
+\begin{itemize}
+\item İşlev, kısıt, hedef ve serbest değişkenler açık mı?
+\item Malzeme indisleri doğru yük ve geometri varsayımından türetildi mi?
+\item Ürün formu, kondisyonu ve proses geçmişi tanımlı mı?
+\item Yorulma, çatlak, sıcaklık, korozyon ve aşınma mekanizmaları incelendi mi?
+\item Yüzey işleminin boyut ve elektriksel arayüz etkisi değerlendirildi mi?
+\item Tedarikçi verisi ve fiziksel doğrulama planı var mı?
+\item Üretim verimi ve yaşam döngüsü maliyeti hesaba katıldı mı?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item Rijitlik sınırlı kare kesitli kirişte yük iki katına çıkarsa gerekli kenar ve kütle hangi oranda artar?
+\item Goodman örneğinde ortalama gerilme 100 MPa olursa hesaplanan sınır katsayısı nedir?
+\item Miner örneğinin üçüncü yük sınıfındaki çevrim sayısı 20000 olursa hasar nedir?
+\item 450 mm çelik ray ve alüminyum gövde 40 K ısınırsa serbest genleşme farkı nedir?
+\item Önceki bölümdeki çapsal boşluk 7--41 mikrometre iken yalnız milin etkin dış yüzey büyümesi 5 mikrometre olursa yeni aralık nedir?
+\item Bir taşıyıcı veya muhafaza için en az üç malzeme-proses alternatifi seçiniz. Fiziksel kısıtlar, maliyet, yüzey işlemi ve doğrulama planını gerekçelendiriniz.
+\end{enumerate}
+\textbf{Sayısal kontrol:} 1. kenar $2^{1/4}$, kütle $\sqrt2$ kat; 2. yaklaşık 1,429; 3. 0,60; 4. 0,198 mm; 5. $[-3,31]$ mikrometre.
+\chapterbibliography
