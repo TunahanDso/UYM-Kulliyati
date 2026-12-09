@@ -1,6 +1,6 @@
 # UYM-009 — Endüstriyel Haberleşme ve Dağıtık Kontrol Sistemleri
 
-**Durum:** Geliştirme baskısı 0.16.0; 16/41 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.17.0; 17/41 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Ağlı kontrol problemini kurmak](chapters/01-agli-kontrol-problemi.tex)
@@ -79,3 +79,7 @@ Sayısal laboratuvar: `python3 books/UYM-009/simulations/python/ch01-networked-c
 - [Bölüm 16 — EtherCAT ve çevrimsel süreç verisi](chapters/16-ethercat-surec-verisi.tex)
 - [Bölüm 16 Python laboratuvarı](simulations/python/ch16-ethercat.py): `python3 books/UYM-009/simulations/python/ch16-ethercat.py`
 - [Bölüm 16 doğrulama kaydı](validation/ch16.md)
+
+- [Bölüm 17 — PROFINET RT ve IRT](chapters/17-profinet-rt-irt.tex)
+- [Bölüm 17 Python laboratuvarı](simulations/python/ch17-profinet.py): `python3 books/UYM-009/simulations/python/ch17-profinet.py`
+- [Bölüm 17 doğrulama kaydı](validation/ch17.md)
