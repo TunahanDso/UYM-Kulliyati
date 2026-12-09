@@ -1,0 +1,20 @@
+name: Scholar product domain
+on:
+  pull_request:
+    branches: [release/scholar]
+    paths: ['scholar/product/**', '.github/workflows/scholar-product-domain.yml']
+  push:
+    branches: ['work/scholar-student-product-foundation']
+    paths: ['scholar/product/**', '.github/workflows/scholar-product-domain.yml']
+permissions:
+  contents: read
+jobs:
+  domain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scholar/product/domain.test.mjs
