@@ -2,7 +2,7 @@ name: Scholar independent editorial sync
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/scholar-editorial-sync.yml']
+    paths: ['.github/workflows/scholar-editorial-sync.yml', 'CATALOG.md', 'engineering-plan.json']
   schedule:
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d56c1d0f2c711ed6730e462d4757afac03fd00f3
+          ref: 79424ab998027c50eed62cdceca820e661d3e4c1
           persist-credentials: false
       - name: Install trusted parser dependencies
         run: python -m pip install PyYAML==6.0.2 -r scholar/publishing/requirements.txt
@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d56c1d0f2c711ed6730e462d4757afac03fd00f3
+          ref: 79424ab998027c50eed62cdceca820e661d3e4c1
           persist-credentials: false
       - name: Install trusted parser dependencies
         run: python -m pip install PyYAML==6.0.2 -r scholar/publishing/requirements.txt
