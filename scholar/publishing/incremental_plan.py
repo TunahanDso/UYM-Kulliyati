@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlencode
 from auto_preview import request
+import oidc_preview
 
 BOOK=re.compile(r"UYM-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})")
 SHA=re.compile(r"[a-f0-9]{40}")
@@ -40,11 +41,11 @@ def select(items,catalog,releases):
             if version.split(".")[0]!="0":reason="final_preserved"
             elif old and old["source_commit"]==source and old["preview_source_commit"]==source and old["preview_version"]==version and active["source_commit"]==source:
                 reason="unchanged_preview"
-        elif old and old["source_commit"]==source and old["preview_version"] is None:
+        if reason is None and old and old["source_commit"]==source:
             chapters=old.get("chapters")
             if isinstance(chapters,list) and chapters and all(isinstance(z,dict) and isinstance(z.get("included"),bool) for z in chapters):
                 included=sum(z["included"] for z in chapters)
-                if included==0:reason="unchanged_plan"
+                if included==0 and not active:reason="unchanged_plan"
                 elif included*5<len(chapters):reason="below_preview_threshold"
         if reason:skipped.append({"book":book,"reason":reason})
         else:pending.append(x)
@@ -55,6 +56,8 @@ def read_state(items):
     for start in range(0,len(items),50):
         batch=[x["book"] for x in items[start:start+50]]
         if any(not BOOK.fullmatch(x) for x in batch):raise ValueError("invalid book ID")
+        if oidc_preview.enabled():
+            c,a=oidc_preview.state(batch);catalog.extend(c);releases.extend(a);continue
         filt="in.("+",".join(batch)+")"
         # Fetch small metadata only; zero-content state determined separately
         # from chapter data for books without a release.

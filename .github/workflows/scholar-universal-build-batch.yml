@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix: ${{ fromJSON(inputs.books) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -97,7 +97,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix: ${{ fromJSON(inputs.books) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -150,13 +150,17 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   publish:
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
     needs: [build, verify]
     if: ${{ inputs.publish && needs.build.result == 'success' && needs.verify.result == 'success' }}
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix: ${{ fromJSON(inputs.books) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -215,9 +219,9 @@ jobs:
         env:
           BOOK: ${{ matrix.book }}
           SOURCE: ${{ matrix.sha }}
-          SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
-          SCHOLAR_R2_ENDPOINT: ${{ vars.SCHOLAR_R2_ENDPOINT }}
-          SCHOLAR_R2_BUCKET: ${{ vars.SCHOLAR_R2_BUCKET }}
+          SCHOLAR_PUBLISHER_OIDC: '1'
+          SCHOLAR_R2_ENDPOINT: https://17f8946d060778e011c633e17f449327.r2.cloudflarestorage.com
+          SCHOLAR_R2_BUCKET: uym-scholar-books-staging
           AWS_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SCHOLAR_R2_SECRET_ACCESS_KEY }}
         run: python scholar/publishing/publish_verified.py publish --receipt verification.json --book "$BOOK" --source "$SOURCE" --version "0.1.$GITHUB_RUN_ID" --folder candidate

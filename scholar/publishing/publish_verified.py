@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import zipfile
 from auto_preview import snapshot, request, publish, validate_candidate
+import oidc_preview
 
 def extract(archive,receipt,book,source,version,folder):
     d=json.loads(receipt.read_text())
@@ -37,6 +38,8 @@ def activate(folder,receipt,book,source,version):
     if d["state"]=="verified_candidate":
         publish(book,source,version,folder,d["pages"])
     elif d["state"]=="verified_plan":
+        if oidc_preview.enabled():
+            print(json.dumps({"book":book,"state":"editorial_sync_owns_plan"}));return
         c,active=snapshot(book)
         if active:
             print(json.dumps({"book":book,"state":"existing_release_preserved"}));return

@@ -31,12 +31,16 @@ on:
 permissions:
   contents: read
   actions: read
+  id-token: write
 concurrency:
   group: scholar-universal-preview-${{ inputs.publish && 'production' || 'validation' }}
   cancel-in-progress: ${{ !inputs.publish }}
 jobs:
   discover:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
     timeout-minutes: 10
     outputs:
       batches: ${{ steps.discover.outputs.batches }}
@@ -68,6 +72,7 @@ jobs:
       - name: Select changed or missing releases
         if: inputs.incremental == true
         env:
+          SCHOLAR_PUBLISHER_OIDC: ${{ inputs.publish && '1' || '0' }}
           SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
         run: python scholar/publishing/incremental_plan.py --discovery discovery.json --output pending.json
       - id: discover

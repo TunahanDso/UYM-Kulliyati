@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 import boto3
 from botocore.config import Config
 from manifest import build_manifest
+import oidc_preview
 from publish import BUCKET, ENDPOINT, SUPABASE, upload_verified, verify_pdf
 
 BOOK_ID=re.compile(r"UYM-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})")
@@ -36,6 +37,8 @@ def single(table,query):
     if not isinstance(rows,list) or len(rows)>1: raise ValueError("Expected at most one record")
     return rows[0] if rows else None
 def snapshot(book):
+    if oidc_preview.enabled():
+        c,a=oidc_preview.state([book]);return (c[0] if c else None,a[0] if a else None)
     c=single("scholar_editorial_catalog",{"book_id":"eq."+book,"select":"source_commit,preview_version,preview_source_commit"})
     active=single("scholar_releases",{"book_id":"eq."+book,"active":"eq.true","select":"version,source_commit"})
     return c,active
@@ -77,7 +80,8 @@ def publish(book,source,version,folder,verified_pages=None):
     if active and tuple(map(int,active["version"].split(".")))>=tuple(map(int,version.split("."))):raise RuntimeError("Newer or equal active version")
     s3=boto3.client("s3",endpoint_url=ENDPOINT,region_name="auto",config=Config(s3={"addressing_style":"path"},request_checksum_calculation="when_required",response_checksum_validation="when_required"))
     upload_verified(s3,BUCKET,pdf,manifest)
-    result=request("rpc/scholar_ci_preview",{"p_book":book,"p_title":title,"p_source":source,"p_version":version,"p_sha":a["sha256"],"p_bytes":a["bytes"],"p_pages":pages,"p_chapters":chapters})
+    payload={"p_book":book,"p_title":title,"p_source":source,"p_version":version,"p_sha":a["sha256"],"p_bytes":a["bytes"],"p_pages":pages,"p_chapters":chapters}
+    result=oidc_preview.call({"action":"activate","preview":payload}) if oidc_preview.enabled() else request("rpc/scholar_ci_preview",payload)
     if result.get("state") in ("final_preserved","unchanged"):
         print(json.dumps({"book":book,"state":result["state"]}));return
     if result.get("state")!="active_preview" or result.get("object_key")!=a["key"]:raise RuntimeError("Activation response mismatch")
