@@ -1,0 +1,256 @@
+\chapter{Koordinat Sistemleri ve Rijit Cisim Dönüşümleri}
+\label{chap:rigid-transformations}
+\begin{chaptergoalbox}
+Okuyucu fiziksel nokta ile koordinatlarını ayırabilecek; sağ elli referans çerçeveleri kurabilecek; dönme matrisini baz vektörlerinden türetebilecek; aktif ve pasif dönüşümleri, Euler açıları, eksen-açı ve quaternion temsillerini karşılaştırabilecek; homojen dönüşümleri doğru yönde zincirleyebilecek; sensör, takım ve taban çerçevelerini zaman ve hata bütçesiyle birlikte doğrulayabilecektir.
+\end{chaptergoalbox}
+
+\section{Bir nokta, birden fazla koordinat}
+Robotun kamerasında ölçülen nesne, robot tabanına göre farklı sayılarla ifade edilir. Bu sayılar aynı fiziksel noktayı gösterebilir. Referans çerçevesi (frame), bir orijin ve yönlendirilmiş bazdır. Nokta koordinatı orijinden noktaya giden vektörün bazdaki bileşenleridir. Orijin değişikliği noktanın koordinatını etkiler, serbest yön vektörünü ötelemez.
+
+Bu bölüm sütun vektörleri, sağ elli ortonormal bazlar, metre ve radyan kullanır. \({}^{A}p_P\), fiziksel \(P\) noktasının \(A\) çerçevesindeki koordinatıdır. \({}^{A}R_B\), \(B\) bileşenlerini \(A\) bileşenlerine çevirir. Soldaki üst indis hedef, sağdaki alt indis kaynak çerçevesidir. \({}^{A}t_B\), \(B\) orijininin \(A\) içindeki konumudur. Geometrik robotik için \cite{lynch2017,siciliano2009,spong2006} temel başvuru kaynaklarıdır.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch03-frames}
+\caption{Aynı fiziksel noktanın iki farklı çerçevede gösterimi.}
+\end{figure}
+
+\section{Baz, iç çarpım ve sağ ellilik}
+Ortonormal bir baz \((e_1,e_2,e_3)\) için \(e_i^\trans e_j=\delta_{ij}\); sağ ellilik için \(e_1\times e_2=e_3\). Bir vektör \(v=\sum_i v_i e_i\) ise \(e_j\) ile iç çarpımdan \(v_j=e_j^\trans v\) bulunur. Eğik bazda bu kestirme geçerli değildir: baz matrisinin tersi kullanılır.
+
+\(B\) baz vektörleri \(A\) bileşenlerinde \(b_1,b_2,b_3\) olsun. Bu sütunlardan
+\[
+{}^AR_B=[b_1\ b_2\ b_3],\qquad {}^Av={}^AR_B{}^Bv
+\]
+elde edilir. Sütunların ortonormalliği \(R^\trans R=I\) verir. Determinant alınırsa \((\det R)^2=1\). Sağ ellilik pozitif dalı seçer. Determinantı \(-1\) olan ortogonal matris saf dönme değil, yansıma bileşeni içeren bir dönüşümdür.
+\begin{definitionbox}{Dönme matrisi}
+\[
+SO(3)=\{R\in\R^{3\times3}:R^\trans R=I,\ \det R=1\}.
+\]
+Dokuz matris elemanı bulunmasına rağmen yalnız üç yerel bağımsız yönelim serbestliği vardır.
+\end{definitionbox}
+İç çarpım korunur: \((Ru)^\trans(Rv)=u^\trans R^\trans Rv=u^\trans v\). Böylece uzunluk ve açı değişmez. Ters dönüşüm \({}^BR_A=({}^AR_B)^\trans\)'dir. Transpozun ters olması yalnız ortogonallik doğrulandığında geçerlidir.
+
+\section{Temel dönmeler ve aktif--pasif ayrımı}
+Pozitif dönüş sağ el kuralıyla tanımlanır. \(+z\) etrafında \(\alpha\) dönmesi \(+x\)'i \(+y\)'ye doğru taşır. Düzlemde izdüşümle
+\[
+R_z(\alpha)=\begin{bmatrix}
+\cos\alpha&-\sin\alpha&0\\\sin\alpha&\cos\alpha&0\\0&0&1
+\end{bmatrix}
+\]
+elde edilir. Diğer eksenler için
+\[
+R_x(\alpha)=\begin{bmatrix}1&0&0\\0&\cos\alpha&-\sin\alpha\\0&\sin\alpha&\cos\alpha\end{bmatrix},
+\quad
+R_y(\alpha)=\begin{bmatrix}\cos\alpha&0&\sin\alpha\\0&1&0\\-\sin\alpha&0&\cos\alpha\end{bmatrix}.
+\]
+Aktif dönmede fiziksel vektör aynı çerçeve içinde değiştirilir: \(v'=Rv\). Pasif dönüşümde vektör sabit, koordinat bazları değişir. Eğer \(B\) bazının \(A\)'ya göre yönelimi \(R_z(\pi/2)\) ise \(A\)'dan \(B\)'ye bileşen dönüşümü \(R_z(-\pi/2)\)'dir.
+\begin{workedexamplebox}{İki farklı fiziksel soru}
+\(v=e_x=(1,0,0)^\trans\) için aktif \(+90^\circ\) z dönmesi \(e_y\)'yi üretir. Fiziksel vektörü sabit tutup baz eksenlerini \(+90^\circ\) döndürdüğümüzde yeni koordinat \(-e_y\)'dir. İki sonuç farklı fiziksel soruları yanıtlar.
+\end{workedexamplebox}
+
+\section{Dönme sırası ve değişmeli olmama}
+Sütun vektöründe sağdaki matris önce uygulanır. Sabit eksenlerde önce x, sonra z dönmesi \(R_zR_x\) ile ifade edilir. Mevcut yönelim \(R\) ve yeni artış \(Q\) ise dünya ekseninde \(R'=QR\), gövde ekseninde \(R'=RQ\) kullanılır. Bu iki işlem aynı sayısal artışla farklı fiziksel hareket üretir.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch03-order}
+\caption{Dönme sırasının fiziksel sonucu.}
+\end{figure}
+\begin{workedexamplebox}{Dönme sırası}
+\(R_z(\pi/2)R_x(\pi/2)e_x=e_y\), ancak \(R_x(\pi/2)R_z(\pi/2)e_x=e_z\). Çarpım sırası hatası sayısal yuvarlama değil, farklı mekanizma geometrisidir.
+\end{workedexamplebox}
+
+\section{Euler açıları ve gimbal lock}
+Bu cilt ZYX yaw--pitch--roll sözleşmesini
+\[
+R=R_z(\psi)R_y(\theta)R_x(\phi)
+\]
+olarak tanımlar. \(\psi,\theta,\phi\) sırasıyla yaw, pitch ve roll; \(c_\alpha=\cos\alpha,\ s_\alpha=\sin\alpha\) olsun. Matris çarpımını açarsak
+\[
+R=\begin{bmatrix}
+c_\psi c_\theta&c_\psi s_\theta s_\phi-s_\psi c_\phi&c_\psi s_\theta c_\phi+s_\psi s_\phi\\
+s_\psi c_\theta&s_\psi s_\theta s_\phi+c_\psi c_\phi&s_\psi s_\theta c_\phi-c_\psi s_\phi\\
+-s_\theta&c_\theta s_\phi&c_\theta c_\phi
+\end{bmatrix}.
+\]
+Ana dal \(-\pi/2<\theta<\pi/2\) için \(\cos\theta>0\); dolayısıyla
+\[
+\theta=\operatorname{atan2}(-R_{31},\sqrt{R_{11}^2+R_{21}^2}),
+\quad
+\psi=\operatorname{atan2}(R_{21},R_{11}),\quad
+\phi=\operatorname{atan2}(R_{32},R_{33}).
+\]
+İndisler 1 tabanlıdır. Başka açı dalları aynı yönelimi gösterebilir. \(\theta=\pi/2\) için \(R_{11}=R_{21}=R_{32}=R_{33}=0\) olur. Matris yalnız \(\phi-\psi\) farkına bağlıdır. Örneğin \((0.4,\pi/2,0.7)\) ve \((1.4,\pi/2,1.7)\) aynı yönelimi verir. Bu Euler koordinat tekilliğidir; mekanizmanın fiziksel serbestlik kaybı değildir.
+
+\subsection{Açısal hız ile Euler hızının ayrımı}
+Dünya çerçevesinde açısal hız üç anlık dönmenin aynı çerçevede toplamıdır:
+\[
+{}^A\omega=e_z\dot\psi+R_z(\psi)e_y\dot\theta+
+R_z(\psi)R_y(\theta)e_x\dot\phi.
+\]
+Sütun sırası roll, pitch, yaw olmak üzere
+\[
+{}^A\omega=E\begin{bmatrix}\dot\phi\\\dot\theta\\\dot\psi\end{bmatrix},
+\quad E=\begin{bmatrix}
+c_\psi c_\theta&-s_\psi&0\\s_\psi c_\theta&c_\psi&0\\-s_\theta&0&1
+\end{bmatrix}.
+\]
+\(\det E=\cos\theta\). Her iki hız türünün birimi rad/s olsa da fiziksel anlamları aynı değildir. \(E^\trans E\)'nin özdeğerleri \(1,1+\sin\theta,1-\sin\theta\)'dır. Spektral koşul sayısı:
+\[
+\kappa_2(E)=\sqrt{\frac{1+|\sin\theta|}{1-|\sin\theta|}}.
+\]
+\(80^\circ\)'de yaklaşık 11.43, \(89^\circ\)'de 114.59; 90 derecede harita tekildir. Kontrolcüde Euler hızını açısal hız sanmak özellikle bu bölgede ciddi hata üretir.
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch03-euler-conditioning}
+\caption{ZYX hız haritasının koşul sayısı; tekilliğe yaklaşırken büyüyen sayısal hassasiyet.}
+\end{figure}
+
+\section{Eksen--açı ve Rodrigues eşitliği}
+Birim eksen \(n\), açı \(\beta\) ve \(v=v_\parallel+v_\perp\), \(v_\parallel=n(n^\trans v)\) olsun. Dönme eksen üzerindeki bileşeni değiştirmez; dik düzlemdeki bileşen iki boyutlu dönme geçirir:
+\[
+Rv=v_\parallel+\cos\beta\,v_\perp+\sin\beta(n\times v).
+\]
+Çapraz çarpım matrisi
+\[
+[n]_\times=\begin{bmatrix}0&-n_z&n_y\\n_z&0&-n_x\\-n_y&n_x&0\end{bmatrix}
+\]
+ile \([n]_\times v=n\times v\). Ayrıştırmayı düzenleyip \([n]_\times^2=nn^\trans-I\) kullanırsak
+\[
+R=\cos\beta I+(1-\cos\beta)nn^\trans+\sin\beta[n]_\times
+=I+\sin\beta[n]_\times+(1-\cos\beta)[n]_\times^2.
+\]
+İzden \(\cos\beta=(\operatorname{tr}R-1)/2\) bulunur. \(0<\beta<\pi\) ve uçlardan yeterince uzakta
+\[
+n=\frac1{2\sin\beta}\begin{bmatrix}R_{32}-R_{23}\\R_{13}-R_{31}\\R_{21}-R_{12}\end{bmatrix}.
+\]
+Sıfır açıda eksen belirlenemez; yarım turda eksenin işareti belirsizdir ve payda sıfır olur. Bu bölgeler özel sayısal dallar gerektirir.
+
+\section{Birim quaternionlar}
+Skaler-ilk Hamilton sözleşmesi \(Q=(w,u)\), \(u=(x,y,z)^\trans\) kullanılır. Birim quaternion \(w^2+u^\trans u=1\) sağlar. Çarpım
+\[
+Q_1\otimes Q_2=(w_1w_2-u_1^\trans u_2,\ w_1u_2+w_2u_1+u_1\times u_2)
+\]
+şeklindedir. Eşlenik \(Q^*=(w,-u)\), birim normda \(Q^{-1}=Q^*\). Eksen-açıdan \(Q=(\cos(\beta/2),n\sin(\beta/2))\). Saf vektör quaternionu \(V=(0,v)\) ile aktif dönme \(V'=Q\otimes V\otimes Q^*\)'dir. Çarpımlar açılırsa
+\[
+v'=(w^2-u^\trans u)v+2u(u^\trans v)+2w(u\times v),
+\quad R(Q)=I+2w[u]_\times+2[u]_\times^2.
+\]
+\(Q\) ve \(-Q\) aynı dönmeyi gösterir; \(S^3\) dönme uzayını çift örter.
+\begin{workedexamplebox}{Quaternion ile z dönmesi}
+\(Q=(\sqrt2/2,0,0,\sqrt2/2)\) ve \(v=e_x\) için sonuç \(e_y\)'dir. Bütün quaternion bileşenlerinin işaretini ters çevirmek fiziksel sonucu değiştirmez. Bileşen farkını doğrudan yönelim hatası kabul etmek hatalıdır.
+\end{workedexamplebox}
+
+\subsection{Matristen quaternion elde etmek}
+İz dalı \(w=\frac12\sqrt{1+\operatorname{tr}R}\), \(x=(R_{32}-R_{23})/(4w)\), \(y=(R_{13}-R_{31})/(4w)\), \(z=(R_{21}-R_{12})/(4w)\) verir. Yarım tur yakınında \(w\to0\). Alternatif olarak \(4x^2=1+R_{11}-R_{22}-R_{33}\) ve çevrimsel diğer ifadeler kullanılır. En büyük kare bileşen seçilir ve pozitif karekök alınır. Örneğin x dalında \(w=(R_{32}-R_{23})/(4x)\), \(y=(R_{12}+R_{21})/(4x)\), \(z=(R_{13}+R_{31})/(4x)\). Sonuç birim norma getirilir. Matrisin ortogonalliği ve determinantı önce kontrol edilmelidir.
+
+\subsection{SLERP ve yönelim hatası}
+Birim \(Q_0,Q_1\) için \(d=Q_0^\trans Q_1\). \(d<0\) ise \(Q_1\leftarrow-Q_1\), \(d\leftarrow-d\) seçilerek kısa yay kullanılır. \(\Omega=\arccos d\) ve \(s\in[0,1]\) ile
+\[
+Q(s)=\frac{\sin((1-s)\Omega)}{\sin\Omega}Q_0+
+\frac{\sin(s\Omega)}{\sin\Omega}Q_1.
+\]
+Bu, küresel doğrusal interpolasyondur. Küçük \(\Omega\) için normalize doğrusal interpolasyon yaklaşık bir alternatif sağlar. Fiziksel dönme açısı \(2\Omega\)'dır. Yarım turda eşit kısa yollar bulunabilir. Yönelim interpolasyonu eklem sınırları, tork ve çarpışmaları kendiliğinden karşılamaz.
+
+Dünya ifade sözleşmesinde göreli hata \(Q_e=Q_d\otimes Q^{-1}\). En küçük fiziksel dönme açısı \(2\operatorname{atan2}(\|u_e\|,|w_e|)\)'dir. Bu metrik, çift örtüden kaynaklanan işaret farkını fiziksel hata saymaz.
+
+\section{Homojen dönüşümler}
+Nokta \(B\)'de verilmişse \(A\)'da \({}^Ap={}^AR_B{}^Bp+{}^At_B\). Afin işlemi matris çarpımına dönüştürmek için
+\[
+{}^AT_B=\begin{bmatrix}{}^AR_B&{}^At_B\\0&0&0&1\end{bmatrix},
+\qquad
+\begin{bmatrix}{}^Ap\\1\end{bmatrix}={}^AT_B\begin{bmatrix}{}^Bp\\1\end{bmatrix}.
+\]
+Serbest yön vektörünün son bileşeni 0 seçilir; böylece öteleme uygulanmaz. Üst sol blok boyutsuz, üst sağ sütun metre birimindedir.
+
+\begin{derivationbox}{Bileşim ve ters dönüşüm}
+\({}^AT_B=(R_1,t_1)\), \({}^BT_C=(R_2,t_2)\) olsun. Noktayı önce \(B\)'ye sonra \(A\)'ya taşımak
+\[
+{}^Ap=R_1(R_2{}^Cp+t_2)+t_1=(R_1R_2){}^Cp+R_1t_2+t_1
+\]
+verir. Dolayısıyla
+\[
+{}^AT_C={}^AT_B{}^BT_C=
+\begin{bmatrix}R_1R_2&R_1t_2+t_1\\0&1\end{bmatrix},
+\quad T^{-1}=\begin{bmatrix}R^\trans&-R^\trans t\\0&1\end{bmatrix}.
+\]
+Ters formül \(p_B=R^\trans(p_A-t)\)'den gelir. Yalnız ötelemenin işaretini değiştirmek yeterli değildir.
+\end{derivationbox}
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch03-chain}
+\caption{Taban, takım, kamera ve hedef çerçevelerinin dönüşüm zinciri.}
+\end{figure}
+\begin{workedexamplebox}{Kameradan tabana hedef taşımak}
+\({}^BR_T=R_z(\pi/2)\), \({}^Bt_T=(0.40,0.20,0.10)^\trans\ \mathrm m\), \({}^TR_C=I\), \({}^Tt_C=(0.05,0,0.10)^\trans\ \mathrm m\). Kamera ölçümü \(p_C=(0.10,0.02,0.30)^\trans\ \mathrm m\) ise \(p_T=(0.15,0.02,0.40)^\trans\) ve
+\[
+p_B=(-0.02,0.15,0.40)^\trans+(0.40,0.20,0.10)^\trans
+=(0.38,0.35,0.50)^\trans\ \mathrm m.
+\]
+Gerçek kamera optik çerçevesinin eksenleri ayrıca tanımlanmalı ve dış kalibrasyon ölçülmelidir.
+\end{workedexamplebox}
+
+\section{Ortak 2R mekanizmanın dönüşüm zinciri}
+\(T_z(\alpha)\) sıfır ötelemeli z dönmesi, \(X(L)\) x yönünde \(L\) metre öteleme olsun. Bölüm 1 mekanizması için
+\[
+{}^0T_E=T_z(q_1)X(L_1)T_z(q_2)X(L_2).
+\]
+Üst sağ blok \(p_E=(L_1\cos q_1+L_2\cos(q_1+q_2),\ L_1\sin q_1+L_2\sin(q_1+q_2),0)^\trans\); üst sol blok \(R_z(q_1+q_2)\). Bu iki farklı matematiksel kurulum aynı sonucu vermelidir. \(q_1=0,q_2=\pi/2\) referansında \(p_E=(0.40,0.30,0)^\trans\ \mathrm m\).
+
+\section{Belirsizlik ve zaman bütçesi}
+Dönüşüm kesin kabul edildiğinde nokta kovaryansı \(\Sigma_A=R\Sigma_B R^\trans\). Küçük dünya-çerçevesi yönelim hatası \(\delta\varphi\) ile \(R'\simeq(I+[\delta\varphi]_\times)R\). İlk mertebeden
+\[
+\delta p_A\simeq R\delta p_B+\delta t-[Rp_B]_\times\delta\varphi.
+\]
+Son terimin işareti \(\delta\varphi\times Rp_B=-[Rp_B]_\times\delta\varphi\)'den gelir. Birleşik kovaryans \(\Sigma_\xi\) için \(H=[R\ I\ -[Rp_B]_\times]\) ve \(\Sigma_A\simeq H\Sigma_\xi H^\trans\); korelasyon varsa çapraz terimler atılmaz. Bu model küçük pertürbasyonlar içindir.
+
+\begin{workedexamplebox}{Kalibrasyonun kaldıraç etkisi}
+Dönme merkezine 0.50 m uzaklıktaki ölçüm için, kaldıraç vektörüne dik 0.5 derecelik yönelim hatasının konum etkisi yaklaşık \(0.50(0.5\pi/180)=0.00436\ \mathrm m\), yani 4.36 mm'dir. Önceki 2 mm eğitim hedefini tek başına aşabilir.
+\end{workedexamplebox}
+Kamera ölçüm zamanı \(t_m\), çerçeve dönüşümü zamanı \(t_f\) olsun. Hız sınırı \(v_{\max}\), açısal hız sınırı \(\omega_{\max}\), kaldıraç üst sınırı \(r\) için
+\[
+\|\Delta p\|\le(v_{\max}+r\omega_{\max})|t_m-t_f|
+\]
+zaman aralığı boyunca sınırlar geçerliyse uygulanabilir. \(v_{\max}=0.20\ \mathrm{m/s}\), \(\omega_{\max}=1\ \mathrm{rad/s}\), \(r=0.50\ \mathrm m\), 20 ms fark için üst sınır 14 mm'dir. Zaman damgası ve saat alanı çerçeve kimliği kadar önemlidir. Geçerli zaman aralığında interpolasyon yapılmalı, bilinmeyen aralığa kontrolsüz ekstrapolasyon yapılmamalıdır.
+
+\section{Sayısal dayanıklılık ve yazılım sözleşmesi}
+Dönme kabulünde \(\|R^\trans R-I\|_F\) ve \(|\det R-1|\) ölçülür. Tolerans veri tipine ve hata bütçesine bağlanır. Yakın fakat geçersiz \(M=U\Sigma V^\trans\) için en yakın saf dönme (Frobenius normunda) \(U\operatorname{diag}(1,1,\det(UV^\trans))V^\trans\)'dir. Bilinçli olarak kullanılan yansıma veya ölçekli dönüşüm sessizce dönmeye izdüşürülmemelidir. Birim quaternion normu kontrol edilmeli; sıfır ve sonlu olmayan değer reddedilmelidir. Normalize etme yanlış çerçeveyi veya bileşen sırasını düzeltmez.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{p{33mm}XX}
+\toprule Alan & Sözleşme & Doğrulama\\\midrule
+Çerçeve & Kaynak, hedef kimliği & Zincir eşleşmesi\\
+Öteleme & Hedef bazında metre & Sonlu değer\\
+Quaternion & Hamilton, skaler-ilk & Norm ve bileşen sırası\\
+Zaman & Ölçüm zamanı, saat alanı & Geçerli aralık\\
+Belirsizlik & Çerçeve ve bileşen sırası & Simetri ve PSD\\
+Sürüm & Model, kalibrasyon kimliği & Uyumluluk\\\bottomrule
+\end{tabularx}
+\caption{Robotik dönüşüm mesajı için başlangıç sözleşmesi.}
+\end{table}
+\begin{warningbox}{Çerçeve yalnız etiket değildir}
+NED, ENU, kamera optik ve gövde çerçeveleri farklı eksen kuralları kullanabilir. Bir ekseni tek başına ters çevirmek el yönlülüğünü değiştirebilir. Kaynak ve hedef etiketleri uyuşmayan matrisler matematiksel olarak çarpılabilse bile fiziksel olarak anlamlı değildir.
+\end{warningbox}
+
+\section{Sayısal deney ve kontrol listesi}
+Eşlik eden deney ortogonallik ve determinantı; Rodrigues--quaternion eşdeğerliğini; matris--quaternion dönüşümünü; SLERP uç ve ara değerlerini; homojen dönüşüm zinciri ve tersini; 2R trigonometrik referansı; Euler düzenli ve tekil durumlarını sınar. Sabit tohumlu örnekler tekrar üretilebilir. Eşikler ideal çift duyarlıklı hesap içindir, fiziksel kabul değildir.
+\begin{itemize}
+\item Dönme matrisi ortonormal ve sağ elli olmalıdır.
+\item Aktif/pasif anlam, sabit/hareketli eksen, çarpım sırası açık tutulur.
+\item Euler tekilliği fiziksel serbestlik kaybı değildir; Euler hızı açısal hız değildir.
+\item Quaternion çift örtüsü, yarım tur dalı ve kısa yay seçimi dikkate alınır.
+\item Homojen dönüşüm ötelemesi hedef bazındadır; zincirde çerçeveler eşleşmelidir.
+\item Zaman ve kalibrasyon hataları ayrı bütçelenir.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama}
+\begin{enumerate}
+\item \(R_z(\pi/2)\)'nin sütunlarını fiziksel yorumlayın; aktif ve pasif kullanımı ayırın.
+\item \(R_x(\pi/2)R_y(\pi/2)e_z\) ve ters sıralı sonucu bulun.
+\item \(E^\trans E\)'yi çıkarıp özdeğerlerinden koşul sayısını türetin.
+\item \(n=(1,1,1)^\trans/\sqrt3\), \(\beta=2\pi/3\) için Rodrigues ve quaternion matrislerini karşılaştırın.
+\item 180 derece x dönmesinde iz dalı neden kullanılamaz? En büyük bileşen dalını uygulayın.
+\item Bir dönüşüm zincirinin tersini bağımsız nokta dönüşümleriyle sınayın.
+\item 2R takım ucuna 50 mm aparat ekleyin; dönüşüm zincirini ve konumu türetin.
+\item Kamera ve enkoder arasında 10 ms fark için hız ve kaldıraç sınırlarından hata bütçesi çıkarın.
+\end{enumerate}
+\chapterbibliography
