@@ -1,0 +1,231 @@
+\chapter{Sinyal uzayları, normlar ve iç çarpım}
+\label{ch:signal-spaces}
+
+\begin{chaptergoalbox}
+Bu bölüm sonunda okuyucu sinyalleri vektör uzaylarının elemanları olarak temsil edebilecek; $L^p$ ve $\ell^p$ uzaylarını ayırt edebilecek; norm, metrik ve iç çarpımın aksiyomlarını mühendislik anlamlarıyla açıklayabilecek; Cauchy--Schwarz ve üçgen eşitsizliklerini türetebilecek; ortogonal izdüşüm ve en küçük kareler yaklaşımını kurabilecek; Gram--Schmidt algoritmasını uygulayabilecek; sonlu boyutlu bir modelin yaklaşık temsil hatasını ölçebilecek ve kötü koşullanmış bir tasarım matrisinin fiziksel sonuçlarını yorumlayabilecektir.
+\end{chaptergoalbox}
+
+\section{Sinyal geometrisi neden gereklidir?}
+Bir titreşim sensörü bir saniyede bin örnek üretsin. Bu kayıt yalnızca bin ayrı sayı değil, bin boyutlu bir vektördür. Bir başka kayıtla arasındaki fark, uygun bir normla ölçülebilir; bilinen bir harmonik bileşene benzerliği iç çarpımla hesaplanabilir. Aynı yaklaşım sürekli zamanlı sinyaller için de kurulabilir, fakat burada vektörlerin bileşenleri sonlu sayıda değil, zaman boyunca tanımlıdır.
+
+Bir mühendis için bu geometrinin değeri üç soruda ortaya çıkar: Bir model ölçüme ne kadar yakındır? Bir ölçümde aranan bileşen ne kadar güçlüdür? Sınırlı sayıda parametre kullanarak elde edilebilecek en iyi temsil hangisidir? Fourier analizi bu soruların özel bir ortogonal taban üzerinden yanıtlanmasıdır \cite{oppenheim1997,lathi2005}.
+
+\section{Vektör uzayı ve alt uzay}
+Bir $\mathbb F$ cismi üzerinde ($\mathbb F=\mathbb R$ veya $\mathbb C$) sinyal kümesi, toplama ve skaler çarpma altında kapalıysa ve vektör uzayının aksiyomlarını sağlıyorsa vektör uzayıdır. Toplama değişmeli ve birleşmeli; sıfır elemanı ve toplamsal ters mevcut; skaler işlemler dağılımlı ve uyumlu olmalıdır. Örneğin sonlu uzunluklu gerçek diziler $\mathbb R^N$ uzayını oluşturur.
+
+Sürekli ve parçalı sürekli fonksiyonlar belirli koşullarla vektör uzayı oluşturabilir. Buna karşılık genliği $[-1,1]$ aralığında kalan sinyaller kümesi genel olarak vektör uzayı değildir; izin verilen bir sinyali iki ile çarpmak sınırı aşabilir. Bu ayrım önemlidir: fiziksel aktüatörün izin verilen komut kümesi doğrusal bir uzay olmayabilir.
+
+\begin{definitionbox}{Doğrusal birleşim ve germe}
+$\phi_1,\ldots,\phi_m$ sinyallerinin doğrusal birleşimi $\sum_{k=1}^m c_k\phi_k$, $c_k\in\mathbb F$ biçimindedir. Bütün olası katsayılarla elde edilen küme, bu sinyallerin gerdiği alt uzaydır. Yalnızca sıfır katsayılar sıfır sinyali üretiyorsa sinyaller doğrusal bağımsızdır.
+\end{definitionbox}
+
+Örneğin bir konum kaydını $a+bt$ ile temsil etmek, sabit ve rampa tabanlarının gerdiği iki boyutlu uzaya yaklaşım kurmaktır. Bu model, ivmeli hareketi tam olarak temsil edemez; hata yalnızca ölçüm gürültüsünden değil, seçilen model uzayının yetersizliğinden de doğabilir.
+
+\section{Normlar: büyüklüğün tanımı}
+Bir norm $\|x\|$ negatif olmayan, yalnızca sıfır elemanı için sıfır olan, $\|\alpha x\|=|\alpha|\|x\|$ homojenliğini ve $\|x+y\|\leq\|x\|+\|y\|$ üçgen eşitsizliğini sağlayan fonksiyondur. Bir normdan $d(x,y)=\|x-y\|$ metriği elde edilir.
+
+Ayrık ve sonlu dizilerde temel seçimler
+\[
+\|x\|_1=\sum_{n=0}^{N-1}|x[n]|,\qquad
+\|x\|_2=\left(\sum_{n=0}^{N-1}|x[n]|^2\right)^{1/2},
+\qquad \|x\|_\infty=\max_n|x[n]|.
+\]
+$N$ örnek sayısı, $n$ örnek indeksi ve $x[n]$ sinyal değeridir. Eşit aralıklı fiziksel zaman integrali için $\sqrt{T_s}\|x\|_2$ karesel integralin kareköküne yaklaşır; $T_s$ örnekleme periyodudur (s).
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Ölçüt & Fiziksel yorum & Tercih gerekçesi\\
+\midrule
+$\ell^1$ & Mutlak hata toplamı & Tekil büyük hatalara kareli ölçüte göre daha az ağırlık verir.\\
+$\ell^2$ & Karesel hata büyüklüğü & Enerji, ortogonallik ve en küçük kareler.\\
+$\ell^\infty$ & En büyük mutlak hata & Tepe sapması ve sert sınırlar.\\
+\bottomrule
+\end{tabularx}
+\caption{Aynı hata dizisi farklı normlarla farklı tasarım önceliklerini vurgular.}
+\end{table}
+
+\begin{workedexamplebox}{İki denetleyicinin hata karşılaştırması}
+A denetleyicisinin dört konum hata örneği $[0,0,0,4]$ mm, B denetleyicisinin $[1.5,1.5,1.5,1.5]$ mm olsun. A için $\|e_A\|_1=4$ mm, $\|e_A\|_2=4$ mm ve $\|e_A\|_\infty=4$ mm; B için sırasıyla 6, 3 ve 1.5 mm bulunur. Mutlak toplamda A, RMS ve maksimum hatada B daha iyidir. Maksimum izin verilen sapma 2 mm ise bu örnekler üzerinde yalnız B sınırı sağlar. Bunun bütün zamanlarda sağlandığını söylemek için örnekler arası davranış ayrıca sınanmalıdır.
+\end{workedexamplebox}
+
+\section{Sürekli ve sonsuz ayrık sinyal uzayları}
+Ölçülebilir bir zaman kümesi $I$ için $1\leq p<\infty$ olmak üzere
+\[
+L^p(I)=\left\{x:\int_I|x(t)|^p\dd t<\infty\right\}/\sim,
+\qquad
+\|x\|_p=\left(\int_I|x(t)|^p\dd t\right)^{1/p}.
+\]
+Burada $\sim$, hemen her yerde eşitliği (almost everywhere equality) belirtir. İki fonksiyon yalnızca ölçüsü sıfır olan bir kümede farklı ise aynı $L^p$ elemanını temsil eder. Bu sayede normun sıfır elemanını ayırt etme koşulu korunur. $L^\infty$ normu esas supremumdur; ölçüsü sıfır olan tekil değerler normu etkilemez.
+
+Ayrık zamanda $\ell^p(\mathbb Z)$ uzayı $\sum_n|x[n]|^p<\infty$ koşuluyla tanımlanır. Ayrık dizide tek örneğin değeri toplamı etkilediği için sürekli zamandaki hemen her yerde eşitlik ile aynı türde bir nokta belirsizliği yoktur.
+
+\begin{dimensionbox}{Sürekli normların birimleri}
+$x(t)$ volt ise $\|x\|_{L^1}$ birimi V\,s, $\|x\|_{L^2}$ birimi V$\sqrt{\mathrm{s}}$, $\|x\|_{L^\infty}$ birimi V olur. Süresi $T$ olan bir kayıt için $\|x\|_2/\sqrt T$ RMS değeridir ve birimi V'tur. Farklı boyuttaki sensör kanallarının normlarını toplamadan önce ölçeklendirme ve fiziksel anlam tanımlanmalıdır.
+\end{dimensionbox}
+
+\subsection{Bir uzaya üyelik örnekleri}
+$A$ sabit genlik, $\lambda>0$ s$^{-1}$ olmak üzere $x(t)=Ae^{-\lambda t}u(t)$ sinyali için
+\[
+\|x\|_1=|A|/\lambda,\quad
+\|x\|_2=|A|/\sqrt{2\lambda},\quad
+\|x\|_\infty=|A|.
+\]
+Böylece sinyal üç uzaya da aittir. Sabit, sıfır olmayan bir sinyal tüm $\mathbb R$ üzerinde $L^\infty$ üyesi iken $L^1$ ve $L^2$ üyesi değildir. Aynı sabit sinyal sonlu bir aralıkta bu uzayların tümüne aittir; zaman bölgesi belirtilmeden üyelik hakkında hüküm verilmemelidir.
+
+\section{İç çarpım ve açının genelleştirilmesi}
+Bu kitapta iç çarpım birinci argümanda doğrusal, ikinci argümanda eşlenik doğrusaldır. Sonlu karmaşık diziler ve sürekli $L^2$ sinyalleri için
+\[
+\langle x,y\rangle=\sum_n x[n]\overline{y[n]},
+\qquad
+\langle x,y\rangle=\int_I x(t)\overline{y(t)}\dd t.
+\]
+Ayrıca $\langle x,y\rangle=\overline{\langle y,x\rangle}$ ve $\langle x,x\rangle\geq0$ geçerlidir; sonuncunun eşitliği yalnızca sıfır elemanında oluşur. İç çarpımdan $\|x\|=\sqrt{\langle x,x\rangle}$ normu türetilir.
+
+\begin{warningbox}{Karmaşık eşleniği unutmak}
+Karmaşık sinyallerde $\sum_n x[n]y[n]$ genel olarak pozitif tanımlı değildir. Örneğin $x=[1,j]$ için eşleniksiz öz çarpım $1+j^2=0$ iken doğru öz çarpım 2'dir. Yanlış ifade sıfır olmayan bir sinyale sıfır enerji atayabilir.
+\end{warningbox}
+
+\begin{derivationbox}{Cauchy--Schwarz eşitsizliği}
+$y\ne0$ için $\alpha=\langle x,y\rangle/\|y\|^2$ seçelim. Normun karesi negatif olamaz:
+\[
+0\leq\|x-\alpha y\|^2
+=\|x\|^2-\frac{|\langle x,y\rangle|^2}{\|y\|^2}.
+\]
+Düzenleyince
+\[
+|\langle x,y\rangle|\leq\|x\|\|y\|
+\]
+elde edilir. $y=0$ halinde iki taraf da sıfırdır. Eşitlik, sıfır olmayan vektörler için doğrusal bağımlılık halinde oluşur. Normun karesi açıldığında çapraz terim $2\operatorname{Re}\langle x,y\rangle$ olur. Cauchy--Schwarz kullanarak
+$\|x+y\|^2\leq(\|x\|+\|y\|)^2$ ve buradan üçgen eşitsizliği elde edilir.
+\end{derivationbox}
+
+Sıfır olmayan iki sinyal için normalize benzerlik ölçüsü
+\[
+\rho(x,y)=\frac{\langle x,y\rangle}{\|x\|\|y\|}
+\]
+olarak tanımlanabilir; $|\rho|\leq1$. Gerçek sinyallerde işaret aynı veya ters yönlü benzerliği gösterir. Karmaşık sinyallerde faz da önemlidir. Ortalama çıkarılmadığı sürece bu ifade Pearson korelasyon katsayısı değildir; ortak DC bileşeni benzerliği artırabilir.
+
+\section{Hilbert uzayı ve tamamlanmışlık}
+Bir dizi $(x_k)$ için her $\varepsilon>0$ değerine karşılık yeterince büyük $k,m$ indekslerinde $\|x_k-x_m\|<\varepsilon$ sağlanıyorsa dizi Cauchy dizisidir. Bir normlu uzay, bütün Cauchy dizileri uzayın içinde bir limite yakınsıyorsa tamdır. Tam normlu uzaya Banach uzayı; iç çarpımın ürettiği norma göre tam olan uzaya Hilbert uzayı denir.
+
+Standart $L^2(I)$ ve $\ell^2$ uzayları Hilbert uzaylarıdır. Bunların tamlığı, ilerleyen Fourier kısımlarında sonlu yaklaşım dizilerinin limitlerini ele alabilmemizi sağlar. Her normlu uzay iç çarpımdan türemez. Örneğin $\ell^1$ normu için $v=(1,0)$ ve $w=(0,1)$ seçilirse $\|v+w\|_1^2+\|v-w\|_1^2=8$, fakat $2\|v\|_1^2+2\|w\|_1^2=4$ olur. İç çarpım normlarının sağladığı paralelkenar özdeşliği burada bozulur.
+
+\section{Ortogonal izdüşüm ve en iyi yaklaşım}
+$\phi\ne0$ bilinen bir şablon, $x$ ölçülen sinyal olsun. $c\phi$ ile $x$ arasındaki karesel hata en aza indirilsin:
+\[
+c_\star=\frac{\langle x,\phi\rangle}{\langle\phi,\phi\rangle}.
+\]
+Kalan $r=x-c_\star\phi$ için $\langle r,\phi\rangle=0$ olur. Her başka $c$ için
+\[
+\|x-c\phi\|^2
+=\|r+(c_\star-c)\phi\|^2
+=\|r\|^2+|c_\star-c|^2\|\phi\|^2.
+\]
+İkinci terim negatif olamadığı ve yalnız $c=c_\star$ için sıfır olduğu için çözüm benzersizdir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.1]
+\draw[->,gray] (-.4,0)--(5.5,0) node[right] {$\phi$ doğrultusu};
+\coordinate (O) at (0,0);
+\coordinate (P) at (3.5,0);
+\coordinate (X) at (3.5,2.5);
+\draw[->,very thick,UYMBlue] (O)--(X) node[above] {$x$};
+\draw[->,very thick,UYMGreen] (O)--(P) node[below] {$c_\star\phi$};
+\draw[->,thick,UYMRed] (P)--(X) node[midway,right] {$r$};
+\draw (3.2,0)--(3.2,.3)--(3.5,.3);
+\draw[dashed,gray] (X)--(4.8,0) node[below] {$c\phi$};
+\end{tikzpicture}
+\caption{İzdüşüm geometrisi. Artık vektör alt uzaya diktir; başka bir katsayı ek karesel hata oluşturur.}
+\end{figure}
+
+\subsection{Çok bileşenli ortogonal yaklaşım}
+$\phi_1,\ldots,\phi_m$ birbirine ortogonal, sıfır olmayan sinyaller olsun. İzdüşüm
+\[
+\hat x=\sum_{k=1}^m c_k\phi_k,\qquad
+c_k=\frac{\langle x,\phi_k\rangle}{\|\phi_k\|^2}
+\]
+biçimindedir. Eğer taban ortonormal ise payda 1 olur. Artığın bütün taban elemanlarına dik olması, tüm alt uzaya dik olmasını sağlar. Pisagor özdeşliği
+\[
+\|x\|^2=\sum_{k=1}^m|c_k|^2\|\phi_k\|^2+\|x-\hat x\|^2
+\]
+ve sonlu Bessel eşitsizliği doğrudan elde edilir. Sonsuz bir ortonormal aile için kısmi toplamların enerji sınırı aynı eşitsizliği verir; Parseval eşitliği için ailenin ilgili Hilbert uzayında tam olması gerekir. Fourier serilerinde bu ayrım ayrıca geliştirilecektir.
+
+\section{Gram--Schmidt ile ortonormal taban üretimi}
+Doğrusal bağımsız $v_1,\ldots,v_m$ sinyalleri verilsin. $q_1=v_1/\|v_1\|$; sonraki elemanlar için
+\[
+w_k=v_k-\sum_{i=1}^{k-1}\langle v_k,q_i\rangle q_i,\qquad
+q_k=w_k/\|w_k\|
+\]
+kullanılır. Çıkarılan terim önceki elemanların gerdiği uzaya izdüşümdür. Bu nedenle $w_k$ önceki bütün $q_i$'lere diktir. Bağımsızlık varsayımı $w_k\ne0$ olmasını sağlar. Sayısal uygulamada çok küçük normlar bağımlılık veya kötü koşullanma belirtisi olabilir.
+
+\begin{workedexamplebox}{Üç örnekli ölçümde eğilim uzayı}
+$v_1=(1,1,1)$, $v_2=(0,1,2)$ olsun. $q_1=(1,1,1)/\sqrt3$ bulunur. İkinci vektörün sabit bileşeni $(1,1,1)$ olduğundan $w_2=(-1,0,1)$ ve $q_2=(-1,0,1)/\sqrt2$ elde edilir.
+
+$x=(2,4,9)$ ölçümünün katsayıları $15/\sqrt3$ ve $7/\sqrt2$'dir. İzdüşüm $\hat x=(1.5,5,8.5)$, artık $r=(0.5,-1,0.5)$ ve karesel hata 1.5 olur. Ölçüm toplam karesel enerjisi 101, izdüşümünki 99.5'tir. Artık hem sabit hem doğrusal eğilim doğrultusuna diktir. Zamanlar 0, 1, 2 saniye ise uygun birimlerle model $\hat x(t)=1.5+3.5t$ olur.
+\end{workedexamplebox}
+
+\section{Genel en küçük kareler ve koşullanma}
+Örneklenmiş ölçüm $\bm x\in\mathbb C^N$, model matrisi $A\in\mathbb C^{N\times m}$ ve katsayılar $\bm c\in\mathbb C^m$ olsun. Standart matris gösteriminde $A^H$ eşlenik transpozdur. En küçük kareler problemi
+\[
+\min_{\bm c}\|\bm x-A\bm c\|_2^2
+\]
+için artık $\bm r=\bm x-A\bm c$ sütun uzayına dik olmalıdır; dolayısıyla normal denklemler
+\[
+A^HA\bm c=A^H\bm x
+\]
+elde edilir. Tam sütun rankı varsa çözüm benzersizdir. Ancak $A^HA$ matrisini açıkça oluşturmak koşul sayısını kareye yükseltir: tam sütun ranklı matris için $\kappa_2(A^HA)=\kappa_2(A)^2$. Üretim yazılımında ters matris hesaplamak yerine uygun QR veya SVD tabanlı çözücü tercih edilir. Rank eksikliğinde minimum normlu çözüm SVD ile belirlenebilir; bu tek bir fiziksel parametre kümesinin gözlenebilir olduğunu kanıtlamaz.
+
+\subsection{Ağırlıklı ölçümler ve farklı sensör birimleri}
+Pozitif tanımlı Hermit $W$ ile hata ölçütü $\bm r^HW\bm r$ seçilebilir. Bağımsız ve sıfır ortalamalı ölçüm hatalarında bilinen varyansların tersiyle ağırlıklandırma, doğrusal Gauss modeli altında maksimum olabilirlik kestirimine karşılık gelir. Korelasyonlu gürültüde ters kovaryans matrisi kullanılır; yanlış kovaryans modeli yanlış güven düzeyi oluşturabilir.
+
+Örneğin iki sensör aynı uzunluğu 10 mm ve 14 mm ölçsün; standart sapmaları 1 mm ve 2 mm olsun. Bağımsız, yanlı olmayan ölçümlerde ters varyans ağırlıkları $1$ ve $1/4$ ile normalize birleşim $(10+14/4)/(1+1/4)=10.8$ mm, varyans $1/(1+1/4)=0.8$ mm$^2$ olur. Sabit kalibrasyon ofsetleri bu istatistiksel modelin varsayımlarını bozar.
+
+\section{Harmonik bileşen çıkarımı ve pencere etkisi}
+$T$ tam sayıda periyot içeren bir gözlem süresi, $\omega=2\pi k/T$, $k$ sıfır olmayan tam sayı ve $x(t)=b+a\cos\omega t+d\sin\omega t$ olsun. $[0,T]$ üzerinde sabit, sinüs ve kosinüs çiftleri ortogonaldir. Norm kareleri sabit için $T$, diğerleri için $T/2$ olur. İzdüşüm katsayıları
+\[
+b=\frac1T\int_0^T x(t)\dd t,\quad
+a=\frac2T\int_0^T x(t)\cos\omega t\dd t,\quad
+d=\frac2T\int_0^T x(t)\sin\omega t\dd t
+\]
+olarak geri kazanılır. Harmonikin genliği $\sqrt{a^2+d^2}$, $A\cos(\omega t+\phi)$ konvansiyonuyla fazı $\operatorname{atan2}(-d,a)$'dır ($A>0$). Pencere tam periyot değilse aynı basit formüller çapraz terimler nedeniyle yanlı katsayılar üretebilir; genel en küçük kareler matrisi gerekir.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=5.8cm,xlabel={$t$ (s)},ylabel={Genlik},xmin=0,xmax=1,grid=major,legend pos=north east]
+\addplot[UYMBlue,thick,domain=0:1,samples=201] {1+2*cos(720*x)-.75*sin(720*x)+.4*cos(1800*x)};
+\addlegendentry{Ölçüm}
+\addplot[UYMGreen,dashed,thick,domain=0:1,samples=201] {1+2*cos(720*x)-.75*sin(720*x)};
+\addlegendentry{DC ve 2 Hz izdüşümü}
+\end{axis}
+\end{tikzpicture}
+\caption{Bir saniyelik pencerede 5 Hz bileşen, DC ve 2 Hz tabanına ortogonaldir ve artıkta kalır.}
+\end{figure}
+
+\section{Sayısal laboratuvar ve mühendislik uygulaması}
+\texttt{simulations/python/ch04-spaces.py} laboratuvarı norm sıralamalarını, karmaşık iç çarpımı, Gram--Schmidt tabanını, eğilim izdüşümünü ve harmonik katsayı çıkarımını sınar. Son deney $f_s=200$ Hz, $N=200$ örnek üzerinde $x[n]=1+2\cos(4\pi n/f_s)-0.75\sin(4\pi n/f_s)+0.4\cos(10\pi n/f_s)$ ölçümünü kullanır. Beklenen katsayılar 1, 2 ve -0.75; artık RMS değeri $0.4/\sqrt2$'dir. Bu ideal sentetik deneyde spektral ayrışım doğru çalışsa da gerçek sensör gürültüsü, eksik örnekler ve değişken devir hızı ayrıca ele alınmalıdır.
+
+\section{Bölüm özeti ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Sinyal uzayı, zaman bölgesi ve skaler cisim belirtildi mi?
+\item Norm seçimi gerçek tasarım hedefiyle uyumlu mu?
+\item Sürekli integral ile örnek toplamı arasında $T_s$ ölçeği korundu mu?
+\item Karmaşık iç çarpımın eşlenik konvansiyonu tutarlı mı?
+\item Taban bağımsız, ortogonal veya iyi koşullanmış mı?
+\item Ölçüm belirsizliği, birim ve ağırlıklar gerekçelendirildi mi?
+\item Model artığı incelendi mi; temsil hatası ölçüm hatasından ayrıldı mı?
+\end{itemize}
+
+\section{Düşünme soruları ve uygulamalar}
+\begin{enumerate}
+\item $x=(3,-4,0)$ dizisinin üç temel normunu ve RMS değerini bulunuz.
+\item $x(t)=e^{-2t}u(t)$ ve $y(t)=e^{-3t}u(t)$ için sürekli iç çarpımı, normları ve normalize benzerliği hesaplayınız. Üstel katsayıların s$^{-1}$ biriminde olduğunu varsayınız.
+\item $v_1=(1,1,0)$, $v_2=(1,0,1)$ vektörlerini Gram--Schmidt ile ortonormalleştiriniz. Yeni tabanın öz ve çapraz iç çarpımlarını bulunuz.
+\item İki bağımsız ölçümün standart sapmaları 2 ve 4 mm ise ters varyans birleşiminin normalize ağırlıklarını bulunuz.
+\item Harmonik laboratuvarın penceresini 0.73 saniyeye düşürünüz. Basit izdüşüm katsayıları ile genel en küçük kareler katsayılarını karşılaştırınız. Artık RMS değerlerini ve Gram matrisini raporlayınız.
+\item İki taban vektörünün neredeyse paralel olduğu bir örnek kurunuz. Ölçümde küçük bir değişimin katsayılarda neden büyük değişiklik yaratabileceğini gösteriniz.
+\end{enumerate}
+\chapterbibliography
