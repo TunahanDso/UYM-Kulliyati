@@ -1,0 +1,7 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\draw[gray!60,->] (-3.3,0)--(4,0) node[right]{Re};
+\draw[gray!60,->] (0,-3)--(0,3) node[above]{Im};
+\foreach \ang/\lab in {0/a,-120/b,120/c}{
+\draw[UYMBlue,very thick,->] (0,0)--(\ang:2.5) node[anchor={\ang+180}] {$\underline V_{\lab}$};}
+\draw[UYMRed,thick,->] (-120:2.5)--(0:2.5) node[midway,below right] {$\underline V_{ab}$};
+\end{tikzpicture}
