@@ -1,0 +1,18 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,every node/.style={font=\scriptsize},st/.style={draw=UYMBlue,rounded corners,fill=UYMLightBlue,minimum width=23mm,minimum height=9mm,align=center}]
+\node[st](off) at (0,0){Enerjisiz};
+\node[st](init) at (3,0){Hazırlık};
+\node[st](ready) at (6,0){Hazır};
+\node[st](run) at (9,0){Hareket};
+\node[st,fill=red!7,draw=UYMRed](fault) at (6,-2.3){Arıza yönetimi};
+\node[st](maint) at (0,-2.3){Bakım};
+\draw[->](off)--(init);\draw[->](init)--(ready);
+\draw[->](ready) to[bend left=18] node[above]{komut}(run);
+\draw[->](run) to[bend left=18] node[below]{tamamlandı}(ready);
+\draw[->](init)--(fault);\draw[->](ready)--(fault);\draw[->](run)--(fault);
+\draw[->](fault) to[bend left=15] node[below]{yetkili sıfırlama}(init);
+\draw[<->](off)--(maint);
+\end{tikzpicture}
+\caption{İşletme durumlarının kavramsal görünümü; güvenlik durum makinesi değildir.}
+\label{fig:ch02-states}
+\end{figure}
