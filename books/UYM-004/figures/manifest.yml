@@ -256,3 +256,19 @@ figures:
     chapter: 24
     source: chapters/ch24/03-trial.tex
     status: draft
+  - id: fig:ch25-trust
+    chapter: 25
+    source: chapters/ch25/02-boot.tex
+    status: draft
+  - id: fig:ch25-floor
+    chapter: 25
+    source: chapters/ch25/02-boot.tex
+    status: draft
+  - id: fig:ch25-message
+    chapter: 25
+    source: chapters/ch25/03-mesaj.tex
+    status: draft
+  - id: fig:ch25-load
+    chapter: 25
+    source: chapters/ch25/04-laboratuvar.tex
+    status: draft

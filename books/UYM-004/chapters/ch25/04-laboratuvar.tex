@@ -1,0 +1,54 @@
+\section{Politika ve kriptografik doğrulama laboratuvarı}
+C11 ve Rust güvenlik tabanı ve boot kararı için 5 taban, 5 confirmed sayaç, 5 aday sayaç, beş boolean doğrulama/deneme koşulu ile \(5^3\cdot2^5=4000\) kombinasyon tarar. Confirmed veya aday imgenin kabulü imza/bağlam doğrulaması ve güvenlik tabanı gerektirir. Confirmed geçersizse recovery, aday koşulları sağlanmazsa confirmed seçilir. Taban güncellemesi için 5 eski taban, 5 yeni sayaç, doğrulama, sağlık ve kalıcı onay boolean'ları ile 200 ek kombinasyon sınanır. Sayaçlar normal unsigned sıralama kullanır; güvenlik sayacı wrap kabul etmez. Bu kodlar imza doğrulayıcı veya güvenilir depolama sürücüsü değildir.
+
+Python gerçek HMAC-SHA-256 kütüphane işlevini RFC 4231 test vektörü ile sınar. 56 baytlık mesajda 448 tek bit bozulması, yanlış anahtar, yön, oturum bağlamı ve tekrar oynatma reddedilir. Geçerli MAC'li yanlış sıra, yanlış oturum, gelecekteki/yaşlı zaman ve fiziksel aralık dışı komut ayrıca sınanır. Bu deneyde sabit anahtar ve bağlam yalnız test içindir. Başarılı mesaj beklenen sırayı artırır; reddedilen mesaj değiştirmez. COBS/UART yükünün 21 frekans noktası kesirli referansla üretilir. İmza ve anahtar saklama hedef uygulaması kapsam dışıdır.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=5.8cm,xlabel={Mesaj frekansı (Hz)},ylabel={Hat kullanımı (yüzde)},grid=major,legend style={font=\scriptsize}]
+\addplot[UYMBlue,thick] table[x=rate,y=plain_pct,col sep=comma]{data/ch25_bandwidth.csv};
+\addlegendentry{26 bayt CRC profili}
+\addplot[UYMAmber,thick] table[x=rate,y=auth_pct,col sep=comma]{data/ch25_bandwidth.csv};
+\addlegendentry{58 bayt HMAC profili}
+\addplot[dashed] coordinates {(0,100)(200,100)};
+\end{axis}
+\end{tikzpicture}
+\caption{115200 baud 8N1 ideal tek yön hat yükü; kriptografik CPU maliyeti dahil değildir.}\label{fig:ch25-load}
+\end{figure}
+
+\begin{lstlisting}
+cc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror \
+  -pedantic -fsanitize=undefined code/c/ch25_policy.c \
+  -o /tmp/ch25-c
+/tmp/ch25-c
+rustc --edition=2021 --test -D warnings \
+  code/rust/ch25_policy.rs -o /tmp/ch25-rust
+/tmp/ch25-rust
+python3 simulations/python/ch25_auth.py
+\end{lstlisting}
+
+\subsection{Çözümlü problemler}
+\begin{workedexamplebox}{Anti-rollback ile deneme açılışı}
+Taban 2, confirmed sayaç 2 ve aday sayaç 3 olsun. İki imge de doğrulanmış ve deneme hakkı kalıcı tüketilmişse aday çalışabilir. Sağlık onayı veya confirmed commit başarısızsa taban 2 kalmalıdır. Onay tamamlanıp taban 3'e yükseldikten sonra sayaç 2 reddedilir. Kesinti aralığının korunması gerçek ürün gereksinimidir.
+\end{workedexamplebox}
+\paragraph{1. CRC ve MAC.} Bir mesajın CRC'si doğru fakat MAC'i yanlışsa güvenli profil mesajı reddeder. CRC'yi yeniden hesaplamak MAC üretme yetkisi vermez.
+\paragraph{2. Replay.} Beklenen sıra 8 iken geçerli MAC'li sıra 7 tekrar gelirse reddedilir. Oturum değişiminde eski bağlam da geçersiz olmalıdır.
+\paragraph{3. Hat yükü.} 58 bayt ve 100 Hz 8N1 için 58000 bit/s gerekir. 115200 baud tek yön kullanım yüzde 50.35; aynı yarı çift yönlü hatta eş boy telemetriyle yüzde 100.69 olur.
+\paragraph{4. Yetkili ama tehlikeli komut.} HMAC doğrulaması başarılı 7000 mA komut örnek 6000 mA sınırından dolayı reddedilir. Kimlik doğrulama fiziksel güvenlik politikasının yerine geçmez.
+
+\section{Hedef güvenlik kabul matrisi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Senaryo & Beklenen politika & Hedef kanıt\\\midrule
+İmge imzası geçersiz & Boot yok & Gerçek doğrulayıcı ve gate izi\\
+Eski güvenlik sayacı & Ret/recovery & Korunan sayaç ve reset testi\\
+Onay sırasında güç kaybı & İşlem tutarlılığı & Kalıcı pending/commit fault testi\\
+Yanlış MAC veya replay & Aday yok & Sıra ve kuyruk izi\\
+Anahtar iptali & Eski yetki kapalı & Provisioning/rotasyon deneyi\\
+Yoğun geçersiz trafik & Sınırlı kaynak & Deadline ve watchdog izleri\\\bottomrule
+\end{tabularx}
+\end{center}
+Gerçek kartta güven kökü, debug koruması, anahtar saklama, imza doğrulayıcı, anti-rollback işlemi, rastgelelik ve hata enjeksiyonu doğrulanır. Güvenlik testleri yetkili ve izole laboratuvar ortamında yapılır. Fiziksel inhibit ve yerel kontrol deadline'ı doğrulama yükü altında ayrıca ölçülür. Host testleri ürün güvenliği veya sertifikasyon kanıtı değildir.
+
+\section{Bölüm özeti}
+Güven zinciri, imge doğrulaması, güvenilir kalıcı sürüm tabanı ve oturumlu mesaj doğrulaması farklı güvenlik görevlerini üstlenir. Fiziksel güvenlik ve yetkilendirme bunlardan bağımsız kalır. Sonraki bölümde kalibrasyon ve konfigürasyonun kalıcı bellekte atomik, sürümlü ve güvenilir yönetimine geçeceğiz.

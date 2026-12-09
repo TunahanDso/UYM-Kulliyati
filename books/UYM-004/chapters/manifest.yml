@@ -100,7 +100,7 @@ chapters:
   - number: 25
     title: "Gömülü Güvenlik ve Güven Zinciri"
     part: 5
-    status: planned
+    status: draft
   - number: 26
     title: "Konfigürasyon, Kalıcı Bellek ve Sürümleme"
     part: 5

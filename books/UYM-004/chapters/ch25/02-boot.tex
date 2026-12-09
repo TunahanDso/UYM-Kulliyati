@@ -1,0 +1,41 @@
+\section{Güven kökü ve doğrulanmış boot}
+NIST SP 800-193, platform firmware dayanıklılığını koruma, tespit ve kurtarma işlevleri etrafında ele alır \cite{nist19325}. Bu çerçeve bir ürünün otomatik olarak normatif uygunluk kazandığını göstermez. Ortak vaka için ilk güven kökü, değiştirilemeyen veya donanımla yazmaya karşı korunmuş boot kodu ve doğrulama anahtarıdır. Gerçek parçada ROM, OTP, secure element, erişim denetimi veya üretici güvenli boot mekanizması seçilebilir. Sıradan yazılabilir flash'ta bulunan anahtarın değişmez olduğu varsayılmaz.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,st/.style={draw=UYMBlue,fill=UYMLightBlue,rounded corners,minimum width=55mm,minimum height=9mm,align=center}]
+\node[st](r) at (0,0){Donanımsal güven kökü};
+\node[st](b) at (0,-1.4){Bootloader doğrulama};
+\node[st](i) at (0,-2.8){İmzalı manifest ve imge};
+\node[st](a) at (0,-4.2){Doğrulanmış uygulama};
+\node[st,draw=UYMAmber](f) at (5,-2.8){Recovery\\hareket kapalı};
+\draw[->](r)--(b);\draw[->](b)--(i);\draw[->](i)--(a);
+\draw[->,UYMAmber](i)--node[above]{ret}(f);
+\end{tikzpicture}
+\caption{Güven kökünden uygulamaya doğrulama zinciri. Fiziksel hareket izni ayrı bir süreçtir.}\label{fig:ch25-trust}
+\end{figure}
+
+\subsection{Manifest, bağlam ve yürütme sınırları}
+İmzalı manifest en az imge formatı, hedef donanım kimliği, imge boyutu, imge hash'i, yürütme/slot bilgisi, bağımlılık sürümü ve güvenlik sayacını bağlar. Alanlar tekil, kanonik bir byte dizisine dönüştürülür. İmzalanmayan adres veya uzunluk alanı yürütme kararını değiştiremez. Bootloader önce sınırları kontrol eder, sonra doğrulanmış manifest ve imge hash'i üzerinden imzayı doğrular. Güvenilir kütüphane Ed25519 veya ECDSA gibi seçilen imza şemasını doğru anahtar ve parametrelerle uygular. İmza doğrulaması sonrasında yürütülecek baytların değiştirilmesine izin verilmez; DMA, debug ve flash yazma yetkileri bu TOCTOU riskine göre tasarlanır.
+
+Secure boot doğrulanmamış imgeyi çalıştırmama politikasıdır. Measured boot ise ölçüm kaydı üretebilir; kayıt oluşturmak tek başına yürütmeyi engellemez. Uzaktan attestation, ölçümlerin taze ve doğrulanabilir bir kanıtını gerektirir. İkisi aynı işlev değildir.
+
+\subsection{Anti-rollback ve A/B onay işlemi}
+İmzası geçerli bir eski sürüm bilinen güvenlik açığı içerebilir. Bölüm 24'ün confirmed ve candidate kayıtları CRC ile rastlantısal bozulmaya karşı korunuyordu; bu kayıtlar kötü niyetli yeniden yazım karşısında güvenilir sayaç değildir. Bu bölümde güvenlik sayacı \(s\) ve korunan monoton taban \(F\) tanımlanır. İmge yalnız imza ve bağlam doğrulamasından sonra \(s\ge F\) ise kabul edilir. Güvenlik sayacı semantik sürüm numarasıyla aynı olmak zorunda değildir. MCUboot donanımsal downgrade korumasında güvenilir kalıcı bileşendeki güvenlik sayacı yaklaşımını tanımlar \cite{mcubootsecurity25}.
+
+Tabanı adayın ilk çalışmasından önce yükseltmek önceki confirmed imgeyi yasaklayabilir ve sağlık testi başarısızsa rollback'i engelleyebilir. Öğretim politikası, yeni imgenin sağlık onayı ve kalıcı confirmed commit'i tamamlandıktan sonra tabanı yükseltir. Örneğin eski sayaç 2, yeni sayaç 3 ise deneme aşamasında taban 2 kalır. Yeni imge onaylandıktan sonra 3'e ilerlenir. Daha sonra eski 2'ye dönüş yasaktır. Aynı güvenlik sayacına sahip eski sürümler bu politikada otomatik olarak yasaklanmaz.
+
+Confirmed commit ile taban güncellemesi ayrı kalıcı işlemler ise aradaki güç kesintisi tabanı eski değerde bırakabilir. Bu boşlukta saldırgan metadata'yı değiştirebiliyorsa daha eski imgenin kabulü mümkündür. Ürün için güvenilir işlem günlüğü veya atomik bağlama, yeniden başlatmada tamamlanacak korunan pending kayıt ve recovery politikası gerekir. Host laboratuvarı taban ilerleme şartlarını sınar; güvenli kalıcı işlem protokolü veya donanım monoton sayaç uygulaması değildir.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=1cm,y=1cm]
+\draw[->](0,0)--(10,0) node[right]{\(t\)};
+\draw[UYMBlue,very thick](0,1)--(6,1)--(6,2)--(9.5,2);
+\draw[UYMAmber,dashed,thick](0,1)--(8,1)--(8,2)--(9.5,2);
+\node[left] at (0,1){2};\node[left] at (0,2){3};
+\node[above] at (3,1){Deneme};
+\node[above] at (6,2){Onay};
+\node[below] at (7.2,.85){Kesinti aralığı};
+\node[above] at (8.7,2.1){Taban};
+\end{tikzpicture}
+\caption{Confirmed imge sayacı (mavi) ve kalıcı güvenlik tabanı (kesikli). Aradaki boşluk gerçek güvenilir işlem gerektirir.}\label{fig:ch25-floor}
+\end{figure}
