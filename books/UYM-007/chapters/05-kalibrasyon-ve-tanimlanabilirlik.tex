@@ -1,0 +1,135 @@
+\chapter{Kalibrasyon, deney tasarımı ve tanımlanabilirlik}
+\label{ch:007-calibration}
+\begin{chaptergoalbox}
+Okuyucu kalibrasyonu ayardan ve doğrulamadan ayırabilmeli; doğrusal kalibrasyonu en küçük karelerle türetebilmeli; parametre kovaryansı ile deney geometrisi ilişkisini değerlendirebilmeli; ekstrinsik kalibrasyonun artıklarını kurabilmeli ve bağımsız kabul planı tasarlayabilmelidir.
+\end{chaptergoalbox}
+\section{Kalibrasyon neyi belirler?}
+Kalibrasyon tanımlı koşullarda referans büyüklük değerleriyle cihaz göstergeleri arasındaki ilişkiyi belirler. Ayar cihazın davranışını değiştirir; doğrulama ise belirtilen gereksinimin karşılandığına ilişkin kanıt üretir. Kalibrasyon cihazın kendiliğinden uygun olduğu anlamına gelmez. Referansın belirsizliği, çevre ve yöntem kaydedilmelidir \cite{jcgm100}.
+
+İçsel parametreler ölçek, ofset veya lens distorsiyonu gibi sensörün kendi dönüşümünü; dışsal parametreler başka bir koordinat çerçevesine göre geometrisini tanımlar. Zaman kalibrasyonu ise saat ilişkisini ve fiziksel gecikmeleri ele alır. Bunların bağımsız kestirilebilirliği deneyle sınanmalıdır.
+
+\section{Doğrusal kalibrasyon ve en küçük kareler}
+Referans $x_i$, cihaz çıktısı $y_i$ olsun. Model
+\[
+y_i=ax_i+b+e_i,\quad i=1,\ldots,N
+\]
+ile kurulsun. $a$ çıktı biriminin referans birimine oranı, $b$ ve $e_i$ çıktı birimindedir. Referans hatası ihmal edilebilir, artıklar bağımsız ve eşit varyanslı kabul edilsin.
+\begin{derivationbox}{Normal denklemler}
+Amaç $S(a,b)=\sum_i(y_i-ax_i-b)^2$ değerini küçültmektir. Kısmi türevler sıfıra eşitlenince
+\[
+\begin{bmatrix}\sum x_i^2&\sum x_i\\\sum x_i&N\end{bmatrix}
+\begin{bmatrix}a\\b\end{bmatrix}=
+\begin{bmatrix}\sum x_i y_i\\\sum y_i\end{bmatrix}.
+\]
+İkinci denklem $b=\bar y-a\bar x$ verir. İlk denklemde yerine konursa
+\[
+\widehat a=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2},
+\quad \widehat b=\bar y-\widehat a\bar x.
+\]
+Referansların hepsi aynıysa payda sıfırdır. Kazanç ve ofset ayrı ayrı belirlenemez.
+\end{derivationbox}
+Matris biçiminde $y=X\beta+e$, $X_{i,:}=[x_i,1]$, $\beta=[a,b]^\trans$ olsun. Ağırlıklı maliyet $e^\trans W e$ ve pozitif tanımlı $W=R_e^{-1}$ ile
+\[
+\widehat\beta=(X^\trans WX)^{-1}X^\trans Wy
+\]
+bulunur. Hesapta açık ters yerine ağırlıklandırılmış QR veya SVD tercih edilir. Referans hatası anlamlıysa sıradan regresyon yerine hatalı-bağımsız-değişken modeli veya ortak olabilirlik gerekir.
+
+\begin{workedexamplebox}{Mesafe sensörü}
+Referanslar 0, 1, 2, 3, 4 m; cihaz okumaları 0,10; 1,12; 2,13; 3,17; 4,18 m olsun. $\bar x=2$ m, $\bar y=2,14$ m, merkezlenmiş çarpım toplamı 10,21 metre kare, merkezlenmiş referans kareleri toplamı 10 metre kare olur. $\widehat a=1,021$, $\widehat b=0,098$ m bulunur. 2,65 m cihaz okuması için düzeltilmiş referans kestirimi $(2,65-0,098)/1,021=2,4995$ m'dir. Aralık dışı kullanım bu deneyle doğrulanmamıştır.
+\end{workedexamplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=6cm,xlabel={Referans (m)},ylabel={Sensör çıktısı (m)},xmin=-.2,xmax=4.2,ymin=-.2,ymax=4.5,legend pos=north west]
+\addplot[only marks,mark=*,UYMBlue] coordinates {(0,.10)(1,1.12)(2,2.13)(3,3.17)(4,4.18)};
+\addlegendentry{Sentetik deney}
+\addplot[UYMGreen,thick,domain=0:4] {1.021*x+.098};
+\addlegendentry{En küçük kareler}
+\end{axis}
+\end{tikzpicture}
+\caption{Ofset ve kazanç kalibrasyonu.}
+\end{figure}
+
+\section{Parametre kovaryansı ve deney geometrisi}
+Doğru model ve $\operatorname{Cov}(e)=\sigma^2I$ altında
+\[
+\operatorname{Cov}(\widehat\beta)=\sigma^2(X^\trans X)^{-1}.
+\]
+$\sigma^2$ bilinmiyorsa $N>2$ ve tam sütun rütbesiyle $\widehat\sigma^2=\mathrm{RSS}/(N-2)$ kullanılır. Özellikle
+\[
+\operatorname{Var}(\widehat a)=\frac{\sigma^2}{\sum_i(x_i-\bar x)^2}.
+\]
+Referans aralığının genişlemesi kazanç hassasiyetini iyileştirir. Ancak yalnız uç noktalara ölçüm yığmak doğrusalsızlığı saklayabilir. Yukarıdaki örneğin artıkları 0,002; 0,001; -0,010; 0,009; -0,002 m olup RSS değeri 0,000190 metre karedir. Artık varyansı yaklaşık 0,00006333 metre kare, kazanç standart sapması 0,002517'dir. Bu değer yalnız belirtilen regresyon modelinin istatistiksel belirsizliğidir.
+
+Düzeltilmiş ölçüm $x=(y-b)/a$ için $a\ne0$ olmak üzere $J=[1/a,-x/a,-1/a]$ ve girdi sırası $[y,a,b]$ seçilir. $u_x^2\simeq JPJ^\trans$ hesabında kazanç-ofset korelasyonu ve yeni ölçümün kalibrasyon verisiyle ilişkisi dikkate alınır.
+
+\section{Doğrusal olmayan kestirim}
+Genel model $z_i=h_i(\theta)+e_i$ olsun. Artık $r_i=z_i-h_i(\theta)$ ve $J_i=\partial h_i/\partial\theta$ seçilsin. $r(\theta+\delta)\simeq r-J\delta$ yaklaşımından Gauss--Newton adımı
+\[
+(J^\trans WJ)\delta=J^\trans Wr
+\]
+çıkar. Levenberg--Marquardt benzeri sönümlemede sol tarafa $\lambda D$ eklenir; $D$ pozitif diyagonal ölçek, $\lambda\ge0$ sönüm katsayısıdır. Parametre birimleri farklıysa ölçeklendirme olmadan birim matrisle sönümleme bazı parametreleri gereksiz baskılayabilir. Poz değişkenlerinde güncelleme üstel harita üzerinden yapılmalıdır.
+
+Yerel bilgi matrisi $F=J^\trans WJ$ eksik rütbeliyse bazı parametre doğrultuları maliyeti birinci mertebede değiştirmez. Tam rütbe küresel tek çözüm garantisi değildir; simetri, yerel minimum ve yüksek mertebe etkileri ayrıca değerlendirilir. Koşul sayısı yorumlanırken parametre ölçekleri açık olmalıdır.
+
+\section{Kamera-lidar ekstrinsik kalibrasyonu}
+Lidar noktası $p_L$ kamera çerçevesine $p_C=R_{CL}p_L+t_{CL}$ biçiminde taşınsın. Kamerada tanımlı hedef düzleminin birim normali $n_C$, metre cinsinden sabiti $d_C$ olsun. Nokta-düzlem artığı
+\[
+r=n_C^\trans(R_{CL}p_L+t_{CL})+d_C
+\]
+metre birimindedir. Sağ pertürbasyon $T'=T\exp(\delta\xi^\wedge)$ için
+\[
+J_r=n_C^\trans[R_{CL},-R_{CL}[p_L]_\times].
+\]
+Burada Jacobian artığın kendi türevidir. Doğrudan artık Jacobianı ile Gauss--Newton adımı $(J_r^\trans WJ_r)\delta=-J_r^\trans Wr$ olur. Ölçüm fonksiyonu Jacobianıyla işaret farkına dikkat edilmelidir.
+
+Tek ideal düzlemde teğet doğrultularındaki öteleme artığı değiştirmez. Normal çevresindeki dönüş de uygun sol pertürbasyonda görünmez. Farklı normaller, konumlar ve görüş alanı bölgeleri gereklidir. Yalnız normal çeşitliliği iyi koşulluluğu garanti etmez; nokta dağılımı ve gürültüyle birlikte Jacobian incelenir.
+
+\section{Zaman ve geometrinin karışması}
+Sabit hızlı hareket $p(t)=p_0+vt$ olsun. Bilinmeyen saat ofseti $\Delta t$ ve öteleme $b$ altında gözlem $z=p(t)+b+v\Delta t$ olur. Jacobian sütunları 1 ve $v$'dir. Sabit hızda yalnız $b+v\Delta t$ bileşimi gözlenebilir. Farklı hız ve hareketler ayrımı mümkün kılabilir.
+\begin{workedexamplebox}{İki hızla zaman ofseti}
+$r_1=0,06$ m, $r_2=0,10$ m, $v_1=1$ m/s ve $v_2=3$ m/s olsun. $r_i=b+v_i\Delta t$ ile $\Delta t=0,02$ s, $b=0,04$ m bulunur. Bağımsız artıkların standart sapması 0,01 m ise zaman ofsetinin standart sapması $\sqrt{2}(0,01)/2=0,00707$ s'dir. İki ölçüm modelin geçerliliğini sınamak için yeterli tekrar sağlamaz.
+\end{workedexamplebox}
+
+\section{Robust artıklar, histerezis ve sıcaklık}
+Normalize skaler artık $s=r/\sigma$ için Huber kaybı $|s|\le k$ iken $s^2/2$, aksi halde $k(|s|-k/2)$ olur. $k$ boyutsuz eşiktir. İteratif yeniden ağırlıklandırmada $w=1$ veya $k/|s|$ kullanılır. Robust kayıp gerçek sistematik hataları gizlememelidir; düşük ağırlıklı ölçümler ayrıca raporlanır.
+
+Sıcaklık modeli $b(T)=b_0+k_T(T-T_0)$ ile genişletilebilir; $k_T$ çıktı birimi/kelvin cinsindendir. Sıcaklık zamanla birlikte artıyorsa sürüklenme ve sıcaklık katsayısı karışabilir. Histerezis için artan ve azalan taramalar, tekrarlanabilirlik için tekrarlar, sıcaklık için farklı kararlı çalışma koşulları gerekir. Rastgeleleştirme ve bloklama kontrol edilmeyen etkenleri azaltabilir.
+
+\section{Bağımsız kabul ve yaşam döngüsü}
+Kalibrasyon verisi katsayıları belirler; kabul verisi bunların yeni koşullarda geçerliliğini sınar. Aynı veriyle uydurma ve kabul yapmak iyimser sonuç üretebilir. Bağımsız kabulde önceden tanımlı görev aralığı, artık dağılımı, maksimum izin verilen hata ve ölçüm belirsizliği değerlendirilir. Sentetik deney matematiği sınar, gerçek metrolojik izlenebilirliği kanıtlamaz.
+\begin{table}[htbp]
+\centering
+\caption{Kalibrasyon kaydının asgari içeriği}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Alan & Kaydedilecek bilgi\\
+\midrule
+Kimlik & Sensör seri numarası, firmware, yöntem ve model sürümü\\
+Koşullar & Sıcaklık, besleme, montaj, tarih, aralık\\
+Referans & İzlenebilirlik ve referans belirsizliği\\
+Parametreler & Değer, birim, çerçeve, kovaryans ve sıralama\\
+Deney & Ham veri kimliği, algoritma sürümü, artıklar\\
+Kabul & Bağımsız sonuçlar, sınırlar, yeniden kalibrasyon ölçütü\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Kalibrasyon dosyası değiştiğinde kullanan modelin sürümüyle uyum kontrol edilir. Geçersiz parametreler sessizce kimlik dönüşümüyle değiştirilmemelidir. Darbe, montaj değişimi, çevresel sınır aşımı veya sistematik artık artışı yeniden kalibrasyon gerektirebilir; eşikler göreve özgüdür.
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Referans belirsizliği ve birimler tanımlandı mı?
+\item Deney aralığı ve uyarım çeşitliliği parametreleri ayırmaya yetiyor mu?
+\item Jacobian işareti, rütbesi ve koşulluluğu sınandı mı?
+\item Kalibrasyon ve bağımsız kabul verisi ayrıldı mı?
+\item Sıcaklık, histerezis ve aykırı gözlemler incelendi mi?
+\item Parametre kovaryansı ve geçerlilik aralığı kaydedildi mi?
+\end{itemize}
+\section{Sorular ve laboratuvar}
+\begin{enumerate}
+\item Tek referans seviyesinde yüz tekrarın neden kazanç ve ofseti ayrı belirleyemediğini gösterin.
+\item Beş noktalı örnekte kazanç-ofset kovaryansını hesaplayın.
+\item Aynı normal yönüne sahip iki düzlemin hangi serbestlikleri çözmediğini tartışın.
+\item Laboratuvar: referans aralığını, nokta sayısını ve ortak ofseti değiştirerek kazanç kovaryansını inceleyin. Aykırı verilerde en küçük kareler ve Huber çözümünü bağımsız kabul verisinde karşılaştırın.
+\end{enumerate}
