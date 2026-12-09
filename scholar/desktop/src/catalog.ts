@@ -360,14 +360,7 @@ export const catalog=[
   {"book_id":"UYM-182","title":"Malzeme Karakterizasyonu ve Mikroyapı Analizi","editorial":"Planlandı"},
   {"book_id":"UYM-183","title":"Korozyon ve Yüzey Koruma Teknolojileri","editorial":"Planlandı"},
   {"book_id":"UYM-184","title":"İleri Malzemeler, Nanoyapılar ve Malzeme Seçimi","editorial":"Planlandı"},
-  {"book_id":"UYM-185","title":"Hücre ve Moleküler Biyomühendislik","editorial":"Planlandı"},
-  {"book_id":"UYM-186","title":"Biyokimya ve Biyomoleküler Sistemler","editorial":"Planlandı"},
-  {"book_id":"UYM-187","title":"Biyoreaktör Tasarımı ve Biyoproses Kinetiği","editorial":"Planlandı"},
-  {"book_id":"UYM-188","title":"Genetik Mühendisliği ve Sentetik Biyoloji","editorial":"Planlandı"},
-  {"book_id":"UYM-189","title":"Biyoproses Ayırma ve Saflaştırma Teknolojileri","editorial":"Planlandı"},
-  {"book_id":"UYM-190","title":"Doku Mühendisliği ve Rejeneratif Teknolojiler","editorial":"Planlandı"},
-  {"book_id":"UYM-191","title":"Biyoinformatik ve Hesaplamalı Biyoloji","editorial":"Planlandı"},
-  {"book_id":"UYM-192","title":"Biyoteknolojik Üretim ve Biyogüvenlik","editorial":"Planlandı"}
+
 ];
 export const contents:Record<string,string[]>={
 "UYM-001":["Mekatronik Bir Parçalar Toplamı Değildir","Gereksinimden Mimariye: Makineye Ne İstediğini Söylemek","Sistemi Parçalamak: Alt Sistemler, Katmanlar ve Sorumluluklar","Mekanik Mimari: Makinenin Bedeni, Yük Yolları ve Hareketin Geometrisi","Elektronik Mimari: Enerjinin, Sinyalin ve Güvenilirliğin Omurgası","Gömülü Yazılım Mimarisi: Makinenin Refleksleri, Zamanı ve Hafızası","Kontrol ve Durum Kestirimi: Makinenin Denge Kuran Aklı","Haberleşme ve Dağıtık Sistem Mimarisi","Güvenlik, Hata Toleransı ve Fail-Safe Tasarım","Simülasyon, Test ve Doğrulama","Bir Mekatronik Ürünün Yaşam Döngüsü","Bütünleşik Sistem Tasarımı"],
