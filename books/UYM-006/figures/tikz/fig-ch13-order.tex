@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{loglogaxis}[width=.85\linewidth,height=6cm,xlabel={Zaman adımı [s]},ylabel={Son durum sayısal fark normu},grid=major,legend pos=north west]
+\addplot[UYMRed,thick,mark=*] table[x=dt,y=euler,col sep=comma]{simulations/data/ch13_convergence.csv};
+\addplot[UYMAmber,thick,mark=square*] table[x=dt,y=velocity_first,col sep=comma]{simulations/data/ch13_convergence.csv};
+\addplot[UYMBlue,thick,mark=triangle*] table[x=dt,y=rk4,col sep=comma]{simulations/data/ch13_convergence.csv};
+\legend{Açık Euler,Hız-önce Euler,RK4}
+\end{loglogaxis}
+\end{tikzpicture}
