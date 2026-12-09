@@ -1,0 +1,13 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm,every node/.style={font=\small,align=center},b/.style={draw,rounded corners,minimum width=19mm,minimum height=10mm}]
+\node[b,fill=orange!15] (a) {Faz 1};
+\node[b,right=of a] (b) {Faz 2};
+\node[b,right=of b] (c) {\(\cdots\)};
+\node[b,right=of c] (d) {Faz \(m\)};
+\node[b,right=of d,fill=green!12] (e) {Onarıldı};
+\foreach \x/\y in {a/b,b/c,c/d,d/e}{\draw[-{Latex}] (\x)--(\y);}
+\node[below=8mm of c] {Her geçiş: \(m/d\), toplam ortalama: \(d\)};
+\end{tikzpicture}
+\caption{Deterministik onarıma Erlang fazlarıyla yaklaşım.}
+\end{figure}

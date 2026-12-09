@@ -1,0 +1,13 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},state/.style={draw,rounded corners,minimum width=30mm,minimum height=13mm}]
+\node[state,fill=green!12] (a) at (0,0){0\\İki sağlıklı};
+\node[state,fill=orange!12] (b) at (4,0){1\\Bir sağlıklı};
+\node[state,fill=red!10,double] (c) at (8,0){2\\İlk kesinti};
+\draw[-{Latex},thick] (a) to[bend left=25] node[above] {\(2\lambda\)} (b);
+\draw[-{Latex},thick] (b) -- node[above] {\(\lambda\)} (c);
+\draw[-{Latex},thick] (b) to[bend left=25] node[below] {\(\mu\)} (a);
+\node[below=9mm of c,font=\scriptsize] {Soğurucu durum};
+\end{tikzpicture}
+\caption{İlk sistem kesintisi için soğurucu model; kesinti öncesi onarım korunur.}
+\end{figure}
