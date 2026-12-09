@@ -198,3 +198,24 @@ En büyük mutlak enerji artığı tüm adımlarda 2,682100763706785e-9 J (eşik
 | 13 | 0,933012701892 | -0,965925826289 | 0,076923076923 | 0,076923076923 |
 
 Bobin kenarı fazörü ve analitik sargı faktörü karşılaştırması 1e-12 toleransında geçti. Fourier projeksiyonu maksimum karmaşık farkı 1,3628870859078257e-15 (eşik 1e-11). PASS: coil phasors, three-phase fundamental, harmonic directions and triplen cancellation. Bu, kesilmiş ideal Fourier serisinin tutarlılık testi; gerçek katman bağlantısı, FEM, doyum, oluk permeansı, rotor kaybı, akustik veya donanım kabulü değil. Ortak stil dosyası okunup gerekli kutu/matematik/grafik bileşenlerinin varlığı kontrol edildi; tam PDF derlemesi ve görsel kabul yapılmadı.
+
+## Bölüm 14 — asenkron makine kararlı eşdeğer devresi
+
+2026-12-09. ch14-induction.py kaynak metni yerel Python 3 ortamında çalıştırıldı; aynı hesap kodu çalışma dalına eklendi. 4 frekans × 2001 kayma noktası = 8004 veri satırı. Faz RMS, statora indirgenmiş parametreler, sabit R1/R2/Rc ve frekansla doğrusal ölçeklenen reaktanslar. Her noktada T devresi/Thévenin rotor akımı farkı <1e-10 A; işaretli güç bilançosu ve moment × rotor hızı eşitliği <1e-8 W. Pozitif ve negatif analitik ekstremumlarda komşu ±0,001 kayma örneğine göre büyüklük kontrolü geçti. Sıfır kaymada rotor admitansı sıfır kullanıldı.
+
+| f (Hz) | V faz RMS | Pozitif devrilme kayması | Te (N m) |
+|---:|---:|---:|---:|
+| 10 | 9,6 | 0,6199405795983938 | 3,8859410796882092 |
+| 25 | 24 | 0,4065186329797252 | 7,584938723031493 |
+| 50 | 48 | 0,2339467380969884 | 10,237451420908512 |
+| 75 | 48 | 0,16089152948330782 | 5,058320454348555 |
+
+| s (50 Hz) | Pin (W) | Pconv (W) | Te (N m) |
+|---:|---:|---:|---:|
+| -0,05 | -857,6003083205876 | -1032,7108900483886 | -6,261373064229786 |
+| 0 | 51,80559915537789 | 0 | 0 |
+| 0,05 | 871,5937489938439 | 725,4527918218047 | 4,861448328347618 |
+| 1 | 2094,292847563818 | 0 | 5,225979552951225 |
+| 1,2 | 2024,6374159314312 | -141,62821267426625 | 4,50816602567594 |
+
+En büyük mutlak güç artığı 2,7284841053187847e-12 W. PASS: Thevenin equivalence, signed power, torque power, breakdown extrema. CSV: ch14-induction-map.csv, 8004 veri satırı, betik tarafından yeniden üretilebilir. Dinamik akı modeli yalnız analitik giriş olarak yazıldı, bu deneyde entegre edilmedi. Doyum, rotor deri etkisi, mekanik kayıp, sıcaklık, gerçek V/f kontrol çevrimi ve fiziksel test yok. Tam PDF derlemesi ve bağımsız akademik inceleme bekliyor.
