@@ -1,0 +1,13 @@
+\begin{tikzpicture}
+\begin{axis}[width=.82\linewidth,height=.72\linewidth,
+xlabel={$q_1$ [derece]},ylabel={$q_2$ [derece]},
+xmin=-180,xmax=180,ymin=-180,ymax=180,
+xtick={-180,-90,0,90,180},ytick={-180,-90,0,90,180},
+axis equal image,grid=major,
+colormap={collisionmap}{rgb255(0cm)=(187,218,229);rgb255(1cm)=(138,48,48)},
+point meta min=0,point meta max=1,
+colorbar,colorbar style={ytick={0,1},yticklabels={Serbest örnek,Temas/çarpışma}}]
+\addplot[scatter,only marks,mark=square*,mark size=.9pt,scatter src=explicit]
+table[x=q1_deg,y=q2_deg,meta=collision,col sep=comma]{simulations/data/ch02_cspace.csv};
+\end{axis}
+\end{tikzpicture}
