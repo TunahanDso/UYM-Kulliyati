@@ -1,6 +1,6 @@
 # UYM-008 — Modern Otonom Sistemler
 
-**Durum:** Geliştirme baskısı 0.17.0; 17/40 bölüm ilk taslak. Yayın kabulü henüz yok.
+**Durum:** Geliştirme baskısı 0.18.0; 18/40 bölüm ilk taslak. Yayın kabulü henüz yok.
 
 - [Akademik kapsam](book-plan.md)
 - [Bölüm 1 — Otonomi problemini kurmak](chapters/01-otonomi-problemi.tex)
@@ -74,3 +74,7 @@ Sayısal laboratuvar: `python3 books/UYM-008/simulations/python/ch01-stopping.py
 - [Bölüm 17 — Yerel planlama, hareketli engeller ve etkileşim](chapters/17-yerel-planlama-etkilesim.tex)
 - [Bölüm 17 laboratuvarı](simulations/python/ch17-local-planning.py): `python3 books/UYM-008/simulations/python/ch17-local-planning.py`
 - [Bölüm 17 doğrulama kaydı](validation/ch17.md)
+
+- [Bölüm 18 — Optimizasyon tabanlı planlama ve MPC arayüzü](chapters/18-optimizasyon-mpc.tex)
+- [Bölüm 18 laboratuvarı](simulations/python/ch18-mpc.py): `python3 books/UYM-008/simulations/python/ch18-mpc.py`
+- [Bölüm 18 doğrulama kaydı](validation/ch18.md)

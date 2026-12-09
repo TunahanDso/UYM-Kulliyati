@@ -1,0 +1,236 @@
+\chapter{Optimizasyon tabanlı planlama ve MPC arayüzü}
+\label{ch:008-mpc}
+\begin{chaptergoalbox}
+Okuyucu sonlu ufuklu optimal kontrol problemini fiziksel durum, kontrol, amaç ve kısıtlarla kurabilmeli; doğrusal modelin tahmin matrislerini ve yoğunlaştırılmış QP biçimini türetebilmeli; KKT koşulları ve uygulanabilirlik kavramını açıklayabilmeli; kayan ufuk, terminal koşulu ve özyinelemeli uygulanabilirlik arasındaki ilişkiyi kurabilmeli; doğrusal olmayan, sağlam ve stokastik MPC'nin farklarını değerlendirebilmeli; çözücü sonucunu zaman, model ve bağımsız komut yetkisi sözleşmesiyle doğrulayabilmelidir.
+\end{chaptergoalbox}
+
+\section{Planlama ile kontrolün birleştiği problem}
+Önceki bölümlerde graf arama, örnekleme, geometrik yörünge ve yerel hız seçimi ayrı ele alındı. Optimizasyon tabanlı yöntemler, durum ve kontrol dizilerini aynı matematiksel problemin karar değişkenleri olarak kullanabilir. Örneğin bir suüstü robotu engelden kaçınırken hedefe yaklaşmayı, itki değişimini sınırlamayı ve enerji tüketimini azaltmayı aynı ufukta değerlendirebilir. Bu, bütün amaçların aynı derecede pazarlık konusu olması gerektiği anlamına gelmez. Fiziksel geçerlilik ve emniyet kısıtları, normal performans maliyetlerinden ayrılmalıdır.
+
+Model Predictive Control (MPC), bir dinamik model kullanarak gelecekteki sonlu zaman aralığı için optimal kontrol problemi çözer; ilk kontrolü uygular, yeni durum bilgisiyle problemi tekrar kurar \cite{rawlings2017,mayne2000}. Açık çevrim tahmin dizisinin tekrar tekrar çözülmesi kapalı çevrim davranışı oluşturur. Ancak sonlu ufukta bir optimizasyonun başarılı olması, belirsiz gerçek sistemde güvenlik veya asimptotik kararlılık garantisi değildir.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig-ch18-loop.tex}}
+\caption{MPC'nin kayan ufuk, ölçüm geri beslemesi, çözücü ve ayrı komut doğrulama zinciri.}
+\label{fig:008-mpc-loop}
+\end{figure}
+
+\section{Sonlu ufuklu optimal kontrol}
+Ayrık zamanlı model $x_{k+1}=f(x_k,u_k)$, $x_k\in\mathbb R^n$, $u_k\in\mathbb R^m$ olsun. Örnekleme aralığı $\Delta t$ saniyedir. $x_{i|k}$, $k$ anında yapılan $i$ adım ilerideki tahmin; $u_{i|k}$ ilgili kontrol girdisidir. $N$ pozitif tamsayı tahmin ufku, fiziksel ufuk $N\Delta t$ saniyedir. Ölçülen veya kestirilen güncel durum $\hat x_k$ ile
+\begin{align}
+\min_{\{x_{i|k},u_{i|k}\}} \quad&
+\sum_{i=0}^{N-1}\ell(x_{i|k},u_{i|k},r_{i|k})
++V_f(x_{N|k})\\
+\text{koşuluyla}\quad&
+x_{0|k}=\hat x_k,\\
+&x_{i+1|k}=f(x_{i|k},u_{i|k}),\\
+&x_{i|k}\in\mathcal X_i,\quad u_{i|k}\in\mathcal U_i,\\
+&x_{N|k}\in\mathcal X_f
+\end{align}
+yazılabilir. $r$ takip referansı, $\ell$ adım maliyeti, $V_f$ terminal maliyetidir. Durum kısıtı hangi düğümlerde geçerli olduğu açıkça belirtilmelidir; başlangıç durumu zaten ölçülmüşse bunun izinli olup olmadığı ayrı kontrol edilir. Terminal küme $\mathcal X_f$ ufuk sonu şartını tanımlar.
+
+Çözüm $U_k^*=(u_{0|k}^*,\ldots,u_{N-1|k}^*)$ ise normal MPC yürütümünde yalnız $u_{0|k}^*$ uygulanır. Bir sonraki ölçümde eski dizinin tamamını körlemesine yürütmek yerine yeniden çözülür. Eski dizinin kaydırılması çözücü için başlangıç tahmini sağlayabilir; bu onun yeni koşullarda geçerli olduğunu göstermez.
+
+\section{Model seçimi ve ayrıklaştırma}
+Sürekli doğrusal model $\dot x=A_c x+B_c u$ için örnekler arasında sabit kontrol (zero-order hold) altında
+\[
+A=e^{A_c\Delta t},\qquad B=\int_0^{\Delta t}e^{A_c s}B_c\,ds
+\]
+elde edilir. $x_{k+1}=Ax_k+Bu_k$ ayrık modeldir. İleri Euler yaklaşık ayrıklaştırması $A\approx I+\Delta t A_c$, $B\approx\Delta t B_c$ kullanır; büyük adımda hata ve kararlılık sorunları doğabilir. Çift integratör için konum metre, hız m/s, kontrol ivme m/s$^2$ olmak üzere tam sabit ivme modeli
+\[
+A=\begin{bmatrix}1&\Delta t\\0&1\end{bmatrix},\qquad
+B=\begin{bmatrix}\Delta t^2/2\\\Delta t\end{bmatrix}
+\]
+olur. Konum ve hızın farklı birimleri olduğundan matris elemanları da uygun boyut taşır.
+
+Doğrusal olmayan araç modelinde $\dot x=f_c(x,u)$ uygun entegrasyonla ayrıklaştırılır. Hidrodinamik sürüklenme, lastik kayması, itki tahsisi ve eyleyici gecikmesi model kapsamını değiştirebilir. Model, hesaplama süresi uğruna basitleştiriliyorsa ihmal edilen etkilerin doğrulanmış hata zarfı veya geçerli ODD şartları tanımlanmalıdır. Çözücü doğruluğu, yanlış fiziksel modelin doğruluğunu artırmaz.
+
+\section{Amaç fonksiyonu ve ölçeklendirme}
+Bir takip problemi için yaygın kuadratik adım maliyeti
+\[
+\ell_i=(x_i-r_i)^\top Q(x_i-r_i)+
+(u_i-u_i^{\rm ref})^\top R(u_i-u_i^{\rm ref})
+\]
+olur. $Q\succeq0$, $R\succ0$ seçilebilir. Birimler farklıysa $Q,R$ katsayıları ölçekleri ve tercihleri taşır. Örneğin konum hatasının metre ve yönelim hatasının radyan cinsinden sayısal değerlerini doğrudan aynı ağırlıkla toplamak fiziksel olarak gerekçelendirilmiş tercih değildir. Referans ölçeklerle boyutsuzlaştırma, sayısal koşulluluğa da yardımcı olabilir.
+
+Komut değişimini azaltmak için $\Delta u_i=u_i-u_{i-1}$ ve ek $\Delta u_i^\top S\Delta u_i$ terimi kullanılabilir. İlk fark gerçek uygulanmış son komuta göre hesaplanmalıdır. Bir komutun sadece yazılım tarafından gönderilmiş olması eyleyicinin onu fiziksel olarak gerçekleştirdiğini kanıtlamaz. Komut değişimine maliyet eklemek sert değişim hızı sınırının yerine geçmez; fiziksel sınır gerekiyorsa ayrıca eşitsizlik tanımlanır.
+
+Takip maliyetinden farklı olarak ekonomik MPC enerji veya üretim verimi gibi doğrudan ekonomik bir maliyet kullanabilir. Böyle bir maliyetin hedef durumda sıfır ve başka her durumda pozitif olduğu varsayılamaz; standart kararlılık kanıtının koşulları yeniden incelenmelidir.
+
+\section{Doğrusal tahminin yoğunlaştırılması}
+Sabit $A,B$ için ilk üç tahmin
+\begin{align}
+x_1&=Ax_0+Bu_0,\\
+x_2&=A^2x_0+ABu_0+Bu_1,\\
+x_3&=A^3x_0+A^2Bu_0+ABu_1+Bu_2
+\end{align}
+olur. $X=(x_1^\top,\ldots,x_N^\top)^\top$, $U=(u_0^\top,\ldots,u_{N-1}^\top)^\top$ tanımıyla
+\[
+X=\mathcal A x_0+\mathcal B U,\qquad
+\mathcal A=\begin{bmatrix}A\\A^2\\\vdots\\A^N\end{bmatrix},\quad
+\mathcal B=\begin{bmatrix}
+B&0&\cdots&0\\
+AB&B&\cdots&0\\
+\vdots&\vdots&\ddots&\vdots\\
+A^{N-1}B&A^{N-2}B&\cdots&B
+\end{bmatrix}.
+\]
+$\mathcal A$ boyutu $Nn\times n$, $\mathcal B$ boyutu $Nn\times Nm$'dir. Durumları elimine eden bu işlem yoğunlaştırma (condensing) olarak bilinir. Büyük ufukta yoğun matrisler pahalı olabilir; durum ve kontrolü birlikte saklayan seyrek QP biçimi bantlı dinamik yapıdan yararlanabilir.
+
+\begin{derivationbox}{Kuadratik programın oluşması}
+Yığılmış referans $\mathcal R$, durum ağırlıkları $\bar Q$ ve kontrol ağırlıkları $\bar R$ ile
+\[
+J=(\mathcal A x_0+\mathcal B U-\mathcal R)^\top
+\bar Q(\mathcal A x_0+\mathcal B U-\mathcal R)+U^\top\bar R U
+\]
+olsun. Kontrolden bağımsız sabit terim çıkarıldığında
+\[
+J(U)=\tfrac12 U^\top H U+f^\top U+\mathrm{const}
+\]
+elde edilir; $H=2(\mathcal B^\top\bar Q\mathcal B+\bar R)$,
+$f=2\mathcal B^\top\bar Q(\mathcal A x_0-\mathcal R)$.
+$\bar Q\succeq0$, $\bar R\succ0$ ise $H\succ0$ ve amaç kesin dışbükeydir. Doğrusal durum ve giriş kısıtları yerine koymayla $GU\leq h$ biçimine dönüşür. Uygulanabilir küme boş değilse, bu pozitif tanımlı QP'nin tek optimumu vardır \cite{boyd2004}.
+\end{derivationbox}
+
+\section{KKT, aktif kısıtlar ve çözüm denetimi}
+QP için Lagrange fonksiyonu $\mathcal L(U,\lambda)=\frac12U^\top HU+f^\top U+\lambda^\top(GU-h)$ olsun. Karush--Kuhn--Tucker koşulları
+\begin{align}
+HU+f+G^\top\lambda&=0,\\
+GU-h&\leq0,\quad\lambda\geq0,\\
+\lambda_i(G_iU-h_i)&=0
+\end{align}
+olarak yazılır. Uygun koşullarda optimum için gereklidir; dışbükey QP'de sağlanmaları global optimalite için yeterlidir. Aktif kısıt, sınırında eşitlik bulunan kısıttır. Eşitlikte olan her kısıtın çarpanı kesin pozitif olmak zorunda değildir. Sonlu toleranslı çözücüde primal artık, dual artık ve tamamlayıcılık ayrı ölçülür. Kısıtın fiziksel birimi ve tolerans ölçeği kaydedilmelidir.
+
+Active-set yöntemleri aktif sınırları değiştirerek eşitlik kısıtlı alt problemler çözer. İç nokta yöntemleri bariyerle kısıtların içinden ilerler. ADMM türü operatör ayırma yöntemleri uygun alt problemleri tekrarlı çözebilir. Çözücü seçimi matris yapısı, boyut, sayısal koşulluluk ve en kötü süre davranışına bağlıdır. Bir yöntemin ortalama hızlı olması sert son tarihi karşılayacağını kanıtlamaz. Sonlu iterasyonda elde edilen aday uygulanabilir değilse doğrudan eyleyiciye verilmemelidir.
+
+\section{Çözümlü örnek: iki adımlı konum MPC}
+Eğitim amaçlı bir boyutlu ideal konum integratörü $x_{i+1}=x_i+u_i$ olsun. $\Delta t=1$ s için $x$ metre, $u$ adım boyunca metre cinsinden yer değiştirme komutudur; sabit hız yorumunda sayısal değer m/s ile aynıdır. Gerçek eyleyici ivmesi bu modelde yoktur. Başlangıç $x_0=2$ m, hedef sıfır, $|u_i|\leq1$ m, $|x_1|\leq3$ m ve $|x_2|\leq1$ m olsun. Boyutsuzlaştırılmış maliyet
+\[
+J=(x+u_0)^2+(x+u_0+u_1)^2+r(u_0^2+u_1^2),
+\quad r=0.5
+\]
+şeklindedir; bütün metre değerleri 1 m referansıyla normalize edilmiştir. $x=x_0$ alınır. Yoğunlaştırılmış matrisler
+\[
+H=2\begin{bmatrix}2+r&1\\1&1+r\end{bmatrix},
+\qquad f=\begin{bmatrix}4x\\2x\end{bmatrix}
+\]
+olur. Serbest optimum $HU=-f$ ile
+\[
+u_0=-16/11,\qquad u_1=-4/11
+\]
+bulunur. İlk komut giriş sınırını aşar. $u_0=-1$ sınırına yerleşildiğinde $\partial J/\partial u_1=0$ ile $u_1=-2/3$ çıkar. Bu aday diğer kısıtları sağlar; $x_1=1$ ve $x_2=1/3$ m olur. $J=11/6\approx1.83333$ değerindedir. İlk komut için alt sınır eşitsizliği $-u_0\leq1$ ve çarpan $\lambda=5/3$ ile durağanlık sağlanır. Böylece optimum yalnız sayısal aramayla değil KKT ile de doğrulanabilir.
+
+Serbest optimumun her bileşenini ayrı ayrı kırpmak $(-1,-4/11)$ verir. Bu aday uygulanabilir olsa da $J=1+(7/11)^2+0.5(1+16/121)\approx1.97107$ olup daha pahalıdır. Bir kontrolü sınırlamak, çapraz Hessian terimi nedeniyle diğer kontrolün optimumunu değiştirir.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch18-qp.tex}
+\caption{Örnek QP'nin uygulanabilir çokgeni, serbest optimum ve kısıtlı optimum. Çizgiler eş maliyet elipslerini şematik olarak gösterir.}
+\label{fig:008-mpc-qp}
+\end{figure}
+
+\section{Kayan ufuk ve kapalı çevrim davranış}
+İlk optimum komut $-1$ uygulandığında ideal sistem $x=1$ m'ye ulaşır. Yeni iki adımlı problem çözüldüğünde serbest optimum kısıtları sağlar: $u_0=-8/11$, $u_1=-2/11$. Yalnız ilk komut uygulanır ve yeni durum $3/11$ m olur. Daha sonraki kısıtsız bölgede ideal kapalı çevrim çarpanı $3/11$'dir. Örneğin altı uygulama adımı sonunda $x=(3/11)^5\approx0.001509$ m bulunur. Gerçek ölçüm ve bozucu varsa dizi farklılaşır. Birinci çözümün ikinci komutu $-2/3$ ile ikinci çevrimin ilk komutu $-8/11$ farklıdır; bu kayan ufkun doğal sonucudur.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/fig-ch18-roll.tex}
+\caption{İlk iki MPC tahmini ile gerçekte uygulanan ideal kapalı çevrim durum dizisi. Yalnız ilk komut uygulanır.}
+\label{fig:008-mpc-roll}
+\end{figure}
+
+Ufuk uzunluğu arttığında daha uzak kısıtlar görülebilir, fakat model hatası ve hesaplama yükü artar. Ufuk yeterince uzun değilse robot, ufuk sonrasında önlenemeyecek bir duruma doğru ilerleyebilir. Bölüm \ref{ch:008-local-planning}'deki hareketli engel örneğinde ufuk sonu çarpışmasız olmak, devam eden yaklaşmada uzun süreli güvenlik sağlamıyordu. Terminal davranış bu nedenle yalnız optimizasyon maliyetinin küçük olmasına indirgenmemelidir.
+
+\section{Özyinelemeli uygulanabilirlik ve kararlılık}
+Nominal sistemde $k$ anında uygulanabilir çözüm mevcut olsun. İlk komut ideal modelle uygulanırsa sonraki durum önceki tahminin ilk durumudur. Kalan kontrol dizisini kaydırıp sonuna terminal geri besleme $\kappa_f(x_N)$ ekleyelim. Eğer terminal küme $\mathcal X_f$ bu geri besleme altında pozitif değişmez, terminal giriş ve durum kısıtları sağlanmış, diğer kısıtlar aynı ve zamanla değişmeyen ise kaydırılmış dizi sonraki çevrim için uygulanabilir adaydır. Bu, özyinelemeli uygulanabilirliğin klasik yeterli koşullarından biridir \cite{mayne2000}. Model uyuşmazlığı, yeni engel veya zamanla değişen kısıtlar bu argümanı bozabilir.
+
+Terminal maliyet için
+\[
+V_f(f(x,\kappa_f(x)))-V_f(x)\leq-\ell(x,\kappa_f(x))
+\]
+koşulu terminal bölgede sağlansın. Önceki optimum dizinin ilk maliyeti çıkarılıp terminal adımı eklenirse kaydırılmış dizinin toplam maliyeti $V_N^*(x_k)-\ell(x_k,u_k^*)$ değerinden fazla olmaz. Yeni optimum bundan daha pahalı olamayacağından
+\[
+V_N^*(x_{k+1})-V_N^*(x_k)
+\leq-\ell(x_k,u_k^*)
+\]
+elde edilir. Bu eşitsizlik, uygun pozitif tanımlılık, düzenlilik ve uygulanabilirlik koşullarıyla Lyapunov kararlılık analizinin temelini oluşturur. Maliyet yalnız yarı tanımlıysa veya durum takibi yerine ekonomik maliyet kullanılıyorsa ek koşullar gerekir. Sonlu ufuk ve bir terminal cezası bulunması tek başına bu kanıtı sağlamaz.
+
+\section{Sert ve yumuşak kısıtlar}
+Yumuşak kısıt için $g(x,u)\leq\epsilon$, $\epsilon\geq0$ ve maliyete $\rho_1\epsilon+\rho_2\epsilon^2$ eklenebilir. Takip koridorunun konfor sınırı veya tercih edilen hız gibi koşullar gerektiğinde gevşetilebilir. Fiziksel temas sınırı, izin verilmemiş çalışma bölgesi ve doğrulanmış eyleyici sınırları keyfi sonlu ceza ile gevşetilmemelidir. Matematiksel olarak bir gevşeklik değişkenine izin verilmişse optimum sıfırdan büyük gevşeklik seçebilir; bunu gizlemek yerine çıktı sözleşmesinde belirtmek gerekir.
+
+Bir çözücünün infeasible sonucu, verilen model, ufuk ve kısıtlar altında çözüm bulunmadığını bildirir; robotun tüm fiziksel alternatiflerinin imkansız olduğu anlamına gelmez. Sayısal hata veya zaman aşımı sonucu ise infeasibility kanıtı değildir. Bir acil durum politikası normal optimizasyonun kısıtlarını izinsiz gevşetmek yerine bağımsız tasarlanmış geri çekilme seçeneklerini değerlendirmelidir.
+
+\section{Doğrusal olmayan MPC ve engeller}
+Nonlinear MPC (NMPC), doğrusal olmayan $f$, maliyet veya kısıtları doğrudan kullanır. Örneğin disk engeli için
+\[
+\|\mathbf p_i-\mathbf o_i\|^2\geq R_i^2
+\]
+koşulunun izinli bölgesi dışbükey değildir. Engel çevresinde farklı geçiş sınıfları bulunabilir; tek yerel optimum global optimumu temsil etmeyebilir. SQP yöntemleri doğrusal hale getirilmiş kısıtlar ve kuadratik alt problem kullanabilir. Multiple shooting, her zaman düğümünde durum değişkenleriyle entegrasyon bağlantı eşitlikleri kurar. Direct collocation, ara düğümlerde diferansiyel dinamiğin yaklaşık sağlanmasını ister. Her iki yöntemde de ayrık çözümün sürekli zaman uygulanabilirliği ayrıca denetlenmelidir.
+
+Özellikle bir engelin iki tahmin düğümü arasına girmesi, her düğümde çarpışma koşulunun sağlanmasına rağmen sürekli hareketin çarpışmasına neden olabilir. Bölüm \ref{ch:008-sampling}'deki sürekli kenar denetimi veya doğrulanmış ara durum sınırı burada da gereklidir. Doğrusal hale getirilmiş engel kısıtının orijinal kısıtı hangi yönde yaklaştırdığı açık olmalıdır. Çözücü toleransı güvenlik açıklığının içine gömülmemeli, bağımsız payla yönetilmelidir.
+
+\section{Sağlam MPC, tüp ve stokastik kısıt}
+Bozuculu doğrusal sistem $x^+=Ax+Bu+w$, $w\in\mathcal W$ olsun. Nominal durum $z$, nominal giriş $v$, gerçek kontrol $u=v+K(x-z)$ seçilirse hata
+\[
+e^+=(A+BK)e+w
+\]
+dinamiğine uyar. Bir hata kümesi $\mathcal E$ için $(A+BK)\mathcal E\oplus\mathcal W\subseteq\mathcal E$ sağlanıyorsa küme hata dinamiği altında sağlam pozitif değişmezdir. Nominal kısıtlar $z\in\mathcal X\ominus\mathcal E$, $v\in\mathcal U\ominus K\mathcal E$ olarak sıkılaştırılabilir. Pontryagin farkı $\mathcal A\ominus\mathcal B=\{a:a+b\in\mathcal A,\ \forall b\in\mathcal B\}$ anlamındadır. Tüp MPC'nin bu yeterli yapısı, bozucu kümesinin gerçekten geçerli olmasını ve başlangıç hata koşulunu gerektirir.
+
+Skaler $e^+=0.6e+w$, $|w|\leq0.1$ m örneğinde $|e|\leq0.25$ m değişmezdir: $0.6(0.25)+0.1=0.25$. Gerçek durum $|x|\leq2$ m şartına sahipse nominal durum $|z|\leq1.75$ m ile sınırlandırılabilir. Bu örnek yalnız hata sistemi için geçerlidir; giriş sıkılaştırması ve kapalı çevrim terminal kümesi ayrıca gerekir.
+
+Stokastik MPC, kalibre edilmiş belirsizlik modeliyle $P(g(x_i,u_i)\leq0)\geq1-\epsilon_i$ türü olasılıksal kısıtlar kurabilir. Her adımda yüzde 99 sağlanma olasılığı, on adımın tamamı için yüzde 99 sağlamaz. Birleşim sınırıyla herhangi bir ihlal olasılığı en fazla $\sum_i\epsilon_i$ olur; daha keskin hesaplar bağımlılık yapısını gerektirir. Gerçek dağılım bilinmiyorsa olasılık garantisi model koşulludur. Bölüm \ref{ch:008-risk}'teki risk ve belirsizlik ayrımı burada da korunur.
+
+\section{Gerçek zamanlı çözücü sözleşmesi}
+Bir MPC isteği, ölçüm zamanı, referans çerçevesi, durum ve kovaryans, görev ve harita sürümleri, model ve kısıt sürümü, son uygulanmış komut, örnekleme aralığı, ufuk ve kesin son tarih taşımalıdır. Sonuçta durum ve kontrol dizileri, hedef maliyet, çözüm durumu, primal/dual artıklar, gevşeklik, üretim zamanı ve geçerlilik dönemi bulunmalıdır. Normal komut kabulü yalnız solver status = SUCCESS değerine bağlanmamalıdır.
+
+\begin{table}[htbp]
+\centering
+\caption{Örnek MPC sonuç sınıfları ve yürütücü tepkisi.}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Durum & Anlam & Normal yetki\\
+\midrule
+OPTIMAL & Çözücü kriteri sağlandı & Bağımsız doğrulama sonrası\\
+FEASIBLE & Aday uygulanabilir, optimalite eksik & Tanımlı politika izin verirse\\
+INFEASIBLE & Modelde çözüm yok raporu & Verilmez\\
+TIMEOUT & Zaman bütçesi doldu & Eski aday otomatik kabul edilmez\\
+NUMERICAL & Sayısal sorun veya NaN & Verilmez\\
+STALE & Girdi/sonuç dönemi eski & Verilmez\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Örnek 50 ms kontrol çevriminde durum hazırlama 8 ms, bağımsız doğrulama 6 ms, komut aktarımı 4 ms ve zamanlama payı 7 ms ise çözücü için en fazla 25 ms kalır. Bu bütçe, sürelerin doğrulanmış üst sınır olduğu varsayımına dayanır. Geç gelen optimum sonuç yürütme anında eski olabilir. Warm start, matris çarpanlarını yeniden kullanma ve sabit iterasyon bütçesi süreyi azaltabilir; ancak kısıt sağlanmasını kendi başlarına garanti etmez.
+
+\section{Laboratuvar: iki boyutlu QP ve bağımsız azaltma}
+\texttt{simulations/python/ch18-mpc.py} iki adımlı skaler konum integratörünü çözer. Kesin dışbükey iki değişkenli QP için serbest optimum, her aktif tek sınır üzerindeki optimum ve her bağımsız iki sınır kesişimi aday olarak üretilir. Adayların bütün kısıtları kontrol edilir ve en küçük maliyet seçilir. Küçük boyutta bu sonlu yöntem yeterlidir; büyük MPC problemlerinde aktif kümelerin kombinatoryal artışı nedeniyle doğrudan kullanılmaz.
+
+Bağımsız referans, sabit $u_0$ için $u_1$ optimumunu analitik olarak
+\[
+u_1^*=\operatorname{clip}_{[\max(-U,-T-x-u_0),\,\min(U,T-x-u_0)]}
+\left(-\frac{x+u_0}{1+r}\right)
+\]
+hesaplar. $U>0$ giriş sınırı, $T\geq0$ terminal mutlak durum sınırı, $X>0$ ara durum sınırıdır. İlk kontrolün uygulanabilir aralığı, $[-U,U]$, $[-X-x,X-x]$ ve $[-T-U-x,T+U-x]$ kesişimidir. Böylece problem tek boyutlu dışbükey maliyet minimizasyonuna indirgenir. Referans altın oran aramasıyla sayısal optimum bulur; uç noktalar da değerlendirilir.
+
+$x$ için -4 ile 4 arasında 0.5 m adımlar, $r=0.1,0.5,2$, $U=0.5,1,2$ m, $X=1,3$ m, $T=0,0.5,1$ m kullanılır. Toplam $17\cdot3^3\cdot2=918$ problem üretilir. Uygulanabilirlik ve optimum maliyet, iki yöntem arasında karşılaştırılır. Terminal eşitlik ($T=0$), boş küme ve sınırda tek nokta örnekleri kapsanır. Başlangıç durumunun dışarıda olmasına bu eğitim probleminde izin verilir; yalnız tahmin edilen $x_1,x_2$ sınırlanır. Kayan ufuk örneği ayrıca simüle edilir.
+
+\section{Özet ve mühendislik kontrol listesi}
+\begin{itemize}
+\item Fiziksel model, zaman adımı, referans ve birimleri açık tanımla.
+\item Amaç ölçeklerini, sert sınırları ve gevşetilebilir tercihleri ayır.
+\item Çözücünün uygulanabilirlik, optimalite ve süre durumlarını ayrı işle.
+\item Terminal koşulun nominal ve bozuculu modelde neyi garanti ettiğini belge.
+\item Ara zaman çarpışmasını, eyleyici geçişini ve konum hatasını bağımsız doğrula.
+\item Geç sonuç veya boş küme durumunda normal yetkiyi kendiliğinden sürdürme.
+\end{itemize}
+
+\section{Düşünme soruları ve uygulama çalışması}
+\begin{enumerate}
+\item İki adımlı örnekte $r=2$ için serbest optimumu ve kısıtlı optimumu hesaplayınız.
+\item $x=3$, $U=1$, $T=0.5$ m için terminal kısıtın uygulanabilirliğini inceleyiniz.
+\item Çift integratör için üç adımlı $\mathcal B$ matrisini açıkça yazınız.
+\item Terminal küme değişmez değilse kaydırılmış çözüm kanıtının hangi adımı bozulur?
+\item Tüp örneğinde bozucu sınırı 0.2 m olursa değişmez hata aralığını ve nominal durum sıkılaştırmasını bulunuz.
+\item Laboratuvarı hız ve ivme durumlu bir modele genişletiniz. Çözücü zaman aşımı, eski harita ve geçersiz komut senaryoları için bağımsız doğrulama sözleşmesi oluşturunuz.
+\end{enumerate}

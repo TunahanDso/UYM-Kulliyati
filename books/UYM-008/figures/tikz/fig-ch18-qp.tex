@@ -1,0 +1,16 @@
+\begin{tikzpicture}[x=2.4cm,y=2.4cm,every node/.style={font=\small}]
+\draw[->] (-1.8,0)--(1.3,0) node[right] {$u_0$};
+\draw[->] (0,-1.35)--(0,1.2) node[above] {$u_1$};
+\fill[UYMGreen!20] (-1,-1)--(0,-1)--(-1,0)--cycle;
+\draw[UYMGreen,thick] (-1,-1)--(0,-1)--(-1,0)--cycle;
+\draw[gray,dashed] (-1,-1) rectangle (1,1);
+\begin{scope}[shift={(-1.454545,-.363636)},rotate=58.2825]
+\draw[UYMBlue!60] (0,0) ellipse (.35 and .19);
+\draw[UYMBlue!60] (0,0) ellipse (.7 and .38);
+\draw[UYMBlue!60] (0,0) ellipse (1.05 and .57);
+\end{scope}
+\fill[UYMRed] (-1.454545,-.363636) circle (2.5pt) node[above left,font=\scriptsize] {Serbest};
+\fill[UYMBlue] (-1,-.6666667) circle (2.5pt) node[right,font=\scriptsize] {Kısıtlı optimum};
+\foreach \a in {-1,1}{\draw (\a,.035)--(\a,-.035) node[below,font=\scriptsize] {\a};\draw (.035,\a)--(-.035,\a) node[left,font=\scriptsize] {\a};}
+\node[font=\scriptsize,UYMGreen,anchor=west] at (-.95,-1.16) {İzinli bölge};
+\end{tikzpicture}
