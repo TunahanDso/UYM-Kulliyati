@@ -1,0 +1,9 @@
+\begin{tikzpicture}[>=Latex]
+\foreach \i in {1,...,6}{\node[draw=UYMBlue,fill=UYMLightBlue,circle,minimum size=8mm](n\i)at({1.4*(\i-1)},0){\i};}
+\foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,5}{
+\draw[->,UYMBlue,thick](n\i.north)to[bend left=32](n\j.north);
+\draw[->,UYMAmber,thick](n\j.south)to[bend left=32](n\i.south);}
+\node[above]at(3.5,.9){$\omega,\alpha,a$ ileri geçiş};
+\node[below]at(3.5,-.9){$F,N$ geri geçiş};
+\draw[->,UYMRed](8,0)--(n6.east)node[pos=0,right]{$m_p$};
+\end{tikzpicture}
