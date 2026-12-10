@@ -1,0 +1,64 @@
+name: Living Book active release alignment
+on:
+  push:
+    branches: ['work/scholar-living-publication']
+    paths: ['scholar/qa/living-alignment/**','.github/workflows/scholar-living-active-alignment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rebuild:
+    uses: ./.github/workflows/scholar-living-validation-batch.yml
+    with:
+      books: '{"include":[{"book":"UYM-008","sha":"15edcd65fec10eff5e462c28ad9dd9769c15711f"}]}'
+      publisher_sha: ${{ github.sha }}
+      publish: false
+      living_review: true
+  alignment:
+    needs: rebuild
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test release identity boundary
+        run: python -m unittest discover -s scholar/publishing -p test_living_release_alignment.py
+      - name: Fetch pinned active release and this run's independently verified PDF
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir input
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > artifacts.json
+          python - <<'PY'
+          import json,os,re
+          rows=[a for p in json.load(open("artifacts.json")) for a in p["artifacts"]]
+          d=json.load(open("scholar/qa/living-alignment/pins.json"))
+          def pick(prefix,limit):
+              name=prefix+"UYM-008-"+os.environ["GITHUB_RUN_ATTEMPT"]
+              matches=[a for a in rows if a["name"]==name and not a["expired"]]
+              assert len(matches)==1
+              a=matches[0]
+              assert re.fullmatch(r"sha256:[a-f0-9]{64}",a.get("digest","")) and 0<a["size_in_bytes"]<=limit
+              return {"id":int(a["id"]),"digest":a["digest"]}
+          fresh={"preview":pick("preview-",41943040),"verification":pick("verified-",65536)}
+          json.dump(fresh,open("input/fresh-selection.json","w"))
+          with open("input/downloads.tsv","w") as f:
+              for name,a in {**{k:d[k] for k in ("active_preview","active_verification","older_candidate")},"fresh_preview":fresh["preview"],"fresh_verification":fresh["verification"]}.items():
+                  f.write(f"{name}\t{a['id']}\n")
+          PY
+          while IFS=$'\t' read -r name id; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "input/$name.zip"
+          done < input/downloads.tsv
+      - name: Compare exact PDF identities (no deployment)
+        env:
+          PYTHONPATH: scholar/publishing
+        run: python scholar/qa/living-alignment/compare.py --pins scholar/qa/living-alignment/pins.json --directory input --out alignment.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: living-active-alignment-UYM-008
+          path: alignment.json
+          if-no-files-found: error
+          retention-days: 14

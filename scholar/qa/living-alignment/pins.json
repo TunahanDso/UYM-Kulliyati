@@ -1,0 +1,22 @@
+{
+  "snapshot": {
+    "book_id": "UYM-008",
+    "version": "0.1.48470574460",
+    "source_commit": "15edcd65fec10eff5e462c28ad9dd9769c15711f",
+    "sha256": "8adfd4824df3a7e8851ca956694482859b029c4d8eb86aabe9111023bd6bbc3a",
+    "bytes": 1196380,
+    "active": true
+  },
+  "active_preview": {
+    "id": 16365609683,
+    "digest": "sha256:6f262e74a17cc192abcb113cf269d0ed85d7749dea33dd38f6e415946705c2bd"
+  },
+  "active_verification": {
+    "id": 16365876285,
+    "digest": "sha256:e3fef81986ac6fe382ff1c492ad12e214733e470a2fdd5067348caedd3143128"
+  },
+  "older_candidate": {
+    "id": 16404227028,
+    "digest": "sha256:b1a141f09fea123536f7c0d29827a10bf1bb0ce1389d87732c4b4662af6a02ae"
+  }
+}
