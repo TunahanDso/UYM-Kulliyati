@@ -228,7 +228,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: living-verified-${{ matrix.book }}-${{ github.run_attempt }}
-          path: living-verification.json
+          path: |
+            living-verification.json
+            selected.json
           if-no-files-found: error
           retention-days: 14
 

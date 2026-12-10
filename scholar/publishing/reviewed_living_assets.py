@@ -5,6 +5,7 @@ The original CI verification is rerun against a clean source checkout and receip
 This does not authenticate a reviewer; staging must run in a trusted workflow.
 """
 import json
+import io
 from pathlib import Path
 import zipfile
 from build_living_package import digest,require,relative,MAX_BLOB
@@ -15,7 +16,7 @@ class ReviewedAssets:
 
     @classmethod
     def load(cls,repo,book,source,receipt,mapping,directory):
-        from verify_living_review import verify,json_member
+        from verify_living_review import verify,json_member,LIMIT
         require(directory is not None,"verified build archive directory required")
         directory=Path(directory)
         selected_path=directory/"selected.json"
@@ -30,7 +31,10 @@ class ReviewedAssets:
         require(prior==receipt,"PDF receipt differs from independent verification")
         records={}
         archive=directory/"living.zip"
-        with zipfile.ZipFile(archive) as z:
+        require(archive.stat().st_size<=LIMIT,"review archive exceeds limit")
+        archive_bytes=archive.read_bytes()
+        require("sha256:"+digest(archive_bytes)==result["living_archive_digest"],"review archive changed")
+        with zipfile.ZipFile(io.BytesIO(archive_bytes)) as z:
             report=json_member(z,"living-review.json")
             visuals=json_member(z,"visuals/visual-review.json")
             for a in report.get("generated_data",[]):
@@ -42,7 +46,7 @@ class ReviewedAssets:
                     path="visuals/"+a["file"];key=("visual",path)
                     require(key not in records,"duplicate visual path")
                     records[key]={"member":path,"sha256":a["sha256"],"bytes":a["bytes"],"media_type":a["media_type"],"provenance":{"kind":"visual","source":v["source"],"material_kind":v["kind"],"visual_id":v["id"]}}
-        return cls(archive,result["living_archive_digest"],records)
+        return cls(archive_bytes,result["living_archive_digest"],records)
 
     def read(self,asset,media):
         path=relative(asset["path"])
@@ -51,9 +55,8 @@ class ReviewedAssets:
         require((category=="data" and asset["role"]=="data") or (category=="visual" and asset["role"] in ("figure","graph")),"invalid generated asset role")
         r=self.records.get((category,path))
         require(r is not None and media==r["media_type"] and asset["sha256"]==r["sha256"],"asset not in verified build review")
-        # Recheck the selected archive on use; do not trust a mutable extraction directory.
-        require("sha256:"+digest(self.archive.read_bytes())==self.archive_digest,"review archive changed")
-        with zipfile.ZipFile(self.archive) as z:
+        # Use the bounded, hash-verified immutable in-memory archive, never extracted paths.
+        with zipfile.ZipFile(io.BytesIO(self.archive)) as z:
             info=z.getinfo(r["member"])
             require(0<info.file_size==r["bytes"]<=MAX_BLOB,"review asset size mismatch")
             data=z.read(info)
