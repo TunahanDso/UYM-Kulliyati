@@ -10,7 +10,7 @@ create table public.scholar_releases(book_id text,version text,source_commit tex
 create unique index single_active on public.scholar_releases(book_id) where active;
 -- Minimal stand-in for the production release activation RPC; the tested
 -- pair contract itself is real, but this fixture cannot prove production compatibility.
-create function public.scholar_publish_release(b text,t text,v text,h text,s text,n bigint,show boolean) returns jsonb language plpgsql security invoker as $$
+create function public.scholar_publish_release(b text,t text,v text,h text,s text,n bigint,visible_arg boolean) returns jsonb language plpgsql security invoker as $$
 begin
  update public.scholar_releases set active=false where book_id=b and active;
  insert into public.scholar_releases values(b,v,s,h,n,true);
