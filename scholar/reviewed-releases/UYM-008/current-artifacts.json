@@ -1,0 +1,14 @@
+{
+  "preview": {
+    "id": 16405246271,
+    "digest": "sha256:09bc3c9928d8941fdef55b1fa9690dddb31270c62cbd35f6eb62bca98b2c8596"
+  },
+  "verification": {
+    "id": 16405041739,
+    "digest": "sha256:c2d4031bc9188a68b55e0bd60bc809fe4d7747054c0081d00579bea433b697e2"
+  },
+  "living": {
+    "id": 16405036470,
+    "digest": "sha256:d01686069f88e762d492a32c6d23e8c18d26ee77703051de97705e0097e06b2f"
+  }
+}

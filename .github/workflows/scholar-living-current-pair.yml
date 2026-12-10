@@ -1,0 +1,77 @@
+name: Living Book current-source pair and activation contract
+on:
+  push:
+    branches: ['work/scholar-living-publication']
+    paths: ['scholar/supabase/contracts/living_pair_snapshot.sql','scholar/supabase/tests/living_pair_*','scholar/reviewed-releases/UYM-008/current-*','.github/workflows/scholar-living-current-pair.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  database-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: fixture
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test isolated PostgreSQL contract
+        env:
+          PGPASSWORD: fixture_only
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGDATABASE: fixture
+        run: |
+          psql -v ON_ERROR_STOP=1 -f scholar/supabase/tests/living_pair_fixture.sql -f scholar/supabase/contracts/living_pair_snapshot.sql -f scholar/supabase/tests/living_pair_contract.sql
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: publisher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 15edcd65fec10eff5e462c28ad9dd9769c15711f
+          path: source
+          persist-credentials: false
+      - name: Install verifier dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf poppler-utils
+          python -m pip install PyYAML==6.0.2 -r publisher/scholar/publishing/requirements.txt
+      - name: Fetch exact current-source archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir input
+          cp publisher/scholar/reviewed-releases/UYM-008/current-artifacts.json input/selected.json
+          for kind in preview verification living; do
+            id=$(python -c 'import json,sys;print(json.load(open("input/selected.json"))[sys.argv[1]]["id"])' "$kind")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "input/$kind.zip"
+          done
+      - name: Build a candidate from the current-source reviewed artifacts
+        env:
+          PYTHONPATH: publisher/scholar/publishing
+        run: |
+          python publisher/scholar/reviewed-releases/assemble_pair.py --repo source --book UYM-008 --source 15edcd65fec10eff5e462c28ad9dd9769c15711f --version "0.1.$GITHUB_RUN_ID" --directory input --decisions publisher/scholar/reviewed-releases/UYM-008/current-decisions.json --out pair
+      - uses: actions/upload-artifact@v4
+        with:
+          name: living-current-pair-UYM-008
+          path: pair/
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,61 @@
+{
+  "assets": [
+    "asset-44831950839ed0be2908ace7"
+  ],
+  "book_id": "UYM-008",
+  "formulas": [
+    {
+      "id": "label-eq:008-plant",
+      "title": "Denklem (1.1) — Ayrık zamanlı fiziksel model",
+      "description": "Fiziksel durum geçişi ve ölçüm dönüşümü."
+    },
+    {
+      "id": "source-a2746867a5e8429b3cbf7ebc-1",
+      "title": "Denklem (1.2) — Durum inancı",
+      "description": "Gözlem ve giriş geçmişine koşullu durum dağılımı."
+    },
+    {
+      "id": "source-99e7121d8cb6d9a04db01f54-1",
+      "title": "Denklem (1.5) — Karar politikası ve gözetim",
+      "description": "Aday eylem ile sınırlandırılmış fiziksel giriş arasındaki ilişki."
+    },
+    {
+      "id": "source-747dab10500d8e0086df41e2-1",
+      "title": "Denklem (1.6) — Sonlu ufuklu karar problemi",
+      "description": "Beklenen adım ve terminal maliyetlerinin en aza indirilmesi."
+    }
+  ],
+  "pdf_sha256": "c95f290b2c5a478b53f21e24b4a6d49f7686f55bcaa7899be45757b36693ae6b",
+  "review_archive_digest": "sha256:d01686069f88e762d492a32c6d23e8c18d26ee77703051de97705e0097e06b2f",
+  "reviewer": "ChatGPT — güncel kaynak ve tam PDF piksel karşılaştırması; sınırlı içerik incelemesi, dağıtım yetkisi yok",
+  "schema_version": 1,
+  "source_commit": "15edcd65fec10eff5e462c28ad9dd9769c15711f",
+  "state": "approved",
+  "visuals": [
+    {
+      "id": "visual-20269061581f62c56a07effd",
+      "page": 12,
+      "rect": [
+        0.093,
+        0.62,
+        0.814,
+        0.094
+      ],
+      "title": "Tanım — Göreve bağlı otonomi",
+      "description": "Otonominin görev, operasyon koşulları ve yetki sınırlarına bağlı tanımı."
+    },
+    {
+      "id": "visual-8e412665412da705fc88aa41",
+      "page": 15,
+      "rect": [
+        0.095,
+        0.498,
+        0.81,
+        0.354
+      ],
+      "title": "Şekil 1.2 — Hız ve gerekli duruş açıklığı",
+      "description": "Gecikmeli duruş modeli: τ = 0,25 s, a = 1,5 m/s², m = 0,30 m. Örnek model; güvenlik sertifikası değildir."
+    }
+  ],
+  "worksheet_sha256": "58a459ffaedfce9fbd872ba1923d9dd949d72764462280fa8dbb0b4a6c204da3"
+}
