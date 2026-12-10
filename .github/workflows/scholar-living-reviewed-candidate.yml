@@ -1,0 +1,54 @@
+name: Living Book reviewed release candidate
+on:
+  push:
+    branches: ['work/scholar-living-publication']
+    paths: ['scholar/reviewed-releases/**','.github/workflows/scholar-living-reviewed-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: publisher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 63dc6fe766353391a6e1585af1fc6fc86e87ce88
+          path: source
+          persist-credentials: false
+      - name: Install independent verifier dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf poppler-utils
+          python -m pip install PyYAML==6.0.2 -r publisher/scholar/publishing/requirements.txt
+      - name: Fetch exact successful UYM-008 archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir input
+          python - <<'PY'
+          import json
+          d=json.load(open("publisher/scholar/qa/living-package/artifact-selection.json"))["UYM-008"]
+          json.dump(d,open("input/selected.json","w"))
+          PY
+          for kind in preview verification living; do
+            id=$(python -c 'import json,sys;print(json.load(open("input/selected.json"))[sys.argv[1]]["id"])' "$kind")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "input/$kind.zip"
+          done
+      - name: Assemble reviewed candidate, no publication
+        env:
+          PYTHONPATH: publisher/scholar/publishing
+        run: |
+          python publisher/scholar/reviewed-releases/assemble.py --repo source --book UYM-008 --source 63dc6fe766353391a6e1585af1fc6fc86e87ce88 --version 0.1.1 --directory input --decisions publisher/scholar/reviewed-releases/UYM-008/pilot-decisions.json --out candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: living-reviewed-candidate-UYM-008
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 14
