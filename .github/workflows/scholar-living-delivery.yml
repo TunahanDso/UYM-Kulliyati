@@ -1,0 +1,35 @@
+name: Living Book real delivery contract
+on:
+  push:
+    branches: ['work/scholar-living-publication']
+    paths: ['scholar/qa/living-delivery/**','.github/workflows/scholar-living-delivery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  delivery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a80509f7d51d7ca4403d3c2faf067cafb569e064
+          path: scholar-release
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Retrieve exact reviewed candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16404227028/zip" > candidate.zip
+          PYTHONPATH=scholar/publishing python scholar/qa/living-delivery/prepare.py --archive candidate.zip --digest sha256:b1a141f09fea123536f7c0d29827a10bf1bb0ce1389d87732c4b4662af6a02ae --out fixture
+      - name: Exercise release Worker with real package and isolated service doubles
+        run: |
+          cp scholar-release/scholar/api/src/index.mjs scholar/qa/living-delivery/worker-under-test.mjs
+          LIVING_FIXTURE="$PWD/fixture" node --test scholar/qa/living-delivery/delivery.test.mjs
