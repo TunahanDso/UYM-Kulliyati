@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from build_living_package import BOOK, COMMIT, digest, git, require, source_slice, tracked
 from discover_living_materials import discover
 
@@ -35,20 +36,60 @@ def query(pdf,source,line):
     result=subprocess.run(["synctex","view","-i",f"{line}:0:{source}","-o",str(pdf)],cwd=pdf.parent,capture_output=True,text=True,timeout=10)
     return parse_sync(result.stdout) if result.returncode==0 else []
 
+class GeometryHTML(HTMLParser):
+    """Poppler XHTML can contain malformed text; tolerate text, not geometry."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.pages=[];self.page=None;self.word=None
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=="page":
+            require(self.page is None,"nested page")
+            self.page=(float(a["width"]),float(a["height"]),[])
+        elif tag=="word" and self.page is not None:
+            require(self.word is None,"nested word")
+            self.word=[[],*(float(a[k]) for k in ("xmin","ymin","xmax","ymax"))]
+    def handle_data(self,data):
+        if self.word is not None:self.word[0].append(data)
+    def handle_endtag(self,tag):
+        if tag=="word" and self.word is not None:
+            self.page[2].append(("".join(self.word[0]),*self.word[1:]));self.word=None
+        elif tag=="page":
+            require(self.page is not None and self.word is None,"incomplete page")
+            self.pages.append(self.page);self.page=None
+
+def parse_geometry(raw,expected_pages):
+    text=raw.decode("utf-8",errors="replace")
+    # XML 1.0 forbids some characters found in extracted PDF text.
+    cleaned=re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]","\ufffd",text)
+    pages=[]
+    try:
+        root=ET.fromstring(cleaned)
+        for p in root.iter():
+            if p.tag.rsplit("}",1)[-1]!="page":continue
+            w,h=float(p.attrib["width"]),float(p.attrib["height"])
+            words=[]
+            for n in p.iter():
+                if n.tag.rsplit("}",1)[-1]=="word":
+                    words.append((n.text or "",*(float(n.attrib[k]) for k in ("xMin","yMin","xMax","yMax"))))
+            pages.append((w,h,words))
+    except ET.ParseError:
+        parser=GeometryHTML();parser.feed(cleaned);parser.close()
+        require(parser.page is None and parser.word is None,"incomplete Poppler geometry")
+        pages=parser.pages
+    require(len(pages)==expected_pages and expected_pages>0,"PDF page count differs from extracted geometry")
+    for w,h,words in pages:
+        require(math.isfinite(w) and math.isfinite(h) and w>0 and h>0,"invalid page geometry")
+        for _,x0,y0,x1,y1 in words:
+            require(all(math.isfinite(n) for n in (x0,y0,x1,y1)) and x0<=x1 and y0<=y1,"invalid word geometry")
+    return pages
+
 def pdf_words(pdf):
     raw=subprocess.check_output(["pdftotext","-bbox-layout",str(pdf),"-"],timeout=120)
-    root=ET.fromstring(raw)
-    pages=[]
-    for p in root.iter():
-        if p.tag.rsplit("}",1)[-1]!="page":continue
-        w,h=float(p.attrib["width"]),float(p.attrib["height"])
-        words=[]
-        for n in p.iter():
-            if n.tag.rsplit("}",1)[-1]=="word":
-                words.append((n.text or "",*(float(n.attrib[k]) for k in ("xMin","yMin","xMax","yMax"))))
-        pages.append((w,h,words))
-    require(bool(pages),"PDF has no page geometry")
-    return pages
+    info=subprocess.check_output(["pdfinfo",str(pdf)],timeout=30,env={**__import__("os").environ,"LC_ALL":"C"}).decode("utf-8",errors="replace")
+    count=re.search(r"^Pages:\s*(\d+)\s*$",info,re.M)
+    require(count is not None,"PDF page count unavailable")
+    return parse_geometry(raw,int(count.group(1)))
 
 def overlap(a,b):
     return max(0,min(a[3],b[3])-max(a[1],b[1]))

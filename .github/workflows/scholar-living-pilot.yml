@@ -2,7 +2,7 @@ name: Living Book compiler pilot
 on:
   push:
     branches: ['release/scholar']
-    paths: ['scholar/publishing/map_living_equations.py','scholar/publishing/test_living_mapping.py','.github/workflows/scholar-living-pilot.yml']
+    paths: ['scholar/publishing/map_living_equations.py','scholar/publishing/test_living_mapping.py','scholar/publishing/render_living_visuals.py','scholar/publishing/test_living_visuals.py','.github/workflows/scholar-living-pilot.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,7 +28,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures lmodern qpdf poppler-utils
       - name: Validate real compiler fixtures
-        run: python -m unittest discover -s publisher/scholar/publishing -p test_living_mapping.py
+        run: |
+          python -m unittest discover -s publisher/scholar/publishing -p test_living_mapping.py
+          python -m unittest discover -s publisher/scholar/publishing -p test_living_visuals.py
       - name: Compile UYM-001 in isolated workspace
         working-directory: source/books/UYM-001
         run: |
@@ -41,13 +43,22 @@ jobs:
           mkdir -p output
           python publisher/scholar/publishing/map_living_equations.py --repo source --book UYM-001 --source "$(git -C source rev-parse HEAD)" --pdf source/books/UYM-001/main.pdf --out output/living-review.json
           cp source/books/UYM-001/main.pdf output/pilot.pdf
+      - name: Render source-derived visual review samples
+        run: |
+          python publisher/scholar/publishing/render_living_visuals.py --repo source --book UYM-001 --source "$(git -C source rev-parse HEAD)" --report output/living-review.json --out output/visuals
+      - name: Check pilot coverage
+        run: |
           python - <<'PY'
           import json
           d=json.load(open("output/living-review.json"))
           assert d["candidate_count"]>0 and d["counts"]["mapped"]>0
           print("Mapped",d["counts"]["mapped"],"of",d["candidate_count"],"source candidates; review required")
+          v=json.load(open("output/visuals/visual-review.json"))
+          assert v["items"],"No visual sample rendered"
+          print("Visual samples",len(v["items"]),"of",v["attempted"])
           PY
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: living-uym001-review
           path: output/
