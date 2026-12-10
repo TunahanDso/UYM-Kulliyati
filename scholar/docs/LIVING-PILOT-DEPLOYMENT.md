@@ -1,0 +1,6 @@
+# UYM-008 Living Book pilot deployment
+2026-12-10: R2 staging run 48554979010 completed the upload and full readback of the verified PDF and three assets. The Worker check initially returned HTTP 404; its rerun returned HTTP 401 as expected for an unauthenticated request to the new route, and health/readiness returned 200.
+The reviewed SQL contract was applied to the existing Scholar Staging Supabase project. Student EXECUTE and INSERT permissions were verified false, publisher EXECUTE true. The pair was activated through the guarded RPC and read back as active version 0.1.48546878763; predecessor 0.1.48470574460 remains stored, inactive.
+PDF: c95f290b2c5a478b53f21e24b4a6d49f7686f55bcaa7899be45757b36693ae6b
+Manifest: 5d81cb9a66a1d522bc1f5590256d6123749a08dffd2be5754e35c095b954e306
+Scope: 173 pages, four equations, two visual elements, one Python source file. The remaining pages are not native-reviewed. This is a pilot release, not a claim of authenticated desktop E2E success or universal automated pair publication. No student session was used. The existing PDF publishing automation is unchanged. The binding table is intentionally service-only (RLS enabled, no student policy).
