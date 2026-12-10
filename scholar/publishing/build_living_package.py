@@ -83,7 +83,39 @@ def rect_ok(rect):
             and 0<=rect[0]<1 and 0<=rect[1]<1 and rect[2]>0 and rect[3]>0
             and rect[0]+rect[2]<=1.00000001 and rect[1]+rect[3]<=1.00000001)
 
-def build(repo,book,version,pdf,receipt,mapping,out):
+def reading_pages(repo,source,book,files,mapping,elements,pages):
+    """Opt-in, editorially complete pages. Plain prose must match the source exactly.
+    Unsupported TeX stays in PDF mode rather than being silently stripped."""
+    by_id={e["id"]:e for e in elements};seen=set();result=[]
+    for p in mapping.get("reading_pages",[]):
+        page=p["page"];require(type(page) is int and 1<=page<=pages and page not in seen and p.get("coverage")=="complete_reviewed","invalid native page")
+        seen.add(page);blocks=[];used=set();total=0
+        require(isinstance(p["blocks"],list) and 0<len(p["blocks"])<=150,"invalid page blocks")
+        for b in p["blocks"]:
+            kind=b["kind"]
+            if kind=="material":
+                identifier=b["element_id"];e=by_id.get(identifier)
+                require(e is not None and e["page"]==page and identifier not in used,"wrong page material")
+                used.add(identifier);blocks.append({"kind":kind,"element_id":identifier});continue
+            require(kind in ("paragraph","heading","code"),"unsupported reading block")
+            raw=source_slice(repo,source,book,files,b["source"]).strip()
+            if kind=="heading":
+                m=re.fullmatch(r"\\(?:chapter|section|subsection|subsubsection)\*?\{([^{}\\]+)\}",raw)
+                require(m is not None,"unsupported native heading");raw=m.group(1)
+            elif kind=="code":
+                m=re.fullmatch(r"\\begin\{(verbatim|lstlisting)\}(?:\[[^\]\n]*\])?\s*\n(.*?)\n\\end\{\1\}",raw,re.S)
+                require(m is not None,"unsupported code block");raw=m.group(2)
+            else:
+                require(not re.search(r"[\\{}$%&#_~^]",raw),"unsupported prose markup; retain PDF")
+                raw=" ".join(raw.split())
+            require(0<len(raw)<=16000 and raw==b.get("text"),"native text differs from source")
+            total+=len(raw);require(total<=100000,"native page text limit")
+            blocks.append({"kind":kind,"text":raw,"source":b["source"]})
+        require(used=={e["id"] for e in elements if e["page"]==page},"native page omits mapped materials")
+        result.append({"page":page,"coverage":"complete_reviewed","blocks":blocks})
+    return sorted(result,key=lambda x:x["page"])
+
+def build(repo,book,version,pdf,receipt,mapping,out,review_dir=None):
     require(BOOK.fullmatch(book) and VERSION.fullmatch(version),"invalid release identity")
     source=receipt.get("source","")
     require(receipt.get("state")=="verified_candidate" and receipt.get("book")==book and COMMIT.fullmatch(source),"verified PDF receipt required")
@@ -97,6 +129,8 @@ def build(repo,book,version,pdf,receipt,mapping,out):
     require(git(repo,"rev-parse",source+"^{commit}").decode().strip()==source,"invalid source commit")
     files=tracked(repo,source,book)
     require("main.tex" in files,"missing book source")
+    from reviewed_living_assets import ReviewedAssets
+    reviewed=ReviewedAssets.load(repo,book,source,receipt,mapping,review_dir) if any(a.get("origin")=="verified_build" for a in mapping.get("assets",[])) else None
     out.mkdir(parents=True,exist_ok=False)
     (out/"blobs").mkdir()
     assets=[]; by_id={}; total=0
@@ -105,13 +139,21 @@ def build(repo,book,version,pdf,receipt,mapping,out):
         require(re.fullmatch(r"[A-Za-z0-9_.-]{1,100}",identifier) and identifier not in by_id and role in ROLES,"invalid or duplicate asset")
         media=MEDIA.get(PurePosixPath(path).suffix.lower())
         require(media is not None,"unsupported asset type")
-        data=read_source(repo,source,book,files,path)
+        origin=a.get("origin","git")
+        require(origin in ("git","verified_build"),"invalid asset origin")
+        provenance=None
+        if origin=="verified_build":
+            require(reviewed is not None,"verified build archive required")
+            data,provenance=reviewed.read(a,media)
+        else:
+            data=read_source(repo,source,book,files,path)
         sha=digest(data)
         require(sha==a.get("sha256"),"asset digest mismatch")
         total+=len(data);require(total<=MAX_TOTAL,"package asset limit")
         blob=out/"blobs"/sha
         if not blob.exists():blob.write_bytes(data)
         item={"id":identifier,"role":role,"name":PurePosixPath(path).name,"source_path":path,"sha256":sha,"bytes":len(data),"media_type":media}
+        if provenance is not None:item["provenance"]=provenance
         assets.append(item);by_id[identifier]=item
     elements=[]; ids=set()
     for e in mapping.get("elements",[]):
@@ -132,9 +174,13 @@ def build(repo,book,version,pdf,receipt,mapping,out):
         else:
             asset=by_id.get(e.get("asset"))
             require(asset is not None and asset["role"] in ("figure","graph") and asset["media_type"] in ("image/png","image/jpeg","image/webp"),"reviewed visual asset required")
+            if asset.get("provenance",{}).get("kind")=="visual":
+                require(asset["provenance"]["source"]==e["source"] and asset["provenance"]["material_kind"]==kind,"visual source does not match element")
             item["asset_sha256"]=asset["sha256"]
         ids.add(identifier);elements.append(item)
     manifest={"schema_version":1,"book_id":book,"version":version,"source_commit":source,"pdf_sha256":pdf_hash,"pages":pages,"elements":sorted(elements,key=lambda e:(e["page"],e["rect"][1],e["id"])),"assets":sorted(assets,key=lambda a:a["id"])}
+    if mapping.get("reading_pages"):
+        manifest["reading_pages"]=reading_pages(repo,source,book,files,mapping,elements,pages)
     raw=canonical(manifest);require(len(raw)<=MAX_MANIFEST,"manifest too large")
     (out/"manifest.json").write_bytes(raw)
     # Full source is a separate editorial archive, never included in learner manifest.
@@ -145,7 +191,8 @@ def build(repo,book,version,pdf,receipt,mapping,out):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ("repo","book","version","pdf","receipt","mapping","out"):p.add_argument("--"+k,required=True)
+    p.add_argument("--review-dir",type=Path)
     a=p.parse_args()
-    m=build(Path(a.repo),a.book,a.version,Path(a.pdf),json.loads(Path(a.receipt).read_text()),json.loads(Path(a.mapping).read_text()),Path(a.out))
+    m=build(Path(a.repo),a.book,a.version,Path(a.pdf),json.loads(Path(a.receipt).read_text()),json.loads(Path(a.mapping).read_text()),Path(a.out),a.review_dir)
     print(json.dumps({"book":m["book_id"],"source":m["source_commit"],"pdf_sha256":m["pdf_sha256"],"elements":len(m["elements"]),"assets":len(m["assets"])},ensure_ascii=False))
 if __name__=="__main__":main()
