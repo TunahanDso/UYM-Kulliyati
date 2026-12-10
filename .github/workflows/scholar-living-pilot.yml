@@ -1,0 +1,55 @@
+name: Living Book compiler pilot
+on:
+  push:
+    branches: ['release/scholar']
+    paths: ['scholar/publishing/map_living_equations.py','scholar/publishing/test_living_mapping.py','.github/workflows/scholar-living-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scholar-living-pilot
+  cancel-in-progress: true
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: 63dc6fe766353391a6e1585af1fc6fc86e87ce88
+          persist-credentials: false
+          path: source
+      - name: Install TeX and geometry tooling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures lmodern qpdf poppler-utils
+      - name: Validate real compiler fixtures
+        run: python -m unittest discover -s publisher/scholar/publishing -p test_living_mapping.py
+      - name: Compile UYM-001 in isolated workspace
+        working-directory: source/books/UYM-001
+        run: |
+          latexmk -r ../../latexmkrc -pdf -pdflatex='pdflatex -synctex=1 -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error %O %S' main.tex
+          qpdf --check main.pdf
+          test -s main.synctex.gz
+          if grep -E 'There were undefined references|There were undefined citations|Citation .* undefined|Reference .* undefined' main.log; then exit 1; fi
+      - name: Generate source-bound review candidates
+        run: |
+          mkdir -p output
+          python publisher/scholar/publishing/map_living_equations.py --repo source --book UYM-001 --source "$(git -C source rev-parse HEAD)" --pdf source/books/UYM-001/main.pdf --out output/living-review.json
+          cp source/books/UYM-001/main.pdf output/pilot.pdf
+          python - <<'PY'
+          import json
+          d=json.load(open("output/living-review.json"))
+          assert d["candidate_count"]>0 and d["counts"]["mapped"]>0
+          print("Mapped",d["counts"]["mapped"],"of",d["candidate_count"],"source candidates; review required")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: living-uym001-review
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
