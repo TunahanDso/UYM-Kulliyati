@@ -8,7 +8,16 @@ permissions:
   contents: read
   actions: read
 jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m unittest discover -s scholar/publishing -p 'test_living_*.py'
   review:
+    needs: contracts
     uses: ./.github/workflows/scholar-living-validation-batch.yml
     with:
       books: '{"include":[{"book":"UYM-003","sha":"63dc6fe766353391a6e1585af1fc6fc86e87ce88"},{"book":"UYM-008","sha":"63dc6fe766353391a6e1585af1fc6fc86e87ce88"}]}'

@@ -9,11 +9,29 @@ import re
 from build_living_package import BOOK, COMMIT, tracked, read_source, digest, require, git
 
 ENV=re.compile(r"\\begin\{(equation\*?|displaymath|figure\*?|(?:definition|principle|intuition|warning|field|example|worked|solution|uym)box)\}")
+def included_sources(repo,book,commit,files):
+    """Only statically reachable book sources. Never claim omitted chapters."""
+    seen=set();pending=["main.tex"]
+    while pending:
+        path=pending.pop()
+        if path in seen:continue
+        seen.add(path)
+        raw=read_source(repo,commit,book,files,path).decode("utf-8")
+        if path=="main.tex":raw=raw.split(r"\begin{document}",1)[-1]
+        # Literal input/include commands only; computed paths stay outside the inventory.
+        raw="\n".join(re.split(r"(?<!\\)%",line,maxsplit=1)[0] for line in raw.splitlines())
+        for target in re.findall(r"\\(?:input|include)\s*\{([A-Za-z0-9_./-]+)\}",raw):
+            if not target.endswith(".tex"):target+=".tex"
+            for candidate in (target,(Path(path).parent/target).as_posix()):
+                if candidate in files and candidate not in seen:
+                    pending.append(candidate);break
+    return sorted(seen)
+
 def discover(repo,book,commit):
     require(BOOK.fullmatch(book) and COMMIT.fullmatch(commit),"invalid source identity")
     require(git(repo,"rev-parse",commit+"^{commit}").decode().strip()==commit,"invalid source commit")
     files=tracked(repo,commit,book);out=[]
-    for path in sorted(p for p in files if p.endswith(".tex") and (p=="main.tex" or p.startswith("chapters/"))):
+    for path in included_sources(repo,book,commit,files):
         raw=read_source(repo,commit,book,files,path).decode("utf-8")
         for m in ENV.finditer(raw):
             env=m.group(1)
