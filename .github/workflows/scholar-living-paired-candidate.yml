@@ -1,0 +1,56 @@
+name: Living Book paired publication candidate
+on:
+  push:
+    branches: ['work/scholar-living-publication']
+    paths: ['scholar/reviewed-releases/assemble_pair.py','scholar/publishing/paired_release.py','.github/workflows/scholar-living-paired-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: publisher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 63dc6fe766353391a6e1585af1fc6fc86e87ce88
+          path: source
+          persist-credentials: false
+      - name: Install verifier dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf poppler-utils
+          python -m pip install PyYAML==6.0.2 -r publisher/scholar/publishing/requirements.txt
+      - name: Verify stage ordering and rejection boundaries
+        run: python -m unittest discover -s publisher/scholar/publishing -p test_paired_release.py
+      - name: Fetch the exact previously reviewed archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir input
+          python - <<'PY'
+          import json
+          d=json.load(open("publisher/scholar/qa/living-package/artifact-selection.json"))["UYM-008"]
+          json.dump(d,open("input/selected.json","w"))
+          PY
+          for kind in preview verification living; do
+            id=$(python -c 'import json,sys;print(json.load(open("input/selected.json"))[sys.argv[1]]["id"])' "$kind")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "input/$kind.zip"
+          done
+      - name: Assemble exact PDF and Living Book under a candidate version
+        env:
+          PYTHONPATH: publisher/scholar/publishing
+        run: |
+          python publisher/scholar/reviewed-releases/assemble_pair.py --repo source --book UYM-008 --source 63dc6fe766353391a6e1585af1fc6fc86e87ce88 --version "0.1.$GITHUB_RUN_ID" --directory input --decisions publisher/scholar/reviewed-releases/UYM-008/pilot-decisions.json --out pair
+      - uses: actions/upload-artifact@v4
+        with:
+          name: living-paired-candidate-UYM-008
+          path: pair/
+          retention-days: 14
+          if-no-files-found: error

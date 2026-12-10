@@ -15,7 +15,7 @@ from prepare_living_review import load,worksheet,compile_decisions
 from verify_candidate_archive import verify as verify_pdf
 from verify_living_review import check_archive,json_member
 
-def assemble(repo,book,source,version,directory,decisions,out):
+def assemble(repo,book,source,version,directory,decisions,out,*,verification_version=None):
     require(BOOK.fullmatch(book) and COMMIT.fullmatch(source) and VERSION.fullmatch(version),"invalid identity")
     directory=Path(directory);out=Path(out)
     selection=json.loads((directory/"selected.json").read_text())
@@ -26,7 +26,7 @@ def assemble(repo,book,source,version,directory,decisions,out):
     require(result["state"]=="verified_review_only","verified content required")
     w=worksheet(result,report,visuals)
     mapping=compile_decisions(w,decisions)
-    fresh=verify_pdf(preview,selection["preview"]["digest"],book,source,version,repo/"books"/book)
+    fresh=verify_pdf(preview,selection["preview"]["digest"],book,source,verification_version or version,repo/"books"/book)
     with zipfile.ZipFile(directory/"verification.zip") as z:
         receipt=json_member(z,"verification.json",65536)
     require(receipt["state"]=="verified_candidate" and all(receipt.get(k)==v for k,v in fresh.items()),"fresh PDF verification differs")
