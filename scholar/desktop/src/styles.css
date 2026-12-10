@@ -251,3 +251,25 @@ button,textarea,input,select{font:inherit}textarea:focus-visible,select:focus-vi
 .reader-region-scroll [hidden]{display:none!important}
 .reader-material-provenance{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .experience-source-label{color:var(--accent)!important;font-size:10px!important}
+
+/* Native reading: real semantic page, no screenshot text, no fake source content. */
+.reader-scroll .native-pdf-buffer{display:none}
+.native-reading-page{align-self:center;box-sizing:border-box;flex:none;width:min(100%,820px);min-width:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 24px #0001;padding:clamp(18px,3.6vw,48px);line-height:1.75;overflow-wrap:anywhere;user-select:text}
+.native-reading-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:24px;font-size:12px;color:var(--muted)}
+.native-reading-head>span{display:flex;align-items:center;gap:6px}
+.native-reading-body{display:grid;gap:1.15em;min-width:0}
+.native-reading-body h2{font-size:1.42em;line-height:1.3;letter-spacing:-.025em;margin:.4em 0 0}
+.native-reading-body p{font-size:1em;line-height:1.75;margin:0;color:inherit;white-space:normal}
+.native-reading-body pre{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0}
+.native-material{margin:.3em 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg);min-width:0}
+.native-material-content{display:block;width:100%;border:0;background:transparent;padding:18px;cursor:pointer;color:inherit;min-width:0}
+.native-material-content:hover{background:var(--hover)}
+.native-material-content:focus-visible{outline-offset:-3px}
+.native-formula{overflow-x:auto;max-width:100%;padding:8px 0}
+.native-formula .katex-display{margin:0}
+.native-material img{display:block;max-width:100%;max-height:68vh;object-fit:contain;margin:auto;background:white;border-radius:4px}
+.native-material figcaption{border-top:1px solid var(--line);display:grid;gap:3px;padding:9px 14px;font-size:.72em;color:var(--muted)}
+.native-material figcaption strong{color:var(--text)}
+.native-asset-loading{min-height:100px;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.native-reading-page>footer{margin-top:30px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);text-align:center}
+.native-fallback-note{align-self:center;font-size:12px;color:var(--muted)}

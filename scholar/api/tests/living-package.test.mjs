@@ -22,3 +22,9 @@ test("no library access cannot reach R2",async()=>{
  const r=await handle(new Request("https://example.invalid/v1/books/UYM-001/living/"+sha,{headers:{Authorization:"Bearer a.b.c"}}),env,transport);
  assert.equal(r.status,403);
 });
+
+test("native page must be complete and include all mapped materials",()=>{
+ const native={page:1,coverage:"complete_reviewed",blocks:[{kind:"paragraph",text:"Toplam güç",source:base.elements[0].source},{kind:"material",element_id:"eq-1"}]};
+ assert.equal(validLivingManifest({...base,reading_pages:[native]},row),true);
+ for(const patch of [{coverage:"partial"},{page:2},{blocks:native.blocks.slice(0,1)},{blocks:[...native.blocks,{kind:"material",element_id:"eq-1"}]}])assert.equal(validLivingManifest({...base,reading_pages:[{...native,...patch}]},row),false);
+});

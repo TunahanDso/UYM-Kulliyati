@@ -31,4 +31,17 @@ class PackageTest(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,"excerpt digest"):build(repo,"UYM-001","0.1.1",pdf,receipt,m,root/"wrong")
    m["pdf_sha256"]="1"*64
    with self.assertRaisesRegex(ValueError,"exact release"):build(repo,"UYM-001","0.1.1",pdf,receipt,m,root/"wrong2")
+
+   # A source-complete native page uses exact source text and all mapped materials.
+   m["pdf_sha256"]=ph;m["elements"][0]["source"]=candidates[0]["source"]
+   prose={"file":"main.tex","start":1,"end":1,"sha256":digest("Toplam güç ihtiyacı:\n".encode())}
+   m["reading_pages"]=[{"page":1,"coverage":"complete_reviewed","blocks":[{"kind":"paragraph","text":"Toplam güç ihtiyacı:","source":prose},{"kind":"material","element_id":"eq-power"}]}]
+   native=build(repo,"UYM-001","0.1.1",pdf,receipt,m,root/"native")
+   self.assertEqual(native["reading_pages"][0]["blocks"][0]["text"],"Toplam güç ihtiyacı:")
+   m["reading_pages"][0]["blocks"][0]["text"]="Changed"
+   with self.assertRaisesRegex(ValueError,"text differs"):build(repo,"UYM-001","0.1.1",pdf,receipt,m,root/"wrong3")
+   m["reading_pages"][0]["blocks"][0]["text"]="Toplam güç ihtiyacı:"
+   m["reading_pages"][0]["blocks"].pop()
+   with self.assertRaisesRegex(ValueError,"omits"):build(repo,"UYM-001","0.1.1",pdf,receipt,m,root/"wrong4")
+
 if __name__=="__main__":unittest.main()

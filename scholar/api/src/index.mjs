@@ -65,6 +65,24 @@ export function validLivingManifest(m,row){
   else if(!["image/png","image/jpeg","image/webp"].includes(assets.get(e.asset_sha256)?.media_type))return false;
   seen.add(e.id);
  }
+ if(m.reading_pages!==undefined){
+  if(!Array.isArray(m.reading_pages)||m.reading_pages.length>m.pages)return false;
+  const byId=new Map(m.elements.map(e=>[e.id,e])),pageSet=new Set();
+  for(const p of m.reading_pages){
+   if(!p||p.coverage!=="complete_reviewed"||!Number.isSafeInteger(p.page)||p.page<1||p.page>m.pages||pageSet.has(p.page)||!Array.isArray(p.blocks)||p.blocks.length<1||p.blocks.length>150)return false;
+   pageSet.add(p.page);const used=new Set();let total=0;
+   for(const b of p.blocks){
+    if(!b)return false;
+    if(b.kind==="material"){
+     if(used.has(b.element_id)||byId.get(b.element_id)?.page!==p.page)return false;used.add(b.element_id);
+    }else{
+     if(!["paragraph","heading","code"].includes(b.kind)||typeof b.text!=="string"||!b.text.trim()||b.text.length>16000||!b.source||typeof b.source.file!=="string"||b.source.file.length>300||!Number.isSafeInteger(b.source.start)||!Number.isSafeInteger(b.source.end)||b.source.start<1||b.source.end<b.source.start||!PACKAGE_SHA.test(b.source.sha256??""))return false;
+     total+=b.text.length;if(total>100000)return false;
+    }
+   }
+   if(m.elements.some(e=>e.page===p.page&&!used.has(e.id)))return false;
+  }
+ }
  return true;
 }
 async function sha256Hex(bytes){return [...new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))].map(x=>x.toString(16).padStart(2,"0")).join("")}

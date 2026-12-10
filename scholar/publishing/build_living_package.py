@@ -83,6 +83,38 @@ def rect_ok(rect):
             and 0<=rect[0]<1 and 0<=rect[1]<1 and rect[2]>0 and rect[3]>0
             and rect[0]+rect[2]<=1.00000001 and rect[1]+rect[3]<=1.00000001)
 
+def reading_pages(repo,source,book,files,mapping,elements,pages):
+    """Opt-in, editorially complete pages. Plain prose must match the source exactly.
+    Unsupported TeX stays in PDF mode rather than being silently stripped."""
+    by_id={e["id"]:e for e in elements};seen=set();result=[]
+    for p in mapping.get("reading_pages",[]):
+        page=p["page"];require(type(page) is int and 1<=page<=pages and page not in seen and p.get("coverage")=="complete_reviewed","invalid native page")
+        seen.add(page);blocks=[];used=set();total=0
+        require(isinstance(p["blocks"],list) and 0<len(p["blocks"])<=150,"invalid page blocks")
+        for b in p["blocks"]:
+            kind=b["kind"]
+            if kind=="material":
+                identifier=b["element_id"];e=by_id.get(identifier)
+                require(e is not None and e["page"]==page and identifier not in used,"wrong page material")
+                used.add(identifier);blocks.append({"kind":kind,"element_id":identifier});continue
+            require(kind in ("paragraph","heading","code"),"unsupported reading block")
+            raw=source_slice(repo,source,book,files,b["source"]).strip()
+            if kind=="heading":
+                m=re.fullmatch(r"\\(?:chapter|section|subsection|subsubsection)\*?\{([^{}\\]+)\}",raw)
+                require(m is not None,"unsupported native heading");raw=m.group(1)
+            elif kind=="code":
+                m=re.fullmatch(r"\\begin\{(?:verbatim|lstlisting)\}(?:\[[^\]\n]*\])?\s*\n(.*?)\n\\end\{(?:verbatim|lstlisting)\}",raw,re.S)
+                require(m is not None,"unsupported code block");raw=m.group(1)
+            else:
+                require(not re.search(r"[\\{}$%&#_~^]",raw),"unsupported prose markup; retain PDF")
+                raw=" ".join(raw.split())
+            require(0<len(raw)<=16000 and raw==b.get("text"),"native text differs from source")
+            total+=len(raw);require(total<=100000,"native page text limit")
+            blocks.append({"kind":kind,"text":raw,"source":b["source"]})
+        require(used=={e["id"] for e in elements if e["page"]==page},"native page omits mapped materials")
+        result.append({"page":page,"coverage":"complete_reviewed","blocks":blocks})
+    return sorted(result,key=lambda x:x["page"])
+
 def build(repo,book,version,pdf,receipt,mapping,out):
     require(BOOK.fullmatch(book) and VERSION.fullmatch(version),"invalid release identity")
     source=receipt.get("source","")
@@ -135,6 +167,8 @@ def build(repo,book,version,pdf,receipt,mapping,out):
             item["asset_sha256"]=asset["sha256"]
         ids.add(identifier);elements.append(item)
     manifest={"schema_version":1,"book_id":book,"version":version,"source_commit":source,"pdf_sha256":pdf_hash,"pages":pages,"elements":sorted(elements,key=lambda e:(e["page"],e["rect"][1],e["id"])),"assets":sorted(assets,key=lambda a:a["id"])}
+    if mapping.get("reading_pages"):
+        manifest["reading_pages"]=reading_pages(repo,source,book,files,mapping,elements,pages)
     raw=canonical(manifest);require(len(raw)<=MAX_MANIFEST,"manifest too large")
     (out/"manifest.json").write_bytes(raw)
     # Full source is a separate editorial archive, never included in learner manifest.
