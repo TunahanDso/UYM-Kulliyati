@@ -218,12 +218,14 @@ jobs:
           done
           python publisher/scholar/publishing/verify_living_review.py --repo source --book "$BOOK" --source "$SOURCE" --selected selected.json --directory . --out living-verification.json
           cat living-verification.json
+          python publisher/scholar/publishing/prepare_living_review.py --repo source --book "$BOOK" --source "$SOURCE" --directory . --out editorial-review
       - uses: actions/upload-artifact@v4
         with:
           name: living-verified-${{ matrix.book }}-${{ github.run_attempt }}
           path: |
             living-verification.json
             selected.json
+            editorial-review/
           if-no-files-found: error
           retention-days: 14
 
