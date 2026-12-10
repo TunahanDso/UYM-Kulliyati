@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from build_living_package import BOOK, COMMIT, digest, git, require, source_slice, tracked
 from discover_living_materials import discover
+from generated_living_data import capture,export_data
 
 NUMBER=re.compile(r"\(\d+(?:\.\d+){0,4}\)")
 def parse_sync(raw):
@@ -120,12 +121,13 @@ def choose_equation(samples,pages):
     if y1-y0>H*.25:return None,"oversized compiler region"
     return {"page":page,"number":number,"rect":[x0/W,y0/H,(x1-x0)/W,(y1-y0)/H]},""
 
-def asset_inventory(repo,book,source):
+def asset_inventory(repo,book,source,exclude=()):
     from build_living_package import MEDIA, MAX_BLOB, read_source
     files=tracked(repo,source,book)
     roles={"code":"experiment","simulations":"experiment","labs":"experiment","experiments":"experiment","data":"data","datasets":"data","figures":"figure","graphics":"figure","models":"model","cad":"model","audio":"audio"}
     out=[]
     for path in sorted(files):
+        if path in exclude:continue
         role=roles.get(path.split("/")[0]);media=MEDIA.get(Path(path).suffix.lower())
         if not role or not media:continue
         size=int(git(repo,"cat-file","-s",files[path]))
@@ -137,7 +139,7 @@ def asset_inventory(repo,book,source):
 def map_book(repo,book,source,pdf):
     require(BOOK.fullmatch(book) and COMMIT.fullmatch(source),"invalid source identity")
     require(git(repo,"rev-parse","HEAD").decode().strip()==source,"source checkout differs from compiler commit")
-    require(not git(repo,"status","--porcelain","--untracked-files=no","--","books/"+book).strip(),"tracked book files modified")
+    generated=capture(repo,book,source)
     pdf=pdf.resolve()
     root=(repo/"books"/book).resolve()
     require(pdf.parent==root and pdf.name=="main.pdf" and pdf.with_suffix(".synctex.gz").is_file(),"same-build PDF and SyncTeX required")
@@ -174,12 +176,13 @@ def map_book(repo,book,source,pdf):
             unmapped.append({**m,"reason":"duplicate rendered identity"});counts["ambiguous"]+=1
         else:clean.append(m)
     counts["mapped"]=len(clean)
-    return {"schema_version":1,"book_id":book,"source_commit":source,"pdf_sha256":digest(pdf.read_bytes()),"pages":len(pages),"state":"review_required","elements":clean,"assets":[],"asset_candidates":asset_inventory(repo,book,source),"unmapped":unmapped,"counts":dict(counts),"candidate_count":len(candidates)}
+    return {"schema_version":1,"book_id":book,"source_commit":source,"pdf_sha256":digest(pdf.read_bytes()),"pages":len(pages),"state":"review_required","elements":clean,"assets":[],"asset_candidates":asset_inventory(repo,book,source,{a["path"] for a in generated}),"generated_data":generated,"unmapped":unmapped,"counts":dict(counts),"candidate_count":len(candidates)}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ("repo","book","source","pdf","out"):p.add_argument("--"+k,required=True)
     a=p.parse_args();report=map_book(Path(a.repo).resolve(),a.book,a.source,Path(a.pdf))
+    export_data(Path(a.repo).resolve(),a.book,a.source,report["generated_data"],Path(a.out).parent/"generated-data")
     Path(a.out).write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     print(json.dumps({"book":a.book,"pages":report["pages"],"counts":report["counts"],"asset_candidates":len(report["asset_candidates"])},ensure_ascii=False))
 if __name__=="__main__":main()

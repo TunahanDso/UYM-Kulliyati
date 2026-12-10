@@ -9,9 +9,12 @@ import re
 import zipfile
 from build_living_package import BOOK, COMMIT, SHA, digest, git, require, source_slice, tracked, read_source, rect_ok
 
+from generated_living_data import allowed,MAX_DATA,MAX_TOTAL
+
 LIMIT=128*1024*1024
 MAX_JSON=8*1024*1024
 VISUAL=re.compile(r"visuals/visual-[a-f0-9]{24}\.(?:png|pdf)")
+GENERATED=re.compile(r"generated-data/[a-f0-9]{64}\.csv")
 def check_archive(path,selected,limit):
     require(path.is_file() and 0<path.stat().st_size<=limit,"invalid archive size")
     require("sha256:"+digest(path.read_bytes())==selected["digest"],"archive hash mismatch")
@@ -43,7 +46,7 @@ def verify(repo,book,source,selected,directory):
         for i in z.infolist():
             name=i.filename
             require(name not in seen and not i.is_dir(),"duplicate/directory member")
-            require(name in ("living-review.json","visuals/visual-review.json") or VISUAL.fullmatch(name),"unexpected member "+name)
+            require(name in ("living-review.json","visuals/visual-review.json") or VISUAL.fullmatch(name) or GENERATED.fullmatch(name),"unexpected member "+name)
             require(0<i.file_size<=16*1024*1024,"member exceeds limit")
             total+=i.file_size;require(total<=LIMIT,"uncompressed sidecar exceeds limit")
             seen.add(name)
@@ -62,6 +65,21 @@ def verify(repo,book,source,selected,directory):
             require(len(data)==a["bytes"] and digest(data)==a["sha256"],"source asset differs")
         visuals=json_member(z,"visuals/visual-review.json");identity(visuals)
         expected={"living-review.json","visuals/visual-review.json"}
+        generated_paths=set();generated_total=0
+        for a in report.get("generated_data",[]):
+            rel=a["path"];sha_data=a["sha256"]
+            require(allowed(rel) and rel not in generated_paths and SHA.fullmatch(sha_data) and a["media_type"]=="text/csv" and a["review"]=="required","invalid generated data")
+            generated_paths.add(rel)
+            require(type(a["bytes"]) is int and 0<a["bytes"]<=MAX_DATA,"invalid generated size")
+            previous=digest(read_source(repo,source,book,files,rel)) if rel in files else None
+            require(previous==a["source_sha256"] and previous!=sha_data,"generated source provenance mismatch")
+            name="generated-data/"+sha_data+".csv"
+            raw=z.read(name)
+            require(len(raw)==a["bytes"] and digest(raw)==sha_data,"generated data hash mismatch")
+            generated_total+=len(raw);require(generated_total<=MAX_TOTAL,"generated data exceeds limit")
+            expected.add(name)
+        require(not generated_paths.intersection(a["path"] for a in report["asset_candidates"]),"generated data appears as original source")
+
         for v in visuals["items"]:
             require(v["kind"] in ("box","figure") and v["review"]=="required","invalid visual type")
             source_slice(repo,source,book,files,v["source"])
@@ -77,7 +95,7 @@ def verify(repo,book,source,selected,directory):
             require(media=={"application/pdf","image/png"},"visual asset types")
         require(expected==seen,"unreferenced review members")
         require(elements or visuals["items"],"empty review output")
-    return {"state":"verified_review_only","book":book,"source":source,"pdf_sha256":sha,"pdf_verification_digest":selected["verification"]["digest"],"living_archive_digest":selected["living"]["digest"],"living_artifact_id":selected["living"]["id"],"formula_candidates":len(elements),"visual_samples":len(visuals["items"]),"source_assets":len(report["asset_candidates"]),"approval":False}
+    return {"state":"verified_review_only","book":book,"source":source,"pdf_sha256":sha,"pdf_verification_digest":selected["verification"]["digest"],"living_archive_digest":selected["living"]["digest"],"living_artifact_id":selected["living"]["id"],"formula_candidates":len(elements),"visual_samples":len(visuals["items"]),"source_assets":len(report["asset_candidates"]),"generated_data":len(report.get("generated_data",[])),"approval":False}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

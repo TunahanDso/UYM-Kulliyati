@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 from build_living_package import BOOK, COMMIT, digest, git, require, source_slice, tracked, read_source
 from discover_living_materials import discover
+from generated_living_data import capture
 
 def visual_tex(preamble,raw,kind):
     require(len(preamble)<=300000,"preamble too large")
@@ -32,7 +33,7 @@ def visual_tex(preamble,raw,kind):
 def render(repo,book,commit,report,out,limit=6):
     require(BOOK.fullmatch(book) and COMMIT.fullmatch(commit),"invalid identity")
     require(git(repo,"rev-parse","HEAD").decode().strip()==commit,"checkout differs")
-    require(not git(repo,"status","--porcelain","--untracked-files=no","--","books/"+book).strip(),"modified tracked book")
+    require(capture(repo,book,commit)==report.get("generated_data",[]),"generated data changed since full book build")
     require(report.get("source_commit")==commit and report.get("book_id")==book and report.get("state")=="review_required","review report identity mismatch")
     bookdir=(repo/"books"/book).resolve()
     pdf=bookdir/"main.pdf"
