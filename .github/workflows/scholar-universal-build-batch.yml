@@ -48,7 +48,7 @@ jobs:
       - name: Install isolated build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures lmodern qpdf python3-yaml poppler-utils
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures lmodern qpdf python3-yaml python3-numpy python3-scipy python3-matplotlib poppler-utils
       - name: Validate editorial plan and included chapters
         id: plan
         env:
@@ -62,7 +62,7 @@ jobs:
         env:
           BOOK: ${{ matrix.book }}
         run: |
-          python publisher/scholar/publishing/prepare_preview.py "source/books/$BOOK" output/catalog.json
+          /usr/bin/python3 publisher/scholar/publishing/prepare_preview.py "source/books/$BOOK" output/catalog.json
       - name: Build preview without publishing credentials
         if: steps.plan.outputs.has_content == 'true'
         env:
@@ -176,7 +176,7 @@ jobs:
           retention-days: 14
   living_verify:
     needs: [build, verify]
-    if: ${{ inputs.living_review && needs.build.result == 'success' && needs.verify.result == 'success' }}
+    if: ${{ always() && !cancelled() && inputs.living_review }}
     permissions:
       contents: read
       actions: read

@@ -34,5 +34,5 @@ def main():
         p=root/rel
         if not p.is_file() or p.is_symlink() or not p.resolve().is_relative_to(root):raise ValueError("invalid simulation script")
         print("Generate",rel,flush=True)
-        subprocess.run(["python3" if p.suffix==".py" else "node",rel],cwd=root,check=True,timeout=90)
+        subprocess.run([sys.executable if p.suffix==".py" else "node",rel],cwd=root,check=True,timeout=90)
 if __name__=="__main__":main()

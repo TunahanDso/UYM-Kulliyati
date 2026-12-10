@@ -18,9 +18,13 @@ jobs:
       - run: python -m unittest discover -s scholar/publishing -p 'test_living_*.py'
   review:
     needs: contracts
+    strategy:
+      fail-fast: false
+      matrix:
+        book: [UYM-003, UYM-008]
     uses: ./.github/workflows/scholar-living-validation-batch.yml
     with:
-      books: '{"include":[{"book":"UYM-003","sha":"63dc6fe766353391a6e1585af1fc6fc86e87ce88"},{"book":"UYM-008","sha":"63dc6fe766353391a6e1585af1fc6fc86e87ce88"}]}'
+      books: ${{ format('{{"include":[{{"book":"{0}","sha":"63dc6fe766353391a6e1585af1fc6fc86e87ce88"}}]}}', matrix.book) }}
       publisher_sha: ${{ github.sha }}
       publish: false
       living_review: true
