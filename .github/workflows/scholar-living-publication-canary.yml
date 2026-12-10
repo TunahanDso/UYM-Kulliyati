@@ -1,0 +1,17 @@
+name: Scholar Living Book publication canary
+on:
+  push:
+    branches: ['work/scholar-living-publication']
+    paths: ['scholar/publishing/**','.github/workflows/scholar-universal-build-batch.yml','.github/workflows/scholar-living-publication-canary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    uses: ./.github/workflows/scholar-living-validation-batch.yml
+    with:
+      books: '{"include":[{"book":"UYM-003","sha":"63dc6fe766353391a6e1585af1fc6fc86e87ce88"},{"book":"UYM-008","sha":"63dc6fe766353391a6e1585af1fc6fc86e87ce88"}]}'
+      publisher_sha: ${{ github.sha }}
+      publish: false
+      living_review: true

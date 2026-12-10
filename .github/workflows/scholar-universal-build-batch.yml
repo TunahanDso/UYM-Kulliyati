@@ -8,7 +8,69 @@ on:
       publisher_sha:
         required: true
         type: string
-      publish:
+      living_verify:
+    needs: [build, verify]
+    if: ${{ inputs.living_review && needs.build.result == 'success' && needs.verify.result == 'success' }}
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(inputs.books) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.publisher_sha }}
+          path: publisher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          path: source
+          persist-credentials: false
+      - name: Download and independently bind current-attempt review artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ matrix.book }}
+          SOURCE: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > artifacts.json
+          python - <<'PY'
+          import json,os,re
+          rows=[a for p in json.load(open("artifacts.json")) for a in p["artifacts"]]
+          def pick(prefix,limit,optional=False):
+              name=prefix+os.environ["BOOK"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]
+              matches=[a for a in rows if a["name"]==name and not a["expired"]]
+              if optional and not matches:return None
+              assert len(matches)==1,"ambiguous or missing "+name
+              a=matches[0]
+              assert re.fullmatch(r"sha256:[a-f0-9]{64}",a.get("digest","")) and 0<a["size_in_bytes"]<=limit
+              return {"id":int(a["id"]),"digest":a["digest"]}
+          d={"verification":pick("verified-",65536),"living":pick("living-review-",134217728,True)}
+          json.dump(d,open("selected.json","w"))
+          PY
+          for kind in verification living; do
+            id=$(python -c 'import json,sys;d=json.load(open("selected.json"))[sys.argv[1]];print(d["id"] if d else "")' "$kind")
+            if test -n "$id"; then gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$kind.zip"; fi
+          done
+          python publisher/scholar/publishing/verify_living_review.py --repo source --book "$BOOK" --source "$SOURCE" --selected selected.json --directory . --out living-verification.json
+          cat living-verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: living-verified-${{ matrix.book }}-${{ github.run_attempt }}
+          path: living-verification.json
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+        required: false
+        type: boolean
+        default: false
+      living_review:
         required: false
         type: boolean
         default: false
@@ -44,7 +106,7 @@ jobs:
       - name: Install isolated build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures qpdf python3-yaml poppler-utils
+          sudo apt-get install -y latexmk biber texlive-latex-extra texlive-lang-european texlive-fonts-recommended texlive-science texlive-pictures lmodern qpdf python3-yaml poppler-utils
       - name: Validate editorial plan and included chapters
         id: plan
         env:
@@ -66,7 +128,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "source/books/$BOOK"
-          latexmk -r ../../latexmkrc -pdf -pdflatex='pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error %O %S' main.tex
+          latexmk -r ../../latexmkrc -pdf -pdflatex='pdflatex -synctex=1 -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error %O %S' main.tex
           test -s main.pdf
           test "$(stat -c %s main.pdf)" -le 33554432
           if grep -E 'There were undefined references|There were undefined citations|Citation .* undefined|Reference .* undefined' main.log; then
@@ -87,6 +149,27 @@ jobs:
         with:
           name: preview-${{ matrix.book }}-${{ github.run_attempt }}
           path: output/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Generate Living Book candidates from the identical PDF build
+        if: inputs.living_review && steps.plan.outputs.has_content == 'true'
+        continue-on-error: true
+        timeout-minutes: 18
+        env:
+          BOOK: ${{ matrix.book }}
+          SOURCE: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p living-output
+          python publisher/scholar/publishing/map_living_equations.py --repo source --book "$BOOK" --source "$SOURCE" --pdf "source/books/$BOOK/main.pdf" --out living-output/living-review.json
+          python publisher/scholar/publishing/render_living_visuals.py --repo source --book "$BOOK" --source "$SOURCE" --report living-output/living-review.json --out living-output/visuals
+      - uses: actions/upload-artifact@v4
+        if: inputs.living_review && steps.plan.outputs.has_content == 'true'
+        continue-on-error: true
+        with:
+          name: living-review-${{ matrix.book }}-${{ github.run_attempt }}
+          path: living-output/
           if-no-files-found: error
           retention-days: 14
 

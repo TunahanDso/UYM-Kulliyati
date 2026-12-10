@@ -21,6 +21,10 @@ on:
         required: false
         type: boolean
         default: false
+      living_review:
+        required: false
+        type: boolean
+        default: false
     secrets:
       SCHOLAR_SUPABASE_PUBLISHER_KEY:
         required: false
@@ -108,6 +112,7 @@ jobs:
       books: ${{ matrix.batch }}
       publisher_sha: ${{ needs.discover.outputs.publisher_sha }}
       publish: ${{ inputs.publish == true && inputs.incremental == true }}
+      living_review: ${{ inputs.living_review == true }}
     secrets:
       SCHOLAR_SUPABASE_PUBLISHER_KEY: ${{ secrets.SCHOLAR_SUPABASE_PUBLISHER_KEY }}
       SCHOLAR_R2_ACCESS_KEY_ID: ${{ secrets.SCHOLAR_R2_ACCESS_KEY_ID }}

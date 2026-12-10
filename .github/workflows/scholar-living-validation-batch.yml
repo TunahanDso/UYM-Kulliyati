@@ -1,0 +1,68 @@
+name: Scholar isolated preview batch
+on:
+  workflow_call:
+    inputs:
+      books:
+        required: true
+        type: string
+      publisher_sha:
+        required: true
+        type: string
+      living_verify:
+    needs: [build, verify]
+    if: ${{ inputs.living_review && needs.build.result == 'success' && needs.verify.result == 'success' }}
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(inputs.books) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.publisher_sha }}
+          path: publisher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          path: source
+          persist-credentials: false
+      - name: Download and independently bind current-attempt review artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ matrix.book }}
+          SOURCE: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > artifacts.json
+          python - <<'PY'
+          import json,os,re
+          rows=[a for p in json.load(open("artifacts.json")) for a in p["artifacts"]]
+          def pick(prefix,limit,optional=False):
+              name=prefix+os.environ["BOOK"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]
+              matches=[a for a in rows if a["name"]==name and not a["expired"]]
+              if optional and not matches:return None
+              assert len(matches)==1,"ambiguous or missing "+name
+              a=matches[0]
+              assert re.fullmatch(r"sha256:[a-f0-9]{64}",a.get("digest","")) and 0<a["size_in_bytes"]<=limit
+              return {"id":int(a["id"]),"digest":a["digest"]}
+          d={"verification":pick("verified-",65536),"living":pick("living-review-",134217728,True)}
+          json.dump(d,open("selected.json","w"))
+          PY
+          for kind in verification living; do
+            id=$(python -c 'import json,sys;d=json.load(open("selected.json"))[sys.argv[1]];print(d["id"] if d else "")' "$kind")
+            if test -n "$id"; then gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$kind.zip"; fi
+          done
+          python publisher/scholar/publishing/verify_living_review.py --repo source --book "$BOOK" --source "$SOURCE" --selected selected.json --directory . --out living-verification.json
+          cat living-verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: living-verified-${{ matrix.book }}-${{ github.run_attempt }}
+          path: living-verification.json
+          if-no-files-found: error
+          retention-days: 14
+
