@@ -92,6 +92,7 @@ def build(repo,book,version,pdf,receipt,mapping,out):
     require(0<len(pdf_bytes)<=MAX_BLOB and pdf_bytes.startswith(b"%PDF-") and receipt["artifact"]["sha256"]==pdf_hash and receipt["artifact"]["bytes"]==len(pdf_bytes),"PDF receipt mismatch")
     pages=receipt["pages"]
     require(type(pages) is int and pages>0,"invalid page count")
+    require(mapping.get("state")=="approved","editorially approved mapping required")
     require(mapping.get("schema_version")==1 and mapping.get("source_commit")==source and mapping.get("pdf_sha256")==pdf_hash and mapping.get("book_id")==book,"reviewed map does not match exact release")
     require(git(repo,"rev-parse",source+"^{commit}").decode().strip()==source,"invalid source commit")
     files=tracked(repo,source,book)

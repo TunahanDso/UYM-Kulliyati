@@ -21,7 +21,8 @@ class PackageTest(unittest.TestCase):
    candidates=discover(repo,"UYM-001",commit)["candidates"]
    self.assertEqual(len(candidates),1)
    self.assertEqual(candidates[0]["context_candidate"],"Toplam güç ihtiyacı:")
-   m={"schema_version":1,"book_id":"UYM-001","source_commit":commit,"pdf_sha256":ph,"assets":[{"id":"lab","role":"experiment","path":"lab.py","sha256":digest((folder/"lab.py").read_bytes())}],"elements":[{"id":"eq-power","kind":"formula","page":1,"rect":[.2,.3,.6,.08],"title":"Güç bütçesi","description":"Toplam güç ihtiyacı","source":candidates[0]["source"]}]}
+   m={"schema_version":1,"state":"approved","book_id":"UYM-001","source_commit":commit,"pdf_sha256":ph,"assets":[{"id":"lab","role":"experiment","path":"lab.py","sha256":digest((folder/"lab.py").read_bytes())}],"elements":[{"id":"eq-power","kind":"formula","page":1,"rect":[.2,.3,.6,.08],"title":"Güç bütçesi","description":"Toplam güç ihtiyacı","source":candidates[0]["source"]}]}
+   with self.assertRaisesRegex(ValueError,"approved mapping"):build(repo,"UYM-001","0.1.1",pdf,receipt,{**m,"state":"review_required"},root/"unapproved")
    out=root/"out";built=build(repo,"UYM-001","0.1.1",pdf,receipt,m,out)
    self.assertEqual(built["elements"][0]["latex"],"P=\\sum_{i=1}^{n}P_i")
    self.assertTrue((out/"editorial-source.tar").exists())

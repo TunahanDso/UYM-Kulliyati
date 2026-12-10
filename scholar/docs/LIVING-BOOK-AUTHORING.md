@@ -8,3 +8,6 @@ map_living_equations.py uses the existing SyncTeX CLI and Poppler geometry extra
 The unprivileged pilot uses the pinned canonical UYM-001 snapshot and emits a review artifact containing the exact compiled PDF and candidate report. This PDF is NOT automatically the currently activated PDF. The report requires editorial review; do not stage it as an approved mapping until matching a verified release receipt and checking geometry/source identity. No secrets, OIDC, R2 writes, activation, or database writes are present. Future publisher work must carry compiler artifacts through the independent verification contract; only then may a tested candidate pin be promoted. Existing PDF publisher remains untouched.
 
 A real compiler fixture validates sum/integral equation mapping; synthetic tests cover duplicate/ambiguous number and missing geometry. Review the artifact and per-kind coverage before enabling any student-facing package.
+
+## Approval boundary
+The compiler report has state review_required. The package builder refuses it until an editor has inspected the actual PDF and source and created an approved mapping. The status flag is a workflow contract, not a cryptographic signature or authentication mechanism; trusted CI still must verify provenance and reviewer authorization before staging. The pilot intentionally has no staging permission.

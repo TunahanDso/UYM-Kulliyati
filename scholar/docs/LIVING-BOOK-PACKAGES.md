@@ -13,7 +13,7 @@ Each manifest contains reviewed element IDs, page/rectangle, exact source path a
 
 ## Build and review
 1. Run discover_living_materials.py against the exact source commit for a candidate inventory. This does not infer equation numbers or PDF locations.
-2. Produce/verify the PDF through the existing isolated publisher. Use compiler-derived or reviewed mapping tied to that PDF hash; map elements to exact source line intervals and page coordinates; render TikZ figures via the trusted TeX build and add reviewed image assets. v1 accepts tracked assets only; generated artifacts must be reviewed and committed to the matching source snapshot or a later verified-build artifact contract implemented. Do not silently convert unknown TeX.
+2. Produce/verify the PDF through the existing isolated publisher. Use compiler-derived or reviewed mapping tied to that PDF hash. The builder rejects review_required or missing approval state; map elements to exact source line intervals and page coordinates; render TikZ figures via the trusted TeX build and add reviewed image assets. v1 accepts tracked assets only; generated artifacts must be reviewed and committed to the matching source snapshot or a later verified-build artifact contract implemented. Do not silently convert unknown TeX.
 3. Build in a credential-free environment:
    python scholar/publishing/build_living_package.py --repo <checkout> --book UYM-001 --version <active-version> --pdf book.pdf --receipt verification.json --mapping living-map.json --out living-output
    The builder verifies receipt and PDF bytes, source commit and source/asset hashes; produces manifest, deduplicated blobs and an editorial-only archive.
@@ -21,7 +21,7 @@ Each manifest contains reviewed element IDs, page/rectangle, exact source path a
 5. Deploy tested Worker and signed desktop release. Older books or unavailable packages fall back to PDF interaction, with improved crop/context detection. No fake source material shown.
 
 ## Map schema
-schema_version: 1; book_id; source_commit; pdf_sha256; assets: [{id,role,path,sha256}]; elements: [{id,kind,page,rect:[x,y,w,h],title,description,source:{file,start,end,sha256},asset?}].
+schema_version: 1; state: approved; book_id; source_commit; pdf_sha256; assets: [{id,role,path,sha256}]; elements: [{id,kind,page,rect:[x,y,w,h],title,description,source:{file,start,end,sha256},asset?}].
 Coordinates are normalized relative to the full PDF page, page indices are 1-based physical PDF pages. Formula source is a complete equation/equation*/displaymath environment. Unsupported macros fall back to PDF. Graph/figure/box requires reviewed visual asset. IDs are stable author/editor IDs; never infer identity by a coincidentally matching equation number alone.
 
 ## Next integration gate
