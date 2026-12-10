@@ -1,0 +1,60 @@
+name: Living Book real package QA
+on:
+  push:
+    branches: ['work/scholar-living-publication']
+    paths: ['scholar/qa/living-package/**','.github/workflows/scholar-living-real-package-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        book: [UYM-003, UYM-008]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: publisher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 63dc6fe766353391a6e1585af1fc6fc86e87ce88
+          path: source
+          persist-credentials: false
+      - name: Install verifier dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf poppler-utils
+          python -m pip install PyYAML==6.0.2 -r publisher/scholar/publishing/requirements.txt
+      - name: Fetch only the pinned successful review artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ matrix.book }}
+        run: |
+          set -euo pipefail
+          mkdir -p input output
+          python - <<'PY'
+          import json,os
+          d=json.load(open("publisher/scholar/qa/living-package/artifact-selection.json"))[os.environ["BOOK"]]
+          json.dump(d,open("input/selected.json","w"))
+          PY
+          for kind in preview verification living; do
+            id=$(python -c 'import json,sys;print(json.load(open("input/selected.json"))[sys.argv[1]]["id"])' "$kind")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "input/$kind.zip"
+          done
+      - name: Build and validate temporary real package
+        env:
+          BOOK: ${{ matrix.book }}
+          PYTHONPATH: publisher/scholar/publishing
+        run: |
+          python publisher/scholar/qa/living-package/run.py --repo source --book "$BOOK" --source 63dc6fe766353391a6e1585af1fc6fc86e87ce88 --directory input --version 0.1.1 --expected input/selected.json --out output/qa-result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: living-package-qa-${{ matrix.book }}-${{ github.run_attempt }}
+          path: output/qa-result.json
+          if-no-files-found: error
+          retention-days: 14

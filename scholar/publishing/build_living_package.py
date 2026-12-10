@@ -115,7 +115,7 @@ def reading_pages(repo,source,book,files,mapping,elements,pages):
         result.append({"page":page,"coverage":"complete_reviewed","blocks":blocks})
     return sorted(result,key=lambda x:x["page"])
 
-def build(repo,book,version,pdf,receipt,mapping,out,review_dir=None):
+def build(repo,book,version,pdf,receipt,mapping,out,review_dir=None,*,qa_only=False):
     require(BOOK.fullmatch(book) and VERSION.fullmatch(version),"invalid release identity")
     source=receipt.get("source","")
     require(receipt.get("state")=="verified_candidate" and receipt.get("book")==book and COMMIT.fullmatch(source),"verified PDF receipt required")
@@ -124,7 +124,7 @@ def build(repo,book,version,pdf,receipt,mapping,out,review_dir=None):
     require(0<len(pdf_bytes)<=MAX_BLOB and pdf_bytes.startswith(b"%PDF-") and receipt["artifact"]["sha256"]==pdf_hash and receipt["artifact"]["bytes"]==len(pdf_bytes),"PDF receipt mismatch")
     pages=receipt["pages"]
     require(type(pages) is int and pages>0,"invalid page count")
-    require(mapping.get("state")=="approved","editorially approved mapping required")
+    require(mapping.get("state")==("qa_only" if qa_only else "approved"),"editorially approved mapping required (or isolated QA-only invocation)")
     require(mapping.get("schema_version")==1 and mapping.get("source_commit")==source and mapping.get("pdf_sha256")==pdf_hash and mapping.get("book_id")==book,"reviewed map does not match exact release")
     require(git(repo,"rev-parse",source+"^{commit}").decode().strip()==source,"invalid source commit")
     files=tracked(repo,source,book)
@@ -181,6 +181,7 @@ def build(repo,book,version,pdf,receipt,mapping,out,review_dir=None):
     manifest={"schema_version":1,"book_id":book,"version":version,"source_commit":source,"pdf_sha256":pdf_hash,"pages":pages,"elements":sorted(elements,key=lambda e:(e["page"],e["rect"][1],e["id"])),"assets":sorted(assets,key=lambda a:a["id"])}
     if mapping.get("reading_pages"):
         manifest["reading_pages"]=reading_pages(repo,source,book,files,mapping,elements,pages)
+    if qa_only:manifest["qa_only"]=True
     raw=canonical(manifest);require(len(raw)<=MAX_MANIFEST,"manifest too large")
     (out/"manifest.json").write_bytes(raw)
     # Full source is a separate editorial archive, never included in learner manifest.
