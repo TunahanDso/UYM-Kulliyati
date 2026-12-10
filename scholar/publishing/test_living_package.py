@@ -33,7 +33,7 @@ class PackageTest(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,"exact release"):build(repo,"UYM-001","0.1.1",pdf,receipt,m,root/"wrong2")
 
    # A source-complete native page uses exact source text and all mapped materials.
-   m["pdf_sha256"]=ph;m["elements"][0]["source"]=candidates[0]["source"]
+   m["pdf_sha256"]=ph;m["elements"][0]["source"]=discover(repo,"UYM-001",commit)["candidates"][0]["source"]
    prose={"file":"main.tex","start":1,"end":1,"sha256":digest("Toplam güç ihtiyacı:\n".encode())}
    m["reading_pages"]=[{"page":1,"coverage":"complete_reviewed","blocks":[{"kind":"paragraph","text":"Toplam güç ihtiyacı:","source":prose},{"kind":"material","element_id":"eq-power"}]}]
    native=build(repo,"UYM-001","0.1.1",pdf,receipt,m,root/"native")

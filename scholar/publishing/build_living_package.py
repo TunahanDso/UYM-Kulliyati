@@ -103,8 +103,8 @@ def reading_pages(repo,source,book,files,mapping,elements,pages):
                 m=re.fullmatch(r"\\(?:chapter|section|subsection|subsubsection)\*?\{([^{}\\]+)\}",raw)
                 require(m is not None,"unsupported native heading");raw=m.group(1)
             elif kind=="code":
-                m=re.fullmatch(r"\\begin\{(?:verbatim|lstlisting)\}(?:\[[^\]\n]*\])?\s*\n(.*?)\n\\end\{(?:verbatim|lstlisting)\}",raw,re.S)
-                require(m is not None,"unsupported code block");raw=m.group(1)
+                m=re.fullmatch(r"\\begin\{(verbatim|lstlisting)\}(?:\[[^\]\n]*\])?\s*\n(.*?)\n\\end\{\1\}",raw,re.S)
+                require(m is not None,"unsupported code block");raw=m.group(2)
             else:
                 require(not re.search(r"[\\{}$%&#_~^]",raw),"unsupported prose markup; retain PDF")
                 raw=" ".join(raw.split())

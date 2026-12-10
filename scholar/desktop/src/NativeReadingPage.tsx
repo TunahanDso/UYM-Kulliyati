@@ -39,7 +39,7 @@ export function NativeReadingPage({pack,content,materials,open,original,fail,sca
    if(b.kind==="code")return <pre key={i}><code>{b.text}</code></pre>;
    if(b.kind!=="material")return null;
    const e=byId.get(b.element_id),region=materials.find(x=>x.element?.id===b.element_id);
-   if(!e||!region)return <button key={i} onClick={original}>Özgün sayfayı göster</button>;
+   if(!e||!region)return <button key={i} onClick={original}>Bu içerik kullanılamıyor · Özgün sayfayı göster</button>;
    return <figure key={e.id} className={"native-material native-material-"+e.kind}><button className="native-material-content" onClick={()=>open(region)} aria-label={e.title+" ayrıntısını aç"}>{e.kind==="formula"?<NativeFormula element={e} fail={fail}/>:<NativeVisual pack={pack} element={e} fail={fail}/>}</button><figcaption><strong>{e.title}</strong>{e.description&&<span>{e.description}</span>}</figcaption></figure>
   })}</div>
   <footer>UYM · Özgün yayın sayfası {content.page}</footer>
