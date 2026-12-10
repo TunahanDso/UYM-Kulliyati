@@ -50,7 +50,7 @@ export function releaseKey(row, id) {
 const PACKAGE_SHA=/^[a-f0-9]{64}$/;
 const PACKAGE_MEDIA=new Set(["application/json","application/pdf","application/octet-stream","text/plain","text/csv","image/png","image/jpeg","image/webp","image/svg+xml","model/gltf-binary","audio/mpeg","audio/ogg","audio/mp4","audio/wav"]);
 export function validLivingManifest(m,row){
- if(!m||m.schema_version!==1||m.book_id!==row.book_id||m.version!==row.version||m.source_commit!==row.source_commit||m.pdf_sha256!==row.sha256||!Number.isSafeInteger(m.pages)||m.pages<1||!Array.isArray(m.elements)||!Array.isArray(m.assets)||m.assets.length>10000||m.elements.length>20000)return false;
+ if(!m||Object.prototype.hasOwnProperty.call(m,"qa_only")||m.schema_version!==1||m.book_id!==row.book_id||m.version!==row.version||m.source_commit!==row.source_commit||m.pdf_sha256!==row.sha256||!Number.isSafeInteger(m.pages)||m.pages<1||!Array.isArray(m.elements)||!Array.isArray(m.assets)||m.assets.length>10000||m.elements.length>20000)return false;
  const assets=new Map(),ids=new Set();
  for(const a of m.assets){
   if(!a||typeof a.id!=="string"||ids.has(a.id)||!PACKAGE_SHA.test(a.sha256)||!Number.isSafeInteger(a.bytes)||a.bytes<1||a.bytes>33554432||!PACKAGE_MEDIA.has(a.media_type)||!["figure","graph","experiment","data","model","audio","content"].includes(a.role)||typeof a.name!=="string"||a.name.length>300)return false;

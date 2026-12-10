@@ -28,3 +28,5 @@ test("native page must be complete and include all mapped materials",()=>{
  assert.equal(validLivingManifest({...base,reading_pages:[native]},row),true);
  for(const patch of [{coverage:"partial"},{page:2},{blocks:native.blocks.slice(0,1)},{blocks:[...native.blocks,{kind:"material",element_id:"eq-1"}]}])assert.equal(validLivingManifest({...base,reading_pages:[{...native,...patch}]},row),false);
 });
+
+test("QA-only manifest never becomes learner content",()=>assert.equal(validLivingManifest({...base,qa_only:true},row),false));

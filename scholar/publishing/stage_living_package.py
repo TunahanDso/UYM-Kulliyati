@@ -30,7 +30,7 @@ def upload(s3,key,data,media):
 def stage(folder,s3,expected=None):
     raw=(folder/"manifest.json").read_bytes()
     require(len(raw)<=MAX_MANIFEST,"manifest too large")
-    m=json.loads(raw);book=m["book_id"];release=m["pdf_sha256"];source=m["source_commit"]
+    m=json.loads(raw);require("qa_only" not in m,"QA packages cannot be staged");book=m["book_id"];release=m["pdf_sha256"];source=m["source_commit"]
     require(m["schema_version"]==1 and BOOK.fullmatch(book) and SHA.fullmatch(release) and COMMIT.fullmatch(source),"invalid package identity")
     prefix=f"books/{book}/living/{release}/v1/"
     seen=set();total=0
